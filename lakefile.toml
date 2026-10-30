@@ -1,0 +1,34 @@
+name = "localClassFieldTheory"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["LocalClassFieldTheory"]
+
+# Linter / elaboration options mirror CFT_clean (and Mathlib master) so this repo is held to the
+# same upstream-ready bar from day one: Mathlib's standard linter set is on, auto-implicits are off.
+[leanOptions]
+pp.unicode.fun = true          # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# --- Dependency on CFT_clean (the abstract class-formations core this repo instantiates) ---
+# Local-path require: on this box, CFT_clean is checked out and *already built* at /tmp/reshape-proof
+# (== `mathlib-initiative/CFT_clean @ main`), so the whole Tate/profinite-cohomology dependency is
+# reused in place — no re-clone, no re-build. CFT_clean is a PRIVATE repo; the portable form for a
+# fresh checkout elsewhere is the git require (SSH, needs repo access):
+#   [[require]]
+#   name = "cft"
+#   git  = "git@github.com:mathlib-initiative/CFT_clean.git"
+#   rev  = "main"
+[[require]]
+name = "cft"
+path = "/tmp/reshape-proof"
+
+[[lean_lib]]
+name = "LocalClassFieldTheory"
+# Build the root module and every module under it, so the gate checks the whole tree (not just what
+# the root happens to import) — matching CFT_clean's `globs = ["CFT.+"]` discipline.
+globs = ["LocalClassFieldTheory.+"]
+# Every module here uses the Lean module system (matching Mathlib master and CFT_clean): Lake warns
+# on any non-module file, and downstream consumers must be modules too.
+requiresModuleSystem = true
