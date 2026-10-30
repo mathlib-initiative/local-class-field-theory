@@ -36,14 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the review of `lcft-22-frobenius` (worker commit `6b88aff` on
-`main` = `c32bd1a`); dashboard regenerated on that tree. Census 48 = 53 on `main` − 5 (lcft-22,
-Unramified.Basic 7 → 2). Baseline tightened to 48. Modules scanned: 17 (root aggregator + 16
-content modules; 8 carry sorries).*
+*Last synced: 2026-10-30, at the review of `lcft-35-units-filtration-graded` (worker commit
+`2ce2add` on `7e4d5fc` = lcft-22's approved tip); dashboard regenerated on that tree. Census 45 =
+48 − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 45. Modules scanned: 17 (root
+aggregator + 16 content modules; 8 carry sorries). After the merge with local `main` `37d5b65`
+(lcft-23), expect census 41, baseline 41, soft 11 across 6 files (lcft-23's +1 `change` in
+`Unramified.MaximalUnramified`): regenerate the dashboard and re-sync this table then.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 48 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Unramified.Basic 2 | n/a |
+| sorries (frontier) | 45 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 · Unramified.Basic 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -52,11 +54,30 @@ content modules; 8 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 7 | 4 | Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 | — |
+| change / convert *(soft)* | 10 | 5 | Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: seven sites under six keys,
+**Open debt items (`module::marker::decl`):** strict: none. Soft: ten sites under seven keys,
 all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
 replacement:
+- `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
+  (lcft-35, `2ce2add`; 3 sites). They are the kernel, action and residue-action goals of
+  `subquotientEquivOfSurjective`. Each `change` restates `unitsFiltrationGradedSuccHom … x` as
+  `unitsFiltrationGradedSuccFun … x`, or the subrepresentation action as `σ • ↑x`. A plain `rw`
+  with an `_apply := rfl` lemma **fails**. The pinned `LinearMap` carries the
+  `CommRing.toCommSemiring.toSemiring ℤ` instance path, but the hom is built over
+  `Int.instSemiring`, so the instances do not match under `rw`'s keyed matching (instances
+  transparency). **Reviewer-verified removable** (scratch copy, `lake env lean` with the lakefile
+  options, no new warnings), because unification at default transparency gets through:
+  - kernel:
+    `refine (Iff.of_eq (congrArg (· = 0) (h.unitsFiltrationGradedSuccFun_eq K L x a ha))).trans ?_`,
+    then `rw [Ideal.Quotient.eq_zero_iff_mem]`;
+  - residue action: `exact (galResidueHom_apply_mk K L σ a).symm.trans (congrArg
+    (galResidueHom K L σ) (h.unitsFiltrationGradedSuccFun_eq K L x a ha).symm)`;
+  - action: `have e : σ • ↑(toMul x.1) - 1 = π ^ i * σ • a := by rw […]` then `exact e`. This one
+    only moves the defeq into `exact`. The real fix is a `rfl` lemma for the action of
+    `integerUnitsRep`/`Subrepresentation.toRepresentation` on the coerced unit.
+
+  Open as a worker follow-up.
 - `LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`
   (lcft-21, `2c0c98f`). In the `Nat.le_induction` step of `hf'`,
   `have := add_mem ih (…); convert this using 1; ring` only reassociates the telescoping sum
@@ -133,7 +154,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch; 43 at `2ce2add` on the lcft-35 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4390,6 +4411,83 @@ and `Fintype.card_fin`, after installing `Field` on both quotients via `Ideal.Qu
 and `Fintype.ofFinite` on `k`. Then `Surjective.bijective_of_nat_card_le` turns surjectivity plus
 the order count into bijectivity. To compare two automorphisms of `L`, compare their reductions and
 use `galResidueHom_bijective.1`.
+
+### 2026-10-30 — task lcft-35-units-filtration-graded (review; verdict approve)
+
+**Scope.** Worker commit `2ce2add`, on lcft-22's approved tip `7e4d5fc`. That is also its merge base
+with local `main` `37d5b65`, so `git diff origin/main...HEAD` (stale `origin/main` `c32bd1a`) also
+shows lcft-22's already-reviewed commits. Only `2ce2add` was reviewed here. Files:
+- `UnitsCohomology/Basic.lean` (+192/−3): the three pinned bodies plus 15 sorry-free helpers;
+- `content.tex`: `\lean{}` lists extended, `\leanok` on `def:units-filtration` and on
+  `thm:units-filtration-graded` (statement, and a new proof sketch);
+- baseline 48 → 45, `SUMMARY.md`, and the task file.
+
+**No pinned type changed.** The only signature edit renames the binder `h` to `_h` in
+`unitsFiltrationGradedZeroIso`. The type is unchanged: degree 0 genuinely does not need
+unramifiedness.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`.
+- Axiom sweep: 470 decls, 55 reach `sorryAx`.
+- Census 45 ≤ baseline 45. Every sorry is anchored, and there is no umbrella namespace.
+- 43 standard-linter notices, all `declaration uses 'sorry'`.
+- A scratch `#print axioms` on `unitsFiltration`, both graded isos and
+  `subquotientEquivOfSurjective` gives `[propext, Classical.choice, Quot.sound]`.
+- `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement faithfulness.* The node says: `U⁰/U¹ ≅ ℓˣ`, and `Uⁱ/Uⁱ⁺¹ ≅ ℓ` via
+  `1 + πⁱx ↦ x̄` for `i ≥ 1`, compatibly with `G ≅ Gal(ℓ/k)`. The pinned types still say exactly
+  that, with `Rep.res galResidueHom`. Both isos are explicit `Rep.mkIso`s of the node's maps, not a
+  choice of an arbitrary iso.
+  - The degree-0 iso is reduction `u ↦ ū`: surjective because `𝒪_L` is local, kernel `U¹`.
+  - The `i ≥ 1` iso is `1 + πⁱa ↦ ā`. It uses `π` = `uniformizerInteger`, which is the same
+    `exists_irreducible.choose` as `uniformizerUnit`. The choice of `a` is pinned by
+    `unitsFiltrationGradedSuccFun_eq` (uniqueness by cancellation in the domain `𝒪_L`), so the map
+    is canonical.
+  - The helpers are true general lemmas, with no extra hypotheses.
+
+  PASS.
+- *Stack.* No cohomology in these nodes (`Subrepresentation`/`Rep` only). PASS.
+- *Copying.* None; no Lubin–Tate. PASS.
+- *Genuineness.* Real proofs:
+  - Galois stability is `Ideal.map_pow` plus `map_maximalIdeal_of_surjective`.
+  - `𝓂_L = (π)` comes from `map_maximalIdeal_eq_pow` with `e = 1`.
+  - The kernel `Uⁱ⁺¹` comes from `mul_dvd_mul_iff_left`.
+  - Equivariance comes from `σπ = π` and `galResidueHom_apply_mk`.
+
+  `\leanok` is earned on both nodes. PASS.
+- *Quality.* Docstrings are on every new decl. There is no `erw`, no `set_option`, and the
+  linter is clean. PASS, with non-blocking nits:
+  - (a) the three soft `change`s below;
+  - (b) the repeated `(@Additive.toMul 𝒪[L]ˣ) x.1` would read better as a type-ascribed `let`
+    (Part II "`Additive`/`Rep` carriers");
+  - (c) `units_map_residue_surjective` would be more Mathlib-like as
+    `surjective_units_map_residue`, or stated over `IsLocalRing.residue`;
+  - (d) `def:units-filtration` is now `\leanok`, but its "decreasing" and "complete and
+    separated" clauses have no Lean lemma yet. lcft-34/36 will need `unitsFiltration_antitone`;
+    anchor it there.
+
+  The task note "No debt introduced" is true only for strict debt.
+
+**Debt added:** strict none. Soft +3: `UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
+(3 sites), annotated `removable:true` with the reviewer-verified terms (mirror open items).
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 7 → 10. **Frontier:** 48 → 45 (−3;
+UnitsCohomology.Basic 6 → 3; the three left are node-2 `tateTrivial_integerUnits` and the two
+downstream isos, owned by lcft-36).
+
+**Merge note.** Against local `main` `37d5b65` (lcft-23), `git merge-tree` conflicts only in
+`scripts/.sorry-baseline` and `dashboard/SUMMARY.md`. Once this entry lands, it also conflicts in
+this ledger's mirror/log tail and in `annotations.json`, where both sides append a key. There is no
+Lean conflict. Resolve by keeping both log entries and both annotation keys, setting the baseline
+to 41, regenerating the dashboard (soft 11) and re-syncing the mirror.
+
+**Lesson (field note).** If a `rw [foo_apply]` with `foo_apply := rfl` "did not find the pattern"
+on a `→ₗ[ℤ]` map, look for an instance-path mismatch. Here it was `Int.instSemiring` against
+`CommRing.toCommSemiring.toSemiring`; the error's "not type-correct under `implicit` transparency"
+note is the tell. Do not reach for `change`. Close the goal with an `exact`/`refine` term
+(`(Iff.of_eq (congrArg (· = 0) e)).trans ?_`, `congrArg f e`), because default-transparency
+unification gets through the instance mismatch. Better still, build the hom over the same
+`Module ℤ` instance as the pinned type.
 
 ---
 

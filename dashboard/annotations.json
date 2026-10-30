@@ -38,6 +38,15 @@
         "worker follow-up: apply the verified rw/exact (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-35, 2ce2add), 3 sites in the kernel/action/residue-action goals of subquotientEquivOfSurjective. Each change restates unitsFiltrationGradedSuccHom … x as unitsFiltrationGradedSuccFun … x (or the subrepresentation action as σ • ↑x). A rw with an `_apply := rfl` lemma FAILS (instance-path mismatch Int.instSemiring vs CommRing.toCommSemiring.toSemiring on the →ₗ[ℤ]). Reviewer-verified removable (scratch copy, lake env lean with lakefile options, no new warnings): kernel `refine (Iff.of_eq (congrArg (· = 0) (h.unitsFiltrationGradedSuccFun_eq K L x a ha))).trans ?_; rw [Ideal.Quotient.eq_zero_iff_mem]`; residue action `exact (galResidueHom_apply_mk K L σ a).symm.trans (congrArg (galResidueHom K L σ) (h.unitsFiltrationGradedSuccFun_eq K L x a ha).symm)`; action `have e : σ • ↑(toMul x.1) - 1 = π ^ i * σ • a := by rw [...]; exact e` (or better a rfl lemma for the integerUnitsRep subrepresentation action on the coerced unit).",
+      "needs": [
+        "worker follow-up: apply the verified terms (not applied in review: reviewer write scope excludes Lean)"
+      ],
+      "date": "2026-10-30"
     }
   }
 }
