@@ -3376,6 +3376,54 @@ sweep covers it), and no tracked marker was added.
 `hfg` shortening via `Submodule.toAddSubgroup`, the unindented `| _ m ih =>` body and the unused
 `with hBp`.
 
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-51; verdict approve)
+
+**Scope.** Branch head `dca0745`. It is the worker merge `88d8fc5`, which merges local `main` at
+`3d46076` (lcft-51 landed: `GroupCohomology.OrderBound` 1 → 0) into the branch on top of the
+approved ledger commit `4b2f46d`, plus a one-line ledger touch (the linter-notice count).
+`git diff 4b2f46d HEAD` touches only lcft-51's files (`OrderBound.lean`, the `\leanok` pair on
+`thm:card-h2-dvd-abstract`, lcft-51's task file) plus the baseline, dashboard and ledger.
+`git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is empty: the lcft-52 Lean is still the approved
+revision, and **no signature moved**. `git diff 3d46076 HEAD -- LocalClassFieldTheory blueprint`
+is exactly `Order.lean` plus the `thm:exists-tateTrivial-units-subgroup` node. `origin/main` in
+this worktree is still stale (`bdc7e05`), so `origin/main...HEAD` also shows the lcft-30 and lcft-51
+hunks. Each of those was approved in its own entries above.
+
+**Gate.** The reviewer re-ran it on `dca0745` and got `LOCAL-CFT GATE PASS`. The axiom sweep
+covers 432 decls, 83 of which reach `sorryAx`. Anchoring and naming are OK. There are 68
+standard-linter notices, all `declaration uses 'sorry'`. Census 70 ≤ baseline 70.
+`generate.py` reproduces the committed `SUMMARY.md` byte-identically, and the mirror table at
+the top of this file matches it (70 sorries in 11 files; strict 0; soft 10 =
+Order 5 · Layers 3 · Galois 2). The working tree is clean after the gate.
+
+**Merge resolution check.** The worker kept both sides' Part III entries. The baseline was
+tightened to 70 (= 71 on `3d46076` − 1). `OrderBound.lean` and its blueprint node are
+byte-identical to `main@3d46076`. `annotations.json` carries the same eight keys as at `ae57a8b`.
+
+**Faithfulness, stack, copying, genuineness, quality.** These are unchanged from the three earlier
+lcft-52 entries, because no lcft-52 Lean moved. `exists_tateTrivial_unitsSubgroup` still matches
+`thm:exists-tateTrivial-units-subgroup`: an open, finite-index, `Gal(L/K)`-stable
+`Subrepresentation` of `integerUnitsRep K L`, with CFT_clean's `TateTrivial` (every subgroup,
+every `q ∈ ℤ`). The proof is the blueprint route (normal-basis lattice, `N = 3k+1`, graded pieces
+`≅ Ind_G(𝒪[K]/ϖ)`, `tateTrivial_of_isComplete_filtration`). It has no sorried helpers, and the
+gate's axiom sweep confirms it is axiom-clean. The `\leanok` is earned.
+
+**Debt.**
+- Added: none. Removed: none. `annotations.json` is unchanged.
+- **Net delta vs `main@3d46076`: strict 0 → 0, soft 5 → 10 (+5, all `InvariantMap.Order`).**
+  These are the same five sites as at `1ec9460`. Four are idiomatic `convert` closers
+  (`removable:false, cause:idiomatic`). One `Rep.mkIso` `change` is removable, with the
+  verified `hsq` + `simp only` fix (Part II, "Subquotient compatibilities").
+- Frontier: **71 → 70** (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** Local `main` has moved again, to `8c5e8ed`: lcft-20 landed, `Unramified.Basic`
+changed, census 69, soft 5. `git merge-tree --write-tree HEAD main` auto-merges every Lean file and
+`content.tex`. The only conflicts are in `TechDebt.md` (keep both sides' Part III entries),
+`dashboard/SUMMARY.md` (regenerate) and `scripts/.sorry-baseline`. The expected merged census is
+**68** (69 − 1), with soft 10. This is the fifth review of an unchanged lcft-52 proof. **Land it at
+the next merge slot rather than doing another re-merge-and-re-review cycle.** The orchestrator can
+resolve those three trivially at merge time.
+
 ---
 
 # Part IV — Mathlib TODOs
