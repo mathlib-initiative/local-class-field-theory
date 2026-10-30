@@ -265,16 +265,175 @@ theorem unramifiedOfDegree_le_iff {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
     | zero => simp
     | succ k ih => rw [Nat.mul_succ, pow_add, pow_mul, ih, hx]
 
+omit [IsSepClosure K Ω] in
+/-- `K₀ = K`: the polynomial `X ^ (q ^ 0) - X` is zero, so it has no roots. -/
+-- blueprint: thm:gal-max-unramified
+theorem unramifiedOfDegree_zero : unramifiedOfDegree K Ω 0 = ⊥ := by
+  simp [unramifiedOfDegree]
+
+/-- `Kₙ / K` is Galois for every `n` (a splitting field of the separable `X ^ (q ^ n) - X` for
+`n ≥ 1`, and `K₀ = K`). -/
+-- blueprint: thm:gal-max-unramified
+instance isGalois_unramifiedOfDegree (n : ℕ) : IsGalois K (unramifiedOfDegree K Ω n) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · rw [unramifiedOfDegree_zero]
+    infer_instance
+  · have := isSplittingField_unramifiedOfDegree K Ω hn
+    exact IsGalois.of_separable_splitting_field (separable_X_pow_card_pow_sub_X K hn)
+
 /-- `Kⁿʳ / K` is Galois. -/
 -- blueprint: thm:gal-max-unramified
-theorem isGalois_maximalUnramified : IsGalois K (maximalUnramified K Ω) :=
-  sorry
+theorem isGalois_maximalUnramified : IsGalois K (maximalUnramified K Ω) := by
+  have : Normal K (maximalUnramified K Ω) := IntermediateField.normal_iSup K Ω _
+  exact IsGalois.mk
+
+/-- The family `n ↦ Kₙ` is directed: `Kₘ, Kₙ ⊆ Kₘₙ`. -/
+-- blueprint: thm:gal-max-unramified
+theorem directed_unramifiedOfDegree : Directed (· ≤ ·) (unramifiedOfDegree K Ω) := by
+  intro m n
+  rcases eq_or_ne m 0 with rfl | hm
+  · exact ⟨n, by rw [unramifiedOfDegree_zero]; exact bot_le, le_rfl⟩
+  rcases eq_or_ne n 0 with rfl | hn
+  · exact ⟨m, le_rfl, by rw [unramifiedOfDegree_zero]; exact bot_le⟩
+  exact ⟨m * n, (unramifiedOfDegree_le_iff K Ω hm (mul_ne_zero hm hn)).2 (dvd_mul_right _ _),
+    (unramifiedOfDegree_le_iff K Ω hn (mul_ne_zero hm hn)).2 (dvd_mul_left _ _)⟩
+
+omit [IsSepClosure K Ω] in
+/-- For `L / K` finite Galois, `Frob_{L/K}` acts on the roots of `X ^ N - X` (`N > 1`,
+`N ∈ 𝓂[L]`) as `x ↦ x ^ q`: both `Frob_{L/K}(x)` and `x ^ q` are roots of `X ^ N - X`, congruent
+modulo `𝓂[L]`, and distinct roots have distinct residues. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobenius_apply_of_pow_eq_self (L : Type) [Field L] [ValuativeRel L] [Algebra K L]
+    [ValuativeExtension K L] [FiniteDimensional K L] [TopologicalSpace L]
+    [IsNonarchimedeanLocalField L] [IsGalois K L] {N : ℕ} (hN1 : 1 < N)
+    (hN : (N : 𝒪[L]) ∈ 𝓂[L]) {x : L} (hx : x ^ N = x) :
+    frobenius K L x = x ^ Nat.card 𝓀[K] := by
+  have hxi := mem_integer_of_pow_eq_self L hN1 hx
+  have h := isArithFrobAt_frobenius K L ⟨x, hxi⟩
+  rw [← Ideal.over_def 𝓂[L] 𝓂[K]] at h
+  have hx' : (⟨x, hxi⟩ : 𝒪[L]) ^ N = ⟨x, hxi⟩ := Subtype.ext hx
+  have hσ : ((frobenius K L • (⟨x, hxi⟩ : 𝒪[L])) ^ N) = frobenius K L • (⟨x, hxi⟩ : 𝒪[L]) := by
+    rw [← smul_pow', hx']
+  have := IsLocalRing.eq_of_pow_eq_self_of_sub_mem hN hσ
+    (s := (⟨x, hxi⟩ : 𝒪[L]) ^ Nat.card 𝓀[K]) (by rw [← pow_mul, mul_comm, pow_mul, hx']) h
+  exact congrArg Subtype.val this
+
+/-- `Frob_{Kₙ/K}` (for the canonical local field structure on `Kₙ`) as a `K`-embedding
+`Kₙ → Kⁿʳ`. -/
+-- blueprint: thm:gal-max-unramified
+noncomputable def frobeniusUnramifiedOfDegreeHom (n : ℕ) :
+    unramifiedOfDegree K Ω n →ₐ[K] maximalUnramified K Ω :=
+  letI := valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  letI := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω n)
+  haveI := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω n)
+  haveI := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n)).comp
+    (frobenius K (unramifiedOfDegree K Ω n) :
+      unramifiedOfDegree K Ω n →ₐ[K] unramifiedOfDegree K Ω n)
+
+/-- On a root `x` of `X ^ (q ^ m) - X`, `Frob_{Kₙ/K}(x) = x ^ q`. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobenius_unramifiedOfDegree_apply_of_mem_rootSet {n m : ℕ}
+    [ValuativeRel (unramifiedOfDegree K Ω n)] [TopologicalSpace (unramifiedOfDegree K Ω n)]
+    [IsNonarchimedeanLocalField (unramifiedOfDegree K Ω n)]
+    [ValuativeExtension K (unramifiedOfDegree K Ω n)] {x : unramifiedOfDegree K Ω n}
+    (hx : (x : Ω) ∈ (X ^ (Nat.card 𝓀[K] ^ m) - X : K[X]).rootSet Ω) :
+    (frobenius K (unramifiedOfDegree K Ω n) x : Ω) = (x : Ω) ^ Nat.card 𝓀[K] := by
+  have hq : 1 < Nat.card 𝓀[K] := Finite.one_lt_card
+  have hm : m ≠ 0 := by
+    rintro rfl
+    simp at hx
+  rw [mem_rootSet, map_sub, map_pow, aeval_X, sub_eq_zero] at hx
+  have hx' : x ^ (Nat.card 𝓀[K] ^ m) = x := Subtype.ext hx.2
+  have hN : ((Nat.card 𝓀[K] ^ m : ℕ) : 𝒪[unramifiedOfDegree K Ω n]) ∈
+      𝓂[unramifiedOfDegree K Ω n] := by
+    rw [Nat.cast_pow]
+    exact Ideal.pow_mem_of_mem _ (natCast_card_residueField_mem_maximalIdeal K _) _
+      (Nat.pos_of_ne_zero hm)
+  rw [frobenius_apply_of_pow_eq_self K _ (Nat.one_lt_pow hm hq) hN hx']
+  rfl
+
+omit [IsSepClosure K Ω] in
+/-- A `K`-algebra map out of `Kₙ` is determined by its values on the roots of
+`X ^ (q ^ n) - X`. -/
+-- blueprint: thm:gal-max-unramified
+theorem unramifiedOfDegree_algHom_ext {B : Type*} [Ring B] [Algebra K B] {n : ℕ}
+    {φ₁ φ₂ : unramifiedOfDegree K Ω n →ₐ[K] B}
+    (h : ∀ x : unramifiedOfDegree K Ω n,
+      (x : Ω) ∈ (X ^ (Nat.card 𝓀[K] ^ n) - X : K[X]).rootSet Ω → φ₁ x = φ₂ x) :
+    φ₁ = φ₂ :=
+  IntermediateField.adjoin_algHom_ext K fun x hx => h ⟨x, _⟩ hx
+
+/-- `Frob_{Kₙ/K}` does not depend on the chosen local field structure on `Kₙ`. -/
+-- blueprint: thm:gal-max-unramified
+theorem coe_frobenius_unramifiedOfDegree_apply {n : ℕ}
+    [ValuativeRel (unramifiedOfDegree K Ω n)] [TopologicalSpace (unramifiedOfDegree K Ω n)]
+    [IsNonarchimedeanLocalField (unramifiedOfDegree K Ω n)]
+    [ValuativeExtension K (unramifiedOfDegree K Ω n)] (x : unramifiedOfDegree K Ω n) :
+    (frobenius K (unramifiedOfDegree K Ω n) x : Ω) =
+      (frobeniusUnramifiedOfDegreeHom K Ω n x : Ω) := by
+  have key : (unramifiedOfDegree K Ω n).val.comp
+      (frobenius K (unramifiedOfDegree K Ω n) : unramifiedOfDegree K Ω n →ₐ[K] _) =
+      (maximalUnramified K Ω).val.comp (frobeniusUnramifiedOfDegreeHom K Ω n) := by
+    refine unramifiedOfDegree_algHom_ext K Ω fun y hy => ?_
+    simp only [AlgHom.comp_apply, IntermediateField.coe_val, AlgEquiv.coe_toAlgHom]
+    rw [frobenius_unramifiedOfDegree_apply_of_mem_rootSet K Ω hy]
+    let := valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+    let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω n)
+    have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω n)
+    have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+    exact (frobenius_unramifiedOfDegree_apply_of_mem_rootSet K Ω hy).symm
+  exact DFunLike.congr_fun key x
+
+/-- The Frobenii `Frob_{Kₙ/K}` are compatible. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobeniusUnramifiedOfDegreeHom_comp_inclusion {m n : ℕ}
+    (h : unramifiedOfDegree K Ω m ≤ unramifiedOfDegree K Ω n) :
+    (frobeniusUnramifiedOfDegreeHom K Ω n).comp (IntermediateField.inclusion h) =
+      frobeniusUnramifiedOfDegreeHom K Ω m := by
+  refine unramifiedOfDegree_algHom_ext K Ω fun y hy => ?_
+  apply Subtype.ext
+  let := valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω n)
+  have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω n)
+  have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  let := valuativeRelOfFinite K (unramifiedOfDegree K Ω m)
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω m)
+  have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω m)
+  have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω m)
+  rw [AlgHom.comp_apply, ← coe_frobenius_unramifiedOfDegree_apply,
+    ← coe_frobenius_unramifiedOfDegree_apply,
+    frobenius_unramifiedOfDegree_apply_of_mem_rootSet K Ω (x := IntermediateField.inclusion h _) hy,
+    frobenius_unramifiedOfDegree_apply_of_mem_rootSet K Ω hy]
+  rfl
+
+/-- `Frob ∈ Gal(Kⁿʳ/K)` as a `K`-algebra endomorphism of `Kⁿʳ`, glued from the compatible system
+`Frob_{Kₙ/K}` over the directed union `Kⁿʳ = ⋃ₙ Kₙ`. -/
+-- blueprint: thm:gal-max-unramified
+noncomputable def frobeniusMaximalUnramifiedHom :
+    maximalUnramified K Ω →ₐ[K] maximalUnramified K Ω :=
+  Subalgebra.iSupLift (fun n => (unramifiedOfDegree K Ω n).toSubalgebra)
+    (fun m n => (directed_unramifiedOfDegree K Ω m n).imp fun _ h => h)
+    (frobeniusUnramifiedOfDegreeHom K Ω)
+    (fun _ _ h => (frobeniusUnramifiedOfDegreeHom_comp_inclusion K Ω h).symm)
+    (maximalUnramified K Ω).toSubalgebra
+    (IntermediateField.toSubalgebra_iSup_of_directed (directed_unramifiedOfDegree K Ω)).le
+
+/-- `frobeniusMaximalUnramifiedHom` restricts to `Frob_{Kₙ/K}` on `Kₙ`. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobeniusMaximalUnramifiedHom_apply (n : ℕ) (x : unramifiedOfDegree K Ω n) :
+    frobeniusMaximalUnramifiedHom K Ω
+        (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) =
+      frobeniusUnramifiedOfDegreeHom K Ω n x :=
+  Subalgebra.iSupLift_mk (K := fun n => (unramifiedOfDegree K Ω n).toSubalgebra) x _
 
 /-- The Frobenius `Frob ∈ Gal(Kⁿʳ/K)`, the compatible system of the Frobenius elements
 `Frob_{Kₙ/K}`. -/
 -- blueprint: thm:gal-max-unramified
 noncomputable def frobeniusMaximalUnramified : Gal(maximalUnramified K Ω/K) :=
-  sorry
+  haveI := isGalois_maximalUnramified K Ω
+  AlgEquiv.ofBijective (frobeniusMaximalUnramifiedHom K Ω)
+    (Algebra.IsAlgebraic.algHom_bijective _)
 
 /-- `Frob` restricts to `Frob_{Kₙ/K}` on every `Kₙ`, `n ≥ 1` (for any compatible local-field
 structure on `Kₙ`): `Frob(x) = Frob_{Kₙ/K}(x)` for `x ∈ Kₙ ⊆ Kⁿʳ`. Since `Kⁿʳ = ⋃ₙ Kₙ`, this
@@ -292,8 +451,211 @@ theorem frobeniusMaximalUnramified_apply {n : ℕ} (hn : n ≠ 0)
     ((frobeniusMaximalUnramified K Ω
         (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) :
           maximalUnramified K Ω) : Ω) =
-      (frobenius K (unramifiedOfDegree K Ω n) x : Ω) :=
-  sorry
+      (frobenius K (unramifiedOfDegree K Ω n) x : Ω) := by
+  rw [coe_frobenius_unramifiedOfDegree_apply]
+  exact congrArg Subtype.val (frobeniusMaximalUnramifiedHom_apply K Ω n x)
+
+/-- `Frob ^ k` restricts to `Frob_{Kₙ/K} ^ k` on `Kₙ`, `n ≥ 1`. -/
+-- blueprint: thm:gal-max-unramified
+theorem zpow_frobeniusMaximalUnramified_apply {n : ℕ} (hn : n ≠ 0)
+    [ValuativeRel (unramifiedOfDegree K Ω n)] [TopologicalSpace (unramifiedOfDegree K Ω n)]
+    [IsNonarchimedeanLocalField (unramifiedOfDegree K Ω n)]
+    [ValuativeExtension K (unramifiedOfDegree K Ω n)] (k : ℤ) (x : unramifiedOfDegree K Ω n) :
+    (((frobeniusMaximalUnramified K Ω ^ k)
+        (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) :
+          maximalUnramified K Ω) : Ω) =
+      ((frobenius K (unramifiedOfDegree K Ω n) ^ k) x : Ω) := by
+  let ι : unramifiedOfDegree K Ω n →ₐ[K] maximalUnramified K Ω :=
+    IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n)
+  let H : Subgroup (Gal(maximalUnramified K Ω/K) × Gal(unramifiedOfDegree K Ω n/K)) :=
+    { carrier := {p | ∀ x, (p.1 (ι x) : Ω) = (p.2 x : Ω)}
+      mul_mem' := fun {a b} ha hb x => by
+        have : b.1 (ι x) = ι (b.2 x) := Subtype.ext (hb x)
+        change ((a.1 * b.1) (ι x) : Ω) = ((a.2 * b.2) x : Ω)
+        rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, this]
+        exact ha _
+      one_mem' := fun x => rfl
+      inv_mem' := fun {a} ha x => by
+        have : a.1 (ι (a.2⁻¹ x)) = ι x := Subtype.ext ((ha _).trans (by simp; rfl))
+        change ((a.1⁻¹) (ι x) : Ω) = ((a.2⁻¹) x : Ω)
+        rw [← this, AlgEquiv.aut_inv]
+        exact congrArg Subtype.val (a.1.symm_apply_apply _) }
+  have hF : (frobeniusMaximalUnramified K Ω, frobenius K (unramifiedOfDegree K Ω n)) ∈ H :=
+    fun x => frobeniusMaximalUnramified_apply K Ω hn x
+  exact H.zpow_mem hF k x
+
+/-- Every `σ ∈ Gal(Kⁿʳ/K)` restricts to an automorphism of `Kₙ`. -/
+-- blueprint: thm:gal-max-unramified
+theorem exists_algEquiv_restrict (σ : Gal(maximalUnramified K Ω/K)) (n : ℕ) :
+    ∃ τ : Gal(unramifiedOfDegree K Ω n/K), ∀ x : unramifiedOfDegree K Ω n,
+      ((σ (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) :
+        maximalUnramified K Ω) : Ω) = (τ x : Ω) := by
+  refine ⟨(σ.liftNormal Ω).restrictNormal (unramifiedOfDegree K Ω n), fun x => ?_⟩
+  have h1 := AlgEquiv.restrictNormal_commutes (σ.liftNormal Ω) (unramifiedOfDegree K Ω n) x
+  have h2 := AlgEquiv.liftNormal_commutes σ Ω
+    (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x)
+  simp only [IntermediateField.algebraMap_apply] at h1 h2
+  rw [h1, ← h2]
+  rfl
+
+/-- On each `Kₙ`, `n ≥ 1`, every `σ ∈ Gal(Kⁿʳ/K)` agrees with a power of `Frob`. -/
+-- blueprint: thm:gal-max-unramified
+theorem exists_zpow_frobeniusMaximalUnramified_eq (σ : Gal(maximalUnramified K Ω/K)) {n : ℕ}
+    (hn : n ≠ 0) : ∃ k : ℤ, ∀ x : unramifiedOfDegree K Ω n,
+      σ (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) =
+        (frobeniusMaximalUnramified K Ω ^ k)
+          (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) := by
+  let := valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω n)
+  have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω n)
+  have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  obtain ⟨τ, hτ⟩ := exists_algEquiv_restrict K Ω σ n
+  obtain ⟨k, hk⟩ : τ ∈ Subgroup.zpowers (frobenius K (unramifiedOfDegree K Ω n)) := by
+    rw [(isUnramified_unramifiedOfDegree K Ω hn).zpowers_frobenius]
+    trivial
+  refine ⟨k, fun x => Subtype.ext ?_⟩
+  rw [hτ, zpow_frobeniusMaximalUnramified_apply K Ω hn, ← hk]
+
+/-- Every finite subextension of `Kⁿʳ / K` lies in some `Kₙ`, `n ≥ 1`. -/
+-- blueprint: thm:gal-max-unramified
+theorem exists_le_unramifiedOfDegree (E : IntermediateField K (maximalUnramified K Ω))
+    [FiniteDimensional K E] :
+    ∃ n ≠ 0, ∀ y ∈ E, ((y : maximalUnramified K Ω) : Ω) ∈ unramifiedOfDegree K Ω n := by
+  let b := Module.finBasis K E
+  have hb : ∀ i, ∃ n, (((b i : E) : maximalUnramified K Ω) : Ω) ∈ unramifiedOfDegree K Ω n :=
+    fun i => Set.mem_iUnion.mp <| by
+      rw [← IntermediateField.coe_iSup_of_directed (directed_unramifiedOfDegree K Ω)]
+      exact ((b i : E) : maximalUnramified K Ω).2
+  choose N hN using hb
+  obtain ⟨z, hz⟩ := (directed_unramifiedOfDegree K Ω).finset_le (Finset.univ.image N)
+  obtain ⟨n, hn, hzn⟩ : ∃ n ≠ 0, unramifiedOfDegree K Ω z ≤ unramifiedOfDegree K Ω n := by
+    rcases eq_or_ne z 0 with rfl | hz0
+    · exact ⟨1, one_ne_zero, by rw [unramifiedOfDegree_zero]; exact bot_le⟩
+    · exact ⟨z, hz0, le_rfl⟩
+  refine ⟨n, hn, fun y hy => ?_⟩
+  let f : E →ₗ[K] Ω := ((maximalUnramified K Ω).val.comp E.val).toLinearMap
+  have h := Submodule.mem_map_of_mem (f := f) (b.mem_span ⟨y, hy⟩)
+  rw [Submodule.map_span, ← Set.range_comp] at h
+  refine (Submodule.span_le (p := Subalgebra.toSubmodule (unramifiedOfDegree K Ω n).toSubalgebra)
+    |>.mpr ?_) h
+  rintro _ ⟨i, rfl⟩
+  exact hzn (hz _ (Finset.mem_image_of_mem N (Finset.mem_univ i)) (hN i))
+
+/-- The powers of `Frob` are dense in `Gal(Kⁿʳ/K)`. -/
+-- blueprint: thm:gal-max-unramified
+theorem dense_zpowers_frobeniusMaximalUnramified :
+    Dense (Subgroup.zpowers (frobeniusMaximalUnramified K Ω) :
+      Set Gal(maximalUnramified K Ω/K)) := by
+  intro σ
+  rw [mem_closure_iff_nhds]
+  intro U hU
+  have hU' : (fun τ => σ * τ) ⁻¹' U ∈ nhds (1 : Gal(maximalUnramified K Ω/K)) :=
+    (continuous_const_mul σ).continuousAt.preimage_mem_nhds (by rwa [mul_one])
+  obtain ⟨E, hE, hEU⟩ := (krullTopology_mem_nhds_one_iff K _ _).mp hU'
+  obtain ⟨n, hn, hEn⟩ := exists_le_unramifiedOfDegree K Ω E
+  obtain ⟨k, hk⟩ := exists_zpow_frobeniusMaximalUnramified_eq K Ω σ hn
+  refine ⟨frobeniusMaximalUnramified K Ω ^ k, ?_, k, rfl⟩
+  have hmem : σ⁻¹ * frobeniusMaximalUnramified K Ω ^ k ∈ E.fixingSubgroup := by
+    rw [IntermediateField.mem_fixingSubgroup_iff]
+    intro y hy
+    have hy' : IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n)
+        ⟨(y : Ω), hEn y hy⟩ = y := rfl
+    rw [AlgEquiv.mul_apply, ← hy', ← hk, AlgEquiv.aut_inv]
+    exact σ.symm_apply_apply _
+  simpa using hEU hmem
+
+open ProfiniteGrp.ProfiniteCompletion in
+/-- The continuous homomorphism `Ẑ → Gal(Kⁿʳ/K)` extending `1 ↦ Frob` (universal property of the
+profinite completion). -/
+-- blueprint: thm:gal-max-unramified
+noncomputable def zHatToGalMaximalUnramified :
+    completion (GrpCat.of (Multiplicative ℤ)) →ₜ* Gal(maximalUnramified K Ω/K) :=
+  haveI := isGalois_maximalUnramified K Ω
+  (lift (P := InfiniteGalois.profiniteGalGrp K (maximalUnramified K Ω))
+    (GrpCat.ofHom (zpowersHom _ (frobeniusMaximalUnramified K Ω)))).hom
+
+open ProfiniteGrp.ProfiniteCompletion in
+/-- `Ẑ → Gal(Kⁿʳ/K)` sends (the image of) `k ∈ ℤ` to `Frob ^ k`. -/
+-- blueprint: thm:gal-max-unramified
+theorem zHatToGalMaximalUnramified_etaFn (k : Multiplicative ℤ) :
+    zHatToGalMaximalUnramified K Ω (etaFn (GrpCat.of (Multiplicative ℤ)) k) =
+      frobeniusMaximalUnramified K Ω ^ k.toAdd := by
+  have := isGalois_maximalUnramified K Ω
+  have h := congrArg (fun f => f.hom k)
+    (lift_eta (P := InfiniteGalois.profiniteGalGrp K (maximalUnramified K Ω))
+      (GrpCat.ofHom (zpowersHom _ (frobeniusMaximalUnramified K Ω))))
+  exact h
+
+/-- `Ẑ → Gal(Kⁿʳ/K)` is surjective: its image is compact, hence closed, and contains the dense
+subgroup generated by `Frob`. -/
+-- blueprint: thm:gal-max-unramified
+theorem zHatToGalMaximalUnramified_surjective :
+    Function.Surjective (zHatToGalMaximalUnramified K Ω) := by
+  have := isGalois_maximalUnramified K Ω
+  have hcl : IsClosed (Set.range (zHatToGalMaximalUnramified K Ω)) :=
+    (isCompact_range (zHatToGalMaximalUnramified K Ω).continuous).isClosed
+  have hsub : (Subgroup.zpowers (frobeniusMaximalUnramified K Ω) : Set _) ⊆
+      Set.range (zHatToGalMaximalUnramified K Ω) := by
+    rintro _ ⟨k, rfl⟩
+    exact ⟨_, zHatToGalMaximalUnramified_etaFn K Ω (Multiplicative.ofAdd k)⟩
+  intro σ
+  have h := closure_minimal hsub hcl
+  rw [(dense_zpowers_frobeniusMaximalUnramified K Ω).closure_eq] at h
+  exact h (Set.mem_univ σ)
+
+open ProfiniteGrp.ProfiniteCompletion in
+/-- `Ẑ → Gal(Kⁿʳ/K)` is injective: if `z ↦ 1` and `H ≤ ℤ` has index `n`, approximate `z` by
+`k ∈ ℤ` with `k ≡ z (mod H)` and `Frob ^ k` trivial on `Kₙ`; then `n = ord(Frob_{Kₙ/K}) ∣ k`, so
+`k ∈ H`. -/
+-- blueprint: thm:gal-max-unramified
+theorem zHatToGalMaximalUnramified_injective :
+    Function.Injective (zHatToGalMaximalUnramified K Ω) := by
+  have := isGalois_maximalUnramified K Ω
+  rw [injective_iff_map_eq_one]
+  intro z hz
+  apply Subtype.ext
+  funext H
+  set n := H.toSubgroup.index with hndef
+  have hn : n ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
+  have : DiscreteTopology ((diagram (GrpCat.of (Multiplicative ℤ))).obj H) := ⟨rfl⟩
+  let F : IntermediateField K (maximalUnramified K Ω) :=
+    IntermediateField.restrict (le_iSup (unramifiedOfDegree K Ω) n)
+  have : FiniteDimensional K F :=
+    LinearEquiv.finiteDimensional (IntermediateField.restrictAlgEquiv _).toLinearEquiv
+  let U := (fun y : completion (GrpCat.of (Multiplicative ℤ)) => y.val H) ⁻¹' {z.val H} ∩
+    zHatToGalMaximalUnramified K Ω ⁻¹' (F.fixingSubgroup : Set _)
+  have hU : IsOpen U := by
+    refine IsOpen.inter ?_ ?_
+    · exact (isOpen_discrete _).preimage ((continuous_apply H).comp continuous_subtype_val)
+    · exact F.fixingSubgroup_isOpen.preimage (zHatToGalMaximalUnramified K Ω).continuous
+  have hzU : z ∈ U := ⟨rfl, by simp [hz]⟩
+  obtain ⟨k, hkH, hkF⟩ := (denseRange (GrpCat.of (Multiplicative ℤ))).exists_mem_open hU ⟨z, hzU⟩
+  simp only [Set.mem_preimage, Set.mem_singleton_iff] at hkH hkF
+  rw [zHatToGalMaximalUnramified_etaFn] at hkF
+  let := valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω n)
+  have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω n)
+  have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω n)
+  have h1 : frobenius K (unramifiedOfDegree K Ω n) ^ Multiplicative.toAdd (α := ℤ) k = 1 := by
+    refine AlgEquiv.ext fun x => Subtype.ext ?_
+    rw [← zpow_frobeniusMaximalUnramified_apply K Ω hn]
+    have := (IntermediateField.mem_fixingSubgroup_iff _ _).mp hkF
+      (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x)
+      ((IntermediateField.mem_restrict _ _).mpr x.2)
+    rw [this]
+    rfl
+  have h2 := orderOf_dvd_iff_zpow_eq_one.mpr h1
+  rw [(isUnramified_unramifiedOfDegree K Ω hn).orderOf_frobenius,
+    finrank_unramifiedOfDegree K Ω hn] at h2
+  obtain ⟨j, hj⟩ := h2
+  have hkmem : k ∈ H.toSubgroup := by
+    have : k = ((Multiplicative.ofAdd (1 : ℤ)) ^ n) ^ j := by
+      apply (Multiplicative.toAdd (α := ℤ)).injective
+      simp [hj, mul_comm]
+    rw [this]
+    exact Subgroup.zpow_mem _ (Subgroup.pow_index_mem _ _) _
+  rw [← hkH]
+  exact (QuotientGroup.eq_one_iff k).mpr hkmem
 
 /-- `Gal(Kⁿʳ/K) ≅ Ẑ` as profinite groups, where `Ẑ` is the profinite completion of `ℤ`
 (written multiplicatively). -/
@@ -301,7 +663,41 @@ theorem frobeniusMaximalUnramified_apply {n : ℕ} (hn : n ≠ 0)
 noncomputable def galMaximalUnramifiedEquivZHat :
     Gal(maximalUnramified K Ω/K) ≃ₜ*
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of (Multiplicative ℤ)) :=
-  sorry
+  haveI := isGalois_maximalUnramified K Ω
+  let e := MulEquiv.ofBijective (zHatToGalMaximalUnramified K Ω)
+    ⟨zHatToGalMaximalUnramified_injective K Ω, zHatToGalMaximalUnramified_surjective K Ω⟩
+  let h := (zHatToGalMaximalUnramified K Ω).continuous.homeoOfEquivCompactToT2 (f := e.toEquiv)
+  ContinuousMulEquiv.symm
+    { e with
+      continuous_toFun := h.continuous
+      continuous_invFun := h.symm.continuous }
+
+/-- The isomorphism `Gal(Kⁿʳ/K) ≅ Ẑ` sends `Frob` to the image of the generator
+`Multiplicative.ofAdd (1 : ℤ)` of `ℤ`. -/
+-- blueprint: thm:gal-max-unramified
+theorem galMaximalUnramifiedEquivZHat_apply_frobenius :
+    galMaximalUnramifiedEquivZHat K Ω (frobeniusMaximalUnramified K Ω) =
+      ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
+        (Multiplicative.ofAdd (1 : ℤ)) := by
+  rw [galMaximalUnramifiedEquivZHat, ContinuousMulEquiv.symm_apply_eq]
+  exact ((zHatToGalMaximalUnramified_etaFn K Ω (Multiplicative.ofAdd (1 : ℤ))).trans
+    (zpow_one _)).symm
+
+/-- `Frob ≠ 1` in `Gal(Kⁿʳ/K)`: it restricts to `Frob_{K₂/K}`, of order `2`. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobeniusMaximalUnramified_ne_one : frobeniusMaximalUnramified K Ω ≠ 1 := by
+  intro h1
+  let := valuativeRelOfFinite K (unramifiedOfDegree K Ω 2)
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K Ω 2)
+  have := isNonarchimedeanLocalField_of_finite K (unramifiedOfDegree K Ω 2)
+  have := valuativeExtension_valuativeRelOfFinite K (unramifiedOfDegree K Ω 2)
+  have h2 : frobenius K (unramifiedOfDegree K Ω 2) = 1 := by
+    refine AlgEquiv.ext fun x => Subtype.ext ?_
+    rw [← frobeniusMaximalUnramified_apply K Ω two_ne_zero, h1]
+    rfl
+  have h3 := (isUnramified_unramifiedOfDegree K Ω two_ne_zero).orderOf_frobenius
+  rw [h2, orderOf_one, finrank_unramifiedOfDegree K Ω two_ne_zero] at h3
+  exact absurd h3 (by norm_num)
 
 /-- The isomorphism `Gal(Kⁿʳ/K) ≅ Ẑ` sends `Frob` to `1`. -/
 -- blueprint: thm:gal-max-unramified
@@ -309,6 +705,10 @@ theorem galMaximalUnramifiedEquivZHat_frobenius :
     galMaximalUnramifiedEquivZHat K Ω (frobeniusMaximalUnramified K Ω) =
       ProfiniteGrp.ProfiniteCompletion.etaFn (GrpCat.of (Multiplicative ℤ))
         (Multiplicative.ofAdd 1) :=
+  -- blueprint: thm:gal-max-unramified. Statement under review: `Multiplicative.ofAdd 1` elaborates
+  -- with `1` the identity of `↑(GrpCat.of (Multiplicative ℤ))`, so the right-hand side is `1` and
+  -- the statement is false (`frobeniusMaximalUnramified_ne_one`). The intended statement, with
+  -- `Multiplicative.ofAdd (1 : ℤ)`, is `galMaximalUnramifiedEquivZHat_apply_frobenius`.
   sorry
 
 end LocalField
