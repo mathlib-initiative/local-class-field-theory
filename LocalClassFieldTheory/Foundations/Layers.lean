@@ -51,8 +51,18 @@ noncomputable abbrev unitsRep : Rep ℤ G_K :=
 
 /-- `C_K` is a discrete `G_K`-module: the stabiliser of every element is open. -/
 -- blueprint: thm:units-rep-discrete
-theorem isDiscrete_unitsRep : ContinuousCohomology.IsDiscrete (unitsRep K) :=
-  sorry
+theorem isDiscrete_unitsRep : ContinuousCohomology.IsDiscrete (unitsRep K) := by
+  intro a
+  -- the stabiliser of `a` contains (equals) the stabiliser of the field element `(a : Kˢᵉᵖ)`,
+  -- which is open in the Krull topology since `Kˢᵉᵖ / K` is algebraic
+  convert stabilizer_isOpen_of_isIntegral (K := K) ((Additive.toMul a : (SeparableClosure K)ˣ) :
+    SeparableClosure K) using 1
+  ext σ
+  simp only [Set.mem_ofPred_eq, SetLike.mem_coe, MulAction.mem_stabilizer_iff]
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · exact congrArg (fun y : Additive (SeparableClosure K)ˣ => ((Additive.toMul y : _) :
+      SeparableClosure K)) h
+  · exact Additive.toMul.injective (Units.ext h)
 
 /-- `C_K^{G_K} = Kˣ`: the `G_K`-invariants of `C_K` are additively equivalent to `Kˣ` via the
 inclusion `K ⊆ Kˢᵉᵖ`. -/
@@ -68,13 +78,32 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
        map_add' := fun _ _ =>
         Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) } :
       Additive Kˣ →+ classInv (unitsRep K))
-    sorry).symm
+    ⟨fun x y h => by
+      have h' := congrArg (fun z : classInv (unitsRep K) =>
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+          SeparableClosure K)) h
+      exact Additive.toMul.injective (Units.ext ((algebraMap K (SeparableClosure K)).injective h')),
+    fun y => by
+      -- `Kˢᵉᵖ / K` is Galois, so a `G_K`-fixed element lies in `K` (`thm:krull-galois`)
+      obtain ⟨y, hy⟩ := y
+      let v : (SeparableClosure K)ˣ := Additive.toMul y
+      have hfix : ∀ σ : G_K, σ (v : SeparableClosure K) = v := fun σ =>
+        congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
+          SeparableClosure K)) (hy σ)
+      have hfix' : ∀ σ : G_K, σ ((v⁻¹ : (SeparableClosure K)ˣ) : SeparableClosure K) =
+          ((v⁻¹ : (SeparableClosure K)ˣ) : SeparableClosure K) := fun σ => by
+        rw [Units.val_inv_eq_inv_val, map_inv₀, hfix σ]
+      obtain ⟨a, ha⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed _).2 hfix
+      obtain ⟨b, hb⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed _).2 hfix'
+      have hab : a * b = 1 := (algebraMap K (SeparableClosure K)).injective (by
+        rw [map_mul, ha, hb, Units.mul_inv, map_one])
+      exact ⟨Additive.ofMul ⟨a, b, hab, (mul_comm b a).trans hab⟩,
+        Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
-/-- For a closed subgroup `U ≤ G_K` with fixed field `F_U`, the `U`-invariants of `C_K|_U` are
+/-- For a subgroup `U ≤ G_K` with fixed field `F_U`, the `U`-invariants of `C_K|_U` are
 additively equivalent to `F_Uˣ` via `F_U ⊆ Kˢᵉᵖ`. -/
 -- blueprint: thm:units-invariants
-noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
-    (hU : IsClosed (U : Set G_K)) :
+noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K) :
     classInv (Rep.res U.subtype (unitsRep K)) ≃+ Additive (fixedField U)ˣ :=
   (AddEquiv.ofBijective
     ({ toFun := fun x => ⟨Additive.ofMul (Units.map ((fixedField U).val : fixedField U →*
@@ -86,7 +115,26 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
        map_add' := fun _ _ =>
         Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) } :
       Additive (fixedField U)ˣ →+ classInv (Rep.res U.subtype (unitsRep K)))
-    sorry).symm
+    ⟨fun x y h => by
+      have h' := congrArg (fun z : classInv (Rep.res U.subtype (unitsRep K)) =>
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+          SeparableClosure K)) h
+      exact Additive.toMul.injective (Units.ext (Subtype.ext h')),
+    fun y => by
+      -- a `U`-fixed element of `Kˢᵉᵖ` lies in `F_U` by definition of the fixed field
+      obtain ⟨y, hy⟩ := y
+      let v : (SeparableClosure K)ˣ := Additive.toMul y
+      have hv : ∀ σ : U, σ.1 (v : SeparableClosure K) = v := fun σ =>
+        congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
+          SeparableClosure K)) (hy σ)
+      have h1 : (v : SeparableClosure K) ∈ fixedField U :=
+        (mem_fixedField_iff U _).2 fun σ hσ => hv ⟨σ, hσ⟩
+      have h2 : ((v⁻¹ : (SeparableClosure K)ˣ) : SeparableClosure K) ∈ fixedField U :=
+        (mem_fixedField_iff U _).2 fun σ hσ => by
+          rw [Units.val_inv_eq_inv_val, map_inv₀, hv ⟨σ, hσ⟩]
+      let w : (fixedField U)ˣ := ⟨⟨_, h1⟩, ⟨_, h2⟩, Subtype.ext (Units.mul_inv v),
+        Subtype.ext (Units.inv_mul v)⟩
+      exact ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext rfl⟩⟩).symm
 
 /-- For an open subgroup `U ≤ G_K`, the fixed field `F_U` is a finite extension of `K`. -/
 -- blueprint: thm:open-subgroup-fixed-field

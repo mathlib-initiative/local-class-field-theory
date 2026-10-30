@@ -77,3 +77,5 @@ notes: |
   baseline set to 82, dashboard regenerated (82 / 14 files).
   After merging local main again (post-lcft-15, main at 83): merged census 83 -> 81 (−2);
   baseline set to 81 via `--set-baseline`, dashboard regenerated (81 / 13 files).
+  After merging local main again (post-lcft-13 at `872c9e9`, main at 80): merged census 80 -> 78
+  (−2); baseline set to 78 via `--set-baseline`, dashboard regenerated (78 / 13 files). Gate PASS.
