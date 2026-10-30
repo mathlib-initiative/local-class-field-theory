@@ -628,11 +628,13 @@ unique. (Mathlib.)
 \begin{theorem}[Galois invariants of the integers]
 \label{thm:integer-isInvariant}
 \lean{LocalField.isInvariant_integer, LocalField.integerMulSemiringAction, LocalField.integer_smulCommClass}
+\leanok
 \uses{thm:finite-ext-local-field, thm:extension-valuation-unique}
 For $L/K$ finite Galois, $\Gal(L/K)$ acts on $\OO_L$ by ring automorphisms over $\OO_K$, and
 $\OO_L^{\Gal(L/K)} = \OO_K$ (\texttt{Algebra.IsInvariant} $\OO_K$ $\OO_L$ \texttt{Gal(L/K)}).
 \end{theorem}
 \begin{proof}
+\leanok
 Each $\sigma$ preserves the unique extended valuation, hence $\OO_L$. A fixed $x\in\OO_L$ lies in
 $K\cap\OO_L=\OO_K$.
 \end{proof}
@@ -640,6 +642,7 @@ $K\cap\OO_L=\OO_K$.
 \begin{definition}[Reduction of automorphisms]
 \label{def:gal-residue-hom}
 \lean{LocalField.galResidueHom, LocalField.mem_stabilizer_maximalIdeal}
+\leanok
 \uses{thm:integer-isInvariant, def:stabilizer-hom}
 For $L/K$ finite Galois, every $\sigma\in\Gal(L/K)$ preserves $\OO_L$ and $\mm_L$ and induces
 $\bar\sigma \in \Gal(\ell/k)$. This gives a homomorphism $\Gal(L/K)\to\Gal(\ell/k)$.
