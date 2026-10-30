@@ -36,9 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, task `lcft-13-units-rep` at the merge of `main` = `414f44a`
-(`lcft-11-extension-valuation` after `lcft-14` and `lcft-33`) into this branch; dashboard regenerated
-on the merged tree. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
+*Last synced: 2026-10-30, task `lcft-13-units-rep` at `80dcfaa` (the merge of `main` = `414f44a`,
+`lcft-11-extension-valuation` after `lcft-14` and `lcft-33`, into this branch); dashboard regenerated
+on that tree by the reviewer and byte-identical to the committed copy. Modules scanned: 17 (root
+aggregator + 16 content modules; 15 carry sorries). Local `main` has since moved to `fa5823d`
+(`lcft-50`), which this table does not yet include — see the latest lcft-13 log entry.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -1057,6 +1059,40 @@ full gate re-run on the merged tree, and the baseline is recomputed, not picked.
 frontier **84** (87 on `main` − 3 lcft-13), recomputed with `sorry_census.py --set-baseline`;
 dashboard regenerated; all log entries kept. Soft total 3 (lcft-14's two `change`s + this task's
 `convert`).
+
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `414f44a` (verdict approve)
+
+**Scope.** New since the previous approve: merge `80dcfaa` (local `main` = `414f44a`, lcft-11) and
+the ledger commit `55480e6`. `git diff main...HEAD` (merge base `414f44a`) is still exactly the
+lcft-13 work: the three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s
+(`def:units-rep`, `thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, one
+`convert` annotation, the task file. (`git diff origin/main...HEAD` still shows lcft-11's
+`Foundations/Basic.lean` work because the GitHub remote lags local `main`; that is not this task's
+diff.) The gate was re-run by the reviewer: `LOCAL-CFT GATE PASS` (304 decls swept, 96 reach
+`sorryAx`; every sorry anchored; no umbrella namespace; 81 linter notices, all the `sorry` echo).
+A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv` and
+`unitsRepInvariantsEquivFixedField` gives only `[propext, Classical.choice, Quot.sound]`, so the
+`\leanok`s stand. **Frontier: 87 (on `414f44a`) → 84** (lcft-13 delta −3, unchanged).
+
+**Checks re-done.** Statements re-read against the three nodes: faithful, with the explicit
+inclusion hom as data. Stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. Proofs
+use Mathlib `stabilizer_isOpen_of_isIntegral`, `InfiniteGalois.mem_range_algebraMap_iff_fixed` and
+`mem_fixedField_iff`; nothing is assumed, nothing copied. `python3 dashboard/generate.py` leaves
+the tree clean.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3 on the branch
+(lcft-14's two `change`s plus this task's `convert`; all removable, all annotated).
+
+**Merge note (next one).** Local `main` is now `fa5823d` (`lcft-50-units-invariants-iso`:
+`GroupCohomology/Galois.lean`, baseline 85, one more soft item in `Galois.lean`). `git merge-tree`
+shows the Lean and blueprint files auto-merging; `lcft-50` does not reference
+`unitsRepInvariantsEquivFixedField` (so the `hU` drop cannot break it). Conflicts are again only
+`TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. To resolve: recompute the
+baseline with `sorry_census.py --set-baseline` on the merged tree (expected **82** = 85 − 3),
+regenerate the dashboard (expected strict 0, soft 4 across 2 files: lcft-14's two `change`s,
+lcft-13's `convert`, lcft-50's item), keep every log entry from both sides, take the union of
+`annotations.json`, and re-sync the mirror table.
 
 ---
 
