@@ -28,36 +28,6 @@ cyclic Galois group the commutative structure is `IsCyclic.commGroup`, built fro
 
 open CategoryTheory ValuativeRel Module
 
-namespace groupCohomology
-
-/-- **Tate-triviality from a complete filtration.** Let `G` be finite and `M` a `G`-module with a
-decreasing filtration `F` by subrepresentations, `F 0 = ⊤`, which is separated and complete. If
-every graded piece `Fᵢ / Fᵢ₊₁` is Tate-trivial, then so is `M`: for each subgroup `H` the filtration
-restricts to `H`, so `Hⁿ(H, M) = 0` for `n ≥ 1` by
-`groupCohomology.isZero_of_isComplete_filtration`, and the vanishing criterion
-`groupCohomology.tateTrivial_of_groupCohomology_vanishing` concludes. -/
--- blueprint: thm:exists-tateTrivial-units-subgroup
-theorem tateTrivial_of_isComplete_filtration {G : Type} [Group G] [Finite G] (M : Rep ℤ G)
-    (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
-    (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
-    (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
-      ∃ x : M, ∀ i, f i - x ∈ F i)
-    (hgr : ∀ i, TateTrivial ((F i).subquotientRep (F (i + 1)))) : TateTrivial M := by
-  refine tateTrivial_of_groupCohomology_vanishing M fun H n hn => ?_
-  let FH : ℕ → Subrepresentation (Rep.res H.subtype M).ρ := fun i =>
-    ⟨(F i).toSubmodule, fun h _ hv => (F i).apply_mem_toSubmodule h hv⟩
-  have : NeZero n := ⟨hn.ne'⟩
-  refine isZero_of_isComplete_filtration (Rep.res H.subtype M) FH ?_ ?_ hsep hcomplete n hn
-    fun i => ?_
-  · exact Subrepresentation.toSubmodule_injective
-      ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)
-  · intro i j hij
-    exact hF hij
-  · have := hgr i H n
-    exact this.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ n).symm
-
-end groupCohomology
-
 /-- In a `MulArchimedean` linearly ordered group with zero, if `r < 1` then `γ * rᵐ ≤ 1` for
 all large `m`. -/
 theorem exists_pow_mul_le_one {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [MulArchimedean Γ]
