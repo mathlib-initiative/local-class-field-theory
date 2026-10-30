@@ -63,7 +63,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 
 (The two lcft-01 soft `change`s were retired in `a4f39be`; see Part II "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -706,8 +706,17 @@ because the iso is built from Mathlib's `IsGalois.normalBasis` and checked point
 
 **Dashboard at review:** regenerated, byte-identical to the committed
 [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** none.
-**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0. `annotations.json` is unchanged
-(empty, correct).
+**Debt removed:** none. **Net delta (this diff):** strict 0 → 0, soft unchanged. The diff does
+not touch `annotations.json`.
+
+**Post-merge re-review (`92fc565`, `main` = `5349243` merged in).** The branch was brought up to
+date by a merge of `main` after `lcft-14-layer-galois`. The merge touches no line of the lcft-33
+code. The reviewer re-ran the gate on the merged tree and got `LOCAL-CFT GATE PASS` (285 decls
+swept, 116 reach `sorryAx`, 89 standard-linter notices, all `declaration uses 'sorry'`). Frontier
+after the merge: 93 → 92. The task file's "98 -> 97" is the pre-merge count; the delta, −1, is
+the same. The regenerated dashboard is byte-identical to the committed copy. Soft debt stays at 2
+`change`s in `Foundations.Layers`. Both come from lcft-14 and are annotated as removable. lcft-33
+adds none. Strict 0 → 0, soft 2 → 2.
 
 **Lesson.** Factoring out the pointwise equivariance lemma kept the `Rep.mkIso` obligation to one
 `ext x τ; exact …` line, so no `change` was needed (cf. Part II "Soft debt"). The technique is
