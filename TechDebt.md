@@ -51,13 +51,12 @@ content modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 2 | 1 | Foundations.Basic 2 | 0 |
+| change / convert *(soft)* | 0 | 0 | — | 0 |
 
-**Open debt items (`module::marker::decl`):**
-- `LocalClassFieldTheory.Foundations.Basic::change::ker_addVal` (×2, soft, **removable**). Both
-  were added by lcft-10 (`bca7fc6`) and only restate a goal up to defeq. The reviewer checked the
-  replacement terms in a scratch copy; they are recorded in `dashboard/annotations.json` and in
-  Part II "Soft debt". They were sent back to the worker (lcft-10 review, request_changes).
+**Open debt items (`module::marker::decl`):** none. `Foundations.Basic::change::ker_addVal` (×2,
+soft, added by lcft-10 `bca7fc6`) was retired in the lcft-10 revision: both `change`s replaced by the
+reviewer-verified bare `rw`/`exact` terms, and the `dashboard/annotations.json` entry removed.
+(Mirror table above is from the `bca7fc6` review; the dashboard now reports soft 0.)
 
 Earlier soft items (`GaloisUnitsMap::change::galoisUnitsMap`,
 `Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` (Part III log).

@@ -54,6 +54,19 @@ section Valuation
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
+/-- Mathlib's `IsDiscreteValuationRing.addVal 𝒪[K]` is finite off zero. -/
+private lemma dvrAddVal_ne_top {x : 𝒪[K]} (hx : x ≠ 0) :
+    IsDiscreteValuationRing.addVal 𝒪[K] x ≠ ⊤ :=
+  (IsDiscreteValuationRing.addVal_eq_top_iff).not.mpr hx
+
+omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- Every unit of `K` is a fraction `a / b` of nonzero integers. -/
+private lemma exists_div_eq (z : Kˣ) : ∃ a b : 𝒪[K], a ≠ 0 ∧ b ≠ 0 ∧ (a : K) / b = z := by
+  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := 𝒪[K]) (z : K)
+  refine ⟨a, b, ?_, nonZeroDivisors.ne_zero hb, hab⟩
+  rintro rfl
+  exact z.ne_zero (by rw [← hab, map_zero, zero_div])
+
 /-- Well-definedness of `LocalField.addVal`: the integer `addVal a - addVal b` depends only on
 the fraction `a / b`. -/
 -- blueprint: def:normalized-valuation
@@ -70,54 +83,24 @@ theorem addVal_sub_addVal_eq {a b c d : 𝒪[K]} (ha : a ≠ 0) (hb : b ≠ 0) (
     simpa using h)
   have key := congrArg (IsDiscreteValuationRing.addVal 𝒪[K]) h'
   simp only [IsDiscreteValuationRing.addVal_mul] at key
-  have hfin : ∀ x : 𝒪[K], x ≠ 0 → IsDiscreteValuationRing.addVal 𝒪[K] x ≠ ⊤ := fun x hx ↦
-    (IsDiscreteValuationRing.addVal_eq_top_iff).not.mpr hx
   have := congrArg ENat.toNat key
-  rw [ENat.toNat_add (hfin a ha) (hfin d hd), ENat.toNat_add (hfin c hc) (hfin b hb)] at this
+  rw [ENat.toNat_add (dvrAddVal_ne_top K ha) (dvrAddVal_ne_top K hd),
+    ENat.toNat_add (dvrAddVal_ne_top K hc) (dvrAddVal_ne_top K hb)] at this
   omega
 
-/-- The normalised additive valuation `v_K : Kˣ → ℤ`, `v_K(x) = n` iff `x ∈ πⁿ 𝒪_Kˣ`.
-It is the extension of `IsDiscreteValuationRing.addVal 𝒪[K]` to `Kˣ = Frac(𝒪[K])ˣ`,
-`v_K(a / b) = addVal a - addVal b`; this defining compatibility is `LocalField.addVal_integer`.
-The value is computed on the representative `x = a / b` given by `IsFractionRing.div_surjective`;
-it does not depend on that choice (`LocalField.addVal_sub_addVal_eq`, `LocalField.addVal_div`). -/
+/-- The underlying function `Kˣ → ℤ` of `LocalField.addVal`: on `x = a / b`, with the
+representative `(a, b)` chosen by `IsFractionRing.div_surjective`, it is
+`addVal a - addVal b`. It does not depend on the representative (`LocalField.addValFun_div`). -/
 -- blueprint: def:normalized-valuation
-noncomputable def addVal (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
-    [IsNonarchimedeanLocalField K] : Additive Kˣ →+ ℤ :=
-  AddMonoidHom.mk' (fun x ↦
-    letI h := IsFractionRing.div_surjective (A := 𝒪[K]) ((x.toMul : Kˣ) : K)
-    ((IsDiscreteValuationRing.addVal 𝒪[K] h.choose).toNat : ℤ) -
-      (IsDiscreteValuationRing.addVal 𝒪[K] h.choose_spec.choose).toNat) <| by
-    intro x y
-    have rep : ∀ z : Kˣ, ∃ a b : 𝒪[K], a ≠ 0 ∧ b ≠ 0 ∧ (a : K) / b = z ∧
-        (letI h := IsFractionRing.div_surjective (A := 𝒪[K]) (z : K)
-        ((IsDiscreteValuationRing.addVal 𝒪[K] h.choose).toNat : ℤ) -
-          (IsDiscreteValuationRing.addVal 𝒪[K] h.choose_spec.choose).toNat) =
-        ((IsDiscreteValuationRing.addVal 𝒪[K] a).toNat : ℤ) -
-          (IsDiscreteValuationRing.addVal 𝒪[K] b).toNat := by
-      intro z
-      have h := IsFractionRing.div_surjective (A := 𝒪[K]) (z : K)
-      obtain ⟨hb, hab⟩ := h.choose_spec.choose_spec
-      refine ⟨_, _, ?_, nonZeroDivisors.ne_zero hb, hab, rfl⟩
-      rintro h0
-      exact z.ne_zero (by rw [← hab]; simp only [h0, map_zero, zero_div])
-    obtain ⟨a, b, ha, hb, hab, hx⟩ := rep x.toMul
-    obtain ⟨c, d, hc, hd, hcd, hy⟩ := rep y.toMul
-    obtain ⟨e, f, he, hf, hef, hxy⟩ := rep (x + y).toMul
-    simp only [toMul_add] at hxy hef
-    rw [hx, hy, hxy, addVal_sub_addVal_eq K he hf (mul_ne_zero ha hc) (mul_ne_zero hb hd)]
-    · rw [IsDiscreteValuationRing.addVal_mul, IsDiscreteValuationRing.addVal_mul,
-        ENat.toNat_add, ENat.toNat_add]
-      · push_cast; ring
-      all_goals exact (IsDiscreteValuationRing.addVal_eq_top_iff).not.mpr ‹_›
-    · rw [hef, Units.val_mul, ← hab, ← hcd]
-      push_cast
-      ring
+noncomputable def addValFun (x : Kˣ) : ℤ :=
+  let h := IsFractionRing.div_surjective (A := 𝒪[K]) (x : K)
+  ((IsDiscreteValuationRing.addVal 𝒪[K] h.choose).toNat : ℤ) -
+    (IsDiscreteValuationRing.addVal 𝒪[K] h.choose_spec.choose).toNat
 
-/-- `LocalField.addVal` computed on any fraction: `v_K(a / b) = addVal a - addVal b`. -/
+/-- `LocalField.addValFun` computed on any fraction: `v_K(a / b) = addVal a - addVal b`. -/
 -- blueprint: def:normalized-valuation
-theorem addVal_div {a b : 𝒪[K]} (ha : a ≠ 0) (hb : b ≠ 0) (x : Kˣ) (h : (a : K) / b = x) :
-    addVal K (Additive.ofMul x) =
+theorem addValFun_div {a b : 𝒪[K]} (ha : a ≠ 0) (hb : b ≠ 0) (x : Kˣ) (h : (a : K) / b = x) :
+    addValFun K x =
       ((IsDiscreteValuationRing.addVal 𝒪[K] a).toNat : ℤ) -
         (IsDiscreteValuationRing.addVal 𝒪[K] b).toNat := by
   have hx := IsFractionRing.div_surjective (A := 𝒪[K]) (x : K)
@@ -125,6 +108,38 @@ theorem addVal_div {a b : 𝒪[K]} (ha : a ≠ 0) (hb : b ≠ 0) (x : Kˣ) (h : 
   refine addVal_sub_addVal_eq K ?_ (nonZeroDivisors.ne_zero hd) ha hb (hcd.trans h.symm)
   rintro h0
   exact x.ne_zero (by rw [← hcd]; simp only [h0, map_zero, zero_div])
+
+/-- The normalised additive valuation `v_K : Kˣ → ℤ`, `v_K(x) = n` iff `x ∈ πⁿ 𝒪_Kˣ`.
+It is the extension of `IsDiscreteValuationRing.addVal 𝒪[K]` to `Kˣ = Frac(𝒪[K])ˣ`,
+`v_K(a / b) = addVal a - addVal b`; this defining compatibility is `LocalField.addVal_integer`.
+The underlying function is `LocalField.addValFun`; its value does not depend on the chosen
+representative (`LocalField.addVal_sub_addVal_eq`, `LocalField.addVal_div`). -/
+-- blueprint: def:normalized-valuation
+noncomputable def addVal (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] : Additive Kˣ →+ ℤ :=
+  AddMonoidHom.mk' (fun x ↦ addValFun K x.toMul) <| by
+    intro x y
+    obtain ⟨a, b, ha, hb, hab⟩ := exists_div_eq K x.toMul
+    obtain ⟨c, d, hc, hd, hcd⟩ := exists_div_eq K y.toMul
+    have hxy : ((a * c : 𝒪[K]) : K) / (b * d : 𝒪[K]) = (x + y).toMul := by
+      rw [toMul_add, Units.val_mul, ← hab, ← hcd]
+      push_cast
+      ring
+    rw [addValFun_div K ha hb _ hab, addValFun_div K hc hd _ hcd,
+      addValFun_div K (mul_ne_zero ha hc) (mul_ne_zero hb hd) _ hxy,
+      IsDiscreteValuationRing.addVal_mul, IsDiscreteValuationRing.addVal_mul,
+      ENat.toNat_add (dvrAddVal_ne_top K ha) (dvrAddVal_ne_top K hc),
+      ENat.toNat_add (dvrAddVal_ne_top K hb) (dvrAddVal_ne_top K hd)]
+    push_cast
+    ring
+
+/-- `LocalField.addVal` computed on any fraction: `v_K(a / b) = addVal a - addVal b`. -/
+-- blueprint: def:normalized-valuation
+theorem addVal_div {a b : 𝒪[K]} (ha : a ≠ 0) (hb : b ≠ 0) (x : Kˣ) (h : (a : K) / b = x) :
+    addVal K (Additive.ofMul x) =
+      ((IsDiscreteValuationRing.addVal 𝒪[K] a).toNat : ℤ) -
+        (IsDiscreteValuationRing.addVal 𝒪[K] b).toNat :=
+  addValFun_div K ha hb x h
 
 /-- The defining compatibility of `LocalField.addVal`: on a nonzero integer `x ∈ 𝒪[K]` it is
 Mathlib's `IsDiscreteValuationRing.addVal 𝒪[K]` (which is finite on `x ≠ 0`). -/
@@ -152,22 +167,16 @@ theorem addVal_surjective : Function.Surjective (addVal K) := by
 theorem ker_addVal :
     (addVal K).ker = Subgroup.toAddSubgroup (Units.map (𝒪[K].subtype : 𝒪[K] →* K)).range := by
   ext x
-  change addVal K x = 0 ↔ x.toMul ∈ (Units.map (𝒪[K].subtype : 𝒪[K] →* K)).range
-  rw [MonoidHom.mem_range]
-  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := 𝒪[K]) ((x.toMul : Kˣ) : K)
-  have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact x.toMul.ne_zero (by rw [← hab, map_zero, zero_div])
+  rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, MonoidHom.mem_range]
+  obtain ⟨a, b, ha0, hb0, hab⟩ := exists_div_eq K x.toMul
   have hv := addVal_div K ha0 hb0 x.toMul hab
   rw [ofMul_toMul] at hv
   rw [hv]
   constructor
   · intro h0
-    have hfin : ∀ y : 𝒪[K], y ≠ 0 → IsDiscreteValuationRing.addVal 𝒪[K] y ≠ ⊤ := fun y hy ↦
-      (IsDiscreteValuationRing.addVal_eq_top_iff).not.mpr hy
     have heq : IsDiscreteValuationRing.addVal 𝒪[K] a = IsDiscreteValuationRing.addVal 𝒪[K] b := by
-      rw [← ENat.natCast_toNat (hfin a ha0), ← ENat.natCast_toNat (hfin b hb0)]
+      rw [← ENat.natCast_toNat (dvrAddVal_ne_top K ha0),
+        ← ENat.natCast_toNat (dvrAddVal_ne_top K hb0)]
       exact congrArg _ (by omega)
     obtain ⟨u, hu⟩ := (IsDiscreteValuationRing.addVal_eq_iff_associated a b).mp heq
     refine ⟨u⁻¹, Units.ext ?_⟩
@@ -175,9 +184,7 @@ theorem ker_addVal :
       rw [← hu, mul_comm a, ← mul_assoc, Units.inv_mul, one_mul]
     have hbK : (b : K) ≠ 0 := by simpa using hb0
     rw [Units.coe_map, ← hab]
-    change (((u⁻¹ : 𝒪[K]ˣ) : 𝒪[K]) : K) = (a : K) / (b : K)
-    rw [eq_div_iff hbK]
-    exact congrArg ((↑) : 𝒪[K] → K) hu'
+    exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')
   · rintro ⟨u, hu⟩
     have := addVal_div K u.ne_zero one_ne_zero x.toMul (by rw [← hu]; simp)
     rw [ofMul_toMul] at this
