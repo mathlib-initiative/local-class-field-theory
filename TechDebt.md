@@ -36,16 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the reviewer re-review of `a3dda6e`, the worker merge of local `main`
-`07406e9` (lcft-52, census 41) into `lcft-35-units-filtration-graded` (`feb8c1a`); dashboard
-regenerated on the merged tree (byte-identical). Census 38 =
-41 on `main` − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 38. Soft 17 = 14 on
-`main` + 3 (lcft-35, UnitsCohomology.Basic). Modules scanned: 17 (root aggregator + 16 content
-modules; 7 carry sorries).*
+*Last synced: 2026-10-30, at the reviewer review of `205563b` (lcft-36, on top of the approved
+lcft-35 branch `8bd117f`); dashboard regenerated on the branch head (byte-identical). Census 36 =
+41 on `main@07406e9` − 3 (lcft-35) − 2 (lcft-36), UnitsCohomology.Basic 6 → 1 (only
+`norm_units_surjective`, lcft-37, remains). Baseline tightened to 36. Soft 17 = 14 on `main` + 3
+(lcft-35, UnitsCohomology.Basic); lcft-36 adds none. Modules scanned: 17 (root aggregator + 16
+content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 38 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 | n/a |
+| sorries (frontier) | 36 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -184,7 +184,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge); on the lcft-36 branch 34 at `205563b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -5706,6 +5706,64 @@ replacement terms (mirror open items). **Net delta of this re-review:** strict 0
 (d) — an anchored `unitsFiltration_antitone` plus the complete/separated clauses — should land
 with lcft-36, which consumes them.
 
+### 2026-10-30 — task lcft-36-units-cohomologically-trivial (review; verdict approve)
+
+**Scope.** Worker commit `205563b` on top of the approved lcft-35 branch head `8bd117f` (`origin/main`
+= `07406e9` is its merge base, so `git diff origin/main...HEAD` also shows the already-approved
+lcft-35 work; the lcft-36 contribution is `git show 205563b`). Files: `UnitsCohomology/Basic.lean`
+(+140), `InvariantMap/Order.lean` (−30: `groupCohomology.tateTrivial_of_isComplete_filtration`
+moved verbatim into `UnitsCohomology/Basic.lean`, `_root_`-qualified, because `Order` imports
+`Basic` and lcft-36 needs it upstream), `content.tex` (`thm:units-cohomologically-trivial` and
+`thm:units-unramified-iso` `\leanok`, helper anchors, a proof env for the latter), baseline
+38 → 36, `SUMMARY.md`, the task file.
+
+**Gate.** Re-run by the reviewer on `205563b`: `LOCAL-CFT GATE PASS` (build 5163 jobs; census
+36 ≤ 36; dashboard fresh; axiom sweep 570 decls, 45 reach `sorryAx`; anchoring and naming OK;
+34 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms` by the reviewer:
+`IsUnramified.tateTrivial_integerUnits`, `IsUnramified.groupCohomologyUnitsIso`,
+`IsUnramified.isIso_map_unitsShortComplex_g`, `tateTrivial_of_isComplete_filtration`,
+`exists_forall_sub_mem_unitsFiltration`, `TateTrivial.of_iso_res` — all
+`[propext, Classical.choice, Quot.sound]`.
+
+**Checks.** Both headline types are the scaffold's, unchanged. New helpers checked against their
+nodes: `unitsFiltration_zero` (`U⁰ = ⊤`), `unitsFiltration_antitone`,
+`eq_zero_of_forall_mem_unitsFiltration` (Krull, `Ideal.iInf_pow_eq_bot_of_isLocalRing`) and
+`exists_forall_sub_mem_unitsFiltration` (via `IsPrecomplete.prec` on `𝒪[L]`) are exactly the
+"decreasing, separated, complete" clauses of `def:units-filtration`, in the form
+`tateTrivial_of_isComplete_filtration` consumes. `TateTrivial.isZero_groupCohomology_res`
+(Tate-trivial ⇒ `Hⁿ(H, f^*A) = 0`, `n ≥ 1`, `f` injective) and `TateTrivial.of_iso_res`
+(transport along an injective hom + `A ≅ f^*B`) are the "transported along the group isomorphism"
+step of the node's proof. `isIso_map_unitsShortComplex_g` is mono/epi from the long exact sequence
+with `Hⁿ(𝒪ˣ) = Hⁿ⁺¹(𝒪ˣ) = 0`, as in the new proof env. CFT_clean `TateTrivial`/`TateCohomology`
+stack throughout; no copying; no Lubin–Tate. Statement faithfulness, stack, copying, genuineness,
+quality: PASS.
+
+**Reviewer measurements (scratch copies, `lake env lean` with the lakefile options).**
+- Deleting `let := IsTopologicalAddGroup.rightUniformSpace L` / `isUniformAddGroup_of_addCommGroup`
+  in `exists_forall_sub_mem_unitsFiltration` fails: `IsPrecomplete 𝓂[L] ↥𝒪[L]` is not
+  synthesised. Load-bearing. This is now the **fourth** copy of the idiom (Foundations.Basic,
+  InvariantMap.Order, Unramified.Basic, UnitsCohomology.Basic). See the new repo-internal
+  follow-up in Part IV.
+- Deleting the two `let : Field (𝒪 ⧸ 𝓂) := Ideal.Quotient.field _` in `tateTrivial_integerUnits`
+  makes elaboration time out at `whnf` (200000 heartbeats). Load-bearing, the repo's existing
+  residue-field idiom (Unramified.Basic, MaximalUnramified).
+
+**Non-blocking follow-ups.**
+(a) `tateTrivial_of_isComplete_filtration` is still anchored (`-- blueprint:` comment and `\lean{}`)
+in `thm:exists-tateTrivial-units-subgroup`. That node is downstream of the lemma's new home and its
+new consumer `thm:units-cohomologically-trivial`. Re-anchor it to `thm:complete-filtration` (it is
+that node's Tate-trivial corollary), whose `\uses` both consumers already list.
+(b) The four filtration-property lemmas would sit more naturally in `def:units-filtration`'s
+`\lean{}` list (they are its stated clauses) than in `thm:units-cohomologically-trivial`'s.
+(c) Factor the uniform-space idiom into one lemma (Part IV entry below).
+
+**Debt.** Added: none (no scanner marker in the lcft-36 hunks; soft count unchanged). Removed: none.
+The three lcft-35 soft `change` sites stay open, annotated `removable:true`. `annotations.json`
+needs no new key. **Net delta of this contribution:** strict 0 → 0, soft 17 → 17.
+**Net delta vs `main@07406e9`:** strict 0 → 0, soft 14 → 17 (+3, all lcft-35).
+**Frontier:** 38 → 36 (−2, lcft-36); 41 → 36 vs `main`. lcft-35 follow-up (d) (anchored
+antitone/complete/separated clauses) is discharged by this task.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -5793,6 +5851,19 @@ other Mathlib users, not a PR of one of our theorems.*
   `exists_pow_eq_self_sub_mem_of_isAdicComplete`) and `Ideal.smodEq_pow_smul_top_iff`.
   Even before upstreaming, a prebuilt `Henselian.olean` lets the first three collapse onto Mathlib.
 - **Status.** Not opened. Spotted in the lcft-21 review.
+
+### Repo-internal follow-up (not Mathlib): one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36 review)*
+
+- **Change.** In `Foundations/Basic.lean`, add
+  `theorem LocalField.isAdicComplete_maximalIdeal : IsAdicComplete 𝓂[K] 𝒪[K]`. Its proof is the
+  two-line `let := IsTopologicalAddGroup.rightUniformSpace K` /
+  `have := isUniformAddGroup_of_addCommGroup (G := K)` then `inferInstance`. It could be a scoped
+  instance if a global one loops.
+- **Retires here.** The four in-proof copies of that idiom (`Foundations.Basic`,
+  `InvariantMap.Order`, `Unramified.Basic`, `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`).
+  The reviewer measured the lcft-36 copy as load-bearing: `IsPrecomplete 𝓂[L] ↥𝒪[L]` fails without it.
+- **Upstream angle.** Mathlib could ship this for `IsNonarchimedeanLocalField` directly (the
+  uniform structure is canonical), so that it becomes an instance.
 
 ### Repo-internal follow-up (not Mathlib): `Subrepresentation.subquotient_apply_mk`
 
