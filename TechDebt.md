@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the merge of `main` (`ccf304e`-era `main`, after `lcft-34-complete-filtration`) into the
+*Last synced: 2026-10-30, re-verified by the reviewer at `eadbc1a`, the merge of `main` (`7ee9c9e`, after `lcft-34-complete-filtration`) into the
 `lcft-32-finite-field-units-trivial` branch (worker merge; dashboard regenerated on the merge tree). Merged deltas on top of
 `main`: GroupCohomology.Galois −1 (`lcft-32`). Baseline tightened to 83 with `sorry_census.py --set-baseline`.
 Modules scanned: 17 (root aggregator + 16 content modules; 13 carry sorries).*
@@ -1486,6 +1486,37 @@ notes 1–3 of the first lcft-34 entry:
 
 The task file's `notes:` still quotes the pre-merge census ("98 → 97"); the true merged delta is
 85 → 84.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (fifth re-review, after merge of lcft-34; verdict approve)
+
+**Scope.** Merge commit `eadbc1a` merges local `main` at `7ee9c9e` (after
+`lcft-34-complete-filtration`) into the branch. `origin/main` is still stale (`0583c5b`), so the
+review diffed against local `main` (merge-base `7ee9c9e`). `git diff main...HEAD` is the same
+lcft-32 contribution approved at `43006c3`: the proof of `FiniteField.tateTrivial_units`, its three
+imports, the lcft-50 `mem_unitsInvariants_iff` cleanup, the blueprint edits, the baseline, the
+annotation and the task file. `git diff 43006c3 HEAD` touches only lcft-34 files
+(`Filtration.lean`, the `thm:complete-filtration` node, its task file) and reviewer-owned files.
+The Lean in `GroupCohomology/Galois.lean` has not changed since the last approval.
+
+**Gate.** Re-run on `eadbc1a`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 316 decls, 95 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+80 standard-linter notices, all `declaration uses 'sorry'`. Census 83 ≤ baseline 83. Regenerating
+the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries.
+`FiniteField.tateTrivial_units` matches `thm:finite-field-units-trivial`. The proof is real: it
+uses `tateTrivial_of_groupCohomology_vanishing`, Mathlib's cyclic periodic complex, finite-field
+norm surjectivity and cyclic Hilbert 90, and it has no sorried helper. Nothing was copied.
+
+**Debt.** Added: none. Removed: none. **Net delta vs `main`: strict 0 → 0, soft 4 → 4.** The
+merge brought no soft sites; the two lcft-32 `change`s were already in the count. Frontier vs
+`main@7ee9c9e`: **84 → 83** (−1, `GroupCohomology.Galois`). The mirror table above (synced at this
+merge) agrees with the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking).** The two `change`s in `FiniteField.tateTrivial_units` have had
+reviewer-verified `exact` replacements since `43006c3`, and they have now survived two merges
+without being applied. This is the cheapest soft-debt retirement in the tree (soft 4 → 2). Whoever
+next touches `GroupCohomology/Galois.lean` should apply them first.
 
 ---
 
