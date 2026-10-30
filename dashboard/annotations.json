@@ -17,9 +17,12 @@
       "note": "Soft. `change (V : Subgroup G_K).relIndex U = _` only unfolds CFT_clean's `layerIndex`. Reviewer-verified (same scratch copy): `rw [layerIndex]` in its place elaborates and the rest of the proof is unchanged.",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.GroupCohomology.Galois::change::mem_unitsInvariants_iff": {
+    "LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units": {
       "removable": true,
-      "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
+      "note": "Soft, 2 sites (even/odd branch of the cyclic-complex step). REVIEWER-VERIFIED REMOVABLE at 43006c3 (scratch copy of Galois.lean, `lake env lean`, `#print axioms` = [propext, Classical.choice, Quot.sound]): even case, replace `change …; rw [LinearMap.sum_apply]; simp only […]` with `exact (LinearMap.sum_apply _ _ _).trans ((ofMul_prod _ _).symm.trans (congrArg Additive.ofMul hy))`; odd case, replace `change …; rw [← ofMul_div, hy]` with `exact (ofMul_div ((σ : Gal(ℓ/k)) • y) y).symm.trans (congrArg Additive.ofMul hy)`. Unification at default transparency unfolds the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper that blocks `rw [ModuleCat.ofHom_apply]` and `simp only [Rep.norm, Rep.hom_ofHom, Rep.sub_hom, Rep.applyAsHom, …]` (earlier retests at d55126b, db02880, fc9bba6 tried only rw/simp/dsimp routes). See TechDebt.md Part II 'Soft debt'. Follow-up: apply both terms (split the even-case line to stay under 100 columns).",
+      "needs": [
+        "worker follow-up: apply the two verified `exact` terms (not applied in review: reviewer write scope excludes Lean)"
+      ],
       "date": "2026-10-30"
     },
     "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {

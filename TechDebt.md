@@ -36,14 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, task `lcft-16-layer-coeff-iso` (revision), worker commit `b69f87a`
-(branch of `main` = `872c9e9`); dashboard regenerated on this tree by the reviewer, no diff. Census 77 = 80 − 3 (lcft-16, the
-three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline 77. Modules scanned: 17
-(root aggregator + 16 content modules; 13 carry sorries).*
+*Last synced: 2026-10-30, worker merge of `main` (after `lcft-30-valuation-ses`) into the
+`lcft-16-layer-coeff-iso` branch; dashboard regenerated on the merged tree. Census 69 = 72 on
+`main` − 3 (lcft-16, the three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline
+tightened to 69 with `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16
+content modules; 12 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 77 | 13 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 · GroupCohomology.Galois 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 69 | 12 | Unramified.Basic 12 · InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -52,11 +53,11 @@ three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline 77. Mo
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 5 | 2 | Foundations.Layers 4 · GroupCohomology.Galois 1 | — |
+| change / convert *(soft)* | 6 | 2 | Foundations.Layers 4 · GroupCohomology.Galois 2 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft (all five removable — the
-`convert` in `isIso_map_of_mulEquiv` without a measured replacement yet — all annotated in
-`dashboard/annotations.json`):
+**Open debt items (`module::marker::decl`):** strict: none. Soft: six sites under five keys,
+all removable and all annotated in `dashboard/annotations.json` (all but the lcft-16 `convert`
+have a reviewer-verified replacement):
 - `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
   (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
   `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
@@ -80,14 +81,25 @@ three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline 77. Mo
   retirement needs a new Mathlib lemma is withdrawn. A Mathlib lemma
   `MulAction.stabilizer_units_eq` (unit vs. value stabiliser under `MulDistribMulAction`) would still
   make it a one-liner. Annotated `removable:true` in `annotations.json`.
-- `LocalClassFieldTheory.GroupCohomology.Galois::change::mem_unitsInvariants_iff` (lcft-50). In
-  the `←` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep` action into
-  `Additive.ofMul (σ • ·)`. Replace the four lines `change …; apply Additive.toMul.injective; ext;
-  simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`.
+- `LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units` (2 sites,
+  one per parity). Each `change` restates the last goal of the cyclic-complex step on the
+  `Additive ℓˣ` carrier: `N (ofMul y) = ofMul x0` in the even case, `(σ - 1)(ofMul y) = ofMul x0`
+  in the odd case. **Reviewer-verified removable at `43006c3`** (scratch copy, axiom-clean):
+  even case `exact (LinearMap.sum_apply _ _ _).trans ((ofMul_prod _ _).symm.trans (congrArg
+  Additive.ofMul hy))`; odd case `exact (ofMul_div ((σ : Gal(ℓ/k)) • y) y).symm.trans (congrArg
+  Additive.ofMul hy)`. `rw`/`simp`/`dsimp` all stall at the `ConcreteCategory.hom (ModuleCat.ofHom
+  …)` wrapper (three earlier retests), but `exact` unifies through it at default transparency.
+  Open as a worker follow-up (Part II "Soft debt"; Part III `43006c3` entry).
 
 (The two lcft-01 soft `change`s were retired in `a4f39be`, and the three lcft-11 soft `change`s
-(`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
-"Soft debt".)
+(`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; the lcft-50 soft
+`change` (`GroupCohomology.Galois::change::mem_unitsInvariants_iff`) was retired by the lcft-32
+worker at the merge with `main` `fa5823d`, using the reviewer-verified
+`exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`; see Part II "Soft debt".)
+
+`Foundations.Basic::change::ker_addVal` (×2, soft, added by lcft-10 `bca7fc6`) was retired in the
+lcft-10 revision (`2fdf523`): both `change`s replaced by the reviewer-verified bare `rw`/`exact`
+terms, and its `dashboard/annotations.json` entry removed.
 
 **Retired at `30c09a5`:** `Foundations.Layers::change::unitsRepInvariantsEquiv` and
 `Foundations.Layers::change::unitsRepInvariantsEquivFixedField` (see the lcft-13 re-review log entry).
@@ -101,7 +113,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -315,9 +327,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     comparison of two connecting maps. Next time, build on the `δ` of the CFT_clean identity you
     will later have to match.
 - **Existential sorry-valued data that is still open (honest, but watch it).** These have a bare
-  `:= sorry` value: `addVal`, `inv`, `brauerAddEquiv`,
+  `:= sorry` value (`addVal` is no longer on this list: lcft-10 built it, see the "Soft debt"
+  and Part III lcft-10 notes): `inv`, `brauerAddEquiv`,
   `frobeniusMaximalUnramified`, `galMaximalUnramifiedEquivZHat`. Each is pinned by an anchored
-  spec: `addVal_integer`, `inv_eq_invUnramified_of_inf_eq`,
+  spec: `inv_eq_invUnramified_of_inf_eq`,
   `brauerAddEquiv_apply_layer`, `frobeniusMaximalUnramified_apply`, and `_frobenius` with
   continuity. (`valuativeRelOfFinite` left this list at lcft-11, `5d9571b`: it is now the
   explicit relation `x ≤ᵥ y ↔ N_{L/K} x ≤ᵥ N_{L/K} y`, with spec `vle_valuativeRelOfFinite_iff :=
@@ -359,6 +372,45 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   applied the mid-proof `simp only` variant and the `LinearMap.ext … Units.ext` term verbatim; the
   module elaborates with no warnings and the soft count returned to 0.
 
+- **The same lesson again in lcft-10, with two more spellings.** `ker_addVal` used `change` twice,
+  and both can go:
+  - *Kernel/`toAddSubgroup` membership.* `x ∈ f.ker ↔ …` for `f : Additive G →+ ℤ` against
+    `Subgroup.toAddSubgroup H` unfolds with
+    `rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup]`. (`Subgroup.mem_toAddSubgroup` does not
+    exist; the simp lemma is `Additive.mem_toAddSubgroup`. Its `'` twin is for
+    `Subgroup (Multiplicative A)`.)
+  - *`𝒪[K].subtype` against `algebraMap 𝒪[K] K`.* After `rw [← hab]`, where `hab` comes from
+    `IsFractionRing.div_surjective`, the goal is `𝒪[K].subtype ↑u = algebraMap a / algebraMap b`.
+    `rw [eq_div_iff hbK]` then fails, because `hbK : (b : K) ≠ 0` uses the coercion, not
+    `algebraMap`. The fix is to apply the lemma by term,
+    `exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')`, which unifies up to defeq. A
+    `change` to the coercion spelling is not needed.
+  Next time: when `IsFractionRing.div_surjective` supplies the representative, expect `algebraMap`
+  in the goal. Close with a term-mode lemma application rather than a `change` to `↑`.
+
+### Building a homomorphism out of a choice of representative
+
+- **lcft-10 pattern (`LocalField.addVal`).** The extension of `IsDiscreteValuationRing.addVal` to
+  `Kˣ = Frac(𝒪[K])ˣ` is built with `AddMonoidHom.mk'`. Its value is computed on
+  `(IsFractionRing.div_surjective x).choose`. Well-definedness, `a/b = c/d → v a - v b = v c - v d`,
+  is a separate lemma (`addVal_sub_addVal_eq`). The general spec `addVal_div` (any representative)
+  then makes every downstream proof independent of the choice. This is honest data, not
+  `Classical.choice` of the deliverable: the value is fixed by `addVal_div`.
+- **Quality trap seen in review.** Inside `map_add'`, the proof restated the whole defining
+  expression (the `let h := …; v h.choose - v h.choose_spec.choose` body) as an `∃`-witness
+  equation. Next time, name the raw function once, as an auxiliary `def` or by proving
+  `addVal_div` first for the bare function. Then `map_add'` is three `rw [addVal_div …]`s.
+  **Applied in the lcft-10 revision (`2fdf523`).** The raw function is now `LocalField.addValFun`
+  (a `let`, not `letI`, since the bound value is a `Prop` proof). Its representative-independence
+  lemma is `addValFun_div`. With those in place, `map_add'` is `rw [addValFun_div …] ×3`, then
+  `addVal_mul`, `ENat.toNat_add`, `push_cast` and `ring`. Two `private` helpers replace repeated
+  local `have`s: `dvrAddVal_ne_top`, which says the DVR `addVal` is finite off zero, and
+  `exists_div_eq`, which gives a unit as a quotient of nonzero integers.
+  Reusable shape: **raw function → `_div` spec on an arbitrary representative → `mk'`**.
+- Mathlib's `Ring.ordFrac` (`OrderOfVanishing`) would give the same map, but its `.olean` is not
+  prebuilt in the shared package (worker note, lcft-10). It is a candidate for later
+  deduplication against Mathlib, Part IV.
+
 - **Unfolding a definition: use `rw [foo]`, and use the `apply_symm_apply` family for equivalence
   coercions.** lcft-14 added two soft `change`s, one of each kind. `change (V).relIndex U = _`
   only unfolds CFT_clean's `layerIndex`. `change x = τ (τ⁻¹ x)` only rewrites the coercion of
@@ -368,6 +420,29 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   goal differs only by a definition (then `rw [def]` or `unfold`) or only by an
   `Equiv.symm`/coercion round trip (then `apply_symm_apply`/`symm_apply_apply`).
 
+- **A `change` onto `Additive ℓˣ` after a `ModuleCat` cyclic-complex iso can carry weight (lcft-32).**
+  `Rep.FiniteCyclicGroup.groupCohomologyIsoEven/Odd` (Mathlib) turn `Hⁿ(H, A) = 0` into exactness
+  of `normHomCompSub`/`subCompNormHom`. After `ShortComplex.moduleCat_exact_iff`, the goal is
+  `ConcreteCategory.hom (ModuleCat.ofHom (Rep.norm A).hom.toLinearMap) (Additive.ofMul y) = …`.
+  With `A = Rep.res H.subtype (Rep.ofAlgebraAutOnUnits k ℓ)`, `Additive.ofMul y : Additive ℓˣ` is
+  in `A`'s carrier only up to semireducible unfolding. So `rw [ModuleCat.ofHom_apply]` fails ("not
+  type-correct under the implicit transparency level"), and `simp only [Rep.norm, Rep.hom_ofHom,
+  Rep.sub_hom, Rep.applyAsHom, …]` stops at the `ModuleCat.ofHom` wrapper. The worker's
+  `change (∑ g : H, Representation.ofMulDistribMulAction … g) (ofMul y) = ofMul x0`, followed by
+  `LinearMap.sum_apply` and `Representation.ofMulDistribMulAction_apply_apply`, is the shortest
+  route the reviewer found. This is the same trap as CFT_clean's "`simp` rewrites a `Rep` carrier
+  before it looks up your lemma": state element lemmas over the reduced carrier. Next time a node
+  uses this iso pair on `ℓˣ`/`Lˣ` (lcft-53 Herbrand units, lcft-54 `h2-card-cyclic`), first add
+  `@[simp]` apply lemmas for `(Rep.ofAlgebraAutOnUnits K L).norm` and `applyAsHom` stated on
+  `Additive Lˣ`, and check them with `#lint only simpNF`. If they work, both lcft-32 `change`s
+  become `simp only`. **Superseded at `43006c3`:** the `change`s did *not* carry weight. Three
+  retests tried `rw`/`simp`/`dsimp` and all stalled at the wrapper. The fourth built the closing
+  term with `exact`, and it elaborated: `exact (LinearMap.sum_apply _ _ _).trans ((ofMul_prod _
+  _).symm.trans (congrArg Additive.ofMul hy))` (even) and `exact (ofMul_div (σ • y) y).symm.trans
+  (congrArg Additive.ofMul hy)` (odd). Lesson: when a rewrite fails with "motive is not type
+  correct"/"not type-correct at implicit transparency" on a `ModuleCat.ofHom`/`Rep` carrier, the
+  goal is usually still closable by a term whose type matches up to defeq — try `exact` with a
+  `.trans` chain of the lemmas you wanted to `rw` with *before* concluding the `change` is needed.
 - **`Rep` carriers block `simp`/`ext`, but not `exact`.** For `Rep.ofAlgebraAutOnUnits K L`
   (`= Rep.ofMulDistribMulAction Gal(L/K) Lˣ`), the goal `(A.ρ.comp H.subtype) h x = x` lives in the
   carrier `↑A`. That carrier is defeq to `Additive Lˣ`, but `ext` finds no extensionality lemma for
@@ -983,6 +1058,185 @@ instances. Do not add a heartbeat bump.
 finite-level lemma) is the general pattern for transporting a subgroup statement to a fixed-field
 statement in this repo. The next layer tasks (`lcft-16`, `lcft-17`) can reuse it as is.
 
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (review; verdict approve)
+
+**Scope.** Worker commit `b103fe6` on `6aea136`. `origin/main` is stale. Local `main` has since
+taken `lcft-14` (`c2ad5a6`, `5349243`), so the review diffed `6aea136..b103fe6`. Changes: the
+proof of `FiniteField.tateTrivial_units` in `GroupCohomology/Galois.lean` (3 new Mathlib
+imports: `FiniteCyclic`, `Hilbert90`, CFT_clean `CriterionGeneral`); `\leanok` on
+`thm:finite-field-units-trivial` (statement and proof, with the sketch rewritten to the route
+taken); a new `\leanok` Mathlib node `thm:cyclic-cohomology-complex`;
+`groupCohomology.exists_div_of_norm_eq_one` added to `thm:hilbert90`; `rem:lean-conventions`
+reworded; baseline, dashboard and task notes. **No statement changed.** Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (283 decls swept, 128 reach `sorryAx`). Frontier: **98 → 97**
+on the branch, **93 → 92** after the merge.
+
+**Checks.** Scratch `#print axioms FiniteField.tateTrivial_units` (not committed) gives
+`propext`/`Classical.choice`/`Quot.sound` only, so the `\leanok` is earned. The proof is genuine.
+It reduces to `Hⁿ`, `n ≥ 1`, on every subgroup, via CFT_clean's
+`tateTrivial_of_groupCohomology_vanishing`. It identifies `H ≅ Gal(ℓ/ℓᴴ)` via
+`subgroupEquivAlgEquiv`, so that `∏_{h∈H} h y = N_{ℓ/ℓᴴ}(y)` (`norm_eq_prod_automorphisms`).
+Even degrees use Mathlib's `FiniteField.unitsMap_norm_surjective`, and odd degrees
+`exists_div_of_norm_eq_one` (cyclic Hilbert 90). Both are real Mathlib theorems, read in source,
+with no extra hypothesis smuggled in. No periodicity/Herbrand is needed, so dropping
+`thm:cyclic-periodicity` from the proof's `\uses` is correct. The new node's even/odd
+complexes (`A →N A →σ-1 A`, `A →σ-1 A →N A`) match Mathlib's `normHomCompSub`/`subCompNormHom`.
+The only warnings when the module is compiled standalone are the three remaining sorries. The
+merge with `main` conflicts only in generated files (`dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline`); regenerate them after the merge (expected 92).
+
+**Dashboard at review:** the branch's committed `dashboard/SUMMARY.md` regenerates byte-identical.
+The mirror table above is synced to the post-merge tree. **Debt added:** strict none. Soft: +2
+`change`, one key: `GroupCohomology.Galois::change::FiniteField.tateTrivial_units`. Both carry
+weight in budget; the obstruction is in Part II "Soft debt", and the item is annotated
+`removable:true` with the unverified candidate fix in `needs`. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft +2 (post-merge 2 → 4), frontier −1. The worker's summary says
+"No new debt". That holds for strict debt only. Next time, report soft markers too.
+
+**Lesson.** Proving a cyclic-group vanishing result goes faster through Mathlib's explicit
+periodic complex (`groupCohomologyIsoEven/Odd` plus `moduleCat_exact_iff`) than through
+Herbrand/periodicity. The even case becomes a norm-surjectivity statement and the odd case
+cyclic Hilbert 90, both already in Mathlib. lcft-53/54 may be able to reuse this pattern. The
+cost is the carrier seam above: pay it once with apply lemmas rather than with a `change` per
+site.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (re-review after merge; verdict approve)
+
+**Scope.** Merge commit `d55126b` (`main` @ `5349243` into the branch) on top of the approved
+worker commit `b103fe6`. The diff was taken as `main...HEAD`, because `origin/main` is stale at
+`4b98c58`. The merge brings in only `lcft-14`'s already-reviewed `Layers.lean` and its
+blueprint/task changes, plus the regenerated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+(92). The lcft-32 Lean diff is unchanged: the proof of `FiniteField.tateTrivial_units`, with no
+statement edits.
+
+**Checks.** The reviewer re-ran the gate on the merged tree: `LOCAL-CFT GATE PASS` (286 decls
+swept, 116 reach `sorryAx`; anchoring and naming lint OK). Scratch `#print axioms
+FiniteField.tateTrivial_units` gives `propext`/`Classical.choice`/`Quot.sound`. The statement
+was checked against `thm:finite-field-units-trivial`: `TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ)`
+means every subgroup and every `q`, and finiteness of `k` follows from `[Algebra k ℓ]` with `ℓ`
+finite. That is faithful. The Mathlib source of `groupCohomology.exists_div_of_norm_eq_one`
+(`∃ y : Lˣ, y / g y = x`) matches the cyclic form newly added to `thm:hilbert90`.
+
+**Soft-debt retest.** The reviewer tried replacing both `change`s with a terminal
+`simp [Rep.norm, …]` / `simp [Rep.applyAsHom, …]` (scratch copy, not committed). Both fail with
+the goal stuck at `ConcreteCategory.hom (ModuleCat.ofHom (Rep.Hom.hom (Rep.ofHom
+{ toLinearMap := Representation.norm …, … })).toLinearMap) (Additive.ofMul y)`. This confirms the
+Part II obstruction: the carrier-level apply lemma is missing. The annotation stays
+`removable:true` with the same `needs`.
+
+**Dashboard at review:** regenerated, identical. **Debt added:** none in this round (the merge
+introduces no markers). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4. Frontier
+93 → 92 relative to `main`.
+
+### 2026-10-30 — task lcft-10-normalized-valuation (review; verdict request_changes)
+
+**Scope.** Worker commit `bca7fc6` on top of `6aea136`. It touches
+`Foundations/Basic.lean` (fills `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal`, and
+adds two sorry-free helpers, `addVal_sub_addVal_eq` and `addVal_div`), `content.tex` (`\lean{}` list
+extended and `\leanok` on both nodes), the dashboard, the baseline and the task file. (`origin/main`
+on this box is stale at `4b98c58`, so the reviewer diffed against local `main`.) Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (289 decls swept, 125 reach `sorryAx`; every sorry anchored).
+Frontier: 98 → 94.
+
+**Dashboard at review:** regenerated, identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** 0 strict;
+2 soft `change`, both in `ker_addVal`. The task notes say "No new tracked debt". That holds for the
+strict classes but leaves out the 2 soft items. **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 0 → 2, frontier −4. `annotations.json`: one entry,
+`Foundations.Basic::change::ker_addVal`, `removable:true`, with both verified replacements.
+
+**Checked and fine.** All four pinned signatures are unchanged from the scaffold. `addVal` is the
+blueprint's construction `v(a/b) = addVal a − addVal b`, not an arbitrary hom. Well-definedness is
+genuinely proved (`ad = cb` ⇒ the integer differences agree, via `ENat.toNat_add` and finiteness).
+`addVal_div` pins the value on every representative, so the old "existential sorry-valued `addVal`"
+note is retired (Part II updated). `addVal_surjective` goes through a uniformiser
+(`addVal_uniformizer`, `map_zsmul`). `ker_addVal` goes through `addVal_eq_iff_associated`. No
+over-strong import is involved. `#print axioms`: whitelist only. No cohomology is involved, so
+the stack check is vacuous. No copied text.
+
+**Sent back (quality).**
+1. Remove the two `change`s. The replacements are verified (Part II "Soft debt").
+2. In `addVal`, `map_add'` restates the whole defining expression inside `rep`. Factor the raw
+   function out once (Part II "Building a homomorphism out of a choice of representative").
+   Also, `letI h := …` binds a `Prop` proof, not an instance, so it should be `let`; the reviewer
+   checked that `let` elaborates.
+3. Optional: the local `hfin` (`addVal ≠ ⊤` off zero) is re-proved three times. A single
+   `private` lemma would cover all three uses.
+
+**Lesson.** The Part II rule "try the bare `exact` first; add `change` only if unification fails"
+was on file and was not applied. The task protocol lists only *strict* classes under "no new
+tracked debt", so workers read soft debt as free. Next time, task YAMLs should name `change`
+explicitly, and a worker's "no new debt" claim should be checked against the regenerated dashboard
+diff, not taken from the notes.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, revision (review; verdict approve)
+
+**Scope.** Revision commit `2fdf523` on top of `bca7fc6` and the ledger commit `361cd4b`. It
+changes `Foundations/Basic.lean` (the `addVal` refactor and `ker_addVal`), the `\lean{}` list of
+`def:normalized-valuation` (`+ addValFun, addValFun_div`), the dashboard, `annotations.json` (entry
+retired), the task file, and a small `TechDebt.md` edit. Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (293 decls swept, 125 reach `sorryAx`; every sorry anchored). `#print axioms`
+on `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal` and `addVal_div` gives
+`[propext, Classical.choice, Quot.sound]`. Frontier for the task: 98 → 94 (−4).
+
+**Debt.** Added: 0 strict, 0 soft. Removed: `Foundations.Basic::change::ker_addVal` (×2, soft).
+Both `change`s were replaced by the reviewer-verified terms
+(`rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, MonoidHom.mem_range]` and
+`exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')`). **Net delta over the whole task:**
+strict 0 → 0, soft 0 → 0, frontier −4. `annotations.json` is `{}`, consistent with the ledger.
+
+**Faithfulness.** All four pinned signatures are byte-identical to the scaffold. `addVal` is the
+blueprint construction `v(a/b) = addVal a − addVal b`. `addVal_div` pins it on every
+representative. The new helpers `addValFun`, `addValFun_div` and `addVal_sub_addVal_eq` are
+anchored in `def:normalized-valuation` and are sorry-free. `\leanok` on both nodes (definition;
+theorem statement and proof) is correct.
+
+**Quality.** All three send-back items are done: no `change`, the raw function is factored, `let`
+replaces `letI`, and the finiteness/representative facts are single `private` lemmas. Terminal
+`simp`s only, no `erw`, no `set_option`. Every public decl has a docstring.
+
+**Process note (not blocking).** The worker edited `TechDebt.md`, which the reviewer owns (the
+mirror soft row and the open-items paragraph). The edit was accurate, and this review confirmed it.
+Next time, the worker should leave `TechDebt.md` alone. Retiring its own `annotations.json` entry is
+fine.
+
+**Merge note.** Local `main` has moved on (lcft-14, `c2ad5a6`, 98 → 93). `git merge-tree` shows
+conflicts only in generated or ledger files: `scripts/.sorry-baseline` (93 vs 94, and the merged
+value should be 89), `dashboard/SUMMARY.md`, and `TechDebt.md` (both sides append log entries).
+The Lean files and `content.tex` auto-merge. To resolve: regenerate the dashboard, set the baseline
+from the census, and keep both log entries.
+
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the merge with `main` (verdict approve)
+
+**Scope.** The branch is the approved revision (`2fdf523` + ledger `04ce074`) plus operator merge
+`3eeec26`, which brings in lcft-14 (`c2ad5a6`, `5349243`). `origin/main` is now `0583c5b`, so
+`origin/main...HEAD` shows only lcft-10's own change: `Foundations/Basic.lean`, the two
+`content.tex` nodes, baseline, dashboard, task file, ledger. The reviewer checked the merge
+resolution. Lean files and `content.tex` auto-merged with no hand edits. `scripts/.sorry-baseline`
+is 89 (= 93 − 4, census-verified). `dashboard/SUMMARY.md` regenerates byte-identically. Both log
+entries are kept here, and the mirror table above already carries the post-merge numbers. Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (296 decls swept, 113 reach `sorryAx`; every sorry
+anchored; 86 standard-linter notices, all `declaration uses 'sorry'`). A standalone
+`lake env lean` of `Foundations/Basic.lean` produces no warning in the valuation section other
+than sorry warnings, and those all come from later decls.
+
+**Re-checked.** The four pinned signatures (`addVal`, `addVal_integer`, `addVal_surjective`,
+`ker_addVal`) are unchanged from the scaffold and faithful to `def:normalized-valuation` /
+`thm:addVal-surjective-ker`. `addVal` is the blueprint's explicit construction. The helpers
+(`addValFun`, `addValFun_div`, `addVal_div`, `addVal_sub_addVal_eq`) are anchored, sorry-free, and
+have docstrings. No cohomology is involved, so the stack check is vacuous. No copied text.
+
+**Debt.** Added: none. Removed: none in this step (the `ker_addVal` soft pair was already retired
+in `2fdf523`). **Net delta (this step):** strict 0 → 0, soft 2 → 2 (both lcft-14's, in
+`Foundations.Layers`, annotated removable). Frontier for the merged tree: 93 (main) → 89.
+`annotations.json` is unchanged and consistent with the mirror table.
+
+**Lesson.** When a branch is approved and then merged with `main` before landing, a re-review only
+needs three checks. First, the Lean diff against the new `origin/main` must be exactly the
+approved change. Second, the generated files (baseline, `SUMMARY.md`) must match a fresh
+regeneration, not a hand edit. Third, the ledger merge must keep both sides' log entries.
+
 ### 2026-10-30 — task lcft-33-additive-trivial (review; verdict approve)
 
 **Scope.** Worker commit `69f0a77`. It proves `IsGalois.tateTrivial_ofAlgebraAut`
@@ -1169,6 +1423,47 @@ lcft-33's lines, so no lcft-50 line changed since the first review.
 has survived four reviews. Its one-line replacement is verified. The next task that touches
 `GroupCohomology/Galois.lean` (e.g. `FiniteField.tateTrivial_units`) must retire it.
 
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (second re-review after merge of lcft-33; verdict approve)
+
+**Scope.** Merge commit `db02880` (`main` @ `0583c5b`, i.e. after `lcft-33-additive-trivial`,
+into the branch). `origin/main` is now `0583c5b`, so `origin/main...HEAD` is exactly the lcft-32
+contribution. `git diff 0583c5b db02880` on Lean/blueprint/scripts reproduces the lcft-32 worker
+diff verbatim: the merge resolution in `GroupCohomology/Galois.lean` (both proofs now in one file)
+and in `content.tex` (both nodes `\leanok`) dropped nothing from either side.
+
+**Checks.** Gate re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS` (287 decls
+swept, 115 reach `sorryAx`; anchoring and naming lint OK; 88 standard-linter notices, all
+`declaration uses 'sorry'`). Scratch `#print axioms FiniteField.tateTrivial_units`:
+`propext`/`Classical.choice`/`Quot.sound`. Statement unchanged and faithful to
+`thm:finite-field-units-trivial` (see the first review entry). The ingredients are Mathlib's
+(`FiniteField.unitsMap_norm_surjective`, `groupCohomology.exists_div_of_norm_eq_one`,
+`Rep.FiniteCyclicGroup.groupCohomologyIsoEven/Odd`), none sorried. The two sorries left in
+`Galois.lean` belong to other decls (other tasks).
+
+**Soft-debt retest (third attempt, scratch copy, not committed).** Replaced the even-case
+`change` with `dsimp only [Rep.FiniteCyclicGroup.normHomCompSub, ShortComplex.moduleCatMk]`
+then `rw [ModuleCat.hom_ofHom, LinearMap.sum_apply]`. The `dsimp` exposes the goal as
+`ConcreteCategory.hom (ModuleCat.ofHom (Rep.Hom.hom (Rep.res H.subtype (Rep.ofAlgebraAutOnUnits k ℓ)).norm.asHom).toLinearMap) (Additive.ofMul y)`,
+but `rw [ModuleCat.hom_ofHom]` finds no `ModuleCat.Hom.hom (ModuleCat.ofHom ?f)` pattern (the
+term is `ConcreteCategory.hom`, and the target is not type-correct at implicit transparency).
+**Where the difficulty lies:** the `ConcreteCategory.hom`-vs-`ModuleCat.Hom.hom` mismatch on the
+`ModuleCat.ofHom` wrapper, *combined with* the `Rep` carrier `↑(Rep.res H.subtype …)` not being
+reducibly `Additive ℓˣ`. A `ModuleCat.ofHom_apply`-style rewrite needs the carriers to agree
+reducibly, so the `change` is the cheapest correct move. Annotation stays `removable:true`
+(soft), `needs` unchanged.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced to
+`db02880`. **Debt added:** none in this round. **Debt removed:** none. **Net delta:** strict
+0 → 0, soft 4 → 4. Frontier 92 → 91 relative to `main`.
+
+**Merge with `main` `fa5823d` (after lcft-50).** Lean files and `content.tex` auto-merged;
+conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/annotations.json` and
+`scripts/.sorry-baseline`. Resolved: baseline **84** (`main` 85 minus lcft-32's one; matches
+`sorry_census.py`), `SUMMARY.md` regenerated, both journals kept. Per lcft-50's open follow-up,
+the `mem_unitsInvariants_iff` soft `change` was retired here with its reviewer-verified one-line
+replacement (module rebuilds), and its annotation dropped. Soft debt 4 (2 Layers + 2
+`tateTrivial_units`), all annotated. `GroupCohomology.Galois` now has 0 sorries.
+
 ### 2026-10-30 — task lcft-11-extension-valuation (review; verdict request_changes)
 
 **Scope.** Worker commit `5d9571b`, which touches `Foundations/Basic.lean`, `content.tex`, the
@@ -1265,6 +1560,75 @@ every sorry anchored, no umbrella namespace, 84 linter notices (the `sorry` echo
 at `8285f7a`. **Net delta over the task:** strict 0 → 0, soft 0 → 0 for lcft-11's decls. Repo soft
 total is 2, both lcft-14's in `Foundations.Layers`. Frontier −5. `annotations.json` is unchanged and
 consistent: it holds only the two lcft-14 items.
+
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (third re-review, after merge of lcft-11; verdict approve)
+
+**Scope.** Merge commit `fc9bba6` (local `main` @ `414f44a`, i.e. after
+`lcft-11-extension-valuation`, into the branch). `origin/main` in the worktree is stale again
+(`0583c5b`), so `origin/main...HEAD` wrongly shows lcft-11's `Foundations/Basic.lean`. The review
+diffed against local `main`. `git diff main HEAD` is exactly the lcft-32 contribution: the proof of
+`FiniteField.tateTrivial_units` and its three imports in `GroupCohomology/Galois.lean`, the
+`thm:finite-field-units-trivial` `\leanok` and new sketch, the new node
+`thm:cyclic-cohomology-complex`, the `thm:hilbert90` addition, the `rem:lean-conventions` rewording,
+the soft-debt annotation, baseline 86, dashboard and task file. `Foundations/Basic.lean` has no
+diff against `main`, so the merge dropped nothing from lcft-11.
+
+**Checks.** The reviewer re-ran the gate on the merged tree: `LOCAL-CFT GATE PASS` (298 decls
+swept, 98 reach `sorryAx`; anchoring and naming lint OK; 83 standard-linter notices, all
+`declaration uses 'sorry'`). A scratch `#print axioms FiniteField.tateTrivial_units` (not
+committed) gives `[propext, Classical.choice, Quot.sound]`. The statement is unchanged and still
+faithful to its node (see the first entry). The cohomology is CFT_clean's `TateTrivial` over
+`Rep.ofAlgebraAutOnUnits`, reached through `tateTrivial_of_groupCohomology_vanishing`. The proof uses
+only Mathlib ingredients. Nothing is copied from kbuzzard/ClassFieldTheory, and there is no
+Lubin–Tate construction.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced to
+`fc9bba6`. **Debt added:** none in this round (the merge adds no markers). **Debt removed:** none.
+The two soft `change`s in `FiniteField.tateTrivial_units` stay annotated `removable:true`. There
+was no fourth retest: the three earlier ones (Part III entries above) all hit the same
+`ConcreteCategory.hom (ModuleCat.ofHom …)` carrier seam, and the merge did not change the code.
+**Net delta:** strict 0 → 0, soft 4 → 4 (lcft-32 contributes 2, lcft-14 2). Frontier 87 → 86
+relative to `main`.
+
+**Lesson.** When the worktree's `origin/main` is stale, a diff against it pulls in already-merged
+sibling work (here lcft-11's 236-line `Foundations/Basic.lean`). Before reviewing, check
+`git log main` against `origin/main` and diff against the newer one.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (fourth re-review, after merge of lcft-50; verdict approve)
+
+**Scope.** Merge commit `43006c3` (local `main` @ `fa5823d`, after `lcft-50-units-invariants-iso`).
+`origin/main` is stale again (`0583c5b`), so the review diffed against local `main`; `git diff main
+HEAD` is the lcft-32 contribution (proof of `FiniteField.tateTrivial_units`, its three imports,
+blueprint `\leanok`/sketch/`thm:cyclic-cohomology-complex`/`thm:hilbert90`, baseline 85 → 84,
+annotations, task file) plus one merge-time edit to lcft-50's `IsGalois.mem_unitsInvariants_iff`:
+the four-line `change …; apply …; ext; simpa` replaced by the reviewer-verified
+`exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`. Signature unchanged; that edit retires
+the soft `change` the lcft-50 reviews left open. The merge also synced the mirror table and added
+Part II text in this file (reviewer-owned); content checked and kept, mirror re-synced here.
+
+**Checks.** Gate re-run: `LOCAL-CFT GATE PASS` (310 decls swept, 96 reach `sorryAx`; anchoring and
+naming lint OK; 81 standard-linter notices, all `declaration uses 'sorry'`). Scratch `#print axioms`
+on `FiniteField.tateTrivial_units` and `IsGalois.mem_unitsInvariants_iff`: `[propext,
+Classical.choice, Quot.sound]`. Statement of `thm:finite-field-units-trivial` unchanged and faithful;
+`thm:hilbert90`'s added cyclic form matches Mathlib's `exists_div_of_norm_eq_one` (`y / g y = x`);
+`thm:cyclic-cohomology-complex` matches `groupCohomologyIsoEven/Odd` (`[NeZero i]`, even/odd).
+
+**Soft-debt retest (fourth attempt, scratch copy, not committed) — SUCCEEDED.** Both `change`s in
+`FiniteField.tateTrivial_units` are removable (terms in the mirror section and Part II). The
+annotation is updated to a verified replacement (`cause` dropped; it was never a justified seam).
+Not applied in review (Lean is outside reviewer write scope); soft debt does not block approval
+(lcft-14 precedent). **Follow-up for the next contributor touching `GroupCohomology/Galois.lean`:**
+apply the two `exact` terms; soft 4 → 2.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy. **Debt added:** none.
+**Debt removed:** 1 soft (`GroupCohomology.Galois::change::mem_unitsInvariants_iff`, via the merge).
+**Net delta vs `main`:** strict 0 → 0, soft 3 → 4 (−1 lcft-50 site, +2 lcft-32 sites, both now
+verified removable). Frontier 85 → 84 relative to `main`.
+
+**Lesson.** A `change` that survives three `rw`/`simp` retests is not thereby load-bearing: the
+fourth retest closed both goals with `exact` and a `.trans` chain. Before annotating a `change` as
+carrying weight, try the term route.
 
 ### 2026-10-30 — task lcft-15-galois-units-map-comp (review; verdict request_changes)
 
@@ -1868,6 +2232,432 @@ notes 1–3 of the first lcft-34 entry:
 
 The task file's `notes:` still quotes the pre-merge census ("98 → 97"); the true merged delta is
 85 → 84.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (fifth re-review, after merge of lcft-34; verdict approve)
+
+**Scope.** Merge commit `eadbc1a` merges local `main` at `7ee9c9e` (after
+`lcft-34-complete-filtration`) into the branch. `origin/main` is still stale (`0583c5b`), so the
+review diffed against local `main` (merge-base `7ee9c9e`). `git diff main...HEAD` is the same
+lcft-32 contribution approved at `43006c3`: the proof of `FiniteField.tateTrivial_units`, its three
+imports, the lcft-50 `mem_unitsInvariants_iff` cleanup, the blueprint edits, the baseline, the
+annotation and the task file. `git diff 43006c3 HEAD` touches only lcft-34 files
+(`Filtration.lean`, the `thm:complete-filtration` node, its task file) and reviewer-owned files.
+The Lean in `GroupCohomology/Galois.lean` has not changed since the last approval.
+
+**Gate.** Re-run on `eadbc1a`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 316 decls, 95 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+80 standard-linter notices, all `declaration uses 'sorry'`. Census 83 ≤ baseline 83. Regenerating
+the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries.
+`FiniteField.tateTrivial_units` matches `thm:finite-field-units-trivial`. The proof is real: it
+uses `tateTrivial_of_groupCohomology_vanishing`, Mathlib's cyclic periodic complex, finite-field
+norm surjectivity and cyclic Hilbert 90, and it has no sorried helper. Nothing was copied.
+
+**Debt.** Added: none. Removed: none. **Net delta vs `main`: strict 0 → 0, soft 4 → 4.** The
+merge brought no soft sites; the two lcft-32 `change`s were already in the count. Frontier vs
+`main@7ee9c9e`: **84 → 83** (−1, `GroupCohomology.Galois`). The mirror table above (synced at this
+merge) agrees with the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking).** The two `change`s in `FiniteField.tateTrivial_units` have had
+reviewer-verified `exact` replacements since `43006c3`, and they have now survived two merges
+without being applied. This is the cheapest soft-debt retirement in the tree (soft 4 → 2). Whoever
+next touches `GroupCohomology/Galois.lean` should apply them first.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (sixth re-review, after merge of lcft-15; verdict approve)
+
+**Scope.** Merge commit `3925c32` merges local `main` at `c07fa13` (after
+`lcft-15-galois-units-map-comp`) into the branch, on top of the approved `4807bca`. `origin/main`
+is still stale (`7ee9c9e`), so `origin/main...HEAD` wrongly shows lcft-15's `GaloisUnitsMap.lean`
+proof as part of this contribution; the review diffed against local `main` (merge-base `c07fa13`).
+`git diff main...HEAD` is the same lcft-32 contribution as before: the proof of
+`FiniteField.tateTrivial_units`, its three imports, the lcft-50 `mem_unitsInvariants_iff` cleanup,
+the blueprint edits, baseline, annotation and task file. `git diff 4807bca HEAD` touches only
+lcft-15 files (`GaloisUnitsMap.lean`, its two blueprint nodes, its task file) and generated or
+reviewer-owned files. The Lean in `GroupCohomology/Galois.lean` is unchanged since the last approval.
+
+**Gate.** Re-run on `3925c32`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 318 decls, 94 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+79 standard-linter notices, all `declaration uses 'sorry'`. Census 82 ≤ baseline 82. Regenerating
+the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries. The
+statement was re-read against `thm:finite-field-units-trivial`: `TateTrivial` quantifies over
+every subgroup and every `q ∈ ℤ`, matching the node. No sorried helper; nothing was copied.
+
+**Debt.** Added: none. Removed: none. **Net delta vs `main`: strict 0 → 0, soft 4 → 4.** Frontier
+vs `main@c07fa13`: **83 → 82** (−1, `GroupCohomology.Galois`). The mirror table above agrees with
+the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking, now three merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still have the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`), and they have not been applied. They stay non-blocking because
+`change` restating a goal across the `ModuleCat.ofHom` carrier wrapper is soft debt and earlier
+approvals accepted it. **Rule from this:** a verified soft-debt fix that a branch carries through
+repeated `main` merges should become its own small task, not keep riding as a note. Filing a
+follow-up task that applies both terms (soft 4 → 2) is recommended.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (seventh re-review, after merge of lcft-13; verdict approve)
+
+**Scope.** Merge commit `7dcbdf4` merges local `main` at `872c9e9` (after `lcft-13-units-rep`)
+into the branch, on top of the approved `8912d73`. `origin/main` is still stale (`7ee9c9e`), so
+`origin/main...HEAD` wrongly shows lcft-13's `Layers.lean` and lcft-15's `GaloisUnitsMap.lean` as
+part of this contribution; the review diffed against local `main` (merge-base `872c9e9`).
+`git diff main...HEAD` is the same lcft-32 contribution as before: the proof of
+`FiniteField.tateTrivial_units`, its three imports, the lcft-50 `mem_unitsInvariants_iff` cleanup,
+the blueprint edits (`thm:finite-field-units-trivial` `\leanok`, new Mathlib node
+`thm:cyclic-cohomology-complex`, cyclic Hilbert 90 added to `thm:hilbert90`), baseline, annotation
+and task file. `git diff 8912d73 HEAD` touches only lcft-13 files (`Layers.lean`, its blueprint
+nodes, its task file) and generated or reviewer-owned files. The Lean in
+`GroupCohomology/Galois.lean` is unchanged since the last approval.
+
+**Gate.** Re-run on `7dcbdf4`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 326 decls, 91 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+76 standard-linter notices, all `declaration uses 'sorry'`. Census 79 ≤ baseline 79 (`main`: 80).
+Regenerating the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries. The
+statement (`[Field k] [Field ℓ] [Finite ℓ] [Algebra k ℓ]`, conclusion
+`TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ)`) matches the node: every subgroup, every `q ∈ ℤ`;
+finiteness of `k` is implied and not needed. The proof is real, with no sorried helper. Nothing
+was copied.
+
+**Debt.** Since the last approval: added none, removed none. **Net delta vs `main@872c9e9`:
+strict 0 → 0, soft 4 → 5** (−1 `Galois::change::mem_unitsInvariants_iff`, retired by this branch;
++2 for the two lcft-32 `change`s; main's other 3 soft sites are in `Layers`). Frontier vs `main`:
+**80 → 79** (−1, `GroupCohomology.Galois`). The mirror table above agrees with the regenerated
+`SUMMARY.md`.
+
+**Still open (non-blocking, now four merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still carry the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`). They remain soft and non-blocking, consistent with the six earlier
+approvals. The recommendation stands: file a small follow-up task that applies both terms
+(Galois soft 2 → 0). Lean edits are outside the reviewer's write scope.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, second merge with `main` (worker)
+
+Local `main` moved again (lcft-33, `69f0a77`, frontier 93 → 92) before lcft-10 landed. Conflicts
+were only in generated/ledger files. Resolution: `scripts/.sorry-baseline` set from the census to
+88 (= 92 − 4); `dashboard/SUMMARY.md` regenerated; both log entries kept; mirror table re-synced.
+Lean files and `content.tex` auto-merged with no hand edits.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the second merge (verdict approve)
+
+**Scope.** HEAD `2bdd2c6` = approved revision `2fdf523` + ledger `c3f1d03` + merge of `origin/main`
+`0583c5b` (lcft-33). `git diff 2fdf523 HEAD -- LocalClassFieldTheory/Foundations/Basic.lean` is
+empty, so the Lean change is exactly the one approved; `origin/main...HEAD` shows only lcft-10's
+own files. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (297 decls swept, 112 reach
+`sorryAx`; every sorry anchored; 85 standard-linter notices, all `declaration uses 'sorry'`).
+`sorry_census.py`: total 88 = `scripts/.sorry-baseline` (92 on `main` − 4). `generate.py`
+reproduces the committed `dashboard/SUMMARY.md` with no diff. `annotations.json` (the two lcft-14
+`Foundations.Layers` soft `change`s, removable) matches the mirror table.
+
+**Re-checked.** Pinned signatures of `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal`
+unchanged and faithful to `def:normalized-valuation` / `thm:addVal-surjective-ker`; helpers
+`addValFun`, `addValFun_div`, `addVal_div`, `addVal_sub_addVal_eq` anchored, sorry-free, documented.
+No cohomology in scope (stack check vacuous); no copied text; no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none in this step. **Net delta (this step):** strict 0 → 0, soft
+2 → 2 (lcft-14's). Frontier for the merged tree: 92 (main) → 88.
+
+**Lesson.** The three-check re-review rule from the first merge re-review held up unchanged; a
+worker-written merge log entry is fine as long as the reviewer's entry confirms the numbers
+against a fresh census/regeneration.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, third merge with `main` (worker)
+
+Local `main` moved again: lcft-11 (`bd13775`) landed first, closing 5 sorries in
+`Foundations/Basic.lean` and retiring `valuativeRelOfFinite`'s existential value. Conflicts were
+only in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`;
+`Foundations/Basic.lean` and `content.tex` auto-merged with no hand edits. Resolution:
+`sorry_census.py` gives 83 (= 87 on `main` − 4 for lcft-10), baseline set to 83, dashboard
+regenerated, all log entries kept (lcft-11's first, as it landed first), mirror table re-synced,
+and the "existential sorry-valued data" list now omits both `addVal` and `valuativeRelOfFinite`.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the third merge (verdict approve)
+
+**Scope.** HEAD `a04180a` = approved revision `2fdf523` + ledger commits + merge of local `main`
+at `414f44a` (lcft-11). `git diff main...HEAD -- LocalClassFieldTheory` is exactly lcft-10's
+`Foundations/Basic.lean` hunk (`dvrAddVal_ne_top`, `exists_div_eq`, `addVal_sub_addVal_eq`,
+`addValFun`, `addValFun_div`, `addVal`, `addVal_div`, and the three proofs), unchanged from the
+approved revision. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (308 decls swept, 95 reach
+`sorryAx`; every sorry anchored; 80 standard-linter notices, all `declaration uses 'sorry'`).
+`sorry_census.py`: 83 = `scripts/.sorry-baseline` (87 on `414f44a` − 4). `generate.py` reproduces
+the committed `dashboard/SUMMARY.md` with no diff. `annotations.json` (the two lcft-14
+`Foundations.Layers` soft `change`s) matches the mirror table.
+
+**Re-checked.** Pinned signatures of `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal`
+unchanged and faithful to `def:normalized-valuation` / `thm:addVal-surjective-ker`. `addVal` is the
+blueprint's construction `v(a/b) = addVal a − addVal b`, with representative independence proved,
+not an arbitrary choice. `\leanok` on both nodes is justified. No cohomology in scope, so the stack
+check is vacuous. No copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none in this step. **Net delta (this step):** strict 0 → 0, soft
+2 → 2 (lcft-14's). Frontier for this tree: 87 (`414f44a`) → 83.
+
+**Pending merge.** Local `main` moved again to `fa5823d` (lcft-50, frontier 85).
+`git merge-tree` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. The Lean files are disjoint (`Foundations/Basic.lean` from lcft-10,
+`GroupCohomology/Galois.lean` from lcft-50). Resolution: run the census, set the baseline to
+**81** (= 85 − 4), regenerate the dashboard, keep both log entries (lcft-50 first), and re-sync the
+mirror table.
+
+**Lesson.** A small, high-traffic task like this one gets stuck re-merging: each landing on `main`
+forces another ledger merge. Next time, land small foundational tasks first, or make
+`.sorry-baseline`/`SUMMARY.md` merge-regenerated (custom merge driver) rather than hand-resolved.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the fourth merge (verdict approve)
+
+**Scope.** HEAD `e2078a2` = approved revision `2fdf523` + ledger commits + merge of local `main`
+at `fa5823d` (lcft-50). Note that `origin/main` (`0583c5b`) is stale in this worktree, so
+`origin/main...HEAD` also shows lcft-11/lcft-50 files. Against local `main`, the merge base is
+`fa5823d`, and `git diff main...HEAD -- LocalClassFieldTheory` is exactly lcft-10's
+`Foundations/Basic.lean` hunk (`dvrAddVal_ne_top`, `exists_div_eq`, `addVal_sub_addVal_eq`,
+`addValFun`, `addValFun_div`, `addVal`, `addVal_div`, and the three proofs), unchanged from the
+approved revision. The reviewer re-ran the gate: `LOCAL-CFT GATE PASS` (320 decls swept, 93 reach
+`sorryAx`; every sorry anchored; 78 standard-linter notices, all `declaration uses 'sorry'`, none
+in the `Valuation` section). `sorry_census.py` gives 81, which equals `scripts/.sorry-baseline`
+(85 on `fa5823d` − 4). `generate.py` reproduces the committed `dashboard/SUMMARY.md` with no diff.
+`annotations.json` (three soft `change`s: two lcft-14 in `Foundations.Layers`, one lcft-50 in
+`GroupCohomology.Galois`, all removable) matches the mirror table.
+
+**Re-checked.** I read the hunk in full again. The pinned signatures of `addVal`,
+`addVal_integer`, `addVal_surjective` and `ker_addVal` are unchanged and faithful to
+`def:normalized-valuation` / `thm:addVal-surjective-ker`. `addVal` is the blueprint's own
+construction `v(a/b) = addVal a − addVal b`. The `choose` only picks a representative, and
+`addValFun_div` proves the value does not depend on that choice, so this is not an arbitrary
+choice. `ker_addVal` is a real proof: equal `addVal` gives associated elements, so `a/b` is a
+unit of `𝒪[K]`. It does not lean on an over-strong import. All finishing `simp`s are terminal,
+there is no `erw`/`change`/`set_option`, and every public decl has a docstring. `\leanok` on both
+nodes is justified. No cohomology is in scope, so the stack check is vacuous. No copied text, no
+Lubin–Tate.
+
+**Debt.** Added: none. Removed: none in this step. **Net delta (this step):** strict 0 → 0, soft
+3 → 3 (lcft-14 ×2, lcft-50 ×1, none from lcft-10). Frontier for this tree: 85 (`fa5823d`) → 81.
+
+**Pending merge (fifth).** Local `main` moved again to `7ee9c9e` (lcft-34, frontier 84; closes
+the `GroupCohomology.Filtration` sorry, adds no debt, leaves `annotations.json` untouched).
+`git merge-tree main HEAD` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. The Lean files are disjoint (`Foundations/Basic.lean` from lcft-10,
+`GroupCohomology/Filtration.lean` from lcft-34). Resolution: run the census and set the baseline
+to **80** (= 84 − 4). Regenerate the dashboard, which then lists 14 files (the Filtration row goes).
+Keep both log entries (lcft-34 first) and re-sync the mirror table. The lcft-10 Lean hunk needs no
+re-review if `git diff main...HEAD -- LocalClassFieldTheory` is still just this hunk.
+
+**Lesson.** Same as the third-merge entry, now measured: this four-decl task has been re-merged
+four times, each for ledger-only conflicts. Per-review ledger commits on a long-lived branch make
+`TechDebt.md` the main source of conflicts. A `merge=union` (or regenerate-on-merge) driver for
+`dashboard/SUMMARY.md` and `.sorry-baseline` would remove two of the three.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, fifth merge with `main` (worker)
+
+Local `main` moved to `7ee9c9e` (lcft-34, frontier 84) before lcft-10 landed. As predicted by the
+fourth re-review's "Pending merge (fifth)" note, conflicts were only in `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; `Foundations/Basic.lean` and `content.tex`
+auto-merged with no hand edits, and `git diff main...HEAD -- LocalClassFieldTheory` is still only
+lcft-10's `Foundations/Basic.lean` hunk. Resolution: `sorry_census.py` gives 80 (= 84 − 4), baseline
+set to 80, dashboard regenerated (14 files; Filtration row gone), all log entries kept (lcft-34's
+first, as it landed first), mirror table re-synced, linter-notice list merged from both sides.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the fifth merge (verdict approve)
+
+**Scope.** HEAD `a4e6639` = approved revision + ledger commits + merge of `main` at `7ee9c9e`
+(lcft-34). `origin/main` is now `7ee9c9e`, so `origin/main...HEAD` shows only lcft-10's own files:
+the `Foundations/Basic.lean` valuation hunk (`dvrAddVal_ne_top`, `exists_div_eq`,
+`addVal_sub_addVal_eq`, `addValFun`, `addValFun_div`, `addVal`, `addVal_div`, and the proofs of
+`addVal_integer`/`addVal_surjective`/`ker_addVal`), the two `content.tex` nodes, baseline,
+dashboard, task file, ledger. The hunk is identical to the one approved in the four earlier
+re-reviews. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (326 decls swept, 92 reach
+`sorryAx`; every sorry anchored; 77 standard-linter notices, all `declaration uses 'sorry'`; a fresh
+`lake build LocalClassFieldTheory.Foundations.Basic` shows sorry warnings only at lines 483–518,
+none in the `Valuation` section). `sorry_census.py`: 80 = `scripts/.sorry-baseline` (84 − 4).
+`generate.py` reproduces the committed `dashboard/SUMMARY.md` byte-for-byte; mirror table above is
+current. `annotations.json` (three soft `change`s, lcft-14 ×2 and lcft-50 ×1, all removable)
+matches the mirror.
+
+**Re-checked.** Pinned signatures unchanged and faithful to `def:normalized-valuation` /
+`thm:addVal-surjective-ker`; `addVal` is the blueprint's explicit construction with
+representative-independence proved; `\leanok` on both nodes justified; no cohomology in scope
+(stack check vacuous); no copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. **Net delta (this step):** strict 0 → 0, soft 3 → 3 (none
+from lcft-10). Frontier for this tree: 84 (`7ee9c9e`) → 80.
+
+**Pending merge (sixth).** Local `main` has moved again to `c07fa13` (lcft-15, baseline 83).
+`git merge-tree main HEAD` again conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`; Lean files are disjoint (`Foundations/GaloisUnitsMap.lean` vs
+`Foundations/Basic.lean`). Resolution: census → baseline **79** (= 83 − 4), regenerate the
+dashboard, keep both log entries (lcft-15 first). Recommendation to the operator: land lcft-10
+*now*, before anything else, to break the re-merge cycle.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the sixth merge (verdict approve)
+
+**Scope.** HEAD `79466a9` = the previously approved tree `a4e6639` + merge of local `main` at
+`c07fa13` (lcft-15). `origin/main` (`7ee9c9e`) is stale again in this worktree, so
+`origin/main...HEAD` also shows lcft-15's `GaloisUnitsMap.lean` hunk; against local `main` the
+diff is lcft-10 only. `git diff a4e6639 HEAD -- LocalClassFieldTheory/Foundations/Basic.lean` is
+empty, so the valuation hunk is byte-identical to the one approved in the five earlier reviews;
+`git diff a4e6639 HEAD` touches only lcft-15's files (already reviewed and merged on `main`) plus
+the ledger/baseline/dashboard. The worker resolved the predicted ledger-only conflicts (no
+conflict markers left in `TechDebt.md`). Gate re-run by the reviewer: `LOCAL-CFT GATE PASS`
+(328 decls swept, 91 reach `sorryAx`; every sorry anchored; 76 standard-linter notices, all
+`declaration uses 'sorry'`). `lake env lean Foundations/Basic.lean` shows sorry warnings only at
+lines 483–518, none in the `Valuation` section, and no other linter output. `#print axioms` on
+`addVal`, `addValFun_div`, `addVal_div`, `addVal_sub_addVal_eq`, `addVal_integer`,
+`addVal_surjective` and `ker_addVal` gives `[propext, Classical.choice, Quot.sound]` every time.
+`sorry_census.py`: 79 = `scripts/.sorry-baseline` (83 on `c07fa13` − 4). `generate.py` reproduces
+the committed `dashboard/SUMMARY.md` with no diff. `annotations.json` (three soft `change`s,
+lcft-14 ×2 and lcft-50 ×1, all removable) matches the mirror table.
+
+**Re-checked.** The pinned signatures are unchanged and faithful to `def:normalized-valuation` and
+`thm:addVal-surjective-ker`. `addVal` is the blueprint's explicit `v(a/b) = addVal a − addVal b`,
+and `addValFun_div` proves it does not depend on the representative. `\leanok` on both nodes is
+justified. No cohomology is in scope, so the stack check is vacuous. No copied text, no
+Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. **Net delta (this step):** strict 0 → 0, soft 3 → 3 (none
+from lcft-10). Frontier for this tree: 83 (`c07fa13`) → 79.
+
+**Lesson.** This is the sixth ledger-only re-merge of a four-decl task, which confirms the earlier
+note: land small foundational tasks immediately after approval. Merge this one before the next
+`main` move.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the seventh merge (verdict approve)
+
+**Scope.** HEAD `4b17706` = the previously approved tree `79466a9` + ledger commit `97e0b2e` +
+merge of local `main` at `872c9e9` (lcft-13). `origin/main` (`7ee9c9e`) is stale in this worktree,
+so `origin/main...HEAD` also shows lcft-13's `Layers.lean` and lcft-15's `GaloisUnitsMap.lean`
+hunks (both already reviewed and on local `main`). Against local `main` (an ancestor of HEAD) the
+diff is lcft-10 only: `Foundations/Basic.lean`, the two `content.tex` nodes, baseline, dashboard,
+task file, ledger. `git diff 79466a9 HEAD -- LocalClassFieldTheory/Foundations/Basic.lean` is
+empty, so the valuation hunk is byte-identical to the one approved six times; `git diff main HEAD`
+on `Layers.lean`, `GaloisUnitsMap.lean` and `annotations.json` is empty, so the merge took
+lcft-13's side verbatim. No conflict markers in `TechDebt.md`. Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (336 decls swept, 88 reach `sorryAx`; every sorry anchored; 73
+standard-linter notices on own modules, all `declaration uses 'sorry'`, none in the `Valuation`
+section). `sorry_census.py`: 76 = `scripts/.sorry-baseline` (80 on `872c9e9` − 4). `generate.py`
+reproduces the committed `dashboard/SUMMARY.md` with no diff. `annotations.json` (four soft items:
+lcft-14 `change` ×2 and lcft-13 `convert` ×1 in `Foundations.Layers`, lcft-50 `change` ×1 in
+`GroupCohomology.Galois`, all removable) matches the mirror table (soft 4, 2 files).
+
+**Re-checked.** Pinned signatures of `addVal`, `addVal_integer`, `addVal_surjective`,
+`ker_addVal` unchanged and faithful to `def:normalized-valuation` / `thm:addVal-surjective-ker`;
+`addVal` is the blueprint's explicit `v(a/b) = addVal a − addVal b` with representative
+independence proved (`addValFun_div`, `addVal_sub_addVal_eq`); `\leanok` on both nodes justified.
+No cohomology in scope (stack check vacuous); no copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. **Net delta (this step):** strict 0 → 0, soft 4 → 4 (none
+from lcft-10). Frontier for this tree: 80 (`872c9e9`) → 76.
+
+**Lesson.** Nothing new beyond the sixth-merge note; the three-check re-review (Lean hunk
+unchanged vs. the approved tree, generated files regenerate byte-identically, ledger keeps both
+sides) again sufficed. Land this branch before `main` moves again.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (eighth re-review, after merge of lcft-10; verdict approve)
+
+**Scope.** Merge commit `dd8eb1a` merges local `main` at `eb04a75` (after
+`lcft-10-normalized-valuation`) into the branch, on top of the approved `5d43495`. `origin/main`
+is stale (`872c9e9`), so `origin/main...HEAD` wrongly shows lcft-10's `Foundations/Basic.lean`
+valuation proof and its task file as part of this contribution. The review diffed against local
+`main` (merge-base `eb04a75`). `git diff main HEAD -- LocalClassFieldTheory/Foundations
+tasks/lcft-10-normalized-valuation.yaml` is empty, so the merge took lcft-10's side verbatim.
+`git diff 5d43495 HEAD` touches only lcft-10 files and generated/reviewer-owned files. The Lean
+in `GroupCohomology/Galois.lean` and the lcft-32 task file are unchanged since the last approval.
+There are no conflict markers in `TechDebt.md`, and `annotations.json` parses.
+
+**Gate.** The reviewer re-ran it on `dd8eb1a`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 338
+decls, 87 of which reach `sorryAx` (none in `GroupCohomology.Galois`). Every sorry is anchored and
+naming is OK. The 72 standard-linter notices are all `declaration uses 'sorry'`. Census 75 =
+baseline 75 (`main`: 76). `generate.py` leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Nothing has changed since the earlier lcft-32
+entries. `FiniteField.tateTrivial_units` still has its pinned scaffold signature and matches
+`thm:finite-field-units-trivial` (every subgroup, every `q ∈ ℤ`). The proof uses CFT_clean's
+`tateTrivial_of_groupCohomology_vanishing`, Mathlib's cyclic periodic complex, finite-field norm
+surjectivity and cyclic Hilbert 90. It has no sorried helper and copies nothing.
+
+**Debt.** Since the last approval: none added, none removed. **Net delta vs `main@eb04a75`:
+strict 0 → 0, soft 4 → 5.** That is −1 for `Galois::change::mem_unitsInvariants_iff`, which this
+branch retires, and +2 for the two lcft-32 `change`s. Frontier vs `main`: **76 → 75** (−1,
+`GroupCohomology.Galois`). The mirror table agrees with the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking, now five merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still have the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`). They remain soft, which is consistent with the seven earlier
+approvals. **Lesson (reinforced):** this branch has now been re-reviewed eight times only to
+follow `main`. Land it now, then file the small follow-up task that applies both terms (Galois
+soft 2 → 0).
+
+### 2026-10-30 — task lcft-30-valuation-ses (review; verdict approve)
+
+**Scope.** HEAD `c1464cc` sits on the approved lcft-10 tree (`eb04a75`), which is not yet on
+`main`, so `origin/main...HEAD` also shows lcft-10's `Foundations/Basic.lean` hunk and task file
+(approved seven times; `git show c1464cc` does not touch them). lcft-30's own commit touches
+`UnitsCohomology/Basic.lean`, two `content.tex` nodes, baseline, dashboard and its task file.
+Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (340 decls swept, 86 reach `sorryAx`; every
+sorry anchored; 71 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms` on
+`dvrAddVal_smul`, `addVal_algEquiv`, `unitsShortComplex`, `unitsShortComplex_shortExact`,
+`integerUnitsRep` gives `[propext, Classical.choice, Quot.sound]`. `generate.py` reproduces the
+committed `SUMMARY.md` with no diff.
+
+**Checked.** The pinned signatures of `unitsShortComplex` and `unitsShortComplex_shortExact` are
+unchanged. They match `thm:valuation-ses`: `X₁ = 𝒪[L]ˣ` (`integerUnitsRep`), `X₂ = Lˣ`
+(`Rep.ofAlgebraAutOnUnits`), `X₃ = ℤ` with trivial action, `f` = the unit inclusion, `g = v_L`.
+The two new helpers are honest sub-lemmas, listed in the node's `\lean{}`:
+- `dvrAddVal_smul`: `σ` preserves `addVal` on `𝒪[L]`. Proof: write `a = u·ϖⁿ`; `σ ϖ` is
+  irreducible by `MulEquiv.irreducible_iff`; then `IsDiscreteValuationRing.addVal_def` twice.
+- `addVal_algEquiv`: `v_L ∘ σ = v_L`, via `addVal_div` on `σa/σb`.
+Galois invariance goes through `integerMulSemiringAction` (from `algEquiv_vle_iff`, i.e.
+`thm:extension-valuation-unique`), as the blueprint sketch says. Exactness and epi come from
+`ker_addVal` and `addVal_surjective`; mono is injectivity of the unit inclusion. `\leanok` on
+`def:integer-units-rep` is justified (axioms clean now that lcft-11 has landed). No cohomology in
+scope, so the stack check is vacuous. No copied text, no Lubin–Tate.
+
+**Quality notes (info, not blocking).** `addVal_algEquiv` repeats the 4-line "nonzero fraction
+representative" argument that `Foundations.Basic` already has as the *private* `exists_div_eq`.
+If a later task needs it a third time, make `exists_div_eq` public (it belongs to lcft-10's file)
+instead of copying it again. `zero` and `exact` in `unitsShortComplex_shortExact` use a
+`have hx : … ∈ (addVal L).ker` restatement checked by defeq. This is not `change`, the scanner
+does not count it, and it is the idiomatic way to land in `ker_addVal`.
+
+**Debt.** Added: none (no `set_option`, `erw`, respectTransparency, seam, `change`/`convert`).
+Removed: none. `annotations.json` unchanged. **Net delta:** strict 0 → 0, soft 4 → 4. Frontier
+76 → 73 (−3, this task's three listed sorries).
+
+**Lesson (field note).** Galois invariance of a DVR's `addVal` needs no valuation-uniqueness
+argument at the `ℕ∞` level. Once `σ` acts by a ring automorphism of `𝒪[L]`
+(`MulSemiringAction.toRingEquiv`), `IsDiscreteValuationRing.addVal_def` with the transported
+uniformiser `σ ϖ` (`MulEquiv.irreducible_iff`) and the transported unit
+(`Units.map (MulDistribMulAction.toMonoidHom _ σ) u`) closes it in one `rw`. Reuse this for
+`thm:units-split` and the unit filtration (`unitsFiltration.apply_mem_toSubmodule`).
+
+
+### 2026-10-30 — task lcft-30-valuation-ses (re-review after merge of lcft-32; verdict approve)
+
+**Scope.** HEAD `db78a4c` = the approved lcft-30 commit `c1464cc` + reviewer ledger `5721a94` +
+merge of `main` `bdc7e05` (lcft-32 landed) as `369490e` + a ledger-only commit. `origin/main` is
+`bdc7e05` and is an ancestor of HEAD, so `origin/main...HEAD` is exactly the lcft-30 contribution:
+`UnitsCohomology/Basic.lean` (two helpers + the three filled obligations), two `content.tex` nodes,
+baseline, dashboard, task file, ledger. The Lean/blueprint hunks are byte-identical to the ones
+approved at `c1464cc`; the merge introduced no conflict edits in lcft-30's decls.
+Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (census 72 ≤ baseline 72; 342 decls swept,
+85 reach `sorryAx`; 70 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms`
+(scratch, not committed) on `dvrAddVal_smul`, `addVal_algEquiv`, `unitsShortComplex`,
+`unitsShortComplex_shortExact`, `integerUnitsRep`: `[propext, Classical.choice, Quot.sound]`.
+`generate.py` reproduces the committed `SUMMARY.md` with no diff; mirror table above matches it
+(strict 0, soft 5: Foundations.Layers 3 · GroupCohomology.Galois 2).
+
+**Checked.** Faithfulness, stack, copying, genuineness unchanged from the `c1464cc` entry: pinned
+signatures untouched; `X₁ = 𝒪[L]ˣ`, `X₂ = Lˣ`, `X₃ = ℤ` trivial, `f` = unit inclusion, `g = v_L`;
+`ShortExact` proved field by field (exact via `ker_addVal` through `forget₂ … ModuleCat`, mono by
+injectivity of `𝒪[L]ˣ → Lˣ`, epi by `addVal_surjective`). Galois invariance is a real proof
+(`dvrAddVal_smul` via `addVal_def` on the transported uniformiser), not an assumption. No cohomology
+in scope (stack check vacuous). No copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. `annotations.json` unchanged. **Net delta vs `main`:**
+strict 0 → 0, soft 5 → 5. Frontier 75 → 72 (−3, the task's three listed sorries).
+The info-level note from the `c1464cc` entry stands (the private `Foundations.Basic.exists_div_eq`
+fraction-representative argument is re-inlined in `addVal_algEquiv`; publicise it on third use).
 
 ### 2026-10-30 — task lcft-16-layer-coeff-iso (review; verdict request_changes)
 
