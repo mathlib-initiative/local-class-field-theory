@@ -10,6 +10,8 @@ public import Mathlib.RingTheory.Frobenius
 public import Mathlib.RingTheory.Invariant.Basic
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+public import Mathlib.NumberTheory.LocalField.Basic
 
 /-!
 # The unramified layer
@@ -106,24 +108,344 @@ noncomputable def frobenius [IsGalois K L] : Gal(L/K) :=
 theorem isArithFrobAt_frobenius [IsGalois K L] : IsArithFrobAt 𝒪[K] (frobenius K L) 𝓂[L] :=
   IsArithFrobAt.arithFrobAt 𝒪[K] Gal(L/K) 𝓂[L]
 
+open IsLocalRing in
+/-- In a local ring, a unit plus an element of the maximal ideal is a unit. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.IsLocalRing.isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R]
+    [IsLocalRing R] {u m : R} (hu : IsUnit u) (hm : m ∈ maximalIdeal R) : IsUnit (u + m) := by
+  by_contra hc
+  have := sub_mem ((mem_maximalIdeal _).mpr hc) hm
+  rw [add_sub_cancel_right] at this
+  exact (mem_maximalIdeal _).mp this hu
+
+open IsLocalRing in
+/-- If `N ∈ 𝔪`, then `N x ^ (N - 1) - 1` (the derivative of `X ^ N - X` at `x`) is a unit. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.IsLocalRing.isUnit_natCast_mul_pow_sub_one {R : Type*} [CommRing R]
+    [IsLocalRing R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) (x : R) :
+    IsUnit ((N : R) * x ^ (N - 1) - 1) := by
+  rw [sub_eq_neg_add]
+  exact isUnit_add_of_mem_maximalIdeal isUnit_one.neg (Ideal.mul_mem_right _ _ hN)
+
+open IsLocalRing in
+/-- If `N ∈ 𝔪`, two roots of `X ^ N - X` in a local domain which are congruent modulo `𝔪` are
+equal: the roots of `X ^ N - X` are simple modulo `𝔪`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.IsLocalRing.eq_of_pow_eq_self_of_sub_mem {R : Type*} [CommRing R]
+    [IsLocalRing R] [IsDomain R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) {r s : R}
+    (hr : r ^ N = r) (hs : s ^ N = s) (h : r - s ∈ maximalIdeal R) : r = s := by
+  obtain ⟨k, hk⟩ := (X ^ N - X : R[X]).binomExpansion s (r - s)
+  simp only [add_sub_cancel, eval_sub, eval_pow, eval_X, hr, hs, sub_self, derivative_sub,
+    derivative_X_pow, derivative_X, eval_mul, eval_C, eval_one, zero_add] at hk
+  have hmul : ((N : R) * s ^ (N - 1) - 1 + k * (r - s)) * (r - s) = 0 := by
+    linear_combination -hk
+  rcases mul_eq_zero.mp hmul with h0 | h0
+  · exact absurd h0 (isUnit_add_of_mem_maximalIdeal (isUnit_natCast_mul_pow_sub_one hN s)
+      (Ideal.mul_mem_left _ k h)).ne_zero
+  · exact sub_eq_zero.mp h0
+
+open IsLocalRing in
+/-- If `N ∈ 𝔪` and `x ≡ y (mod 𝔪 ^ j)` with `j ≥ 1`, then `x ^ N ≡ y ^ N (mod 𝔪 ^ (j + 1))`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.IsLocalRing.pow_sub_pow_mem_pow_succ {R : Type*} [CommRing R] [IsLocalRing R] {N : ℕ}
+    (hN : (N : R) ∈ maximalIdeal R) {x y : R} {j : ℕ} (hj : 1 ≤ j)
+    (h : x - y ∈ maximalIdeal R ^ j) : x ^ N - y ^ N ∈ maximalIdeal R ^ (j + 1) := by
+  have hxy : x - y ∈ maximalIdeal R := Ideal.pow_le_self (by omega) h
+  have hr : residue R x = residue R y := by
+    rwa [← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
+  have hS : (∑ i ∈ Finset.range N, x ^ i * y ^ (N - 1 - i)) ∈ maximalIdeal R := by
+    rw [← residue_eq_zero_iff, map_sum]
+    calc ∑ i ∈ Finset.range N, residue R (x ^ i * y ^ (N - 1 - i))
+        = ∑ i ∈ Finset.range N, residue R y ^ (N - 1) :=
+          Finset.sum_congr rfl fun i hi => by
+            rw [map_mul, map_pow, map_pow, hr, ← pow_add]
+            congr 1
+            have := Finset.mem_range.mp hi
+            omega
+      _ = residue R (N : R) * residue R y ^ (N - 1) := by simp
+      _ = 0 := by rw [(residue_eq_zero_iff _).mpr hN, zero_mul]
+  rw [← geom_sum₂_mul, pow_succ, mul_comm (∑ i ∈ _, _)]
+  exact Ideal.mul_mem_mul h hS
+
+/-- Congruence modulo `I ^ n • ⊤` in `R` is congruence modulo the ideal `I ^ n`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.Ideal.smodEq_pow_smul_top_iff {R : Type*} [CommRing R] (I : Ideal R)
+    (n : ℕ) (x y : R) :
+    x ≡ y [SMOD (I ^ n • ⊤ : Submodule R R)] ↔ x - y ∈ I ^ n := by
+  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
+
+open IsLocalRing in
+/-- Teichmüller lifts (Hensel's lemma for `X ^ N - X`): in an `𝔪`-adically complete local ring
+with `N ∈ 𝔪`, every `a` with `a ^ N ≡ a (mod 𝔪)` is congruent modulo `𝔪` to a root of
+`X ^ N - X`, namely `lim a ^ (N ^ k)`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem _root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete {R : Type*}
+    [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R] {N : ℕ}
+    (hN : (N : R) ∈ maximalIdeal R) (a : R)
+    (ha : a ^ N - a ∈ maximalIdeal R) : ∃ x : R, x ^ N = x ∧ x - a ∈ maximalIdeal R := by
+  set f : ℕ → R := fun k => a ^ (N ^ k)
+  have hf : ∀ k, f (k + 1) - f k ∈ maximalIdeal R ^ (k + 1) := by
+    intro k
+    induction k with
+    | zero => simpa [f] using ha
+    | succ k ih =>
+      have := pow_sub_pow_mem_pow_succ hN (by omega) ih
+      simpa [f, ← pow_mul, pow_succ] using this
+  have hf' : ∀ m n, m ≤ n → f n - f m ∈ maximalIdeal R ^ m := by
+    intro m n hmn
+    induction n, hmn using Nat.le_induction with
+    | base => simp
+    | succ n hmn ih =>
+      have := add_mem ih (Ideal.pow_le_pow_right (by omega) (hf n))
+      convert this using 1
+      ring
+  obtain ⟨x, hx⟩ := IsPrecomplete.prec' (I := maximalIdeal R) f fun {m n} hmn => by
+    rw [Ideal.smodEq_pow_smul_top_iff, ← neg_sub]
+    exact neg_mem (hf' m n hmn)
+  simp only [Ideal.smodEq_pow_smul_top_iff] at hx
+  refine ⟨x, ?_, ?_⟩
+  · rw [← sub_eq_zero]
+    refine IsHausdorff.haus' (I := maximalIdeal R) _ fun n => ?_
+    rw [Ideal.smodEq_pow_smul_top_iff, sub_zero]
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    -- `x ^ N ≡ f n ^ N = f (n + 1) ≡ x`
+    have h1 := pow_sub_pow_mem_pow_succ hN hn (by rw [← neg_sub]; exact neg_mem (hx n))
+    have h2 := hx (n + 1)
+    have h3 : x ^ N - x = (x ^ N - f n ^ N) + (f (n + 1) - x) := by
+      simp only [f, pow_succ, pow_mul]
+      ring
+    rw [h3]
+    exact add_mem (Ideal.pow_le_pow_right (by omega) h1) (Ideal.pow_le_pow_right (by omega) h2)
+  · have h1 := hx 1
+    have h3 : x - a = -(f 1 - x) + (a ^ N - a) := by simp [f]
+    rw [h3, pow_one] at *
+    exact add_mem (neg_mem h1) ha
+
+open IsLocalRing in
+/-- `q = #𝓀[K]` lies in `𝓂[L]`: the residue fields have characteristic dividing `q`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem natCast_card_residueField_mem_maximalIdeal :
+    ((Nat.card 𝓀[K] : ℕ) : 𝒪[L]) ∈ 𝓂[L] := by
+  have h : ((Nat.card 𝓀[K] : ℕ) : 𝒪[K]) ∈ 𝓂[K] := by
+    have := Fintype.ofFinite 𝓀[K]
+    rw [← residue_eq_zero_iff, map_natCast, Nat.card_eq_fintype_card]
+    exact FiniteField.cast_card_eq_zero _
+  simpa using map_nonunit (algebraMap 𝒪[K] 𝒪[L]) _ h
+
+/-- Teichmüller lifts in `𝒪[L]`: if `N ∈ 𝓂[L]`, every `a` with `a ^ N ≡ a (mod 𝓂[L])` is
+congruent to a root of `X ^ N - X` (`𝒪[L]` is `𝓂[L]`-adically complete). -/
+-- blueprint: thm:unramified-splitting-field
+theorem exists_pow_eq_self_sub_mem {N : ℕ} (hN : (N : 𝒪[L]) ∈ 𝓂[L]) (a : 𝒪[L])
+    (ha : a ^ N - a ∈ 𝓂[L]) : ∃ x : 𝒪[L], x ^ N = x ∧ x - a ∈ 𝓂[L] := by
+  let := IsTopologicalAddGroup.rightUniformSpace L
+  have := isUniformAddGroup_of_addCommGroup (G := L)
+  exact IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete hN a ha
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- A root of `X ^ N - X` (`N > 1`) in `L` is integral. -/
+-- blueprint: thm:unramified-splitting-field
+theorem mem_integer_of_pow_eq_self {N : ℕ} (hN1 : 1 < N) {x : L} (hx : x ^ N = x) :
+    x ∈ 𝒪[L] := by
+  rw [Valuation.mem_integer_iff, ← (valuation L).vle_one_iff]
+  refine vle_one_of_eval_eq_zero (p := X ^ N - X)
+    (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hN1)) (fun n => ?_) (by simp [hx])
+  rw [coeff_sub, coeff_X_pow, coeff_X]
+  split_ifs <;> simp [(valuation L).vle_one_iff]
+
+/-- If `N ∈ 𝓂[L]`, the polynomial `X ^ N - X` has no repeated roots in `L`. -/
+-- blueprint: thm:unramified-isGalois
+theorem nodup_roots_X_pow_sub_X {N : ℕ} (hN1 : 1 < N) (hN : (N : 𝒪[L]) ∈ 𝓂[L]) :
+    (X ^ N - X : L[X]).roots.Nodup := by
+  classical
+  have hP0 : (X ^ N - X : L[X]) ≠ 0 :=
+    (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hN1)).ne_zero
+  rw [Multiset.nodup_iff_count_le_one]
+  intro x
+  rw [count_roots]
+  by_contra! hlt
+  rw [one_lt_rootMultiplicity_iff_isRoot hP0] at hlt
+  obtain ⟨h1, h2⟩ := hlt
+  have hx : x ^ N = x := by simpa [sub_eq_zero] using h1
+  have hu := IsLocalRing.isUnit_natCast_mul_pow_sub_one hN
+    ⟨x, mem_integer_of_pow_eq_self L hN1 hx⟩
+  apply hu.ne_zero
+  apply Subtype.ext
+  simpa [derivative_X_pow] using h2
+
+/-- `#𝓀[L] = #𝓀[K] ^ f(L / K)`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem natCard_residueField_eq_pow_inertiaDeg :
+    Nat.card 𝓀[L] = Nat.card 𝓀[K] ^ inertiaDeg K L := by
+  have := Ideal.cardQuot_pow_inertiaDeg 𝓂[K] 𝓂[L]
+  rw [Submodule.cardQuot_apply, Submodule.cardQuot_apply] at this
+  exact this.symm
+
+open IsLocalRing in
 /-- A finite unramified extension `L / K` of degree `n` is a splitting field of `X ^ (q ^ n) - X`
 over `K`, `q = #k`. -/
 -- blueprint: thm:unramified-splitting-field
 theorem IsUnramified.isSplittingField (h : IsUnramified K L) :
-    IsSplittingField K L (X ^ (Nat.card 𝓀[K] ^ finrank K L) - X : K[X]) :=
-  sorry
+    IsSplittingField K L (X ^ (Nat.card 𝓀[K] ^ finrank K L) - X : K[X]) := by
+  classical
+  set q := Nat.card 𝓀[K]
+  set n := finrank K L with hndef
+  have hq : 1 < q := Finite.one_lt_card
+  have hn : 0 < n := finrank_pos
+  have hN1 : 1 < q ^ n := Nat.one_lt_pow hn.ne' hq
+  have hN : ((q ^ n : ℕ) : 𝒪[L]) ∈ 𝓂[L] := by
+    rw [Nat.cast_pow]
+    exact Ideal.pow_mem_of_mem _ (natCast_card_residueField_mem_maximalIdeal K L) _ hn
+  have hf : inertiaDeg K L = n := (isUnramified_iff_inertiaDeg_eq_finrank K L).mp h
+  have hcardL : Nat.card 𝓀[L] = q ^ n := by
+    rw [natCard_residueField_eq_pow_inertiaDeg K L, hf]
+  -- every residue class lifts to a root of `X ^ (q ^ n) - X` (Hensel / Teichmüller)
+  have hlift : ∀ a : 𝓀[L], ∃ x : 𝒪[L], x ^ (q ^ n) = x ∧ residue 𝒪[L] x = a := by
+    intro a
+    obtain ⟨a₀, rfl⟩ := residue_surjective a
+    have ha : residue 𝒪[L] a₀ ^ (q ^ n) = residue 𝒪[L] a₀ := by
+      have := Fintype.ofFinite 𝓀[L]
+      rw [← hcardL, Nat.card_eq_fintype_card]
+      exact FiniteField.pow_card _
+    obtain ⟨x, hx, hxa⟩ := exists_pow_eq_self_sub_mem L hN a₀
+      (by rw [← residue_eq_zero_iff, map_sub, map_pow, ha, sub_self])
+    refine ⟨x, hx, ?_⟩
+    rw [← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
+    exact hxa
+  choose t ht hres using hlift
+  set P : L[X] := (X ^ (q ^ n) - X : K[X]).map (algebraMap K L) with hPdef
+  have hP : P = X ^ (q ^ n) - X := by simp [P]
+  have hP0 : P ≠ 0 := hP ▸ (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hN1)).ne_zero
+  have hroots : ∀ a, ((t a : 𝒪[L]) : L) ∈ P.roots.toFinset := by
+    intro a
+    rw [Multiset.mem_toFinset, mem_roots hP0, hP, IsRoot.def, eval_sub, eval_pow, eval_X,
+      sub_eq_zero]
+    exact congrArg Subtype.val (ht a)
+  have hsplit : P.Splits := by
+    rw [splits_iff_card_roots]
+    refine le_antisymm (card_roots' P) ?_
+    have hPdeg : P.natDegree = Nat.card 𝓀[L] := by
+      rw [hP, FiniteField.X_pow_card_sub_X_natDegree_eq _ hN1, hcardL]
+    rw [hPdeg]
+    have hinj : Function.Injective (fun a : 𝓀[L] => (⟨_, hroots a⟩ : P.roots.toFinset)) := by
+      intro a b hab
+      have : t a = t b := Subtype.ext (by simpa using congrArg Subtype.val hab)
+      rw [← hres a, ← hres b, this]
+    have := Nat.card_le_card_of_injective _ hinj
+    rw [Nat.card_eq_fintype_card (α := P.roots.toFinset), Fintype.card_coe] at this
+    exact this.trans (Multiset.toFinset_card_le _)
+  refine ⟨hsplit, ?_⟩
+  -- a lift of a primitive element of `ℓ / k` already generates `L / K`
+  let : Field (𝒪[K] ⧸ 𝓂[K]) := Ideal.Quotient.field _
+  let : Field (𝒪[L] ⧸ 𝓂[L]) := Ideal.Quotient.field _
+  have hfin : finrank (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]) = n := by
+    rw [← Ideal.inertiaDeg_eq_of_isMaximal 𝓂[K] 𝓂[L]]
+    exact hf
+  have : FiniteDimensional (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]) :=
+    Module.finite_of_finrank_pos (hfin ▸ hn)
+  obtain ⟨α, hα⟩ := Field.exists_primitive_element (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L])
+  set x : 𝒪[L] := t α
+  have hxint : IsIntegral 𝒪[K] x := Algebra.IsIntegral.isIntegral x
+  have hmin : minpoly K (x : L) = (minpoly 𝒪[K] x).map (algebraMap 𝒪[K] K) :=
+    minpoly.isIntegrallyClosed_eq_field_fractions K L hxint
+  have hαdeg : (minpoly (𝒪[K] ⧸ 𝓂[K]) α).natDegree = n := by
+    rw [← IntermediateField.adjoin.finrank (Algebra.IsIntegral.isIntegral α), hα,
+      IntermediateField.finrank_top', hfin]
+  have hdvd : minpoly (𝒪[K] ⧸ 𝓂[K]) α ∣
+      (minpoly 𝒪[K] x).map (algebraMap 𝒪[K] (𝒪[K] ⧸ 𝓂[K])) := by
+    apply minpoly.dvd
+    rw [aeval_map_algebraMap]
+    have hαx : α = algebraMap 𝒪[L] (𝒪[L] ⧸ 𝓂[L]) x := (hres α).symm
+    rw [hαx, aeval_algebraMap_apply, minpoly.aeval, map_zero]
+  have hdeg : n ≤ (minpoly K (x : L)).natDegree := by
+    rw [hmin, (minpoly.monic hxint).natDegree_map, ← hαdeg,
+      ← (minpoly.monic hxint).natDegree_map (algebraMap 𝒪[K] (𝒪[K] ⧸ 𝓂[K]))]
+    exact natDegree_le_of_dvd hdvd ((minpoly.monic hxint).map _).ne_zero
+  have hxL : IsIntegral K (x : L) := .of_finite K _
+  have htop : IntermediateField.adjoin K {(x : L)} = ⊤ := by
+    refine IntermediateField.eq_of_le_of_finrank_le le_top ?_
+    rw [IntermediateField.finrank_top', IntermediateField.adjoin.finrank hxL]
+    exact hdeg
+  rw [eq_top_iff, ← IntermediateField.top_toSubalgebra, ← htop,
+    IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hxL.isAlgebraic]
+  refine Algebra.adjoin_mono (Set.singleton_subset_iff.mpr ?_)
+  rw [mem_rootSet', ← hPdef]
+  refine ⟨hP0, ?_⟩
+  have := hroots α
+  rw [Multiset.mem_toFinset, mem_roots hP0] at this
+  rw [aeval_def, ← eval_map, ← hPdef]
+  exact this
 
+open IsLocalRing in
 /-- Conversely, a splitting field of `X ^ (q ^ n) - X` over `K` of degree `n` is unramified. -/
 -- blueprint: thm:unramified-splitting-field
 theorem isUnramified_of_isSplittingField
     (h : IsSplittingField K L (X ^ (Nat.card 𝓀[K] ^ finrank K L) - X : K[X])) :
-    IsUnramified K L :=
-  sorry
+    IsUnramified K L := by
+  classical
+  set q := Nat.card 𝓀[K]
+  set n := finrank K L with hndef
+  have hq : 1 < q := Finite.one_lt_card
+  have hn : 0 < n := finrank_pos
+  have hN1 : 1 < q ^ n := Nat.one_lt_pow hn.ne' hq
+  have hN : ((q ^ n : ℕ) : 𝒪[L]) ∈ 𝓂[L] := by
+    rw [Nat.cast_pow]
+    exact Ideal.pow_mem_of_mem _ (natCast_card_residueField_mem_maximalIdeal K L) _ hn
+  set P : L[X] := (X ^ (q ^ n) - X : K[X]).map (algebraMap K L) with hPdef
+  have hP : P = X ^ (q ^ n) - X := by simp [P]
+  have hsplit : P.Splits := h.splits
+  have hcard : P.roots.card = q ^ n := by
+    rw [splits_iff_card_roots.mp hsplit, hP, FiniteField.X_pow_card_sub_X_natDegree_eq _ hN1]
+  have hnodup : P.roots.Nodup := hP ▸ nodup_roots_X_pow_sub_X L hN1 hN
+  have hroot : ∀ x ∈ P.roots.toFinset, x ^ (q ^ n) = x := by
+    intro x hx
+    rw [Multiset.mem_toFinset, hP, mem_roots'] at hx
+    simpa [sub_eq_zero] using hx.2
+  let φ : P.roots.toFinset → 𝓀[L] := fun x =>
+    residue 𝒪[L] ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.2)⟩
+  have hφ : Function.Injective φ := by
+    intro x y hxy
+    have h' := eq_of_pow_eq_self_of_sub_mem hN
+      (r := ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.2)⟩)
+      (s := ⟨y, mem_integer_of_pow_eq_self L hN1 (hroot y y.2)⟩)
+      (Subtype.ext (by simpa using hroot x x.2)) (Subtype.ext (by simpa using hroot y y.2))
+      (by rw [← residue_eq_zero_iff, map_sub]; exact sub_eq_zero.mpr hxy)
+    exact Subtype.ext (congrArg (fun z : 𝒪[L] => (z : L)) h')
+  have hle : q ^ n ≤ q ^ inertiaDeg K L := by
+    have := Nat.card_le_card_of_injective φ hφ
+    rwa [Nat.card_eq_fintype_card, Fintype.card_coe, Multiset.toFinset_card_of_nodup hnodup,
+      hcard, natCard_residueField_eq_pow_inertiaDeg K L] at this
+  have h1 : n ≤ inertiaDeg K L := (Nat.pow_le_pow_iff_right hq).mp hle
+  have hef := ramificationIdx_mul_inertiaDeg K L
+  have he : ramificationIdx K L ≠ 0 := by
+    rintro h0
+    rw [h0, zero_mul] at hef
+    omega
+  have h2 : inertiaDeg K L ≤ n := by
+    rw [hndef, ← hef]
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero he)
+  rw [isUnramified_iff_inertiaDeg_eq_finrank]
+  omega
 
 /-- A finite unramified extension is Galois. -/
 -- blueprint: thm:unramified-isGalois
-theorem IsUnramified.isGalois (h : IsUnramified K L) : IsGalois K L :=
-  sorry
+theorem IsUnramified.isGalois (h : IsUnramified K L) : IsGalois K L := by
+  have hs := h.isSplittingField
+  set q := Nat.card 𝓀[K]
+  set n := finrank K L
+  have hq : 1 < q := Finite.one_lt_card
+  have hn : 0 < n := finrank_pos
+  have hN1 : 1 < q ^ n := Nat.one_lt_pow hn.ne' hq
+  have hN : ((q ^ n : ℕ) : 𝒪[L]) ∈ 𝓂[L] := by
+    rw [Nat.cast_pow]
+    exact Ideal.pow_mem_of_mem _ (natCast_card_residueField_mem_maximalIdeal K L) _ hn
+  have hP : (X ^ (q ^ n) - X : K[X]).map (algebraMap K L) = X ^ (q ^ n) - X := by simp
+  have hsep : (X ^ (q ^ n) - X : K[X]).Separable := by
+    rw [← separable_map (algebraMap K L), ← nodup_roots_iff_of_splits _ hs.splits, hP]
+    · exact nodup_roots_X_pow_sub_X L hN1 hN
+    · rw [hP]
+      exact (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hN1)).ne_zero
+  exact IsGalois.of_separable_splitting_field hsep
 
 /-- For `L / K` unramified, reduction `Gal(L/K) → Gal(ℓ/k)` is an isomorphism. -/
 -- blueprint: thm:gal-residue-bijective
