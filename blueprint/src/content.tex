@@ -1092,6 +1092,7 @@ injective and surjective. (Equivalently, the sequence splits by Theorem~\ref{thm
 \begin{theorem}[$H^2(G,\Z)\cong\Hom(G,\QZ)$]
 \label{thm:h2-int-hom}
 \lean{groupCohomology.H2TrivialIntAddEquiv}
+\leanok
 For a finite group $G$, the connecting map of $0\to\Z\to\Q\to\QZ\to0$ gives an isomorphism
 $\Hom(G,\QZ) = H^1(G,\QZ)\cong H^2(G,\Z)$. (Lean: CFT\_clean's
 \texttt{TateCohomology.hTwoZIsoHOneQModZ}, $\delta^{-1}$ for the same $\delta$ that appears in
@@ -1099,12 +1100,14 @@ the characterising identity of the Nakayama map, followed by
 \texttt{groupCohomology.H1IsoOfIsTrivial}.)
 \end{theorem}
 \begin{proof}
+\leanok
 $\Q$ is uniquely divisible, hence $H^n(G,\Q)=0$ for $n\ge1$.
 \end{proof}
 
 \begin{definition}[Unramified invariant map]
 \label{def:inv-unramified}
-\lean{LocalField.invUnramified}
+\lean{LocalField.invUnramified, LocalField.IsUnramified.apply_frobenius_mem_cyclicTarget}
+\leanok
 \uses{thm:units-unramified-iso, thm:h2-int-hom, thm:frobenius-generator, def:cyclic-target}
 For $L/K$ unramified of degree $n$, $\inv_{L/K}$ is the composite
 \[
