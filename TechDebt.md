@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, worker merge of `main` (after `lcft-20-integer-galois-action`) into the
-`lcft-52-tate-trivial-units-subgroup` branch; dashboard regenerated on the merged tree.
+`lcft-52-tate-trivial-units-subgroup` branch; dashboard regenerated on the merged tree and
+re-verified byte-identical by the reviewer at `f0f6f4b`.
 Census 68 = 69 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-20's Unramified.Basic
 12 → 10 and lcft-51's GroupCohomology.OrderBound 1 → 0 already on `main`). Baseline tightened to 68
 with `sorry_census.py --set-baseline`. Soft 10 = 5 on `main` + 5 (lcft-52, InvariantMap.Order).
@@ -3750,6 +3751,51 @@ consistent.
 
 **Merge note.** Land now — the merge into local `main` is clean and the generated files already
 hold their merged values. A seventh re-merge of a 16-line diff buys nothing.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-20; verdict approve)
+
+**Scope.** Branch head `f0f6f4b`: the worker merge `fcd3c6b` of `main` at `8c5e8ed` (lcft-20
+landed, `Unramified.Basic` 12 → 10) on top of the approved ledger commit `80fd17e`, plus a one-line
+ledger touch (linter-notice count 66). `origin/main` = `8c5e8ed` = merge base, so
+`git diff origin/main...HEAD` is exactly lcft-52: `InvariantMap/Order.lean` (+654, one `sorry`
+removed, no `-` line other than the old `:= sorry`), the `thm:exists-tateTrivial-units-subgroup`
+node (`\lean{}` list extended, `\leanok` on statement and proof), baseline 69 → 68, the dashboard,
+the task file, `annotations.json` (the four lcft-52 keys) and this ledger.
+`git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is empty: the Lean is still the approved
+revision, and the pinned signature of `exists_tateTrivial_unitsSubgroup` is untouched.
+
+**Gate.** Re-run by the reviewer on `f0f6f4b`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 432
+decls, 78 of which reach `sorryAx`. Every sorry is anchored, there is no umbrella namespace, and
+the 66 standard-linter notices are all `declaration uses 'sorry'`. Census 68 = baseline 68.
+`generate.py` reproduces `SUMMARY.md` byte-identically, and the mirror table above matches it (68 in
+11 files; strict 0; soft 10 = Order 5 · Layers 3 · Galois 2). The tree is clean after the gate.
+
+**Merge resolution check.** The merge touched only lcft-20's files (`Unramified/Basic.lean`, three
+`\leanok`s, its task file) plus the generated files and the ledger. Both sides' Part III entries are
+kept. The baseline is 68 (= 69 on `8c5e8ed` − 1).
+
+**Checks.** Unchanged from the four earlier lcft-52 entries, because no lcft-52 Lean moved.
+The statement is faithful to the node: an open, finite-index `Subrepresentation` of
+`integerUnitsRep K L` (so it is `Gal(L/K)`-stable by construction) that is CFT_clean-`TateTrivial`
+(every subgroup, every `q ∈ ℤ`). The generic helper `tateTrivial_of_isComplete_filtration`
+reproduces the node's final bullet exactly (separated + complete filtration with `F 0 = ⊤`,
+Tate-trivial graded pieces). It uses the CFT_clean `TateCohomology` vanishing bridge rather than
+Mathlib's finite-`G` Tate stack. There is no copied text and no Lubin–Tate. No helper is sorried,
+the sweep confirms the proof is axiom-clean, and the `\leanok` is earned.
+
+**Debt.** Added: none. Removed: none. `annotations.json` is unchanged.
+**Net delta vs `main@8c5e8ed`: strict 0 → 0, soft 5 → 10 (+5, all `InvariantMap.Order`).** Four
+sites are idiomatic `convert` closers (`removable:false`). One `Rep.mkIso` `change` is removable,
+with the verified `hsq` + `simp only` fix still open as a worker follow-up.
+**Frontier:** 69 → 68 (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** Local `main` has moved again, to `8c7cdd1` (lcft-16 landed, `Foundations.Layers`,
+baseline 66). `git merge-tree --write-tree HEAD main` auto-merges every Lean file and `content.tex`.
+The only conflicts are in `TechDebt.md` (keep both Part III sides), `dashboard/SUMMARY.md`
+(regenerate), `dashboard/annotations.json` (take the union of keys) and `scripts/.sorry-baseline`.
+The expected merged census is **65** (66 − 1). This is the sixth review of an unchanged proof.
+**Land it at the next merge slot.** The orchestrator can resolve these four generated or ledger
+conflicts mechanically.
 
 ---
 
