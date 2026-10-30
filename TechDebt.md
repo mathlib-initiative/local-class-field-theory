@@ -1555,6 +1555,37 @@ lcft-10's `Foundations/Basic.lean` hunk. Resolution: `sorry_census.py` gives 80 
 set to 80, dashboard regenerated (14 files; Filtration row gone), all log entries kept (lcft-34's
 first, as it landed first), mirror table re-synced, linter-notice list merged from both sides.
 
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the fifth merge (verdict approve)
+
+**Scope.** HEAD `a4e6639` = approved revision + ledger commits + merge of `main` at `7ee9c9e`
+(lcft-34). `origin/main` is now `7ee9c9e`, so `origin/main...HEAD` shows only lcft-10's own files:
+the `Foundations/Basic.lean` valuation hunk (`dvrAddVal_ne_top`, `exists_div_eq`,
+`addVal_sub_addVal_eq`, `addValFun`, `addValFun_div`, `addVal`, `addVal_div`, and the proofs of
+`addVal_integer`/`addVal_surjective`/`ker_addVal`), the two `content.tex` nodes, baseline,
+dashboard, task file, ledger. The hunk is identical to the one approved in the four earlier
+re-reviews. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (326 decls swept, 92 reach
+`sorryAx`; every sorry anchored; 77 standard-linter notices, all `declaration uses 'sorry'`; a fresh
+`lake build LocalClassFieldTheory.Foundations.Basic` shows sorry warnings only at lines 483–518,
+none in the `Valuation` section). `sorry_census.py`: 80 = `scripts/.sorry-baseline` (84 − 4).
+`generate.py` reproduces the committed `dashboard/SUMMARY.md` byte-for-byte; mirror table above is
+current. `annotations.json` (three soft `change`s, lcft-14 ×2 and lcft-50 ×1, all removable)
+matches the mirror.
+
+**Re-checked.** Pinned signatures unchanged and faithful to `def:normalized-valuation` /
+`thm:addVal-surjective-ker`; `addVal` is the blueprint's explicit construction with
+representative-independence proved; `\leanok` on both nodes justified; no cohomology in scope
+(stack check vacuous); no copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. **Net delta (this step):** strict 0 → 0, soft 3 → 3 (none
+from lcft-10). Frontier for this tree: 84 (`7ee9c9e`) → 80.
+
+**Pending merge (sixth).** Local `main` has moved again to `c07fa13` (lcft-15, baseline 83).
+`git merge-tree main HEAD` again conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`; Lean files are disjoint (`Foundations/GaloisUnitsMap.lean` vs
+`Foundations/Basic.lean`). Resolution: census → baseline **79** (= 83 − 4), regenerate the
+dashboard, keep both log entries (lcft-15 first). Recommendation to the operator: land lcft-10
+*now*, before anything else, to break the re-merge cycle.
+
 ---
 
 # Part IV — Mathlib TODOs
