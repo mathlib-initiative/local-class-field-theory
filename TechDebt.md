@@ -847,6 +847,39 @@ was true on the pre-merge branch; the merged delta is 93 → 92. The quality not
 previous entry stay open: the unused `[Finite G]`, `groupCohomology.inhomogeneousCochains.*`
 namespacing for the two `d`-lemmas, and the duplicated `constructor` branches / `set`→`let`.
 
+### 2026-10-30 — task lcft-34-complete-filtration, re-review after the second `main` merge (verdict approve)
+
+**Scope.** Merge commit `af2fd08` (Edison) merges `main` at `0583c5b` (post-`lcft-33`) into the
+branch. `git diff 0066bd1 af2fd08` touches exactly the files `lcft-33` changed on `main`
+(`GroupCohomology/Galois.lean`, its task file, the node hunks in `content.tex`, baseline,
+`SUMMARY.md`, `TechDebt.md`). `Filtration.lean` is byte-identical to the approved `74f909b`
+(`git diff 74f909b HEAD -- …/Filtration.lean` is empty). The baseline was tightened to **91** with
+`--set-baseline`, as the previous merge note required, so no slack is left.
+
+**Gate.** Re-run by the reviewer on `af2fd08`: `LOCAL-CFT GATE PASS`. Census 91 ≤ baseline 91,
+the dashboard is fresh and agrees, the axiom sweep covers 291 decls (115 reach `sorryAx`), and
+anchoring and naming are OK. A scratch `#print axioms` (not committed) on the five Filtration decls
+gives only `propext`/`Classical.choice`/`Quot.sound` for each. Regenerating the dashboard leaves no
+diff. `annotations.json` is identical to `origin/main`.
+
+**Faithfulness, re-checked.** The pinned `isZero_of_isComplete_filtration` still matches
+`thm:complete-filtration`. Separated plus filtration-Cauchy-convergent is equivalent to
+`M ≅ lim M/Mⁱ`. `F 0 = ⊤`, `Antitone F`, `0 < n` and graded vanishing through `subquotientRep`
+match the node. Mathlib `groupCohomology` of a `Rep` is the right layer for this finite-group
+lemma; it is not a profinite-layer statement.
+
+**Debt.** Added: none. Removed: none. **Net delta: strict 0 → 0, soft 2 → 2.** The two soft items
+are still `lcft-14`'s `change`s in `Foundations.Layers`. Frontier (merged branch vs
+`main@0583c5b`): **92 → 91** (−1, `Filtration`). The mirror table above is current for this commit.
+Correction to the previous entry's merge note: the merged tree has **14** files with sorries, not 13,
+as the mirror table and the dashboard show.
+
+**Still open (non-blocking, for whoever next touches `Filtration.lean`).** Quality notes 1–3 of
+the first lcft-34 entry: the unused `[Finite G]` (this needs a statement decision), the
+`groupCohomology.inhomogeneousCochains.*` namespacing for the two `d`-lemmas, and the duplicated
+`constructor` branches / `set`→`let`. The task file's `notes:` still quotes the pre-merge census
+("98 → 97").
+
 ---
 
 # Part IV — Mathlib TODOs
