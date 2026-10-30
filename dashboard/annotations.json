@@ -16,11 +16,6 @@
       "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.InvariantMap.Order::change::tateTrivial_of_isComplete_filtration": {
-      "removable": true,
-      "note": "Soft (lcft-52). `change (F 0).toSubmodule = ⊤; rw [hF0]; rfl` only unfolds the restricted filtration `FH 0`. Reviewer-verified (scratch copy of Order.lean at 17a71f6): `· exact Subrepresentation.toSubmodule_injective ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)` elaborates in place of the whole bullet.",
-      "date": "2026-10-30"
-    },
     "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.mul_sub_mem": {
       "removable": false,
       "cause": "idiomatic",
@@ -28,18 +23,20 @@
       "date": "2026-10-30"
     },
     "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.inv_mem_normalBasisUnits": {
-      "removable": true,
-      "note": "Soft (lcft-52), 2 markers. The `change (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ …` only unfolds the set-builder `normalBasisUnits`. Reviewer-verified: after adding `theorem mem_normalBasisUnits {n} {u : 𝒪[L]ˣ} : u ∈ normalBasisUnits ϖ n ↔ ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n := Iff.rfl`, `rw [mem_normalBasisUnits]` replaces it. The following `convert this using 1; linear_combination …` is idiomatic and stays.",
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52), 1 marker after revision. The `change` was retired by `rw [mem_normalBasisUnits]` and the inline `hu1` replaced by `integerUnit_mul_inv_val`. The remaining `convert this using 1; linear_combination …` closer is idiomatic and stays.",
       "date": "2026-10-30"
     },
     "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.exists_normalBasisUnits_limit": {
-      "removable": true,
-      "note": "Soft (lcft-52), 3 markers. The `change (((w * (u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ …` is retired by `rw [mem_normalBasisUnits]` (reviewer-verified, see inv_mem_normalBasisUnits). The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay.",
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay.",
       "date": "2026-10-30"
     },
     "LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup": {
       "removable": true,
-      "note": "Soft (lcft-52), 7 markers. Two are reviewer-verified removable (scratch copy at 17a71f6): (a) FiniteIndex: replace `refine ⟨?_⟩; change @AddSubgroup.index … ≠ 0; rw [Subgroup.index_toAddSubgroup]; exact …` with `exact ⟨Subgroup.index_toAddSubgroup.trans_ne Subgroup.FiniteIndex.index_ne_zero⟩`; (b) `hwS`: `have hwS : w ∈ S s := mem_normalBasisUnits.2 (by rwa [hw, add_sub_cancel_left])`. The other five (`hker`, two in `hsurj`, two in the `Rep.mkIso` compatibility) unfold membership in `F s : Subrepresentation (Rep.of V.toRepresentation).ρ` and the action `(F s).toRepresentation σ x` down to `toU`/`normalBasisLatticeCoord`. This is the Rep-carrier trap (TechDebt Part II). The fix is structural: `mem_`/`apply` simp lemmas for `F s`, `toU` and `ψ0`, so that `rw` sees through. Not attempted in review budget.",
+      "note": "Soft (lcft-52), 1 marker after revision (was 7). Retired: FiniteIndex (`Subgroup.index_toAddSubgroup.trans_ne`), `hwS` (`mem_normalBasisUnits.2`), `hker` (local `hmemFU : x ∈ (F s).toSubmodule ↔ toU x ∈ normalBasisUnits … := Iff.rfl` + `Submodule.mem_comap`), both `hsurj` changes and the second `Rep.mkIso` change (`hψ` now states `ψ x τ = Ideal.Quotient.mk _ (normalBasisLatticeCoord …)` by `rfl`, plus `hxw : toU x.1 = w := rfl` via `simp only`). Remaining: `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after `Submodule.linearMap_qext` in the `Rep.mkIso` compatibility. `simp only` with `LinearMap.comp_apply`, `quotEquivOfEq_mk`, `quotKerEquivOfSurjective_apply_mk`, `indRep_apply`, `trivial_apply` gets most of the way, but `Representation.quotient_apply` does not fire under `simp` (the local `Module ℤ (F s).toSubmodule` instance), and `rw [Representation.quotient_apply]` times out at `isDefEq` (200000 heartbeats). This is the Rep-carrier trap (TechDebt Part II); the fix is a dedicated `Subrepresentation.subquotient_apply_mk` lemma upstream of this file.",
       "date": "2026-10-30"
     }
   }

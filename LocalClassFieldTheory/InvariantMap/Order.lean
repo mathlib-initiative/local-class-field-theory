@@ -49,16 +49,26 @@ theorem tateTrivial_of_isComplete_filtration {G : Type} [Group G] [Finite G] (M 
   have : NeZero n := ⟨hn.ne'⟩
   refine isZero_of_isComplete_filtration (Rep.res H.subtype M) FH ?_ ?_ hsep hcomplete n hn
     fun i => ?_
-  · apply Subrepresentation.toSubmodule_injective
-    change (F 0).toSubmodule = ⊤
-    rw [hF0]
-    rfl
+  · exact Subrepresentation.toSubmodule_injective
+      ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)
   · intro i j hij
     exact hF hij
   · have := hgr i H n
     exact this.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ n).symm
 
 end groupCohomology
+
+/-- In a `MulArchimedean` linearly ordered group with zero, if `r < 1` then `γ * rᵐ ≤ 1` for
+all large `m`. -/
+theorem exists_pow_mul_le_one {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [MulArchimedean Γ]
+    {r : Γ} (hr : r < 1) (γ : Γ) : ∃ k : ℕ, ∀ m, k ≤ m → γ * r ^ m ≤ 1 := by
+  rcases eq_or_ne γ 0 with rfl | hγ
+  · exact ⟨0, fun _ _ => by simp⟩
+  obtain ⟨k, hk⟩ := exists_pow_lt₀ hr (Units.mk0 γ⁻¹ (inv_ne_zero hγ))
+  refine ⟨k, fun m hm => ?_⟩
+  calc γ * r ^ m ≤ γ * r ^ k := mul_le_mul_right (pow_le_pow_right_of_le_one' hr.le hm) γ
+    _ ≤ γ * γ⁻¹ := mul_le_mul_right (by simpa using hk.le) γ
+    _ = 1 := mul_inv_cancel₀ hγ
 
 namespace LocalField
 
@@ -109,18 +119,6 @@ theorem mem_normalBasisLattice_iff (ϖ : K) (n : ℕ) (y : L) :
     y ∈ normalBasisLattice K L ϖ n ↔
       ∀ τ, valuation K ((IsGalois.normalBasis K L).equivFun y τ) ≤ valuation K ϖ ^ n :=
   Iff.rfl
-
-/-- In a `MulArchimedean` linearly ordered group with zero, if `r < 1` then `γ * rᵐ ≤ 1` for
-all large `m`. -/
-theorem exists_pow_mul_le_one {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [MulArchimedean Γ]
-    {r : Γ} (hr : r < 1) (γ : Γ) : ∃ k : ℕ, ∀ m, k ≤ m → γ * r ^ m ≤ 1 := by
-  rcases eq_or_ne γ 0 with rfl | hγ
-  · exact ⟨0, fun _ _ => by simp⟩
-  obtain ⟨k, hk⟩ := exists_pow_lt₀ hr (Units.mk0 γ⁻¹ (inv_ne_zero hγ))
-  refine ⟨k, fun m hm => ?_⟩
-  calc γ * r ^ m ≤ γ * r ^ k := mul_le_mul_right (pow_le_pow_right_of_le_one' hr.le hm) γ
-    _ ≤ γ * γ⁻¹ := mul_le_mul_right (by simpa using hk.le) γ
-    _ = 1 := mul_inv_cancel₀ hγ
 
 /-- `k` compares the coordinate lattices `ϖⁿ M` with the valuation of `L`. -/
 def NormalBasisLatticeBound (ϖ : K) (k : ℕ) : Prop :=
@@ -182,7 +180,6 @@ theorem exists_normalBasisLatticeBound (ϖ : K) (hϖ1 : valuation K ϖ < 1) :
       _ = r ^ n * (valuation L (b' τ₀) * r ^ max k₁ k₂) := by rw [pow_add]; ac_rfl
       _ ≤ r ^ n * 1 := by gcongr; exact hk₂ _ (le_max_right _ _)
       _ = r ^ n := mul_one _
-
 
 variable {K L}
 
@@ -313,7 +310,6 @@ theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m
   rw [heq, map_mul, map_pow, pow_add, mul_comm (_ ^ i)]
   exact mul_le_mul_right hb' _
 
-
 section Units
 
 variable {ϖ : K} {k : ℕ}
@@ -390,13 +386,20 @@ theorem exists_integerUnit_val_eq_of_valuation_eq_one (x : L) (hx : valuation L 
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- `1 + x` is a unit of `𝒪[L]` when `v(x) < 1`. -/
-theorem exists_integerUnit_val_eq (x : L) (hx : valuation L x < 1) :
+theorem exists_integerUnit_coe_eq_one_add (x : L) (hx : valuation L x < 1) :
     ∃ u : 𝒪[L]ˣ, ((u : 𝒪[L]) : L) = 1 + x :=
   exists_integerUnit_val_eq_of_valuation_eq_one _ ((valuation L).map_one_add_of_lt hx)
 
 /-- The units `u ∈ 𝒪[L]ˣ` with `u - 1 ∈ ϖⁿ M`; a subgroup for `n` large. -/
 def normalBasisUnits (ϖ : K) (n : ℕ) : Set 𝒪[L]ˣ :=
   {u | ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n}
+
+omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
+    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+/-- Membership in `1 + ϖⁿ M` is membership of `u - 1` in the lattice `ϖⁿ M`. -/
+theorem mem_normalBasisUnits {n : ℕ} {u : 𝒪[L]ˣ} :
+    u ∈ normalBasisUnits ϖ n ↔ ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n :=
+  Iff.rfl
 
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
@@ -429,6 +432,12 @@ theorem NormalBasisLatticeBound.mul_mem_normalBasisUnits (hk : NormalBasisLattic
   have := add_mem h' (add_mem hu hw)
   simpa [normalBasisUnits] using this
 
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- `u * u⁻¹ = 1` for a unit of `𝒪[L]`, viewed in `L`. -/
+theorem integerUnit_mul_inv_val (u : 𝒪[L]ˣ) :
+    ((u : 𝒪[L]) : L) * (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) = 1 := by
+  rw [← Subring.coe_mul, Units.mul_inv, Subring.coe_one]
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L] in
 /-- `1 + ϖⁿ M` is closed under inversion for `n > 3k`. -/
@@ -438,11 +447,9 @@ theorem NormalBasisLatticeBound.inv_mem_normalBasisUnits (hk : NormalBasisLattic
   have h := hk.mul_mem hϖ (by omega) (by omega) (c := n) (by omega) hu hu
     (z := ((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) (u⁻¹ : 𝒪[L]ˣ).1.2
   have := add_mem (neg_mem hu) h
-  change (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n
+  rw [mem_normalBasisUnits]
   convert this using 1
-  have hu1 : ((u : 𝒪[L]) : L) * ((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) = 1 := by
-    rw [← Subring.coe_mul, Units.mul_inv, Subring.coe_one]
-  linear_combination (2 - ((u : 𝒪[L]) : L)) * hu1
+  linear_combination (2 - ((u : 𝒪[L]) : L)) * integerUnit_mul_inv_val u
 
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
@@ -452,12 +459,6 @@ theorem algEquiv_mem_normalBasisUnits (σ : Gal(L/K)) {n : ℕ} {u w : 𝒪[L]ˣ
     w ∈ normalBasisUnits ϖ n := by
   have := algEquiv_mem_normalBasisLattice ϖ n σ hu
   rwa [map_sub, map_one, ← hw] at this
-
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
-/-- `u * u⁻¹ = 1` for a unit of `𝒪[L]`, viewed in `L`. -/
-theorem integerUnit_mul_inv_val (u : 𝒪[L]ˣ) :
-    ((u : 𝒪[L]) : L) * (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) = 1 := by
-  rw [← Subring.coe_mul, Units.mul_inv, Subring.coe_one]
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- Completeness of the multiplicative filtration `1 + ϖᴺ⁺ⁱ M` (for `N > 3k`). -/
@@ -494,7 +495,7 @@ theorem NormalBasisLatticeBound.exists_normalBasisUnits_limit {ϖ : 𝒪[K]} (h�
     have h2 := hk.mul_mem_of_valuation_le_one hϖle (a := i + 2 * N + m) (c := N + i)
       (by omega) (neg_mem (hz (i + 2 * N))) (z := (((u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) ((u i)⁻¹).1.2
     have := add_mem h1 h2
-    change (((w * (u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L (ϖ : K) (N + i)
+    rw [mem_normalBasisUnits]
     convert this using 1
     simp only [hy_def, Units.val_mul, Subring.coe_mul, hw]
     ring
@@ -594,14 +595,13 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
   refine ⟨V, hopen, ?_, ?_⟩
   · have : Finite (𝒪[L]ˣ ⧸ S 0) := Subgroup.quotient_finite_of_isOpen _ hopen
     have : (S 0).FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-    refine ⟨?_⟩
-    change @AddSubgroup.index (Additive 𝒪[L]ˣ) _ (Subgroup.toAddSubgroup (S 0)) ≠ 0
-    rw [Subgroup.index_toAddSubgroup]
-    exact Subgroup.FiniteIndex.index_ne_zero
+    exact ⟨Subgroup.index_toAddSubgroup.trans_ne Subgroup.FiniteIndex.index_ne_zero⟩
   let F : ℕ → Subrepresentation (Rep.of V.toRepresentation).ρ := fun s =>
     ⟨(Subgroup.toAddSubgroup (S s)).toIntSubmodule.comap V.toSubmodule.subtype,
       fun σ x hx => hSσ s σ x.1 hx⟩
   let toU : Rep.of V.toRepresentation → 𝒪[L]ˣ := fun x => Additive.toMul (x.1 : Additive 𝒪[L]ˣ)
+  have hmemFU : ∀ s x, x ∈ (F s).toSubmodule ↔ toU x ∈ normalBasisUnits (ϖ : K) (N + s) :=
+    fun _ _ => Iff.rfl
   have hsub : ∀ x y, toU (x - y) = toU x * (toU y)⁻¹ := fun x y => div_eq_mul_inv (toU x) (toU y)
   refine groupCohomology.tateTrivial_of_isComplete_filtration _ F ?_ ?_ ?_ ?_ ?_
   · apply Subrepresentation.toSubmodule_injective
@@ -651,52 +651,46 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
       { toFun := ψ0
         map_add' := hadd
         map_smul' := fun z x => (AddMonoidHom.mk' ψ0 hadd).toIntLinearMap.map_smul z x }
-    have hψ : ∀ x, ψ x = ψ0 x := fun _ => rfl
+    have hψ : ∀ x τ, ψ x τ =
+        Ideal.Quotient.mk _ (normalBasisLatticeCoord ϖ hϖ0 n ⟨_, hmemF x⟩ τ) := fun _ _ => rfl
     have hker : (F (s + 1)).toSubmodule.comap (F s).toSubmodule.subtype = LinearMap.ker ψ := by
       ext x
-      rw [LinearMap.mem_ker, hψ]
-      change ((toU x.1 : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L (ϖ : K) (n + 1) ↔ ψ0 x = 0
-      rw [funext_iff, mem_normalBasisLattice_iff]
+      rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply, hmemFU,
+        mem_normalBasisUnits, funext_iff, mem_normalBasisLattice_iff]
       refine forall_congr' fun τ => ?_
-      rw [Pi.zero_apply]
+      rw [Pi.zero_apply, hψ]
       exact (mk_normalBasisLatticeCoord_eq_zero_iff ϖ hϖ0 n ⟨_, hmemF x⟩ τ).symm
     have hsurj : Function.Surjective ψ := by
       intro g
       choose a ha using fun τ => Ideal.Quotient.mk_surjective (g τ)
       set y := (IsGalois.normalBasis K L).equivFun.symm (fun τ => (ϖ : K) ^ n * a τ) with hy_def
       have hy : y ∈ normalBasisLattice K L (ϖ : K) n := symm_mem_normalBasisLattice ϖ n a
-      obtain ⟨w, hw⟩ := exists_integerUnit_val_eq y (hk.valuation_lt_one hϖ1 (by omega) hy)
-      have hwS : w ∈ S s := by
-        change ((w : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L (ϖ : K) n
-        rw [hw, add_sub_cancel_left]
-        exact hy
+      obtain ⟨w, hw⟩ := exists_integerUnit_coe_eq_one_add y (hk.valuation_lt_one hϖ1 (by omega) hy)
+      have hwS : w ∈ S s := mem_normalBasisUnits.2 (by rwa [hw, add_sub_cancel_left])
       have hw0 : w ∈ S 0 := hSanti (Nat.zero_le s) hwS
       let x0 : Rep.of V.toRepresentation := ⟨Additive.ofMul w, hw0⟩
       let x : (F s).toSubmodule := ⟨x0, hwS⟩
       refine ⟨x, funext fun τ => ?_⟩
+      have hxw : toU x.1 = w := rfl
       rw [hψ, ← ha τ]
-      change Ideal.Quotient.mk _ (normalBasisLatticeCoord ϖ hϖ0 n ⟨_, hmemF x⟩ τ) = _
       congr 1
       apply Subtype.ext
       rw [coe_normalBasisLatticeCoord]
-      change (IsGalois.normalBasis K L).equivFun (((w : 𝒪[L]) : L) - 1) τ / (ϖ : K) ^ n = a τ
+      simp only [hxw]
       rw [hw, add_sub_cancel_left, hy_def, LinearEquiv.apply_symm_apply]
       exact mul_div_cancel_left₀ _ (pow_ne_zero _ hϖ0)
     refine groupCohomology.tateTrivial_of_isInduced ⟨Rep.trivial ℤ Gal(L/K) A, ⟨?_⟩⟩
     refine Rep.mkIso (.mk ((Submodule.quotEquivOfEq _ _ hker).trans
       (ψ.quotKerEquivOfSurjective hsurj)) fun σ => ?_)
     refine Submodule.linearMap_qext _ (LinearMap.ext fun x => funext fun τ => ?_)
-    change ψ0 ((F s).toRepresentation σ x) τ = ψ0 x (σ⁻¹ * τ)
+    change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)
     have hσx : ((toU ((F s).toRepresentation σ x).1 : 𝒪[L]) : L) - 1 =
         σ (((toU x.1 : 𝒪[L]) : L) - 1) := by
       rw [map_sub, map_one]
       rfl
-    change Ideal.Quotient.mk _ (normalBasisLatticeCoord ϖ hϖ0 n ⟨_, hmemF _⟩ τ) =
-      Ideal.Quotient.mk _ (normalBasisLatticeCoord ϖ hϖ0 n ⟨_, hmemF x⟩ (σ⁻¹ * τ))
-    rw [← normalBasisLatticeCoord_algEquiv ϖ hϖ0 n σ ⟨_, hmemF x⟩
+    rw [hψ, hψ, ← normalBasisLatticeCoord_algEquiv ϖ hϖ0 n σ ⟨_, hmemF x⟩
       (algEquiv_mem_normalBasisLattice _ _ σ (hmemF x)),
       normalBasisLatticeCoord_congr ϖ hϖ0 n hσx]
-
 
 /-- For `L / K` cyclic, the Herbrand quotient of `𝒪[L]ˣ` is `1`. -/
 -- blueprint: thm:herbrand-units
