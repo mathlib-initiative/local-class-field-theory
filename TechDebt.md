@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` at `7ee9c9e` (lcft-34, after lcft-50, lcft-11, lcft-14 and
+*Last synced: 2026-10-30, merge commit `8db428b` of `main` at `7ee9c9e` (lcft-34, after lcft-50, lcft-11, lcft-14 and
 lcft-33) into the lcft-15 branch; dashboard regenerated on the merged tree; baseline re-set to 83 =
 census 83 (84 on `main` − 1 from this task, GaloisUnitsMap 1 → 0). Modules scanned: 17 (root
 aggregator + 16 content modules; 13 carry sorries).*
@@ -73,7 +73,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1269,6 +1269,30 @@ added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 →
 `Foundations.Layers` `change`s and lcft-50's `GroupCohomology.Galois::change::mem_unitsInvariants_iff`,
 all annotated `removable:true`). `annotations.json` unchanged and consistent with the ledger.
 **Frontier:** 85 → 84 (−1) against `main`.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp, fifth post-merge re-review (verdict approve)
+
+**Scope.** Merge commit `8db428b` brings local `main` at `7ee9c9e` (lcft-34 and its ledger
+commits) into the lcft-15 branch. `git merge-base --is-ancestor main HEAD` holds, and
+`git diff main...HEAD` is exactly the lcft-15 contribution: `GaloisUnitsMap.lean`, the two
+`\leanok`s plus the `\leanok` proof environment, baseline 84 → 83, `SUMMARY.md`, the task file and
+this file. `git diff 3b6ee2a HEAD -- …/GaloisUnitsMap.lean` is empty, so the Lean under review is
+still the approved revision. (`origin/main` still lags at `0583c5b`. Review against local `main`.)
+
+**Checks.** Gate re-run by the reviewer on `8db428b`: `LOCAL-CFT GATE PASS`. The sweep covers 316
+decls, 95 of which reach `sorryAx`. Every sorry is anchored, and the 80 standard-linter notices are
+all `declaration uses 'sorry'`. `sorry_census.py` reports 83 = baseline. Scratch `#print axioms`
+(outside the repo) on `galoisUnitsMap_comp`, `galoisUnitsMap` and `galoisRestrictHom` shows only
+`propext`/`Classical.choice`/`Quot.sound`, and `lake env lean` on the module emits no Lean
+warnings. The statement still matches `thm:galois-units-map-comp`: `≫` is diagrammatic, so the
+left side is `map_{N/L→N'/L'} ∘ map_{M/K→N/L}`. The only signature change is
+`omit [IsScalarTower K L L']`, which drops an unused hypothesis and so strengthens the statement.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md). The mirror table is in sync (83 / 13 files).
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3. The three
+soft items are inherited from `main` and all are annotated `removable:true`. `annotations.json` is
+unchanged and consistent with the ledger. **Frontier:** 84 → 83 (−1) against `main@7ee9c9e`.
 
 ### 2026-10-30 — task lcft-34-complete-filtration (review; verdict approve)
 
