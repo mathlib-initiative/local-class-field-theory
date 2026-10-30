@@ -1,0 +1,72 @@
+schema_version: "1"
+id: lcft-14-layer-galois
+title: "Node 0: layer fixed fields are finite Galois, G/U ≃ Gal(F_U/K), layerIndex = [F_U:K]"
+status: open
+priority: high
+depends_on:
+  - lcft-01-scaffold
+summary: >
+  Ratchet down the node-0 layer-Galois sorries: open subgroups have finite (Galois, for normal U)
+  fixed fields, the layer quotient G/U is Gal(F_U/K), and CFT_clean's layerIndex equals [F_U:K].
+description: |
+  Proof task for blueprint node(s) `thm:open-subgroup-fixed-field`, `def:layer-galois-equiv`, `thm:layer-index`.
+  File(s): `LocalClassFieldTheory/Foundations/Layers.lean`.
+
+  ## Sorries to ratchet down (5 textual `sorry`; census delta target −5)
+  - `SeparableClosure.finiteDimensional_fixedField` (1)
+  - `SeparableClosure.isGalois_fixedField_of_normal` (1)
+  - `SeparableClosure.layerMulEquiv` (1) — only bijectivity is sorried (the map and kernel proof are real)
+  - `SeparableClosure.layerIndex_eq_finrank` (1)
+  - `SeparableClosure.layerIndex_ne_zero` (1)
+
+  Hint: InfiniteGalois.isOpen_iff_finite, InfiniteGalois.normalAutEquivQuotient, IntermediateField.finrank_eq_card... (Mathlib's infinite Galois theory).
+
+  ## Dependencies
+  `depends_on` mirrors the blueprint `\uses{}` edges of the node(s) above (statement + proof),
+  mapped to the tasks that own the used nodes; nodes already `\leanok` (Mathlib / CFT_clean) need
+  no task. You may use the used nodes' Lean statements even while they are still sorried, but
+  prefer to start after the dependencies land so your result is axiom-clean.
+
+  ## Protocol (binding — read before starting)
+  - **Fill the sorries listed above**, in the order given, in the existing scaffold, using CFT_clean's
+    PROFINITE `ClassFormations` stack (`CFT.NumberTheory.ClassFieldTheory.ClassFormations`:
+    `layerCohH2`/`layerCohH1`/`layerInf`/`layerRes`/`cyclicTarget`/`layerIndex`, `rec`/`recMul`/
+    `nakayamaTate*`, `TateCohomology.*`) + Mathlib. Read the blueprint node(s) named above in
+    `blueprint/src/content.tex` first: the proof sketch there is the route to follow.
+  - **The statements are blueprint-pinned. Do not edit a signature** to make it easier (no weakening,
+    no extra hypotheses, no vacuous/type-degenerate restatement). If a statement is genuinely WRONG,
+    stop, record the counterexample/obstruction in `notes:`, and leave the task open for review.
+  - **Sorry-valued data** (a `def` whose value is `sorry`) must be replaced by the blueprint's
+    explicit construction, never by an arbitrary/`Classical.choice` iso that merely typechecks; its
+    pinning spec lemmas must then be proved against that construction.
+  - **Honesty.** Each closed goal must be genuinely proved and axiom-clean (only `propext`,
+    `Classical.choice`, `Quot.sound`). Banned: `native_decide`, `admit`, `sorryAx`, raw `axiom`,
+    `unsafe`, `@[implemented_by]`. No new tracked debt (`set_option`, `erw`, respectTransparency,
+    reducibility seams) unless genuinely necessary — and then record it in
+    `dashboard/annotations.json` with its cause.
+  - **Out-of-reach goals stay `sorry`**, keeping their `-- blueprint:<label>` comment, and are recorded
+    in this file's `notes:` with the precise obstruction (what is missing, which Mathlib/CFT_clean API
+    would close it). You MAY split a hard goal into helper lemmas: every new sorried helper must be
+    named in the `\lean{}` list of its blueprint node (or of a new node with `\label`/`\lean`/
+    `\uses`) — the gate rejects orphan sorries. The census may rise only by such anchored helpers and
+    the task's net effect must be a fall.
+  - **Shared files.** Other tasks fill other decls of the same file concurrently. Keep edits local to
+    your decls; put new helper lemmas immediately above the decl that uses them; do not reorder,
+    rename or reformat unrelated declarations.
+  - **Blueprint status.** When all Lean decls of a blueprint node are sorry-free and axiom-clean, add
+    `\leanok` to that node's statement and to its `proof` environment in `blueprint/src/content.tex`.
+  - **Ratchet and gate.**
+    ```bash
+    lake build                                   # "Build completed successfully"
+    python3 dashboard/generate.py                # refresh dashboard/SUMMARY.md
+    python3 scripts/sorry_census.py --set-baseline   # lower the baseline to the new total
+    bash scripts/local-cft-gate.sh               # must print LOCAL-CFT GATE PASS
+    ```
+    Commit the Lean changes, `blueprint/`, `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` and this
+    task file.
+  - **Completion.** Set `status: complete` only when every sorry listed above is gone (axiom-clean)
+    and the gate passes. Otherwise leave `status: open` and record in `notes:` exactly which goals
+    remain sorried and why.
+notes: |
+  Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
+  at filing: 5. No worker session yet.

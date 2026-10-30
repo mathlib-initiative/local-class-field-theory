@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-02-nodetasks
 title: "Generate one proof task per spine node from the committed blueprint + scaffold"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -43,3 +43,33 @@ notes: |
   the proof worklist is a reviewable deliverable with explicit DAG edges. After this lands, the
   operator reports the node list + measured critical-path depth (serial-dependency depth is the real
   deadline lever — no receding estimates).
+
+  Session 2026-10-30 (worker): DONE. Authored 44 proof tasks (tasks/lcft-1x..9x-*.yaml); `tend-task
+  verify tasks` -> valid; no Lean / baseline change; gate PASS (census 98 = baseline 98).
+  Coverage: the 44 tasks together list all 98 textual sorries, each assigned to exactly one task
+  (checked against a per-decl sorry scan). Numbering: node N -> lcft-(N+1)x.
+    node 0: 10 normalized-valuation(4) 11 extension-valuation(5) 12 ramification(6) 13 units-rep(3)
+            14 layer-galois(5) 15 galois-units-map-comp(1) 16 layer-coeff-iso(3) 17 layer-coeff-iso-inf-res(2)
+    node 1: 20 integer-galois-action(2) 21 unramified-splitting(3) 22 frobenius(5) 23 unramified-of-degree(4)
+            24 unramified-compositum(2) 25 max-unramified(5, default/off spine)
+    node 2 (HARD, split): 30 valuation-ses(3) 31 units-split(1) 32 finite-field-units-trivial(1)
+            33 additive-trivial(1) 34 complete-filtration(1) 35 units-filtration-graded(3)
+            36 units-cohomologically-trivial(2) 37 norm-units-surjective(1, off spine)
+    node 3: 40 inv-unramified(2) 41 inv-unramified-map(1)
+    node 4 (HARD, split): 50 units-invariants-iso(2) 51 card-h2-dvd-abstract(1) 52 tate-trivial-units-subgroup(1)
+            53 herbrand-units(2) 54 h2-card-cyclic(1) 55 h2-card-dvd(1) 56 unramified-res-zero(1)
+            57 unramified-split(1) 58 inv(3) 59 class-module(4)  [thm:brauer-split folded into lcft-93]
+    node 5: 60 layer-h1-zero(1)
+    node 6: 70 inv-inf(1) 71 inv-res(1) 72 layer-inv-squares(2)
+    node 7: 80 formation-module(0 sorries; axiom-clean certification + \leanok)
+    node 8: 90 local-reciprocity(2) 91 finite-local-reciprocity(2) 92 local-reciprocity-unramified(1)
+            93 brauer(3, default) 94 universal-norms-trivial(2, default)
+  depends_on = the blueprint \uses{} edges (statement + proof) mapped to owning tasks; leanok
+  (Mathlib/CFT_clean) nodes need no task; leaves depend on lcft-01-scaffold.
+  MEASURED CRITICAL PATH: 16 tasks deep (15 to the spine deliverable lcft-90):
+    10 -> 12 -> 21 -> 22 -> 35 -> 36 -> 40 -> 41 -> 56 -> 57 -> 58 -> 70/71 -> 72 -> 80 -> 90 -> 94.
+  Priority: high on spine tasks (nodes 0,1,3,5,6,7, the node-2/4 sub-lemmas on the zero-slack
+  chain 30,31,35,36,56-59, and deliverables 90-92); default on slack sub-lemmas 32,33,34,37,50-55
+  and the off-spine 25, 93, 94. The node-4 order chain 34->52->53->54->55 has ~4 levels of slack
+  before 57 needs it.
+
