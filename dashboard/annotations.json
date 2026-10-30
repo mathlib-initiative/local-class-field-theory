@@ -1,4 +1,10 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.Basic::change::ker_addVal": {
+      "removable": true,
+      "note": "Soft, 2 sites in `LocalField.ker_addVal` (lcft-10, commit bca7fc6). (1) `change addVal K x = 0 ↔ x.toMul ∈ …range` unfolds kernel/`toAddSubgroup` membership; replace `change …; rw [MonoidHom.mem_range]` by `rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, MonoidHom.mem_range]`. (2) `change ((↑u⁻¹ : 𝒪[K]) : K) = (a : K) / b` restates `𝒪[K].subtype ↑u⁻¹ = algebraMap a / algebraMap b`; replace `change …; rw [eq_div_iff hbK]; exact …` by `exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')`. Reviewer-verified in a scratch copy of Foundations/Basic.lean: 0 errors with both replacements.",
+      "date": "2026-10-30"
+    }
+  }
 }

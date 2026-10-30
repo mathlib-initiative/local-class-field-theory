@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-10-normalized-valuation` at commit `bca7fc6`
+(regenerated dashboard identical to the committed copy). Modules scanned: 17 (root aggregator + 16
+content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 94 | 15 | Foundations.Layers 13 · Unramified.Basic 12 · Foundations.Basic 11 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,13 +51,16 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 2 | 1 | Foundations.Basic 2 | 0 |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):**
+- `LocalClassFieldTheory.Foundations.Basic::change::ker_addVal` (×2, soft, **removable**). Both
+  were added by lcft-10 (`bca7fc6`) and only restate a goal up to defeq. The reviewer checked the
+  replacement terms in a scratch copy; they are recorded in `dashboard/annotations.json` and in
+  Part II "Soft debt". They were sent back to the worker (lcft-10 review, request_changes).
+
+Earlier soft items (`GaloisUnitsMap::change::galoisUnitsMap`,
+`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` (Part III log).
 
 Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
@@ -262,9 +265,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     comparison of two connecting maps. Next time, build on the `δ` of the CFT_clean identity you
     will later have to match.
 - **Existential sorry-valued data that is still open (honest, but watch it).** These have a bare
-  `:= sorry` value: `addVal`, `valuativeRelOfFinite`, `inv`, `brauerAddEquiv`,
+  `:= sorry` value (`addVal` is no longer on this list: lcft-10 built it, see the "Soft debt"
+  and Part III lcft-10 notes): `valuativeRelOfFinite`, `inv`, `brauerAddEquiv`,
   `frobeniusMaximalUnramified`, `galMaximalUnramifiedEquivZHat`. Each is pinned by an anchored
-  spec: `addVal_integer`, uniqueness, `inv_eq_invUnramified_of_inf_eq`,
+  spec: uniqueness, `inv_eq_invUnramified_of_inf_eq`,
   `brauerAddEquiv_apply_layer`, `frobeniusMaximalUnramified_apply`, and `_frobenius` with
   continuity. `IsUnramified.unitsRepIsoBiprod` and the two `unitsFiltrationGraded*Iso` have a
   docstring formula (`x ↦ (xπ^{-v(x)}, v(x))`, `1+πⁱx ↦ x̄`) that the value does not carry. Only
@@ -281,6 +285,38 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+
+- **The same lesson again in lcft-10, with two more spellings.** `ker_addVal` used `change` twice,
+  and both can go:
+  - *Kernel/`toAddSubgroup` membership.* `x ∈ f.ker ↔ …` for `f : Additive G →+ ℤ` against
+    `Subgroup.toAddSubgroup H` unfolds with
+    `rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup]`. (`Subgroup.mem_toAddSubgroup` does not
+    exist; the simp lemma is `Additive.mem_toAddSubgroup`. Its `'` twin is for
+    `Subgroup (Multiplicative A)`.)
+  - *`𝒪[K].subtype` against `algebraMap 𝒪[K] K`.* After `rw [← hab]`, where `hab` comes from
+    `IsFractionRing.div_surjective`, the goal is `𝒪[K].subtype ↑u = algebraMap a / algebraMap b`.
+    `rw [eq_div_iff hbK]` then fails, because `hbK : (b : K) ≠ 0` uses the coercion, not
+    `algebraMap`. The fix is to apply the lemma by term,
+    `exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')`, which unifies up to defeq. A
+    `change` to the coercion spelling is not needed.
+  Next time: when `IsFractionRing.div_surjective` supplies the representative, expect `algebraMap`
+  in the goal. Close with a term-mode lemma application rather than a `change` to `↑`.
+
+### Building a homomorphism out of a choice of representative
+
+- **lcft-10 pattern (`LocalField.addVal`).** The extension of `IsDiscreteValuationRing.addVal` to
+  `Kˣ = Frac(𝒪[K])ˣ` is built with `AddMonoidHom.mk'`. Its value is computed on
+  `(IsFractionRing.div_surjective x).choose`. Well-definedness, `a/b = c/d → v a - v b = v c - v d`,
+  is a separate lemma (`addVal_sub_addVal_eq`). The general spec `addVal_div` (any representative)
+  then makes every downstream proof independent of the choice. This is honest data, not
+  `Classical.choice` of the deliverable: the value is fixed by `addVal_div`.
+- **Quality trap seen in review.** Inside `map_add'`, the proof restated the whole defining
+  expression (the `let h := …; v h.choose - v h.choose_spec.choose` body) as an `∃`-witness
+  equation. Next time, name the raw function once, as an auxiliary `def` or by proving
+  `addVal_div` first for the bare function. Then `map_add'` is three `rw [addVal_div …]`s.
+- Mathlib's `Ring.ordFrac` (`OrderOfVanishing`) would give the same map, but its `.olean` is not
+  prebuilt in the shared package (worker note, lcft-10). It is a candidate for later
+  deduplication against Mathlib, Part IV.
 
 ### respectTransparency & reducibility seams
 
@@ -627,6 +663,47 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-10-normalized-valuation (review; verdict request_changes)
+
+**Scope.** Worker commit `bca7fc6` on top of `6aea136`. It touches
+`Foundations/Basic.lean` (fills `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal`, and
+adds two sorry-free helpers, `addVal_sub_addVal_eq` and `addVal_div`), `content.tex` (`\lean{}` list
+extended and `\leanok` on both nodes), the dashboard, the baseline and the task file. (`origin/main`
+on this box is stale at `4b98c58`, so the reviewer diffed against local `main`.) Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (289 decls swept, 125 reach `sorryAx`; every sorry anchored).
+Frontier: 98 → 94.
+
+**Dashboard at review:** regenerated, identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** 0 strict;
+2 soft `change`, both in `ker_addVal`. The task notes say "No new tracked debt". That holds for the
+strict classes but leaves out the 2 soft items. **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 0 → 2, frontier −4. `annotations.json`: one entry,
+`Foundations.Basic::change::ker_addVal`, `removable:true`, with both verified replacements.
+
+**Checked and fine.** All four pinned signatures are unchanged from the scaffold. `addVal` is the
+blueprint's construction `v(a/b) = addVal a − addVal b`, not an arbitrary hom. Well-definedness is
+genuinely proved (`ad = cb` ⇒ the integer differences agree, via `ENat.toNat_add` and finiteness).
+`addVal_div` pins the value on every representative, so the old "existential sorry-valued `addVal`"
+note is retired (Part II updated). `addVal_surjective` goes through a uniformiser
+(`addVal_uniformizer`, `map_zsmul`). `ker_addVal` goes through `addVal_eq_iff_associated`. No
+over-strong import is involved. `#print axioms`: whitelist only. No cohomology is involved, so
+the stack check is vacuous. No copied text.
+
+**Sent back (quality).**
+1. Remove the two `change`s. The replacements are verified (Part II "Soft debt").
+2. In `addVal`, `map_add'` restates the whole defining expression inside `rep`. Factor the raw
+   function out once (Part II "Building a homomorphism out of a choice of representative").
+   Also, `letI h := …` binds a `Prop` proof, not an instance, so it should be `let`; the reviewer
+   checked that `let` elaborates.
+3. Optional: the local `hfin` (`addVal ≠ ⊤` off zero) is re-proved three times. A single
+   `private` lemma would cover all three uses.
+
+**Lesson.** The Part II rule "try the bare `exact` first; add `change` only if unification fails"
+was on file and was not applied. The task protocol lists only *strict* classes under "no new
+tracked debt", so workers read soft debt as free. Next time, task YAMLs should name `change`
+explicitly, and a worker's "no new debt" claim should be checked against the regenerated dashboard
+diff, not taken from the notes.
 
 ---
 
