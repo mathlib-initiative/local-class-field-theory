@@ -24,6 +24,11 @@
         "worker follow-up: apply the two verified `exact` terms (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
+      "removable": true,
+      "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged.",
+      "date": "2026-10-30"
     }
   }
 }
