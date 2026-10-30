@@ -40,7 +40,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 into the `lcft-52-tate-trivial-units-subgroup` branch; dashboard regenerated on the merged tree.
 Census 71 = 72 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4). Baseline tightened to 71 with
 `sorry_census.py --set-baseline`. Soft 10 = 5 on `main` + 5 (lcft-52, InvariantMap.Order). Modules
-scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
+scanned: 17 (root aggregator + 16 content modules; 12 carry sorries). Reviewer re-verified at `19e2317`:
+`generate.py` reproduces the committed `SUMMARY.md` byte-identically.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -2892,6 +2893,46 @@ not been applied: Order `Rep.mkIso` ×1, Galois `tateTrivial_units` ×2, Layers 
 accepted `isDiscrete_unitsRep` `convert`). The rule from the lcft-32 sixth re-review applies here
 too: file one small cleanup task that applies all the verified terms together (soft 10 → 5), and
 stop carrying them as merge notes.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-30; verdict approve)
+
+**Scope.** Merge commit `19e2317` merges `main` at `b43903c` (after `lcft-30-valuation-ses`) into
+the branch, on top of the approved `ae57a8b` ledger state. `git diff ae57a8b HEAD` touches only
+lcft-30's files: `UnitsCohomology/Basic.lean`, the `thm:valuation-ses` and `def:integer-units-rep`
+nodes, lcft-30's task file, plus the baseline, dashboard and mirror. `InvariantMap/Order.lean` is
+byte-identical to the approved `1ec9460` (`git diff 1ec9460 HEAD -- …Order.lean` is empty), and so
+is the `thm:exists-tateTrivial-units-subgroup` node. `origin/main` (`bdc7e05`) is stale, so
+`origin/main...HEAD` also shows lcft-30's hunks; those were approved twice (entries above). Against
+local `main`, the merge-base is `b43903c` and `main...HEAD` is exactly lcft-52.
+
+**Gate.** Re-run on `19e2317`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 417 decls, 84 of
+which reach `sorryAx`. Anchoring and naming are OK. There are 69 standard-linter notices, all
+`declaration uses 'sorry'`. Census 71 ≤ baseline 71. `generate.py` reproduces the committed
+`SUMMARY.md` byte-identically. A scratch `#print axioms` (in `/tmp`, not committed) gives
+`[propext, Classical.choice, Quot.sound]` for `exists_tateTrivial_unitsSubgroup`,
+`tateTrivial_of_isComplete_filtration` and (from the merged side) `unitsShortComplex_shortExact`.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged, because no lcft-52 Lean moved. The pinned
+statement still matches the node: an open, finite-index, `Gal(L/K)`-stable `Subrepresentation` of
+`integerUnitsRep K L` with CFT_clean's `TateTrivial` (every subgroup, every `q ∈ ℤ`). The hard
+proof is real (normal-basis lattice, `N = 3k+1`, graded pieces `≅ Ind_G(𝒪[K]/ϖ)`). There are no
+sorried helpers, and the `\leanok` is earned. The merge brought in no conflict edits to lcft-30's
+decls.
+
+**Debt.**
+- Added: none. Removed: none. `annotations.json` is unchanged since `ae57a8b`.
+- **Net delta vs `main@b43903c`: strict 0 → 0, soft 5 → 10 (+5, all `InvariantMap.Order`).**
+  These are the same five sites as at `1ec9460`: four idiomatic `convert` closers
+  (`removable:false`), and one removable `Rep.mkIso` `change` with the verified `hsq` + `simp only`
+  fix.
+- Frontier: **72 → 71** (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** Local `main` has moved to `3d46076` (lcft-51 landed: `GroupCohomology.OrderBound`
+1 → 0, census 71, soft 5). `git merge-tree HEAD main` auto-merges every Lean file and
+`content.tex`. The only conflicts are `TechDebt.md` (keep both sides' Part III entries) and
+`dashboard/SUMMARY.md` (regenerate). The expected merged census is **70**
+(`InvariantMap.Order` 4, `OrderBound` 0), with soft 10. This is the fourth re-review of an
+unchanged lcft-52 proof. Land it at the next merge slot rather than re-merging again.
 
 ---
 
