@@ -960,13 +960,24 @@ is exact. (CFT\_clean.)
 
 \begin{theorem}[Invariants of $L^\times$ under a normal subgroup]
 \label{thm:units-invariants-iso}
-\lean{IsGalois.unitsRepInvariantsIso, IsGalois.unitsRepInvariantsIso_inflation}
+\lean{IsGalois.unitsRepInvariantsIso, IsGalois.unitsRepInvariantsIso_inflation,
+  IsGalois.mem_unitsInvariants_iff, IsGalois.unitsInvariantsLinearEquiv}
+\leanok
 \uses{def:galois-units-rep, def:galois-units-map}
 For $L/K$ finite Galois and $H\trianglelefteq\Gal(L/K)$ with fixed field $L^H$, the
 $\Gal(L/K)/H$-module $(L^\times)^H$ is identified with the $\Gal(L^H/K)$-module $(L^H)^\times$
 along $\Gal(L/K)/H\cong\Gal(L^H/K)$; this identification carries inflation to
 $\mathrm{map}_{L^H/K\to L/K}$ (\texttt{unitsRepInvariantsIso\_inflation}).
 \end{theorem}
+\begin{proof}
+\leanok
+A unit $x\in L^\times$ is $H$-invariant iff $x\in L^H$, and then $x^{-1}\in L^H$; so
+$x\mapsto x$ is an isomorphism $(L^\times)^H\cong(L^H)^\times$ with inverse the inclusion. It is
+equivariant because $\sigma|_{L^H}(x)=\sigma(x)$ for $x\in L^H$. Inflation composed with this
+identification is the map on cohomology induced by the compatible pair
+($\Gal(L/K)\to\Gal(L/K)/H\cong\Gal(L^H/K)$, $(L^H)^\times\hookrightarrow L^\times$), which is
+$\mathrm{map}_{L^H/K\to L/K}$ by definition.
+\end{proof}
 
 \begin{theorem}[An order bound from cyclic layers]
 \label{thm:card-h2-dvd-abstract}
