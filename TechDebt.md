@@ -37,8 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, at the worker merge of local `main` `23660f8` (after
-`lcft-60-layer-h1-zero`) into the `lcft-12-ramification` branch; dashboard regenerated on the
-merged tree. Census 59 = 65 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0; lcft-60's
+`lcft-60-layer-h1-zero`) into the `lcft-12-ramification` branch (`080a4d4`); dashboard regenerated
+on the merged tree and re-verified byte-identical by the reviewer. Census 59 = 65 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0; lcft-60's
 Hilbert90 1 → 0 already on `main`). Baseline tightened to 59. Modules scanned: 17 (root
 aggregator + 16 content modules; 9 carry sorries).*
 
@@ -3909,6 +3909,48 @@ F_U F_V) n` is proved, any vanishing statement on the Galois side transfers in o
 `Algebra F_U F_V` and `FiniteDimensional` instances are in context before elaboration (take both
 from `fixedFieldAlgebra` and `isGalois_fixedField_of_normal … |>.1`). Reuse this for the degree-2
 layer statements once the corresponding Galois-side facts exist.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the sixth `main` merge (verdict approve)
+
+**Scope.** HEAD `080a4d4` merges local `main` `23660f8` (lcft-60 landed: `Hilbert90.lean`,
+baseline 65) into the approved lcft-12 branch (ledger `03689a2`). `origin/main` in this worktree is
+still stale (`8c5e8ed`), so the review diffed against local `main`. `main` is an ancestor of HEAD,
+and `git diff main HEAD` has the same 7 files as before (`Foundations/Basic.lean`, `content.tex`,
+`SUMMARY.md`, `annotations.json`, baseline, task file, this ledger). `git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` is empty, and `git diff main HEAD -- Foundations/Layers.lean Hilbert90.lean`
+is empty. So the Lean is still the approved text, and lcft-16's and lcft-60's work came in intact.
+There are no conflict markers, and `annotations.json` parses.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. Build green (5163 jobs). Census 59 ≤
+baseline 59. The axiom sweep scanned 375 decls; 69 reach `sorryAx`, none of them lcft-12's. Every
+sorry is anchored, there is no umbrella namespace, and there are 57 standard-linter notices.
+`generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 59 sorries in 9
+files, strict 0, soft 7 in 3 files (Layers 4 · Galois 2 · Basic 1).
+
+**Checks re-confirmed (unchanged Lean).** The six pinned statements match `thm:ef-eq-n`,
+`thm:addVal-algebraMap` and `thm:isUnramified-iff`, apart from the generalising `omit … in` lines.
+The six helpers are in their nodes' `\lean{}` lists. The `\leanok` marks on the five nodes hold.
+The proofs are real: finiteness of `𝒪[L]` is proved, not assumed, and there is a single prime over
+`𝓂[K]`. The stack check is vacuous (no cohomology). No copied text, no Lubin–Tate.
+
+**Frontier:** 65 → 59 against `23660f8` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer`, annotated as removable, with the verified
+replacement `MulMemClass.coe_mul`. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 6 → 7.
+
+**Nit (not blocking).** The task file's census line still reads "merged census is 60 = 66 on
+`main` - 6 … Baseline set to 60". After this merge the figures are 59 = 65 − 6. This log entry
+holds the current figures.
+
+**Merge note.** Local `main` is still `23660f8`, so the branch fast-forwards. Land now: six re-merges
+of an unchanged Lean hunk are enough.
+
+**Follow-up (unchanged).** For the next contributor to touch `Foundations/Basic.lean`:
+- replace the `change` with `MulMemClass.coe_mul`;
+- replace `show … from rfl` with `addVal_eq_zero_iff.mpr (v.isUnit.map _)`;
+- factor out the duplicated `hmap` chain.
+
+The lcft-16 `convert` follow-up and Part IV M1 are also still open.
 
 ---
 
