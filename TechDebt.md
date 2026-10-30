@@ -36,12 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-51-card-h2-dvd-abstract` at commit `902eb1a`.
-The branch is based on `6aea136`, before `lcft-14` (`c2ad5a6`) landed on `main`. Its committed
-`dashboard/SUMMARY.md` (97 sorries, 14 files) is correct *for the branch* and was regenerated
-byte-identical. The table below is the **post-merge projection**: `main` + this diff, merged in a
-scratch clone and regenerated there. `SUMMARY.md` and `scripts/.sorry-baseline` conflict on merge;
-resolve both by regenerating, which gives 92. Modules scanned: 17 (root aggregator + 16 content
+*Last synced: 2026-10-30, review of task `lcft-51-card-h2-dvd-abstract` at commit `902eb1a`,
+then re-synced after merging `main` (with `lcft-14`, `c2ad5a6`) into the branch. The
+`SUMMARY.md`/`scripts/.sorry-baseline` conflicts were resolved by regenerating: 92 sorries,
+14 files, matching the earlier post-merge projection. Modules scanned: 17 (root aggregator + 16 content
 modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |

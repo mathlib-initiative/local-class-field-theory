@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-14-layer-galois
 title: "Node 0: layer fixed fields are finite Galois, G/U ≃ Gal(F_U/K), layerIndex = [F_U:K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -70,3 +70,12 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 5. No worker session yet.
+  Worker session (lcft-14): all 5 sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). finiteDimensional_fixedField via InfiniteGalois.isOpen_iff_finite +
+  fixingSubgroup_fixedField; isGalois_fixedField_of_normal via InfiniteGalois.normal_iff_isGalois
+  over F_U applied to extendScalars (F_U ≤ F_V), transported along the identity AlgEquiv;
+  layerMulEquiv bijectivity: injective since Fix(F_V)=V (V closed), surjective via
+  restrictNormalHom_surjective + fixingSubgroupEquiv + Fix(F_U)=U; layerIndex_eq_finrank via
+  finrank_eq_fixingSubgroup_index ([F:K] = index) + relIndex_mul_index + tower law;
+  layerIndex_ne_zero from it + finrank_pos. \leanok added to thm:open-subgroup-fixed-field,
+  def:layer-galois-equiv, thm:layer-index. Census 98 -> 93. No new tracked debt.
