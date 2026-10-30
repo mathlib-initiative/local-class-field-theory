@@ -13,10 +13,9 @@
     },
     "LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units": {
       "removable": true,
-      "cause": "carrier-seam",
-      "note": "Soft, 2 sites (even/odd branch of the cyclic-complex step). Each `change` restates `ConcreteCategory.hom (ModuleCat.ofHom …) (Additive.ofMul y) = Additive.ofMul x0` on the `Additive ℓˣ` carrier so `LinearMap.sum_apply` / `Representation.ofMulDistribMulAction_apply_apply` / `ofMul_div` apply. Reviewer-tested (scratch copy, lcft-32 build): `rw [ModuleCat.ofHom_apply]` fails (target not type-correct at implicit transparency: `ℓˣ` vs `↑(Rep.ofAlgebraAutOnUnits k ℓ)`), and `simp only [Rep.norm, Rep.hom_ofHom, Rep.sub_hom, Rep.applyAsHom, …]` stops at the `ModuleCat.ofHom` wrapper. The `change` carries weight in budget. See TechDebt.md Part II 'Soft debt'. Re-tested at merge d55126b: a terminal `simp [Rep.norm, …]` / `simp [Rep.applyAsHom, …]` in place of either `change` also stops at the `ModuleCat.ofHom (Rep.Hom.hom (Rep.ofHom …))` wrapper. Re-tested at db02880: `dsimp only [Rep.FiniteCyclicGroup.normHomCompSub, ShortComplex.moduleCatMk]` then `rw [ModuleCat.hom_ofHom]` finds no pattern (goal is `ConcreteCategory.hom (ModuleCat.ofHom …)`, not type-correct at implicit transparency).",
+      "note": "Soft, 2 sites (even/odd branch of the cyclic-complex step). REVIEWER-VERIFIED REMOVABLE at 43006c3 (scratch copy of Galois.lean, `lake env lean`, `#print axioms` = [propext, Classical.choice, Quot.sound]): even case, replace `change …; rw [LinearMap.sum_apply]; simp only […]` with `exact (LinearMap.sum_apply _ _ _).trans ((ofMul_prod _ _).symm.trans (congrArg Additive.ofMul hy))`; odd case, replace `change …; rw [← ofMul_div, hy]` with `exact (ofMul_div ((σ : Gal(ℓ/k)) • y) y).symm.trans (congrArg Additive.ofMul hy)`. Unification at default transparency unfolds the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper that blocks `rw [ModuleCat.ofHom_apply]` and `simp only [Rep.norm, Rep.hom_ofHom, Rep.sub_hom, Rep.applyAsHom, …]` (earlier retests at d55126b, db02880, fc9bba6 tried only rw/simp/dsimp routes). See TechDebt.md Part II 'Soft debt'. Follow-up: apply both terms (split the even-case line to stay under 100 columns).",
       "needs": [
-        "@[simp] apply lemmas for (Rep.ofAlgebraAutOnUnits K L).norm and applyAsHom stated over the reduced carrier `Additive Lˣ` (candidate fix, not verified)"
+        "worker follow-up: apply the two verified `exact` terms (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
     }
