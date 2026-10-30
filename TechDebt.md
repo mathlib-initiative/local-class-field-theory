@@ -36,12 +36,12 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-01-scaffold` at commit `318acb5`. Modules
+*Last synced: 2026-10-30, re-review of task `lcft-01-scaffold` at commit `a4f39be`. Modules
 scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 94 | 15 | Foundations.Basic 15 · Foundations.Layers 12 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 7 · Unramified.MaximalUnramified 7 · Compatibility 5 · InvariantMap.Order 5 · GroupCohomology.Galois 4 · GroupCohomology.OrderBound 2 · InvariantMap.Unramified 2 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -50,16 +50,15 @@ scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 2 | 2 | Foundations.GaloisUnitsMap 1 · Unramified.Basic 1 | — |
+| change / convert *(soft)* | 0 | 0 | — | — |
 
-**Open debt items (`module::marker::decl`):**
+**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
+`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
+`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
+reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
+is empty again, which matches.
 
-| site | why it exists | removable? |
-|---|---|---|
-| `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap` | restates the intertwining goal of the inclusion `Mˣ → Nˣ` before `exact AlgEquiv.restrictNormal_commutes` | **yes** — reviewer-verified: `ext x; exact AlgEquiv.restrictNormal_commutes _ _ _` closes it with no `change` (Part II) |
-| `LocalClassFieldTheory.Unramified.Basic::change::integer_smulCommClass` | restates `σ • r • x = r • σ • x` on `𝒪[L]` as the `L`-level equation | **yes** — reviewer-verified: `Subtype.ext <| map_smul σ (r : K) (x : L)` (Part II) |
-
-`dashboard/annotations.json` records both as `removable:true`. Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices: 93" are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -242,6 +241,36 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   Also allowed: a value fully determined by a spec lemma (`addVal`, pinned on generators by
   `addVal_integer`).
 
+- **Patterns that pinned the lcft-01 values (revision `a4f39be`). Reuse them:**
+  - *Iso induced by a compatible pair*: `(@asIso _ _ _ _ (groupCohomology.map f φ n) sorry).symm`.
+    Here `f` is the explicit group map and `φ` the explicit coefficient morphism, with
+    equivariance proved (`layerCoeffUnitsHom`, `quotientUnitsHom`). Only `IsIso` stays open.
+  - *Map induced on a quotient*: `MulEquiv.ofBijective (QuotientGroup.lift N f hker) sorry`.
+    Prove the kernel condition `hker` when it is cheap (`layerMulEquiv` does), and leave only
+    bijectivity sorried.
+  - *Composite landing in a subgroup*: `AddEquiv.ofBijective (AddMonoidHom.codRestrict f S sorry)
+    sorry` (`invUnramified`). The landing obligation and bijectivity become two honest holes.
+  - *Transport along an equality of indices*: `AddEquiv.addSubgroupCongr (congrArg cyclicTarget h)`
+    (`layerInv`). This is better than `▸`, because it leaves a named, rewritable equivalence.
+  - *A cocycle representing a class*, for APIs such as `finiteRec` that take a cocycle: use
+    `(ModuleCat.epi_iff_surjective (H2π A)).1 inferInstance u`, then `.choose`. Transfer the
+    class-level hypothesis with `rw [← hc.choose_spec] at h` (`normResidueMulEquiv`).
+  - *Sorry-free bridge from CFT_clean*: `H2TrivialIntAddEquiv` is built from
+    `TateCohomology.hTwoZIsoHOneQModZ ≪≫ H1IsoOfIsTrivial`. Building it from that exact `δ` is
+    what made the reciprocity sign check (`rem:sign-convention`) a definitional matter and not a
+    comparison of two connecting maps. Next time, build on the `δ` of the CFT_clean identity you
+    will later have to match.
+- **Existential sorry-valued data that is still open (honest, but watch it).** These have a bare
+  `:= sorry` value: `addVal`, `valuativeRelOfFinite`, `inv`, `brauerAddEquiv`,
+  `frobeniusMaximalUnramified`, `galMaximalUnramifiedEquivZHat`. Each is pinned by an anchored
+  spec: `addVal_integer`, uniqueness, `inv_eq_invUnramified_of_inf_eq`,
+  `brauerAddEquiv_apply_layer`, `frobeniusMaximalUnramified_apply`, and `_frobenius` with
+  continuity. `IsUnramified.unitsRepIsoBiprod` and the two `unitsFiltrationGraded*Iso` have a
+  docstring formula (`x ↦ (xπ^{-v(x)}, v(x))`, `1+πⁱx ↦ x̄`) that the value does not carry. Only
+  the iso's *existence* is used downstream (cohomology computations), so the statement is
+  honest. But the proof task for `thm:units-split` / `thm:units-filtration-graded` should build
+  the docstring's map, or drop the formula from the docstring (task follow-up (c)).
+
 ### Soft debt: `change` before a lemma application
 
 - **`ext x; exact <lemma>` usually needs no `change`.** Both `change`s in lcft-01 restated a goal
@@ -249,7 +278,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `exact AlgEquiv.restrictNormal_commutes _ _ _` (in `galoisUnitsMap`) and
   `Subtype.ext <| map_smul σ (r : K) (x : L)` (in `integer_smulCommClass`) elaborate unchanged
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
-  `change` only if unification actually fails.
+  `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
+  both terms verbatim, the build stayed green, and the soft count went to 0.
 
 ### respectTransparency & reducibility seams
 
@@ -471,6 +501,47 @@ explicit `h`, while `IsUnramified.isCyclic` is in `IsUnramified.*`.
 proofs land on top of an arbitrary `:= sorry` iso, re-pinning it means re-proving them. Next
 time: for each sorry-valued def, write down the anchored theorem that determines it uniquely. If
 there is none, make it real data with a sorried `Prop` obligation, or add the missing spec lemma.
+
+### 2026-10-30 — task lcft-01-scaffold, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `a4f39be`, a response to the six "unpinned value" findings and
+carry-forward item 2 of the previous review. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS`
+(281 decls swept, 129 reach `sorryAx`; every sorry anchored). All 95 own-module linter notices
+are `declaration uses 'sorry'`.
+
+**Dashboard at review:** regenerated, identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror table re-synced. **Debt added:** none
+(strict 0, soft 0, no `set_option`/`erw`/seam). **Debt removed:** 2 soft `change`
+(`galoisUnitsMap`, `integer_smulCommClass`), retired with the reviewer-verified terms.
+**Net delta:** strict 0 → 0, soft 2 → 0. Frontier 94 → 98. This is still the scaffold task,
+the one task allowed to raise the baseline. The +4 are new anchored spec/obligation holes:
+`quotientCohH2UnitsIso` IsIso, `isGalois_maximalUnramified`, `frobeniusMaximalUnramified_apply`,
+`brauerAddEquiv_apply_layer`. `annotations.json`: both soft entries removed. The worker made
+that edit, the reviewer checked it, and the empty file is correct.
+
+**Design debt from the previous review: all six findings retired.** Each was checked against its
+node:
+1. `layerInv` is now the bridge, then `inv F_U F_V`, then the `layerIndex_eq_finrank` transport.
+   It has no sorry of its own, so `formationModule` and `localReciprocityMap` are tied to `inv`.
+2. `layerMulEquiv`, `layerCohH{1,2}UnitsIso`: real restriction map and real
+   `groupCohomology.map` of the compatible pair. Only bijectivity and `IsIso` are open.
+3. `invUnramified` is eval-at-Frob ∘ `H2TrivialIntAddEquiv` ∘ `v_L*`. `H2TrivialIntAddEquiv` is
+   sorry-free and is built on CFT_clean's `hTwoZIsoHOneQModZ`. The reviewer confirmed that this
+   is the `δ` used in `finrec_nakayama_map_spec` (`deltaIso`).
+4. `normResidueMulEquiv` is induced by `finiteRec` at a cocycle representing `fundamentalClass`.
+   The sign check is done: the reviewer re-derived `χ(rec x) = v_K(x)·χ(Frob)` from
+   `finrec_nakayama_map_spec`, so the `+` sign stands.
+5. `brauerAddEquiv_apply_layer` states the "restricts to `inv_{L/K}`" clause through the new
+   bridge `quotientCohH2UnitsIso`. Every Brauer class comes from some layer, so this alone
+   determines `inv_K`.
+6. `frobeniusMaximalUnramified_apply` pins `Frob` on `⋃ Kₙ`, and `isGalois_maximalUnramified`
+   is stated. Carry-forward 2 is closed: the Frobenius triple is now under
+   `LocalField.IsUnramified.*`, and `content.tex` is updated.
+
+**Lesson.** Real data with sorried `Prop` obligations cost only +4 holes net. Splitting values
+into obligations moved some sorries around, and layerInv/H2TrivialIntAddEquiv each lost one.
+In exchange, every downstream statement now refers to a specific map. Part II records the
+patterns that worked. Next time, scaffold *defined-as* maps this way from the first commit.
 
 ---
 
