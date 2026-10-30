@@ -4841,7 +4841,7 @@ entry is renumbered **M5**. Downstream references to "M4" mean `isIso_map_of_mul
 worker follow-up.
 **Frontier:** 56 → 55 (−1, `InvariantMap.Order` 5 → 4).
 
-**Lesson (process).** This is the eleventh review of an unchanged proof, all caused by merge races.
+**Lesson (process).** This is the tenth review of an unchanged proof (counting as the lcft-31 entry did), all caused by merge races.
 Each one costs a full gate run (~10 min) and a ledger conflict. Land an approved branch
 *immediately* after approval, before the next sibling merges, or have the orchestrator serialise
 merges. A merge-only re-review needs exactly three checks: `git diff <approved-rev> HEAD` on the
