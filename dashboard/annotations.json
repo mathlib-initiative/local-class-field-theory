@@ -38,6 +38,15 @@
       "needs": [
         "worker follow-up: apply the verified `exact` term (not applied in review: reviewer write scope excludes Lean)"
       ]
+    },
+    "LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-21, 2c0c98f). In the Nat.le_induction step of hf', `have := add_mem ih (…); convert this using 1; ring` only reassociates the telescoping sum (f n - f m) + (f (n+1) - f n) = f (n+1) - f m. Reviewer-verified (scratch copy of Unramified/Basic.lean, no warnings with lakefile linter options): replace with `rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]` then `exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih`.",
+      "needs": [
+        "worker follow-up: apply the verified rw/exact (not applied in review: reviewer write scope excludes Lean)"
+      ],
+      "date": "2026-10-30"
     }
   }
 }
