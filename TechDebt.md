@@ -95,7 +95,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -1599,6 +1599,39 @@ the baseline, and confirm the three-dot diff against local `main` (not the stale
 **80** via `sorry_census.py --set-baseline` (83 on `main` − 3 lcft-13), dashboard regenerated
 (80 sorries / 13 files; strict 0; soft 4 across 2 files), both sides' log entries kept, mirror
 re-synced.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `c07fa13` (verdict approve)
+
+**Scope.** New since the previous approve: the ledger commit `aba2421` and the merge `e6faafd`
+(local `main` = `c07fa13`, lcft-15). `git diff main HEAD` (two-dot, so the merged tree against the
+tip of `main`) touches only `Foundations/Layers.lean`, `content.tex`, the dashboard, the baseline,
+`annotations.json`, the task file and this ledger. That is exactly the lcft-13 work: the three
+`Layers.lean` proofs, the `hU` drop, three `\leanok`s, the node text and one `convert` annotation.
+lcft-15's `GaloisUnitsMap.lean` came in unchanged: `git diff main HEAD -- …/GaloisUnitsMap.lean`
+is empty. The `origin/main` remote still lags at `7ee9c9e`, so `git diff origin/main...HEAD`
+shows lcft-15's `galoisUnitsMap_comp` proof too; that is not this task's diff. The reviewer re-ran
+the gate: `LOCAL-CFT GATE PASS` (324 decls swept, 92 reach `sorryAx`; census 80 ≤ baseline 80;
+dashboard fresh; every sorry anchored; no umbrella namespace; 77 linter notices, all the `sorry`
+echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv`
+and `unitsRepInvariantsEquivFixedField` gives only `[propext, Classical.choice, Quot.sound]`, so the
+`\leanok`s stand. **Frontier: 83 (on `c07fa13`) → 80** (the lcft-13 delta is still −3).
+
+**Checks re-done.** The statements still match `def:units-rep`, `thm:units-rep-discrete` and
+`thm:units-invariants`. The data is the explicit inclusion hom under `AddEquiv.ofBijective`. The
+only caller is `Reciprocity.lean`, which uses `unitsRepInvariantsEquiv` and not the `U`-version, so
+the `hU` drop is still safe. The stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`.
+The proofs are genuine and use only Mathlib's `stabilizer_isOpen_of_isIntegral`,
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` and `mem_fixedField_iff`. Nothing is copied.
+`python3 dashboard/generate.py` leaves the tree clean, and the mirror table matches
+`dashboard/SUMMARY.md`: 80 sorries in 13 files, strict 0, soft 4.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0 and soft 4 → 4 on the
+merged branch. Soft is Layers 3 (lcft-14's two `change`s and lcft-13's `convert`) plus Galois 1
+(lcft-50). lcft-15 added none, because its two `change`s were retired before it merged. All four
+are removable and annotated. lcft-13's own contribution: soft +1 (`convert`), strict 0.
+
+**Lesson.** None new. Since `origin/main` keeps lagging local `main`, check the task's footprint
+with the two-dot `git diff main HEAD`, not the three-dot diff against the remote.
 
 ### 2026-10-30 — task lcft-34-complete-filtration (review; verdict approve)
 
