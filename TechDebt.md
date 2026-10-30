@@ -36,12 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-52 worker at the merge of `main` `be690a1` (lcft-24, after
-lcft-22 + lcft-23) into the lcft-52 branch `7d79877`; dashboard regenerated on the merged tree.
-Census 41 = 42 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-24's Unramified.Basic 2 → 0
-already on `main`). Baseline 41 (re-derived at the merge after the 43 vs 42 conflict). Soft 14 = 9
-on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content
-modules; 7 carry sorries).*
+*Last synced: 2026-10-30 by the reviewer at the lcft-52 re-review of `5dface5` (worker merge of `main` `be690a1`, lcft-24, into the lcft-52 branch `7d79877`); dashboard regenerated on the merged tree, no diff. Census 41 = 42 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-24's Unramified.Basic 2 → 0 already on `main`). Baseline 41. Soft 14 = 9 on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -5460,6 +5455,43 @@ soft 14 = 9 on `main` + 5 (lcft-52). Strict 0 → 0.
 **Gate.** Run by the worker on the merged tree: `LOCAL-CFT GATE PASS`. 527 decls swept, 50 reach
 `sorryAx`. Census 41 ≤ baseline 41. Anchoring and naming OK; 39 standard-linter notices, all
 `declaration uses 'sorry'`. `generate.py` reproduces `SUMMARY.md` with no diff.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-24; verdict approve)
+
+**Scope.** Branch head `5dface5` = worker merge `281f4be` of local `main` `be690a1` (lcft-24) into
+the approved branch `7d79877`, plus a ledger-only gate note. `origin/main` (`37d5b65`) lags local
+`main`, so `origin/main...HEAD` also shows lcft-24's already-approved `Unramified/Basic.lean` and
+task file; the review base is local `main` `be690a1` (an ancestor of HEAD), against which the diff is
+exactly the seven lcft-52 files. Merge-only checks: `git diff 1ec9460 HEAD --
+LocalClassFieldTheory/InvariantMap/Order.lean` is empty, so the Lean is still the approved revision;
+the `content.tex` delta against `1ec9460` is only `main`'s own nodes. lcft-24 touched only
+`Unramified/Basic.lean`, which this proof does not use.
+
+**Gate.** Re-run by the reviewer on `5dface5`: `LOCAL-CFT GATE PASS`. 527 decls swept, 50 reach
+`sorryAx`, none of them lcft-52's. Census 41 ≤ baseline 41. Dashboard fresh, census agrees.
+Anchoring and naming OK; 39 standard-linter notices, all `declaration uses 'sorry'`. A scratch
+`#print axioms` gives `[propext, Classical.choice, Quot.sound]` for
+`LocalField.exists_tateTrivial_unitsSubgroup`, `groupCohomology.tateTrivial_of_isComplete_filtration`
+and `LocalField.NormalBasisLatticeBound.exists_normalBasisUnits_limit`. `generate.py` leaves the tree
+clean.
+
+**Checks (Lean unchanged, re-confirmed).** The statement is the scaffold's and matches
+`thm:exists-tateTrivial-units-subgroup`: an open, finite-index, Galois-stable
+`Subrepresentation (integerUnitsRep K L).ρ` that is `groupCohomology.TateTrivial`. The anchored
+helper `tateTrivial_of_isComplete_filtration` faithfully encodes the proof's conclusion step
+(separated + complete filtration with Tate-trivial graded pieces). The stack is CFT_clean's
+(`tateTrivial_of_groupCohomology_vanishing`, `tateTrivial_of_isInduced`,
+`TateCohomology.tateCohomologyIsoGroupCohomology`) plus lcft-34's `isZero_of_isComplete_filtration`.
+There is no copying and no Lubin–Tate. No helper is sorried, so the `\leanok` is earned.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 14 → 14.** For the whole task against
+`main@be690a1`: strict 0 → 0, soft 9 → 14 (+5, all in `InvariantMap.Order` and annotated: four
+`removable:false` idiomatic `convert` closers, plus the removable `change` in
+`exists_tateTrivial_unitsSubgroup`). Retiring that `change` with `hsq` + `simp only`, or better with
+the repo-internal `Subrepresentation.subquotient_apply_mk` (Part IV), is still an open, non-blocking
+worker follow-up.
+**Frontier:** 42 → 41 (−1, `InvariantMap.Order` 5 → 4).
 
 ---
 
