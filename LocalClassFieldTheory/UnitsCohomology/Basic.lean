@@ -123,12 +123,163 @@ theorem unitsShortComplex_shortExact : (unitsShortComplex K L).ShortExact where
     rw [Rep.epi_iff_surjective]
     exact addVal_surjective L
 
+/-- A uniformiser of `K`, as a unit of `K`: a chosen irreducible element of `𝒪[K]`. -/
+-- blueprint: thm:units-split
+noncomputable def uniformizerUnit (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] : Kˣ :=
+  Units.mk0 ((IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose : K)
+    (by simpa using (IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose_spec.ne_zero)
+
+/-- The chosen uniformiser has valuation one: `v_K(π) = 1`. -/
+-- blueprint: thm:units-split
+theorem addVal_uniformizerUnit : addVal K (Additive.ofMul (uniformizerUnit K)) = 1 := by
+  have hϖ := (IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose_spec
+  have h1 := addVal_integer K _ hϖ.ne_zero
+  rw [IsDiscreteValuationRing.addVal_uniformizer hϖ] at h1
+  exact h1
+
+/-- For `L / K` unramified, a uniformiser of `K` stays a uniformiser of `L`: `v_L(π) = 1`. -/
+-- blueprint: thm:units-split
+theorem IsUnramified.addVal_uniformizerUnit (h : IsUnramified K L) :
+    addVal L (Additive.ofMul (Units.map (algebraMap K L : K →* L) (uniformizerUnit K))) = 1 := by
+  rw [addVal_algebraMap, LocalField.addVal_uniformizerUnit,
+    (isUnramified_iff_ramificationIdx_eq_one K L).mp h]
+  rfl
+
+omit [ValuativeRel L] [ValuativeExtension K L] [FiniteDimensional K L] [TopologicalSpace L]
+  [IsNonarchimedeanLocalField L] in
+/-- The uniformiser `π ∈ K` is fixed by `Gal(L/K)`. -/
+-- blueprint: thm:units-split
+theorem units_map_algEquiv_uniformizerUnit (σ : Gal(L/K)) :
+    Units.map (σ : L →* L) (Units.map (algebraMap K L : K →* L) (uniformizerUnit K)) =
+      Units.map (algebraMap K L : K →* L) (uniformizerUnit K) :=
+  Units.ext (σ.commutes _)
+
+/-- The endomorphism `x ↦ x π^{-v_L(x)}` of `Lˣ` (written additively), `π ∈ K` the chosen
+uniformiser. For `L / K` unramified it takes values in `𝒪[L]ˣ`. -/
+-- blueprint: thm:units-split
+noncomputable def unitsSplitAux : Additive Lˣ →+ Additive Lˣ :=
+  AddMonoidHom.id _ - (zmultiplesHom (Additive Lˣ)
+    (Additive.ofMul (Units.map (algebraMap K L : K →* L) (uniformizerUnit K)))).comp (addVal L)
+
+/-- For `L / K` unramified, `v_L(x π^{-v_L(x)}) = 0`, i.e. `x π^{-v_L(x)} ∈ 𝒪[L]ˣ`. -/
+-- blueprint: thm:units-split
+theorem IsUnramified.unitsSplitAux_mem (h : IsUnramified K L) (x : Additive Lˣ) :
+    unitsSplitAux K L x ∈ (Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive.range := by
+  rw [MonoidHom.coe_toAdditive_range, ← ker_addVal, AddMonoidHom.mem_ker, unitsSplitAux,
+    AddMonoidHom.sub_apply, map_sub, AddMonoidHom.id_apply, AddMonoidHom.comp_apply,
+    zmultiplesHom_apply, map_zsmul, h.addVal_uniformizerUnit K L, smul_eq_mul, mul_one, sub_self]
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- The inclusion `𝒪[L]ˣ → Lˣ` is injective. -/
+-- blueprint: thm:units-split
+theorem units_map_integer_subtype_injective :
+    Function.Injective (Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive :=
+  fun _ _ hab => Additive.toMul.injective <| Units.ext <| Subtype.ext <|
+    congrArg (fun y : Additive Lˣ => ((y.toMul : Lˣ) : L)) hab
+
+/-- For `L / K` unramified, the retraction `Lˣ → 𝒪[L]ˣ`, `x ↦ x π^{-v_L(x)}` (`π ∈ K` the
+chosen uniformiser), written additively. -/
+-- blueprint: thm:units-split
+noncomputable def IsUnramified.unitsRetraction (h : IsUnramified K L) :
+    Additive Lˣ →+ Additive 𝒪[L]ˣ :=
+  ((AddMonoidHom.ofInjective (units_map_integer_subtype_injective L)).symm.toAddMonoidHom).comp
+    ((unitsSplitAux K L).codRestrict _ (h.unitsSplitAux_mem K L))
+
+/-- `x ↦ x π^{-v_L(x)}` followed by the inclusion `𝒪[L]ˣ → Lˣ`. -/
+-- blueprint: thm:units-split
+theorem IsUnramified.units_map_unitsRetraction (h : IsUnramified K L) (x : Additive Lˣ) :
+    (Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive (h.unitsRetraction K L x) =
+      unitsSplitAux K L x :=
+  AddMonoidHom.apply_ofInjective_symm (units_map_integer_subtype_injective L) _
+
+/-- `x ↦ x π^{-v_L(x)}` commutes with the `Gal(L/K)`-action, as `v_L` is Galois-invariant and
+`π ∈ K` is fixed. -/
+-- blueprint: thm:units-split
+theorem unitsSplitAux_algEquiv (σ : Gal(L/K)) (x : Additive Lˣ) :
+    unitsSplitAux K L (Additive.ofMul (Units.map (σ : L →* L) x.toMul)) =
+      Additive.ofMul (Units.map (σ : L →* L) (unitsSplitAux K L x).toMul) := by
+  simp only [unitsSplitAux, AddMonoidHom.sub_apply, AddMonoidHom.id_apply,
+    AddMonoidHom.comp_apply, zmultiplesHom_apply, addVal_algEquiv K L σ x.toMul, toMul_sub,
+    toMul_zsmul, map_div, map_zpow, toMul_ofMul, units_map_algEquiv_uniformizerUnit, ofMul_div,
+    ofMul_zpow, ofMul_toMul]
+
+/-- The retraction `x ↦ x π^{-v_L(x)}` is `Gal(L/K)`-equivariant. -/
+-- blueprint: thm:units-split
+theorem IsUnramified.unitsRetraction_algEquiv (h : IsUnramified K L) (σ : Gal(L/K))
+    (x : Additive Lˣ) :
+    h.unitsRetraction K L (Additive.ofMul (Units.map (σ : L →* L) x.toMul)) =
+      (integerUnitsRep K L).ρ σ (h.unitsRetraction K L x) := by
+  apply units_map_integer_subtype_injective L
+  rw [h.units_map_unitsRetraction K L, unitsSplitAux_algEquiv, ← h.units_map_unitsRetraction K L]
+  rfl
+
+/-- The units of `𝒪[L]` have valuation zero. -/
+-- blueprint: thm:units-split
+theorem addVal_units_map_integer_subtype (u : Additive 𝒪[L]ˣ) :
+    addVal L ((Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive u) = 0 := by
+  rw [← AddMonoidHom.mem_ker, ker_addVal]
+  exact ⟨u.toMul, rfl⟩
+
+/-- For `L / K` unramified, the additive isomorphism `Lˣ ≅ 𝒪[L]ˣ × ℤ`,
+`x ↦ (x π^{-v_L(x)}, v_L(x))`, with inverse `(u, n) ↦ u πⁿ` (`π ∈ K` the chosen uniformiser). -/
+-- blueprint: thm:units-split
+noncomputable def IsUnramified.unitsAddEquivProd (h : IsUnramified K L) :
+    Additive Lˣ ≃+ Additive 𝒪[L]ˣ × ℤ where
+  toFun x := (h.unitsRetraction K L x, addVal L x)
+  invFun p := (Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive p.1 +
+    p.2 • Additive.ofMul (Units.map (algebraMap K L : K →* L) (uniformizerUnit K))
+  left_inv x := by
+    simp only [h.units_map_unitsRetraction K L, unitsSplitAux, AddMonoidHom.sub_apply,
+      AddMonoidHom.id_apply, AddMonoidHom.comp_apply, zmultiplesHom_apply, sub_add_cancel]
+  right_inv p := by
+    have hv : addVal L ((Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive p.1 +
+        p.2 • Additive.ofMul (Units.map (algebraMap K L : K →* L) (uniformizerUnit K))) = p.2 := by
+      rw [map_add, map_zsmul, addVal_units_map_integer_subtype, h.addVal_uniformizerUnit K L,
+        smul_eq_mul, mul_one, zero_add]
+    refine Prod.ext (units_map_integer_subtype_injective L ?_) hv
+    rw [h.units_map_unitsRetraction K L, unitsSplitAux, AddMonoidHom.sub_apply,
+      AddMonoidHom.id_apply, AddMonoidHom.comp_apply, zmultiplesHom_apply, hv, add_sub_cancel_right]
+  map_add' x y := by
+    simp only [map_add, Prod.mk_add_mk]
+
+/-- For `L / K` unramified, `x ↦ (x π^{-v_L(x)}, v_L(x))` is an isomorphism of
+`Gal(L/K)`-representations from `Lˣ` to the concrete product `𝒪[L]ˣ × ℤ`. -/
+-- blueprint: thm:units-split
+noncomputable def IsUnramified.unitsRepEquivProd (h : IsUnramified K L) :
+    (Rep.ofAlgebraAutOnUnits K L).ρ.Equiv
+      ((integerUnitsRep K L).ρ.prod (Rep.trivial ℤ Gal(L/K) ℤ).ρ) :=
+  .mk (h.unitsAddEquivProd K L).toIntLinearEquiv fun σ => LinearMap.ext fun x =>
+    Prod.ext (h.unitsRetraction_algEquiv K L σ x) (addVal_algEquiv K L σ x.toMul)
+
 /-- For `L / K` unramified, `x ↦ (x π^{-v_L(x)}, v_L(x))` (`π ∈ K` a uniformiser) is an
-isomorphism of `Gal(L/K)`-modules `Lˣ ≅ 𝒪[L]ˣ ⊕ ℤ`. -/
+isomorphism of `Gal(L/K)`-modules `Lˣ ≅ 𝒪[L]ˣ ⊕ ℤ`, with inverse `(u, n) ↦ u πⁿ`: the explicit
+isomorphism `LocalField.IsUnramified.unitsRepEquivProd` onto the concrete product, followed by
+the canonical identification of the concrete product with the biproduct. -/
 -- blueprint: thm:units-split
 noncomputable def IsUnramified.unitsRepIsoBiprod (h : IsUnramified K L) :
     Rep.ofAlgebraAutOnUnits K L ≅ integerUnitsRep K L ⊞ Rep.trivial ℤ Gal(L/K) ℤ :=
-  sorry
+  Rep.mkIso (h.unitsRepEquivProd K L) ≪≫
+    Limits.biprod.uniqueUpToIso _ _ (Rep.binaryBiconeIsBilimit _ _)
+
+/-- The second component of `LocalField.IsUnramified.unitsRepIsoBiprod` is the valuation
+`v_L : Lˣ → ℤ`. -/
+-- blueprint: thm:units-split
+theorem IsUnramified.unitsRepIsoBiprod_hom_snd (h : IsUnramified K L) :
+    (h.unitsRepIsoBiprod K L).hom ≫ Limits.biprod.snd = (unitsShortComplex K L).g :=
+  (Category.assoc _ _ _).trans <| (congrArg _ (Limits.biprod.lift_snd _ _)).trans <|
+    Rep.hom_ext <| Representation.IntertwiningMap.ext <| LinearMap.ext fun _ => rfl
+
+/-- The first component of `LocalField.IsUnramified.unitsRepIsoBiprod` is the retraction
+`x ↦ x π^{-v_L(x)}` (`π ∈ K` the chosen uniformiser). -/
+-- blueprint: thm:units-split
+theorem IsUnramified.unitsRepIsoBiprod_hom_fst_apply (h : IsUnramified K L) (x : Additive Lˣ) :
+    ((h.unitsRepIsoBiprod K L).hom ≫ Limits.biprod.fst).hom x = h.unitsRetraction K L x := by
+  have e : (h.unitsRepIsoBiprod K L).hom ≫ Limits.biprod.fst =
+      (Rep.mkIso (h.unitsRepEquivProd K L)).hom ≫
+        (Rep.binaryBicone (integerUnitsRep K L) (Rep.trivial ℤ Gal(L/K) ℤ)).fst :=
+    (Category.assoc _ _ _).trans (congrArg _ (Limits.biprod.lift_fst _ _))
+  exact congrArg (fun f => Rep.Hom.hom f x) e
 
 /-- For `L / K` unramified, `U_L^{(0)} / U_L^{(1)} ≅ ℓˣ` compatibly with
 `Gal(L/K) ≅ Gal(ℓ/k)` (`LocalField.galResidueHom`). -/
