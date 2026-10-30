@@ -1063,9 +1063,19 @@ No periodicity is needed.
 \begin{corollary}[Units are norms in unramified extensions]
 \label{thm:norm-units-surjective}
 \lean{LocalField.IsUnramified.norm_units_surjective}
+\leanok
 \uses{thm:units-cohomologically-trivial}
 For $L/K$ unramified, $\Nm_{L/K}(\OO_L^\times)=\OO_K^\times$.
 \end{corollary}
+\begin{proof}
+\leanok
+\uses{thm:units-cohomologically-trivial}
+$L/K$ is Galois, so $\Nm_{L/K}(w)=\prod_{\sigma\in G}\sigma(w)$ is the norm element $N_G$ of the
+$G$-module $\OO_L^\times$. A unit $u\in\OO_K^\times$ is $G$-invariant in $\OO_L^\times$, and
+$\hat H^0(G,\OO_L^\times)=(\OO_L^\times)^G/N_G\OO_L^\times$ vanishes by
+Theorem~\ref{thm:units-cohomologically-trivial}; hence $u=N_G(w)=\Nm_{L/K}(w)$ for some
+$w\in\OO_L^\times$.
+\end{proof}
 
 \begin{theorem}[Cohomology of $L^\times$ for unramified $L/K$]
 \label{thm:units-unramified-iso}
