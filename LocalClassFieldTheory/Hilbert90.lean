@@ -32,7 +32,11 @@ in `U` (CFT_clean's `layerCohH1`; axiom (I) of a formation module). -/
 theorem isZero_layerCohH1_unitsRep (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
       (U : Subgroup Gal(SeparableClosure K/K))).Normal] :
-    Limits.IsZero (layerCohH1 (unitsRep K) U V hVU) :=
-  sorry
+    Limits.IsZero (layerCohH1 (unitsRep K) U V hVU) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  have := (isGalois_fixedField_of_normal K U V hVU).1
+  -- transport Noether's Hilbert 90 along the degree-one layer bridge
+  refine Limits.IsZero.of_iso ?_ (layerCohH1UnitsIso K U V hVU)
+  exact ModuleCat.isZero_iff_subsingleton.2 inferInstance
 
 end SeparableClosure
