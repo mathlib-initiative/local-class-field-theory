@@ -6,6 +6,16 @@
       "cause": "soft-defeq-restatement",
       "note": "convert ... using 1 identifies {g | (unitsRep K).ρ g a = a} with MulAction.stabilizer of the field element ↑(toMul a). Measured convert-free replacement: state the set equality (naming the group in MulAction.stabilizer), ext/simp only, then rw [e]; exact stabilizer_isOpen_of_isIntegral _. Two lines longer, not requested. A Mathlib lemma MulAction.stabilizer_units_eq would make it a one-liner.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal": {
+      "removable": true,
+      "note": "Soft. `change x = τ (τ⁻¹ x)` inside the `hinv` step only unfolds `τ'.1` (τ' := (fixingSubgroupEquiv F_U).symm τ) back to `τ`. Reviewer-verified (scratch copy of Layers.lean, lcft-14 build): replacing `change x = τ (τ⁻¹ x)` and the following `rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]` with `exact (τ.apply_symm_apply x).symm` elaborates.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank": {
+      "removable": true,
+      "note": "Soft. `change (V : Subgroup G_K).relIndex U = _` only unfolds CFT_clean's `layerIndex`. Reviewer-verified (same scratch copy): `rw [layerIndex]` in its place elaborates and the rest of the proof is unchanged.",
+      "date": "2026-10-30"
     }
   }
 }
