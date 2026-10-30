@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-10-normalized-valuation
 title: "Node 0: the normalized additive valuation v_K and its basic properties"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -67,3 +67,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 4. No worker session yet.
+  Worker session (2026-10-30): all 4 sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). Census 98 -> 94. LocalField.addVal is the explicit construction
+  v(a/b) = addVal a - addVal b on the representative from IsFractionRing.div_surjective, with
+  well-definedness proved (new sorry-free helpers LocalField.addVal_sub_addVal_eq and the general
+  spec LocalField.addVal_div, both added to the \lean{} list of def:normalized-valuation).
+  Mathlib's Ring.ordFrac (OrderOfVanishing) would also give this, but its oleans are not built in
+  the shared package dir, so it was not imported. \leanok added to def:normalized-valuation and
+  thm:addVal-surjective-ker (statement + proof). No new tracked debt.
