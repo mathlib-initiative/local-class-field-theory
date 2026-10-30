@@ -782,12 +782,28 @@ Exactness is Theorem~\ref{thm:addVal-surjective-ker} for $L$.
 
 \begin{theorem}[The valuation sequence splits for unramified $L/K$]
 \label{thm:units-split}
-\lean{LocalField.IsUnramified.unitsRepIsoBiprod}
+\lean{LocalField.IsUnramified.unitsRepIsoBiprod, LocalField.uniformizerUnit, LocalField.addVal_uniformizerUnit, LocalField.IsUnramified.addVal_uniformizerUnit, LocalField.units_map_algEquiv_uniformizerUnit, LocalField.unitsSplitAux, LocalField.IsUnramified.unitsSplitAux_mem, LocalField.units_map_integer_subtype_injective, LocalField.IsUnramified.unitsRetraction, LocalField.IsUnramified.units_map_unitsRetraction, LocalField.unitsSplitAux_algEquiv, LocalField.IsUnramified.unitsRetraction_algEquiv, LocalField.addVal_units_map_integer_subtype, LocalField.IsUnramified.unitsAddEquivProd, LocalField.IsUnramified.unitsRepEquivProd, LocalField.IsUnramified.unitsRepIsoBiprod_hom_snd, LocalField.IsUnramified.unitsRepIsoBiprod_hom_fst_apply}
+\leanok
 \uses{thm:valuation-ses, thm:addVal-algebraMap, def:unramified, thm:isUnramified-iff}
 If $L/K$ is unramified, a uniformiser $\pi$ of $K$ is a uniformiser of $L$ fixed by $G$, and
 $x \mapsto (x\pi^{-v_L(x)}, v_L(x))$ is an isomorphism of $G$-modules
 $L^\times \cong \OO_L^\times \oplus \Z$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:valuation-ses, thm:addVal-algebraMap, thm:isUnramified-iff}
+Fix an irreducible $\pi\in\OO_K$ (\texttt{LocalField.uniformizerUnit}), so $v_K(\pi)=1$; as
+$e(L/K)=1$, $v_L(\pi)=e(L/K)\,v_K(\pi)=1$, and $\sigma(\pi)=\pi$ for $\sigma\in G$ since
+$\pi\in K$. Hence $v_L(x\pi^{-v_L(x)})=0$, so $x\pi^{-v_L(x)}\in\ker v_L=\OO_L^\times$
+(\texttt{LocalField.IsUnramified.unitsRetraction}). The map $x\mapsto(x\pi^{-v_L(x)},v_L(x))$ is
+additive, with inverse $(u,n)\mapsto u\pi^n$ (using $v_L(u)=0$, $v_L(\pi)=1$), and $G$-equivariant
+because $v_L\circ\sigma=v_L$ and $\sigma\pi=\pi$; this is an isomorphism onto the concrete product
+representation $\OO_L^\times\times\Z$ (\texttt{LocalField.IsUnramified.unitsRepEquivProd}), which
+is identified with the biproduct by the canonical bilimit comparison
+(\texttt{Rep.binaryBiconeIsBilimit}, \texttt{biprod.uniqueUpToIso}). The components of the
+resulting isomorphism are the retraction and $v_L$
+(\texttt{\dots unitsRepIsoBiprod\_hom\_fst\_apply}, \texttt{\dots unitsRepIsoBiprod\_hom\_snd}).
+\end{proof}
 
 \begin{theorem}[Finite fields: units]
 \label{thm:finite-field-units-trivial}

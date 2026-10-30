@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-31-units-split
 title: "Node 2: Lˣ ≅ 𝒪_Lˣ ⊕ ℤ as Gal(L/K)-modules for L/K unramified"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-12-ramification
@@ -78,3 +78,17 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (lcft-31 worker): `LocalField.IsUnramified.unitsRepIsoBiprod` filled with the explicit
+  blueprint map, axiom-clean (propext, Classical.choice, Quot.sound). Construction: a chosen
+  irreducible `π ∈ 𝒪[K]` (`uniformizerUnit`, v_K(π) = 1, hence v_L(π) = e·1 = 1 as e = 1);
+  `x ↦ (x π^{-v_L(x)}, v_L(x))` as an explicit `Additive Lˣ ≃+ Additive 𝒪[L]ˣ × ℤ`
+  (`unitsAddEquivProd`, inverse `(u, n) ↦ u πⁿ`), upgraded to a `Representation.Equiv` onto the
+  concrete product (`unitsRepEquivProd`), composed with the canonical bilimit comparison
+  `biprod.uniqueUpToIso _ _ (Rep.binaryBiconeIsBilimit _ _)`. Pinning spec lemmas proved:
+  `unitsRepIsoBiprod_hom_snd` (second component = `(unitsShortComplex K L).g`) and
+  `unitsRepIsoBiprod_hom_fst_apply` (first component = `unitsRetraction`). All helpers are listed in
+  `\lean{}` of `thm:units-split`, now `\leanok` (statement + proof). Census 59 -> 58. No new debt.
+  Note for downstream (lcft-35/36): the statement mixes `Rep.ofAlgebraAutOnUnits K L` (AlgEquiv
+  over `CommRing.toCommSemiring K`) with `integerUnitsRep`/`Rep.trivial` (over
+  `Semifield.toCommSemiring K`), so `simp`/`rw` with biproduct/`Iso` lemmas fails to match on this
+  iso; use term-mode `(lemma ..).trans` (default-transparency unification) as in the spec lemmas.
