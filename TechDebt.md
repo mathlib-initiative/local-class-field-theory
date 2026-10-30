@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-11-extension-valuation` at commit `5d9571b`
+*Last synced: 2026-10-30, re-review of task `lcft-11-extension-valuation` at commit `8285f7a`
 (regenerated dashboard byte-identical to the committed copy). Modules scanned: 17 (root aggregator
 + 16 content modules; 15 carry sorries).*
 
@@ -51,20 +51,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 3 | 1 | Foundations.Basic 3 | 0 |
+| change / convert *(soft)* | 0 | 0 | — | — |
 
-**Open debt items (`module::marker::decl`):**
-- `LocalClassFieldTheory.Foundations.Basic::change::isNonarchimedeanLocalField_of_finite` — 3 soft
-  `change`s, introduced by lcft-11 (`5d9571b`). **All removable; the reviewer checked each fix in a
-  scratch copy of the file.** (a) `change spectralNorm K L z < ε` and (b)
-  `change spectralNorm K L z < spectralNorm K L y at hz` do nothing: the closing `exact` unifies
-  `‖z‖` with `spectralNorm K L z` by defeq, so both lines can simply be deleted. (c) `change
-  @IsNonarchimedeanLocalField L _ _ (valuation L).subgroups_basis.topology` is load-bearing (the
-  following `rw [← Valuation.toTopologicalSpace_eq …]` needs the unfolded instance). It can be
-  replaced by `unfold ValuativeRel.topologicalSpace`. Sent back as `request_changes`. Recorded
-  `removable:true` in `annotations.json`.
+**Open debt items (`module::marker::decl`):** none. The three soft `change`s recorded at `5d9571b`
+(`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) were retired in `8285f7a` with
+exactly the reviewer-verified fixes: two deleted, one replaced by `unfold
+ValuativeRel.topologicalSpace` (Part II, "`change` that does nothing", Part III log).
+`dashboard/annotations.json` is empty again, which matches.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 90 at `5d9571b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 90 at `5d9571b` and `8285f7a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -335,6 +330,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   so `rw [← Valuation.toTopologicalSpace_eq (_t := …)]` matches. The scanner does not count
   `unfold`, and that is honest: `unfold` does not restate the goal by hand, so a later edit to the
   instance cannot leave it silently stale.
+- **Confirmed at `8285f7a`:** the worker applied all three fixes verbatim, the build stayed green
+  (gate PASS), and the soft count went 3 → 0. Second time in this repo (after lcft-01) that a
+  reviewer-verified replacement, handed over as exact text, was applied in one round. Next time,
+  keep handing over the exact replacement, not just "remove this `change`".
 
 ### respectTransparency & reducibility seams
 
@@ -724,6 +723,37 @@ new lemmas are general and upstreamable (M2, M3).
 the norm comparison, its spec is `Iff.rfl`, Galois invariance takes two rewrites, and the
 uniqueness proof only has to compare `R` with an explicit relation. Next time, for a "there
 exists a structure" node, look for the formula in the blueprint first and use it as the value.
+
+
+### 2026-10-30 — task lcft-11-extension-valuation (re-review; verdict approve)
+
+**Scope.** Revision commit `8285f7a` on top of `5d9571b`, diffed against local `main` (`6aea136`;
+`origin/main` in the worktree is stale). The revision changes nothing in any statement. It (1)
+deletes `change spectralNorm K L z < ε` and `change … at hz` in
+`isNonarchimedeanLocalField_of_finite`, (2) replaces `change @IsNonarchimedeanLocalField L _ _
+(valuation L).subgroups_basis.topology` with `unfold ValuativeRel.topologicalSpace`, (3) turns
+`fun y hy => by exact …` in `hinv` into a term, (4) sorts the import block, and (5) adds
+`LocalField.vle_valuativeRelOfFinite_iff` to the `\lean{}` list of `def:extension-valuation`.
+Every point from the first review is done, including the optional ones.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (292 decls swept, 112 reach `sorryAx`,
+every sorry anchored). The only warnings in `Foundations/Basic.lean` are the 10
+`declaration uses 'sorry'` lines of the decls this task does not own. Frontier: 98 → 93
+(`.sorry-baseline` 93).
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced.
+**Debt added:** 0. **Debt removed:** 3 soft `change`
+(`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`), annotation deleted.
+**Net delta over the task (`main` → `8285f7a`):** strict 0 → 0, soft 0 → 0, frontier −5.
+
+**Merge note.** `main` has moved since this branch was cut: lcft-14 (`c2ad5a6`, `5349243`) also
+took the frontier 98 → 93 and edited this file and `dashboard/SUMMARY.md`. Expect textual
+conflicts in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. The combined
+frontier should be 88. Resolve by keeping both log entries, regenerating the dashboard, and
+re-running `sorry_census.py --set-baseline`.
+
+**Lesson.** A round trip is cheap when the request is exact text verified in a scratch build. It
+cost the worker one small commit and the reviewer one diff read.
 
 ---
 
