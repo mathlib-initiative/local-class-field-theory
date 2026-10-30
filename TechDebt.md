@@ -39,7 +39,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-30, worker merge of `main` (after `lcft-10-normalized-valuation` on top of
 `lcft-13`) into the `lcft-32-finite-field-units-trivial` branch; dashboard regenerated on the merged tree.
 Census 75 = 76 on `main` − 1 (lcft-32, GroupCohomology.Galois 1 → 0). Baseline tightened to 75 with
-`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
+`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries). Reviewer re-verified at `dd8eb1a`: `generate.py` reproduces the committed `SUMMARY.md` byte-identically.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -105,7 +105,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2524,6 +2524,41 @@ from lcft-10). Frontier for this tree: 80 (`872c9e9`) → 76.
 **Lesson.** Nothing new beyond the sixth-merge note; the three-check re-review (Lean hunk
 unchanged vs. the approved tree, generated files regenerate byte-identically, ledger keeps both
 sides) again sufficed. Land this branch before `main` moves again.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (eighth re-review, after merge of lcft-10; verdict approve)
+
+**Scope.** Merge commit `dd8eb1a` merges local `main` at `eb04a75` (after
+`lcft-10-normalized-valuation`) into the branch, on top of the approved `5d43495`. `origin/main`
+is stale (`872c9e9`), so `origin/main...HEAD` wrongly shows lcft-10's `Foundations/Basic.lean`
+valuation proof and its task file as part of this contribution. The review diffed against local
+`main` (merge-base `eb04a75`). `git diff main HEAD -- LocalClassFieldTheory/Foundations
+tasks/lcft-10-normalized-valuation.yaml` is empty, so the merge took lcft-10's side verbatim.
+`git diff 5d43495 HEAD` touches only lcft-10 files and generated/reviewer-owned files. The Lean
+in `GroupCohomology/Galois.lean` and the lcft-32 task file are unchanged since the last approval.
+There are no conflict markers in `TechDebt.md`, and `annotations.json` parses.
+
+**Gate.** The reviewer re-ran it on `dd8eb1a`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 338
+decls, 87 of which reach `sorryAx` (none in `GroupCohomology.Galois`). Every sorry is anchored and
+naming is OK. The 72 standard-linter notices are all `declaration uses 'sorry'`. Census 75 =
+baseline 75 (`main`: 76). `generate.py` leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Nothing has changed since the earlier lcft-32
+entries. `FiniteField.tateTrivial_units` still has its pinned scaffold signature and matches
+`thm:finite-field-units-trivial` (every subgroup, every `q ∈ ℤ`). The proof uses CFT_clean's
+`tateTrivial_of_groupCohomology_vanishing`, Mathlib's cyclic periodic complex, finite-field norm
+surjectivity and cyclic Hilbert 90. It has no sorried helper and copies nothing.
+
+**Debt.** Since the last approval: none added, none removed. **Net delta vs `main@eb04a75`:
+strict 0 → 0, soft 4 → 5.** That is −1 for `Galois::change::mem_unitsInvariants_iff`, which this
+branch retires, and +2 for the two lcft-32 `change`s. Frontier vs `main`: **76 → 75** (−1,
+`GroupCohomology.Galois`). The mirror table agrees with the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking, now five merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still have the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`). They remain soft, which is consistent with the seven earlier
+approvals. **Lesson (reinforced):** this branch has now been re-reviewed eight times only to
+follow `main`. Land it now, then file the small follow-up task that applies both terms (Galois
+soft 2 → 0).
 
 ---
 
