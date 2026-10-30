@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-13-units-rep
 title: "Node 0: the G_K-module (Kˢᵉᵖ)ˣ is discrete and its invariants are the fixed-field units"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -78,3 +78,16 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Worker session (2026-10-30): all 3 sorries filled, axiom-clean (propext/Classical.choice/
+  Quot.sound per scratch #print axioms). Census 98 -> 95.
+  - isDiscrete_unitsRep: Mathlib `stabilizer_isOpen_of_isIntegral` on the underlying field element.
+  - unitsRepInvariantsEquiv: injectivity of algebraMap; surjectivity via
+    `InfiniteGalois.mem_range_algebraMap_iff_fixed` (Kˢᵉᵖ/K Galois) applied to v and v⁻¹.
+  - unitsRepInvariantsEquivFixedField: surjectivity is the definition of `fixedField U`
+    (applied to v and v⁻¹). The pinned hypothesis `hU : IsClosed U` is mathematically unneeded
+    for this direction, so Lean's unusedVariables linter warns on `hU`; the signature was left
+    untouched (blueprint-pinned). Reviewer may decide to rename it `_hU` or drop it.
+  - Implementation note: `obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y` on the
+    `Rep.res U.subtype` carrier times out in whnf; use `let v := Additive.toMul y` instead.
+  Blueprint: `\leanok` added to def:units-rep, thm:units-rep-discrete, thm:units-invariants
+  (statement + proof).
