@@ -36,13 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-34-complete-filtration` at commit `74f909b`
-(regenerated dashboard identical to the committed copy). **Expected post-merge state.** The branch
-was cut from `6aea136`, before `lcft-14` (`c2ad5a6`) merged. The branch's own dashboard therefore
-reads frontier 97 across 14 files, with soft 0. That is `lcft-14`'s Layers 13 → 8 and +2 soft not
-yet applied. The table below is the *merged* state: both contributions' disjoint deltas
-(Layers −5, Filtration −1), checked per module. After the rebase/merge, regenerate the dashboard;
-it must reproduce this table, and on any disagreement it wins. Modules scanned: 17 (root
+*Last synced: 2026-10-30, merge of `main` (post-`lcft-14`, `c2ad5a6`) into task
+`lcft-34-complete-filtration` (dashboard regenerated after the merge; it reproduces this table).
+Merged deltas: Layers −5 (`lcft-14`), Filtration −1 (`lcft-34`). Modules scanned: 17 (root
 aggregator + 16 content modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
