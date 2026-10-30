@@ -73,10 +73,34 @@ theorem unramifiedOfDegree_le_iff {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
     unramifiedOfDegree K Ω m ≤ unramifiedOfDegree K Ω n ↔ m ∣ n :=
   sorry
 
+/-- `Kⁿʳ / K` is Galois. -/
+-- blueprint: thm:gal-max-unramified
+theorem isGalois_maximalUnramified : IsGalois K (maximalUnramified K Ω) :=
+  sorry
+
 /-- The Frobenius `Frob ∈ Gal(Kⁿʳ/K)`, the compatible system of the Frobenius elements
 `Frob_{Kₙ/K}`. -/
 -- blueprint: thm:gal-max-unramified
 noncomputable def frobeniusMaximalUnramified : Gal(maximalUnramified K Ω/K) :=
+  sorry
+
+/-- `Frob` restricts to `Frob_{Kₙ/K}` on every `Kₙ`, `n ≥ 1` (for any compatible local-field
+structure on `Kₙ`): `Frob(x) = Frob_{Kₙ/K}(x)` for `x ∈ Kₙ ⊆ Kⁿʳ`. Since `Kⁿʳ = ⋃ₙ Kₙ`, this
+determines `Frob`. -/
+-- blueprint: thm:gal-max-unramified
+theorem frobeniusMaximalUnramified_apply {n : ℕ} (hn : n ≠ 0)
+    [ValuativeRel (unramifiedOfDegree K Ω n)] [TopologicalSpace (unramifiedOfDegree K Ω n)]
+    [IsNonarchimedeanLocalField (unramifiedOfDegree K Ω n)]
+    [ValuativeExtension K (unramifiedOfDegree K Ω n)] (x : unramifiedOfDegree K Ω n) :
+    haveI : FiniteDimensional K (unramifiedOfDegree K Ω n) :=
+      Module.finite_of_finrank_pos <| by
+        rw [finrank_unramifiedOfDegree K Ω hn]
+        exact Nat.pos_of_ne_zero hn
+    haveI := (isUnramified_unramifiedOfDegree K Ω hn).isGalois
+    ((frobeniusMaximalUnramified K Ω
+        (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x) :
+          maximalUnramified K Ω) : Ω) =
+      (frobenius K (unramifiedOfDegree K Ω n) x : Ω) :=
   sorry
 
 /-- `Gal(Kⁿʳ/K) ≅ Ẑ` as profinite groups, where `Ẑ` is the profinite completion of `ℤ`

@@ -20,7 +20,7 @@ inflation and restriction squares of `ClassFieldTheory.FormationModule`.
 
 @[expose] public section
 
-open CategoryTheory ValuativeRel Module ClassFieldTheory
+open CategoryTheory ValuativeRel Module ClassFieldTheory IntermediateField
 
 namespace LocalField
 
@@ -50,13 +50,29 @@ theorem inv_res (K' : Type) [Field K'] [ValuativeRel K'] [TopologicalSpace K']
 
 /-- The **layer invariant map** `inv_{U/V} : Ĥ²(U/V, C_K^V) ≃+ (1/[U:V])ℤ/ℤ` for open
 `V ⊴ U ≤ G_K`: the transport of `inv_{F_V/F_U}` along the layer bridge
-`SeparableClosure.layerCohH2UnitsIso` and `[U : V] = [F_V : F_U]`. -/
+`SeparableClosure.layerCohH2UnitsIso` and `[U : V] = [F_V : F_U]`
+(`SeparableClosure.layerIndex_eq_finrank`). The finite extension `F_U / K` carries its unique
+local-field structure (`LocalField.valuativeRelOfFinite`,
+`LocalField.isNonarchimedeanLocalField_of_finite`). -/
 -- blueprint: def:layer-inv
 noncomputable def layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
       (U : Subgroup Gal(SeparableClosure K/K))).Normal] :
     layerCohH2 (SeparableClosure.unitsRep K) U V hVU ≃+ cyclicTarget (layerIndex U V) :=
-  sorry
+  letI := SeparableClosure.fixedFieldAlgebra K
+    (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  haveI := SeparableClosure.finiteDimensional_fixedField K U
+  letI := valuativeRelOfFinite K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  letI := ValuativeRel.topologicalSpace (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  haveI : IsNonarchimedeanLocalField (fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    isNonarchimedeanLocalField_of_finite K _
+  haveI := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+  haveI := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).2
+  (SeparableClosure.layerCohH2UnitsIso K U V hVU).toLinearEquiv.toAddEquiv.trans
+    ((inv (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField (V : Subgroup Gal(SeparableClosure K/K)))).trans
+      (AddEquiv.addSubgroupCongr
+        (congrArg cyclicTarget (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm)))
 
 /-- **Inflation square on the layers**: `inv_{U/W} ∘ layerInf = cyclicIncl ∘ inv_{U/V}` for open
 `W ≤ V ≤ U` normal in `U` (the exact shape of `ClassFieldTheory.FormationModule.inf_square`). -/

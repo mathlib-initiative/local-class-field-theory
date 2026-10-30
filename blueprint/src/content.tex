@@ -430,9 +430,10 @@ multiplication by $a$, $\cyc{aq}\to\cyc{q}$. (CFT\_clean.)
 
 \begin{theorem}[Open subgroups and finite subextensions]
 \label{thm:open-subgroup-fixed-field}
-\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra}
+\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra, SeparableClosure.isGalois_fixedField}
 \uses{thm:krull-galois}
-For $U \le \GK$ open, $F_U/K$ is finite. If $V \le U$ are open with $V$ normal in $U$, then
+For $U \le \GK$ open, $F_U/K$ is finite, and Galois if $U$ is normal (\texttt{isGalois\_fixedField},
+Mathlib's infinite Galois correspondence). If $V \le U$ are open with $V$ normal in $U$, then
 $F_V/F_U$ is a finite Galois extension, for the algebra $F_U\to F_V$ given by inclusion
 (\texttt{fixedFieldAlgebra}).
 \end{theorem}
@@ -442,7 +443,9 @@ $F_V/F_U$ is a finite Galois extension, for the algebra $F_U\to F_V$ given by in
 \lean{SeparableClosure.layerMulEquiv}
 \uses{thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$, restriction $\sigma\mapsto\sigma|_{F_V}$ induces a group
-isomorphism $U/V \cong \Gal(F_V/F_U)$.
+isomorphism $U/V \cong \Gal(F_V/F_U)$. (Lean: the map $U\to\Gal(\Ksep/F_U)\to\Gal(F_V/F_U)$ is
+built explicitly from \texttt{IntermediateField.fixingSubgroupEquiv} and
+\texttt{AlgEquiv.restrictNormalHom}, and descends to $U/V$; only its bijectivity is open.)
 \end{definition}
 
 \begin{theorem}[Layer index]
@@ -479,13 +482,19 @@ $\res \circ \infl = \mathrm{map} = \infl\circ\res$ in the evident squares.
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
-\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso}
-\uses{def:units-rep, def:layer-galois-equiv, def:layer-cohomology, thm:units-invariants, def:galois-units-rep}
+\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso}
+\uses{def:units-rep, def:layer-galois-equiv, def:layer-cohomology, thm:units-invariants, def:galois-units-rep, thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$ there are isomorphisms
 \[
   \hat H^n(U/V, C_K^V) \cong H^n(\Gal(F_V/F_U), F_V^\times)\qquad(n = 1,2),
 \]
-induced by the compatible pair ($U/V \cong \Gal(F_V/F_U)$, $C_K^V = F_V^\times$).
+induced by the compatible pair ($U/V \cong \Gal(F_V/F_U)$, $C_K^V = F_V^\times$). Likewise, for
+$U\trianglelefteq\GK$ open, the layer $H^2(\GK/U, C_K^U)$ of the colimit system defining
+$\Br(K)$ is $H^2(\Gal(F_U/K),F_U^\times)$ (\texttt{quotientCohH2UnitsIso}, via Mathlib's
+$\GK/U\cong\Gal(F_U/K)$, \texttt{InfiniteGalois.normalAutEquivQuotient}). (Lean: each bridge is
+the inverse of \texttt{groupCohomology.map} of the compatible pair, whose coefficient part is
+the explicit inclusion $F_V^\times\hookrightarrow C_K^V$ (\texttt{layerCoeffUnitsHom},
+\texttt{quotientUnitsHom}, equivariance proved); only the \texttt{IsIso} obligation is open.)
 \end{theorem}
 
 \begin{theorem}[The bridge is compatible with inflation and restriction]
@@ -609,7 +618,7 @@ only canonical in the unramified case, which is the only case used.
 
 \begin{theorem}[Frobenius generates]
 \label{thm:frobenius-generator}
-\lean{LocalField.zpowers_frobenius, LocalField.orderOf_frobenius, LocalField.IsUnramified.isCyclic}
+\lean{LocalField.IsUnramified.zpowers_frobenius, LocalField.IsUnramified.orderOf_frobenius, LocalField.IsUnramified.isCyclic}
 \uses{def:frobenius}
 For $L/K$ unramified of degree $n$, $\Frob_{L/K}$ has order $n$ and generates $\Gal(L/K)$; in
 particular $\Gal(L/K)$ is cyclic.
@@ -654,10 +663,11 @@ $\Knr = \bigcup_n K_n \subseteq \Ksep$ (the supremum of the intermediate fields 
 
 \begin{theorem}[$\Gal(\Knr/K)\cong\Zhat$]
 \label{thm:gal-max-unramified}
-\lean{LocalField.frobeniusMaximalUnramified, LocalField.galMaximalUnramifiedEquivZHat, LocalField.galMaximalUnramifiedEquivZHat_frobenius}
+\lean{LocalField.isGalois_maximalUnramified, LocalField.frobeniusMaximalUnramified, LocalField.frobeniusMaximalUnramified_apply, LocalField.galMaximalUnramifiedEquivZHat, LocalField.galMaximalUnramifiedEquivZHat_frobenius}
 \uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum}
 $\Knr/K$ is Galois; the Frobenius elements $\Frob_{K_n/K}$ are compatible and define
-$\Frob\in\Gal(\Knr/K)$, and $\Gal(\Knr/K)\cong\varprojlim_n\Z/n\Z = \Zhat$ as profinite groups,
+$\Frob\in\Gal(\Knr/K)$, i.e.\ $\Frob|_{K_n} = \Frob_{K_n/K}$ for all $n\ge1$
+(\texttt{frobeniusMaximalUnramified\_apply}, which determines $\Frob$), and $\Gal(\Knr/K)\cong\varprojlim_n\Z/n\Z = \Zhat$ as profinite groups,
 with $\Frob\mapsto 1$ (\texttt{galMaximalUnramifiedEquivZHat\_frobenius}; $\Zhat$ is Mathlib's
 profinite completion of $\Z$, written multiplicatively). (Off the critical path: the formation module only uses the finite layers
 $K_n$.)
@@ -865,7 +875,10 @@ $H^n(G,L^\times)\cong H^n(G,\Z)$.
 \label{thm:h2-int-hom}
 \lean{groupCohomology.H2TrivialIntAddEquiv}
 For a finite group $G$, the connecting map of $0\to\Z\to\Q\to\QZ\to0$ gives an isomorphism
-$\Hom(G,\QZ) = H^1(G,\QZ)\cong H^2(G,\Z)$.
+$\Hom(G,\QZ) = H^1(G,\QZ)\cong H^2(G,\Z)$. (Lean: CFT\_clean's
+\texttt{TateCohomology.hTwoZIsoHOneQModZ}, $\delta^{-1}$ for the same $\delta$ that appears in
+the characterising identity of the Nakayama map, followed by
+\texttt{groupCohomology.H1IsoOfIsTrivial}.)
 \end{theorem}
 \begin{proof}
 $\Q$ is uniquely divisible, hence $H^n(G,\Q)=0$ for $n\ge1$.
@@ -1292,7 +1305,11 @@ $\Nm_{F_U/K}(F_U^\times)$ through the bridge.
 \lean{LocalField.normResidueMulEquiv}
 \uses{thm:units-isClassModule, def:fundamental-class, def:finite-rec}
 For $L/K$ finite Galois,
-$K^\times/\Nm_{L/K}(L^\times)\cong\Gal(L/K)^{\ab}$ (the norm residue isomorphism).
+$K^\times/\Nm_{L/K}(L^\times)\cong\Gal(L/K)^{\ab}$ (the norm residue isomorphism), induced by
+CFT\_clean's reciprocity homomorphism \texttt{finiteRec} of the class module $L^\times$ at (a
+cocycle representing) the fundamental class $u_{L/K}$, precomposed with
+$K^\times = (L^\times)^{\Gal(L/K)} \cong H^0(\Gal(L/K),L^\times)$. (Lean: the map is explicit;
+that it kills the norms and is bijective is open.)
 \end{theorem}
 
 \begin{theorem}[Unramified normalisation]
@@ -1310,14 +1327,33 @@ cup product in CFT\_clean's Nakayama map; with Serre's normalisation of $\inv$
 against \texttt{ClassFieldTheory.finiteRec}; if CFT\_clean's orientation is the opposite one,
 this node's statement is corrected to $\Frob^{-v_K(x)}$ (a statement fix, recorded here), never
 weakened.
+
+\emph{Outcome of the check (lcft-01): the sign is $+$; the statement stands.}
+\texttt{finiteRec} is $\rho^{-1}\circ\pi$, where CFT\_clean's Nakayama map $\rho$ is
+characterised by \texttt{finrec\_nakayama\_map\_spec}: $\chi(\sigma)=\inv(\rho(\sigma)\cup\delta\chi)$
+for $\chi\in H^1(G,\QZ)$, where $\inv(u_{L/K}) = 1/n$ (\texttt{invTop\_tateClass}), $\delta$ is
+\texttt{hTwoZIsoHOneQModZ}${}^{-1}$ and $\cup$ is the cup product
+$\hat H^0(G,C)\times\hat H^2(G,\Z)\to\hat H^2(G,C)$ for the pairing $C\otimes\Z\to C$. This is
+exactly Serre's normalisation (\emph{Local Fields}, XI~\S3). The Lean
+\texttt{H2TrivialIntAddEquiv} is built from the same \texttt{hTwoZIsoHOneQModZ}, so the $\delta$
+in Definition~\ref{def:inv-unramified} and the $\delta$ in CFT\_clean agree by definition. The
+cup product has bidegree $(0,2)$, so swapping its factors gives no sign. For $L/K$ unramified
+and $x\in K^\times$, naturality of $\cup$ along $v_L$ gives
+$v_{L*}(\bar x\cup\delta\chi) = v_L(x)\,\delta\chi = v_K(x)\,\delta\chi$ (because $e=1$). Hence
+$\inv_{L/K}(\bar x\cup\delta\chi) = v_K(x)\,\chi(\Frob_{L/K})$, so
+$\chi(\rec(x)) = \chi(\Frob_{L/K}^{v_K(x)})$ for every character $\chi$, and therefore
+$\rec(x) = \Frob_{L/K}^{+v_K(x)}$.
 \end{remark}
 
 \begin{theorem}[Local invariant map on the Brauer group]
 \label{thm:brauer-iso}
-\lean{LocalField.brauerAddEquiv}
-\uses{thm:brauer-split, def:inv, thm:inv-inf, def:brauer-group, thm:layer-coeff-iso-inf-res}
+\lean{LocalField.brauerAddEquiv, LocalField.brauerAddEquiv_apply_layer}
+\uses{thm:brauer-split, def:inv, thm:inv-inf, def:brauer-group, thm:layer-coeff-iso, thm:layer-coeff-iso-inf-res}
 There is an additive isomorphism $\inv_K\colon\Br(K)\cong\QZ$ restricting to $\inv_{L/K}$ on the
-image of each layer $H^2(\Gal(L/K),L^\times)$.
+image of each layer $H^2(\Gal(L/K),L^\times)$ (\texttt{brauerAddEquiv\_apply\_layer}: for $U\trianglelefteq\GK$
+open with $L = F_U$, the colimit coprojection of $x\in H^2(\GK/U,C_K^U)$ has invariant
+$\inv_{F_U/K}$ of the image of $x$ under the bridge \texttt{quotientCohH2UnitsIso}; with
+Theorem~\ref{thm:brauer-split} this determines $\inv_K$).
 \end{theorem}
 
 \begin{definition}[Local Tate--Nakayama duality]

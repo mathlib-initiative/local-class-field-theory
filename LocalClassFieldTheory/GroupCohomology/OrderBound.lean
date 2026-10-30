@@ -6,6 +6,7 @@ Authors: Local Class Field Theory contributors
 module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
 
 /-!
 # Two facts about the cohomology of finite groups
@@ -24,12 +25,19 @@ open CategoryTheory
 
 namespace groupCohomology
 
-/-- For a finite group `G`, the connecting map of `0 → ℤ → ℚ → ℚ/ℤ → 0` gives an isomorphism
-`Hom(G, ℚ/ℤ) = H¹(G, ℚ/ℤ) ≅ H²(G, ℤ)`; this is its inverse `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)`. -/
+/-- For a finite group `G`, the connecting map `δ` of `0 → ℤ → ℚ → ℚ/ℤ → 0` gives an isomorphism
+`Hom(G, ℚ/ℤ) = H¹(G, ℚ/ℤ) ≅ H²(G, ℤ)`; this is its inverse `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)`. It is
+CFT_clean's `TateCohomology.hTwoZIsoHOneQModZ` (`δ⁻¹`, the same `δ` as in the characterising
+identity `ClassFieldTheory.finrec_nakayama_map_spec` of the Nakayama map) followed by Mathlib's
+`groupCohomology.H1IsoOfIsTrivial` and `ℚ ⧸ span ℤ {1} = ℚ/ℤ`. -/
 -- blueprint: thm:h2-int-hom
 noncomputable def H2TrivialIntAddEquiv (G : Type) [Group G] [Finite G] :
     groupCohomology (Rep.trivial ℤ G ℤ) 2 ≃+ (Additive G →+ ClassFieldTheory.QModZ) :=
-  sorry
+  (TateCohomology.hTwoZIsoHOneQModZ G ≪≫
+      groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).toLinearEquiv.toAddEquiv.trans
+    (AddEquiv.addMonoidHomCongrRight
+      (QuotientAddGroup.quotientAddEquivOfEq
+        (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))))
 
 /-- **An order bound from cyclic layers.** Let `G` be finite and `A` a `G`-module such that
 (i) `H¹(N, A) = 0` for every subgroup `N ≤ G`, and (ii) for all subgroups `N ⊴ H ≤ G` with `H/N`

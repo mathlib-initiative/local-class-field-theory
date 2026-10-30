@@ -135,3 +135,52 @@ notes: |
   tateProfinite colimit layer H²(G/U, C^U) with Galois cohomology; add the anchored lemma when
   thm:brauer-iso is attacked); (c) unitsRepIsoBiprod / graded isos are sorry-valued — the proof task
   should give them as the explicit maps of the blueprint, not arbitrary isos.
+
+  Revision 2026-10-30 (worker, after reviewer feedback turn 2). Every blueprint-fixed map is now
+  REAL DATA with only Prop obligations sorried, or pinned by an anchored spec lemma. (This corrects
+  the earlier note: `layerInv` was NOT pinned by `_inf`/`_res`, since `-layerInv` satisfies them too.)
+  - `LocalField.layerInv` := layerCohH2UnitsIso ≫ inv F_U F_V ≫ (cast along layerIndex_eq_finrank).
+    F_U gets its local-field structure from valuativeRelOfFinite / isNonarchimedeanLocalField_of_finite.
+    The definition contains no sorry of its own. So formationModule / localReciprocityMap are now
+    tied to LocalField.inv.
+  - `SeparableClosure.layerMulEquiv` := MulEquiv.ofBijective (QuotientGroup.lift of
+    restrictNormalHom ∘ fixingSubgroupEquiv ∘ inclusion; the kernel proof is real), with only
+    bijectivity sorried.
+  - `layerCohH{2,1}UnitsIso` := (asIso (groupCohomology.map layerMulEquiv layerCoeffUnitsHom n) sorry).symm.
+    The new `layerCoeffUnitsHom` is the explicit inclusion F_Vˣ ↪ C_K^V, with equivariance proved.
+  - `groupCohomology.H2TrivialIntAddEquiv` is now SORRY-FREE: CFT_clean's hTwoZIsoHOneQModZ (δ⁻¹ of
+    0→ℤ→ℚ→ℚ/ℤ→0, the same δ as in finrec_nakayama_map_spec) ≪≫ H1IsoOfIsTrivial, then ℚ/span{1} = QModZ.
+  - `LocalField.invUnramified` := ofBijective (codRestrict (eval Frob ∘ H2TrivialIntAddEquiv ∘
+    groupCohomologyUnitsIso h 2)). Only the landing in cyclicTarget n and bijectivity are sorried.
+  - `LocalField.normResidueMulEquiv` := ofBijective (QuotientGroup.lift of finiteRec(Lˣ, c,
+    isClassModule_units, hγ) ∘ H0Iso.inv ∘ (Kˣ → (Lˣ)^G)). Here c is a cocycle representing
+    fundamentalClass (H2π is epi), and hγ is derived from isFundamentalClass_fundamentalClass.
+    Norms-in-kernel and bijectivity are sorried.
+  - rem:sign-convention check DONE: the sign is +, so normResidueMulEquiv_unramified stands. The
+    argument is recorded in the remark (finrec_nakayama_map_spec has Serre's normalisation; the δ is
+    shared definitionally; a bidegree-(0,2) cup has no swap sign).
+  - Brauer: new anchored bridge `SeparableClosure.quotientCohH2UnitsIso` (H²(G_K/U, C^U) ≅
+    H²(Gal(F_U/K), F_Uˣ), via Mathlib's InfiniteGalois.normalAutEquivQuotient and the explicit
+    `quotientUnitsHom`; only IsIso is sorried) and spec lemma `LocalField.brauerAddEquiv_apply_layer`
+    (the clause "restricting to inv_{L/K} on each layer"; together with brauer_split_unramified it
+    determines brauerAddEquiv). New `SeparableClosure.isGalois_fixedField` is genuinely proved.
+    Follow-up (b) is closed.
+  - Frobenius of Kⁿʳ: new `LocalField.isGalois_maximalUnramified` and spec
+    `LocalField.frobeniusMaximalUnramified_apply` (Frob|_{Kₙ} = Frob_{Kₙ/K} for n ≠ 0, under any
+    compatible local-field structure on Kₙ).
+  - Quality: both `change`s dropped (annotations.json entries removed; soft debt 2 → 0). Both
+    `by simp; rfl` replaced with term proofs. Docstring added for finite_integer_quotient_maximalIdeal.
+    tateNakayamaDuality has an explicit ContinuousAddEquiv type. zpowers_frobenius/orderOf_frobenius
+    moved to LocalField.IsUnramified.* (content.tex updated).
+  - Not done (optional item 8): unitsRepIsoBiprod still has a sorry value. Follow-up (c) remains
+    for the thm:units-split proof task.
+  Census 94 → 98 (+4 anchored holes: quotientCohH2UnitsIso IsIso, isGalois_maximalUnramified,
+  frobeniusMaximalUnramified_apply, brauerAddEquiv_apply_layer; the splits of the other sorries into
+  Prop obligations net out against layerInv −1 and H2TrivialIntAddEquiv −1). The baseline was reset
+  to 98 and the gate passes. Every new aux name is in its node's \lean list (PDF builds with no
+  undefined refs).
+  Frontier delta per node (supersedes the counts above for these nodes): thm:layer-coeff-iso 2→3,
+  thm:h2-int-hom 1→0, def:inv-unramified 1→2, def:layer-inv 1→0, thm:finite-local-reciprocity 1→2,
+  thm:brauer-iso 1→2, thm:gal-max-unramified 3→5. Unchanged: def:layer-galois-equiv 1 (now only
+  bijectivity is open), thm:open-subgroup-fixed-field 2, ch6 squares. New edges:
+  thm:layer-coeff-iso uses thm:open-subgroup-fixed-field; thm:brauer-iso uses thm:layer-coeff-iso.

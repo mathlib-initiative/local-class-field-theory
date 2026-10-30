@@ -58,9 +58,7 @@ noncomputable instance integerMulSemiringAction : MulSemiringAction Gal(L/K) �
 /-- The `Gal(L/K)`-action on `𝒪[L]` is `𝒪[K]`-linear. -/
 -- blueprint: thm:integer-isInvariant
 instance integer_smulCommClass : SMulCommClass Gal(L/K) 𝒪[K] 𝒪[L] where
-  smul_comm σ r x := Subtype.ext <| by
-    change σ ((r : K) • (x : L)) = (r : K) • σ (x : L)
-    exact map_smul σ _ _
+  smul_comm σ r x := Subtype.ext <| map_smul σ (r : K) (x : L)
 
 /-- For `L / K` finite Galois, the `Gal(L/K)`-invariants of `𝒪[L]` are `𝒪[K]`. -/
 -- blueprint: thm:integer-isInvariant
@@ -84,6 +82,7 @@ noncomputable def galResidueHom :
 
 variable [TopologicalSpace L] [IsNonarchimedeanLocalField L]
 
+/-- The residue ring `𝒪[L] ⧸ 𝓂[L]` of a local field is finite (it is the residue field `𝓀[L]`). -/
 instance finite_integer_quotient_maximalIdeal : Finite (𝒪[L] ⧸ 𝓂[L]) :=
   inferInstanceAs (Finite 𝓀[L])
 
@@ -132,13 +131,13 @@ theorem IsUnramified.eq_frobenius (h : IsUnramified K L) [IsGalois K L] {σ : Ga
 
 /-- For `L / K` unramified, `Frob_{L/K}` generates `Gal(L/K)`. -/
 -- blueprint: thm:frobenius-generator
-theorem zpowers_frobenius (h : IsUnramified K L) [IsGalois K L] :
+theorem IsUnramified.zpowers_frobenius (h : IsUnramified K L) [IsGalois K L] :
     Subgroup.zpowers (frobenius K L) = ⊤ :=
   sorry
 
 /-- For `L / K` unramified of degree `n`, `Frob_{L/K}` has order `n`. -/
 -- blueprint: thm:frobenius-generator
-theorem orderOf_frobenius (h : IsUnramified K L) [IsGalois K L] :
+theorem IsUnramified.orderOf_frobenius (h : IsUnramified K L) [IsGalois K L] :
     orderOf (frobenius K L) = finrank K L :=
   sorry
 

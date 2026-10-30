@@ -36,7 +36,16 @@ variable (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchim
 -- blueprint: def:inv-unramified
 noncomputable def invUnramified (h : IsUnramified K L) :
     groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2 ≃+ cyclicTarget (finrank K L) :=
-  sorry
+  haveI := h.isGalois
+  -- the composite is explicit; that its values lie in `(1/n)ℤ/ℤ` and that it is bijective onto
+  -- it are the content of the node
+  AddEquiv.ofBijective
+    (AddMonoidHom.codRestrict
+      ((AddMonoidHom.eval (Additive.ofMul (frobenius K L))).comp
+        ((groupCohomology.H2TrivialIntAddEquiv Gal(L/K)).toAddMonoidHom.comp
+          (IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).hom.hom.toAddMonoidHom))
+      (cyclicTarget (finrank K L)) sorry)
+    sorry
 
 variable {K L}
 variable (M : Type) [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]

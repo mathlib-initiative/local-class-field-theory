@@ -46,9 +46,6 @@ noncomputable def galoisUnitsMap (n : ℕ) :
       { toLinearMap := (Units.map (algebraMap M N : M →* N)).toAdditive.toIntLinearMap
         isIntertwining' := fun σ => by
           ext x
-          change algebraMap M N (AlgEquiv.restrictNormalHom M
-              (AlgEquiv.restrictScalarsHom K σ) ((Additive.toMul x : Mˣ) : M)) =
-            σ (algebraMap M N ((Additive.toMul x : Mˣ) : M))
           exact AlgEquiv.restrictNormal_commutes _ _ _ }) n
 
 variable (L' N' : Type) [Field L'] [Field N'] [Algebra K L'] [Algebra L L'] [Algebra K N']

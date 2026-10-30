@@ -64,8 +64,9 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
             apply Additive.toMul.injective
             apply Units.ext
             exact σ.commutes _⟩
-       map_zero' := Subtype.ext (by simp; rfl)
-       map_add' := fun x y => Subtype.ext (by simp [toMul_add]; rfl) } :
+       map_zero' := Subtype.ext <| Additive.toMul.injective <| Units.ext (map_one _)
+       map_add' := fun _ _ =>
+        Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) } :
       Additive Kˣ →+ classInv (unitsRep K))
     sorry).symm
 
@@ -81,8 +82,9 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
             apply Additive.toMul.injective
             apply Units.ext
             exact (mem_fixedField_iff U _).1 (x.toMul : fixedField U).2 σ σ.2⟩
-       map_zero' := Subtype.ext (by simp; rfl)
-       map_add' := fun x y => Subtype.ext (by simp [toMul_add]; rfl) } :
+       map_zero' := Subtype.ext <| Additive.toMul.injective <| Units.ext (map_one _)
+       map_add' := fun _ _ =>
+        Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) } :
       Additive (fixedField U)ˣ →+ classInv (Rep.res U.subtype (unitsRep K)))
     sorry).symm
 
@@ -109,14 +111,60 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
   sorry
 
 /-- For open `V ≤ U` with `V` normal in `U`, restriction `σ ↦ σ|_{F_V}` induces a group
-isomorphism `U/V ≃* Gal(F_V/F_U)`. -/
+isomorphism `U/V ≃* Gal(F_V/F_U)`: the map is `U → Gal(Kˢᵉᵖ/F_U) → Gal(F_V/F_U)` (Mathlib's
+`IntermediateField.fixingSubgroupEquiv` followed by `AlgEquiv.restrictNormalHom`), which kills
+`V` and so descends to `U/V`; its bijectivity is the content of the node. -/
 -- blueprint: def:layer-galois-equiv
 noncomputable def layerMulEquiv (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
     letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
     (↥(U : Subgroup G_K) ⧸ (V : Subgroup G_K).subgroupOf (U : Subgroup G_K)) ≃*
       Gal(fixedField (V : Subgroup G_K)/fixedField (U : Subgroup G_K)) :=
-  sorry
+  letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  haveI : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+      (SeparableClosure K) := .of_algebraMap_eq fun _ => rfl
+  haveI : Normal (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    (isGalois_fixedField_of_normal K U V hVU).2.to_normal
+  MulEquiv.ofBijective
+    (QuotientGroup.lift ((V : Subgroup G_K).subgroupOf (U : Subgroup G_K))
+      ((AlgEquiv.restrictNormalHom (fixedField (V : Subgroup G_K))).comp
+        ((fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).toMonoidHom.comp
+          (Subgroup.inclusion ((le_iff_le _ _).1 le_rfl))))
+      fun σ hσ => by
+        rw [MonoidHom.mem_ker]
+        refine AlgEquiv.ext fun x => Subtype.ext ?_
+        exact (AlgEquiv.restrictNormal_commutes _ _ x).trans
+          ((mem_fixedField_iff _ _).1 x.2 σ (Subgroup.mem_subgroupOf.1 hσ)))
+    sorry
+
+/-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` (`Kˢᵉᵖ ⊇ F_V`), as a morphism of
+`U/V`-representations from the restriction of `F_Vˣ` along `SeparableClosure.layerMulEquiv`
+to CFT_clean's layer coefficients `C_K^V` (`ClassFieldTheory.layerCoeff`). -/
+-- blueprint: thm:layer-coeff-iso
+noncomputable def layerCoeffUnitsHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
+    [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
+    letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    Rep.res (layerMulEquiv K U V hVU).toMonoidHom
+        (Rep.ofAlgebraAutOnUnits (fixedField (U : Subgroup G_K))
+          (fixedField (V : Subgroup G_K))) ⟶
+      layerCoeff (unitsRep K) U V :=
+  letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  haveI : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+      (SeparableClosure K) := .of_algebraMap_eq fun _ => rfl
+  haveI : Normal (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    (isGalois_fixedField_of_normal K U V hVU).2.to_normal
+  Rep.ofHom
+    { toLinearMap := LinearMap.codRestrict _
+        (Units.map ((fixedField (V : Subgroup G_K)).val : fixedField (V : Subgroup G_K) →*
+          SeparableClosure K)).toAdditive.toIntLinearMap
+        fun (x : Additive (fixedField (V : Subgroup G_K))ˣ) σ =>
+          Additive.toMul.injective <| Units.ext <|
+            (mem_fixedField_iff _ _).1 ((Additive.toMul x : (fixedField (V : Subgroup G_K))ˣ) :
+              fixedField (V : Subgroup G_K)).2 σ.1.1 (Subgroup.mem_subgroupOf.1 σ.2)
+      isIntertwining' := fun g => by
+        induction g using QuotientGroup.induction_on with | H σ => ?_
+        ext x
+        exact Additive.toMul.injective (Units.ext (AlgEquiv.restrictNormal_commutes _ _ _)) }
 
 /-- The layer index is the degree of the corresponding finite subextension:
 `[U : V] = [F_V : F_U]`. -/
@@ -142,7 +190,11 @@ noncomputable def layerCohH2UnitsIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     layerCohH2 (unitsRep K) U V hVU ≅
       groupCohomology (Rep.ofAlgebraAutOnUnits (fixedField (U : Subgroup G_K))
         (fixedField (V : Subgroup G_K))) 2 :=
-  sorry
+  letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
+  -- the node
+  (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
+    (layerCoeffUnitsHom K U V hVU) 2) sorry).symm
 
 /-- **Layer bridge, degree one**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ¹(U/V, C_K^V) ≅ H¹(Gal(F_V/F_U), F_Vˣ)`. -/
@@ -153,7 +205,57 @@ noncomputable def layerCohH1UnitsIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     layerCohH1 (unitsRep K) U V hVU ≅
       groupCohomology (Rep.ofAlgebraAutOnUnits (fixedField (U : Subgroup G_K))
         (fixedField (V : Subgroup G_K))) 1 :=
-  sorry
+  letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
+  -- the node
+  (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
+    (layerCoeffUnitsHom K U V hVU) 1) sorry).symm
+
+/-- For an open normal subgroup `U ⊴ G_K`, the fixed field `F_U` is Galois over `K`
+(Mathlib's infinite Galois correspondence, `InfiniteGalois.normal_iff_isGalois`). -/
+-- blueprint: thm:open-subgroup-fixed-field
+theorem isGalois_fixedField (U : OpenNormalSubgroup G_K) :
+    IsGalois K (fixedField (U : Subgroup G_K)) := by
+  refine (InfiniteGalois.normal_iff_isGalois _).1 ?_
+  rw [InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩]
+  exact U.isNormal'
+
+/-- The coefficient inclusion `F_Uˣ ↪ C_K^U` for an open normal `U ⊴ G_K`, as a morphism of
+`G_K/U`-representations from the restriction of `F_Uˣ` along Mathlib's
+`InfiniteGalois.normalAutEquivQuotient : G_K/U ≃* Gal(F_U/K)` to the layer coefficients
+`C_K^U` of CFT_clean's finite layer system (`ContinuousCohomology.finiteLayerSystem`). -/
+-- blueprint: thm:layer-coeff-iso
+noncomputable def quotientUnitsHom (U : OpenNormalSubgroup G_K) :
+    Rep.res (InfiniteGalois.normalAutEquivQuotient
+          (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+        (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))) ⟶
+      Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K) :=
+  Rep.ofHom
+    { toLinearMap := LinearMap.codRestrict _
+        (Units.map ((fixedField (U : Subgroup G_K)).val : fixedField (U : Subgroup G_K) →*
+          SeparableClosure K)).toAdditive.toIntLinearMap
+        fun (x : Additive (fixedField (U : Subgroup G_K))ˣ) σ =>
+          Additive.toMul.injective <| Units.ext <|
+            (mem_fixedField_iff _ _).1 ((Additive.toMul x : (fixedField (U : Subgroup G_K))ˣ) :
+              fixedField (U : Subgroup G_K)).2 σ.1 σ.2
+      isIntertwining' := fun g => by
+        induction g using QuotientGroup.induction_on with | H σ => ?_
+        ext x
+        exact Additive.toMul.injective (Units.ext (AlgEquiv.restrictNormal_commutes _ _ _)) }
+
+/-- **Layer bridge for the colimit system**: for an open normal `U ⊴ G_K`, the layer
+`H²(G_K/U, C_K^U)` of CFT_clean's finite layer system (whose colimit is
+`Br(K) = ContinuousCohomology.tateProfinite (unitsRep K) 2`) is `H²(Gal(F_U/K), F_Uˣ)`, induced
+by the compatible pair (`G_K/U ≃* Gal(F_U/K)`, `F_Uˣ = C_K^U`). -/
+-- blueprint: thm:layer-coeff-iso
+noncomputable def quotientCohH2UnitsIso (U : OpenNormalSubgroup G_K) :
+    groupCohomology (Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K)) 2 ≅
+      groupCohomology (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))) 2 :=
+  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
+  -- the node
+  (@asIso _ _ _ _ (groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
+      (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+    (quotientUnitsHom K U) 2) sorry).symm
 
 /-- The layer bridge carries CFT_clean's inflation `layerInf` to the Galois-cohomology inflation
 `map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/
