@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` at `eb04a75` (post-`lcft-10-normalized-valuation`,
+*Last synced: 2026-10-30, ninth lcft-51 review at `9f3674a` (re-generated, byte-identical); built on the merge of `main` at `eb04a75` (post-`lcft-10-normalized-valuation`,
 seventh lcft-10 merge, after lcft-13, lcft-15, lcft-34, lcft-11, lcft-14, lcft-33 and lcft-50) into task
 `lcft-51-card-h2-dvd-abstract`. Dashboard regenerated on the merge tree. Census 75 = main's 76 − 1
 (`lcft-51`, GroupCohomology.OrderBound 1 → 0). Baseline re-set to 75 with
@@ -2549,6 +2549,41 @@ lcft-51 landed. Conflicts were only in `TechDebt.md`, `dashboard/SUMMARY.md` and
 files), dashboard regenerated, all log entries kept (lcft-10's first, as it landed first), mirror
 table re-synced, linter-notice list merged from both sides. `OrderBound.lean` is unchanged from
 `902eb1a`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, ninth review after the worker's merge of `main` through lcft-10 (verdict approve)
+
+**Scope.** Branch head `9f3674a`. It merges `main` at `eb04a75` (through lcft-10) into the branch.
+`origin/main` in this worktree is stale (`872c9e9`), so `git diff origin/main...HEAD` also shows
+lcft-10's already-reviewed `Foundations/Basic.lean` work. The real task diff is
+`git diff eb04a75 HEAD`: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on
+`thm:card-h2-dvd-abstract`, the baseline 76 → 75, the dashboard, the task file and this ledger.
+`git diff 902eb1a HEAD` on `OrderBound.lean` is empty, so the Lean is still the worker's original
+text and **no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (351 decls swept, 87 reach `sorryAx`;
+every sorry anchored; no umbrella namespace; 72 standard-linter notices, all
+`declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical.
+The mirror table matches it (75/12; strict 0; soft 4 in 2 files).
+
+**Checks.** Unchanged from the eighth review. The statement still matches
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology`, as pinned for this abstract finite-group node. There is no copied text and no
+Lubin–Tate. The proof is genuine and axiom-clean, and no tracked marker was added.
+
+**Merge note for the orchestrator.** Local `main` has since moved to `bdc7e05` (lcft-32 landed,
+GroupCohomology.Galois 1 → 0, baseline still 75). `git merge-tree main HEAD` conflicts only in
+`TechDebt.md` and `dashboard/SUMMARY.md`. The Lean, `content.tex` and the baseline merge cleanly.
+After the merge the true census is **74** (OrderBound 1 → 0 and Galois 1 → 0). The resolution
+should re-run `sorry_census.py --set-baseline` (75 → 74), regenerate the dashboard, keep both
+ledgers' log entries and re-sync the mirror table. lcft-32's soft-debt changes to the Galois
+`change` come from main's side.
+
+**Frontier:** 76 → 75 against `eb04a75` (−1). **Debt added:** none. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 4 → 4. `annotations.json` is unchanged.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`.
 
 ---
 
