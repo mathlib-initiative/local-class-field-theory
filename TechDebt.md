@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of local `main` (`lcft-33-additive-trivial` at `69f0a77`, after
-`lcft-14-layer-galois` at `c2ad5a6`) into task `lcft-13-units-rep` (revision `30c09a5`); dashboard
-regenerated on the merged tree. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry
+*Last synced: 2026-10-30, task `lcft-13-units-rep` at merge `425efc5` (`origin/main` =
+`0583c5b`, i.e. `lcft-33-additive-trivial` after `lcft-14-layer-galois`, merged in); dashboard
+regenerated on the merged tree, byte-identical to the committed copy. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry
 sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -873,6 +873,33 @@ adds none. Strict 0 → 0, soft 2 → 2.
 recorded under Part II "Reusing CFT_clean's abstract core". The helper is a Mathlib candidate
 (Part IV).
 
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `origin/main` = `0583c5b` (verdict approve)
+
+**Scope.** The only new commit since the previous approve (`d30222b`) is merge `425efc5`. It brings
+in `origin/main` (`lcft-33`, `Galois.lean` only) and resolves the bookkeeping conflicts as the
+previous entry said to: baseline **89** (recomputed; `sorry_census.py` gives 89), dashboard
+regenerated, both log entries kept. The three-dot diff against `origin/main` (merge base
+`0583c5b`) is still exactly the lcft-13 work: three `Layers.lean` proofs, the `hU` drop, three
+`\leanok`s, the `thm:units-invariants` text, and one `convert` annotation. The reviewer re-ran the
+gate: `LOCAL-CFT GATE PASS` (293 decls swept, 113 reach `sorryAx`; every sorry anchored; no
+umbrella namespace). **Frontier: 92 → 89** (lcft-13 delta −3, unchanged).
+
+**Checks re-done.** Statements re-read against `def:units-rep`, `thm:units-rep-discrete` and
+`thm:units-invariants`: faithful. The data is the explicit inclusion hom (`AddEquiv.ofBijective`),
+not a `Classical.choice` iso. Stack: CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`.
+The proofs are genuine, using Mathlib `stabilizer_isOpen_of_isIntegral`,
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` and `mem_fixedField_iff`. Nothing is copied.
+`unitsRepInvariantsEquivFixedField` still has no callers (`Reciprocity.lean` uses only
+`unitsRepInvariantsEquiv`). `python3 dashboard/generate.py` leaves the tree clean, so the mirror
+is unchanged apart from the sync line.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3
+(lcft-14's two `change`s plus this task's `convert`, all removable and annotated).
+
+**Lesson.** None beyond the previous entry's: merges that touch only bookkeeping still get a
+full gate re-run on the merged tree, and the baseline is recomputed, not picked.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -890,3 +917,8 @@ other Mathlib users, not a PR of one of our theorems.*
   has the normal basis but no lemma about its coordinates under the Galois action, and this is
   the missing step to "`L` is coinduced as a `Gal(L/K)`-module". *Retires here:* the local
   helper; nothing else. Status: not yet proposed.
+- **`MulAction.stabilizer_units_eq`** (lcft-13). The statement: for a `MulDistribMulAction G M`,
+  the stabiliser of `u : Mˣ` equals the stabiliser of `(u : M)`. It belongs in
+  `Mathlib/Algebra/Group/Units/Action.lean` (or next to `Units.mulDistribMulActionRight`).
+  *Retires here:* the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
+  a one-line `rw`. Status: not yet proposed.
