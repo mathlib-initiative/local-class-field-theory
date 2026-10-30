@@ -39,7 +39,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-30, merge of `main` (post-`lcft-14`, `c2ad5a6`) into task
 `lcft-34-complete-filtration` (dashboard regenerated after the merge; it reproduces this table).
 Merged deltas: Layers −5 (`lcft-14`), Filtration −1 (`lcft-34`). Modules scanned: 17 (root
-aggregator + 16 content modules; 14 carry sorries).*
+aggregator + 16 content modules; 14 carry sorries). The reviewer re-checked this table against a
+fresh regeneration at `ac7309b`.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -761,6 +762,45 @@ state.
 "Cauchy ⇒ converges" predicate. With the cocycle-level `isZero_…_succ_iff` it became a
 150-line exercise. Part II "Group cohomology by hand" records the reusable pieces for `lcft-35`
 and `lcft-36`.
+
+### 2026-10-30 — task lcft-34-complete-filtration, re-review after the `main` merge (verdict approve)
+
+**Scope.** The merge commit `ac7309b` (Edison) merges `main` at `5349243` (post-`lcft-14`) into the
+branch. It sets the baseline to 92 and regenerates the dashboard. `git diff 88c9e5d ac7309b` touches
+exactly the files `lcft-14` changed on `main` (`Layers.lean`, its task file, the `content.tex`
+node-0 hunks, baseline, `SUMMARY.md`, `TechDebt.md`). It adds no new Lean code of its own.
+`Filtration.lean` is byte-identical to the approved `74f909b`. The earlier review's
+faithfulness, genuineness and axiom findings therefore still hold. The merged pinned statement of
+`isZero_of_isComplete_filtration` was checked again against `thm:complete-filtration` and still
+matches (separated + Cauchy-complete ⇔ `M ≅ lim M/Mⁱ`; `F 0 = ⊤`, antitone, `n ≥ 1`, graded
+vanishing via `subquotientRep`). It uses Mathlib's `groupCohomology` of a `Rep`, which is the
+right layer for this generic finite-group lemma: it is not a profinite layer statement, so the
+`layerCoh*` stack does not apply.
+
+**Gate.** Re-run by the reviewer on `ac7309b`: `LOCAL-CFT GATE PASS`. Census 92 ≤ baseline 92,
+the dashboard is fresh, the axiom sweep covers 290 decls (116 reach `sorryAx`), anchoring and
+naming are OK, and there are 89 standard-linter notices, the same as on `main`. Regenerating the
+dashboard leaves no diff.
+
+**Debt.** Added: none. Removed: none. **Net delta: strict 0 → 0, soft 2 → 2.** The two soft items
+are `lcft-14`'s `change` items in `Layers`, inherited from `main` and annotated `removable:true`.
+Frontier (merged branch vs `main@5349243`): **93 → 92** (−1, `Filtration`). The mirror table
+above is current for this commit.
+
+**Merge note (new).** `main` has moved on again to `0583c5b`, which adds `lcft-33`
+(`GroupCohomology.Galois` 4 → 3, baseline 92). Both sides now carry baseline **92**, so
+`scripts/.sorry-baseline` auto-merges *silently* to 92. The true merged census is **91**, though.
+The merge must run `python3 scripts/sorry_census.py --set-baseline` to tighten the ratchet;
+otherwise it leaves one sorry of slack. `dashboard/SUMMARY.md` and `TechDebt.md` conflict
+textually (`git merge-tree`). Resolve `SUMMARY.md` by regenerating it. For `TechDebt.md`, keep
+both Part III log entries and both sets of Part II field notes, then re-sync the mirror table
+from the regenerated dashboard: 91 sorries / 13 files, with `Filtration` gone and `Galois` at 3.
+`annotations.json` is identical on both sides.
+
+**Info carried over (non-blocking).** The task file's `notes:` still says "Census 98 → 97". That
+was true on the pre-merge branch; the merged delta is 93 → 92. The quality notes 1–3 of the
+previous entry stay open: the unused `[Finite G]`, `groupCohomology.inhomogeneousCochains.*`
+namespacing for the two `d`-lemmas, and the duplicated `constructor` branches / `set`→`let`.
 
 ---
 
