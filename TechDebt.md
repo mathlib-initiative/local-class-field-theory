@@ -36,15 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-30-valuation-ses`, which followed
-`lcft-32-finite-field-units-trivial`) into the `lcft-12-ramification` branch; dashboard regenerated on
-the merged tree. Census 66 = 72 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0). Baseline tightened
-to 66 with `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content
-modules; 11 carry sorries).*
+*Last synced: 2026-10-30, worker merge of `main` (after `lcft-51-card-h2-dvd-abstract`, which followed
+`lcft-30-valuation-ses`) into the `lcft-12-ramification` branch; dashboard regenerated on the merged tree.
+Census 65 = 71 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0; lcft-51's GroupCohomology.OrderBound
+1 → 0 already on `main`). Baseline tightened to 65 with `sorry_census.py --set-baseline`. Modules
+scanned: 17 (root aggregator + 16 content modules; 10 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 66 | 11 | Unramified.Basic 12 · InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 65 | 10 | Unramified.Basic 12 · InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -111,7 +111,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -452,6 +452,33 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   is an equation in a `Rep` carrier, build the term
   `Additive.toMul.injective (Units.ext _)` (or `Subtype.ext _`) and let unification do the
   unfolding. Do not restate the goal.
+
+### Finite-group cohomology counting (`GroupCohomology/OrderBound.lean`, lcft-51)
+
+- **CFT_clean already has corestriction and the Sylow toolkit.** Do not re-add a transfer or
+  cor∘res helper. `TateCohomology.cor_res_apply_of_open` gives `cor ∘ res = [G : H]` on ordinary
+  `groupCohomology`. `res_injOn_primaryComponent_of_open` gives injectivity on the `p`-primary
+  part for `p ∤ [G : H]`, and `eq_zero_of_smul_eq_zero_of_primaryComponent_trivial` gives the
+  "torsion with all primary parts zero ⇒ zero" step. All three are in
+  `CFT.RepresentationTheory.Homological.TateCohomology.Sylow`. Degree-`n` inflation–restriction,
+  with vanishing in degrees `1..n-1`, is `TateCohomology.infResComplexHigher_mono` / `_exact` in
+  `…TateCohomology.InflationRestriction`. That is the form to use when the vanishing hypothesis
+  is stated on `groupCohomology` and not on `Ĥ`.
+- **`Mathlib.GroupTheory.Nilpotent` / `IndexNormal` have no `.olean` in the shared build.** To
+  get a normal index-`p` subgroup of a `p`-group without them, take
+  `Sylow.exists_subgroup_card_pow_prime`. Then `Sylow.prime_pow_dvd_card_normalizer` shows its
+  normalizer is all of `P`, and `Subgroup.normalizer_eq_top_iff` gives normality (worker's
+  route, `natCard_H2_dvd_of_isPGroup`).
+- **`N.subgroupOf P` vs `N` cohomology.** Transport `H^n(N.subgroupOf P, res A)` to
+  `H^n(N, res A)` with `groupCohomology.mapIso (Subgroup.subgroupOfEquivOfLe h)
+  (LinearEquiv.refl ℤ _) (fun _ => rfl)`. The compatibility is `rfl`, so no seam and no flag is
+  needed. Reuse this pattern; the private `resSubgroupOfIso` is a candidate to make public if a
+  second file needs it.
+- **Exactness → cardinality.** `ShortComplex.Exact.moduleCat_range_eq_ker` gives the
+  `LinearMap.range = ker` form. From there, the private `natCard_dvd_of_exact` turns
+  `0 → X → Y → Z` into `|Y| ∣ |X|·|Z|` via `AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup`
+  and `quotientKerEquivRange`. The reviewer found no Mathlib lemma of this shape at the pin. It is
+  a small Part IV candidate, but not a debt.
 
 ### Group cohomology by hand (inhomogeneous cocycles)
 
@@ -2763,6 +2790,421 @@ in scope (stack check vacuous). No copied text, no Lubin–Tate.
 strict 0 → 0, soft 5 → 5. Frontier 75 → 72 (−3, the task's three listed sorries).
 The info-level note from the `c1464cc` entry stands (the private `Foundations.Basic.exists_div_eq`
 fraction-representative argument is re-inlined in `addVal_algEquiv`; publicise it on third use).
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract (review; verdict approve)
+
+**Scope.** Worker commit `902eb1a`, on top of `6aea136`. The review diffed against the merge base
+because `origin/main` is stale and local `main` has moved on to `lcft-14`. Changes: a proof of
+`groupCohomology.natCard_H2_dvd_of_cyclic_layers`, plus two private sorry-free helpers
+(`natCard_dvd_of_exact`, `resSubgroupOfIso`) and one private lemma (`natCard_H2_dvd_of_isPGroup`).
+Also `\leanok` on `thm:card-h2-dvd-abstract` (statement and proof), the baseline, the dashboard
+and the task notes. **No signature changed.** Gate re-run by the reviewer: `LOCAL-CFT GATE PASS`
+(296 decls swept, 128 reach `sorryAx`). Frontier: **98 → 97** on the branch (92 after merging with
+`lcft-14`).
+
+**Checks.**
+- *Statement.* The statement was re-read against the node. (i) is stated for every subgroup;
+  that is equivalent to the node's "every `N ⊴ H ≤ G`" (take `H = N`). (ii) uses `N ≤ H`, relative
+  normality `(N.subgroupOf H).Normal`, cyclic `H ⧸ N`, and `Nat.card H²(H/N, A^N) ∣ N.relIndex H`.
+  The conclusion uses `Nat.card`, so it also gives finiteness: `Nat.card = 0` would force
+  `|G| = 0`. The statement is faithful.
+- *Axioms.* A scratch `#print axioms` (not committed) gives `propext`/`Classical.choice`/
+  `Quot.sound`, so the `\leanok` is earned.
+- *Route.* The proof follows the blueprint sketch: Sylow reduction via cor∘res, then a normal
+  index-`p` subgroup and degree-2 inf-res, by induction. Every imported fact is a general
+  CFT_clean/Mathlib lemma, and nothing is assumed. The private helpers are sorry-free, so no
+  anchoring is needed.
+- *Stack.* This is an abstract finite-group lemma on Mathlib `groupCohomology` plus CFT_clean
+  `TateCohomology`, as the scaffold pinned it. That stack is appropriate here. No kbuzzard text
+  and no Lubin–Tate.
+- *Linter.* `lake env lean` on the module reports no warnings at all.
+
+**Dashboard at review:** branch regenerated, byte-identical to the committed copy. The mirror is
+re-synced to the post-merge projection (see its header). **Debt added:** none, strict or soft.
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0 (the two soft `change`s from
+`lcft-14` are untouched). `annotations.json` is unchanged in content: it is `main`'s, carried so
+that the merge is clean.
+
+**Untracked nits (info, not blocking; for the next person to touch `OrderBound.lean`).**
+1. The `classical` at the start of `natCard_H2_dvd_of_cyclic_layers` is unused. The reviewer
+   checked that a copy without it compiles.
+2. There is a double blank line after `resSubgroupOfIso`.
+3. The `hfg` step (`congrArg (x ∈ ·)` + `eq_iff_iff`) could be shortened by mapping the
+   `LinearMap.range = ker` equality through `Submodule.toAddSubgroup`.
+
+**Lesson.** The task brief warned that cor∘res might be missing. It was not: CFT_clean's
+`TateCohomology/Sylow.lean` has the whole Sylow-reduction toolkit (Part II, "Finite-group
+cohomology counting"). Next time, grep `CFT/RepresentationTheory/Homological/TateCohomology/`
+before planning an anchored helper.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, re-review after merging `main` (verdict approve)
+
+**Scope.** Branch head `cd1deda`: the worker's `902eb1a`, the first review's ledger commit
+`da31d95`, and a merge of `main` through `lcft-14`. The Lean, blueprint and task diffs against the
+merge base are the same as in the first review. The merge brought in no new code on this branch.
+Gate re-run: `LOCAL-CFT GATE PASS` (299 decls swept, 116 reach `sorryAx`; 89 standard-linter
+notices, all `declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`,
+and `lake env lean` on `OrderBound.lean` reports no warnings.
+
+**Checks.** The statement was re-read against `thm:card-h2-dvd-abstract` and is still faithful
+(same analysis as the first review). The proof route and its CFT_clean lemmas were re-confirmed.
+The whole proof is new text; nothing is copied from kbuzzard and there is no Lubin–Tate. The diff
+adds no tracked marker: no `set_option`, `erw`, `change`/`convert`, flag or seam.
+
+**Dashboard / merge note.** `origin/main` is 4 commits ahead (`lcft-33`). A trial `git merge-tree`
+conflicts only on `TechDebt.md` and `dashboard/SUMMARY.md`, both generated or ledger files. Both
+sides lowered `scripts/.sorry-baseline` 93 → 92, so it merges cleanly but is stale by one. After
+merging, regenerate the dashboard and run `sorry_census.py --set-baseline` (expected 91). Keep both
+ledger log entries (lcft-33's and this one) when resolving.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2 (the
+`lcft-14` `change`s in `Foundations.Layers` are untouched). `annotations.json` is unchanged.
+
+**Further untracked nits** (info; to fold into the next touch of `OrderBound.lean`, together with
+the three from the first review):
+4. In `natCard_H2_dvd_of_isPGroup`, the body after `| _ m ih =>` is not indented. Mathlib style
+   indents the alternative's body, or uses `induction' … with m ih`.
+5. `set Bp := … with hBp`: `hBp` is never used, so drop the `with`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, third review after the worker's merge of `main` (verdict approve)
+
+**Scope.** Branch head `fb7bcba`, which merges `origin/main` (`0583c5b`, through `lcft-33`) into the
+branch. The merge base is now `origin/main` itself, so `git diff origin/main...HEAD` is exactly
+this task. The Lean, blueprint and task-file content is the same as at `902eb1a`. The merge
+resolved `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (→ 91) as the
+second review asked. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (300 decls swept, 115
+reach `sorryAx`; census 91 ≤ baseline 91; dashboard fresh; 88 standard-linter notices, all
+`declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`,
+and `lake env lean` on `OrderBound.lean` prints no warnings.
+
+**Checks.** The statement was re-read against `thm:card-h2-dvd-abstract` and is unchanged from
+the scaffold. It is faithful: (i) is stated for all subgroups, which is equivalent to the node's
+form; (ii) is relative normality plus cyclic quotient plus `Nat.card H² ∣ relIndex`; and the
+`Nat.card` conclusion gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow, cor∘res, degree-`n` inf-res), as pinned for this abstract finite-group
+node. The proof text is new: no copying, no Lubin–Tate. The private helpers are sorry-free.
+
+**Frontier:** 92 → 91 against the current `origin/main`. **Debt added:** none. **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2. `annotations.json` is unchanged and
+matches `main`.
+
+**Correction to nit 4 above.** Do not switch to `induction'`. Mathlib now discourages it. The fix
+is to indent the body under `| _ m ih =>`. The five nits stay info-level and untracked; fold them
+into the next edit of `OrderBound.lean`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, fourth review after the worker's merge of `main` through lcft-11 (verdict approve)
+
+**Scope.** Branch head `993fcec`, which merges `main` through `lcft-11` (`414f44a`) into the
+branch. `origin/main` (`0583c5b`) is stale. Local `main` has since moved on to `lcft-50`
+(`fa5823d`, baseline 85). So the review diffed `main...HEAD`, whose merge base is `414f44a`. The
+OrderBound Lean, the blueprint `\leanok` pair and the task-file content are byte-for-byte those of
+`902eb1a`. The merge only brought in lcft-11's already-reviewed `Foundations.Basic` work. Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (311 decls swept, 98 reach `sorryAx`; census 86 ≤
+baseline 86; 83 standard-linter notices, all `declaration uses 'sorry'`). A fresh scratch
+`#print axioms groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives
+`[propext, Classical.choice, Quot.sound]`. `lake env lean` on `OrderBound.lean` prints no
+warnings. `dashboard/generate.py` re-run leaves the committed `SUMMARY.md` unchanged.
+
+**Checks.** Everything is unchanged from the third review. The statement is faithful to
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` Sylow/cor∘res/inf-res, the right stack for this abstract finite-group node.
+The proof text is new, with no kbuzzard text and no Lubin–Tate. The proof is genuine: every
+imported fact is a general, sorry-free lemma. No tracked marker was added.
+
+**Merge note.** A trial `git merge-tree main HEAD` conflicts only on `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. These are the ledger and generated
+files: `main` has 85 after lcft-50 and the branch has 86. Resolve by keeping both sides' log
+entries, then regenerating the dashboard and running `sorry_census.py --set-baseline`
+(expected **84**). No Lean file conflicts.
+
+**Frontier:** −1 against the merge base (87 → 86); −1 against current `main` once merged
+(85 → 84). **Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft
+2 → 2 (lcft-14's `change`s in `Foundations.Layers`). `annotations.json` is unchanged and
+matches `main`.
+
+**Nits 1–5 still open** (info, untracked): the unused `classical`, the double blank line, the
+`hfg` shortening, the unindented `| _ m ih =>` body and the unused `with hBp`. They are
+cosmetic and do not block. They are restated as review comments so the next edit of
+`OrderBound.lean` folds them in.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, fifth review after the worker's merge of `main` through lcft-50 (verdict approve)
+
+**Scope.** Branch head `80f350d`. It merges local `main` (`fa5823d`, through lcft-50) into the
+branch, as the fourth review's merge note asked. `origin/main` is still stale, so the review
+diffed `main...HEAD`, whose merge base is now `fa5823d` itself. The diff against `main` is exactly
+this task: `GroupCohomology/OrderBound.lean` (the proof plus three private sorry-free helpers and
+two new CFT_clean imports, `TateCohomology.InflationRestriction` and `TateCohomology.Sylow`), the
+`\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline 85 → 84, the dashboard, the task file
+and this ledger. **No signature changed.** The OrderBound Lean is byte-for-byte that of `902eb1a`.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (323 decls swept, 96 reach `sorryAx`;
+census 84 ≤ baseline 84; every sorry anchored; no umbrella namespace; 81 standard-linter notices,
+all `declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` (not committed) gives
+`[propext, Classical.choice, Quot.sound]`. `lake build` of the module prints no warnings from
+`OrderBound.lean`. The only warnings are CFT_clean's own unused-simp-arg notices in
+`CompleteResolutionTateBridge.lean`, which are upstream and not ours.
+
+**Checks.** All unchanged from the fourth review. The statement is faithful to the node. (i) is
+stated for every subgroup, which is equivalent to the node's form with `H = N`. (ii) is relative
+normality plus cyclic `H ⧸ N` plus `Nat.card H²(H/N, A^N) ∣ relIndex`. The `Nat.card` conclusion
+gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean `TateCohomology`, which is
+right for this abstract finite-group node. The proof text is new: no kbuzzard text, no Lubin–Tate.
+The proof is genuine, since every imported fact is a general sorry-free lemma and nothing is
+assumed. The diff adds no tracked marker.
+
+**Frontier:** 85 → 84 against `main` (−1). **Debt added:** none. **Debt removed:** none. **Net
+delta:** strict 0 → 0. Soft stays 3 → 3: lcft-14's two `change`s in `Foundations.Layers` and
+lcft-50's one in `GroupCohomology.Galois`, all already annotated. `annotations.json` is unchanged
+and matches `main`.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body, and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, sixth review after the worker's merge of `main` through lcft-34 (verdict approve)
+
+**Scope.** Branch head `e15d210`. It merges `main` at `7ee9c9e` (through lcft-34) into the branch.
+`origin/main` is that same commit, so `git diff origin/main...HEAD` is exactly this task:
+`GroupCohomology/OrderBound.lean`, the `\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline
+84 → 83, the dashboard, the task file and this ledger. `git diff 902eb1a HEAD` on
+`OrderBound.lean` is empty, so the Lean is still the worker's original text. **No signature
+changed.**
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (329 decls swept, 95 reach `sorryAx`;
+census 83 ≤ baseline 83; every sorry anchored; no umbrella namespace; 80 standard-linter notices,
+all `declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` (not committed) gives
+`[propext, Classical.choice, Quot.sound]`. `lake env lean` on `OrderBound.lean` prints no
+warnings. `dashboard/generate.py` re-run leaves the committed `SUMMARY.md` unchanged.
+
+**Checks.** All unchanged from the fifth review. The statement is faithful to the node: (i) for
+all subgroups, which is equivalent to the node's form; (ii) relative normality plus cyclic
+`H ⧸ N` plus `Nat.card H² ∣ relIndex`; the `Nat.card` conclusion gives finiteness. The stack is
+Mathlib `groupCohomology` plus CFT_clean `TateCohomology` (Sylow, cor∘res, degree-`n` inf-res),
+which is right for this abstract finite-group node. The proof text is new: no copying, no
+Lubin–Tate. The proof is genuine, with no assumption smuggled into the private helpers. No tracked
+marker was added.
+
+**Merge note (local `main` moved again).** Local `main` is 14 commits ahead (`c07fa13`, through
+lcft-15, baseline 83). A trial `git merge-tree main HEAD` conflicts only on `TechDebt.md`.
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline` auto-merge, **but both come out stale**. Both
+sides independently went 84 → 83, with the same "83 sorries across 13 files" line, so the
+textual merge keeps 83/13. The true merged census is **82** across 12 files, because lcft-15
+clears `Foundations.GaloisUnitsMap` and this task clears `GroupCohomology.OrderBound`. After
+merging, keep both ledger log entries, then run `python3 dashboard/generate.py` and
+`sorry_census.py --set-baseline` (expected **82**), or the gate's dashboard-freshness check fails.
+
+**Frontier:** 84 → 83 against `origin/main` (−1). **Debt added:** none. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two `change`s in `Foundations.Layers`,
+lcft-50's one in `GroupCohomology.Galois`, all annotated). `annotations.json` is unchanged and
+matches `main`.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
+They are deliberately not a re-open: the Lean has been stable across six reviews, and re-opening
+only to fix whitespace would cost another merge cycle against a fast-moving `main`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, seventh review after the worker's merge of `main` through lcft-15 (verdict approve)
+
+**Scope.** Branch head `4370aec`. It merges `main` at `c07fa13` (through lcft-15) into the branch.
+`origin/main` is stale (`7ee9c9e`), so `git diff origin/main...HEAD` also shows lcft-15's
+`GaloisUnitsMap` proof. The real contribution is `git diff main...HEAD` from the merge base
+`c07fa13`: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on `thm:card-h2-dvd-abstract`,
+the baseline, the dashboard, the task file and this ledger. `git diff 902eb1a HEAD` on
+`OrderBound.lean` is empty, so the Lean is still the worker's original text. **No signature
+changed.** The worker resolved the merge as the sixth review asked. Both ledgers' log entries
+are kept, the dashboard was regenerated, and the baseline went to **82** (12 files), not to the
+stale textual 83/13.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (331 decls swept, 94 reach `sorryAx`;
+census 82 ≤ baseline 82; every sorry anchored; no umbrella namespace; 79 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves the committed `SUMMARY.md`
+unchanged, and the mirror table above matches it (82/12; strict 0; soft 3 in 2 files).
+
+**Checks.** Unchanged from the sixth review. The statement matches the node. (i) quantifies over
+all subgroups, which is equivalent to the node's form. (ii) asks for relative normality, cyclic
+`H ⧸ N` and `Nat.card H² ∣ relIndex`. The `Nat.card` conclusion gives finiteness. The stack is
+Mathlib `groupCohomology` plus CFT_clean `TateCohomology` (Sylow, cor∘res, degree-2 inf-res),
+which is right for this abstract finite-group node. The proof is new text, with no copying and no
+Lubin–Tate. It is genuine: the private helpers are sorry-free and assume nothing the statement
+does not give. No tracked marker was added.
+
+**Merge note (local `main` moved again).** Local `main` is now at `872c9e9` (lcft-13 merged,
+baseline 80, `Foundations.Layers` 8 → 5, soft `change`/`convert` 3 → 4 with
+`Foundations.Layers::convert::isDiscrete_unitsRep`). A trial `git merge-tree main HEAD` conflicts
+only on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. No Lean conflict.
+The true merged census is **79**: main's 80 − 1, because `GroupCohomology.OrderBound` clears.
+Twelve files carry sorries. After merging, keep both ledgers' log entries and main's Part II
+`Additive`/`Rep` field note. Keep main's soft-debt list with this branch's `OrderBound` section.
+Then run `python3 dashboard/generate.py` and `sorry_census.py --set-baseline` (expected 79).
+
+**Frontier:** 83 → 82 against the merge base `c07fa13` (−1). **Debt added:** none. **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3. The three soft items are lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated.
+`annotations.json` is unchanged and matches the merge base.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, eighth review after the worker's merge of `main` through lcft-13 (verdict approve)
+
+**Scope.** Branch head `360a446`. It merges `main` at `872c9e9` (through lcft-13) into the branch.
+`origin/main` is that same commit and is the merge base, so `git diff origin/main...HEAD` is
+exactly this task: `GroupCohomology/OrderBound.lean` (proof plus three private sorry-free helpers
+and the two CFT_clean imports `TateCohomology.InflationRestriction` and `TateCohomology.Sylow`),
+the `\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline 80 → 79, the dashboard, the task
+file and this ledger. `git diff 902eb1a HEAD` on `OrderBound.lean` is empty, so the Lean is still
+the worker's original text. **No signature changed.** The worker resolved the merge as the seventh
+review asked. Both ledgers' log entries are kept, main's Part II notes and soft-debt list
+(including lcft-13's `isDiscrete_unitsRep` `convert`) are kept, the dashboard was regenerated and
+the baseline went to **79** (12 files).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (339 decls swept, 91 reach `sorryAx`;
+census 79 ≤ baseline 79; every sorry anchored; no umbrella namespace; 76 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves the committed `SUMMARY.md`
+byte-identical, and the mirror table above matches it (79/12; strict 0; soft 4 in 2 files:
+Foundations.Layers 3 · GroupCohomology.Galois 1).
+
+**Checks.** Unchanged from the seventh review. The statement was re-read against the node and
+matches it. (i) quantifies over all subgroups, which is equivalent to the node's form (take
+`H = N`). (ii) asks for relative normality, cyclic `H ⧸ N` and `Nat.card H²(H/N, A^N) ∣ relIndex`.
+The `Nat.card` conclusion gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow, cor∘res, degree-2 inf-res), as pinned for this abstract finite-group
+node. The proof is new text, with no kbuzzard text and no Lubin–Tate. It is genuine: the private
+helpers are sorry-free and assume nothing the statement does not give, and the gate's axiom sweep
+confirms the decl is axiom-clean. No tracked marker was added.
+
+**Frontier:** 80 → 79 against `origin/main` (−1). **Debt added:** none. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 4 → 4 (lcft-14's two `change`s and lcft-13's `convert` in
+`Foundations.Layers`, lcft-50's `change` in `GroupCohomology.Galois`, all annotated).
+`annotations.json` is unchanged and matches `main`.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, merge of `main` through lcft-10 (worker)
+
+Local `main` moved to `eb04a75` (lcft-10 landed, Foundations.Basic 10 → 6, baseline 76) before
+lcft-51 landed. Conflicts were only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`; `content.tex` auto-merged and no Lean file conflicted. Resolution:
+`sorry_census.py --set-baseline` gives **75** (= 76 − 1, GroupCohomology.OrderBound clears; 12
+files), dashboard regenerated, all log entries kept (lcft-10's first, as it landed first), mirror
+table re-synced, linter-notice list merged from both sides. `OrderBound.lean` is unchanged from
+`902eb1a`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, ninth review after the worker's merge of `main` through lcft-10 (verdict approve)
+
+**Scope.** Branch head `9f3674a`. It merges `main` at `eb04a75` (through lcft-10) into the branch.
+`origin/main` in this worktree is stale (`872c9e9`), so `git diff origin/main...HEAD` also shows
+lcft-10's already-reviewed `Foundations/Basic.lean` work. The real task diff is
+`git diff eb04a75 HEAD`: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on
+`thm:card-h2-dvd-abstract`, the baseline 76 → 75, the dashboard, the task file and this ledger.
+`git diff 902eb1a HEAD` on `OrderBound.lean` is empty, so the Lean is still the worker's original
+text and **no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (351 decls swept, 87 reach `sorryAx`;
+every sorry anchored; no umbrella namespace; 72 standard-linter notices, all
+`declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical.
+The mirror table matches it (75/12; strict 0; soft 4 in 2 files).
+
+**Checks.** Unchanged from the eighth review. The statement still matches
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology`, as pinned for this abstract finite-group node. There is no copied text and no
+Lubin–Tate. The proof is genuine and axiom-clean, and no tracked marker was added.
+
+**Merge note for the orchestrator.** Local `main` has since moved to `bdc7e05` (lcft-32 landed,
+GroupCohomology.Galois 1 → 0, baseline still 75). `git merge-tree main HEAD` conflicts only in
+`TechDebt.md` and `dashboard/SUMMARY.md`. The Lean, `content.tex` and the baseline merge cleanly.
+After the merge the true census is **74** (OrderBound 1 → 0 and Galois 1 → 0). The resolution
+should re-run `sorry_census.py --set-baseline` (75 → 74), regenerate the dashboard, keep both
+ledgers' log entries and re-sync the mirror table. lcft-32's soft-debt changes to the Galois
+`change` come from main's side.
+
+**Frontier:** 76 → 75 against `eb04a75` (−1). **Debt added:** none. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 4 → 4. `annotations.json` is unchanged.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract (tenth review, after the lcft-32 merge)
+
+**Scope.** Branch head `9b15ec8`, which merges `main` at `bdc7e05` (lcft-32 landed) into the
+branch. `origin/main` = local `main` = `bdc7e05` = merge base, so `git diff origin/main...HEAD` is
+exactly this task: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on
+`thm:card-h2-dvd-abstract`, the baseline 75 → 74, the dashboard, the task file and this ledger.
+`git diff 902eb1a HEAD -- OrderBound.lean` is empty: the Lean is still the worker's original text,
+**no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (353 decls swept, 86 reach `sorryAx`;
+census 74 ≤ baseline 74; every sorry anchored; no umbrella namespace; 71 standard-linter notices,
+all `declaration uses 'sorry'`). A scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`.
+`dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical; the mirror table (re-synced in
+the worker's merge commit) matches it: 74 sorries / 11 files, strict 0, soft 5 in 2 files.
+
+**Merge resolution check.** The worker resolved the `TechDebt.md`/`SUMMARY.md` conflicts as the
+ninth-review merge note asked: both ledgers' log entries kept, baseline tightened with
+`--set-baseline` to 74, dashboard regenerated, mirror table re-synced (lcft-32's two Galois soft
+`change`s and the retirement of `mem_unitsInvariants_iff`'s `change` come from main's side).
+
+**Checks.** Unchanged from the ninth review: statement faithful to `thm:card-h2-dvd-abstract`;
+stack = Mathlib `groupCohomology` + CFT_clean `TateCohomology` (Sylow cor∘res, degree-2 inf-res),
+as pinned for this abstract finite-group node; no copied text, no Lubin–Tate; proof genuine and
+axiom-clean; no tracked marker added.
+
+**Frontier:** 75 → 74 against `bdc7e05` (−1; GroupCohomology.OrderBound 1 → 0).
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 5.
+`annotations.json` unchanged.
+
+**Nits 1–5 still open** (info, untracked, non-blocking) — fold into the next edit of
+`OrderBound.lean`: unused `classical`; double blank line after `resSubgroupOfIso`; `hfg` shortening
+via `Submodule.toAddSubgroup`; unindented `| _ m ih =>` body; unused `with hBp`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, eleventh review after the worker's merge of `main` through lcft-30 (verdict approve)
+
+**Scope.** Branch head `267974e`, which merges local `main` at `b43903c` (lcft-30 landed:
+`UnitsCohomology.Basic` 10 → 7, baseline 72) into the branch. `origin/main` in this worktree is
+stale, so `git diff origin/main...HEAD` also shows lcft-30's already-reviewed valuation-SES work.
+The real task diff is `git diff main...HEAD` (merge base = `main` = `b43903c`):
+`GroupCohomology/OrderBound.lean`, the `\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline
+72 → 71, the dashboard, the task file and this ledger. `git diff 902eb1a HEAD -- OrderBound.lean`
+is empty: the Lean is still the worker's original text, and **no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (357 decls swept, 84 reach `sorryAx`;
+census 71 ≤ baseline 71; every sorry anchored; no umbrella namespace; 69 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical.
+The mirror table (re-synced in the worker's merge commit) matches it: 71 sorries in 11 files,
+strict 0, soft 5 in 2 files.
+
+**Merge resolution check.** Conflicts were only in the ledger and generated files. Both sides'
+log entries are kept. The baseline was tightened with `--set-baseline` to 71 (= 72 − 1,
+`GroupCohomology.OrderBound` clears). The mirror's sorry row carries lcft-30's
+`UnitsCohomology.Basic 7`. `annotations.json` is byte-identical to `main`'s.
+
+**Checks.** Unchanged from the tenth review. The statement is faithful to
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow cor∘res, degree-2 inf-res), as pinned for this abstract finite-group
+node. There is no copied text and no Lubin–Tate. The proof is genuine and axiom-clean (the gate's
+sweep covers it), and no tracked marker was added.
+
+**Frontier:** 72 → 71 against `b43903c` (−1; GroupCohomology.OrderBound 1 → 0).
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 5.
+`annotations.json` unchanged.
+
+**Housekeeping.** The tenth-review heading was promoted to `##` by mistake. It was demoted to
+`###` to match the rest of Part III.
+
+**Nits 1–5 still open** (info, untracked, non-blocking; fold them into the next edit of
+`OrderBound.lean`): the unused `classical`, the double blank line after `resSubgroupOfIso`, the
+`hfg` shortening via `Submodule.toAddSubgroup`, the unindented `| _ m ih =>` body and the unused
+`with hBp`.
 
 ---
 
