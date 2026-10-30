@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-23-unramified-of-degree
 title: "Node 1: the unramified extension of degree n exists, is unique, and orders by divisibility"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-21-unramified-splitting
@@ -77,3 +77,22 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 4. No worker session yet.
+
+  Session 1 (worker): all 4 sorries filled, axiom-clean (propext/Classical.choice/Quot.sound,
+  scratch #print axioms). Census 53 -> 49, baseline lowered to 49. Route (blueprint proof added to
+  thm:unramified-of-degree): X^(q^n)-X separable over K (q^n - 1 a unit of O_K, explicit Bezout
+  identity: Polynomial.separable_X_pow_sub_X_of_isUnit / LocalField.separable_X_pow_card_pow_sub_X),
+  so K_n is a splitting field (LocalField.isSplittingField_unramifiedOfDegree). Existence of degree
+  n (LocalField.exists_isSplittingField_finrank_eq): L = K[X]/(F') for F' an irreducible factor of a
+  monic lift of an irreducible degree-n polynomial over k (minpoly of a primitive element of a
+  degree-n extension of k built from GaloisField + FiniteField.nonempty_algHom_of_finrank_dvd);
+  n <= f <= [L:K] <= n so L is unramified, hence a splitting field (IsUnramified.isSplittingField);
+  finrank K_n = n by uniqueness of splitting fields. Unramifiedness / uniqueness reduce the given
+  ValuativeRel to valuativeRelOfFinite (valuativeRel_eq_valuativeRelOfFinite, subst) and use
+  isUnramified_of_isSplittingField / IntermediateField.isSplittingField_iff. Ordering: tower
+  finrank divisibility + rootSet inclusion. Added instance
+  LocalField.finiteDimensional_unramifiedOfDegree (all n, no sep-closure needed). eq_unramifiedOfDegree
+  now carries `omit [IsSepClosure K Ω]` (hypothesis unused; strictly more general, same explicit
+  args). def:unramified-of-degree and thm:unramified-of-degree (statement + proof) marked \leanok.
+  No new tracked debt. Note: Mathlib.FieldTheory.Finite.Extension / Polynomial.Eval.Irreducible are
+  not built in the shared package cache, so the proof avoids them (no new imports).

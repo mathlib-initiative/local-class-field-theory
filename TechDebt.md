@@ -36,16 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the review of `lcft-35-units-filtration-graded` (worker commit
-`2ce2add` on `7e4d5fc` = lcft-22's approved tip); dashboard regenerated on that tree. Census 45 =
-48 − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 45. Modules scanned: 17 (root
-aggregator + 16 content modules; 8 carry sorries). After the merge with local `main` `37d5b65`
-(lcft-23), expect census 41, baseline 41, soft 11 across 6 files (lcft-23's +1 `change` in
-`Unramified.MaximalUnramified`): regenerate the dashboard and re-sync this table then.*
+*Last synced: 2026-10-30, at the merge of local `main` (lcft-23, census 44) into
+`lcft-35-units-filtration-graded` (worker commit `2ce2add`); dashboard regenerated on the merged
+tree. Census 41 = 44 − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 41. Modules
+scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 45 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 · Unramified.Basic 2 | n/a |
+| sorries (frontier) | 41 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 · Unramified.Basic 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,9 +52,9 @@ aggregator + 16 content modules; 8 carry sorries). After the merge with local `m
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 10 | 5 | Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 | — |
+| change / convert *(soft)* | 11 | 6 | Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 · Unramified.MaximalUnramified 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: ten sites under seven keys,
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites under eight keys,
 all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
 replacement:
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
@@ -78,6 +76,14 @@ replacement:
     `integerUnitsRep`/`Subrepresentation.toRepresentation` on the coerced unit.
 
   Open as a worker follow-up.
+- `LocalClassFieldTheory.Unramified.MaximalUnramified::change::exists_isSplittingField_finrank_eq`
+  (lcft-23, `e0cfa29`). In `hx : aeval x f = 0`, after `apply Subtype.ext`,
+  `change (𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0` only unfolds `aeval` and the
+  subtype coercion so that `hom_eval₂` can fire. Reviewer-verified (scratch copy of
+  `MaximalUnramified.lean`, no warnings beyond the five pre-existing `declaration uses 'sorry'`):
+  hoist `hcomp` above `apply Subtype.ext` and replace the `change` + `rw` with
+  `rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, hcomp, ← eval₂_map, ← eval_map]`; the closing
+  `exact hθF` is unchanged. Open as a worker follow-up.
 - `LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`
   (lcft-21, `2c0c98f`). In the `Nat.le_induction` step of `hf'`,
   `have := add_mem ih (…); convert this using 1; ring` only reassociates the telescoping sum
@@ -385,6 +391,17 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 
 ### Soft debt: `change` before a lemma application
 
+- **Pushing a coercion through `aeval` on a subring: `rw [aeval_def, ← Subring.coe_subtype,
+  hom_eval₂]`, no `change` (lcft-23).** To show `aeval x f = 0` for `x : 𝒪[L]` from a fact in `L`,
+  `apply Subtype.ext` leaves `↑(aeval x f) = ↑0`. `rw [aeval_def]` exposes `eval₂`, and
+  `← Subring.coe_subtype` rewrites the coercion to the ring hom `(𝒪[L]).subtype` so `hom_eval₂`
+  matches. The trailing `↑0` vs `0` closes by `exact` (defeq). Same lesson as below: no need to
+  restate the goal by hand.
+- **Beta-reducing after `Nat.pow_right_injective`: `beta_reduce`, not a bare `simp only`.**
+  `refine Nat.pow_right_injective h ?_` leaves `(fun x => q ^ x) a = (fun x => q ^ x) b`. A bare
+  `simp only` (no lemmas) works as a beta step, but `beta_reduce` says what it does and isn't a
+  mid-proof `simp`. Reviewer-verified in lcft-23 (`exists_isSplittingField_finrank_eq`); not
+  scanner-tracked.
 - **`ext x; exact <lemma>` usually needs no `change`.** Both `change`s in lcft-01 restated a goal
   only so that the closing lemma's statement was visible. The reviewer checked that
   `exact AlgEquiv.restrictNormal_commutes _ _ _` (in `galoisUnitsMap`) and
@@ -4412,6 +4429,92 @@ and `Fintype.ofFinite` on `k`. Then `Surjective.bijective_of_nat_card_le` turns 
 the order count into bijectivity. To compare two automorphisms of `L`, compare their reductions and
 use `galResidueHom_bijective.1`.
 
+### 2026-10-30 — task lcft-23-unramified-of-degree (review; verdict approve)
+
+**Scope.** Worker commit `e0cfa29` on top of `c32bd1a`, against `origin/main`. The only Lean file
+touched is `Unramified/MaximalUnramified.lean`. It fills the four `thm:unramified-of-degree`
+sorries (`finrank_unramifiedOfDegree`, `isUnramified_unramifiedOfDegree`, `eq_unramifiedOfDegree`,
+`unramifiedOfDegree_le_iff`) and adds five helpers, all anchored in `\lean{}`:
+- `Polynomial.separable_X_pow_sub_X_of_isUnit`, `separable_X_pow_card_pow_sub_X`,
+  `exists_isSplittingField_finrank_eq` and `isSplittingField_unramifiedOfDegree`, anchored in
+  `thm:unramified-of-degree`;
+- the instance `finiteDimensional_unramifiedOfDegree`, anchored in `def:unramified-of-degree`.
+
+Both nodes are now `\leanok`, and the theorem gained a proof environment that matches the Lean
+route. The one signature change is `omit [IsSepClosure K Ω]` on `eq_unramifiedOfDegree`. That
+drops an unused instance hypothesis, so the statement is strictly more general and keeps the same
+explicit arguments; it is accepted.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 436 decls swept, 58 reach `sorryAx`,
+census 49 ≤ baseline 49. Every sorry is anchored, there is no umbrella namespace, and compiling the
+module emits only the five `declaration uses 'sorry'` warnings (the `thm:gal-max-unramified`
+decls). Reviewer `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for all four
+filled decls, the five helpers and `unramifiedOfDegree`.
+
+**Checks.**
+- *Statements.* All four pinned statements are unchanged apart from the `omit`, and they match the
+  node: `[Kₙ:K] = n`; unramified for any compatible structure; every unramified `L ⊆ Ω` equals
+  `K_{[L:K]}`; and `Kₘ ≤ Kₙ ↔ m ∣ n` for `m, n ≥ 1`.
+- *Stack.* There is no cohomology in this node.
+- *Copying.* No Lubin–Tate content and nothing copied: the existence proof is the textbook
+  lift-an-irreducible-residue-polynomial argument.
+- *Genuineness.* The existence step is a real proof: it builds `AdjoinRoot F'` and gets
+  `n ≤ f ≤ [L:K] ≤ n` from `ramificationIdx_mul_inertiaDeg` and the residue minpoly. Uniqueness
+  and unramifiedness reduce to lcft-21's `IsUnramified.isSplittingField` /
+  `isUnramified_of_isSplittingField` via `valuativeRel_eq_valuativeRelOfFinite` plus `subst`. All
+  of these are axiom-clean.
+
+**Debt added:** one soft `change`,
+`Unramified.MaximalUnramified::change::exists_isSplittingField_finrank_eq`. It is removable: the
+reviewer verified a `rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, …]` replacement, now in
+Part II and annotated. Also untracked: a bare `simp only` used as a beta step in `hℓ`;
+`beta_reduce` is reviewer-verified as a drop-in. **Debt removed:** none. **Net delta:** strict
+0 → 0, soft 7 → 8. **Frontier:** 53 → 49 (−4; Unramified.MaximalUnramified 9 → 5); after merging `main`
+(lcft-22, 48) the combined census is 44.
+
+**Follow-ups (non-blocking).**
+- (a) Apply the verified `rw` for the soft `change`.
+- (b) Replace the bare `simp only` with `beta_reduce`.
+- (c) The new global instance `finiteDimensional_unramifiedOfDegree` makes the `haveI :
+  FiniteDimensional …` binder in `frobeniusMaximalUnramified_apply`'s statement redundant. That
+  statement belongs to another task, so it is left alone here. Drop the binder when that task is
+  worked.
+- (d) `Polynomial.separable_X_pow_sub_X_of_isUnit` is a characteristic-free generalisation of
+  Mathlib's `galois_poly_separable`, and is a Mathlib candidate (Part IV M6).
+
+### 2026-10-30 — task lcft-23-unramified-of-degree, re-review after the merge of `main` = `7e4d5fc` (verdict approve)
+
+**Scope.** Merge `2cdcd25` brings `main` (lcft-22, `6b88aff` + its ledger commit `7e4d5fc`) into
+the already-approved lcft-23 branch. Against `main`, the branch diff is exactly the lcft-23
+contribution: `Unramified/MaximalUnramified.lean`, `content.tex` (the two nodes made `\leanok` and
+the new proof environment), the baseline, the dashboard, the annotation and this ledger. Nothing
+from lcft-22 is lost or rewritten. The merge touches no Lean outside lcft-22's own
+`Unramified/Basic.lean` changes. `MaximalUnramified.lean` imports that file, so the lcft-23 proofs
+were rebuilt against the new `Basic`.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. 443 decls swept and 53 reach
+`sorryAx`. Census 44 ≤ baseline 44. Every sorry is anchored, the naming lint is OK, and there are
+42 standard-linter notices. A scratch `#print axioms` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for all four filled decls, the four helper theorems, the
+instance `finiteDimensional_unramifiedOfDegree` and `unramifiedOfDegree`. The lcft-21 lemmas they
+rely on (`IsUnramified.isSplittingField`, `isUnramified_of_isSplittingField`,
+`valuativeRel_eq_valuativeRelOfFinite`) therefore still compile sorry-free after lcft-22 edited
+`Basic.lean`.
+
+**Checks.**
+- *Statements.* Re-read against `thm:unramified-of-degree` and unchanged since the first review.
+  The `omit [IsSepClosure K Ω]` on `eq_unramifiedOfDegree` is still sound. An unramified `L` is a
+  splitting field of `X^{q^n}-X`, so all `q^n` roots of the polynomial in `Ω` already lie in `L`,
+  and no separable-closure hypothesis is needed.
+- *Stack, copying, genuineness.* As in the first review.
+
+**Dashboard.** Regenerating the dashboard gives no diff. The mirror above is in sync: strict 0,
+soft 8 sites in 5 modules.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 8 → 8. **Frontier:** 44
+(unchanged by the merge; lcft-23's own contribution is −4). Follow-ups (a)–(d) above are still
+open and non-blocking.
+
 ### 2026-10-30 — task lcft-35-units-filtration-graded (review; verdict approve)
 
 **Scope.** Worker commit `2ce2add`, on lcft-22's approved tip `7e4d5fc`. That is also its merge base
@@ -4567,3 +4670,13 @@ other Mathlib users, not a PR of one of our theorems.*
   `exists_pow_eq_self_sub_mem_of_isAdicComplete`) and `Ideal.smodEq_pow_smul_top_iff`.
   Even before upstreaming, a prebuilt `Henselian.olean` lets the first three collapse onto Mathlib.
 - **Status.** Not opened. Spotted in the lcft-21 review.
+
+### M6 — `Polynomial.separable_X_pow_sub_X_of_isUnit` *(proposed)*
+
+- **Change.** In `Mathlib/FieldTheory/Finite/Basic.lean` (next to `galois_poly_separable`), add
+  the characteristic-free statement: over any commutative ring `R`, if `1 < N` and `(N : R) - 1`
+  is a unit, then `X ^ N - X` is separable, with the explicit Bezout witness. `galois_poly_separable`
+  (`CharP K p`, `p ∣ q`) is then a corollary.
+- **Retires here.** `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean`),
+  and it simplifies `LocalField.separable_X_pow_card_pow_sub_X`.
+- **Status.** Not opened. Spotted in the lcft-23 review.
