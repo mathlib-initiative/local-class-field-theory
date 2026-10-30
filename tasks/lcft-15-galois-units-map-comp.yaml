@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-15-galois-units-map-comp
 title: "Node 0: functoriality of the Galois-units cohomology map"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -76,3 +76,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Worker session (lcft-15): proved `groupCohomology.galoisUnitsMap_comp` via Mathlib's
+  `groupCohomology.map_comp` + `map_congr` (restriction is transitive: checked after the injection
+  `M → N'` with `AlgEquiv.restrictNormal_commutes`; coefficient inclusions compose by
+  `IsScalarTower.algebraMap_apply`). Axiom-clean (propext, Classical.choice, Quot.sound); census
+  98 → 97. Added `omit [IsScalarTower K L L'] in` (unused section instance; strictly strengthens the
+  statement, no other change). `\leanok` added to `def:galois-units-map` and
+  `thm:galois-units-map-comp` (+ a short `\leanok` proof environment); `#print axioms` on
+  galoisUnitsMap / galoisRestrictHom / galoisUnitsMap_comp all clean. No new tracked debt.
