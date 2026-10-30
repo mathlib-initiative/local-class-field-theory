@@ -38,6 +38,15 @@
         "worker follow-up: apply the verified rw/exact (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-24, a16597c). At the end of frobenius_restrict, `convert h using 1` rewrites the membership `⟨algebraMap M N ↑(τ • x - x ^ q ^ f), _⟩ ∈ 𝓂[N]` into the hypothesis `h : frobenius L N • ⟨algebraMap M N x, _⟩ - ⟨…⟩ ^ q ^ f ∈ 𝓂[N]`, leaving only the element equality. Reviewer-verified (scratch copy of Unramified/Basic.lean, `lake env lean`, no warnings): replace `convert h using 1` + `apply Subtype.ext` with `refine Eq.subst (motive := (· ∈ 𝓂[N])) (Subtype.ext ?_) h`, keep the `simp only […]` and `congr 1`, and close with `exact (AlgEquiv.restrictNormal_commutes ((frobenius L N).restrictScalars K) M (x : M)).symm` (the explicit automorphism is needed: with `_` the `.symm` term fails to synthesize `Algebra L M`).",
+      "needs": [
+        "worker follow-up: apply the verified refine/exact (not applied in review: reviewer write scope excludes Lean)"
+      ],
+      "date": "2026-10-30"
     }
   }
 }
