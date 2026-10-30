@@ -2653,8 +2653,8 @@ spectral-norm boundedness, and `e·f = n` uses the single prime over `𝓂[K]`. 
 **Debt added (relative to `main`):** strict none. Soft +1:
 `Foundations.Basic::change::moduleFinite_integer` (already annotated, removable, with a verified
 `MulMemClass.coe_mul` replacement). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6
-(the previous entry's "4 → 5" was measured against the pre-lcft-32 base; lcft-32 brought
-`GroupCohomology.Galois` 2 soft sites to `main` in between), frontier −6.
+(the previous entry's "4 → 5" was measured against the pre-lcft-32 base; lcft-32 raised
+`GroupCohomology.Galois` from 1 to 2 soft sites on `main` in between), frontier −6.
 
 **Follow-up (unchanged).** The next contributor to touch `Foundations/Basic.lean` should apply the
 `change` → `MulMemClass.coe_mul` and `show … from rfl` → `addVal_eq_zero_iff.mpr (v.isUnit.map _)`
