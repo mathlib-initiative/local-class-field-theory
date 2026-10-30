@@ -37,8 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, task `lcft-13-units-rep`, merge of `main` = `fa5823d` (`lcft-50`, after
-`lcft-11`, `lcft-14` and `lcft-33`) into this branch at `e27ca7e`; dashboard regenerated on the merged
-tree. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
+`lcft-11`, `lcft-14` and `lcft-33`) into this branch at `e27ca7e` (merge commit `df154cd`, re-verified
+at review); dashboard regenerated on the merged tree. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -1265,6 +1265,44 @@ Foundations.Layers 3, GroupCohomology.Galois 1), both sides' log entries kept, m
 `lake build LocalClassFieldTheory` succeeds and `scripts/local-cft-gate.sh` gives
 `LOCAL-CFT GATE PASS` (79 linter notices, all the `sorry` echo). Note: the gate's
 "dashboard is stale" check fails while the merge is still unstaged; `git add` first, then re-run.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `fa5823d` (verdict approve)
+
+**Scope.** New since the previous approve: merge `df154cd` (local `main` = `fa5823d`, lcft-50)
+and the ledger commit `e27ca7e`. `git diff fa5823d...HEAD` is still exactly the lcft-13 work: the
+three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s (`def:units-rep`,
+`thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, the one `convert`
+annotation, and the task file. The merge brought in lcft-50's `GroupCohomology/Galois.lean`
+unchanged: `git diff fa5823d HEAD -- LocalClassFieldTheory/GroupCohomology` is empty. The reviewer
+re-ran the gate and got `LOCAL-CFT GATE PASS` (316 decls swept, 94 reach `sorryAx`; census 82 ≤
+baseline 82; dashboard fresh; every sorry anchored; no umbrella namespace; 79 linter notices, all
+the `sorry` echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField` gives only
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s stand. **Frontier: 85 (on `fa5823d`)
+→ 82** (the lcft-13 delta is still −3).
+
+**Checks re-done.** The statements still match their nodes. The `hU` drop is a generalisation
+that the blueprint text now states ("every subgroup U"), and nothing calls the decl. The stack is
+still CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. The proofs still use only the
+Mathlib lemmas `stabilizer_isOpen_of_isIntegral` (`FieldTheory/KrullTopology`),
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` (`FieldTheory/Galois/Infinite`) and
+`mem_fixedField_iff`. Nothing is assumed and nothing is copied. `python3 dashboard/generate.py`
+leaves the tree clean, and the mirror table above matches `dashboard/SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4 on the
+merged branch: Layers 3 (lcft-14's two `change`s, lcft-13's `convert`) and Galois 1 (lcft-50).
+All four are removable and annotated.
+
+**Merge note (next one).** During this review local `main` moved to `7ee9c9e`
+(`lcft-34-complete-filtration`: `GroupCohomology/Filtration.lean`, baseline 84).
+`git merge-tree` shows Lean and blueprint files auto-merging (Filtration vs. Layers are disjoint).
+The only conflicts are again `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`.
+To resolve:
+- recompute the baseline on the merged tree with `sorry_census.py --set-baseline` (expected
+  **81** = 84 − 3);
+- regenerate the dashboard;
+- keep both sides' log entries;
+- re-sync the mirror table.
 
 ---
 
