@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-32-finite-field-units-trivial
 title: "Node 2: units of a finite Galois extension of finite fields are Tate-trivial"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-01-scaffold
@@ -80,3 +80,14 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (worker): `FiniteField.tateTrivial_units` proved, axiom-clean (propext,
+  Classical.choice, Quot.sound). Route (positive degrees, per rem:lean-conventions): CFT_clean's
+  `groupCohomology.tateTrivial_of_groupCohomology_vanishing`; each subgroup H is cyclic
+  (generator σ, local `IsCyclic.commGroup`) and is `Gal(ℓ/ℓ^H)` via Mathlib's
+  `IntermediateField.subgroupEquivAlgEquiv`, so `∏_{h∈H} h y = N_{ℓ/ℓ^H}(y)`. Mathlib's
+  `Rep.FiniteCyclicGroup.groupCohomologyIsoEven/Odd` reduce Hⁿ to exactness of
+  `N`/`σ-1`: even degrees by `FiniteField.unitsMap_norm_surjective`, odd degrees by
+  `groupCohomology.exists_div_of_norm_eq_one` (cyclic Hilbert 90). No Herbrand/periodicity needed.
+  Blueprint: \leanok on thm:finite-field-units-trivial (statement + proof); proof sketch updated
+  to the route taken; new Mathlib node thm:cyclic-cohomology-complex; `exists_div_of_norm_eq_one`
+  added to thm:hilbert90's \lean list. No new debt (no set_option/erw). Census 98 -> 97.
