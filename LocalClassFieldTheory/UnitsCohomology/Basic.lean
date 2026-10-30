@@ -482,12 +482,126 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccIso (h : IsUnramified K 
       · change _ = galResidueHom K L σ (h.unitsFiltrationGradedSuccFun K L i x)
         rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, galResidueHom_apply_mk])
 
+/-- `U_L^{(0)} = 𝒪[L]ˣ`. -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem unitsFiltration_zero : unitsFiltration K L 0 = ⊤ := by
+  refine eq_top_iff.2 fun u _ => (mem_unitsFiltration_iff K L 0 u).2 ?_
+  rw [pow_zero, Ideal.one_eq_top]
+  exact Submodule.mem_top
+
+/-- The unit filtration is decreasing. -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem unitsFiltration_antitone : Antitone (unitsFiltration K L) := fun i j hij u hu =>
+  (mem_unitsFiltration_iff K L i u).2
+    (Ideal.pow_le_pow_right hij ((mem_unitsFiltration_iff K L j u).1 hu))
+
+/-- The unit filtration is separated: `⋂ᵢ U_L^{(i)} = 1` (Krull's intersection theorem). -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem eq_zero_of_forall_mem_unitsFiltration (u : Additive 𝒪[L]ˣ)
+    (hu : ∀ i, u ∈ unitsFiltration K L i) : u = 0 := by
+  have h : ((u.toMul : 𝒪[L]ˣ) : 𝒪[L]) - 1 ∈ ⨅ i : ℕ, 𝓂[L] ^ i :=
+    Submodule.mem_iInf _ |>.2 fun i => (mem_unitsFiltration_iff K L i u).1 (hu i)
+  rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (IsLocalRing.maximalIdeal.isMaximal _).ne_top,
+    Ideal.mem_bot, sub_eq_zero] at h
+  exact congrArg Additive.ofMul (Units.ext h)
+
+/-- The unit filtration is complete: a sequence `(uᵢ)` with `uⱼ uᵢ⁻¹ ∈ U_L^{(i)}` for `i ≤ j`
+converges, as `𝒪[L]` is `𝓂[L]`-adically complete. -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem exists_forall_sub_mem_unitsFiltration (f : ℕ → Additive 𝒪[L]ˣ)
+    (hf : ∀ {i j}, i ≤ j → f j - f i ∈ unitsFiltration K L i) :
+    ∃ x : Additive 𝒪[L]ˣ, ∀ i, f i - x ∈ unitsFiltration K L i := by
+  let := IsTopologicalAddGroup.rightUniformSpace L
+  have := isUniformAddGroup_of_addCommGroup (G := L)
+  -- `a b⁻¹ ∈ U_L^{(i)}` iff `a ≡ b (mod 𝓂[L]ⁱ)`
+  have key : ∀ (a b : Additive 𝒪[L]ˣ) (i : ℕ), a - b ∈ unitsFiltration K L i ↔
+      ((a.toMul : 𝒪[L]ˣ) : 𝒪[L]) - ((b.toMul : 𝒪[L]ˣ) : 𝒪[L]) ∈ 𝓂[L] ^ i := by
+    intro a b i
+    rw [mem_unitsFiltration_iff, toMul_sub, ← Ideal.mul_unit_mem_iff_mem _ (b.toMul).isUnit,
+      sub_mul, one_mul, div_eq_mul_inv, Units.val_mul, mul_assoc, Units.inv_mul, mul_one]
+  obtain ⟨x, hx⟩ := IsPrecomplete.prec (I := 𝓂[L]) inferInstance
+    (f := fun i => (((f i).toMul : 𝒪[L]ˣ) : 𝒪[L])) fun {i j} hij => by
+      rw [Ideal.smodEq_pow_smul_top_iff, ← neg_mem_iff, neg_sub]
+      exact (key _ _ _).1 (hf hij)
+  have h1 : x - (((f 1).toMul : 𝒪[L]ˣ) : 𝒪[L]) ∈ 𝓂[L] := by
+    rw [← neg_mem_iff, neg_sub, ← pow_one 𝓂[L], ← Ideal.smodEq_pow_smul_top_iff]
+    exact hx 1
+  have hxu : IsUnit x := by
+    simpa using IsLocalRing.isUnit_add_of_mem_maximalIdeal ((f 1).toMul).isUnit h1
+  refine ⟨Additive.ofMul hxu.unit, fun i => (key _ _ _).2 ?_⟩
+  rw [toMul_ofMul, IsUnit.unit_spec, ← Ideal.smodEq_pow_smul_top_iff]
+  exact hx i
+
+/-- **Tate-triviality from a complete filtration.** Let `G` be finite and `M` a `G`-module with a
+decreasing filtration `F` by subrepresentations, `F 0 = ⊤`, which is separated and complete. If
+every graded piece `Fᵢ / Fᵢ₊₁` is Tate-trivial, then so is `M`: for each subgroup `H` the filtration
+restricts to `H`, so `Hⁿ(H, M) = 0` for `n ≥ 1` by
+`groupCohomology.isZero_of_isComplete_filtration`, and the vanishing criterion
+`groupCohomology.tateTrivial_of_groupCohomology_vanishing` concludes. -/
+-- blueprint: thm:exists-tateTrivial-units-subgroup
+theorem _root_.groupCohomology.tateTrivial_of_isComplete_filtration {G : Type} [Group G]
+    [Finite G] (M : Rep ℤ G)
+    (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
+    (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
+    (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
+      ∃ x : M, ∀ i, f i - x ∈ F i)
+    (hgr : ∀ i, groupCohomology.TateTrivial ((F i).subquotientRep (F (i + 1)))) :
+    groupCohomology.TateTrivial M := by
+  refine groupCohomology.tateTrivial_of_groupCohomology_vanishing M fun H n hn => ?_
+  let FH : ℕ → Subrepresentation (Rep.res H.subtype M).ρ := fun i =>
+    ⟨(F i).toSubmodule, fun h _ hv => (F i).apply_mem_toSubmodule h hv⟩
+  have : NeZero n := ⟨hn.ne'⟩
+  refine groupCohomology.isZero_of_isComplete_filtration (Rep.res H.subtype M) FH ?_ ?_ hsep
+    hcomplete n hn fun i => ?_
+  · exact Subrepresentation.toSubmodule_injective
+      ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)
+  · intro i j hij
+    exact hF hij
+  · have := hgr i H n
+    exact this.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ n).symm
+
+/-- If `A` is Tate-trivial and `f : H →* G` is injective, then `Hⁿ(H, A) = 0` for `n ≥ 1`
+(`H ≅ f(H)` is a subgroup of `G`). -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem _root_.groupCohomology.TateTrivial.isZero_groupCohomology_res {G : Type} [Group G]
+    [Finite G] {A : Rep ℤ G} (hA : groupCohomology.TateTrivial A) {H : Type} [Group H]
+    (f : H →* G) (hf : Function.Injective f) (n : ℕ) (hn : 0 < n) :
+    Limits.IsZero (groupCohomology (Rep.res f A) n) := by
+  have : NeZero n := ⟨hn.ne'⟩
+  have h := (hA f.range n).of_iso
+    (TateCohomology.tateCohomologyIsoGroupCohomology (Rep.res f.range.subtype A) n).symm
+  exact h.of_iso (groupCohomology.mapIso (MonoidHom.ofInjective hf) (LinearEquiv.refl ℤ _)
+    (fun _ => rfl) n)
+
+/-- Tate-triviality is transported along an injective group homomorphism `f : G →* G'` and an
+isomorphism `A ≅ f^* B`: if `B` is Tate-trivial, so is `A`. -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem _root_.groupCohomology.TateTrivial.of_iso_res {G G' : Type} [Group G] [Finite G]
+    [Group G'] [Finite G'] {B : Rep ℤ G'} (hB : groupCohomology.TateTrivial B) (f : G →* G')
+    (hf : Function.Injective f) {A : Rep ℤ G} (e : A ≅ Rep.res f B) :
+    groupCohomology.TateTrivial A :=
+  groupCohomology.tateTrivial_of_groupCohomology_vanishing A fun H n hn =>
+    (hB.isZero_groupCohomology_res (f.comp H.subtype) (hf.comp Subtype.val_injective) n hn).of_iso
+      ((groupCohomology.functor ℤ H n).mapIso ((Rep.resFunctor H.subtype).mapIso e))
+
 /-- **Units are cohomologically trivial**: for `L / K` finite unramified, `𝒪[L]ˣ` is
 Tate-trivial, i.e. `Ĥ^q(H, 𝒪[L]ˣ) = 0` for every subgroup `H ≤ Gal(L/K)` and every `q ∈ ℤ`. -/
 -- blueprint: thm:units-cohomologically-trivial
 theorem IsUnramified.tateTrivial_integerUnits (h : IsUnramified K L) :
-    groupCohomology.TateTrivial (integerUnitsRep K L) :=
-  sorry
+    groupCohomology.TateTrivial (integerUnitsRep K L) := by
+  -- the graded pieces are `ℓˣ` and `ℓ` along `Gal(L/K) ≃* Gal(ℓ/k)`, both Tate-trivial
+  let : Field (𝒪[K] ⧸ 𝓂[K]) := Ideal.Quotient.field _
+  let : Field (𝒪[L] ⧸ 𝓂[L]) := Ideal.Quotient.field _
+  have hinj := (h.galResidueHom_bijective K L).1
+  refine groupCohomology.tateTrivial_of_isComplete_filtration _ (unitsFiltration K L)
+    (unitsFiltration_zero K L) (unitsFiltration_antitone K L)
+    (eq_zero_of_forall_mem_unitsFiltration K L) (exists_forall_sub_mem_unitsFiltration K L)
+    fun i => ?_
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · exact (FiniteField.tateTrivial_units _ _).of_iso_res _ hinj
+      (h.unitsFiltrationGradedZeroIso K L)
+  · exact (IsGalois.tateTrivial_ofAlgebraAut _ _).of_iso_res _ hinj
+      (h.unitsFiltrationGradedSuccIso K L i hi)
 
 /-- For `L / K` unramified, every unit of `𝒪[K]` is the norm of a unit of `𝒪[L]`:
 `N_{L/K}(𝒪[L]ˣ) = 𝒪[K]ˣ`. -/
@@ -496,6 +610,23 @@ theorem IsUnramified.norm_units_surjective (h : IsUnramified K L) (u : 𝒪[K]ˣ
     ∃ w : 𝒪[L]ˣ, Algebra.norm K ((w : 𝒪[L]) : L) = ((u : 𝒪[K]) : K) :=
   sorry
 
+/-- For `L / K` unramified and `n ≥ 1`, `v_L` induces an isomorphism on `Hⁿ`: in the long exact
+sequence of `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0`, the neighbouring groups `Hⁿ(𝒪[L]ˣ)` and `Hⁿ⁺¹(𝒪[L]ˣ)`
+vanish by `LocalField.IsUnramified.tateTrivial_integerUnits`. -/
+-- blueprint: thm:units-unramified-iso
+theorem IsUnramified.isIso_map_unitsShortComplex_g (h : IsUnramified K L) (n : ℕ) (hn : 0 < n) :
+    IsIso ((groupCohomology.functor ℤ Gal(L/K) n).map (unitsShortComplex K L).g) := by
+  have hT := h.tateTrivial_integerUnits K L
+  have hX := unitsShortComplex_shortExact K L
+  have hz : ∀ m, 0 < m → Limits.IsZero (groupCohomology (unitsShortComplex K L).X₁ m) :=
+    fun m hm => hT.isZero_groupCohomology_res (MonoidHom.id _) Function.injective_id m hm
+  have hmono : Mono ((groupCohomology.functor ℤ Gal(L/K) n).map (unitsShortComplex K L).g) :=
+    (groupCohomology.mapShortComplex₂_exact hX n).mono_g ((hz n hn).eq_of_src _ _)
+  have hepi : Epi ((groupCohomology.functor ℤ Gal(L/K) n).map (unitsShortComplex K L).g) :=
+    (groupCohomology.mapShortComplex₃_exact hX (rfl : n + 1 = n + 1)).epi_f
+      ((hz (n + 1) n.succ_pos).eq_of_tgt _ _)
+  exact isIso_of_mono_of_epi _
+
 /-- For `L / K` unramified and `n ≥ 1`, the valuation `v_L : Lˣ → ℤ` induces an isomorphism
 `Hⁿ(Gal(L/K), Lˣ) ≅ Hⁿ(Gal(L/K), ℤ)`. -/
 -- blueprint: thm:units-unramified-iso
@@ -503,7 +634,8 @@ noncomputable def IsUnramified.groupCohomologyUnitsIso (h : IsUnramified K L) (n
     (hn : 0 < n) :
     groupCohomology (Rep.ofAlgebraAutOnUnits K L) n ≅
       groupCohomology (Rep.trivial ℤ Gal(L/K) ℤ) n :=
-  -- the map is induced by `v_L`; that it is an isomorphism is the content of the node
-  @asIso _ _ _ _ ((groupCohomology.functor ℤ Gal(L/K) n).map (unitsShortComplex K L).g) sorry
+  -- the map is induced by `v_L`; it is an isomorphism by the long exact sequence
+  @asIso _ _ _ _ ((groupCohomology.functor ℤ Gal(L/K) n).map (unitsShortComplex K L).g)
+    (h.isIso_map_unitsShortComplex_g K L n hn)
 
 end LocalField

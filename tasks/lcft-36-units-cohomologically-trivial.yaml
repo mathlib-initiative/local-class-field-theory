@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-36-units-cohomologically-trivial
 title: "Node 2: 𝒪_Lˣ is Tate-trivial for L/K unramified; H^n(Lˣ) ≅ H^n(ℤ)"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-31-units-split
@@ -82,3 +82,16 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Session 1 (lcft-36): both headline sorries closed, axiom-clean; census 38 -> 36.
+  - `IsUnramified.tateTrivial_integerUnits`: unit filtration is ⊤ at 0, antitone, separated
+    (Krull, `Ideal.iInf_pow_eq_bot_of_isLocalRing`) and complete (`IsAdicComplete 𝓂[L] 𝒪[L]`);
+    graded pieces Tate-trivial via `FiniteField.tateTrivial_units` / `IsGalois.tateTrivial_ofAlgebraAut`
+    transported along the injective `galResidueHom` (new `groupCohomology.TateTrivial.of_iso_res`,
+    `TateTrivial.isZero_groupCohomology_res`, via Mathlib `groupCohomology.mapIso`); then
+    `groupCohomology.tateTrivial_of_isComplete_filtration`.
+  - `groupCohomology.tateTrivial_of_isComplete_filtration` MOVED (verbatim, now `_root_`-qualified)
+    from `InvariantMap/Order.lean` into `UnitsCohomology/Basic.lean` (Order imports Basic; needed
+    upstream of it). No other change to Order.lean.
+  - `IsUnramified.groupCohomologyUnitsIso`: IsIso proved in helper
+    `IsUnramified.isIso_map_unitsShortComplex_g` from the long exact sequence (mono/epi from the
+    vanishing of `Hⁿ(𝒪[L]ˣ)`, `Hⁿ⁺¹(𝒪[L]ˣ)`). Blueprint nodes marked `\leanok`. No new debt.
