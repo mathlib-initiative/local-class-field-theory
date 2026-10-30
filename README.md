@@ -42,4 +42,5 @@ lake build
 ## Status
 
 Early. The root module currently re-exports the CFT_clean class-formations aggregator (dependency
-wiring proven green); the mathematical spine is being authored blueprint-first.
+wiring proven green). The blueprint DAG of the NSW route (`blueprint/src/content.tex`) is authored
+and fixes the Lean declaration names; the sorried Lean scaffold that realises it comes next.

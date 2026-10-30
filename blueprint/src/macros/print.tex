@@ -1,0 +1,19 @@
+% Macros used only by the printed (PDF) version. Each one must have a counterpart provided by the
+% leanblueprint plasTeX plugin in the web version.
+%
+% Dummy versions of the plasTeX-only macros so that the PDF compiler ignores them.
+\newcommand{\lean}[1]{}
+\newcommand{\discussion}[1]{}
+\newcommand{\leanok}{}
+\newcommand{\mathlibok}{}
+\newcommand{\notready}{}
+% Make sure the arguments of \uses and \proves are real labels, by referencing them invisibly:
+% an undefined label in a \uses{} produces an "undefined reference" warning in the PDF build.
+\ExplSyntaxOn
+\NewDocumentCommand{\uses}{m}
+ {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+  \ignorespaces}
+\NewDocumentCommand{\proves}{m}
+ {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+  \ignorespaces}
+\ExplSyntaxOff

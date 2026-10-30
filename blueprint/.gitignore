@@ -1,0 +1,11 @@
+# leanblueprint build outputs
+/web/
+/print/
+/src/*.aux
+/src/*.log
+/src/*.out
+/src/*.toc
+/src/*.fls
+/src/*.fdb_latexmk
+/lean_decls
+/src/*.paux

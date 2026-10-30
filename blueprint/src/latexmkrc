@@ -1,0 +1,3 @@
+# latexmk configuration for the printed blueprint (used by `leanblueprint pdf`).
+$pdf_mode = 1;
+$out_dir = '../print';

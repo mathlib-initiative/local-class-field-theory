@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-00-blueprint
 title: "Author the leanblueprint DAG for the NSW cohomological route to local class field theory"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -64,3 +64,36 @@ notes: |
   The blueprint README (blueprint/README.md) states the \lean{}/\uses{} convention and gives a
   worked node example. CFT_clean's own blueprint (at /tmp/reshape-proof, referenced in its source as
   `-- blueprint.tex cf:...`) is the house style to match.
+
+  Session 2026-10-30 (worker): DONE. leanblueprint project set up under blueprint/ (content.tex,
+  web.tex, print.tex, macros/{common,web,print}.tex, plastex.cfg, extra_styles.css, latexmkrc,
+  .gitignore). Verified: the PDF builds with pdflatex with ZERO undefined references (print macros
+  \ref-check every \uses edge), and `plastex -c plastex.cfg web.tex` (leanblueprint 3.1 plugins)
+  builds the HTML + dep_graph_document.html. A script check confirmed: unique labels, every \uses
+  resolves, the graph is acyclic, no \lean name repeated, no umbrella namespace.
+  Graph: 96 nodes; 18 are \leanok (reused from Mathlib / CFT_clean: IsNonarchimedeanLocalField,
+  krullTopology, InfiniteGalois.isOpen_iff_finite, Rep.ofAlgebraAutOnUnits, layerCohH*/layerInf/
+  layerRes/layerIndex, cyclicTarget & co, tateProfinite, TateTrivial/herbrandG, cyclic_periodicity,
+  injective_tateInflation_two/range_tateInflation_two_eq_ker_res, IsClassModule, FormationModule,
+  rec/recMul/rec_ker, finiteRec, nakayamaTateProfinite, H1ofAutOnUnitsUnique, IsGalois.normalBasis,
+  FiniteField.unitsMap_norm_surjective); 78 nodes name 94 NEW Lean decls for lcft-01 to realise.
+  Key design decisions recorded in rem:lean-conventions (content.tex):
+   * G_K = Gal(SeparableClosure K / K), NOT Field.absoluteGaloisGroup (AlgebraicClosure): char-p
+     local fields are imperfect; the Galois correspondence and (K^sep)^x^{G_K} = K^x need Galois.
+   * K : Type (universe 0) because ClassFieldTheory.rec needs G : Type.
+   * Finite extensions live in an ambient separable closure Omega ([IsSepClosure K Omega]) as
+     IntermediateField K Omega; the formation module uses Omega = K^sep, base field F_U.
+   * One general change-of-layer map groupCohomology.galoisUnitsMap (inf = case L=K, res = case
+     M=N) + functoriality; the whole compatibility story reduces to the single unramified node
+     thm:inv-unramified-map (inv_{N/L} o map = [L:K] * inv_{M/K}) + thm:inv-characterization.
+   * Layer bridge SeparableClosure.layerCohH2UnitsIso / layerCohH1UnitsIso (+ _inf/_res) connects
+     CFT_clean's layerCohH* to Galois cohomology of finite subextensions.
+   * Order bound via the abstract node groupCohomology.natCard_H2_dvd_of_cyclic_layers (Sylow +
+     p-group induction with degree-2 inf-res), cyclic case via Herbrand quotients
+     (h(O_L^x)=1 from an open Tate-trivial unit subgroup built from a normal basis).
+  Flags for later tasks: thm:local-reciprocity-unramified carries a sign-convention remark
+  (rem:sign-convention) to check against CFT_clean's finiteRec orientation; thm:universal-norms-
+  trivial (existence theorem) is a deliberately coarse off-critical-path node to be expanded into
+  its own sub-graph before any proof attempt; finite-module local Tate duality is out of scope
+  (rem:finite-tate-duality, not anchored). No Lean changed; census stays 0; gate PASS.
+
