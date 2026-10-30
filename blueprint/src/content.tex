@@ -486,6 +486,7 @@ For open $V \le U$, $[U:V] = [F_V:F_U]$; in particular $[U:V] \neq 0$
 \label{def:galois-units-map}
 \lean{groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom}
 \uses{def:galois-units-rep}
+\leanok
 Let $K \subseteq L$ and $K \subseteq M \subseteq N$ be fields with $M/K$ and $N/L$ Galois and
 $M \subseteq N$ compatibly over $K$ (in practice: intermediate fields of $\Omega$ with
 $L \subseteq N$). Restriction $\Gal(N/L)\to\Gal(M/K)$, $\sigma\mapsto\sigma|_M$ (\texttt{galoisRestrictHom}; only
@@ -501,10 +502,19 @@ the inclusion $M^\times\hookrightarrow N^\times$ form a compatible pair and indu
 \label{thm:galois-units-map-comp}
 \lean{groupCohomology.galoisUnitsMap_comp}
 \uses{def:galois-units-map}
+\leanok
 $\mathrm{map}_{N/L \to N'/L'} \circ \mathrm{map}_{M/K \to N/L} = \mathrm{map}_{M/K\to N'/L'}$
 whenever both sides are defined. In particular inflation commutes with restriction:
 $\res \circ \infl = \mathrm{map} = \infl\circ\res$ in the evident squares.
 \end{theorem}
+
+\begin{proof}
+\leanok
+By functoriality of \texttt{groupCohomology.map} (\texttt{groupCohomology.map\_comp}) it suffices to
+compare the compatible pairs: restriction is transitive, $(\sigma|_N)|_M = \sigma|_M$ (both sides agree
+after the injection $M\hookrightarrow N'$), and the coefficient inclusions compose,
+$M^\times\hookrightarrow N^\times\hookrightarrow N'^\times$ being $M^\times\hookrightarrow N'^\times$.
+\end{proof}
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
