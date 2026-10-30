@@ -800,6 +800,37 @@ value should be 89), `dashboard/SUMMARY.md`, and `TechDebt.md` (both sides appen
 The Lean files and `content.tex` auto-merge. To resolve: regenerate the dashboard, set the baseline
 from the census, and keep both log entries.
 
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the merge with `main` (verdict approve)
+
+**Scope.** The branch is the approved revision (`2fdf523` + ledger `04ce074`) plus operator merge
+`3eeec26`, which brings in lcft-14 (`c2ad5a6`, `5349243`). `origin/main` is now `0583c5b`, so
+`origin/main...HEAD` shows only lcft-10's own change: `Foundations/Basic.lean`, the two
+`content.tex` nodes, baseline, dashboard, task file, ledger. The reviewer checked the merge
+resolution. Lean files and `content.tex` auto-merged with no hand edits. `scripts/.sorry-baseline`
+is 89 (= 93 − 4, census-verified). `dashboard/SUMMARY.md` regenerates byte-identically. Both log
+entries are kept here, and the mirror table above already carries the post-merge numbers. Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (296 decls swept, 113 reach `sorryAx`; every sorry
+anchored; 86 standard-linter notices, all `declaration uses 'sorry'`). A standalone
+`lake env lean` of `Foundations/Basic.lean` produces no warning in the valuation section other
+than sorry warnings, and those all come from later decls.
+
+**Re-checked.** The four pinned signatures (`addVal`, `addVal_integer`, `addVal_surjective`,
+`ker_addVal`) are unchanged from the scaffold and faithful to `def:normalized-valuation` /
+`thm:addVal-surjective-ker`. `addVal` is the blueprint's explicit construction. The helpers
+(`addValFun`, `addValFun_div`, `addVal_div`, `addVal_sub_addVal_eq`) are anchored, sorry-free, and
+have docstrings. No cohomology is involved, so the stack check is vacuous. No copied text.
+
+**Debt.** Added: none. Removed: none in this step (the `ker_addVal` soft pair was already retired
+in `2fdf523`). **Net delta (this step):** strict 0 → 0, soft 2 → 2 (both lcft-14's, in
+`Foundations.Layers`, annotated removable). Frontier for the merged tree: 93 (main) → 89.
+`annotations.json` is unchanged and consistent with the mirror table.
+
+**Lesson.** When a branch is approved and then merged with `main` before landing, a re-review only
+needs three checks. First, the Lean diff against the new `origin/main` must be exactly the
+approved change. Second, the generated files (baseline, `SUMMARY.md`) must match a fresh
+regeneration, not a hand edit. Third, the ledger merge must keep both sides' log entries.
+
 ---
 
 # Part IV — Mathlib TODOs
