@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-01-scaffold` at commit `a4f39be`. Modules
-scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-02-nodetasks` at commit `2b2e39a` (no Lean change
+since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
+modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -542,6 +543,50 @@ node:
 into obligations moved some sorries around, and layerInv/H2TrivialIntAddEquiv each lost one.
 In exchange, every downstream statement now refers to a specific map. Part II records the
 patterns that worked. Next time, scaffold *defined-as* maps this way from the first commit.
+
+
+### 2026-10-30 — task lcft-02-nodetasks (review; verdict request_changes)
+
+**Scope.** Commit `2b2e39a` adds task YAMLs only: 44 proof tasks `tasks/lcft-1x..9x-*.yaml` and
+the `lcft-02` notes. **No Lean, blueprint, or baseline change.** The branch is stacked on the
+approved but unmerged `lcft-01` commits, so `origin/main...HEAD` also shows the scaffold. That
+part was reviewed under `lcft-01` (entries above) and was not re-reviewed here. Gate re-run by
+the reviewer: `LOCAL-CFT GATE PASS`. 281 decls were swept and 129 reach `sorryAx`. Frontier:
+98 → 98.
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0.
+`annotations.json` is unchanged (empty, correct).
+
+**What the reviewer checked mechanically.** Scripts reuse `dashboard/generate.py`'s
+comment-stripper and `nearest_decl`:
+- *Coverage.* 95 sorried decls carry 98 textual sorries. Each one appears in exactly one task's
+  "Sorries to ratchet down" list, with the right count. The listed counts sum to 98.
+- *DAG.* All `\uses{}` edges were parsed from `content.tex`, mapped to their owning tasks, and
+  compared with `depends_on`. Some nodes are sorry-free but not `\leanok`, so they have no owning
+  task. Their edges were traced *through* those nodes. One real edge is missing even after the
+  transitive closure of `depends_on`: `lcft-52` (`exists_tateTrivial_unitsSubgroup`) states over
+  `integerUnitsRep`. That uses `integerMulSemiringAction`, which uses `algEquiv_vle_iff`, which is
+  sorried and owned by `lcft-11`. Nothing else is missing.
+- *Schema.* `tend-task verify tasks` reports the set as valid. Priorities match the stated spine.
+- *Critical path.* The worker claims a depth of 16 (15 to `lcft-90`). The reviewer's
+  longest-path computation over `depends_on` agrees.
+
+**Gap found.** Twelve nodes are not `\leanok` and have zero sorries of their own. None of the 44
+tasks is told to `\leanok` them once their dependencies land: `def:ram-inertia`, `def:unramified`,
+`def:units-rep`, `def:galois-units-map`, `def:unramified-of-degree`, `def:max-unramified`,
+`def:integer-units-rep`, `thm:h2-int-hom`, `def:layer-inv`, `def:local-reciprocity`,
+`def:universal-norm-subgroup`, `def:tate-nakayama-duality`. `lcft-80` exists for exactly this job
+on node 7, so the omission is inconsistent with the task set's own design.
+
+**Lesson (task authoring).** When `depends_on` is derived from `\uses{}`, a sorry-free
+*definition* node is not a dependency sink. Its Lean value can still reach `sorryAx` through an
+instance or a sorried lemma, so its edges must be traced through it to the owning tasks of
+whatever it uses. A per-node "owner" map that skips such nodes silently drops edges. The drop is
+hidden whenever another edge happens to imply the missing one, which held here for 8 of 9 cases.
+It is exposed when nothing else does, as with `lcft-52`. Next time, compute the edges over the
+transitive closure through unowned nodes, and give each unowned non-`\leanok` node a
+certification owner.
 
 ---
 
