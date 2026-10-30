@@ -61,6 +61,15 @@
         "worker follow-up: apply the verified rw/exact (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Unramified.MaximalUnramified::change::exists_isSplittingField_finrank_eq": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-23, e0cfa29). In hx : aeval x f = 0, after apply Subtype.ext, `change (𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0` only unfolds aeval and the subtype coercion so hom_eval₂ fires. Reviewer-verified (scratch copy of MaximalUnramified.lean, no new warnings): hoist hcomp above apply Subtype.ext and use `rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, hcomp, ← eval₂_map, ← eval_map]`; `exact hθF` unchanged.",
+      "needs": [
+        "worker follow-up: apply the verified rw (not applied in review: reviewer write scope excludes Lean)"
+      ],
+      "date": "2026-10-30"
     }
   }
 }
