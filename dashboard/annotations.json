@@ -56,6 +56,15 @@
         "worker follow-up: apply the verified rw (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Unramified.MaximalUnramified::change::zpow_frobeniusMaximalUnramified_apply": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft, 2 sites (lcft-25, b7ba12e). In the ad-hoc subgroup H = {(σ, τ) | ∀ x, σ (ι x) = τ x}, the mul_mem'/inv_mem' fields open with `change ((a.1 * b.1) (ι x) : Ω) = …` / `change ((a.1⁻¹) (ι x) : Ω) = …`, which only push Prod.fst/Prod.snd through * and ⁻¹. Reviewer-verified (scratch copy of MaximalUnramified.lean, `lake env lean` with the lakefile's linter options, axiom-clean): mul_mem' → `rw [Prod.fst_mul, Prod.snd_mul, AlgEquiv.mul_apply, AlgEquiv.mul_apply, this]`; inv_mem' → `have : a.1 (ι (a.2⁻¹ x)) = ι x := Subtype.ext ((ha _).trans (congrArg Subtype.val (a.2.apply_symm_apply x)))` (split over two lines; also retires the non-terminal `by simp; rfl`) then `rw [Prod.fst_inv, Prod.snd_inv, ← this, AlgEquiv.aut_inv, AlgEquiv.aut_inv]`, closing `exact` unchanged.",
+      "needs": [
+        "worker follow-up: requested in the lcft-25 review (reviewer write scope excludes Lean)"
+      ],
+      "date": "2026-10-30"
     }
   }
 }

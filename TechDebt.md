@@ -36,16 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the merge of `main` (lcft-22 + lcft-23, census 44) into
-`lcft-24-unramified-compositum` (worker commits `a16597c`/`5aacf19`); dashboard regenerated on the
-merged tree (merge `ccdc0b6`) and re-verified byte-identical at the post-merge re-review. Census
-42 = 53 − 5 (lcft-22, Unramified.Basic 7 → 2) − 4 (lcft-23, Unramified.MaximalUnramified 9 → 5)
-− 2 (lcft-24, Unramified.Basic 2 → 0). Baseline tightened to 42. Modules scanned: 17 (root
-aggregator + 16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-30, at the review of `lcft-25-max-unramified` (worker commit `b7ba12e`, on
+top of the lcft-24 merge `be690a1`); dashboard regenerated on the branch tree, byte-identical to
+the committed one. Census 38 = 42 (lcft-24 merge) − 4 (lcft-25, Unramified.MaximalUnramified
+5 → 1). Baseline 38 on this branch. Local `main` has since moved to 41 (lcft-52); the branch has
+not yet merged it. Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 42 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 38 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Unramified.MaximalUnramified 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,11 +53,24 @@ aggregator + 16 content modules; 7 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 9 | 5 | Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | — |
+| change / convert *(soft)* | 11 | 5 | Foundations.Layers 3 · Unramified.MaximalUnramified 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: nine sites under eight keys,
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites under nine keys,
 all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
 replacement:
+- `LocalClassFieldTheory.Unramified.MaximalUnramified::change::zpow_frobeniusMaximalUnramified_apply`
+  (2 sites; lcft-25, `b7ba12e`). Inside the ad-hoc subgroup
+  `H = {(σ, τ) | ∀ x, σ (ι x) = τ x}`, the `mul_mem'` and `inv_mem'` fields each open with
+  `change ((a.1 * b.1) (ι x) : Ω) = …` / `change ((a.1⁻¹) (ι x) : Ω) = …`. These only push
+  `Prod.fst`/`Prod.snd` through `*` and `⁻¹`. Reviewer-verified (scratch copy of
+  `MaximalUnramified.lean`, `lake env lean` with the lakefile's linter options, axiom-clean):
+  `mul_mem'`: drop the `change`, use
+  `rw [Prod.fst_mul, Prod.snd_mul, AlgEquiv.mul_apply, AlgEquiv.mul_apply, this]`; `inv_mem'`:
+  `have : a.1 (ι (a.2⁻¹ x)) = ι x :=` / `Subtype.ext ((ha _).trans (congrArg Subtype.val
+  (a.2.apply_symm_apply x)))` (on two lines; this also retires the fragile non-terminal
+  `by simp; rfl`), then
+  `rw [Prod.fst_inv, Prod.snd_inv, ← this, AlgEquiv.aut_inv, AlgEquiv.aut_inv]` and the same closing
+  `exact`. Requested in the lcft-25 review.
 - `LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict` (lcft-24, `a16597c`). The
   closing `convert h using 1` turns the goal `⟨algebraMap M N ↑(τ • x - x ^ q ^ f), _⟩ ∈ 𝓂[N]`
   into `h : Frob_{N/L} • ⟨algebraMap M N x, _⟩ - ⟨…⟩ ^ q ^ f ∈ 𝓂[N]`, leaving the element
@@ -153,7 +165,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch, 36 at `b7ba12e` on the lcft-25 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -368,11 +380,12 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     will later have to match.
 - **Existential sorry-valued data that is still open (honest, but watch it).** These have a bare
   `:= sorry` value (`addVal` is no longer on this list: lcft-10 built it, see the "Soft debt"
-  and Part III lcft-10 notes): `inv`, `brauerAddEquiv`,
-  `frobeniusMaximalUnramified`, `galMaximalUnramifiedEquivZHat`. Each is pinned by an anchored
+  and Part III lcft-10 notes): `inv`, `brauerAddEquiv`. Each is pinned by an anchored
   spec: `inv_eq_invUnramified_of_inf_eq`,
-  `brauerAddEquiv_apply_layer`, `frobeniusMaximalUnramified_apply`, and `_frobenius` with
-  continuity. (`valuativeRelOfFinite` left this list at lcft-11, `5d9571b`: it is now the
+  `brauerAddEquiv_apply_layer`. (`frobeniusMaximalUnramified` and `galMaximalUnramifiedEquivZHat`
+  left this list at lcft-25, `b7ba12e`: the first is the explicit glueing of the compatible
+  `Frob_{Kₙ/K}` by `Subalgebra.iSupLift`, the second the inverse of the continuous bijection
+  `Ẑ → Gal(Kⁿʳ/K)`, `k ↦ Frob ^ k`, from `ProfiniteCompletion.lift`.) (`valuativeRelOfFinite` left this list at lcft-11, `5d9571b`: it is now the
   explicit relation `x ≤ᵥ y ↔ N_{L/K} x ≤ᵥ N_{L/K} y`, with spec `vle_valuativeRelOfFinite_iff :=
   Iff.rfl`. That is the right way to retire existential data. Give the blueprint's formula as the
   value, put the hard property, here the ultrametric inequality, into a `Prop` field, and the spec
@@ -381,6 +394,19 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   the iso's *existence* is used downstream (cohomology computations), so the statement is
   honest. But the proof task for `thm:units-split` / `thm:units-filtration-graded` should build
   the docstring's map, or drop the formula from the docstring (task follow-up (c)).
+
+- **A numeral in a pinned statement can elaborate in the wrong type (lcft-25).** The scaffold
+  pinned `galMaximalUnramifiedEquivZHat_frobenius` as `… = etaFn (GrpCat.of (Multiplicative ℤ))
+  (Multiplicative.ofAdd 1)`. The expected argument type `↑(GrpCat.of (Multiplicative ℤ))` unifies
+  with `Multiplicative ?α` at `?α := ↑(GrpCat.of (Multiplicative ℤ))`, so `1` is the *group
+  identity* `ofAdd 0`, and the right-hand side is `1 ∈ Ẑ`. The statement then says `Frob = 1`,
+  which is false (`frobeniusMaximalUnramified_ne_one`). The reviewer confirmed this with
+  `pp.explicit` (`@OfNat.ofNat ↑(GrpCat.of …) 1 (One.toOfNat1 instOneMultiplicativeOfZero)`), and
+  a scratch disproof compiles. The census counted it as an honest hole for the whole scaffold
+  lifetime. *Next time:* in any statement that feeds a numeral to `Multiplicative.ofAdd`/
+  `Additive.ofMul` (or any `Equiv` between type synonyms), ascribe the numeral's type
+  (`Multiplicative.ofAdd (1 : ℤ)`). When reviewing a scaffold, `#check` the statement with
+  `set_option pp.explicit true` for every numeral sitting under a type-synonym coercion.
 
 ### Soft debt: `change` before a lemma application
 
@@ -4625,6 +4651,61 @@ soft 9 sites in 5 modules.
 branch (main 8 + lcft-24's `convert` 1). **Frontier:** 42 (lcft-24's own contribution is −2).
 The soft `Unramified.Basic::convert::frobenius_restrict` is still open as a worker follow-up, with
 the reviewer-verified `refine Eq.subst …` replacement recorded in the annotation.
+
+### 2026-10-30 — task lcft-25-max-unramified (review; verdict request_changes)
+
+**Scope.** Worker commit `b7ba12e` on top of the lcft-24 merge `be690a1`. It touches
+`Unramified/MaximalUnramified.lean` (four of the five node bodies filled, plus 22 sorry-free
+anchored helpers), `content.tex` (`def:max-unramified` gets `\leanok`, the helper `\lean{}` list
+of `thm:gal-max-unramified`, and a new proof environment), the baseline 42 → 38, the dashboard and
+the task file. The branch has **not** merged the current local `main` (lcft-52, baseline 41).
+
+**Gate.** `LOCAL-CFT GATE PASS` on the branch: 495 decls swept, 47 reach `sorryAx`, census 38 ≤
+baseline 38, every sorry anchored, naming lint OK, 36 standard-linter notices (all `declaration
+uses 'sorry'`; a direct `lake env lean` with the lakefile's options shows exactly one warning on
+the module, the `_frobenius` sorry). Scratch `#print axioms` gives `[propext, Classical.choice,
+Quot.sound]` for `maximalUnramified`, `isGalois_maximalUnramified`,
+`frobeniusMaximalUnramified_apply`, `galMaximalUnramifiedEquivZHat` and
+`galMaximalUnramifiedEquivZHat_apply_frobenius`.
+
+**Statement finding (decisive).** The worker's claim is correct. The pinned
+`galMaximalUnramifiedEquivZHat_frobenius` elaborates `Multiplicative.ofAdd 1` with `1 = ofAdd 0`,
+so it states `e Frob = 1`. That is false: the reviewer re-ran the worker's scratch disproof (via
+`frobeniusMaximalUnramified_ne_one`) and it compiles. The worker followed protocol: signature
+untouched, obstruction in `notes:`, the correct statement proved as
+`galMaximalUnramifiedEquivZHat_apply_frobenius`. The reviewer authorises the re-pin
+`Multiplicative.ofAdd (1 : ℤ)`, which matches the blueprint text "Frob ↦ 1" in multiplicative
+`Ẑ`. It is verified in a scratch copy: body `galMaximalUnramifiedEquivZHat_apply_frobenius K Ω`,
+axiom-clean, census −1. See the new Part II note "A numeral in a pinned statement…".
+
+**Checks.** The other new statements are faithful to `thm:gal-max-unramified`/`def:max-unramified`.
+Values are the blueprint's explicit constructions, not `Classical.choice` isos. Stack: n/a (no
+cohomology in node 1). No copying, and no Lubin–Tate. The proofs are genuine: density + compactness
+for surjectivity, and `ord Frob_{Kₙ/K} = n` for injectivity.
+
+**Debt added:** soft +2, `Unramified.MaximalUnramified::change::zpow_frobeniusMaximalUnramified_apply`
+(the `mul_mem'`/`inv_mem'` fields of the ad-hoc subgroup). Annotated `removable:true` with a
+reviewer-verified `rw [Prod.fst_mul, Prod.snd_mul, …]`/`rw [Prod.fst_inv, Prod.snd_inv, …]`
+replacement (dashboard mirror, open items). The worker had not annotated them. Also a fragile
+non-terminal `by simp; rfl` in `inv_mem'` (not scanned), retired by the same replacement. Strict
++0. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 9 → 11. **Frontier:** 42 → 38 (−4),
+and → 37 once the re-pin lands (36 after merging `main`'s lcft-52).
+
+**Where the difficulty lay.** It was the statement, not the mathematics. Every listed goal was in
+reach. The one left sorried is false as elaborated, and per protocol only review may change a
+pinned signature.
+
+**Lessons (field notes).**
+- *Glueing over a directed union of intermediate fields.* `Subalgebra.iSupLift` on the
+  `toSubalgebra`s, with `IntermediateField.toSubalgebra_iSup_of_directed` for the `≤ ⊤` side. The
+  result is bijective by `Algebra.IsAlgebraic.algHom_bijective`, which gives the `AlgEquiv`.
+- *Independence of the local-field structure on `Kₙ`.* Prove `Frob_{Kₙ/K} x = x ^ q` on the
+  generating roots of `X ^ (q ^ m) - X` (`frobenius_apply_of_pow_eq_self`), then apply
+  `IntermediateField.adjoin_algHom_ext`. Reuse this rather than fixing one instance globally.
+- *`Ẑ ≃ Gal` from the universal property.* `ProfiniteCompletion.lift` + `lift_eta` gives the
+  map. `isCompact_range … |>.isClosed` + density gives surjectivity, and `denseRange` of `ℤ` plus
+  an open fibre gives injectivity. `Continuous.homeoOfEquivCompactToT2` gives the topological
+  inverse.
 
 ---
 
