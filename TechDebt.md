@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-30-valuation-ses`) into the
-`lcft-16-layer-coeff-iso` branch; dashboard regenerated on the merged tree. Census 69 = 72 on
+*Last synced: 2026-10-30, reviewer re-review of the worker merge `2f30096` of `main` (after
+`lcft-30-valuation-ses`) into the `lcft-16-layer-coeff-iso` branch; dashboard regenerated on the
+merged tree by the reviewer, no diff. Census 69 = 72 on
 `main` − 3 (lcft-16, the three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline
 tightened to 69 with `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16
 content modules; 12 carry sorries).*
@@ -56,14 +57,18 @@ content modules; 12 carry sorries).*
 | change / convert *(soft)* | 6 | 2 | Foundations.Layers 4 · GroupCohomology.Galois 2 | — |
 
 **Open debt items (`module::marker::decl`):** strict: none. Soft: six sites under five keys,
-all removable and all annotated in `dashboard/annotations.json` (all but the lcft-16 `convert`
-have a reviewer-verified replacement):
+all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
+replacement:
 - `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
   (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
   `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
-  Not retired: `rw [map_congr (ψ := …) rfl rfl n]` fails to find the pattern (the `e.symm.symm`
-  monoid hom is not syntactically `e.toMonoidHom`). Honest soft debt; a Mathlib
-  `groupCohomology.isIso_map_of_mulEquiv` (Part IV M4) would retire it.
+  `rw [map_congr (ψ := …) rfl rfl n]` fails to find the pattern (the `e.symm.symm` monoid hom is
+  not syntactically `e.toMonoidHom`). **Reviewer-verified removable at `2f30096`** (scratch copy,
+  axiom-clean, instant): replace the last three lines with
+  `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`. `exact` unifies
+  `e.symm.symm.toMonoidHom` with `e.toMonoidHom` and `ofHom ⟨φe.toLinearMap, _⟩` with `φ` by
+  defeq (structure eta), so neither `convert` nor `map_congr` is needed. Open as a worker
+  follow-up.
 - `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
   `rw` with `exact (τ.apply_symm_apply x).symm`.
@@ -482,7 +487,9 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `groupCohomology.isIso_map_of_mulEquiv` in `Foundations/Layers.lean`). Mathlib's
   `groupCohomology.mapIso e e' he n` wants a `LinearEquiv` of carriers and a commuting square
   against `e`. Build the `LinearEquiv` with `LinearEquiv.ofBijective φ.hom.toLinearMap hφ`, then
-  match `map e φ n` with `(mapIso e.symm φe he n).hom` by `map_congr`. Reuse this lemma for every
+  close with `exact (mapIso e.symm φe he n).isIso_hom`. It is defeq to `IsIso (map e φ n)`.
+  `rw` cannot match it syntactically, but `exact` unifies it, so `convert`/`map_congr` is not
+  needed (measured in the lcft-16 post-merge re-review). Reuse this lemma for every
   later "the bridge is an iso" obligation; do not re-derive it.
 - **`Rep.res` actions unfold through `Rep.res_obj_ρ`.** `(Rep.res f A).ρ g` is `A.ρ (f g)` only up
   to defeq. To rewrite with `e.apply_symm_apply` inside it, use
@@ -2749,6 +2756,36 @@ stays folded, and the final `exact` closes it by defeq. This is recorded in Part
 `(mapIso e.symm φe he n).hom` is `map e.symm.symm … n`, and `e.symm.symm.toMonoidHom` is only
 defeq to `e.toMonoidHom`, so a `rw` cannot match it. The upstream fix is filed as Part IV M4.
 
+### 2026-10-30 — task lcft-16-layer-coeff-iso, re-review after the merge of `main` (verdict approve)
+
+**Scope.** Worker merge commit `2f30096` merges `main` = `b43903c` (after `lcft-30-valuation-ses`)
+into the approved revision `b69f87a` + ledger commit `b3cbb34`. Against `main` the branch still
+touches only `Foundations/Layers.lean`, the `thm:layer-coeff-iso` node, the task file, the baseline
+(72 → 69), `SUMMARY.md`, `annotations.json` (the `convert` key) and this file. No Lean file other
+than `Foundations/Layers.lean` differs from `main`, so the merge brought in no unreviewed code.
+
+**Gate.** Re-run by the reviewer on `2f30096`: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 349
+decls, 82 reach `sorryAx`, none of them lcft-16's. Anchoring and naming are OK, with 67
+standard-linter notices. Regenerating the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the turn-2 approval and re-checked.
+The three bridge isos keep their pinned types, each `IsIso` comes from the real group iso plus a
+bijective explicit coefficient inclusion, the coefficients are CFT_clean's
+`layerCoeff`/`Rep.quotientToInvariants`, and nothing was copied.
+
+**Correction (the `convert` difficulty note was wrong).** Turns 1 and 2 said the `convert` in
+`isIso_map_of_mulEquiv` had no local replacement. That is false. In a scratch file at `2f30096`,
+`exact (groupCohomology.mapIso e.symm φe he n).isIso_hom` closes the goal instantly and is
+axiom-clean. `exact` unifies `e.symm.symm.toMonoidHom` with `e.toMonoidHom` and the rebuilt
+`ofHom ⟨φe.toLinearMap, _⟩` with `φ` by defeq. Only `rw` needed syntactic equality. The item stays
+open as a measured worker follow-up, like the two `GroupCohomology.Galois` `change`s. It is soft,
+the turn-2 approval already accepted it, and the reviewer's write scope excludes Lean. The mirror,
+the Part II lesson, M4 and the annotation have been updated.
+
+**Debt.** Added: 0. Removed: 0. **Net delta of this re-review: strict 0 → 0, soft 6 → 6.** For the
+whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the `convert`, now with a verified
+replacement). Frontier **72 → 69** (−3, Foundations.Layers 5 → 2).
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -2793,9 +2830,9 @@ other Mathlib users, not a PR of one of our theorems.*
   `Function.Bijective φ.hom`, conclude `IsIso (groupCohomology.map e.toMonoidHom φ n)`. A variant of
   `mapIso` could take `(e, φ)` directly in the `map e φ` orientation, so that its `.hom` is
   syntactically `map e.toMonoidHom φ n` rather than `map e.symm.symm …`.
-- **Retires here.** The soft `convert` in
-  `Foundations.Layers::_root_.groupCohomology.isIso_map_of_mulEquiv` (lcft-16). The local lemma
-  would then be deleted in favour of the Mathlib one.
+- **Retires here.** The local lemma `groupCohomology.isIso_map_of_mulEquiv` (lcft-16), which
+  would be deleted in favour of the Mathlib one. Its soft `convert` no longer depends on this
+  upstream change: it is removable locally by `exact` (see the dashboard mirror's open items).
 - **Status.** Not opened. Spotted in the lcft-16 review.
 
 - **`IsGalois.normalBasis_equivFun_smul`** (lcft-33; currently in
