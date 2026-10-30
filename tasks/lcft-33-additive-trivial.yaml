@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-33-additive-trivial
 title: "Node 2: the additive group of a finite Galois extension is Tate-trivial (normal basis)"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-01-scaffold
@@ -79,3 +79,10 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (worker): proved `IsGalois.tateTrivial_ofAlgebraAut` axiom-clean (propext,
+  Classical.choice, Quot.sound). Route: `IsGalois.normalBasis` coordinates
+  `(normalBasis K L).equivFun` (restricted to ℤ) give a `Rep` iso
+  `Rep.ofAlgebraAut K L ≅ TateCohomology.ind (Rep.trivial ℤ Gal(L/K) K)`; equivariance is the new
+  sorry-free helper `IsGalois.normalBasis_equivFun_smul` (anchored in the node's \lean list); then
+  `groupCohomology.tateTrivial_of_isInduced`. Census 98 -> 97. Node `thm:additive-trivial` marked
+  \leanok (statement + proof). No new debt.
