@@ -36,11 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the reviewer at the lcft-52 re-review of `5dface5` (worker merge of `main` `be690a1`, lcft-24, into the lcft-52 branch `7d79877`); dashboard regenerated on the merged tree, no diff. Census 41 = 42 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-24's Unramified.Basic 2 → 0 already on `main`). Baseline 41. Soft 14 = 9 on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-30 by the reviewer at the lcft-53 review of `95b4ad2` (branch of `main` `07406e9`); dashboard regenerated, no diff. Census 39 = 41 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 39. Soft 17 = 14 on `main` + 3 (lcft-53, InvariantMap.Order 5 → 8; verdict request_changes, all three requested retired). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 41 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · UnitsCohomology.Basic 6 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 39 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · UnitsCohomology.Basic 6 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · InvariantMap.Order 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -49,9 +49,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 14 | 6 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 17 | 6 | InvariantMap.Order 8 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: fourteen sites, all annotated in
+**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
 `dashboard/annotations.json`. The nine inherited from `main` (eight keys) are all removable, each
 with a reviewer-verified replacement:
 - `LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict` (lcft-24, `a16597c`). The
@@ -122,6 +122,15 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
+
+The lcft-53 items (`95b4ad2`, all `removable:true`, retirement requested in the lcft-53 review):
+- `LocalClassFieldTheory.InvariantMap.Order::change::herbrandGDefined_integerUnits` (one):
+  `change groupCohomology.herbrandG S.X₂ = 1` only re-spells `integerUnitsRep K L` as `S.X₂` so
+  that `rw [h]` matches. Reviewer-verified: `refine ⟨h2, h.trans ?_⟩` then
+  `rw [h1', groupCohomology.herbrandG_eq_one_of_finite S.X₃ σ hσ, mul_one]`.
+- `LocalClassFieldTheory.InvariantMap.Order::change::herbrandG_units` (two): both `change`s
+  re-spell `unitsShortComplex K L` projections. Reviewer-verified: `refine h.trans ?_` then
+  `rw [unitsShortComplex, h1', h3', one_mul, IsGalois.card_aut_eq_finrank]`.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -5492,6 +5501,58 @@ There is no copying and no Lubin–Tate. No helper is sorried, so the `\leanok` 
 the repo-internal `Subrepresentation.subquotient_apply_mk` (Part IV), is still an open, non-blocking
 worker follow-up.
 **Frontier:** 42 → 41 (−1, `InvariantMap.Order` 5 → 4).
+
+### 2026-10-30 — task lcft-53-herbrand-units (review; verdict request_changes)
+
+**Scope.** Worker commit `95b4ad2` on top of `main` `07406e9`. Files: `InvariantMap/Order.lean`
+(bodies of the pinned `herbrandG_integerUnits` and `herbrandG_units`, plus four new sorry-free
+helpers placed directly above them: `LocalField.herbrandGDefined_integerUnits`,
+`groupCohomology.herbrandGDefined_of_finite`,
+`groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial`,
+`groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card`). `content.tex`:
+`thm:herbrand-units` lists all six decls in `\lean{}` and gains `\leanok` on statement and proof.
+Also the baseline 41 → 39, `SUMMARY.md` and the task file. The two pinned signatures are unchanged.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 532 decls swept, 48 reach `sorryAx`.
+Census 39 ≤ baseline 39; anchoring and naming OK; 37 standard-linter notices, all
+`declaration uses 'sorry'`. A scratch `#print axioms` gives `[propext, Classical.choice, Quot.sound]`
+for both pinned theorems and the helpers. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement faithfulness.* PASS. The pinned `herbrandG (integerUnitsRep K L) = 1` and
+  `herbrandG (Rep.ofAlgebraAutOnUnits K L) = finrank K L` are the node's `h(𝒪_L^×) = 1` and
+  `h(L^×) = n`. CFT_clean's `herbrandG` is a ratio of `Nat.card`s in `ℚ`, so a value `≠ 0` already
+  forces both Tate groups finite; the statements are not vacuous. The helpers are true, general
+  facts: a finite module has `HerbrandGDefined`; a Tate-trivial module has `h = 1`; `h(ℤ) = |G|`.
+- *Stack.* PASS. CFT_clean's `herbrandG_mul` (with `chi0`/`span_chi0`), `herbrandG_eq_one_of_finite`,
+  `natCard_tateCohomology_{zero,negOne}_eq`, `tateCohomologyResTopIso`,
+  `cokernelTateH0NormTrivialIsoZMod`; lcft-30's `unitsShortComplex_shortExact`; lcft-52's
+  `exists_tateTrivial_unitsSubgroup`. No Mathlib finite-`G` detour.
+- *Copying.* PASS. No kbuzzard text, no Lubin–Tate. The route is the node's proof sketch.
+- *Genuineness.* PASS. Every dependency is sorry-free; the SES `0 → V → 𝒪[L]ˣ → 𝒪[L]ˣ/V → 0` is
+  built and proved short exact in place. `\leanok` is earned.
+- *Quality.* FAIL (cheap fixes): (a) three new soft `change`s, all removable with measured
+  replacements, while the task notes claim "No new debt"; (b) `herbrandGDefined_integerUnits` is
+  misnamed: it proves `HerbrandGDefined ∧ herbrandG = 1`, but its sibling helper in the same diff
+  uses the `…_and_…` convention. Non-blocking nits: `herbrandGDefined_of_finite` takes
+  `[Finite A]`, but CFT_clean's `herbrandG_eq_one_of_finite` takes `[Finite A.V]`; and
+  `herbrandGDefined_trivial_int_and_herbrandG_eq_card` takes a generator `σ`, although
+  `Ĥ⁰(G,ℤ) = ℤ/|G|` and `Ĥ⁻¹(G,ℤ) = 0` hold for every finite `G`. The proof needs `σ` only
+  through `natCard_tateCohomology_negOne_eq`.
+
+**Debt added:** soft +3: `InvariantMap.Order::change::herbrandGDefined_integerUnits` (1) and
+`InvariantMap.Order::change::herbrandG_units` (2). Both are annotated `removable:true` with
+reviewer-verified replacements (scratch `lake env lean`, no errors, axioms whitelist-only), and
+their retirement is requested. Strict +0. **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 14 → 17 (→ 14 once the requested fixes land). **Frontier:** 41 → 39 (−2,
+`InvariantMap.Order` 4 → 2).
+
+**Lessons (field notes).**
+- *`change` to re-spell a `ShortComplex` vertex.* When `h : f S.X₂ = f S.X₁ * f S.X₃` comes from
+  a lemma about a short complex `S`, and the goal is `f A = …` with `A ≡ S.X₂`, don't use
+  `change … S.X₂ …` before `rw [h]`. Use `refine h.trans ?_`: unification sees through the
+  projection at default transparency. For a structure `def` such as `unitsShortComplex`,
+  `rw [unitsShortComplex]` then makes the `.X₁`/`.X₃` projections reduce, so later `rw`s fire.
 
 ---
 
