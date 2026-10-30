@@ -41,7 +41,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 merged tree. Census 60 = 66 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0; lcft-16's
 Foundations.Layers 5 → 2 already on `main`). Baseline tightened to 60 with
 `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules;
-10 carry sorries).*
+10 carry sorries). Reviewer re-verified at `e397e1c` (gate PASS, `generate.py` byte-identical).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -3825,6 +3825,48 @@ annotated soft `convert`. Purely bookkeeping.
 whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the annotated `convert` in
 `isIso_map_of_mulEquiv`, which has a measured `exact` replacement and is still open as a worker
 follow-up). Frontier **69 → 66** (−3, Foundations.Layers 5 → 2).
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the fifth `main` merge (verdict approve)
+
+**Scope.** HEAD `e397e1c` merges local `main` `8c7cdd1` (lcft-16 landed: `Foundations/Layers.lean`,
+baseline 66) into the approved lcft-12 branch (ledger `6d05b8b`). `origin/main` in this worktree is
+stale (`8c5e8ed`), so `git diff origin/main...HEAD` also shows lcft-16's already-approved
+`Layers.lean` work. Diffed against local `main` instead. `main` is an ancestor of HEAD, and the
+two-dot and three-dot diffs agree (7 files: `Foundations/Basic.lean`, `content.tex`, `SUMMARY.md`,
+`annotations.json`, baseline, task file, this ledger). `git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` and `git diff main HEAD -- Foundations/Layers.lean` are both empty. The
+Lean is therefore the approved text, and lcft-16's content came in intact. The merge resolved
+conflicts only in generated and ledger files: both annotation keys kept, both ledger entries kept,
+mirror re-synced, baseline 60. No conflict markers remain.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 375 decls; 70
+reach `sorryAx`, none of them lcft-12's. Every sorry is anchored, there is no umbrella namespace,
+and the own modules carry 58 standard-linter notices, all `declaration uses 'sorry'`. Census 60 =
+baseline 60. `generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 60
+sorries in 10 files, strict 0, soft 7 in 3 files (Layers 4 · Galois 2 · Basic 1).
+
+**Checks re-confirmed.** None of these changed. The six pinned statements are unchanged apart
+from the generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their
+nodes. The `\leanok` marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`,
+`thm:addVal-algebraMap` and `thm:isUnramified-iff` hold, and so do lcft-16's on
+`thm:layer-coeff-iso`. The proofs are real: `e·f = n` goes through the single prime over
+`𝓂[K]`, and finiteness of `𝒪[L]` is proved via spectral-norm boundedness. The stack check is
+vacuous (no cohomology). No copied text, no Lubin–Tate.
+
+**Frontier:** 66 → 60 against `8c7cdd1` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer`, annotated as removable, with the verified
+replacement `MulMemClass.coe_mul`. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 6 → 7.
+
+**Merge note.** Local `main` is still `8c7cdd1`, so this branch fast-forwards. Land now.
+
+**Follow-up (unchanged).** Three items for the next contributor to touch `Foundations/Basic.lean`:
+- replace the `change` with `MulMemClass.coe_mul`;
+- replace `show … from rfl` with `addVal_eq_zero_iff.mpr (v.isUnit.map _)`;
+- factor out the duplicated `hmap` chain.
+
+The lcft-16 follow-up (`convert` → `exact (mapIso e.symm φe he n).isIso_hom` in
+`isIso_map_of_mulEquiv`) is also still open.
 
 ---
 
