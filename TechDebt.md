@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-32-finite-field-units-trivial`, on top of
+*Last synced: 2026-10-30, tenth lcft-51 review at `9b15ec8` (re-generated, byte-identical); built on the worker merge of `main` (after `lcft-32-finite-field-units-trivial`, on top of
 `lcft-10`) into the `lcft-51-card-h2-dvd-abstract` branch; dashboard regenerated on the merged tree.
 Census 74 = 75 on `main` − 1 (lcft-51, GroupCohomology.OrderBound 1 → 0; lcft-32's
 GroupCohomology.Galois 1 → 0 already on `main`). Baseline tightened to 74 with
@@ -106,7 +106,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge); on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge); on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2929,6 +2929,40 @@ ledgers' log entries and re-sync the mirror table. lcft-32's soft-debt changes t
 **Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
 line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
 `| _ m ih =>` body and the unused `with hBp`.
+
+## 2026-10-30 — task lcft-51-card-h2-dvd-abstract (tenth review, after the lcft-32 merge)
+
+**Scope.** Branch head `9b15ec8`, which merges `main` at `bdc7e05` (lcft-32 landed) into the
+branch. `origin/main` = local `main` = `bdc7e05` = merge base, so `git diff origin/main...HEAD` is
+exactly this task: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on
+`thm:card-h2-dvd-abstract`, the baseline 75 → 74, the dashboard, the task file and this ledger.
+`git diff 902eb1a HEAD -- OrderBound.lean` is empty: the Lean is still the worker's original text,
+**no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (353 decls swept, 86 reach `sorryAx`;
+census 74 ≤ baseline 74; every sorry anchored; no umbrella namespace; 71 standard-linter notices,
+all `declaration uses 'sorry'`). A scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`.
+`dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical; the mirror table (re-synced in
+the worker's merge commit) matches it: 74 sorries / 11 files, strict 0, soft 5 in 2 files.
+
+**Merge resolution check.** The worker resolved the `TechDebt.md`/`SUMMARY.md` conflicts as the
+ninth-review merge note asked: both ledgers' log entries kept, baseline tightened with
+`--set-baseline` to 74, dashboard regenerated, mirror table re-synced (lcft-32's two Galois soft
+`change`s and the retirement of `mem_unitsInvariants_iff`'s `change` come from main's side).
+
+**Checks.** Unchanged from the ninth review: statement faithful to `thm:card-h2-dvd-abstract`;
+stack = Mathlib `groupCohomology` + CFT_clean `TateCohomology` (Sylow cor∘res, degree-2 inf-res),
+as pinned for this abstract finite-group node; no copied text, no Lubin–Tate; proof genuine and
+axiom-clean; no tracked marker added.
+
+**Frontier:** 75 → 74 against `bdc7e05` (−1; GroupCohomology.OrderBound 1 → 0).
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 5.
+`annotations.json` unchanged.
+
+**Nits 1–5 still open** (info, untracked, non-blocking) — fold into the next edit of
+`OrderBound.lean`: unused `classical`; double blank line after `resSubgroupOfIso`; `hfg` shortening
+via `Submodule.toAddSubgroup`; unindented `| _ m ih =>` body; unused `with hBp`.
 
 ---
 
