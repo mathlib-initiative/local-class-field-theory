@@ -36,16 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, by the reviewer at `896af3f` (the worker merge of local `main` `52d07f4`,
-after `lcft-31-units-split`, into the `lcft-52-tate-trivial-units-subgroup` branch `f1b87da`);
-dashboard regenerated on the merged tree and byte-identical to the committed `SUMMARY.md`. Census 57 = 58 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
-lcft-31's UnitsCohomology.Basic 7 → 6 already on `main`). The baseline auto-merged to 58 and was
-re-derived with `sorry_census.py --set-baseline` → 57. Soft 12 = 7 on `main` + 5 (lcft-52,
-InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 9 carry sorries).*
+*Last synced: 2026-10-30, by the worker at the merge of local `main` `e3a1619` (after
+`lcft-17-layer-coeff-iso-inf-res`) into the `lcft-52-tate-trivial-units-subgroup` branch `bfd59ff`;
+dashboard regenerated on the merged tree. Census 55 = 56 on `main` − 1 (lcft-52,
+InvariantMap.Order 5 → 4; lcft-17's Foundations.Layers 2 → 0 already on `main`). The baseline was a
+true conflict (57 vs 56) and was re-derived with `sorry_census.py --set-baseline` → 55. Soft 11 =
+6 on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content
+modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 57 | 9 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 | n/a |
+| sorries (frontier) | 55 | 8 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,26 +55,16 @@ InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 12 | 4 | InvariantMap.Order 5 · Foundations.Layers 4 · GroupCohomology.Galois 2 · Foundations.Basic 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 11 | 4 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twelve sites, all annotated in
-`dashboard/annotations.json`. The seven inherited from `main` (six keys) are all removable, each
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites, all annotated in
+`dashboard/annotations.json`. The six inherited from `main` (five keys) are all removable, each
 with a reviewer-verified replacement:
 - `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (lcft-12, `6b7d5b3`). In
   `map_smul'`, `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product
   `↑(r * ⟨c * b.repr x i, _⟩)`. Reviewer-verified (scratch copy of `Basic.lean`, no warnings with
   the lakefile's linter options): delete the `change` and add `MulMemClass.coe_mul` (or
   `Subring.coe_mul`) to the preceding `simp only` list; the closing `ring` is unchanged.
-- `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
-  (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
-  `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
-  `rw [map_congr (ψ := …) rfl rfl n]` fails to find the pattern (the `e.symm.symm` monoid hom is
-  not syntactically `e.toMonoidHom`). **Reviewer-verified removable at `2f30096`** (scratch copy,
-  axiom-clean, instant): replace the last three lines with
-  `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`. `exact` unifies
-  `e.symm.symm.toMonoidHom` with `e.toMonoidHom` and `ofHom ⟨φe.toLinearMap, _⟩` with `φ` by
-  defeq (structure eta), so neither `convert` nor `map_congr` is needed. Open as a worker
-  follow-up.
 - `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
   `rw` with `exact (τ.apply_symm_apply x).symm`.
@@ -111,6 +102,10 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
+
+(The lcft-16 soft `convert` `Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
+was retired by the lcft-17 worker revision (`78f9ab5`): the reviewer-measured
+`exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`; its annotation key is deleted.)
 
 (The two lcft-01 soft `change`s were retired in `a4f39be`, and the three lcft-11 soft `change`s
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; the lcft-50 soft
@@ -589,6 +584,24 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `SeparableClosure.exists_units_fixedField_eq` and all three call sites now use it. Inside the
   `AddEquiv.ofBijective` surjectivity branch of `unitsRepInvariantsEquivFixedField`, destructuring
   it with `obtain ⟨w, hw⟩` hits a `whnf` heartbeat timeout; `(… ).elim fun w hw => ⟨…⟩` is instant.
+
+- **Commuting squares through a bridge `(asIso (map e φ n)).symm`** (lcft-17,
+  `layerCohH2UnitsIso_inf/_res`). Prove the square at the `groupCohomology.map` level first:
+  `(map_comp …).symm.trans (map_congr ?_ ?_ n)).trans (map_comp …)`, then check the group-hom
+  equality on `QuotientGroup.mk σ` (`QuotientGroup.monoidHom_ext`, `AlgEquiv.ext`, `Subtype.ext`)
+  and the coefficient equality by `ext; rfl`. A spec lemma `layerMulEquiv_mk_apply`
+  (`layerMulEquiv (mk σ) y = σ y` in `Kˢᵉᵖ`, a one-term `AlgEquiv.restrictNormal_commutes`) does
+  the pointwise work. **Do not** elaborate `(layerCohH2UnitsIso ..).hom ≫ galoisUnitsMap ..` or a
+  `CommSq.horiz_inv` on the concrete bridge isos: the reviewer measured both — `MulAction
+  (fixedField U) (fixedField W)` synthesis and `isDefEq` time out. Pass the `map`-level square
+  to an *abstract* lemma on `ModuleCat` isos (`I.inv ≫ f = g ≫ J.inv → J.hom (f x) = g (I.hom x)`)
+  instead; abstracting the isos keeps unification cheap. State that lemma **once**, top-level, not
+  as an in-proof `have` per call site (see the lcft-17 log entry).
+- **Scratch-checking a module needs the lakefile options.** `lake env lean File.lean` without
+  `-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`
+  fails on the *unchanged* `Foundations/Layers.lean` (typeclass timeout on the `galoisUnitsMap`
+  statement of `layerCohH2UnitsIso_inf`). `maxSynthPendingDepth = 3` is load-bearing there; pass
+  the options before concluding a scratch edit broke anything.
 
 ### Local fields as complete normed fields (spectral-norm route, lcft-11)
 
@@ -4421,6 +4434,51 @@ conflict, 64 vs 59). The census after the merge should be 58 (= 59 − 1). The i
 resolve the baseline with `sorry_census.py --set-baseline` on the merged tree, not by picking
 either side.
 
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (review; verdict request_changes)
+
+**Scope.** The branch is stacked on the approved lcft-16 branch, and lcft-16 is not yet on
+`origin/main`, so `origin/main...HEAD` also shows lcft-16. The lcft-17 work is the single commit
+`b4a3b19`. It touches `Foundations/Layers.lean` (bodies of `layerCohH2UnitsIso_inf`/`_res`, plus
+the new sorry-free spec lemma `layerMulEquiv_mk_apply`), the node `thm:layer-coeff-iso-inf-res`
+(gains `\lean{…layerMulEquiv_mk_apply}`, `\leanok`, and a proof env with `\uses`), `SUMMARY.md`,
+the baseline (66 → 64) and the task file. No signature was edited.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 365 decls, and
+74 reach `sorryAx`. Anchoring and naming are OK, with 62 standard-linter notices on own modules
+(all `declaration uses 'sorry'`). `#print axioms` on `layerCohH2UnitsIso_inf`, `_res`,
+`layerMulEquiv_mk_apply` and `layerCohH2UnitsIso` gives `[propext, Classical.choice, Quot.sound]`.
+
+**Faithfulness / stack / copying / genuineness: PASS.** The pinned statements are unchanged and
+match the node: inflation is `galoisUnitsMap F_U F_U F_V F_W` (restriction `Gal(F_W/F_U) →
+Gal(F_V/F_U)`, inclusion `F_Vˣ → F_Wˣ`), and restriction is `galoisUnitsMap F_U F_V F_W F_W`. Both
+sides use CFT_clean's `layerInf`/`layerRes`. The proof is real: functoriality of
+`groupCohomology.map`, a pointwise check of the group homs through `layerMulEquiv_mk_apply` +
+`restrictNormal_commutes`, and the coefficient maps agreeing by `rfl`. No imported over-strong
+lemma, and no copying.
+
+**Quality: FAIL (one item).** The 8-line in-proof `have aux : ∀ {A B C D : ModuleCat ℤ} (I : A ≅ C)
+(J : B ≅ D) …` is pasted verbatim into both proofs. This is the same pattern as lcft-16's
+duplicated fixed-unit argument (Part II). **Reviewer-verified fix** (scratch copy, compiles with the
+lakefile options, with no warnings besides the frontier's `declaration uses 'sorry'`): one
+top-level lemma above `layerCohH2UnitsIso_inf`,
+```
+/-- Transport a commutative square along the inverses of two isomorphisms, at a point. -/
+theorem _root_.ModuleCat.hom_apply_eq_of_inv_comp_eq {A B C D : ModuleCat ℤ} (I : A ≅ C)
+    (J : B ≅ D) {f : A ⟶ B} {g : C ⟶ D} (h : I.inv ≫ f = g ≫ J.inv) (x : A) :
+    J.hom.hom (f.hom x) = g.hom (I.hom.hom x) :=
+  congr($(((CommSq.mk h).horiz_inv (f := I.symm) (i := J.symm)).w.symm).hom x)
+```
+Each proof then ends `exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x`. That is a net −9 lines,
+and the manual `rw [← Iso.inv_comp_eq, …]` chain is replaced by Mathlib's `CommSq.horiz_inv`.
+(Applying `CommSq.horiz_inv` directly to the concrete bridge isos times out; see Part II.) Also
+recommended while the file is open: the open lcft-16 soft `convert` in `isIso_map_of_mulEquiv`
+(measured `exact` replacement in the mirror's open items).
+
+**Debt.** Added: 0. Removed: 0. **Net delta: strict 0 → 0, soft 6 → 6** (Foundations.Layers 4 ·
+GroupCohomology.Galois 2, all annotated, unchanged). Frontier **66 → 64** (−2, Foundations.Layers
+2 → 0; that module is now sorry-free). `annotations.json` is unchanged: no new marker, and the
+lcft-16 `convert` key is still accurate.
+
 ### 2026-10-30 — task lcft-12-ramification, re-review after the sixth `main` merge (verdict approve)
 
 **Scope.** HEAD `080a4d4` merges local `main` `23660f8` (lcft-60 landed: `Hilbert90.lean`,
@@ -4519,6 +4577,79 @@ union of the two sides (lcft-52's four `InvariantMap.Order` keys plus lcft-12's
 **Frontier:** 59 → 58 (−1, `InvariantMap.Order` 5 → 4).
 
 **Merge note.** `main` has not moved past `fb45305`, so the branch fast-forwards. Land now.
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (worker revision)
+
+**Changes.** Applied the reviewer's required fix: the duplicated in-proof `have aux` in
+`layerCohH2UnitsIso_inf`/`_res` is replaced by one top-level lemma
+`ModuleCat.hom_apply_eq_of_inv_comp_eq` (via Mathlib's `CommSq.horiz_inv`), added to the
+`\lean{}` list of `thm:layer-coeff-iso-inf-res`. Applied the recommended lcft-16 follow-up:
+`groupCohomology.isIso_map_of_mulEquiv` now ends `exact (groupCohomology.mapIso e.symm φe he
+n).isIso_hom` (no `convert`), and its annotation key is deleted. Merged local `main` (lcft-60);
+conflicts in `SUMMARY.md`/baseline resolved by regeneration, log entries kept in order.
+
+**Debt.** Added: 0. Removed: 1 soft (`convert` in `isIso_map_of_mulEquiv`). **Net delta: strict
+0 → 0, soft 6 → 5.** Frontier on merged tree **63** (65 on `main` − 2), baseline 63.
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (re-review of `78f9ab5`; verdict request_changes)
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (axiom sweep 366 decls, 73 reach
+`sorryAx`; anchoring + naming OK; 61 standard-linter notices on own modules, all `declaration uses
+'sorry'`). `python3 dashboard/generate.py` regenerates `SUMMARY.md` byte-identically.
+
+**Lean: PASS.** Both turn-1 items are done and correct. `ModuleCat.hom_apply_eq_of_inv_comp_eq` is a
+faithful, top-level, anchored (`thm:layer-coeff-iso-inf-res` `\lean{}`) abstract lemma; both
+squares now end in a single `exact … key x`. `isIso_map_of_mulEquiv` ends in the measured `exact
+(mapIso e.symm φe he n).isIso_hom`. Pinned statements unchanged; NSW stack (`layerInf`/`layerRes`
+vs. `galoisUnitsMap`) unchanged; nothing copied; proofs genuine.
+
+**Repo hygiene: FAIL (two blockers, neither in Lean).**
+1. *Stray file `tasks/lcft-17*.yaml`* (a literal `*` in the name — a shell-glob redirect gone
+   wrong). It holds the revision note that was meant to be appended to the `notes:` of
+   `tasks/lcft-17-layer-coeff-iso-inf-res.yaml`, is **not valid YAML** (`yaml.safe_load` fails at
+   line 2: an indented scalar with backticks and no key), and sits in `tasks/`, where every
+   `*.yaml` is read as a task. The real task file therefore lacks the revision note.
+   **Lesson:** append to a task's `notes:` by editing the file (or `cat >> "tasks/<exact id>.yaml"`
+   with the full name quoted), never with a glob on the redirect target: the tool shell here is
+   `/bin/sh` (dash), which performs no pathname expansion on redirection targets, so
+   `>> tasks/lcft-17*.yaml` creates a file literally named `lcft-17*.yaml`.
+2. *Stale against `main`.* Local `main` now carries lcft-12 (baseline 59);
+   `git merge-tree main HEAD` conflicts in `TechDebt.md`, `dashboard/SUMMARY.md`,
+   `dashboard/annotations.json`, `scripts/.sorry-baseline`. Re-merge, regenerate, re-set baseline.
+
+**Debt.** Added: 0. Removed: 1 soft (lcft-16 `convert` in `isIso_map_of_mulEquiv`, by the
+reviewer-measured `exact`; key deleted from `annotations.json` — consistent). **Net delta vs. the
+turn-1 tip `b4a3b19`: strict 0 → 0, soft 6 → 5** (Foundations.Layers 3 · GroupCohomology.Galois 2,
+all annotated `removable:true`). Frontier on this branch **63** (lcft-17 contributes −2).
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (re-review of `6656a50`; verdict approve)
+
+**Scope.** Since the turn-4 review the worker (a) deleted the stray `tasks/lcft-17*.yaml` and moved
+its note into the `notes:` of `tasks/lcft-17-layer-coeff-iso-inf-res.yaml` (now valid YAML), and
+(b) merged local `main` `fb45305` (lcft-12). `git log HEAD..origin/main` is empty: the branch is
+current. `origin/main...HEAD` now shows only lcft-17: the bodies of `layerCohH2UnitsIso_inf`/`_res`,
+two new sorry-free anchored helpers (`SeparableClosure.layerMulEquiv_mk_apply`,
+`ModuleCat.hom_apply_eq_of_inv_comp_eq`), the retired `convert` in `isIso_map_of_mulEquiv`, the node
+`thm:layer-coeff-iso-inf-res` (`\lean{}` extended, `\leanok` on statement and new proof env),
+the regenerated `SUMMARY.md`, the baseline 59 → 57, and the annotation-key deletion.
+
+**Gate.** Re-run by the reviewer on `6656a50`: `LOCAL-CFT GATE PASS` (axiom sweep 377 decls, 67
+reach `sorryAx`; anchoring + naming OK; 55 standard-linter notices on own modules). `python3 dashboard/generate.py`
+regenerates `SUMMARY.md` byte-identically.
+
+**Faithfulness / stack / copying / genuineness: PASS** (unchanged Lean since `78f9ab5`, re-read).
+The pinned signatures are untouched; inflation is compared with `galoisUnitsMap F_U F_U F_V F_W`
+and restriction with `galoisUnitsMap F_U F_V F_W F_W`, against CFT_clean's profinite
+`layerInf`/`layerRes`, as the node says. The proofs are genuine `map_comp`/`map_congr`
+functoriality plus a pointwise group-hom check; no smuggled assumption.
+
+**Quality: PASS.** No duplicated helper; no `set_option`, `erw`, `convert`/`change` added.
+Minor style note, not blocking: the tactic-mode `let := fixedFieldAlgebra …` lines could read
+`letI`, matching the statements' term-mode `letI`.
+
+**Debt.** Added: 0. Removed: 0 this turn (the 1 soft `convert` removal was recorded at turn 4).
+**Net delta of the whole contribution vs. `main`: strict 0 → 0, soft 7 → 6** (Foundations.Layers
+4 → 3). Frontier **59 → 57** (−2). The mirror table above was re-synced at this tip.
 
 ### 2026-10-30 — task lcft-31-units-split (review; verdict approve)
 
@@ -4626,6 +4757,50 @@ fix for the `Rep.mkIso` `change` remains an open worker follow-up).
 
 **Merge note.** `main` is still `52d07f4`, so the branch fast-forwards. Land now; this is the
 ninth review of an unchanged proof.
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (re-review after merge `15b5fe3`; verdict approve)
+
+**Scope.** The orchestrator merged local `main` `52d07f4` (lcft-31) into the branch to resolve a
+merge race. `origin/main` is stale (`fb45305`), so `origin/main...HEAD` also shows lcft-31's
+`UnitsCohomology/Basic.lean`. The true base is local `main`. `git diff main...HEAD` equals
+`git diff main HEAD`, and it shows only the lcft-17 work: `Foundations/Layers.lean` (the bodies of
+`layerCohH2UnitsIso_inf`/`_res`, the two anchored sorry-free helpers, and the retired `convert`),
+node `thm:layer-coeff-iso-inf-res`, the baseline 58 → 56, `SUMMARY.md`, the annotation-key
+deletion and the task file. `git diff 52d07f4 15b5fe3` does not touch `UnitsCohomology/Basic.lean`,
+so lcft-31's Lean came through the merge byte-identical. The merge resolution added no Lean change.
+
+**Gate.** Re-run by the reviewer on `15b5fe3`: `LOCAL-CFT GATE PASS`. The axiom sweep covered 405
+decls, 66 of which reach `sorryAx`. Anchoring and naming are OK. There are 54 standard-linter
+notices on own modules, all `declaration uses 'sorry'`. `generate.py` regenerates `SUMMARY.md`
+byte-identically.
+
+**Faithfulness / stack / copying / genuineness / quality: PASS.** The Lean is unchanged since the
+approved `6656a50`, and the reviewer re-read it. The pinned signatures are untouched. The proofs
+are profinite `layerInf`/`layerRes` against `galoisUnitsMap`, using real `map_comp`/`map_congr`
+functoriality. The `let :=` → `letI` nit from the previous entry still stands and does not block.
+
+**Debt.** Added: 0. Removed: 0. **Net delta vs. `main`: strict 0 → 0, soft 7 → 6**
+(Foundations.Layers 4 → 3, from the `isIso_map_of_mulEquiv` `convert` retired at `78f9ab5`).
+Frontier **58 → 56** (−2; `Foundations.Layers` is now sorry-free). The mirror table was re-synced
+at this tip. `annotations.json` is consistent: five soft keys, all `removable:true`.
+
+**Lesson (process).** After a merge race, review against local `main`, not `origin/main`: the
+remote ref can lag, and then the diff picks up unrelated, already-approved work. Confirm the merge
+added no Lean of its own by checking `git diff <main> <merge>` per Lean file.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-17 (worker)
+
+**Scope.** Worker merge of local `main` = `e3a1619` (after `lcft-17-layer-coeff-iso-inf-res`) into
+the approved lcft-52 branch `bfd59ff`. Lean files, `content.tex` and `annotations.json` auto-merged
+(the merged `annotations.json` drops lcft-16's retired `isIso_map_of_mulEquiv` key and keeps
+lcft-52's four `InvariantMap.Order` keys). `InvariantMap/Order.lean` is unchanged from the approved
+revision and lcft-17's `Foundations/Layers.lean` came in intact. Conflicts resolved: `TechDebt.md`
+(all Part III log sides kept, mirror re-synced, open-debt list merged), `dashboard/SUMMARY.md`
+(regenerated on the merged tree) and `scripts/.sorry-baseline` (true conflict 57 vs 56; re-derived
+with `sorry_census.py --set-baseline` → 55, picking neither side).
+
+**Debt.** Added: 0. Removed: 0. Census 55 = 56 on `main` − 1 (`InvariantMap.Order` 5 → 4);
+soft 11 = 6 on `main` + 5 (lcft-52). Strict 0 → 0.
 
 ---
 

@@ -334,9 +334,7 @@ theorem _root_.groupCohomology.isIso_map_of_mulEquiv {k G H : Type u} [CommRing 
       simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply,
         MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hx
       exact hx
-  have := (groupCohomology.mapIso e.symm φe he n).isIso_hom
-  convert this using 1
-  exact groupCohomology.map_congr rfl (by ext; rfl) n
+  exact (groupCohomology.mapIso e.symm φe he n).isIso_hom
 
 /-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` is bijective: a `V`-fixed unit of `Kˢᵉᵖ`
 is a unit of `F_V`. -/
@@ -451,6 +449,29 @@ noncomputable def quotientCohH2UnitsIso (U : OpenNormalSubgroup G_K) :
     (quotientUnitsHom K U) 2)
     (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_quotientUnitsHom K U) 2)).symm
 
+/-- The layer isomorphism `U/V ≃* Gal(F_V/F_U)` sends the class of `σ ∈ U` to the restriction
+`σ|_{F_V}`: on `y ∈ F_V` it acts as `σ` does on `y ∈ Kˢᵉᵖ`. -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem layerMulEquiv_mk_apply (U V : OpenSubgroup G_K) (hVU : V ≤ U)
+    [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] (σ : (U : Subgroup G_K))
+    (y : fixedField (V : Subgroup G_K)) :
+    letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+    ((layerMulEquiv K U V hVU (QuotientGroup.mk σ) y : fixedField (V : Subgroup G_K)) :
+      SeparableClosure K) = σ.1 (y : SeparableClosure K) :=
+  letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  haveI : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+      (SeparableClosure K) := .of_algebraMap_eq fun _ => rfl
+  haveI : Normal (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    (isGalois_fixedField_of_normal K U V hVU).2.to_normal
+  AlgEquiv.restrictNormal_commutes _ _ y
+
+/-- Transport a commutative square along the inverses of two isomorphisms, at a point. -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem _root_.ModuleCat.hom_apply_eq_of_inv_comp_eq {A B C D : ModuleCat ℤ} (I : A ≅ C)
+    (J : B ≅ D) {f : A ⟶ B} {g : C ⟶ D} (h : I.inv ≫ f = g ≫ J.inv) (x : A) :
+    J.hom.hom (f.hom x) = g.hom (I.hom.hom x) :=
+  congr($(((CommSq.mk h).horiz_inv (f := I.symm) (i := J.symm)).w.symm).hom x)
+
 /-- The layer bridge carries CFT_clean's inflation `layerInf` to the Galois-cohomology inflation
 `map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/
 -- blueprint: thm:layer-coeff-iso-inf-res
@@ -470,8 +491,35 @@ theorem layerCohH2UnitsIso_inf (U V W : OpenSubgroup G_K)
       (groupCohomology.galoisUnitsMap (fixedField (U : Subgroup G_K))
         (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
         (fixedField (W : Subgroup G_K)) 2).hom
-        ((layerCohH2UnitsIso K U V hVU).hom.hom x) :=
-  sorry
+        ((layerCohH2UnitsIso K U V hVU).hom.hom x) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+  let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+  have : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+      (fixedField (W : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := (isGalois_fixedField_of_normal K U V hVU).2
+  have key : groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
+        (layerCoeffUnitsHom K U V hVU) 2 ≫ layerInf (unitsRep K) U V W hWV hVU =
+      groupCohomology.galoisUnitsMap (fixedField (U : Subgroup G_K))
+        (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+        (fixedField (W : Subgroup G_K)) 2 ≫
+        groupCohomology.map (layerMulEquiv K U W (hWV.trans hVU)).toMonoidHom
+          (layerCoeffUnitsHom K U W (hWV.trans hVU)) 2 := by
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+      (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
+    · refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
+        Subtype.ext ?_)
+      have h1 := layerMulEquiv_mk_apply K U V hVU σ y
+      have h2 := layerMulEquiv_mk_apply K U W (hWV.trans hVU) σ
+        (algebraMap (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K)) y)
+      have h3 := AlgEquiv.restrictNormal_commutes
+        (AlgEquiv.restrictScalars (fixedField (U : Subgroup G_K))
+          (layerMulEquiv K U W (hWV.trans hVU) (QuotientGroup.mk σ)))
+          (fixedField (V : Subgroup G_K)) y
+      exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
+    · ext y
+      rfl
+  exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x
 
 /-- The layer bridge carries CFT_clean's restriction `layerRes` to the Galois-cohomology
 restriction `map_{F_W/F_U → F_W/F_V}`, for open `W ≤ V ≤ U` with `V, W` normal in `U` and `W`
@@ -493,7 +541,32 @@ theorem layerCohH2UnitsIso_res (U V W : OpenSubgroup G_K)
       (groupCohomology.galoisUnitsMap (fixedField (U : Subgroup G_K))
         (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K))
         (fixedField (W : Subgroup G_K)) 2).hom
-        ((layerCohH2UnitsIso K U W (hWV.trans hVU)).hom.hom x) :=
-  sorry
+        ((layerCohH2UnitsIso K U W (hWV.trans hVU)).hom.hom x) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ U from hWV.trans hVU)
+  let := fixedFieldAlgebra K (show (W : Subgroup G_K) ≤ V from hWV)
+  have : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
+      (fixedField (W : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
+  have := (isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
+  have key : groupCohomology.map (layerMulEquiv K U W (hWV.trans hVU)).toMonoidHom
+        (layerCoeffUnitsHom K U W (hWV.trans hVU)) 2 ≫ layerRes (unitsRep K) U V W hWV hVU =
+      groupCohomology.galoisUnitsMap (fixedField (U : Subgroup G_K))
+        (fixedField (V : Subgroup G_K)) (fixedField (W : Subgroup G_K))
+        (fixedField (W : Subgroup G_K)) 2 ≫
+        groupCohomology.map (layerMulEquiv K V W hWV).toMonoidHom
+          (layerCoeffUnitsHom K V W hWV) 2 := by
+    refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+      (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
+    · refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
+        Subtype.ext ?_)
+      have h1 := layerMulEquiv_mk_apply K U W (hWV.trans hVU) ⟨σ.1, hVU σ.2⟩ y
+      have h2 := layerMulEquiv_mk_apply K V W hWV σ y
+      have h3 := AlgEquiv.restrictNormal_commutes
+        (AlgEquiv.restrictScalars (fixedField (U : Subgroup G_K))
+          (layerMulEquiv K V W hWV (QuotientGroup.mk σ))) (fixedField (W : Subgroup G_K)) y
+      exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
+    · ext y
+      rfl
+  exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x
 
 end SeparableClosure
