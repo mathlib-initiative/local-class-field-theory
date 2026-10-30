@@ -10,6 +10,11 @@
       "removable": true,
       "note": "Soft. `change (V : Subgroup G_K).relIndex U = _` only unfolds CFT_clean's `layerIndex`. Reviewer-verified (same scratch copy): `rw [layerIndex]` in its place elaborates and the rest of the proof is unchanged.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.GroupCohomology.Galois::change::mem_unitsInvariants_iff": {
+      "removable": true,
+      "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
+      "date": "2026-10-30"
     }
   }
 }
