@@ -2603,6 +2603,34 @@ uniformiser `σ ϖ` (`MulEquiv.irreducible_iff`) and the transported unit
 (`Units.map (MulDistribMulAction.toMonoidHom _ σ) u`) closes it in one `rw`. Reuse this for
 `thm:units-split` and the unit filtration (`unitsFiltration.apply_mem_toSubmodule`).
 
+
+### 2026-10-30 — task lcft-30-valuation-ses (re-review after merge of lcft-32; verdict approve)
+
+**Scope.** HEAD `db78a4c` = the approved lcft-30 commit `c1464cc` + reviewer ledger `5721a94` +
+merge of `main` `bdc7e05` (lcft-32 landed) as `369490e` + a ledger-only commit. `origin/main` is
+`bdc7e05` and is an ancestor of HEAD, so `origin/main...HEAD` is exactly the lcft-30 contribution:
+`UnitsCohomology/Basic.lean` (two helpers + the three filled obligations), two `content.tex` nodes,
+baseline, dashboard, task file, ledger. The Lean/blueprint hunks are byte-identical to the ones
+approved at `c1464cc`; the merge introduced no conflict edits in lcft-30's decls.
+Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (census 72 ≤ baseline 72; 342 decls swept,
+85 reach `sorryAx`; 70 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms`
+(scratch, not committed) on `dvrAddVal_smul`, `addVal_algEquiv`, `unitsShortComplex`,
+`unitsShortComplex_shortExact`, `integerUnitsRep`: `[propext, Classical.choice, Quot.sound]`.
+`generate.py` reproduces the committed `SUMMARY.md` with no diff; mirror table above matches it
+(strict 0, soft 5: Foundations.Layers 3 · GroupCohomology.Galois 2).
+
+**Checked.** Faithfulness, stack, copying, genuineness unchanged from the `c1464cc` entry: pinned
+signatures untouched; `X₁ = 𝒪[L]ˣ`, `X₂ = Lˣ`, `X₃ = ℤ` trivial, `f` = unit inclusion, `g = v_L`;
+`ShortExact` proved field by field (exact via `ker_addVal` through `forget₂ … ModuleCat`, mono by
+injectivity of `𝒪[L]ˣ → Lˣ`, epi by `addVal_surjective`). Galois invariance is a real proof
+(`dvrAddVal_smul` via `addVal_def` on the transported uniformiser), not an assumption. No cohomology
+in scope (stack check vacuous). No copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. `annotations.json` unchanged. **Net delta vs `main`:**
+strict 0 → 0, soft 5 → 5. Frontier 75 → 72 (−3, the task's three listed sorries).
+The info-level note from the `c1464cc` entry stands (the private `Foundations.Basic.exists_div_eq`
+fraction-representative argument is re-inlined in `addVal_algEquiv`; publicise it on third use).
+
 ---
 
 # Part IV — Mathlib TODOs
