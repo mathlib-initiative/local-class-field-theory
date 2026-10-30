@@ -36,9 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-10-normalized-valuation` at commit `bca7fc6`
-(regenerated dashboard identical to the committed copy). Modules scanned: 17 (root aggregator + 16
-content modules; 15 carry sorries).*
+*Last synced: 2026-10-30, re-review of task `lcft-10-normalized-valuation` (revision) at commit
+`2fdf523` (regenerated dashboard identical to the committed copy). Modules scanned: 17 (root
+aggregator + 16 content modules; 15 carry sorries). Branch-local figures: local `main` has since
+merged lcft-14 (`c2ad5a6`, Foundations.Layers 13 → 8), so the post-merge frontier is 89, and the
+merger must regenerate this table.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -56,7 +58,7 @@ content modules; 15 carry sorries).*
 **Open debt items (`module::marker::decl`):** none. `Foundations.Basic::change::ker_addVal` (×2,
 soft, added by lcft-10 `bca7fc6`) was retired in the lcft-10 revision: both `change`s replaced by the
 reviewer-verified bare `rw`/`exact` terms, and the `dashboard/annotations.json` entry removed.
-(Mirror table above is from the `bca7fc6` review; the dashboard now reports soft 0.)
+(Reviewer-confirmed at `2fdf523`: the regenerated dashboard reports soft 0, and `annotations.json` is empty.)
 
 Earlier soft items (`GaloisUnitsMap::change::galoisUnitsMap`,
 `Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` (Part III log).
@@ -313,6 +315,13 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   expression (the `let h := …; v h.choose - v h.choose_spec.choose` body) as an `∃`-witness
   equation. Next time, name the raw function once, as an auxiliary `def` or by proving
   `addVal_div` first for the bare function. Then `map_add'` is three `rw [addVal_div …]`s.
+  **Applied in the lcft-10 revision (`2fdf523`).** The raw function is now `LocalField.addValFun`
+  (a `let`, not `letI`, since the bound value is a `Prop` proof). Its representative-independence
+  lemma is `addValFun_div`. With those in place, `map_add'` is `rw [addValFun_div …] ×3`, then
+  `addVal_mul`, `ENat.toNat_add`, `push_cast` and `ring`. Two `private` helpers replace repeated
+  local `have`s: `dvrAddVal_ne_top`, which says the DVR `addVal` is finite off zero, and
+  `exists_div_eq`, which gives a unit as a quotient of nonzero integers.
+  Reusable shape: **raw function → `_div` spec on an arbitrary representative → `mk'`**.
 - Mathlib's `Ring.ordFrac` (`OrderOfVanishing`) would give the same map, but its `.olean` is not
   prebuilt in the shared package (worker note, lcft-10). It is a candidate for later
   deduplication against Mathlib, Part IV.
@@ -703,6 +712,43 @@ was on file and was not applied. The task protocol lists only *strict* classes u
 tracked debt", so workers read soft debt as free. Next time, task YAMLs should name `change`
 explicitly, and a worker's "no new debt" claim should be checked against the regenerated dashboard
 diff, not taken from the notes.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, revision (review; verdict approve)
+
+**Scope.** Revision commit `2fdf523` on top of `bca7fc6` and the ledger commit `361cd4b`. It
+changes `Foundations/Basic.lean` (the `addVal` refactor and `ker_addVal`), the `\lean{}` list of
+`def:normalized-valuation` (`+ addValFun, addValFun_div`), the dashboard, `annotations.json` (entry
+retired), the task file, and a small `TechDebt.md` edit. Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (293 decls swept, 125 reach `sorryAx`; every sorry anchored). `#print axioms`
+on `addVal`, `addVal_integer`, `addVal_surjective`, `ker_addVal` and `addVal_div` gives
+`[propext, Classical.choice, Quot.sound]`. Frontier for the task: 98 → 94 (−4).
+
+**Debt.** Added: 0 strict, 0 soft. Removed: `Foundations.Basic::change::ker_addVal` (×2, soft).
+Both `change`s were replaced by the reviewer-verified terms
+(`rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, MonoidHom.mem_range]` and
+`exact (eq_div_iff hbK).2 (congrArg ((↑) : 𝒪[K] → K) hu')`). **Net delta over the whole task:**
+strict 0 → 0, soft 0 → 0, frontier −4. `annotations.json` is `{}`, consistent with the ledger.
+
+**Faithfulness.** All four pinned signatures are byte-identical to the scaffold. `addVal` is the
+blueprint construction `v(a/b) = addVal a − addVal b`. `addVal_div` pins it on every
+representative. The new helpers `addValFun`, `addValFun_div` and `addVal_sub_addVal_eq` are
+anchored in `def:normalized-valuation` and are sorry-free. `\leanok` on both nodes (definition;
+theorem statement and proof) is correct.
+
+**Quality.** All three send-back items are done: no `change`, the raw function is factored, `let`
+replaces `letI`, and the finiteness/representative facts are single `private` lemmas. Terminal
+`simp`s only, no `erw`, no `set_option`. Every public decl has a docstring.
+
+**Process note (not blocking).** The worker edited `TechDebt.md`, which the reviewer owns (the
+mirror soft row and the open-items paragraph). The edit was accurate, and this review confirmed it.
+Next time, the worker should leave `TechDebt.md` alone. Retiring its own `annotations.json` entry is
+fine.
+
+**Merge note.** Local `main` has moved on (lcft-14, `c2ad5a6`, 98 → 93). `git merge-tree` shows
+conflicts only in generated or ledger files: `scripts/.sorry-baseline` (93 vs 94, and the merged
+value should be 89), `dashboard/SUMMARY.md`, and `TechDebt.md` (both sides append log entries).
+The Lean files and `content.tex` auto-merge. To resolve: regenerate the dashboard, set the baseline
+from the census, and keep both log entries.
 
 ---
 
