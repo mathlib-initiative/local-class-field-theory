@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-10-normalized-valuation
 title: "Node 0: the normalized additive valuation v_K and its basic properties"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -67,3 +67,20 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 4. No worker session yet.
+  Worker session (2026-10-30): all 4 sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). Census 98 -> 94. LocalField.addVal is the explicit construction
+  v(a/b) = addVal a - addVal b on the representative from IsFractionRing.div_surjective, with
+  well-definedness proved (new sorry-free helpers LocalField.addVal_sub_addVal_eq and the general
+  spec LocalField.addVal_div, both added to the \lean{} list of def:normalized-valuation).
+  Mathlib's Ring.ordFrac (OrderOfVanishing) would also give this, but its oleans are not built in
+  the shared package dir, so it was not imported. \leanok added to def:normalized-valuation and
+  thm:addVal-surjective-ker (statement + proof). Correction: the first session added no strict
+  debt but did add 2 soft `change`s in ker_addVal (reviewer-flagged).
+  Revision (2026-10-30, reviewer feedback turn 2): both `change`s in ker_addVal removed (bare
+  `rw [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, MonoidHom.mem_range]` and
+  `exact (eq_div_iff hbK).2 ...`), annotations.json entry retired; the raw function is now named
+  once as LocalField.addValFun (docstring, `let` not `letI`) with its representative-independence
+  lemma LocalField.addValFun_div (both added to the \lean{} list of def:normalized-valuation), so
+  addVal's map_add' just rewrites with addValFun_div; finiteness off zero and the nonzero-fraction
+  representative are now single private lemmas (dvrAddVal_ne_top, exists_div_eq). Pinned
+  signatures unchanged. Net debt after revision: strict 0, soft 0.

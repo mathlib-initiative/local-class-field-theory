@@ -119,8 +119,8 @@ These conventions fix the shape of every Lean declaration named by a node below.
     Subgroup.zpowers $\sigma$)}. \texttt{herbrandG\_mul} and \texttt{cyclic\_periodicity} also take
     \texttt{$\chi$ : tateCohomology (\textbf{1}) 2} with \texttt{Submodule.span $\Z$ \{$\chi$\} = $\top$}.
     \texttt{Gal(L/K)} is only a \texttt{Group}. The convention for every cyclic node
-    (Theorems~\ref{thm:herbrand-units}, \ref{thm:h2-card-cyclic}, and
-    \ref{thm:finite-field-units-trivial} through periodicity) is:
+    (Theorems~\ref{thm:herbrand-units}, \ref{thm:h2-card-cyclic}, and, through Mathlib's
+    periodic complex, \ref{thm:finite-field-units-trivial}) is:
     \begin{itemize}
       \item the hypothesis is \texttt{[IsCyclic Gal(L/K)]};
       \item the commutative structure is the local \texttt{letI := IsCyclic.commGroup ($\alpha$ := Gal(L/K))}
@@ -145,8 +145,9 @@ These conventions fix the shape of every Lean declaration named by a node below.
     on every subgroup via CFT\_clean's \texttt{groupCohomology.tateTrivial\_of\_groupCohomology\_vanishing}
     (Theorem~\ref{thm:tateTrivial-of-vanishing}). Induced modules are handled by
     \texttt{groupCohomology.tateTrivial\_of\_isInduced} (Theorem~\ref{thm:tateTrivial-of-isInduced}).
-    Periodicity is used only where a degree-$0$ computation is the input
-    (Theorem~\ref{thm:finite-field-units-trivial}).
+    For finite cyclic groups the positive degrees are read off Mathlib's periodic complex
+    (Theorem~\ref{thm:cyclic-cohomology-complex}), as in
+    Theorem~\ref{thm:finite-field-units-trivial}.
 \end{enumerate}
 \end{remark}
 
@@ -177,14 +178,18 @@ $R \to \mathbb{N}_\infty$, $u\varpi^n\mapsto n$ ($u$ a unit, $\varpi$ a uniformi
 
 \begin{definition}[Normalised valuation]
 \label{def:normalized-valuation}
-\lean{LocalField.addVal, LocalField.addVal_integer}
+\lean{LocalField.addVal, LocalField.addValFun, LocalField.addValFun_div, LocalField.addVal_integer, LocalField.addVal_div, LocalField.addVal_sub_addVal_eq}
+\leanok
 \uses{def:local-field, def:dvr-addVal}
 The \emph{normalised additive valuation} $v_K \colon K^\times \to \Z$ is the group homomorphism
 with $v_K(x) = n$ iff $x \in \pi^n\OO_K^\times$, for $\pi$ any uniformiser of $\OO_K$.
 It is \emph{defined as} the extension of Mathlib's \texttt{IsDiscreteValuationRing.addVal}
 $\OO_K$ to $K^\times = \mathrm{Frac}(\OO_K)^\times$, $v_K(a/b) = \mathrm{addVal}(a) - \mathrm{addVal}(b)$.
 The defining compatibility \texttt{LocalField.addVal\_integer} says that
-$v_K(x) = \mathrm{addVal}_{\OO_K}(x)$ for $0\ne x\in\OO_K$. A wrapper is wanted because the Mathlib
+$v_K(x) = \mathrm{addVal}_{\OO_K}(x)$ for $0\ne x\in\OO_K$; more generally
+$v_K(a/b) = \mathrm{addVal}(a) - \mathrm{addVal}(b)$ for every representation
+(\texttt{LocalField.addVal\_div}), well defined since $a/b = c/d$ gives $ad = cb$ in $\OO_K$
+(\texttt{LocalField.addVal\_sub\_addVal\_eq}). A wrapper is wanted because the Mathlib
 function is $\mathbb{N}_\infty$-valued on the ring, while the valuation sequence
 (Theorem~\ref{thm:valuation-ses}) needs a group homomorphism $K^\times\to\Z$.
 \end{definition}
@@ -192,12 +197,15 @@ function is $\mathbb{N}_\infty$-valued on the ring, while the valuation sequence
 \begin{theorem}[Valuation sequence of $K$]
 \label{thm:addVal-surjective-ker}
 \lean{LocalField.addVal_surjective, LocalField.ker_addVal}
+\leanok
 \uses{def:normalized-valuation}
 $v_K$ is surjective and its kernel is the unit group $\OO_K^\times$; i.e.
 $1 \to \OO_K^\times \to K^\times \xrightarrow{v_K} \Z \to 0$ is exact.
 \end{theorem}
 \begin{proof}
-$\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$.
+\leanok
+$\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$. If $v_K(a/b) = 0$ then
+$\mathrm{addVal}(a) = \mathrm{addVal}(b)$, so $a$ and $b$ are associated and $a/b \in \OO_K^\times$.
 \end{proof}
 
 \begin{definition}[Extension of the valuation to a finite extension]
@@ -394,6 +402,7 @@ multiplicative group $L^\times$ (written additively). (Mathlib.)
 \begin{definition}[The module $(\Ksep)^\times$]
 \label{def:units-rep}
 \lean{SeparableClosure.unitsRep}
+\leanok
 \uses{def:galois-group}
 $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $\GK$
 (\texttt{Rep.ofMulDistribMulAction}).
@@ -402,6 +411,7 @@ $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $
 \begin{theorem}[$(\Ksep)^\times$ is discrete]
 \label{thm:units-rep-discrete}
 \lean{SeparableClosure.isDiscrete_unitsRep}
+\leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K$ is a discrete $\GK$-module: the stabiliser of every $x\in(\Ksep)^\times$ is open (it
 contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
@@ -411,18 +421,21 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
 \lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField}
+\leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
 equivalent to \texttt{Additive K}$^\times$ via the inclusion $K \subseteq \Ksep$
-(\texttt{unitsRepInvariantsEquiv}). More generally, for every closed subgroup $U\le\GK$ with fixed
+(\texttt{unitsRepInvariantsEquiv}). More generally, for every subgroup $U\le\GK$ with fixed
 field $F_U$, the $U$-invariants of \texttt{Rep.res U.subtype} $C_K$ are additively equivalent to
 \texttt{Additive} $F_U^\times$ via $F_U\subseteq\Ksep$ (\texttt{unitsRepInvariantsEquivFixedField}).
 This is the form the layer bridge (Theorem~\ref{thm:layer-coeff-iso}) uses for
 \texttt{ClassFieldTheory.layerCoeff}.
 \end{theorem}
 \begin{proof}
-$\Ksep/K$ is Galois, so $(\Ksep)^{U} = F_U$ for closed $U$ by the Galois correspondence. The case
-$U=\GK$ gives $F_U=K$.
+\leanok
+$(\Ksep)^{U} = F_U$ holds for every subgroup $U$ by definition of the fixed field, applied to a
+unit and its inverse. The Galois property of $\Ksep/K$ is used only for $U=\GK$, to get
+$F_{\GK}=K$.
 \end{proof}
 
 \section{The layer bridge}
@@ -485,6 +498,7 @@ For open $V \le U$, $[U:V] = [F_V:F_U]$; in particular $[U:V] \neq 0$
 \label{def:galois-units-map}
 \lean{groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom}
 \uses{def:galois-units-rep}
+\leanok
 Let $K \subseteq L$ and $K \subseteq M \subseteq N$ be fields with $M/K$ and $N/L$ Galois and
 $M \subseteq N$ compatibly over $K$ (in practice: intermediate fields of $\Omega$ with
 $L \subseteq N$). Restriction $\Gal(N/L)\to\Gal(M/K)$, $\sigma\mapsto\sigma|_M$ (\texttt{galoisRestrictHom}; only
@@ -500,10 +514,19 @@ the inclusion $M^\times\hookrightarrow N^\times$ form a compatible pair and indu
 \label{thm:galois-units-map-comp}
 \lean{groupCohomology.galoisUnitsMap_comp}
 \uses{def:galois-units-map}
+\leanok
 $\mathrm{map}_{N/L \to N'/L'} \circ \mathrm{map}_{M/K \to N/L} = \mathrm{map}_{M/K\to N'/L'}$
 whenever both sides are defined. In particular inflation commutes with restriction:
 $\res \circ \infl = \mathrm{map} = \infl\circ\res$ in the evident squares.
 \end{theorem}
+
+\begin{proof}
+\leanok
+By functoriality of \texttt{groupCohomology.map} (\texttt{groupCohomology.map\_comp}) it suffices to
+compare the compatible pairs: restriction is transitive, $(\sigma|_N)|_M = \sigma|_M$ (both sides agree
+after the injection $M\hookrightarrow N'$), and the coefficient inclusions compose,
+$M^\times\hookrightarrow N^\times\hookrightarrow N'^\times$ being $M^\times\hookrightarrow N'^\times$.
+\end{proof}
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
@@ -736,15 +759,22 @@ $L^\times \cong \OO_L^\times \oplus \Z$.
 \begin{theorem}[Finite fields: units]
 \label{thm:finite-field-units-trivial}
 \lean{FiniteField.tateTrivial_units}
+\leanok
 \uses{def:galois-units-rep}
 For an extension of finite fields $\ell/k$, $\hat H^q(H,\ell^\times)=0$ for every subgroup
 $H\le\Gal(\ell/k)$ and every $q\in\Z$ (CFT\_clean's \texttt{groupCohomology.TateTrivial}).
 \end{theorem}
 \begin{proof}
-\uses{thm:hilbert90, thm:finite-field-norm, thm:cyclic-periodicity}
-Every subgroup is $\Gal(\ell/k')$ for an intermediate finite field. $\hat H^0 = k'^\times/\Nm\,\ell^\times = 0$
-since the norm of finite fields is surjective; $\hat H^1 = H^1 = 0$ by Hilbert 90; cyclic
-periodicity gives all $q$.
+\leanok
+\uses{thm:hilbert90, thm:finite-field-norm, thm:cyclic-cohomology-complex, thm:tateTrivial-of-vanishing}
+By Theorem~\ref{thm:tateTrivial-of-vanishing} it suffices that $H^n(H,\ell^\times)=0$ for every
+subgroup $H$ and every $n\ge1$. Every subgroup is $H=\Gal(\ell/k')$ for $k'=\ell^H$
+(\texttt{IntermediateField.subgroupEquivAlgEquiv}), so $\prod_{h\in H}h(y)=\Nm_{\ell/k'}(y)$; and
+$H$ is cyclic, with a generator $\sigma$. By the periodic complex of
+Theorem~\ref{thm:cyclic-cohomology-complex}: for $n$ even,
+$H^n = (\ell^\times)^{\sigma}/\Nm\,\ell^\times = k'^\times/\Nm_{\ell/k'}\ell^\times = 0$ since the
+norm of finite fields is surjective; for $n$ odd, $H^n = \ker\Nm/\{\sigma(y)/y\} = 0$ by Hilbert 90
+for the cyclic extension $\ell/k'$.
 \end{proof}
 
 \begin{theorem}[Norm surjectivity for finite fields]
@@ -782,6 +812,16 @@ for finite $M$. The class \texttt{chi0 $\sigma$ h$\sigma$} is a generator of $\h
 built from a generator $\sigma$ of $G$. (CFT\_clean. Everything is stated for
 \texttt{[CommGroup G]} with an explicit generator; see Remark~\ref{rem:lean-conventions} for how
 \texttt{Gal(L/K)} is fed in.)
+\end{theorem}
+
+\begin{theorem}[Cohomology of finite cyclic groups]
+\label{thm:cyclic-cohomology-complex}
+\lean{Rep.FiniteCyclicGroup.groupCohomologyIsoEven, Rep.FiniteCyclicGroup.groupCohomologyIsoOdd}
+\leanok
+Let $G$ be finite cyclic with generator $\sigma$ and $A$ a $G$-module, with norm
+$N=\sum_{g\in G}g$. For $n>0$ even, $H^n(G,A)$ is the homology of $A\xrightarrow{N}A
+\xrightarrow{\sigma-1}A$, i.e.\ $A^G/NA$; for $n$ odd it is the homology of
+$A\xrightarrow{\sigma-1}A\xrightarrow{N}A$, i.e.\ $\ker N/(\sigma-1)A$. (Mathlib.)
 \end{theorem}
 
 \begin{theorem}[Tate-triviality from positive-degree vanishing]
@@ -1190,9 +1230,10 @@ layer $\Gal(K_n/K)$ for some $n\ge1$; that is, $\Br(K)=\Br(\Knr/K)$.
 
 \begin{theorem}[Hilbert 90 (Noether)]
 \label{thm:hilbert90}
-\lean{groupCohomology.H1ofAutOnUnitsUnique}
+\lean{groupCohomology.H1ofAutOnUnitsUnique, groupCohomology.exists_div_of_norm_eq_one}
 \leanok
-For a finite extension $L/K$, $H^1(\mathrm{Aut}_K(L),L^\times)=0$. (Mathlib.)
+For a finite extension $L/K$, $H^1(\mathrm{Aut}_K(L),L^\times)=0$. In the cyclic form: for $L/K$
+cyclic Galois with generator $\sigma$, every $x$ with $\Nm_{L/K}(x)=1$ is $y/\sigma(y)$. (Mathlib.)
 \end{theorem}
 
 \begin{theorem}[Hilbert 90 on the layers]
