@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-53-herbrand-units
 title: "Node 4: Herbrand quotients h(𝒪_Lˣ) = 1 and h(Lˣ) = [L:K] for L/K cyclic"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-30-valuation-ses
@@ -82,3 +82,13 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-53): both sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). `herbrandG_integerUnits` via the SES 0 → V → 𝒪[L]ˣ → 𝒪[L]ˣ/V → 0
+  (V from `exists_tateTrivial_unitsSubgroup`) + CFT_clean `herbrandG_mul` (χ = `chi0`) and
+  `herbrandG_eq_one_of_finite`; `herbrandG_units` via `unitsShortComplex_shortExact` +
+  h(ℤ) = |G| (Ĥ⁰ ≅ ZMod |G| by `cokernelTateH0NormTrivialIsoZMod`, Ĥ⁻¹ = 0 as N_G = ·|G|) and
+  `IsGalois.card_aut_eq_finrank`. New sorry-free helpers (anchored in thm:herbrand-units):
+  `LocalField.herbrandGDefined_integerUnits`, `groupCohomology.herbrandGDefined_of_finite`,
+  `groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial`,
+  `groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card`. Node marked \leanok.
+  Census 41 → 39. No new debt.
