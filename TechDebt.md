@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, by the worker at the merge of local `main` `e3a1619` (after
-`lcft-17-layer-coeff-iso-inf-res`) into the `lcft-52-tate-trivial-units-subgroup` branch `bfd59ff`;
-dashboard regenerated on the merged tree. Census 55 = 56 on `main` − 1 (lcft-52,
+*Last synced: 2026-10-30, by the reviewer at `868f841` (the worker merge of local `main` `e3a1619`,
+after `lcft-17-layer-coeff-iso-inf-res`, into the `lcft-52-tate-trivial-units-subgroup` branch
+`bfd59ff`); `generate.py` reproduces `SUMMARY.md` byte-identically on this tip. Census 55 = 56 on `main` − 1 (lcft-52,
 InvariantMap.Order 5 → 4; lcft-17's Foundations.Layers 2 → 0 already on `main`). The baseline was a
 true conflict (57 vs 56) and was re-derived with `sorry_census.py --set-baseline` → 55. Soft 11 =
 6 on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content
@@ -129,7 +129,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4802,6 +4802,52 @@ with `sorry_census.py --set-baseline` → 55, picking neither side).
 **Debt.** Added: 0. Removed: 0. Census 55 = 56 on `main` − 1 (`InvariantMap.Order` 5 → 4);
 soft 11 = 6 on `main` + 5 (lcft-52). Strict 0 → 0.
 
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-17; verdict approve)
+
+**Scope.** Branch head `868f841`, the worker merge of local `main` = `e3a1619` (lcft-17) into the
+approved branch `bfd59ff`. `origin/main` (`fb45305`) is stale again, so `origin/main...HEAD` also
+shows the already-approved lcft-17 (`Foundations/Layers.lean`) and lcft-31
+(`UnitsCohomology/Basic.lean`) work. Against local `main` the merge-base is `e3a1619`, and
+`main...HEAD` is exactly lcft-52: `Order.lean` +652/−2, the `thm:exists-tateTrivial-units-subgroup`
+node, `SUMMARY.md`, the four lcft-52 annotation keys, the baseline, the task file and this ledger.
+`git diff 1ec9460 HEAD -- InvariantMap/Order.lean` and `git diff e3a1619 HEAD -- Foundations/` are
+both empty. So the Lean is still the approved revision, and lcft-17 came through byte-identical.
+The `annotations.json` auto-merge dropped lcft-16's `isIso_map_of_mulEquiv` key. That is correct:
+`main` retired the `convert` at `78f9ab5`, and the scanner no longer reports it.
+
+**Gate.** Re-run by the reviewer on `868f841`: `LOCAL-CFT GATE PASS`. Build green; 480 decls swept,
+65 reach `sorryAx`, none of them lcft-52's. Census 55 ≤ baseline 55. The baseline was re-derived
+by the worker on a true conflict (57 vs 56), not taken from either side. Anchoring and naming are
+OK. There are 53 standard-linter notices, all `declaration uses 'sorry'`. `generate.py`
+reproduces `SUMMARY.md` byte-identically, and the tree is clean afterwards. The mirror table matches:
+55 in 8 files; strict 0; soft 11 = Order 5 · Layers 3 · Galois 2 · Basic 1.
+
+**Checks (Lean unchanged, so re-confirmed).** The statement was re-read against the node. It is
+an open, finite-index `Subrepresentation (integerUnitsRep K L).ρ` with
+`groupCohomology.TateTrivial (Rep.of V.toRepresentation)`. CFT_clean's `TateTrivial` is
+`∀ H ≤ G, ∀ n : ℤ, IsZero (tateCohomology (Rep.res H.subtype A) n)`, exactly "Ĥ^q(H,V)=0 for every
+subgroup and every q". The stack is right: lcft-34's `isZero_of_isComplete_filtration`, then
+CFT_clean's `tateTrivial_of_groupCohomology_vanishing`. Nothing is copied and there is no
+Lubin–Tate. No helper is sorried, so the `\leanok` pair is earned. No strict marker; the five soft
+markers are unchanged and annotated.
+
+**Ledger housekeeping.** Part IV had two entries headed "M4". The lcft-52 `exists_pow_mul_le_one`
+entry is renumbered **M5**. Downstream references to "M4" mean `isIso_map_of_mulEquiv`.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 11 → 11.** For the whole task against
+`main@e3a1619`: strict 0 → 0, soft 6 → 11 (+5, all `InvariantMap.Order`). The `hsq` +
+`simp only` fix for `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` is still an open
+worker follow-up.
+**Frontier:** 56 → 55 (−1, `InvariantMap.Order` 5 → 4).
+
+**Lesson (process).** This is the eleventh review of an unchanged proof, all caused by merge races.
+Each one costs a full gate run (~10 min) and a ledger conflict. Land an approved branch
+*immediately* after approval, before the next sibling merges, or have the orchestrator serialise
+merges. A merge-only re-review needs exactly three checks: `git diff <approved-rev> HEAD` on the
+task's Lean is empty; `git diff <main> HEAD` touches only the task's files; and the baseline and
+`SUMMARY.md` are re-derived rather than auto-merged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -4865,7 +4911,7 @@ other Mathlib users, not a PR of one of our theorems.*
   *Retires here:* the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
   a one-line `rw`. Status: not yet proposed.
 
-### M4 — `exists_pow_mul_le_one` *(proposed; lcft-52)*
+### M5 — `exists_pow_mul_le_one` *(proposed; lcft-52; renumbered from a duplicate "M4" at the `868f841` review)*
 
 - **Change.** In `Mathlib/Algebra/Order/GroupWithZero/…` (or `Mathlib/GroupTheory/ArchimedeanDensely.lean`),
   next to `exists_pow_lt₀`, add: in a `MulArchimedean` `LinearOrderedCommGroupWithZero`, if
