@@ -38,6 +38,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 *Last synced: 2026-10-30, worker merge of `main` (after `lcft-51-card-h2-dvd-abstract`, which followed
 `lcft-30-valuation-ses`) into the `lcft-12-ramification` branch; dashboard regenerated on the merged tree.
+Re-verified by the reviewer at `64bff7e` (regeneration byte-identical).
 Census 65 = 71 on `main` − 6 (lcft-12, Foundations.Basic 6 → 0; lcft-51's GroupCohomology.OrderBound
 1 → 0 already on `main`). Baseline tightened to 65 with `sorry_census.py --set-baseline`. Modules
 scanned: 17 (root aggregator + 16 content modules; 10 carry sorries).*
@@ -3205,6 +3206,45 @@ sweep covers it), and no tracked marker was added.
 `OrderBound.lean`): the unused `classical`, the double blank line after `resSubgroupOfIso`, the
 `hfg` shortening via `Submodule.toAddSubgroup`, the unindented `| _ m ih =>` body and the unused
 `with hBp`.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the third `main` merge (verdict approve)
+
+**Scope.** HEAD `64bff7e` merges `main` `3d46076` (lcft-51 landed, baseline 71) into the approved
+lcft-12 branch. `origin/main` in this worktree is stale (`bdc7e05`), so `git diff
+origin/main...HEAD` also shows the already-reviewed lcft-30 and lcft-51 work. The real task diff is
+`git diff 3d46076 HEAD`: `Foundations/Basic.lean`, the five `\leanok` nodes in `content.tex`, the
+dashboard, the baseline 71 → 65, the one annotation, the task file and this ledger. The merge
+dropped nothing. `git diff 6b7d5b3 HEAD -- Foundations/Basic.lean` is empty, so the Lean is the
+approved text.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (368 decls swept, 78 reach `sorryAx`; every
+sorry anchored; no umbrella namespace; 63 standard-linter notices, all `declaration uses 'sorry'`).
+`generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 65 sorries in 10
+files, strict 0, soft 6 in 3 files.
+
+**Checks re-confirmed.** Statements: the six pinned ones are unchanged apart from the generalising
+`omit … in` lines, and the six helpers are in the `\lean{}` lists of their nodes. The `\leanok`
+marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap` and
+`thm:isUnramified-iff` still hold. Proofs: `e·f = n` uses the single prime over `𝓂[K]`, and
+finiteness of `𝒪[L]` is proved, not assumed. Stack check is vacuous (no cohomology). No copied
+text, no Lubin–Tate.
+
+**Frontier:** 71 → 65 against `3d46076` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (annotated, removable, verified replacement
+`MulMemClass.coe_mul`). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6.
+
+**Merge note.** `main` has moved again (`8c5e8ed`, lcft-20 landed: `Unramified.Basic` 12 → 10,
+baseline 69). `git merge-tree` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. There are no Lean or blueprint conflicts. To resolve: keep both ledger
+entries, regenerate the dashboard, and set the baseline to the merged census (expected
+63 = 69 − 6). Then re-sync the mirror.
+
+**Follow-up (unchanged).** Three items for the next contributor to touch `Foundations/Basic.lean`:
+the `change` → `MulMemClass.coe_mul` replacement, the `show … from rfl` →
+`addVal_eq_zero_iff.mpr (v.isUnit.map _)` replacement, and factoring the duplicated `hmap` chain.
+Part IV M1 is separate (a refactor task). The task file's notes still say "Census 76 -> 70", the
+figure from the original session; the merged figure is in this log.
 
 ---
 
