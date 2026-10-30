@@ -27,9 +27,32 @@ catch debt **at introduction**. The advantage is real; §I.3 is where we spend i
 | *How do we work? What have we learned? What went wrong before?* | **this file** | hand-written |
 | *Which Mathlib PRs do we want, and what goes in each?* | **this file, Part IV** | hand-written, dated |
 
-**Never hand-copy a generated number into this file.** CFT_clean learned this the hard way: a
-hand-maintained count drifted from the real tree within a day. Counts live in the dashboard alone;
-prose here cites "the dashboard", never a figure.
+**Never hand-copy a generated number into this file** — with one controlled exception, the
+reviewer-maintained *mirror table* just below. CFT_clean learned this the hard way: a
+hand-maintained count drifted from the real tree within a day. Counts live in the dashboard;
+prose here cites "the dashboard", never a figure. The mirror table is re-synced by the reviewer on
+**every** review (regenerate, then copy), carries the commit it was synced at, and loses to
+`dashboard/SUMMARY.md` on any disagreement.
+
+### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
+
+*Last synced: 2026-10-30, review of task `lcft-00-blueprint` at commit `711788a`. Modules
+scanned: 1 (`LocalClassFieldTheory`, the root aggregator; no content modules yet).*
+
+| class | open | files | per-module breakdown | annotated not-removable |
+|---|---:|---:|---|---:|
+| sorries (frontier) | 0 | 0 | — | n/a |
+| respectTransparency | 0 | 0 | — | 0 |
+| maxHeartbeats | 0 | 0 | — | 0 |
+| maxRecDepth | 0 | 0 | — | 0 |
+| set_option (other) | 0 | 0 | — | 0 |
+| erw | 0 | 0 | — | 0 |
+| native_decide (**banned**) | 0 | 0 | — | — |
+| seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
+| **total (strict)** | **0** | **0** | — | 0 |
+| change / convert *(soft)* | 0 | 0 | — | — |
+
+**Open debt items (`module::marker::decl`):** none. `dashboard/annotations.json`: no items.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -178,6 +201,17 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   missing ones triggers a Mathlib build inside the shared package — budget for it (and never
   `lake clean` there).
 
+### Lake / repository layout
+
+- **An empty `lean_lib` source directory must be tracked.** `lakefile.toml` uses
+  `globs = ["LocalClassFieldTheory", "LocalClassFieldTheory.+"]`. Git does not track empty
+  directories, so a fresh clone has no `LocalClassFieldTheory/`, and the `.+` glob then fails:
+  `lake build` stops with `error: no such file or directory … /LocalClassFieldTheory` and
+  `build failed`. The reviewer reproduced this on 2026-10-30 by deleting the directory in a fresh
+  clone. `LocalClassFieldTheory/.gitkeep` (commit `711788a`) prevents it. Keep it until the first
+  content module lands; deleting it then is optional and harmless. Next time: test the gate from a
+  `git clone`, not only in the working tree, after any change to a `lean_lib` glob.
+
 ### respectTransparency & reducibility seams
 
 _(none yet — when a `respectTransparency` flag appears, record whether `@[implicit_reducible]` on the
@@ -304,6 +338,48 @@ also pinned the exact imports, three of which are not prebuilt in the shared bui
 Next time: when a wrapper node says "defined as Mathlib X", check X's typeclass hypotheses
 (`[Q.IsPrime] [Finite (S ⧸ Q)] [Algebra.IsInvariant R S G]` for `arithFrobAt`). Each one should
 be discharged by a named node in the blueprint; here `thm:integer-isInvariant` supplies the last.
+
+### 2026-10-30 — task lcft-00-blueprint, re-review after the `.gitkeep` commit (verdict approve)
+
+**Scope.** The branch is unchanged since the approved revision except for operator commit
+`711788a`, which adds `LocalClassFieldTheory/.gitkeep`. No `.lean` file changed. The reviewer
+re-ran the full contribution check:
+
+- Gate: `LOCAL-CFT GATE PASS` in the worktree, and again in a fresh `git clone` of `HEAD` (with the
+  package directory symlinked).
+- The `.gitkeep` is load-bearing. Without it, a fresh clone fails `lake build` (Part II, "Lake /
+  repository layout").
+- Graph re-check (reviewer script): labels unique, every `\uses` resolves, acyclic, `\lean{}`
+  names unique, no umbrella namespace.
+- `\leanok` CFT_clean names spot-checked in source (`injective_tateInflation_two`, `rec_denseRange`,
+  `universalNorms`, `reciprocityIso`, `chi0`, `span_chi0`, `tateTrivial_of_isInduced`,
+  `tateCohomologyIsoGroupCohomology`, …): all exist.
+- `FormationModule` field shapes re-read against `ClassFormations/Axioms.lean`.
+  `thm:layer-inv-inf` / `thm:layer-inv-res` match `inf_square` / `res_square` exactly, including the
+  `subgroupOf` normality hypotheses and the `layerIndex_mul ▸` cast.
+- Mathematics re-read for chapters 2–6. Checked: the units filtration and Serre successive
+  approximation, the Sylow order bound, the open Tate-trivial unit subgroup (the
+  `c = a + 1` arithmetic closes), Herbrand quotients `h(𝒪ˣ)=1` and `h(Lˣ)=n`, the splitting
+  count argument, and `inv_{N/L}∘map = [L:K]·inv_{M/K}` with `e(N/M)=e(L/K)` and `f(L/K)`.
+  No errors found.
+
+**Dashboard at review:** regenerated. It is byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md): all-zero baseline. The mirror table (Part I head)
+is now synced to it. **Debt added:** none. **Debt removed:** none. **Net delta:** 0 strict, 0 soft,
+frontier 0 → 0. `annotations.json`: unchanged (no items).
+
+**Ledger change.** This file now has a reviewer-synced dashboard mirror table at the top. It is
+re-synced on every review, and the generated summary still wins on any disagreement.
+
+**Carry-forward for lcft-01 (scaffold review).**
+1. Statement-check every namespace, not only the short name (Part II, anchor short-name trap).
+2. `thm:frobenius-generator` puts `zpowers_frobenius` / `orderOf_frobenius` in `LocalField.*` but
+   `isCyclic` in `LocalField.IsUnramified.*`. All three need the unramified hypothesis. When the
+   scaffold fixes the binder (instance vs. explicit `h : IsUnramified K L`), choose one namespace
+   for all three. If `IsUnramified` is passed explicitly, the `IsUnramified.*` namespace is the
+   Mathlib-idiomatic one, since it gives dot notation.
+3. `rem:sign-convention` must be resolved against `finiteRec` before
+   `normResidueMulEquiv_unramified` is stated.
 
 ---
 
