@@ -73,7 +73,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, `25baa20` and `5de9f8b` on the lcft-20 branch, 79 at `e97044c`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, `25baa20` and `5de9f8b` on the lcft-20 branch, 79 at `e97044c`, 78 at `f870708`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1419,6 +1419,34 @@ blueprint merge cleanly. Resolve the same way: `sorry_census.py --set-baseline` 
 
 **Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (all annotated
 removable, untouched). Frontier on `7ee9c9e`: 84 → 82 (−2). `annotations.json` is unchanged and
+consistent.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `f870708`; verdict approve)
+
+**Scope.** The worker merged local `main` at `c07fa13` (lcft-15, `Foundations.GaloisUnitsMap` −1)
+into the branch (`f870708`). `origin/main` is stale at `7ee9c9e`, so `git diff origin/main...HEAD`
+also shows lcft-15's `galoisUnitsMap_comp` proof; that was reviewed and approved under lcft-15 and
+is not re-judged here. Against the true merge base `c07fa13` (`git diff main...HEAD`) the code delta
+is still exactly `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4) and the
+three `\leanok`s in `content.tex`. No signature changed. The resolution follows the recipe from
+the previous entry: baseline **81** (83 − 2, via `sorry_census.py --set-baseline`), dashboard
+regenerated (81 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `f870708`: `LOCAL-CFT GATE PASS`. 316 decls swept, 90 reach
+`sorryAx`, every sorry anchored, 78 linter notices (the `sorry` echo). Census 81 = baseline 81, so
+the ratchet is tight. `dashboard/generate.py` regenerates byte-identically, and the Part I mirror
+matches it (81 / 13; strict 0; soft 3).
+
+**Statements / proofs (re-checked on the merged tree).** `isInvariant_integer` is still
+`Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]`, which is exactly
+`thm:integer-isInvariant`. `mem_stabilizer_maximalIdeal` is still `σ ∈ MulAction.stabilizer
+Gal(L/K) 𝓂[L]` for every `σ`, which is exactly the stabiliser claim of `def:gal-residue-hom`. Both
+proofs are the short honest ones recorded above. All `\lean{}` decls of both nodes are sorry-free,
+so the `\leanok`s are earned.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated
+removable, untouched). Frontier on `c07fa13`: 83 → 81 (−2). `annotations.json` is unchanged and
 consistent.
 
 ### 2026-10-30 — task lcft-34-complete-filtration (review; verdict approve)
