@@ -291,6 +291,7 @@ Ramification indices (for flat towers) and inertia degrees are multiplicative in
 \begin{definition}[Ramification index and inertia degree]
 \label{def:ram-inertia}
 \lean{LocalField.ramificationIdx, LocalField.inertiaDeg}
+\leanok
 \uses{thm:finite-ext-local-field, def:mathlib-ram-inertia}
 For $L/K$ finite, the ramification index $e(L/K)$ and the inertia degree $f(L/K)$ are
 \emph{defined as} Mathlib's \texttt{Ideal.ramificationIdx} and \texttt{Ideal.inertiaDeg} of
@@ -302,12 +303,14 @@ Remark~\ref{rem:lean-conventions}.
 
 \begin{theorem}[$ef = n$]
 \label{thm:ef-eq-n}
-\lean{LocalField.ramificationIdx_mul_inertiaDeg, LocalField.ramificationIdx_tower, LocalField.inertiaDeg_tower}
+\lean{LocalField.ramificationIdx_mul_inertiaDeg, LocalField.ramificationIdx_tower, LocalField.inertiaDeg_tower, LocalField.exists_mul_repr_mem_integer, LocalField.moduleFinite_integer, ValuativeExtension.isScalarTower_integer}
+\leanok
 \uses{def:ram-inertia, thm:mathlib-fundamental-identity}
 For $L/K$ finite, $e(L/K)\,f(L/K) = [L:K]$. Both $e$ and $f$ are multiplicative in towers
 $K\subseteq L\subseteq M$.
 \end{theorem}
 \begin{proof}
+\leanok
 Apply \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank} with $R=\OO_K$, $S=\OO_L$ and
 $\mathfrak p=\mm_K$. The hypotheses hold:
 \begin{itemize}
@@ -325,11 +328,13 @@ $\OO_K\to\OO_L\to\OO_M$ ($\OO_M$ is flat over $\OO_L$).
 
 \begin{theorem}[Valuations in a finite extension]
 \label{thm:addVal-algebraMap}
-\lean{LocalField.addVal_algebraMap}
+\lean{LocalField.addVal_algebraMap, LocalField.ramificationIdx_eq_addVal, LocalField.addVal_algebraMap_integer}
+\leanok
 \uses{def:ram-inertia, def:normalized-valuation}
 For $L/K$ finite and $x \in K^\times$, $v_L(x) = e(L/K)\,v_K(x)$.
 \end{theorem}
 \begin{proof}
+\leanok
 $\mm_K\OO_L=\mm_L^{e(L/K)}$, so $\pi_K = u\,\pi_L^{e(L/K)}$ with $u\in\OO_L^\times$.
 \end{proof}
 
@@ -348,6 +353,7 @@ unramified iff it is unramified at every prime. (Mathlib.)
 \begin{definition}[Unramified extension]
 \label{def:unramified}
 \lean{LocalField.IsUnramified}
+\leanok
 \uses{def:mathlib-unramified, thm:finite-ext-local-field}
 A finite extension $L/K$ is \emph{unramified} if $\OO_L$ is an unramified $\OO_K$-algebra:
 \texttt{LocalField.IsUnramified K L} is \emph{defined as} \texttt{Algebra.Unramified}
@@ -357,16 +363,19 @@ $\OO_K$ $\OO_L$. The wrapper exists for the extension-level signature and the
 
 \begin{theorem}[Unramified iff $e = 1$]
 \label{thm:isUnramified-iff}
-\lean{LocalField.isUnramified_iff_ramificationIdx_eq_one, LocalField.isUnramified_iff_inertiaDeg_eq_finrank}
-\uses{def:unramified, def:ram-inertia, thm:ef-eq-n, def:mathlib-unramified}
+\lean{LocalField.isUnramified_iff_ramificationIdx_eq_one, LocalField.isUnramified_iff_inertiaDeg_eq_finrank, LocalField.map_maximalIdeal_eq_pow}
+\leanok
+\uses{def:unramified, def:ram-inertia, thm:ef-eq-n, def:mathlib-unramified, thm:addVal-algebraMap}
 For $L/K$ finite: $L/K$ is unramified iff $e(L/K)=1$, iff $f(L/K)=[L:K]$.
 \end{theorem}
 \begin{proof}
-$\OO_L$ is finite over $\OO_K$ and local. Its unramified locus is open and contains every
-generalisation of a point in it. So \texttt{Algebra.Unramified} holds iff $\OO_L$ is unramified at
-$\mm_L$. By \texttt{Algebra.isUnramifiedAt\_iff\_map\_eq}, that holds iff $\ell/k$ is separable
-(automatic for finite fields) and $\mm_K\OO_L=\mm_L$, i.e.\ $e=1$. The second equivalence is
-$ef=n$.
+\leanok
+$\OO_L$ is finite over $\OO_K$ and local, so \texttt{Algebra.Unramified} holds iff $\OO_K\to\OO_L$
+is formally unramified. For this local homomorphism,
+\texttt{Algebra.FormallyUnramified.iff\_map\_maximalIdeal\_eq} says that holds iff $\ell/k$ is
+separable (automatic for finite fields) and $\mm_K\OO_L=\mm_L$. As
+$\mm_K\OO_L=\mm_L^{e(L/K)}$ (\texttt{map\_maximalIdeal\_eq\_pow}) and the powers of $\mm_L$ are
+distinct, this is $e=1$. The second equivalence is $ef=n$.
 \end{proof}
 
 \section{The absolute Galois group and the module $(\Ksep)^\times$}

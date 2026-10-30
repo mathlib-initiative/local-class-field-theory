@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-12-ramification
 title: "Node 0: e·f = n, tower laws, v_L restricted to K, and the unramified criteria"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-10-normalized-valuation
@@ -81,3 +81,21 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 6. No worker session yet.
+
+  Worker session (lcft-12): all 6 sorries proved, axiom-clean (#print axioms: propext,
+  Classical.choice, Quot.sound only). Census 76 -> 70. \leanok added to def:ram-inertia,
+  def:unramified, thm:ef-eq-n, thm:addVal-algebraMap, thm:isUnramified-iff (statement + proof).
+  New sorry-free helpers (listed in the \lean{} of their nodes):
+  - LocalField.exists_mul_repr_mem_integer: coordinates of 𝒪[L] in a K-basis have bounded
+    denominators (spectral norm + continuity of the coordinate map in finite dimension).
+  - instance LocalField.moduleFinite_integer : Module.Finite 𝒪[K] 𝒪[L] (no separability).
+  - instance ValuativeExtension.isScalarTower_integer : IsScalarTower 𝒪[K] 𝒪[L] 𝒪[M].
+  - LocalField.ramificationIdx_eq_addVal, LocalField.addVal_algebraMap_integer,
+    LocalField.map_maximalIdeal_eq_pow (𝓂[K]𝒪[L] = 𝓂[L]^e).
+  Signature note: following repo precedent (lcft-50), `omit ... in` drops section instance
+  hypotheses the linter reports unused: [FiniteDimensional K L] from addVal_algebraMap, and
+  [TopologicalSpace K] [IsNonarchimedeanLocalField K] [FiniteDimensional K L]
+  [FiniteDimensional K M] from ramificationIdx_tower / inertiaDeg_tower. This only
+  generalises them; no hypothesis was added, and no statement was weakened.
+  Blueprint: thm:isUnramified-iff now also \uses{thm:addVal-algebraMap} (its proof uses
+  map_maximalIdeal_eq_pow, which goes through ramificationIdx_eq_addVal). No new tracked debt.

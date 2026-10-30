@@ -478,46 +478,237 @@ def IsUnramified : Prop :=
 variable [TopologicalSpace K] [IsNonarchimedeanLocalField K]
   [TopologicalSpace L] [IsNonarchimedeanLocalField L] [FiniteDimensional K L]
 
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- The coordinates of integers of `L` in a `K`-basis have bounded denominators: there is
+`c ∈ Kˣ` with `c · b.repr x i ∈ 𝒪[K]` for all `x ∈ 𝒪[L]`. Indeed `𝒪[L]` is the closed unit ball
+of the spectral norm, and the coordinate map of `b` is a continuous linear map of
+finite-dimensional normed `K`-spaces, hence bounded. -/
+-- blueprint: thm:ef-eq-n
+theorem exists_mul_repr_mem_integer {ι : Type*} [Finite ι] (b : Basis ι K L) :
+    ∃ c : K, c ≠ 0 ∧ ∀ x ∈ 𝒪[L], ∀ i, c * b.repr x i ∈ 𝒪[K] := by
+  have := Fintype.ofFinite ι
+  have h := valuativeRel_eq_valuativeRelOfFinite K L ‹ValuativeRel L› ‹ValuativeExtension K L›
+  subst h
+  let := valuativeRelOfFinite K L
+  let := IsTopologicalAddGroup.rightUniformSpace K
+  have := isUniformAddGroup_of_addCommGroup (G := K)
+  let hr : (Valued.v (R := K)).RankOne :=
+  { hom' := IsRankLeOne.nonempty.some.emb (R := K).comp MonoidWithZeroHom.ValueGroup₀.embedding
+    strictMono' := IsRankLeOne.nonempty.some.strictMono.comp
+        MonoidWithZeroHom.ValueGroup₀.embedding_strictMono }
+  let := Valued.toNontriviallyNormedField K (ValueGroupWithZero K)
+  have : IsUltrametricDist K := Valued.instIsUltrametricDist K (ValueGroupWithZero K)
+  have hK : ∀ a b : K, a ≤ᵥ b ↔ ‖a‖ ≤ ‖b‖ := fun a b => by
+    rw [Valued.toNormedField.norm_le_iff]; exact (valuation K).vle_iff_le
+  have hn : finrank K L ≠ 0 := finrank_pos.ne'
+  let := spectralNorm.normedField K L
+  let := spectralNorm.normedSpace K L
+  -- `𝒪[L]` is the closed unit ball of the spectral norm, `𝒪[K]` that of the norm of `K`
+  have hL : ∀ x : L, x ∈ 𝒪[L] ↔ spectralNorm K L x ≤ 1 := fun x => by
+    rw [Valuation.mem_integer_iff, ← Valuation.vle_one_iff, vle_valuativeRelOfFinite_iff, map_one,
+      hK, ← spectralNorm_pow_finrank, norm_one, pow_le_one_iff_of_nonneg (spectralNorm_nonneg x) hn]
+  have hO : ∀ a : K, a ∈ 𝒪[K] ↔ ‖a‖ ≤ 1 := fun a => by
+    rw [Valuation.mem_integer_iff, ← Valuation.vle_one_iff, hK, norm_one]
+  -- the coordinate map is a continuous linear map, of norm `C`
+  let e := (b.equivFun).toContinuousLinearEquiv
+  set C := ‖(e : L →L[K] (ι → K))‖
+  have hC : 0 ≤ C := norm_nonneg _
+  obtain ⟨π, hπ0, hπ1⟩ := NormedField.exists_norm_lt_one K
+  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (inv_pos.mpr (by positivity : (0 : ℝ) < C + 1)) hπ1
+  refine ⟨π ^ m, pow_ne_zero _ (norm_pos_iff.mp hπ0), fun x hx i => ?_⟩
+  rw [hO, norm_mul, norm_pow]
+  have h1 : ‖b.repr x i‖ ≤ C := by
+    calc ‖b.repr x i‖ = ‖e x i‖ := rfl
+      _ ≤ ‖e x‖ := norm_le_pi_norm _ i
+      _ ≤ C * ‖x‖ := (e : L →L[K] (ι → K)).le_opNorm x
+      _ ≤ C * 1 := by gcongr; exact (hL x).mp hx
+      _ = C := mul_one C
+  calc ‖π‖ ^ m * ‖b.repr x i‖ ≤ (C + 1)⁻¹ * C := by gcongr
+    _ ≤ 1 := by rw [inv_mul_le_iff₀ (by positivity)]; linarith
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- The integers `𝒪[L]` of a finite extension form a finite `𝒪[K]`-module: by
+`LocalField.exists_mul_repr_mem_integer`, `x ↦ (c · b.repr x i)_i` embeds `𝒪[L]` into
+`𝒪[K]ⁿ`, and `𝒪[K]` is Noetherian. No separability is needed. -/
+-- blueprint: thm:ef-eq-n
+instance moduleFinite_integer : Module.Finite 𝒪[K] 𝒪[L] := by
+  let b := Module.Free.chooseBasis K L
+  obtain ⟨c, hc0, hc⟩ := exists_mul_repr_mem_integer K L b
+  let f : 𝒪[L] →ₗ[𝒪[K]] (Module.Free.ChooseBasisIndex K L → 𝒪[K]) :=
+    { toFun x i := ⟨c * b.repr x i, hc x x.2 i⟩
+      map_add' x y := by ext i; simp [mul_add]
+      map_smul' r x := by
+        ext i
+        simp only [Valuation.HasExtension.val_smul, map_smul, Finsupp.smul_apply, smul_eq_mul,
+          RingHom.id_apply, Pi.smul_apply]
+        change _ = (r : K) * (c * _)
+        ring }
+  refine Module.Finite.of_injective f fun x y hxy => Subtype.ext (b.repr.injective ?_)
+  ext i
+  have := congrArg (fun g => (g i : K)) hxy
+  simpa [f, hc0] using this
+
 /-- The fundamental identity for local fields: `e(L / K) f(L / K) = [L : K]`. -/
 -- blueprint: thm:ef-eq-n
 theorem ramificationIdx_mul_inertiaDeg :
-    ramificationIdx K L * inertiaDeg K L = finrank K L :=
-  sorry
+    ramificationIdx K L * inertiaDeg K L = finrank K L := by
+  -- `𝓂[L]` is the only prime of `𝒪[L]` over `𝓂[K]` (primes over a maximal ideal in an integral
+  -- extension are maximal, and `𝒪[L]` is local)
+  let : Unique ((𝓂[K]).primesOver 𝒪[L]) :=
+    { default := ⟨𝓂[L], inferInstance, inferInstance⟩
+      uniq q := Subtype.ext (IsLocalRing.eq_maximalIdeal (Ideal.primesOver.isMaximal q)) }
+  let : Fintype ((𝓂[K]).primesOver 𝒪[L]) := Fintype.ofFinite _
+  rw [IsFractionRing.finrank_eq 𝒪[K] K 𝒪[L] L,
+    ← Ideal.sum_ramification_inertia_eq_finrank 𝓂[K] 𝒪[L], Fintype.sum_unique]
+  rfl
 
+omit [FiniteDimensional K L] in
+/-- The ramification index is the valuation in `𝒪[L]` of a uniformiser of `K`: if `ϖ` is
+irreducible in `𝒪[K]`, then `ϖ = u ϖ_L ^ e(L / K)` with `u ∈ 𝒪[L]ˣ`, since
+`𝓂[K] 𝒪[L] = 𝓂[L] ^ e(L / K)`. -/
+-- blueprint: thm:addVal-algebraMap
+theorem ramificationIdx_eq_addVal {ϖ : 𝒪[K]} (hϖ : Irreducible ϖ) :
+    (ramificationIdx K L : ℕ∞) =
+      IsDiscreteValuationRing.addVal 𝒪[L] (algebraMap 𝒪[K] 𝒪[L] ϖ) := by
+  obtain ⟨ϖL, hϖL⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
+  have h0 : algebraMap 𝒪[K] 𝒪[L] ϖ ≠ 0 :=
+    (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective _ _)).mpr hϖ.ne_zero
+  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible h0 hϖL
+  have hmap : (𝓂[K]).map (algebraMap 𝒪[K] 𝒪[L]) = 𝓂[L] ^ n := by
+    rw [hϖ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton, hu,
+      Ideal.span_singleton_mul_left_unit u.isUnit, hϖL.maximalIdeal_eq, Ideal.span_singleton_pow]
+  have hbot : 𝓂[K] ≠ ⊥ := by
+    rw [hϖ.maximalIdeal_eq, Ne, Ideal.span_singleton_eq_bot]; exact hϖ.ne_zero
+  rw [ramificationIdx, ← Ideal.ramificationIdx'_eq_ramificationIdx 𝓂[K] 𝓂[L] hbot,
+    hu, IsDiscreteValuationRing.addVal_def' u hϖL n]
+  congr 1
+  refine Ideal.ramificationIdx'_spec (by rw [hmap]) ?_
+  rw [hmap]
+  intro hle
+  rw [hϖL.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_pow,
+    Ideal.span_singleton_le_span_singleton, ← IsDiscreteValuationRing.addVal_le_iff_dvd,
+    hϖL.addVal_pow, hϖL.addVal_pow] at hle
+  norm_cast at hle
+  omega
+
+omit [FiniteDimensional K L] in
+/-- `v_L(x) = e(L / K) v_K(x)` on integers, for Mathlib's `IsDiscreteValuationRing.addVal`. -/
+-- blueprint: thm:addVal-algebraMap
+theorem addVal_algebraMap_integer (x : 𝒪[K]) :
+    IsDiscreteValuationRing.addVal 𝒪[L] (algebraMap 𝒪[K] 𝒪[L] x) =
+      ramificationIdx K L * IsDiscreteValuationRing.addVal 𝒪[K] x := by
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+  have he : ramificationIdx K L ≠ 0 := by
+    intro h0
+    have := ramificationIdx_eq_addVal K L hϖ
+    rw [h0, Nat.cast_zero, eq_comm, IsDiscreteValuationRing.addVal_eq_zero_iff] at this
+    exact hϖ.not_isUnit ((isUnit_map_iff (algebraMap 𝒪[K] 𝒪[L]) ϖ).mp this)
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp only [map_zero, IsDiscreteValuationRing.addVal_zero]
+    rw [ENat.mul_top (by exact_mod_cast he)]
+  obtain ⟨m, v, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible hx hϖ
+  rw [map_mul, map_pow, IsDiscreteValuationRing.addVal_mul, IsDiscreteValuationRing.addVal_mul,
+    IsDiscreteValuationRing.addVal_pow, IsDiscreteValuationRing.addVal_pow,
+    ← ramificationIdx_eq_addVal K L hϖ, IsDiscreteValuationRing.addVal_uniformizer hϖ,
+    IsDiscreteValuationRing.addVal_eq_zero_of_unit,
+    show algebraMap 𝒪[K] 𝒪[L] v = ((Units.map (algebraMap 𝒪[K] 𝒪[L] : 𝒪[K] →* 𝒪[L]) v : 𝒪[L]ˣ) :
+      𝒪[L]) from rfl, IsDiscreteValuationRing.addVal_eq_zero_of_unit]
+  simp only [zero_add, nsmul_eq_mul, mul_one]
+  ring
+
+omit [FiniteDimensional K L] in
 /-- Valuations in a finite extension: `v_L(x) = e(L / K) v_K(x)` for `x ∈ Kˣ`. -/
 -- blueprint: thm:addVal-algebraMap
 theorem addVal_algebraMap (x : Kˣ) :
     addVal L (Additive.ofMul (Units.map (algebraMap K L : K →* L) x)) =
-      ramificationIdx K L * addVal K (Additive.ofMul x) :=
-  sorry
+      ramificationIdx K L * addVal K (Additive.ofMul x) := by
+  obtain ⟨a, b, ha, hb, hab⟩ := exists_div_eq K x
+  have hinj := FaithfulSMul.algebraMap_injective 𝒪[K] 𝒪[L]
+  have hL : ((algebraMap 𝒪[K] 𝒪[L] a : 𝒪[L]) : L) / (algebraMap 𝒪[K] 𝒪[L] b : 𝒪[L]) =
+      (Units.map (algebraMap K L : K →* L) x : L) := by
+    rw [Units.coe_map, ← hab, Valuation.HasExtension.val_algebraMap,
+      Valuation.HasExtension.val_algebraMap]
+    exact (map_div₀ (algebraMap K L) _ _).symm
+  rw [addVal_div L ((map_ne_zero_iff _ hinj).mpr ha) ((map_ne_zero_iff _ hinj).mpr hb) _ hL,
+    addVal_div K ha hb x hab, addVal_algebraMap_integer, addVal_algebraMap_integer,
+    ENat.toNat_mul, ENat.toNat_mul, ENat.toNat_natCast]
+  push_cast
+  ring
+
+omit [FiniteDimensional K L] in
+/-- `𝓂[K] 𝒪[L] = 𝓂[L] ^ e(L / K)`. -/
+-- blueprint: thm:isUnramified-iff
+theorem map_maximalIdeal_eq_pow :
+    (𝓂[K]).map (algebraMap 𝒪[K] 𝒪[L]) = 𝓂[L] ^ ramificationIdx K L := by
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+  obtain ⟨ϖL, hϖL⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
+  have h0 : algebraMap 𝒪[K] 𝒪[L] ϖ ≠ 0 :=
+    (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective _ _)).mpr hϖ.ne_zero
+  obtain ⟨n, u, hu⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible h0 hϖL
+  have he := ramificationIdx_eq_addVal K L hϖ
+  rw [hu, IsDiscreteValuationRing.addVal_def' u hϖL n, Nat.cast_inj] at he
+  rw [he, hϖ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton, hu,
+    Ideal.span_singleton_mul_left_unit u.isUnit, hϖL.maximalIdeal_eq, Ideal.span_singleton_pow]
 
 /-- `L / K` is unramified iff `e(L / K) = 1`. -/
 -- blueprint: thm:isUnramified-iff
 theorem isUnramified_iff_ramificationIdx_eq_one :
-    IsUnramified K L ↔ ramificationIdx K L = 1 :=
-  sorry
+    IsUnramified K L ↔ ramificationIdx K L = 1 := by
+  -- `𝒪[L]` is finite over `𝒪[K]`, so unramified means formally unramified; for the local
+  -- homomorphism `𝒪[K] → 𝒪[L]` with finite (hence separable) residue extension, this means
+  -- `𝓂[K] 𝒪[L] = 𝓂[L]`
+  rw [IsUnramified]
+  trans Algebra.FormallyUnramified 𝒪[K] 𝒪[L]
+  · exact ⟨fun h => h.formallyUnramified, fun h => ⟨h, inferInstance⟩⟩
+  rw [Algebra.FormallyUnramified.iff_map_maximalIdeal_eq, map_maximalIdeal_eq_pow]
+  refine ⟨fun ⟨_, h⟩ => ?_, fun h => ⟨inferInstance, by rw [h, pow_one]⟩⟩
+  obtain ⟨ϖL, hϖL⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
+  rw [hϖL.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_eq_span_singleton,
+    ← IsDiscreteValuationRing.addVal_eq_iff_associated, hϖL.addVal_pow,
+    IsDiscreteValuationRing.addVal_uniformizer hϖL] at h
+  simpa using h
 
 /-- `L / K` is unramified iff `f(L / K) = [L : K]`. -/
 -- blueprint: thm:isUnramified-iff
 theorem isUnramified_iff_inertiaDeg_eq_finrank :
-    IsUnramified K L ↔ inertiaDeg K L = finrank K L :=
-  sorry
+    IsUnramified K L ↔ inertiaDeg K L = finrank K L := by
+  have hef := ramificationIdx_mul_inertiaDeg K L
+  have hf : inertiaDeg K L ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hef
+    exact finrank_pos.ne' hef.symm
+  rw [isUnramified_iff_ramificationIdx_eq_one, ← hef]
+  exact ⟨fun h => by rw [h, one_mul], fun h => (Nat.mul_eq_right hf).mp h.symm⟩
+
+/-- The algebra maps of integers induced by valuative extensions `K → L → M` form a scalar
+tower `𝒪[K] → 𝒪[L] → 𝒪[M]`. -/
+-- blueprint: thm:ef-eq-n
+instance _root_.ValuativeExtension.isScalarTower_integer (K L M : Type*) [Field K] [Field L]
+    [Field M] [ValuativeRel K] [ValuativeRel L] [ValuativeRel M] [Algebra K L] [Algebra L M]
+    [Algebra K M] [IsScalarTower K L M] [ValuativeExtension K L] [ValuativeExtension L M]
+    [ValuativeExtension K M] : IsScalarTower 𝒪[K] 𝒪[L] 𝒪[M] :=
+  IsScalarTower.of_algebraMap_eq fun x => Subtype.ext (IsScalarTower.algebraMap_apply K L M x)
 
 variable (M : Type) [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]
   [Algebra K M] [Algebra L M] [IsScalarTower K L M] [ValuativeExtension K M]
   [ValuativeExtension L M] [FiniteDimensional K M] [FiniteDimensional L M]
 
+omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [FiniteDimensional K L]
+  [FiniteDimensional K M] in
 /-- The ramification index is multiplicative in towers `K ⊆ L ⊆ M`. -/
 -- blueprint: thm:ef-eq-n
 theorem ramificationIdx_tower :
     ramificationIdx K M = ramificationIdx K L * ramificationIdx L M :=
-  sorry
+  -- `𝒪[M]` is torsion-free, hence flat, over the DVR `𝒪[L]`; `𝓂[M]` lies over `𝓂[L]`
+  Ideal.ramificationIdx_tower 𝓂[L] 𝓂[M]
 
+omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [FiniteDimensional K L]
+  [FiniteDimensional K M] in
 /-- The inertia degree is multiplicative in towers `K ⊆ L ⊆ M`. -/
 -- blueprint: thm:ef-eq-n
 theorem inertiaDeg_tower :
     inertiaDeg K M = inertiaDeg K L * inertiaDeg L M :=
-  sorry
+  Ideal.inertiaDeg_tower 𝓂[L] 𝓂[M]
 
 end FiniteExtension
 
