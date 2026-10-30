@@ -36,7 +36,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, by the lcft-52 worker at the merge of local `main` `7e4d5fc`
+*Last synced: 2026-10-30, re-confirmed by the lcft-52 reviewer on `bde271b` (generator re-run, tree
+clean, numbers unchanged); first synced by the lcft-52 worker at the merge of local `main` `7e4d5fc`
 (after `lcft-22-frobenius`) into the lcft-52 branch `133eb41`; dashboard regenerated on the
 merged tree. Census 47 = 48 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-22's
 Unramified.Basic 7 → 2 already on `main`). The baseline was a true conflict (52 vs 48) and was
@@ -5129,6 +5130,32 @@ baseline 47; anchoring and naming OK; 45 standard-linter notices, all `declarati
 **Debt added/removed:** none in this merge. Strict 0 → 0; soft 7 on `main` → 12 (+5, lcft-52's
 annotated `InvariantMap.Order` sites, unchanged). **Frontier:** 48 on `main` → 47 (−1,
 `InvariantMap.Order` 5 → 4).
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-22; verdict approve)
+
+**Scope.** Branch head `bde271b` is the worker merge of local `main` `7e4d5fc` (lcft-22) into the
+approved branch `133eb41`. `origin/main` is stale (`c32bd1a`, behind local `main`), so
+`origin/main...HEAD` also shows lcft-22's already-approved `Unramified/Basic.lean`, its blueprint
+nodes and its task file. The review was done against local `main`: `main...HEAD` is exactly the seven
+lcft-52 files. Merge-only checks: `git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is empty, so the
+Lean is the approved revision. Baseline 47 and `SUMMARY.md` were re-derived on the merged tree, and
+`generate.py` leaves the tree clean.
+
+**Gate.** Re-run by the reviewer on `bde271b`: `LOCAL-CFT GATE PASS`. 509 decls swept, 57 reach
+`sorryAx`, none of them lcft-52's. Census 47 ≤ baseline 47. Anchoring and naming OK. There are 45
+standard-linter notices, all `declaration uses 'sorry'`.
+
+**Checks (Lean unchanged, re-confirmed).** The statement still matches
+`thm:exists-tateTrivial-units-subgroup`: an open, finite-index, Galois-stable
+`Subrepresentation (integerUnitsRep K L).ρ` with `groupCohomology.TateTrivial`. It uses the
+CFT_clean/profinite stack. There is no copying and no Lubin–Tate. No helper is sorried, so the
+`\leanok` is earned. No strict marker.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 12 → 12.** For the whole task against
+`main@7e4d5fc`: strict 0 → 0, soft 7 → 12 (+5, all in `InvariantMap.Order` and annotated). The
+`hsq` + `simp only` retirement of `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`
+is still an open worker follow-up. **Frontier:** 48 → 47 (−1, `InvariantMap.Order` 5 → 4).
 
 ---
 
