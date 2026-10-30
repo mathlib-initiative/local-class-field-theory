@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-11-extension-valuation
 title: "Node 0: the unique extension of the valuation to a finite extension; finite extensions are local fields"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-01-scaffold
@@ -71,3 +71,19 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 5. No worker session yet.
+  Worker session (lcft-11): all 5 sorries closed, axiom-clean (propext, Classical.choice,
+  Quot.sound). Census 98 -> 93. Route: K gets its complete nontrivially normed ultrametric structure
+  from the rank-one valuation (Valued.toNontriviallyNormedField, local `let`s inside proofs only, no
+  global instance / reducibility seam); Mathlib's spectralNorm then gives the ultrametric
+  inequality, ‖x‖_sp^[L:K] = |N(x)| (new helper `spectralNorm_pow_finrank`), and Hensel via
+  `spectralValue_le_one_iff`. valuativeRelOfFinite is the explicit relation
+  `x ≤ᵥ y ↔ N_{L/K} x ≤ᵥ N_{L/K} y` (spec lemma `vle_valuativeRelOfFinite_iff`, by Iff.rfl).
+  Uniqueness: integrality (`ValuativeRel.vle_one_of_eval_eq_zero`) + an archimedean power trick.
+  Local field: spectral-norm topology on L is valuative (so equals ValuativeRel.topologicalSpace by
+  `Valuation.toTopologicalSpace_eq`), and L is proper by `FiniteDimensional.proper`.
+  Helpers added (proved, no sorry): `spectralNorm_pow_finrank`, `ValuativeRel.vle_one_of_eval_eq_zero`,
+  `LocalField.exists_spectralNorm_of_finite`, `LocalField.vle_valuativeRelOfFinite_iff`.
+  New Mathlib imports (Analysis.Normed.Unbundled.SpectralNorm and friends) required building 14
+  previously-unbuilt Mathlib modules in the shared dependency build dir (one-off, ~15s).
+  Blueprint: \leanok on def:extension-valuation, thm:extension-valuation-unique (+proof),
+  thm:finite-ext-local-field (+proof).
