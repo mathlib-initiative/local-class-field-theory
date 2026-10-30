@@ -2785,6 +2785,38 @@ untouched). Frontier on `bdc7e05`: 75 → 73 (−2). `annotations.json` is uncha
 **Merge note.** Land now: the merge into `origin/main` is clean, and the generated files are
 already at their merged values.
 
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `cc2943b`; verdict approve)
+
+**Scope.** HEAD `e2f6959` is the tree approved at `b3e6382`, plus ledger commit `a4e25c3`, plus
+merge `cc2943b` of local `main` at `b43903c` (lcft-30, `UnitsCohomology.Basic` 10 → 7), plus
+`e2f6959`, which only adds a linter-notice count to the ledger. `origin/main` is stale (`bdc7e05`),
+so `git diff origin/main...HEAD` also shows lcft-30's already-approved diff. I measured against
+local `main` with `git diff main...HEAD`. The code delta is still only `ec3823a`: the two closed
+sorries in `Unramified/Basic.lean` (+16/−4) and the three `\leanok`s in `content.tex`. No
+signature changed and no helper was added. `git merge-tree main HEAD` is conflict-free. There are
+no conflict markers in `TechDebt.md`, `SUMMARY.md` or `content.tex`.
+
+**Gate.** I re-ran it on `e2f6959`: `LOCAL-CFT GATE PASS`. 342 decls swept, 80 reach `sorryAx`,
+every sorry is anchored, and own modules give 68 standard-linter notices (the `sorry` echo). The
+census is 70 and the baseline is 70, so the ratchet is tight. `dashboard/generate.py` regenerates
+byte-identically. The Part I mirror matches it: 70 / 12, strict 0, soft 5 (Foundations.Layers 3 ·
+GroupCohomology.Galois 2), all inherited from `main` and annotated removable.
+
+**Re-checked.** The statements are unchanged and faithful: `Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)`
+under `[IsGalois K L]`, and every `σ` stabilises `𝓂[L]`. No cohomology is in scope, so the stack
+check is vacuous. There is no copied text and no Lubin–Tate material. The two proofs use no `simp`,
+`erw`, `change` or `set_option`.
+
+**Minor (not blocking).** The task `notes:` stop at the `b3e6382` merge (73). They do not record
+this merge (72 → 70). Add one line if there is another merge.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 5 → 5 (inherited,
+untouched). Frontier on local `main` `b43903c`: 72 → 70 (−2). `annotations.json` is unchanged and
+consistent.
+
+**Merge note.** Land now. The merge into local `main` is clean, and the generated files already
+hold their merged values.
+
 ### 2026-10-30 — task lcft-32-finite-field-units-trivial (eighth re-review, after merge of lcft-10; verdict approve)
 
 **Scope.** Merge commit `dd8eb1a` merges local `main` at `eb04a75` (after
