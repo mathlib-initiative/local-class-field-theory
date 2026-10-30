@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-22-frobenius
 title: "Node 1: Gal(L/K) ≅ Gal(l/k) for L/K unramified; the Frobenius generates a cyclic group of order [L:K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-20-integer-galois-action
@@ -71,3 +71,15 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 5. No worker session yet.
+
+  Worker session 1 (2026-10-30): all 5 sorries proved, axiom-clean; census 53 -> 48 (-5).
+  - galResidueHom_bijective: surjectivity from Ideal.Quotient.stabilizerHom_surjective
+    (new helper `galResidueHom_surjective`, needs IsGalois, supplied by h.isGalois), plus
+    #Gal(l/k) = f(L/K) (new helper `natCard_residueGal_eq_inertiaDeg`, via
+    FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow) = [L:K] = #Gal(L/K).
+  - eq_frobenius: both sigma and Frob reduce to x ^ q on l (new helper
+    `galResidueHom_apply_of_isArithFrobAt`), then injectivity of galResidueHom.
+  - zpowers/orderOf/isCyclic: Frob reduces to FiniteField.frobeniusAlgEquivOfAlgebraic
+    (new helper `galResidueHom_frobenius`), which generates Gal(l/k); transport along the iso.
+  New sorry-free helpers anchored in \lean{} lists; \leanok added to thm:gal-residue-bijective,
+  def:frobenius, thm:frobenius-generator (+ proofs). No new tracked debt.
