@@ -15,6 +15,32 @@
       "removable": true,
       "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::tateTrivial_of_isComplete_filtration": {
+      "removable": true,
+      "note": "Soft (lcft-52). `change (F 0).toSubmodule = ⊤; rw [hF0]; rfl` only unfolds the restricted filtration `FH 0`. Reviewer-verified (scratch copy of Order.lean at 17a71f6): `· exact Subrepresentation.toSubmodule_injective ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)` elaborates in place of the whole bullet.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.mul_sub_mem": {
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52). `convert this using 1; push_cast; ring` closes a lattice membership whose element differs from `this`'s only by a ring identity. This is the idiomatic Mathlib closer; the alternatives (`have := by ring; rw`) are longer and no more robust. Not sent back.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.inv_mem_normalBasisUnits": {
+      "removable": true,
+      "note": "Soft (lcft-52), 2 markers. The `change (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ …` only unfolds the set-builder `normalBasisUnits`. Reviewer-verified: after adding `theorem mem_normalBasisUnits {n} {u : 𝒪[L]ˣ} : u ∈ normalBasisUnits ϖ n ↔ ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n := Iff.rfl`, `rw [mem_normalBasisUnits]` replaces it. The following `convert this using 1; linear_combination …` is idiomatic and stays.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.exists_normalBasisUnits_limit": {
+      "removable": true,
+      "note": "Soft (lcft-52), 3 markers. The `change (((w * (u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) - 1 ∈ …` is retired by `rw [mem_normalBasisUnits]` (reviewer-verified, see inv_mem_normalBasisUnits). The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup": {
+      "removable": true,
+      "note": "Soft (lcft-52), 7 markers. Two are reviewer-verified removable (scratch copy at 17a71f6): (a) FiniteIndex: replace `refine ⟨?_⟩; change @AddSubgroup.index … ≠ 0; rw [Subgroup.index_toAddSubgroup]; exact …` with `exact ⟨Subgroup.index_toAddSubgroup.trans_ne Subgroup.FiniteIndex.index_ne_zero⟩`; (b) `hwS`: `have hwS : w ∈ S s := mem_normalBasisUnits.2 (by rwa [hw, add_sub_cancel_left])`. The other five (`hker`, two in `hsurj`, two in the `Rep.mkIso` compatibility) unfold membership in `F s : Subrepresentation (Rep.of V.toRepresentation).ρ` and the action `(F s).toRepresentation σ x` down to `toU`/`normalBasisLatticeCoord`. This is the Rep-carrier trap (TechDebt Part II). The fix is structural: `mem_`/`apply` simp lemmas for `F s`, `toU` and `ψ0`, so that `rw` sees through. Not attempted in review budget.",
+      "date": "2026-10-30"
     }
   }
 }
