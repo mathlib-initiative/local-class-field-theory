@@ -1174,30 +1174,48 @@ $|H^2(P,A)|\le|H^2(P/N,A^N)|\cdot|H^2(N,A)|\le p\cdot|N|$ by (ii) and induction 
 
 \begin{theorem}[An open cohomologically trivial subgroup of units]
 \label{thm:exists-tateTrivial-units-subgroup}
-\lean{LocalField.exists_tateTrivial_unitsSubgroup}
+\lean{LocalField.exists_tateTrivial_unitsSubgroup, groupCohomology.tateTrivial_of_isComplete_filtration,
+  LocalField.normalBasisLattice, LocalField.NormalBasisLatticeBound,
+  LocalField.exists_normalBasisLatticeBound, LocalField.exists_normalBasisLattice_limit,
+  LocalField.normalBasisLatticeCoord, LocalField.normalBasisUnits,
+  LocalField.NormalBasisLatticeBound.exists_normalBasisUnits_limit}
+\leanok
 \uses{def:integer-units-rep, def:tate-trivial}
 For $L/K$ finite Galois there is an open (hence finite-index) $G$-stable subgroup
 $V\le\OO_L^\times$ which is Tate-trivial: $\hat H^q(H,V)=0$ for every subgroup $H\le G$ and
 every $q\in\Z$.
 \end{theorem}
 \begin{proof}
-\uses{thm:normal-basis, thm:complete-filtration, thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced}
-Scale a normal basis element so that $M = \sum_\sigma\OO_K\,\sigma\alpha\subseteq\OO_L$, a free
-$\OO_K[G]$-module, and pick $a$ with $\pi^a\OO_L\subseteq M$. Set $c=a+1$ and
-$V_i = 1+\pi^{c+i}M$ ($i\ge0$).
+\leanok
+\uses{thm:normal-basis, thm:extension-valuation-unique, thm:complete-filtration,
+  thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced}
+Let $\sigma\mapsto\sigma\beta$ be a normal basis, $\pi$ a uniformiser of $K$, and
+$M=\bigoplus_\sigma\OO_K\,\sigma\beta$; write $\pi^nM$ for the elements whose normal-basis
+coordinates lie in $\pi^n\OO_K$ (\texttt{normalBasisLattice}).
 \begin{itemize}
-  \item The $V_i$ are $G$-stable subgroups: $MM\subseteq\OO_L\subseteq\pi^{-a}M$ gives
-    $\pi^{2(c+i)}MM\subseteq\pi^{c+i+1}M$, and inverses exist by completeness.
-  \item They form a complete filtration of $V=V_0$. $V$ is open since it contains
-    $1+\pi^{c+a}\OO_L$.
-  \item $1+\pi^{c+i}m\mapsto m \bmod \pi$ gives $V_i/V_{i+1}\cong M/\pi M\cong k[G]$. This is an
-    induced $G$-module, hence Tate-trivial (Theorem~\ref{thm:tateTrivial-of-isInduced}).
-  \item Fix a subgroup $H\le G$ and $n\ge1$. The $V_i$ are $H$-stable, and each
-    $H^n(H,V_i/V_{i+1})=0$ by Tate-triviality ($\hat H^n\cong H^n$ for $n\ge1$). So
-    $H^n(H,V)=0$ by Theorem~\ref{thm:complete-filtration}.
+  \item \emph{Comparison with the valuation.} The coordinates are $x\mapsto\Tr_{L/K}(x\beta^*_\sigma)$
+    for the trace-dual basis $\beta^*$, and $|\Tr_{L/K}(y)|\le|y|$ since
+    $\Tr_{L/K}(y)=\sum_\sigma\sigma y$ and $|\sigma y|=|y|$. Hence, the value group being
+    archimedean, there is $k$ with $\pi^{n+k}M\subseteq\{|x|\le|\pi|^n\}$ and
+    $\{|x|\le|\pi|^{n+k}\}\subseteq\pi^nM$ for all $n$ (\texttt{NormalBasisLatticeBound}).
+  \item \emph{The subgroups.} Put $N=3k+1$ and $V_i=1+\pi^{N+i}M\subseteq\OO_L^\times$. Then
+    $(1+x)(1+y)=1+x+y+xy$ and $(1+x)^{-1}=1-x+x^2(1+x)^{-1}$ with
+    $xy,\,x^2(1+x)^{-1}\in\pi^{N+i+1}M$, so the $V_i$ are subgroups, $G$-stable since the
+    Galois action permutes the coordinates.
+  \item \emph{Open, finite index.} $V=V_0\supseteq\{u:|u-1|\le|\pi|^{N+k}\}$ is open in the compact
+    group $\OO_L^\times$, hence of finite index.
+  \item \emph{Complete filtration.} $\bigcap_i\pi^iM=0$, and the filtration is complete because
+    $\OO_K$ is $\pi$-adically complete (coordinatewise limits); the multiplicative version follows
+    by the estimates above (\texttt{exists\_normalBasisUnits\_limit}).
+  \item \emph{Graded pieces.} $1+\pi^{N+i}m\mapsto(\text{coordinates of }m)\bmod\pi$ is a
+    $G$-isomorphism $V_i/V_{i+1}\cong\mathrm{Map}(G,\OO_K/\pi)=\mathrm{Ind}_G(\OO_K/\pi)$, which is
+    induced, hence Tate-trivial (Theorem~\ref{thm:tateTrivial-of-isInduced}).
+  \item \emph{Conclusion} (\texttt{groupCohomology.tateTrivial\_of\_isComplete\_filtration}). For
+    a subgroup $H\le G$ and $n\ge1$, the $V_i$ are $H$-stable and $H^n(H,V_i/V_{i+1})=0$
+    ($\hat H^n\cong H^n$ for $n\ge1$), so $H^n(H,V)=0$ by Theorem~\ref{thm:complete-filtration}.
+    The vanishing bridge, Theorem~\ref{thm:tateTrivial-of-vanishing}, upgrades this to
+    $\hat H^q(H,V)=0$ for every subgroup and every $q\in\Z$.
 \end{itemize}
-That covers only $n\ge1$. The vanishing bridge, Theorem~\ref{thm:tateTrivial-of-vanishing},
-upgrades it to $\hat H^q(H,V)=0$ for every subgroup and every $q\in\Z$.
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of units]
