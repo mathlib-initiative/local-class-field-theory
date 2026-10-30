@@ -1265,12 +1265,14 @@ cyclic Galois with generator $\sigma$, every $x$ with $\Nm_{L/K}(x)=1$ is $y/\si
 \begin{theorem}[Hilbert 90 on the layers]
 \label{thm:layer-h1-zero}
 \lean{SeparableClosure.isZero_layerCohH1_unitsRep}
+\leanok
 \uses{thm:hilbert90, thm:layer-coeff-iso}
 For every field $K$ and open subgroups $V\trianglelefteq U$ of $\GK$,
 $\hat H^1(U/V, C_K^V)=0$ (CFT\_clean's \texttt{layerCohH1}; this is axiom~(I) of a formation
 module).
 \end{theorem}
 \begin{proof}
+\leanok
 Via the bridge, $\hat H^1(U/V,C_K^V)\cong H^1(\Gal(F_V/F_U),F_V^\times)=0$.
 \end{proof}
 

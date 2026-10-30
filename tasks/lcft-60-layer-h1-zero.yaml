@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-60-layer-h1-zero
 title: "Node 5: Hilbert 90 on every layer — layerCohH1 of (Kˢᵉᵖ)ˣ vanishes"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-16-layer-coeff-iso
@@ -64,3 +64,8 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Worker session (lcft-60): proved `SeparableClosure.isZero_layerCohH1_unitsRep` by transporting
+  Mathlib's `groupCohomology.H1ofAutOnUnitsUnique` (Unique H1, so the ModuleCat is subsingleton
+  hence zero) along `layerCohH1UnitsIso`; F_V/F_U finite from `isGalois_fixedField_of_normal`.
+  Axiom-clean (propext, Classical.choice, Quot.sound). No new debt. Census 66 -> 65.
+  Blueprint node thm:layer-h1-zero marked \leanok (statement + proof).

@@ -36,18 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-16-layer-coeff-iso`) into the
-`lcft-52-tate-trivial-units-subgroup` branch; dashboard regenerated on the merged tree;
-re-verified byte-identical by the reviewer at `a22d948`.
-Census 65 = 66 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-16's Foundations.Layers
-5 → 2, lcft-20's Unramified.Basic 12 → 10 and lcft-51's GroupCohomology.OrderBound 1 → 0 already on
-`main`). Baseline tightened to 65 with `sorry_census.py --set-baseline`. Soft 11 = 6 on `main` + 5
-(lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 11 carry
+*Last synced: 2026-10-30, worker merge of `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into
+the `lcft-52-tate-trivial-units-subgroup` branch (`a17d4ea`); dashboard regenerated on the merged
+tree. Census 64 = 65 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-60's Hilbert90 1 → 0
+already on `main`). Baseline re-derived and tightened to 64 with `sorry_census.py --set-baseline`
+(both sides had moved it 66 → 65, so the auto-merged value was stale). Soft 11 = 6 on `main` + 5
+(lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 10 carry
 sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 65 | 11 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 · Hilbert90 1 | n/a |
+| sorries (frontier) | 64 | 10 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -131,7 +130,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4066,6 +4065,49 @@ gate still passes, since the census has not risen. To lock in the fall, the inte
 baseline by the same amount, git merges the change silently with no conflict. Always re-derive
 the baseline after a merge; never trust the auto-merged value.
 
+### 2026-10-30 — task lcft-60-layer-h1-zero (review; verdict approve)
+
+**Scope.** Worker commit `471022f` on local `main` = `8c7cdd1` (lcft-16 landed). `origin/main`
+(`8c5e8ed`) is stale, so `git diff origin/main...HEAD` also shows lcft-16's already-approved
+layer-bridge work; the review diffed `main...HEAD`. The real diff touches only
+`Hilbert90.lean` (the body of `isZero_layerCohH1_unitsRep`), the `\leanok` pair on
+`thm:layer-h1-zero`, the baseline (66 → 65), `SUMMARY.md` and the task file. **No signature
+changed**; no helper added.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (364 decls swept, 75 reach `sorryAx`;
+census 65 ≤ baseline 65; every sorry anchored; no umbrella namespace; 63 standard-linter notices,
+all `declaration uses 'sorry'`). A scratch `#print axioms SeparableClosure.isZero_layerCohH1_unitsRep`
+(not committed) gives `[propext, Classical.choice, Quot.sound]`. `dashboard/generate.py` re-run
+leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement.* Pinned and unchanged: `IsZero (layerCohH1 (unitsRep K) U V hVU)` for open
+  `V ≤ U ≤ G_K` with `(V.subgroupOf U).Normal`. This is exactly the node's
+  "`Ĥ¹(U/V, C_K^V) = 0` for open `V ⊴ U`" in CFT_clean's profinite `layerCohH1`, i.e. axiom (I)
+  of a formation module. Faithful.
+- *Stack.* CFT_clean `layerCohH1`, transported along lcft-16's `layerCohH1UnitsIso` to Mathlib
+  `groupCohomology (Rep.ofAlgebraAutOnUnits F_U F_V) 1`, as the node's proof sketch says.
+- *Genuineness.* The proof is three lines: install the `F_U → F_V` algebra, take
+  `FiniteDimensional F_U F_V` from `isGalois_fixedField_of_normal` (sorry-free), then
+  `IsZero.of_iso` along the bridge with `ModuleCat.isZero_iff_subsingleton` fed by Mathlib's
+  `groupCohomology.H1ofAutOnUnitsUnique` (Noether's Hilbert 90). The bridge's `IsIso` is
+  discharged by lcft-16's real `isIso_map_of_mulEquiv`, so nothing is assumed. `\leanok` on the
+  statement and proof is earned.
+- *Copying.* None; no Lubin–Tate.
+- *Quality.* Docstring present; no `simp`, `erw`, `change`, `convert` or `set_option`. The
+  anonymous `let := fixedFieldAlgebra …` matches the existing house style in `Foundations.Layers`
+  (`isGalois_fixedField_of_normal`).
+
+**Debt.** Added: none. Removed: none. `annotations.json` unchanged. **Net delta:** strict 0 → 0,
+soft 6 → 6 (all inherited, annotated, removable). Frontier **66 → 65** (−1; `Hilbert90` cleared).
+
+**Lesson (field note).** Once a layer bridge `layerCohHn ≅ groupCohomology (Rep.ofAlgebraAutOnUnits
+F_U F_V) n` is proved, any vanishing statement on the Galois side transfers in one line:
+`IsZero.of_iso (ModuleCat.isZero_iff_subsingleton.2 inferInstance) bridge`, provided the
+`Algebra F_U F_V` and `FiniteDimensional` instances are in context before elaboration (take both
+from `fixedFieldAlgebra` and `isGalois_fixedField_of_normal … |>.1`). Reuse this for the degree-2
+layer statements once the corresponding Galois-side facts exist.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -4145,3 +4187,20 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** The local `hsq` in the reviewer-verified fix for
   `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
   graded-piece isomorphism (lcft-35/36-style filtrations).
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-60 (worker)
+
+**Scope.** Worker merge of local `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into the
+approved lcft-52 branch `a17d4ea`. Lean files, `content.tex` and `annotations.json` auto-merged;
+`InvariantMap/Order.lean` is unchanged from the approved revision. Conflicts resolved:
+`TechDebt.md` (both Part III sides kept, mirror re-synced, linter-notice history merged) and
+`dashboard/SUMMARY.md` (regenerated on the merged tree). Following the previous entry's merge note,
+the auto-merged baseline (65, set identically by both sides) was re-derived with
+`sorry_census.py --set-baseline` → 64.
+
+**Gate.** `LOCAL-CFT GATE PASS` on the merged tree: 439 decls swept, 74 reach `sorryAx`; census
+64 ≤ baseline 64; anchoring and naming OK; 62 standard-linter notices, all
+`declaration uses 'sorry'`.
+
+**Debt.** Added: 0. Removed: 0. Census 64 = 65 on `main` − 1 (`InvariantMap.Order` 5 → 4);
+soft 11 = 6 on `main` + 5 (lcft-52). Strict 0 → 0.
