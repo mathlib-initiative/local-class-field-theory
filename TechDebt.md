@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the worker merge of local `main` `07406e9` (lcft-52, census 41) into
-`lcft-35-units-filtration-graded` (`feb8c1a`); dashboard regenerated on the merged tree. Census 38 =
+*Last synced: 2026-10-30, at the reviewer re-review of `a3dda6e`, the worker merge of local `main`
+`07406e9` (lcft-52, census 41) into `lcft-35-units-filtration-graded` (`feb8c1a`); dashboard
+regenerated on the merged tree (byte-identical). Census 38 =
 41 on `main` − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 38. Soft 17 = 14 on
 `main` + 3 (lcft-35, UnitsCohomology.Basic). Modules scanned: 17 (root aggregator + 16 content
 modules; 7 carry sorries).*
@@ -183,7 +184,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -5671,6 +5672,39 @@ merged), `dashboard/SUMMARY.md` (regenerated), `scripts/.sorry-baseline` (38, th
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main@07406e9`:** strict 0 → 0,
 soft 14 → 17 (the three lcft-35 `change` sites, annotated removable). **Frontier:** 41 → 38 (−3,
 all lcft-35, UnitsCohomology.Basic 6 → 3).
+
+### 2026-10-30 — task lcft-35-units-filtration-graded, re-review after the merge of `main` = `07406e9` (verdict approve)
+
+**Scope.** Branch head `a3dda6e` = worker merge of local `main` `07406e9` (lcft-52) into the
+approved lcft-35 branch `feb8c1a`. `origin/main` (`37d5b65`) is stale, so `git diff
+origin/main...HEAD` also shows lcft-24's `Unramified/Basic.lean` and lcft-52's
+`InvariantMap/Order.lean`, both already approved; the review base is local `main` `07406e9` (an
+ancestor of HEAD). Against it the diff is exactly the lcft-35 contribution plus its ledger:
+`UnitsCohomology/Basic.lean` (`git diff 2ce2add HEAD` on that file is empty, so the Lean is the
+approved revision), `content.tex` (the two lcft-35 nodes only), baseline 41 → 38, `SUMMARY.md`, one
+annotation key, the task file and this ledger. No Lean conflict; lcft-52 does not touch the lcft-35
+decls.
+
+**Gate.** Re-run by the reviewer on `a3dda6e`: `LOCAL-CFT GATE PASS`. Axiom sweep 563 decls, 47
+reach `sorryAx` (none of lcft-35's helpers or pinned bodies). Census 38 ≤ baseline 38
+(`sorry_census.py` agrees). Anchoring and naming OK; 36 standard-linter notices, all
+`declaration uses 'sorry'`. `generate.py` leaves the tree clean; `annotations.json` parses (two
+top-level keys).
+
+**Checks.** Pinned types unchanged (only the `h` → `_h` binder rename on
+`unitsFiltrationGradedZeroIso`). Re-read against `def:units-filtration` and
+`thm:units-filtration-graded`: `U⁰/U¹ ≅ Rep.res galResidueHom ℓˣ` by reduction and, for `i ≥ 1`,
+`Uⁱ/Uⁱ⁺¹ ≅ Rep.res galResidueHom ℓ` by `1 + πⁱa ↦ ā` with `π ∈ K`, both explicit `Rep.mkIso`s.
+Statement faithfulness, stack (no cohomology in these nodes), copying and genuineness as in the
+first review. All PASS.
+
+**Debt.** Added by the merge: none. Removed: none. The three soft `change` sites in
+`unitsFiltrationGradedSuccIso` stay annotated `removable:true` with the reviewer-verified
+replacement terms (mirror open items). **Net delta of this re-review:** strict 0 → 0, soft 17 → 17.
+**Net delta vs `main@07406e9`:** strict 0 → 0, soft 14 → 17 (+3, lcft-35). **Frontier:** 41 → 38
+(−3, all lcft-35). Follow-ups (a)–(d) of the first lcft-35 review remain open and non-blocking;
+(d) — an anchored `unitsFiltration_antitone` plus the complete/separated clauses — should land
+with lcft-36, which consumes them.
 
 ---
 
