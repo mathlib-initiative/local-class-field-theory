@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the merge of local `main` (lcft-23, census 44) into
+*Last synced: 2026-10-30, at the merge of local `main` (lcft-24, census 42) into
 `lcft-35-units-filtration-graded` (worker commit `2ce2add`); dashboard regenerated on the merged
-tree (merge `22eb3aa`), re-verified byte-identical at the post-merge re-review. Census 41 = 44 − 3
-(lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 41. Modules scanned: 17 (root
-aggregator + 16 content modules; 8 carry sorries).*
+tree. Census 39 = 42 − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 39. Modules
+scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 41 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 · Unramified.Basic 2 | n/a |
+| sorries (frontier) | 39 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -53,9 +52,9 @@ aggregator + 16 content modules; 8 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 11 | 6 | Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 · Unramified.MaximalUnramified 1 | — |
+| change / convert *(soft)* | 12 | 6 | Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites under eight keys,
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twelve sites under nine keys,
 all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
 replacement:
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
@@ -77,6 +76,16 @@ replacement:
     `integerUnitsRep`/`Subrepresentation.toRepresentation` on the coerced unit.
 
   Open as a worker follow-up.
+- `LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict` (lcft-24, `a16597c`). The
+  closing `convert h using 1` turns the goal `⟨algebraMap M N ↑(τ • x - x ^ q ^ f), _⟩ ∈ 𝓂[N]`
+  into `h : Frob_{N/L} • ⟨algebraMap M N x, _⟩ - ⟨…⟩ ^ q ^ f ∈ 𝓂[N]`, leaving the element
+  equality. Reviewer-verified (scratch copy of `Unramified/Basic.lean`, no warnings): replace
+  `convert h using 1` and `apply Subtype.ext` with
+  `refine Eq.subst (motive := (· ∈ 𝓂[N])) (Subtype.ext ?_) h`, keep `simp only […]` and
+  `congr 1`, and close with
+  `exact (AlgEquiv.restrictNormal_commutes ((frobenius L N).restrictScalars K) M (x : M)).symm`.
+  Name the automorphism: with `_`, the `.symm` term elaborates before unification and fails to
+  synthesize `Algebra L M`. Open as a worker follow-up.
 - `LocalClassFieldTheory.Unramified.MaximalUnramified::change::exists_isSplittingField_finrank_eq`
   (lcft-23, `e0cfa29`). In `hx : aeval x f = 0`, after `apply Subtype.ext`,
   `change (𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0` only unfolds `aeval` and the
@@ -161,7 +170,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch; 43 at `2ce2add` on the lcft-35 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; 43 at `2ce2add` on the lcft-35 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4516,6 +4525,124 @@ soft 8 sites in 5 modules.
 (unchanged by the merge; lcft-23's own contribution is −4). Follow-ups (a)–(d) above are still
 open and non-blocking.
 
+### 2026-10-30 — task lcft-24-unramified-compositum (review; verdict approve)
+
+**Scope.** Worker commit `a16597c`. The branch also carries the lcft-22 commits (`6b88aff` and
+the ledger commit `7e4d5fc`), which were reviewed in the previous entry and are not on `origin/main`
+(`c32bd1a`) yet. That is why `git diff origin/main...HEAD` shows both tasks. This entry covers
+`a16597c` only. Files: `Unramified/Basic.lean` (bodies of `IsUnramified.sup` and
+`frobenius_restrict`, plus two new sorry-free helpers `algebraMap_mem_integer_of_mem_integer` and
+`mem_maximalIdeal_of_algebraMap_mem` placed immediately above their user). `content.tex`:
+`thm:unramified-compositum` lists both helpers in `\lean{}` (multi-line list, as at lines
+573/1106), gains `\uses{thm:gal-residue-bijective}` (which the proof does use) and `\leanok` on
+statement and proof, and its proof sketch is expanded to the formalised route. Also the baseline
+48 → 46, `SUMMARY.md` and the task file. **Signature change:** only the binder name `hN` → `_hN` in
+`frobenius_restrict`. The type is unchanged and the pinned statement is untouched. The hypothesis is
+mathematically unused: any arithmetic Frobenius at `𝓂[N]` satisfies the identity, and unramifiedness
+is what makes `frobenius L N` canonical. Keeping the blueprint hypothesis with the `_` prefix is the
+right call, not a weakening.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 443 decls swept, 56 reach `sorryAx`;
+census 46 ≤ baseline 46; anchoring and naming OK; 44 standard-linter notices (= 46 − 2, all
+`declaration uses 'sorry'`). `lake env lean` on `Unramified/Basic.lean` prints no warning at all:
+the module is now sorry-free. A scratch `#print axioms` on `IsUnramified.sup`, `frobenius_restrict`
+and `mem_maximalIdeal_of_algebraMap_mem` gives `[propext, Classical.choice, Quot.sound]`.
+`generate.py` leaves `SUMMARY.md` byte-identical to the committed one.
+
+**Checks.**
+- *Statement faithfulness.* Both statements were pinned at lcft-01 and are unchanged. `sup`: `M/K`
+  unramified and `N` generated by the images of `L` and `M` give `N/L` unramified. This is the node's
+  "`LM/L` is unramified", with the compositum encoded by the two towers plus `fieldRange ⊔ fieldRange
+  = ⊤`. `frobenius_restrict`: `Frob_{N/L}|_M = Frob_{M/K}^{f(L/K)}`, exactly the node. Neither
+  assumes `ValuativeExtension M N`. The worker *derived* compatibility (integers of `M` are integral
+  over `𝒪[K]`, so they have valuation `≤ 1` in `N`), so no hypothesis was smuggled in. The helpers
+  are true general lemmas with no extra hypotheses. PASS.
+- *Stack.* No cohomology in this node. N/A, PASS.
+- *Copying.* None, and no Lubin–Tate. The route is the node's `LM = L(μ_{q^n-1})` sketch, made
+  precise. PASS.
+- *Genuineness.* Real proofs. `sup` proves that `N` is a splitting field over `L` of the separable
+  `X^Q - X` (`Q = q^{[M:K]}`; separability from lcft-21's `nodup_roots_X_pow_sub_X`), hence
+  `IsGalois L N`. Reduction `Gal(N/L) → Gal(ℓ_N/ℓ_L)` is injective: roots of `X^Q - X` with equal
+  residues are equal (lcft-21's `eq_of_pow_eq_self_of_sub_mem`), and they generate `N`. So
+  `[N:L] ≤ f(N/L) ≤ e·f = [N:L]`. `frobenius_restrict` compares reductions on `Gal(M/K)` through the
+  lcft-22 injectivity. Every dependency is sorry-free. `\leanok` is earned. PASS.
+- *Quality.* Docstrings on every new decl, and `frobenius_restrict`'s docstring states honestly that
+  `hN` is unused. No `erw`, `set_option` or `change`. The `simp`/`simpa` calls are terminal or
+  `simp only` with explicit lists. One soft `convert` (below). PASS, with non-blocking nits:
+  (a) the helpers take `K`, `L` implicitly through `include K L in`, but neither is determined by the
+      statement, so every call site has to write `(K := K) (L := L)`. Making them explicit (or
+      stating the helper with only the `K → N` compatibility it actually needs) would read better
+      upstream;
+  (b) the long `omit […] in` lists are a symptom of the section's variable block carrying more
+      instances than these lemmas need. That is acceptable here, but for upstreaming the helpers
+      belong in a smaller section;
+  (c) the lcft-22 nits (a)–(d) still stand. In particular the module docstring's "Main declarations"
+      now also omits the compositum results.
+
+**Debt added:** soft +1, `Unramified.Basic::convert::frobenius_restrict`. It is annotated
+`removable:true` with a reviewer-verified `refine Eq.subst …` replacement (dashboard mirror,
+open items). Strict +0. **Debt removed:** none. The lcft-21 soft `convert` in
+`exists_pow_eq_self_sub_mem_of_isAdicComplete` is still open. **Net delta:** strict 0 → 0,
+soft 7 → 8. **Frontier:** 48 → 46 (−2). `Unramified.Basic` is now sorry-free and the module drops
+out of the census table.
+
+**Lessons (field notes).**
+- *Ring of integers under a non-tower map.* When `M → N` is an algebra map with no
+  `ValuativeExtension M N` but `K → L → N` and `K → M` are valuative, `𝒪[M] → 𝒪[N]` still follows.
+  Take the monic `𝒪[K]`-polynomial of `x ∈ 𝒪[M]` (`Algebra.IsIntegral.isIntegral`), map it to `N`,
+  and apply `vle_one_of_eval_eq_zero`. Coefficients are handled by chaining
+  `ValuativeExtension.vle_iff_vle` along `K → L → N`. `𝓂[N] ∩ 𝒪[M] = 𝓂[M]` then follows because
+  units map to units. Reuse this instead of adding a `ValuativeExtension M N` hypothesis.
+- *Unramified via the residue Galois group.* To show `N/L` unramified, show `#Gal(N/L) ≤ f(N/L)`
+  through injectivity of `galResidueHom`, using `natCard_residueGal_eq_inertiaDeg` (lcft-22). The
+  reverse inequality `f ≤ e·f = [N:L]` is `ramificationIdx_mul_inertiaDeg`. No inertia group or
+  different is needed.
+- *`convert … using 1` on a membership* is a soft marker here. The scanner-clean equivalent is
+  `refine Eq.subst (motive := (· ∈ I)) (Subtype.ext ?_) h`.
+
+### 2026-10-30 — merge of `main` into lcft-24-unramified-compositum (worker; ledger-only)
+
+**Scope.** `git merge main` (lcft-23 on top of lcft-22) into the lcft-24 branch. The only textual
+conflicts were ledger files (`TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/annotations.json`,
+`scripts/.sorry-baseline`); `Unramified/Basic.lean`, `Unramified/MaximalUnramified.lean` and
+`content.tex` merged cleanly. Both soft annotations (lcft-23's `change` and lcft-24's `convert`)
+are kept. Dashboard regenerated on the merged tree.
+
+**Debt.** Added: none by the merge. **Net delta:** soft 8 (main) + 1 (lcft-24) = 9 sites in 5
+modules; strict 0. **Frontier:** 44 (main) − 2 (lcft-24) = 42; baseline 42.
+
+### 2026-10-30 — task lcft-24-unramified-compositum, re-review after the merge of `main` = `37d5b65` (verdict approve)
+
+**Scope.** Merge `ccdc0b6` brings `main` (lcft-22 + lcft-23, through ledger commit `37d5b65`) into
+the already-approved lcft-24 branch. Against `origin/main`, the branch diff is now exactly the
+lcft-24 contribution: `Unramified/Basic.lean` (the two filled bodies and the two helpers),
+`content.tex` (`thm:unramified-compositum` gets `\leanok`, the helper `\lean{}` entries and
+`\uses{thm:gal-residue-bijective}`), the baseline 44 → 42, the dashboard, one annotation, the task
+file and this ledger. The worker resolved only ledger conflicts. No Lean outside lcft-24's own
+decls changed. lcft-23's `MaximalUnramified.lean` imports `Basic.lean`, so the merged gate rebuilt
+it against the lcft-24 `Basic`.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. 452 decls swept and 51 reach
+`sorryAx`. Census 42 ≤ baseline 42. Every sorry is anchored, the naming lint is OK, and there are
+40 standard-linter notices (= 42 − 2, all `declaration uses 'sorry'`). A scratch `#print axioms`
+on the merged tree gives `[propext, Classical.choice, Quot.sound]` for `IsUnramified.sup`,
+`frobenius_restrict`, `algebraMap_mem_integer_of_mem_integer` and
+`mem_maximalIdeal_of_algebraMap_mem`.
+
+**Checks.**
+- *Statements.* Re-read against `thm:unramified-compositum`. They are unchanged since the first
+  review. The only signature edit is still the binder rename `hN` → `_hN`, and the type is the same.
+- *Stack, copying, genuineness, quality.* As in the first review. Nits (a)–(c) there remain open
+  and non-blocking.
+
+**Dashboard.** Regenerating the dashboard gives no diff. The mirror above is in sync: strict 0,
+soft 9 sites in 5 modules.
+
+**Debt.** Added: none by the merge. Removed: none. **Net delta:** strict 0 → 0, soft 9 → 9 on the
+branch (main 8 + lcft-24's `convert` 1). **Frontier:** 42 (lcft-24's own contribution is −2).
+The soft `Unramified.Basic::convert::frobenius_restrict` is still open as a worker follow-up, with
+the reviewer-verified `refine Eq.subst …` replacement recorded in the annotation.
+
 ### 2026-10-30 — task lcft-35-units-filtration-graded (review; verdict approve)
 
 **Scope.** Worker commit `2ce2add`, on lcft-22's approved tip `7e4d5fc`. That is also its merge base
@@ -4619,6 +4746,18 @@ change.
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft
 8 → 11 (the three lcft-35 `change` sites, annotated removable). **Frontier:** 44 → 41 (−3, all
 lcft-35). Follow-ups (a)–(d) of the first lcft-35 review are still open and non-blocking.
+
+### 2026-10-30 — merge of `main` (lcft-24) into lcft-35-units-filtration-graded (worker; ledger-only)
+
+**Scope.** `git merge main` (`be690a1`, lcft-24 on top of lcft-23) into the approved lcft-35 branch
+(`6f98638`). The only textual conflicts were ledger files (`TechDebt.md`, `dashboard/SUMMARY.md`,
+`dashboard/annotations.json`, `scripts/.sorry-baseline`); `Unramified/Basic.lean` and
+`content.tex` merged cleanly, and no Lean in `UnitsCohomology/Basic.lean` was touched by the merge.
+Both log entries and both new annotation keys (lcft-35's `change`, lcft-24's `convert`) are kept;
+dashboard regenerated on the merged tree and the mirror re-synced.
+
+**Debt.** Added by the merge: none. **Net delta:** soft 9 (main) + 3 (lcft-35) = 12 sites in 6
+modules under 9 keys; strict 0. **Frontier:** 42 (main) − 3 (lcft-35) = 39; baseline 39.
 
 ---
 
