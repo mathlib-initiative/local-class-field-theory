@@ -36,9 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-13-units-rep` at commit `0785c13` (regenerated
+*Last synced: 2026-10-30, re-review of task `lcft-13-units-rep` at commit `30c09a5` (regenerated
 dashboard identical to the committed one). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+modules; 15 carry sorries). Note: local `main` has since advanced with `lcft-14` (frontier there
+93); after both merge the expected frontier is 90 and this table must be re-synced at the merge.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -51,36 +52,33 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 3 | 1 | Foundations.Layers 3 | — |
+| change / convert *(soft)* | 1 | 1 | Foundations.Layers 1 | — |
 
 **Open debt items (`module::marker::decl`):**
 
-- `Foundations.Layers::change::unitsRepInvariantsEquiv`: `change Additive (Kˢᵉᵖ)ˣ at y` before
-  `obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y`. **Removable**: the reviewer checked that
-  `let v : (SeparableClosure K)ˣ := Additive.toMul y` replaces both lines and the decl still
-  compiles with no warnings (scratch copy). Fix requested in the lcft-13 review.
-- `Foundations.Layers::change::unitsRepInvariantsEquivFixedField`: `change Additive (Kˢᵉᵖ)ˣ at y`
-  before `let v : (SeparableClosure K)ˣ := Additive.toMul y`. **Removable**: the type-ascribed
-  `let` does the coercion, so the `change` is dead. Deleting the line compiles (scratch copy).
-  Fix requested in the lcft-13 review.
 - `Foundations.Layers::convert::isDiscrete_unitsRep`: `convert stabilizer_isOpen_of_isIntegral …
-  using 1` followed by `ext σ`. This identifies the stabiliser of `a : Additive (Kˢᵉᵖ)ˣ` with the
-  stabiliser of the field element `↑(toMul a)`. Soft and acceptable. A clean retirement needs a
-  Mathlib-style lemma `MulAction.stabilizer_units_eq` (the stabiliser of a unit under a
-  `MulDistribMulAction` equals the stabiliser of its value), which Mathlib does not have under that
-  name at pin `b5d0cc06b3`. Not annotated, because soft items default to removable.
+  using 1` followed by `ext σ`. This identifies the stabiliser set `{g | (unitsRep K).ρ g a = a}`
+  with the stabiliser of the field element `↑(toMul a)`. Soft, **removable**, accepted as is. The
+  reviewer measured a convert-free replacement (scratch, compiles with no warnings): state the set
+  equality `e : {g | (unitsRep K).ρ g a = a} = (MulAction.stabilizer Gal(Kˢᵉᵖ/K) ↑(toMul a) : Set _)`
+  (`ext σ; simp only [Set.mem_ofPred_eq, SetLike.mem_coe, MulAction.mem_stabilizer_iff]`, then the
+  same two-direction term), then `rw [e]; exact stabilizer_isOpen_of_isIntegral …`. The group must be
+  named explicitly in `MulAction.stabilizer` (with `_` the coercion to `Set` fails to elaborate). The
+  replacement is two lines longer and no clearer, so it was not requested; the earlier claim that
+  retirement needs a new Mathlib lemma is withdrawn. A Mathlib lemma
+  `MulAction.stabilizer_units_eq` (unit vs. value stabiliser under `MulDistribMulAction`) would still
+  make it a one-liner. Annotated `removable:true` in `annotations.json`.
 
-**Linter (non-sorry) warnings on own modules:** 1 at `0785c13`. This is the repo's first.
-`Foundations/Layers.lean`: ``Variable name `hU` is not explicitly referenced`` in
-`unitsRepInvariantsEquivFixedField`. The closedness hypothesis is mathematically unneeded
-(`fixedField U` is the `U`-fixed subfield by definition, for every subgroup `U`). Dropping it
-compiles cleanly (scratch copy). Fix requested in the lcft-13 review. All other gate
-"standard-linter notices" are `declaration uses 'sorry'`.
+**Retired at `30c09a5`:** `Foundations.Layers::change::unitsRepInvariantsEquiv` and
+`Foundations.Layers::change::unitsRepInvariantsEquivFixedField` (see the lcft-13 re-review log entry).
 
-`dashboard/annotations.json` is still empty. That is correct: no item above is claimed
-not-removable.
+**Linter (non-sorry) warnings on own modules:** 0 at `30c09a5`. The `unusedVariables` warning on
+`hU` in `unitsRepInvariantsEquivFixedField` is gone (binder dropped). The reviewer re-checked with
+`lake env lean` on `Foundations/Layers.lean` using the lakefile's `leanOptions`
+(`-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`):
+only `declaration uses 'sorry'` lines remain.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" count every own-module `warning:` line. At `0785c13` they are 93: 92 `declaration uses 'sorry'` (the frontier's echo, not linter debt) and the one `unusedVariables` warning above (real linter debt).
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" count every own-module `warning:` line; at `30c09a5` all 92 are `declaration uses 'sorry'` (the frontier's echo, not linter debt).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -702,6 +700,43 @@ sorry-free decl therefore hides in a falling number (95 → 93 here). The review
 `uses 'sorry'` lines and read what is left. Lean's unused-variable linter stays silent on a
 declaration while its body is `sorry`, so an unneeded hypothesis in a pinned signature only
 surfaces when the proof lands. When filling a sorry, check whether every pinned hypothesis was used.
+
+
+### 2026-10-30 — task lcft-13-units-rep, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `30c09a5` on top of `0785c13`, diffed against local `main`'s
+merge base `6aea136`. Changes: `Foundations/Layers.lean` (the three requested fixes), the
+`thm:units-invariants` statement/proof text in `content.tex`, the task notes. Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (289 decls swept, 126 reach `sorryAx`; every sorry anchored).
+Scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv`,
+`unitsRepInvariantsEquivFixedField`: only `propext`/`Classical.choice`/`Quot.sound`, so the three
+`\leanok`s stand. **Frontier: 98 → 95** (unchanged by the revision).
+
+**All three requests from the previous review are done:**
+1. `hU : IsClosed U` dropped from `unitsRepInvariantsEquivFixedField`. Strict generalisation, no
+   callers on the branch or on local `main`. Blueprint node now says "every subgroup U"; the proof
+   sketch says `(Kˢᵉᵖ)^U = F_U` by definition, and the Galois property is used only for `U = G_K`.
+   Docstring matches. Statement re-read against the node: faithful.
+2. `unitsRepInvariantsEquiv` uses `let v : (SeparableClosure K)ˣ := Additive.toMul y`; the
+   `change`/`obtain` pair is gone.
+3. The dead `change` in `unitsRepInvariantsEquivFixedField` is gone. Also
+   `mul_comm a b ▸ hab` → `(mul_comm b a).trans hab` (no `▸` cast in a term proof).
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** none. **Debt removed:** soft −2 (both `change`s), linter −1 (`unusedVariables`).
+**Net delta:** strict 0 → 0, soft 3 → 1, non-sorry linter warnings 1 → 0. `annotations.json`:
+the remaining `convert` is recorded `removable:true` with the measured replacement.
+
+**Merge note.** Local `main` has advanced with `lcft-14` (`c2ad5a6`, frontier 98 → 93, also in
+`Foundations/Layers.lean`). `git merge-tree` shows `Layers.lean` and `content.tex` auto-merge; the
+conflicts are confined to `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+(both sides lowered it from 98). Resolve by regenerating the dashboard, setting the baseline to the
+merged census (expected 90) and re-syncing the mirror table.
+
+**Lesson.** When a review claims "retiring this needs a Mathlib lemma", measure it first. Here the
+`convert` retires with a stated set equality and `rw`, without new API. The one trap: in
+`(MulAction.stabilizer _ x : Set G)` the `_` stops the `Subgroup → Set` coercion from elaborating,
+so name the group.
 
 ---
 

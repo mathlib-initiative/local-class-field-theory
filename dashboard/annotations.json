@@ -1,4 +1,11 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.Layers::convert::isDiscrete_unitsRep": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "convert ... using 1 identifies {g | (unitsRep K).ρ g a = a} with MulAction.stabilizer of the field element ↑(toMul a). Measured convert-free replacement: state the set equality (naming the group in MulAction.stabilizer), ext/simp only, then rw [e]; exact stabilizer_isOpen_of_isIntegral _. Two lines longer, not requested. A Mathlib lemma MulAction.stabilizer_units_eq would make it a one-liner.",
+      "date": "2026-10-30"
+    }
+  }
 }
