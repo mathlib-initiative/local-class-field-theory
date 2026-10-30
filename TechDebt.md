@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-02-nodetasks` at commit `2b2e39a` (no Lean change
+*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
 since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
 modules; 15 carry sorries).*
 
@@ -587,6 +587,46 @@ hidden whenever another edge happens to imply the missing one, which held here f
 It is exposed when nothing else does, as with `lcft-52`. Next time, compute the edges over the
 transitive closure through unowned nodes, and give each unowned non-`\leanok` node a
 certification owner.
+
+### 2026-10-30 — task lcft-02-nodetasks, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `e961881`. It changes task YAMLs only: 19 proof tasks plus the
+`lcft-02` notes. No Lean, blueprint, or baseline change. Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (281 decls swept, 129 reach `sorryAx`; every sorry anchored).
+`tend-task verify tasks` → valid (47 tasks). Frontier: 98 → 98.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** none.
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → 0. `annotations.json` is unchanged
+(empty, correct).
+
+**Both findings from the previous review are fixed:**
+1. *Missing edge* → fixed. `lcft-52` now has `depends_on: [lcft-11, lcft-34]`. The note
+   gives the chain, and the node-4 decomposition list in `lcft-50..59` is updated in all ten
+   copies. `depends_on` references all resolve. The reviewer recomputed the longest path: 18
+   including `lcft-00`/`lcft-01`, i.e. 16 proof tasks. That matches the worker's claim, so the new
+   edge does not lengthen the critical path.
+2. *`\leanok` ownership* → fixed. Each of the 12 sorry-free, non-`\leanok` nodes now has a
+   "Blueprint certification" section in exactly one task. The reviewer checked every axiom
+   claim in those sections with a scratch `#print axioms` (not committed):
+   - The 10 decls of the 8 nodes claimed axiom-clean really are clean. They depend only on
+     `propext`/`Classical.choice`/`Quot.sound`.
+   - `integerUnitsRep`, `layerInv`, `localReciprocityMap` and `tateNakayamaDuality` do reach
+     `sorryAx`, as stated.
+   - For the four non-clean nodes, the reviewer also computed each certifier's `depends_on`
+     closure. It contains every task the worker names as a sorry source. For `lcft-30` that is
+     {11}; for `lcft-72`, {14, 16, 58}; for `lcft-90`, {13, 14, 16, 58, 60, 72}.
+
+**Minor (info, not blocking).** `lcft-90` keeps its older one-line "Also certify …" paragraph
+alongside the new certification section. They say the same thing, so this is redundant but
+consistent.
+
+**Lesson (task authoring).** The kernel-level cross-check is the right audit for a
+`depends_on` graph built from `\uses{}`. The worker used one here: collect the `sorryAx`-carrying
+decls reachable from each `\lean{}` name, then check that each one's owner is in the depends-on
+closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
+sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
+the task set is first authored, not after review.
 
 ---
 
