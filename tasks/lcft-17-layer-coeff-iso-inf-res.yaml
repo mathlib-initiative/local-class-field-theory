@@ -81,4 +81,5 @@ notes: |
   `exact (mapIso e.symm φe he n).isIso_hom`; annotation key deleted, soft 6 -> 5). Merged local
   `main` (lcft-60): census on merged tree 63, baseline 63.
   Revision (reviewer turn 4): removed the stray `tasks/lcft-17*.yaml` (dash does not glob redirect
-  targets), moved its note here; re-merged local `main` (lcft-12).
+  targets), moved its note here; re-merged local `main` (lcft-12): census on merged tree 57 (59 - 2), baseline 57,
+  gate PASS; annotations = union minus the retired `isIso_map_of_mulEquiv` convert key.
