@@ -1,4 +1,24 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal": {
+      "removable": true,
+      "note": "Soft. `change x = τ (τ⁻¹ x)` inside the `hinv` step only unfolds `τ'.1` (τ' := (fixingSubgroupEquiv F_U).symm τ) back to `τ`. Reviewer-verified (scratch copy of Layers.lean, lcft-14 build): replacing `change x = τ (τ⁻¹ x)` and the following `rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]` with `exact (τ.apply_symm_apply x).symm` elaborates.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank": {
+      "removable": true,
+      "note": "Soft. `change (V : Subgroup G_K).relIndex U = _` only unfolds CFT_clean's `layerIndex`. Reviewer-verified (same scratch copy): `rw [layerIndex]` in its place elaborates and the rest of the proof is unchanged.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units": {
+      "removable": true,
+      "cause": "carrier-seam",
+      "note": "Soft, 2 sites (even/odd branch of the cyclic-complex step). Each `change` restates `ConcreteCategory.hom (ModuleCat.ofHom …) (Additive.ofMul y) = Additive.ofMul x0` on the `Additive ℓˣ` carrier so `LinearMap.sum_apply` / `Representation.ofMulDistribMulAction_apply_apply` / `ofMul_div` apply. Reviewer-tested (scratch copy, lcft-32 build): `rw [ModuleCat.ofHom_apply]` fails (target not type-correct at implicit transparency: `ℓˣ` vs `↑(Rep.ofAlgebraAutOnUnits k ℓ)`), and `simp only [Rep.norm, Rep.hom_ofHom, Rep.sub_hom, Rep.applyAsHom, …]` stops at the `ModuleCat.ofHom` wrapper. The `change` carries weight in budget. See TechDebt.md Part II 'Soft debt'.",
+      "needs": [
+        "@[simp] apply lemmas for (Rep.ofAlgebraAutOnUnits K L).norm and applyAsHom stated over the reduced carrier `Additive Lˣ` (candidate fix, not verified)"
+      ],
+      "date": "2026-10-30"
+    }
+  }
 }

@@ -36,13 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-32-finite-field-units-trivial` at commit `b103fe6`.
+This branch forked from `6aea136`, before `lcft-14` merged into `main`. The table therefore shows
+the **post-merge** tree (`main` @ `5349243` + `b103fe6`). The reviewer regenerated the dashboard on
+an extract of that merge tree. The branch's own committed `dashboard/SUMMARY.md` shows 97 / soft 2
+(Galois 2) because it lacks lcft-14. Re-run `python3 dashboard/generate.py` after the merge; the
+generated file wins. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 92 | 15 | Foundations.Basic 15 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 8 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 3 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,13 +54,28 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 4 | 2 | Foundations.Layers 2 · GroupCohomology.Galois 2 | — |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):** strict: none. Soft: four sites under three keys,
+all annotated in `dashboard/annotations.json`. The two Layers items have a reviewer-verified
+replacement:
+- `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
+  step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
+  `rw` with `exact (τ.apply_symm_apply x).symm`.
+- `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank`. Here
+  `change (V : Subgroup G_K).relIndex U = _` only unfolds `layerIndex`. Use `rw [layerIndex]`.
+- `LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units` (2 sites,
+  one per parity). Each `change` restates the last goal of the cyclic-complex step on the
+  `Additive ℓˣ` carrier: `N (ofMul y) = ofMul x0` in the even case, `(σ - 1)(ofMul y) = ofMul x0`
+  in the odd case. **Not removed in review: the `change` carries weight.** Before it, the goal is
+  `ConcreteCategory.hom (ModuleCat.ofHom …) (Additive.ofMul y)`, with `Additive.ofMul y` sitting
+  in the carrier `↑(Rep.ofAlgebraAutOnUnits k ℓ)`. `rw [ModuleCat.ofHom_apply]` fails because the
+  target is not type-correct at implicit transparency (`ℓˣ` vs. the `Rep` carrier). A `simp only`
+  with `Rep.norm`/`Rep.hom_ofHom`/`Rep.sub_hom`/`Rep.applyAsHom` stops at the same
+  `ModuleCat.ofHom` wrapper (Part II "Soft debt"). Candidate fix, **not verified**: carrier-level
+  apply lemmas for `Rep.ofAlgebraAutOnUnits`, stated over the reduced carrier.
+
+(The two lcft-01 soft `change`s were retired in `a4f39be`; see Part II "Soft debt".)
 
 Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
@@ -281,6 +299,32 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+
+- **Unfolding a definition: use `rw [foo]`, and use the `apply_symm_apply` family for equivalence
+  coercions.** lcft-14 added two soft `change`s, one of each kind. `change (V).relIndex U = _`
+  only unfolds CFT_clean's `layerIndex`. `change x = τ (τ⁻¹ x)` only rewrites the coercion of
+  `(fixingSubgroupEquiv F).symm τ` back to `τ`. The reviewer checked both replacements against
+  the lcft-14 build: `rw [layerIndex]` for the first, and `exact (τ.apply_symm_apply x).symm` for
+  the second, which also drops a `rw` step. Next time, before writing `change`, ask whether the
+  goal differs only by a definition (then `rw [def]` or `unfold`) or only by an
+  `Equiv.symm`/coercion round trip (then `apply_symm_apply`/`symm_apply_apply`).
+
+- **A `change` onto `Additive ℓˣ` after a `ModuleCat` cyclic-complex iso can carry weight (lcft-32).**
+  `Rep.FiniteCyclicGroup.groupCohomologyIsoEven/Odd` (Mathlib) turn `Hⁿ(H, A) = 0` into exactness
+  of `normHomCompSub`/`subCompNormHom`. After `ShortComplex.moduleCat_exact_iff`, the goal is
+  `ConcreteCategory.hom (ModuleCat.ofHom (Rep.norm A).hom.toLinearMap) (Additive.ofMul y) = …`.
+  With `A = Rep.res H.subtype (Rep.ofAlgebraAutOnUnits k ℓ)`, `Additive.ofMul y : Additive ℓˣ` is
+  in `A`'s carrier only up to semireducible unfolding. So `rw [ModuleCat.ofHom_apply]` fails ("not
+  type-correct under the implicit transparency level"), and `simp only [Rep.norm, Rep.hom_ofHom,
+  Rep.sub_hom, Rep.applyAsHom, …]` stops at the `ModuleCat.ofHom` wrapper. The worker's
+  `change (∑ g : H, Representation.ofMulDistribMulAction … g) (ofMul y) = ofMul x0`, followed by
+  `LinearMap.sum_apply` and `Representation.ofMulDistribMulAction_apply_apply`, is the shortest
+  route the reviewer found. This is the same trap as CFT_clean's "`simp` rewrites a `Rep` carrier
+  before it looks up your lemma": state element lemmas over the reduced carrier. Next time a node
+  uses this iso pair on `ℓˣ`/`Lˣ` (lcft-53 Herbrand units, lcft-54 `h2-card-cyclic`), first add
+  `@[simp]` apply lemmas for `(Rep.ofAlgebraAutOnUnits K L).norm` and `applyAsHom` stated on
+  `Additive Lˣ`, and check them with `#lint only simpNF`. If they work, both lcft-32 `change`s
+  become `simp only`.
 
 ### respectTransparency & reducibility seams
 
@@ -627,6 +671,85 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-14-layer-galois (review; verdict approve)
+
+**Scope.** Worker commit `c2ad5a6`, on top of local `main` (`6aea136`). `origin/main` is stale at
+`4b98c58`, so the review diffed against `main...HEAD`. Changes: proofs of the five node-0 sorries
+in `Foundations/Layers.lean` (`finiteDimensional_fixedField`, `isGalois_fixedField_of_normal`,
+the bijectivity field of `layerMulEquiv`, `layerIndex_eq_finrank`, `layerIndex_ne_zero`);
+`\leanok` on `thm:open-subgroup-fixed-field`, `def:layer-galois-equiv` and `thm:layer-index`;
+baseline, dashboard, task notes. **No statement changed.** Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (284 decls swept, 117 reach `sorryAx`). Frontier: **98 → 93**.
+
+**Checks.** The reviewer ran `#print axioms` in a scratch file (not committed) on all seven
+`\lean{}` names of the three nodes. All depend only on `propext`/`Classical.choice`/`Quot.sound`,
+so the `\leanok`s are earned. The proofs use only Mathlib's infinite Galois correspondence
+(`InfiniteGalois.fixingSubgroup_fixedField`, `isOpen_iff_finite`, `normal_iff_isGalois`,
+`finrank_eq_fixingSubgroup_index`, `AlgEquiv.restrictNormalHom_surjective`) and the tower law.
+Nothing is assumed. `layerMulEquiv` is still the explicit restriction map: only its `sorry`
+bijectivity proof was filled, so the value is not an arbitrary iso. No new linter warnings in
+the module beyond the frontier's `declaration uses 'sorry'`.
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** strict none. Soft: +2 `change` (`Foundations.Layers::change::isGalois_fixedField_of_normal`,
+`Foundations.Layers::change::layerIndex_eq_finrank`). Both are removable, with replacements
+checked against the build (Part II "Soft debt") and annotated. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 0 → +2. This does not block approval, because soft debt is
+excluded from the strict total. It is a follow-up for the next contributor to touch `Layers.lean`.
+
+**Watch item (not this diff's debt).** A *standalone* copy of `Layers.lean` compiled with
+`lake env lean` fails with a `typeclass` heartbeat timeout (`MulAction F_U F_W`). The failure is
+at the statement of the pre-existing sorried inflation-compatibility lemma near line 366, and it
+happens both with and without this diff's edits. The in-tree `lake build` is green. If that lemma's
+proof task hits the same timeout in-tree, look first at the three stacked `letI := fixedFieldAlgebra …`
+instances. Do not add a heartbeat bump.
+
+**Lesson.** The worker's route (`fixingSubgroup_fixedField` on `⟨U, U.isClosed⟩`, then the
+finite-level lemma) is the general pattern for transporting a subgroup statement to a fixed-field
+statement in this repo. The next layer tasks (`lcft-16`, `lcft-17`) can reuse it as is.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (review; verdict approve)
+
+**Scope.** Worker commit `b103fe6` on `6aea136`. `origin/main` is stale. Local `main` has since
+taken `lcft-14` (`c2ad5a6`, `5349243`), so the review diffed `6aea136..b103fe6`. Changes: the
+proof of `FiniteField.tateTrivial_units` in `GroupCohomology/Galois.lean` (3 new Mathlib
+imports: `FiniteCyclic`, `Hilbert90`, CFT_clean `CriterionGeneral`); `\leanok` on
+`thm:finite-field-units-trivial` (statement and proof, with the sketch rewritten to the route
+taken); a new `\leanok` Mathlib node `thm:cyclic-cohomology-complex`;
+`groupCohomology.exists_div_of_norm_eq_one` added to `thm:hilbert90`; `rem:lean-conventions`
+reworded; baseline, dashboard and task notes. **No statement changed.** Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (283 decls swept, 128 reach `sorryAx`). Frontier: **98 → 97**
+on the branch, **93 → 92** after the merge.
+
+**Checks.** Scratch `#print axioms FiniteField.tateTrivial_units` (not committed) gives
+`propext`/`Classical.choice`/`Quot.sound` only, so the `\leanok` is earned. The proof is genuine.
+It reduces to `Hⁿ`, `n ≥ 1`, on every subgroup, via CFT_clean's
+`tateTrivial_of_groupCohomology_vanishing`. It identifies `H ≅ Gal(ℓ/ℓᴴ)` via
+`subgroupEquivAlgEquiv`, so that `∏_{h∈H} h y = N_{ℓ/ℓᴴ}(y)` (`norm_eq_prod_automorphisms`).
+Even degrees use Mathlib's `FiniteField.unitsMap_norm_surjective`, and odd degrees
+`exists_div_of_norm_eq_one` (cyclic Hilbert 90). Both are real Mathlib theorems, read in source,
+with no extra hypothesis smuggled in. No periodicity/Herbrand is needed, so dropping
+`thm:cyclic-periodicity` from the proof's `\uses` is correct. The new node's even/odd
+complexes (`A →N A →σ-1 A`, `A →σ-1 A →N A`) match Mathlib's `normHomCompSub`/`subCompNormHom`.
+The only warnings when the module is compiled standalone are the three remaining sorries. The
+merge with `main` conflicts only in generated files (`dashboard/SUMMARY.md`,
+`scripts/.sorry-baseline`); regenerate them after the merge (expected 92).
+
+**Dashboard at review:** the branch's committed `dashboard/SUMMARY.md` regenerates byte-identical.
+The mirror table above is synced to the post-merge tree. **Debt added:** strict none. Soft: +2
+`change`, one key: `GroupCohomology.Galois::change::FiniteField.tateTrivial_units`. Both carry
+weight in budget; the obstruction is in Part II "Soft debt", and the item is annotated
+`removable:true` with the unverified candidate fix in `needs`. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft +2 (post-merge 2 → 4), frontier −1. The worker's summary says
+"No new debt". That holds for strict debt only. Next time, report soft markers too.
+
+**Lesson.** Proving a cyclic-group vanishing result goes faster through Mathlib's explicit
+periodic complex (`groupCohomologyIsoEven/Odd` plus `moduleCat_exact_iff`) than through
+Herbrand/periodicity. The even case becomes a norm-surjectivity statement and the odd case
+cyclic Hilbert 90, both already in Mathlib. lcft-53/54 may be able to reuse this pattern. The
+cost is the carrier seam above: pay it once with apply lemmas rather than with a `change` per
+site.
 
 ---
 
