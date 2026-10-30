@@ -1274,13 +1274,15 @@ coordinates lie in $\pi^n\OO_K$ (\texttt{normalBasisLattice}).
 
 \begin{theorem}[Herbrand quotient of units]
 \label{thm:herbrand-units}
-\lean{LocalField.herbrandG_integerUnits, LocalField.herbrandG_units}
+\lean{LocalField.herbrandG_integerUnits, LocalField.herbrandG_units, LocalField.herbrandGDefined_and_herbrandG_eq_one_integerUnits, groupCohomology.herbrandGDefined_of_finite, groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial, groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card}
+\leanok
 \uses{thm:exists-tateTrivial-units-subgroup, thm:cyclic-periodicity, thm:valuation-ses}
 For $L/K$ cyclic of degree $n$: $h(\OO_L^\times)=1$ and $h(L^\times)=n$. The hypothesis is
 \texttt{[IsCyclic Gal(L/K)]}, and the Herbrand quotients are taken for
 \texttt{IsCyclic.commGroup} as in Remark~\ref{rem:lean-conventions}.
 \end{theorem}
 \begin{proof}
+\leanok
 $h(\OO_L^\times) = h(V)\,h(\OO_L^\times/V) = 1\cdot1$ ($V$ Tate-trivial, $\OO_L^\times/V$
 finite); $h(\Z) = |\hat H^0(G,\Z)|/|\hat H^{-1}(G,\Z)| = |\Z/n\Z|/1 = n$; then the valuation
 sequence and multiplicativity give $h(L^\times) = h(\OO_L^\times)\,h(\Z) = n$.
