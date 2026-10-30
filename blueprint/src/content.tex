@@ -798,11 +798,13 @@ restriction of an induced module to a subgroup is induced. (CFT\_clean.)
 
 \begin{theorem}[Additive group: cohomologically trivial]
 \label{thm:additive-trivial}
-\lean{IsGalois.tateTrivial_ofAlgebraAut}
+\lean{IsGalois.tateTrivial_ofAlgebraAut, IsGalois.normalBasis_equivFun_smul}
+\leanok
 \uses{thm:normal-basis, def:tate-trivial, def:galois-units-rep, thm:tateTrivial-of-isInduced}
 For $L/K$ finite Galois, the additive Galois module $L$ is Tate-trivial.
 \end{theorem}
 \begin{proof}
+\leanok
 By the normal basis theorem, $L \cong K[\Gal(L/K)] = \Z[\Gal(L/K)]\otimes_\Z K$ is induced
 (\texttt{TateCohomology.IsInduced}). Hence it is Tate-trivial by
 \texttt{groupCohomology.tateTrivial\_of\_isInduced}.
