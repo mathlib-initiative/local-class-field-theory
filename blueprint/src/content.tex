@@ -74,6 +74,65 @@ These conventions fix the shape of every Lean declaration named by a node below.
     degree-two inflation--restriction).
   \item $\QZ$ is \texttt{ClassFieldTheory.QModZ} and $\cyc{n}\subseteq\QZ$ is
     \texttt{ClassFieldTheory.cyclicTarget n}.
+  \item \emph{Reuse Mathlib's local-field notions; never build parallel ones.} Where Mathlib (pin
+    \texttt{b5d0cc06b3}) already has a notion, the blueprint has a \texttt{\textbackslash leanok} node for the Mathlib
+    declaration and the \texttt{LocalField.*} node is a \emph{thin wrapper defined as} that
+    notion (a one-line definition, unfolding by \texttt{rfl}), never an independent definition:
+    \begin{itemize}
+      \item $v_K$ (\texttt{LocalField.addVal}) is the extension to $K^\times$ of
+        \texttt{IsDiscreteValuationRing.addVal} $\OO_K$;
+      \item $e$, $f$ (\texttt{LocalField.ramificationIdx}/\texttt{inertiaDeg}) are
+        \texttt{Ideal.ramificationIdx}/\texttt{Ideal.inertiaDeg} of $\mm_L$ over $\OO_K$, and $ef=n$
+        comes from \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank};
+      \item ``unramified'' (\texttt{LocalField.IsUnramified}) is \texttt{Algebra.Unramified}
+        $\OO_K$ $\OO_L$;
+      \item reduction of automorphisms (\texttt{LocalField.galResidueHom}) is
+        \texttt{Ideal.Quotient.stabilizerHom};
+      \item Frobenius (\texttt{LocalField.frobenius}) is \texttt{arithFrobAt}, characterised by
+        \texttt{IsArithFrobAt}.
+    \end{itemize}
+    The wrappers exist because the Mathlib notions are stated for a prime ideal of an algebra of
+    \emph{rings}. Here we want a function of the extension of local fields $L/K$, with no ideal
+    argument. The wrapper supplies the ring-level data: the algebra $\OO_K\to\OO_L$ (from the
+    valuative extension, Theorem~\ref{thm:finite-ext-local-field}), the unique maximal ideal
+    $\mm_L$, and the $\Gal(L/K)$-action on $\OO_L$. It also gives the dot-notation namespace
+    \texttt{LocalField.IsUnramified.*}. A wrapper gets no API of its own beyond the local-field
+    lemmas named in this blueprint. Those lemmas are proved by unfolding to the Mathlib notion.
+  \item \emph{The Herbrand quotient and periodicity need a \texttt{CommGroup}.} CFT\_clean's
+    \texttt{groupCohomology.herbrandG}, \texttt{herbrandG\_mul}, \texttt{herbrandG\_eq\_one\_of\_finite}
+    and \texttt{cyclic\_periodicity} are stated for \texttt{\{G : Type\} [CommGroup G] [Finite G]}.
+    They take an explicit generator \texttt{($\sigma$ : G) (h$\sigma$ : $\forall$ g, g $\in$
+    Subgroup.zpowers $\sigma$)}. \texttt{herbrandG\_mul} and \texttt{cyclic\_periodicity} also take
+    \texttt{$\chi$ : tateCohomology (\textbf{1}) 2} with \texttt{Submodule.span $\Z$ \{$\chi$\} = $\top$}.
+    \texttt{Gal(L/K)} is only a \texttt{Group}. The convention for every cyclic node
+    (Theorems~\ref{thm:herbrand-units}, \ref{thm:h2-card-cyclic}, and
+    \ref{thm:finite-field-units-trivial} through periodicity) is:
+    \begin{itemize}
+      \item the hypothesis is \texttt{[IsCyclic Gal(L/K)]};
+      \item the commutative structure is the local \texttt{letI := IsCyclic.commGroup ($\alpha$ := Gal(L/K))}
+        (Mathlib). It is built from the existing \texttt{Group} instance, so
+        \texttt{Rep.ofAlgebraAutOnUnits K L : Rep $\Z$ Gal(L/K)} is accepted unchanged.
+        Checked against the pinned build: \texttt{herbrandG (Rep.ofAlgebraAutOnUnits K L)}
+        elaborates under this \texttt{letI}, and \texttt{herbrandG\_eq\_one\_of\_finite} applies;
+      \item a statement mentioning \texttt{herbrandG} carries the \texttt{letI} inside the statement;
+      \item $\sigma$ is any generator (from \texttt{IsCyclic.exists\_generator}; it is
+        $\Frob_{L/K}$ in the unramified case), and $\chi = $ \texttt{groupCohomology.chi0 $\sigma$
+        h$\sigma$} with \texttt{groupCohomology.span\_chi0}.
+    \end{itemize}
+    Tate groups computed with the two instance paths agree definitionally (up to unfolding), so
+    passing between them needs \texttt{change}/\texttt{show}, not a transport lemma. If an
+    instance diamond ever blocks this, the fallback is to transport along a \texttt{MulEquiv} to
+    a \texttt{CommGroup} copy with CFT\_clean's \texttt{TateCohomology.tateCohomologyIsoOfCompatiblePair}.
+    The \texttt{HerbrandG} and \texttt{Periodicity} modules of CFT\_clean are \emph{not}
+    re-exported by \texttt{CFT.NumberTheory.ClassFieldTheory.ClassFormations} and must be imported
+    explicitly.
+  \item \emph{Tate-triviality is proved through positive degrees.} Every \texttt{TateTrivial}
+    conclusion (all subgroups, all $q\in\Z$) is obtained from ordinary $H^n$, $n\ge1$, vanishing
+    on every subgroup via CFT\_clean's \texttt{groupCohomology.tateTrivial\_of\_groupCohomology\_vanishing}
+    (Theorem~\ref{thm:tateTrivial-of-vanishing}). Induced modules are handled by
+    \texttt{groupCohomology.tateTrivial\_of\_isInduced} (Theorem~\ref{thm:tateTrivial-of-isInduced}).
+    Periodicity is used only where a degree-$0$ computation is the input
+    (Theorem~\ref{thm:finite-field-units-trivial}).
 \end{enumerate}
 \end{remark}
 
@@ -93,12 +152,27 @@ is a complete discrete valuation ring with maximal ideal $\mm_K$ and finite resi
 $k = \OO_K/\mm_K$ of cardinality $q$. (Mathlib.)
 \end{definition}
 
+\begin{definition}[Additive valuation of a DVR]
+\label{def:dvr-addVal}
+\lean{IsDiscreteValuationRing.addVal}
+\leanok
+For a discrete valuation ring $R$, the $\mathbb{N}_\infty$-valued additive valuation
+$R \to \mathbb{N}_\infty$, $u\varpi^n\mapsto n$ ($u$ a unit, $\varpi$ a uniformiser), $0\mapsto\infty$.
+(Mathlib.)
+\end{definition}
+
 \begin{definition}[Normalised valuation]
 \label{def:normalized-valuation}
-\lean{LocalField.addVal}
-\uses{def:local-field}
+\lean{LocalField.addVal, LocalField.addVal_integer}
+\uses{def:local-field, def:dvr-addVal}
 The \emph{normalised additive valuation} $v_K \colon K^\times \to \Z$ is the group homomorphism
 with $v_K(x) = n$ iff $x \in \pi^n\OO_K^\times$, for $\pi$ any uniformiser of $\OO_K$.
+It is \emph{defined as} the extension of Mathlib's \texttt{IsDiscreteValuationRing.addVal}
+$\OO_K$ to $K^\times = \mathrm{Frac}(\OO_K)^\times$, $v_K(a/b) = \mathrm{addVal}(a) - \mathrm{addVal}(b)$.
+The defining compatibility \texttt{LocalField.addVal\_integer} says that
+$v_K(x) = \mathrm{addVal}_{\OO_K}(x)$ for $0\ne x\in\OO_K$. A wrapper is wanted because the Mathlib
+function is $\mathbb{N}_\infty$-valued on the ring, while the valuation sequence
+(Theorem~\ref{thm:valuation-ses}) needs a group homomorphism $K^\times\to\Z$.
 \end{definition}
 
 \begin{theorem}[Valuation sequence of $K$]
@@ -143,39 +217,112 @@ $L$ is a finite-dimensional normed $K$-vector space, hence locally compact; the 
 is nontrivial since it contains that of $K$.
 \end{proof}
 
+\begin{definition}[Ramification index and inertia degree of a prime]
+\label{def:mathlib-ram-inertia}
+\lean{Ideal.ramificationIdx, Ideal.inertiaDeg}
+\leanok
+For an $R$-algebra $S$ and a prime $\mathfrak q$ of $S$ over $\mathfrak p$ of $R$:
+\begin{itemize}
+  \item the ramification index \texttt{$\mathfrak q$.ramificationIdx R} is the length of
+    $S_{\mathfrak q}/\mathfrak p S_{\mathfrak q}$;
+  \item the inertia degree \texttt{$\mathfrak q$.inertiaDeg R} is
+    $[\kappa(\mathfrak q):\kappa(\mathfrak p)]$.
+\end{itemize}
+(Mathlib; these are the length-based definitions that replace the older
+\texttt{Ideal.ramificationIdx'}/\texttt{inertiaDeg'}.)
+\end{definition}
+
+\begin{theorem}[The fundamental identity]
+\label{thm:mathlib-fundamental-identity}
+\lean{Ideal.sum_ramification_inertia_eq_finrank, Ideal.ramificationIdx_tower, Ideal.inertiaDeg_tower}
+\leanok
+\uses{def:mathlib-ram-inertia}
+Let $R$ be a domain, $S$ a finite flat $R$-algebra and $\mathfrak p$ a prime of $R$. Then
+$\sum_{\mathfrak q\mid\mathfrak p} e(\mathfrak q)\,f(\mathfrak q) = \mathrm{rank}_R S$, where the sum
+runs over the primes of $S$ over $\mathfrak p$. No separability is needed.
+Ramification indices (for flat towers) and inertia degrees are multiplicative in towers. (Mathlib.)
+\end{theorem}
+
 \begin{definition}[Ramification index and inertia degree]
 \label{def:ram-inertia}
 \lean{LocalField.ramificationIdx, LocalField.inertiaDeg}
-\uses{thm:finite-ext-local-field, def:normalized-valuation}
-For $L/K$ finite, $e(L/K) = [v_L(L^\times) : v_L(K^\times)]$ is the ramification index and
-$f(L/K) = [\ell : k]$ the inertia degree, where $\ell$ is the residue field of $L$.
+\uses{thm:finite-ext-local-field, def:mathlib-ram-inertia}
+For $L/K$ finite, the ramification index $e(L/K)$ and the inertia degree $f(L/K)$ are
+\emph{defined as} Mathlib's \texttt{Ideal.ramificationIdx} and \texttt{Ideal.inertiaDeg} of
+$\mm_L$ over $\OO_K$, for the algebra $\OO_K\to\OO_L$ given by the valuative extension. Concretely,
+$\mm_K\OO_L = \mm_L^{e(L/K)}$ and $f(L/K) = [\ell : k]$, where $\ell$ is the residue field of $L$.
+The wrapper takes the extension $L/K$ rather than a prime ideal of a ring algebra; see
+Remark~\ref{rem:lean-conventions}.
 \end{definition}
 
 \begin{theorem}[$ef = n$]
 \label{thm:ef-eq-n}
-\lean{LocalField.ramificationIdx_mul_inertiaDeg}
-\uses{def:ram-inertia}
-For $L/K$ finite, $e(L/K)\,f(L/K) = [L:K]$; both are multiplicative in towers.
+\lean{LocalField.ramificationIdx_mul_inertiaDeg, LocalField.ramificationIdx_tower, LocalField.inertiaDeg_tower}
+\uses{def:ram-inertia, thm:mathlib-fundamental-identity}
+For $L/K$ finite, $e(L/K)\,f(L/K) = [L:K]$. Both $e$ and $f$ are multiplicative in towers
+$K\subseteq L\subseteq M$.
 \end{theorem}
 \begin{proof}
-$\OO_L$ is finite over the complete DVR $\OO_K$ (by completeness; no separability needed) and
-torsion-free, hence free of rank $[L:K]$; and $\OO_L/\pi_K\OO_L = \OO_L/\mm_L^{e}$ has a
-filtration with $e$ graded pieces each isomorphic to $\ell$, so has $k$-dimension $ef$.
+Apply \texttt{Ideal.sum\_ramification\_inertia\_eq\_finrank} with $R=\OO_K$, $S=\OO_L$ and
+$\mathfrak p=\mm_K$. The hypotheses hold:
+\begin{itemize}
+  \item $\OO_L$ is a finite $\OO_K$-module. It is bounded in the finite-dimensional normed
+    $K$-space $L$, so it lies in $\pi_K^{-a}\bigoplus_i\OO_K e_i$ for a $K$-basis $(e_i)$, and
+    $\OO_K$ is Noetherian. No separability is needed.
+  \item $\OO_L$ is flat, being torsion-free over the PID $\OO_K$.
+  \item $\mm_L$ is the only prime over $\mm_K$: $\OO_L$ is local and integral over $\OO_K$.
+  \item $\mathrm{rank}_{\OO_K}\OO_L=[L:K]$, since $L = K\cdot\OO_L$.
+\end{itemize}
+The sum then has the single term $e(L/K)f(L/K)$. Multiplicativity in towers is
+\texttt{Ideal.ramificationIdx\_tower}/\texttt{Ideal.inertiaDeg\_tower} applied to
+$\OO_K\to\OO_L\to\OO_M$ ($\OO_M$ is flat over $\OO_L$).
 \end{proof}
 
 \begin{theorem}[Valuations in a finite extension]
 \label{thm:addVal-algebraMap}
 \lean{LocalField.addVal_algebraMap}
-\uses{def:ram-inertia}
+\uses{def:ram-inertia, def:normalized-valuation}
 For $L/K$ finite and $x \in K^\times$, $v_L(x) = e(L/K)\,v_K(x)$.
 \end{theorem}
+\begin{proof}
+$\mm_K\OO_L=\mm_L^{e(L/K)}$, so $\pi_K = u\,\pi_L^{e(L/K)}$ with $u\in\OO_L^\times$.
+\end{proof}
+
+\begin{definition}[Unramified algebras]
+\label{def:mathlib-unramified}
+\lean{Algebra.Unramified, Algebra.IsUnramifiedAt, Algebra.isUnramifiedAt_iff_map_eq, Algebra.unramified_iff_forall}
+\leanok
+An $R$-algebra $A$ is \emph{unramified} if it is of finite type and formally unramified. It is
+\emph{unramified at} a prime $\mathfrak q$ if $A_{\mathfrak q}$ is formally unramified over $R$.
+For $A$ essentially of finite type and $\mathfrak q$ over $\mathfrak p$, $A$ is unramified at
+$\mathfrak q$ iff $\kappa(\mathfrak q)/\kappa(\mathfrak p)$ is separable and
+$\mathfrak pA_{\mathfrak q} = \mathfrak qA_{\mathfrak q}$. For $A$ of finite type, $A$ is
+unramified iff it is unramified at every prime. (Mathlib.)
+\end{definition}
 
 \begin{definition}[Unramified extension]
 \label{def:unramified}
 \lean{LocalField.IsUnramified}
-\uses{def:ram-inertia}
-A finite extension $L/K$ is \emph{unramified} if $e(L/K)=1$, equivalently $f(L/K)=[L:K]$.
+\uses{def:mathlib-unramified, thm:finite-ext-local-field}
+A finite extension $L/K$ is \emph{unramified} if $\OO_L$ is an unramified $\OO_K$-algebra:
+\texttt{LocalField.IsUnramified K L} is \emph{defined as} \texttt{Algebra.Unramified}
+$\OO_K$ $\OO_L$. The wrapper exists for the extension-level signature and the
+\texttt{LocalField.IsUnramified.*} namespace (Remark~\ref{rem:lean-conventions}).
 \end{definition}
+
+\begin{theorem}[Unramified iff $e = 1$]
+\label{thm:isUnramified-iff}
+\lean{LocalField.isUnramified_iff_ramificationIdx_eq_one, LocalField.isUnramified_iff_inertiaDeg_eq_finrank}
+\uses{def:unramified, def:ram-inertia, thm:ef-eq-n, def:mathlib-unramified}
+For $L/K$ finite: $L/K$ is unramified iff $e(L/K)=1$, iff $f(L/K)=[L:K]$.
+\end{theorem}
+\begin{proof}
+$\OO_L$ is finite over $\OO_K$ and local. Its unramified locus is open and contains every
+generalisation of a point in it. So \texttt{Algebra.Unramified} holds iff $\OO_L$ is unramified at
+$\mm_L$. By \texttt{Algebra.isUnramifiedAt\_iff\_map\_eq}, that holds iff $\ell/k$ is separable
+(automatic for finite fields) and $\mm_K\OO_L=\mm_L$, i.e.\ $e=1$. The second equivalence is
+$ef=n$.
+\end{proof}
 
 \section{The absolute Galois group and the module $(\Ksep)^\times$}
 
@@ -225,14 +372,19 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
-\lean{SeparableClosure.unitsRepInvariantsEquiv}
+\lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField}
 \uses{def:units-rep, thm:krull-galois}
-$C_K^{\GK} = K^\times$; precisely, CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is
-additively equivalent to \texttt{Additive K}$^\times$ via the inclusion $K \subseteq \Ksep$.
-More generally $C_K^{U} = F_U^\times$ for every closed subgroup $U$ with fixed field $F_U$.
+$C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
+equivalent to \texttt{Additive K}$^\times$ via the inclusion $K \subseteq \Ksep$
+(\texttt{unitsRepInvariantsEquiv}). More generally, for every closed subgroup $U\le\GK$ with fixed
+field $F_U$, the $U$-invariants of \texttt{Rep.res U.subtype} $C_K$ are additively equivalent to
+\texttt{Additive} $F_U^\times$ via $F_U\subseteq\Ksep$ (\texttt{unitsRepInvariantsEquivFixedField}).
+This is the form the layer bridge (Theorem~\ref{thm:layer-coeff-iso}) uses for
+\texttt{ClassFieldTheory.layerCoeff}.
 \end{theorem}
 \begin{proof}
-$\Ksep/K$ is Galois, so $(\Ksep)^{\GK} = K$.
+$\Ksep/K$ is Galois, so $(\Ksep)^{U} = F_U$ for closed $U$ by the Galois correspondence. The case
+$U=\GK$ gives $F_U=K$.
 \end{proof}
 
 \section{The layer bridge}
@@ -346,7 +498,7 @@ ambient separable closure $\Omega$.
 \begin{theorem}[Unramified extensions are generated by roots of unity]
 \label{thm:unramified-splitting-field}
 \lean{LocalField.IsUnramified.isSplittingField}
-\uses{def:unramified, thm:ef-eq-n}
+\uses{def:unramified, thm:isUnramified-iff, thm:ef-eq-n}
 A finite extension $L/K$ of degree $n$ is unramified iff $L$ is a splitting field of
 $X^{q^n} - X$ over $K$, i.e.\ $L = K(\mu_{q^n-1})$.
 \end{theorem}
@@ -365,27 +517,72 @@ A finite unramified extension $L/K$ is Galois.
 A splitting field of the separable polynomial $X^{q^n}-X$.
 \end{proof}
 
+\begin{definition}[Decomposition group to residue automorphisms]
+\label{def:stabilizer-hom}
+\lean{Ideal.Quotient.stabilizerHom, Ideal.Quotient.stabilizerHom_surjective}
+\leanok
+Let a group $G$ act on an $A$-algebra $B$, and let $P$ be a prime of $B$ over $p$. Then the
+stabiliser of $P$ maps to $\mathrm{Aut}_{A/p}(B/P)$. If $A = B^G$ with $G$ finite, this map is
+surjective. (Mathlib.)
+\end{definition}
+
+\begin{definition}[Arithmetic Frobenius]
+\label{def:arith-frob}
+\lean{AlgHom.IsArithFrobAt, IsArithFrobAt, arithFrobAt, AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt}
+\leanok
+Let $S$ be an $R$-algebra and $Q$ an ideal of $S$. An element $\sigma$ is an \emph{arithmetic
+Frobenius at $Q$} if $\sigma(x)\equiv x^{|R/(Q\cap R)|}\pmod Q$ for all $x\in S$. If a finite $G$
+has $R = S^G$ and $S/Q$ is finite, then \texttt{arithFrobAt R G Q} is a chosen such element. If
+$S$ is Noetherian and unramified over $R$ at $Q$, then the Frobenius endomorphism at $Q$ is
+unique. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Galois invariants of the integers]
+\label{thm:integer-isInvariant}
+\lean{LocalField.isInvariant_integer}
+\uses{thm:finite-ext-local-field, thm:extension-valuation-unique}
+For $L/K$ finite Galois, $\Gal(L/K)$ acts on $\OO_L$ by ring automorphisms over $\OO_K$, and
+$\OO_L^{\Gal(L/K)} = \OO_K$ (\texttt{Algebra.IsInvariant} $\OO_K$ $\OO_L$ \texttt{Gal(L/K)}).
+\end{theorem}
+\begin{proof}
+Each $\sigma$ preserves the unique extended valuation, hence $\OO_L$. A fixed $x\in\OO_L$ lies in
+$K\cap\OO_L=\OO_K$.
+\end{proof}
+
 \begin{definition}[Reduction of automorphisms]
 \label{def:gal-residue-hom}
 \lean{LocalField.galResidueHom}
-\uses{thm:finite-ext-local-field, thm:extension-valuation-unique}
+\uses{thm:integer-isInvariant, def:stabilizer-hom}
 For $L/K$ finite Galois, every $\sigma\in\Gal(L/K)$ preserves $\OO_L$ and $\mm_L$ and induces
-$\bar\sigma \in \Gal(\ell/k)$; this gives a homomorphism $\Gal(L/K)\to\Gal(\ell/k)$.
+$\bar\sigma \in \Gal(\ell/k)$. This gives a homomorphism $\Gal(L/K)\to\Gal(\ell/k)$.
+\emph{Defined as} Mathlib's \texttt{Ideal.Quotient.stabilizerHom} $\mm_L$ $\mm_K$
+\texttt{Gal(L/K)} precomposed with $\Gal(L/K)\cong\mathrm{Stab}(\mm_L)=\top$. The stabiliser is
+everything because $\mm_L$ is the unique maximal ideal. The wrapper gives a homomorphism out of
+$\Gal(L/K)$ itself rather than out of a stabiliser subgroup.
 \end{definition}
 
 \begin{theorem}[Galois group of an unramified extension]
 \label{thm:gal-residue-bijective}
 \lean{LocalField.IsUnramified.galResidueHom_bijective}
-\uses{def:gal-residue-hom, thm:unramified-splitting-field, thm:unramified-isGalois}
+\uses{def:gal-residue-hom, thm:unramified-splitting-field, thm:unramified-isGalois, thm:isUnramified-iff, def:stabilizer-hom}
 If $L/K$ is unramified, $\Gal(L/K) \to \Gal(\ell/k)$ is an isomorphism.
 \end{theorem}
+\begin{proof}
+It is surjective by \texttt{Ideal.Quotient.stabilizerHom\_surjective}. Both groups have order
+$[L:K]=f(L/K)=[\ell:k]$ ($L/K$ is Galois and $e=1$), so it is bijective.
+\end{proof}
 
 \begin{definition}[Frobenius]
 \label{def:frobenius}
-\lean{LocalField.frobenius}
-\uses{thm:gal-residue-bijective}
-For $L/K$ unramified, $\Frob_{L/K}\in\Gal(L/K)$ is the unique element with
-$\Frob_{L/K}(x) \equiv x^q \pmod{\mm_L}$ for all $x\in\OO_L$.
+\lean{LocalField.frobenius, LocalField.isArithFrobAt_frobenius, LocalField.IsUnramified.eq_frobenius}
+\uses{def:arith-frob, thm:integer-isInvariant, def:unramified, thm:gal-residue-bijective}
+For $L/K$ finite Galois, $\Frob_{L/K}\in\Gal(L/K)$ is \emph{defined as} Mathlib's
+\texttt{arithFrobAt} $\OO_K$ \texttt{Gal(L/K)} $\mm_L$. So $\Frob_{L/K}(x) \equiv x^q \pmod{\mm_L}$
+for all $x\in\OO_L$ (\texttt{isArithFrobAt\_frobenius}). For $L/K$ unramified it is the
+\emph{unique} element with this property (\texttt{IsUnramified.eq\_frobenius}): use
+\texttt{AlgHom.IsArithFrobAt.eq\_of\_isUnramifiedAt}, or equivalently the bijectivity of
+$\Gal(L/K)\to\Gal(\ell/k)$. The wrapper fixes the extension-level signature; Mathlib's choice is
+only canonical in the unramified case, which is the only case used.
 \end{definition}
 
 \begin{theorem}[Frobenius generates]
@@ -472,7 +669,7 @@ $v_L\circ\sigma = v_L$ by uniqueness of the extended valuation.
 \begin{theorem}[The valuation sequence splits for unramified $L/K$]
 \label{thm:units-split}
 \lean{LocalField.IsUnramified.unitsRepIsoBiprod}
-\uses{thm:valuation-ses, thm:addVal-algebraMap, def:unramified}
+\uses{thm:valuation-ses, thm:addVal-algebraMap, def:unramified, thm:isUnramified-iff}
 If $L/K$ is unramified, a uniformiser $\pi$ of $K$ is a uniformiser of $L$ fixed by $G$, and
 $x \mapsto (x\pi^{-v_L(x)}, v_L(x))$ is an isomorphism of $G$-modules
 $L^\times \cong \OO_L^\times \oplus \Z$.
@@ -518,23 +715,49 @@ $h(M) = |\hat H^0(G,M)|/|\hat H^{-1}(G,M)|$ when both are finite. (CFT\_clean.)
 
 \begin{theorem}[Cyclic periodicity and the Herbrand quotient]
 \label{thm:cyclic-periodicity}
-\lean{groupCohomology.cyclic_periodicity, groupCohomology.herbrandG_mul, groupCohomology.herbrandG_eq_one_of_finite}
+\lean{groupCohomology.cyclic_periodicity, groupCohomology.herbrandG_mul, groupCohomology.herbrandG_eq_one_of_finite, groupCohomology.chi0, groupCohomology.span_chi0}
 \leanok
 \uses{def:tate-trivial}
-For $G$ finite cyclic, cup product with a generator of $\hat H^2(G,\Z)$ gives
-$\hat H^q(G,M)\cong\hat H^{q+2}(G,M)$; $h$ is multiplicative in short exact sequences and $h(M)=1$
-for finite $M$. (CFT\_clean.)
+Let $G$ be finite cyclic. Cup product with a generator of $\hat H^2(G,\Z)$ gives
+$\hat H^q(G,M)\cong\hat H^{q+2}(G,M)$. $h$ is multiplicative in short exact sequences, and $h(M)=1$
+for finite $M$. The class \texttt{chi0 $\sigma$ h$\sigma$} is a generator of $\hat H^2(G,\Z)$
+built from a generator $\sigma$ of $G$. (CFT\_clean. Everything is stated for
+\texttt{[CommGroup G]} with an explicit generator; see Remark~\ref{rem:lean-conventions} for how
+\texttt{Gal(L/K)} is fed in.)
+\end{theorem}
+
+\begin{theorem}[Tate-triviality from positive-degree vanishing]
+\label{thm:tateTrivial-of-vanishing}
+\lean{groupCohomology.tateTrivial_of_groupCohomology_vanishing, TateCohomology.tateCohomologyIsoGroupCohomology}
+\leanok
+\uses{def:tate-trivial}
+Let $\Gamma$ be a finite group and $A$ a $\Gamma$-module (with \texttt{[Small.\{0\} A]}). Suppose
+$H^n(H, A|_H)=0$ for every subgroup $H\le\Gamma$ and every $n>0$ (ordinary cohomology,
+\texttt{groupCohomology (Rep.res H.subtype A) n}). Then $A$ is Tate-trivial: $\hat H^q(H,A)=0$
+for all $H$ and all $q\in\Z$. Conversely, $\hat H^n\cong H^n$ for $n\ge1$, so a Tate-trivial
+module has $H^n(H,A|_H)=0$ for all $H$ and $n\ge1$. (CFT\_clean.)
+\end{theorem}
+
+\begin{theorem}[Induced modules are Tate-trivial]
+\label{thm:tateTrivial-of-isInduced}
+\lean{groupCohomology.tateTrivial_of_isInduced, TateCohomology.IsInduced, TateCohomology.isZero_groupCohomology_of_isInduced, TateCohomology.isInduced_res_ind}
+\leanok
+\uses{def:tate-trivial}
+Let $G$ be finite and $M$ an induced $G$-module, $M\cong\mathrm{Ind}_G A$
+(\texttt{TateCohomology.IsInduced}). Then $M$ is Tate-trivial and $H^{n+1}(G,M)=0$. The
+restriction of an induced module to a subgroup is induced. (CFT\_clean.)
 \end{theorem}
 
 \begin{theorem}[Additive group: cohomologically trivial]
 \label{thm:additive-trivial}
 \lean{IsGalois.tateTrivial_ofAlgebraAut}
-\uses{thm:normal-basis, def:tate-trivial, def:galois-units-rep}
+\uses{thm:normal-basis, def:tate-trivial, def:galois-units-rep, thm:tateTrivial-of-isInduced}
 For $L/K$ finite Galois, the additive Galois module $L$ is Tate-trivial.
 \end{theorem}
 \begin{proof}
-By the normal basis theorem $L \cong K[\Gal(L/K)]$ is induced, and so is its restriction to every
-subgroup.
+By the normal basis theorem, $L \cong K[\Gal(L/K)] = \Z[\Gal(L/K)]\otimes_\Z K$ is induced
+(\texttt{TateCohomology.IsInduced}). Hence it is Tate-trivial by
+\texttt{groupCohomology.tateTrivial\_of\_isInduced}.
 \end{proof}
 
 \begin{definition}[Higher unit groups]
@@ -571,16 +794,25 @@ $c_i$ valued in $M^i$; the sum converges by completeness (Serre, \emph{Local Fie
 \begin{theorem}[Units are cohomologically trivial]
 \label{thm:units-cohomologically-trivial}
 \lean{LocalField.IsUnramified.tateTrivial_integerUnits}
-\uses{def:integer-units-rep, def:tate-trivial}
+\uses{def:integer-units-rep, def:tate-trivial, def:unramified}
 For $L/K$ finite unramified, $\OO_L^\times$ is Tate-trivial: $\hat H^q(H,\OO_L^\times)=0$ for
 every subgroup $H\le\Gal(L/K)$ and every $q\in\Z$.
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-field-units-trivial, thm:additive-trivial, thm:units-filtration-graded, thm:complete-filtration, thm:frobenius-generator, thm:cyclic-periodicity}
-Subgroups of $G$ are $\Gal(L/K')$ with $L/K'$ again unramified, so it suffices to treat $H=G$.
-The graded pieces of the unit filtration are $\ell^\times$ and $\ell$, which have vanishing
-$H^1$ and $H^2$; by Theorem~\ref{thm:complete-filtration}, $H^1(G,\OO_L^\times)=H^2(G,\OO_L^\times)=0$;
-as $G$ is cyclic, periodicity gives all $q$.
+\uses{thm:finite-field-units-trivial, thm:additive-trivial, thm:units-filtration-graded, thm:complete-filtration, thm:tateTrivial-of-vanishing}
+By Theorem~\ref{thm:tateTrivial-of-vanishing} it suffices to show $H^n(H,\OO_L^\times)=0$ for every
+subgroup $H\le G$ and every $n\ge1$.
+\begin{itemize}
+  \item The unit filtration is $G$-stable, hence $H$-stable.
+  \item Its graded pieces are $\ell^\times$ and $\ell$, as $G$-modules along
+    $G\cong\Gal(\ell/k)$. Both are Tate-trivial: $\ell^\times$ by
+    Theorem~\ref{thm:finite-field-units-trivial} and $\ell$ by Theorem~\ref{thm:additive-trivial},
+    transported along the group isomorphism, which matches subgroups.
+  \item So their restrictions to $H$ have $H^n=0$ for $n\ge1$ (the converse half of
+    Theorem~\ref{thm:tateTrivial-of-vanishing}).
+  \item Theorem~\ref{thm:complete-filtration} for the group $H$ then gives $H^n(H,\OO_L^\times)=0$.
+\end{itemize}
+No periodicity is needed.
 \end{proof}
 
 \begin{corollary}[Units are norms in unramified extensions]
@@ -687,24 +919,38 @@ $|H^2(P,A)|\le|H^2(P/N,A^N)|\cdot|H^2(N,A)|\le p\cdot|N|$ by (ii) and induction 
 \begin{theorem}[An open cohomologically trivial subgroup of units]
 \label{thm:exists-tateTrivial-units-subgroup}
 \lean{LocalField.exists_tateTrivial_unitsSubgroup}
-\uses{def:integer-units-rep, thm:normal-basis, thm:complete-filtration, def:tate-trivial}
+\uses{def:integer-units-rep, def:tate-trivial}
 For $L/K$ finite Galois there is an open (hence finite-index) $G$-stable subgroup
-$V\le\OO_L^\times$ which is Tate-trivial.
+$V\le\OO_L^\times$ which is Tate-trivial: $\hat H^q(H,V)=0$ for every subgroup $H\le G$ and
+every $q\in\Z$.
 \end{theorem}
 \begin{proof}
+\uses{thm:normal-basis, thm:complete-filtration, thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced}
 Scale a normal basis element so that $M = \sum_\sigma\OO_K\,\sigma\alpha\subseteq\OO_L$, a free
-$\OO_K[G]$-module; pick $a$ with $\pi^a\OO_L\subseteq M$. Then $V_i = 1+\pi^{a+1+i}M$ ($i\ge0$)
-are $G$-stable subgroups (as $\pi^{2c}M M\subseteq\pi^{c+1}M$ for $c\ge a+1$) forming a complete
-filtration of $V = V_0$ with
-$V_i/V_{i+1}\cong M/\pi M\cong k[G]$ induced; apply Theorem~\ref{thm:complete-filtration} to $V$
-and to each subgroup of $G$.
+$\OO_K[G]$-module, and pick $a$ with $\pi^a\OO_L\subseteq M$. Set $c=a+1$ and
+$V_i = 1+\pi^{c+i}M$ ($i\ge0$).
+\begin{itemize}
+  \item The $V_i$ are $G$-stable subgroups: $MM\subseteq\OO_L\subseteq\pi^{-a}M$ gives
+    $\pi^{2(c+i)}MM\subseteq\pi^{c+i+1}M$, and inverses exist by completeness.
+  \item They form a complete filtration of $V=V_0$. $V$ is open since it contains
+    $1+\pi^{c+a}\OO_L$.
+  \item $1+\pi^{c+i}m\mapsto m \bmod \pi$ gives $V_i/V_{i+1}\cong M/\pi M\cong k[G]$. This is an
+    induced $G$-module, hence Tate-trivial (Theorem~\ref{thm:tateTrivial-of-isInduced}).
+  \item Fix a subgroup $H\le G$ and $n\ge1$. The $V_i$ are $H$-stable, and each
+    $H^n(H,V_i/V_{i+1})=0$ by Tate-triviality ($\hat H^n\cong H^n$ for $n\ge1$). So
+    $H^n(H,V)=0$ by Theorem~\ref{thm:complete-filtration}.
+\end{itemize}
+That covers only $n\ge1$. The vanishing bridge, Theorem~\ref{thm:tateTrivial-of-vanishing},
+upgrades it to $\hat H^q(H,V)=0$ for every subgroup and every $q\in\Z$.
 \end{proof}
 
 \begin{theorem}[Herbrand quotient of units]
 \label{thm:herbrand-units}
 \lean{LocalField.herbrandG_integerUnits, LocalField.herbrandG_units}
 \uses{thm:exists-tateTrivial-units-subgroup, thm:cyclic-periodicity, thm:valuation-ses}
-For $L/K$ cyclic of degree $n$: $h(\OO_L^\times)=1$ and $h(L^\times)=n$.
+For $L/K$ cyclic of degree $n$: $h(\OO_L^\times)=1$ and $h(L^\times)=n$. The hypothesis is
+\texttt{[IsCyclic Gal(L/K)]}, and the Herbrand quotients are taken for
+\texttt{IsCyclic.commGroup} as in Remark~\ref{rem:lean-conventions}.
 \end{theorem}
 \begin{proof}
 $h(\OO_L^\times) = h(V)\,h(\OO_L^\times/V) = 1\cdot1$ ($V$ Tate-trivial, $\OO_L^\times/V$
@@ -716,7 +962,10 @@ sequence and multiplicativity give $h(L^\times) = h(\OO_L^\times)\,h(\Z) = n$.
 \label{thm:h2-card-cyclic}
 \lean{LocalField.natCard_H2_units_of_isCyclic}
 \uses{thm:herbrand-units, thm:hilbert90, thm:cyclic-periodicity}
-If $L/K$ is cyclic, $|H^2(\Gal(L/K),L^\times)| = [L:K]$.
+If $L/K$ is cyclic (\texttt{[IsCyclic Gal(L/K)]}), $|H^2(\Gal(L/K),L^\times)| = [L:K]$. The
+statement involves only \texttt{groupCohomology} for the \texttt{Group} structure. The proof
+switches to \texttt{IsCyclic.commGroup} (Remark~\ref{rem:lean-conventions}) to apply periodicity
+and the Herbrand quotient.
 \end{theorem}
 \begin{proof}
 $|H^2| = |\hat H^0| = h(L^\times)\,|\hat H^{-1}| = h(L^\times)\,|H^1| = n$ by periodicity and
@@ -726,13 +975,14 @@ Hilbert 90.
 \begin{theorem}[The order of $H^2$ divides the degree]
 \label{thm:h2-card-dvd}
 \lean{LocalField.natCard_H2_units_dvd}
-\uses{thm:card-h2-dvd-abstract, thm:h2-card-cyclic, thm:hilbert90, thm:units-invariants-iso}
+\uses{thm:card-h2-dvd-abstract, thm:h2-card-cyclic, thm:hilbert90, thm:units-invariants-iso, thm:finite-ext-local-field}
 For $L/K$ finite Galois, $|H^2(\Gal(L/K),L^\times)|$ divides $[L:K]$.
 \end{theorem}
 \begin{proof}
 Apply Theorem~\ref{thm:card-h2-dvd-abstract} to $A=L^\times$: for $N\trianglelefteq H$,
-$H^1(N,L^\times)=0$ by Hilbert 90, and $H^2(H/N,(L^\times)^N)=H^2(\Gal(L^N/L^H),(L^N)^\times)$ has
-order $[H:N]$ when cyclic.
+$H^1(N,L^\times)=0$ by Hilbert 90. Also $H^2(H/N,(L^\times)^N)=H^2(\Gal(L^N/L^H),(L^N)^\times)$.
+When $H/N$ is cyclic, this has order $[H:N]$ by Theorem~\ref{thm:h2-card-cyclic} over the base
+$L^H$, which is a local field by Theorem~\ref{thm:finite-ext-local-field}.
 \end{proof}
 
 \section{Splitting by the unramified extension}

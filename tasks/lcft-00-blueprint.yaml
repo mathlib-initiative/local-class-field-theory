@@ -97,3 +97,44 @@ notes: |
   its own sub-graph before any proof attempt; finite-module local Tate duality is out of scope
   (rem:finite-tate-duality, not anchored). No Lean changed; census stays 0; gate PASS.
 
+
+  Revision 2026-10-30 (worker, after reviewer feedback turn 2): ALL FIVE FIXES DONE.
+   1. Mathlib reuse. New \leanok Mathlib nodes:
+      - def:dvr-addVal (IsDiscreteValuationRing.addVal)
+      - def:mathlib-ram-inertia (Ideal.ramificationIdx/inertiaDeg)
+      - thm:mathlib-fundamental-identity (Ideal.sum_ramification_inertia_eq_finrank, ramificationIdx_tower, inertiaDeg_tower)
+      - def:mathlib-unramified (Algebra.Unramified/IsUnramifiedAt/isUnramifiedAt_iff_map_eq/unramified_iff_forall)
+      - def:stabilizer-hom (Ideal.Quotient.stabilizerHom(_surjective))
+      - def:arith-frob (AlgHom.IsArithFrobAt, IsArithFrobAt, arithFrobAt, eq_of_isUnramifiedAt)
+      Each LocalField.* node is now a thin wrapper and its text says "defined as" the Mathlib notion,
+      with the reason for the wrapper:
+      - addVal is the extension of DVR addVal to K^x (+ addVal_integer)
+      - ramificationIdx/inertiaDeg are those of m_L over O_K
+      - IsUnramified := Algebra.Unramified O_K O_L (+ new thm:isUnramified-iff: e=1 / f=n)
+      - galResidueHom := stabilizerHom precomposed with Gal = Stab(m_L)
+      - frobenius := arithFrobAt (+ isArithFrobAt_frobenius, IsUnramified.eq_frobenius)
+      Also new: thm:integer-isInvariant (LocalField.isInvariant_integer: Algebra.IsInvariant O_K O_L Gal).
+      The thm:ef-eq-n proof now goes through sum_ramification_inertia_eq_finrank (finite + flat +
+      single prime + rank), and it names LocalField.ramificationIdx_tower/inertiaDeg_tower.
+      rem:lean-conventions has the reuse-rule bullet.
+   2. New \leanok CFT_clean nodes:
+      - thm:tateTrivial-of-vanishing (tateTrivial_of_groupCohomology_vanishing + TateCohomology.tateCohomologyIsoGroupCohomology)
+      - thm:tateTrivial-of-isInduced (tateTrivial_of_isInduced, TateCohomology.IsInduced, isZero_groupCohomology_of_isInduced, isInduced_res_ind)
+      Wiring:
+      - exists-tateTrivial-units-subgroup keeps full generality. Its proof uses both bridges: the
+        graded pieces k[G] are induced, the filtration gives H^n for n>=1, and the bridge gives all q.
+      - additive-trivial uses isInduced.
+      - units-cohomologically-trivial now goes through the vanishing bridge; periodicity and the
+        Frobenius-generator edge are dropped.
+   3. rem:lean-conventions records the CommGroup convention: [IsCyclic Gal(L/K)],
+      letI := IsCyclic.commGroup, chi = chi0 sigma hsigma. Verified by elaboration against the
+      pinned build. Fallback: tateCohomologyIsoOfCompatiblePair. HerbrandG/Periodicity must be
+      imported explicitly.
+   4. Added the edges def:unramified -> units-cohomologically-trivial and
+      thm:finite-ext-local-field -> h2-card-dvd (the proof text now mentions the base L^H).
+   5. thm:units-invariants now also anchors SeparableClosure.unitsRepInvariantsEquivFixedField
+      (closed U: C_K^U = F_U^x).
+  All new CFT_clean names were #check'ed against the pinned build. The Mathlib names were confirmed
+  in source (a few modules have no prebuilt olean; see TechDebt Part II). Graph check (script):
+  106 labels unique, every \uses resolves, acyclic, 164 \lean names unique (61 \leanok, 103 new),
+  no umbrella namespace. pdflatex build: no undefined refs. Gate: LOCAL-CFT GATE PASS (census 0).

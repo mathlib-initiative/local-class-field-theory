@@ -153,6 +153,12 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   a generator `χ` of `Ĥ²(G, ℤ)`. `Gal(L/K)` is only a `Group`: a cyclic Galois group must be given a
   `CommGroup` (e.g. `IsCyclic.commGroup`) *compatibly with its `Group`*, or the statement must be
   transported. Decide this once, in the scaffold, before stating `herbrandG_units`.
+  **Decided (lcft-00 revision, `rem:lean-conventions`):** hypothesis `[IsCyclic Gal(L/K)]`, local
+  `letI := IsCyclic.commGroup (α := Gal(L/K))`, `χ = groupCohomology.chi0 σ hσ` (`span_chi0`).
+  Checked against the pinned build: `herbrandG (Rep.ofAlgebraAutOnUnits K L)` elaborates under that
+  `letI` and `herbrandG_eq_one_of_finite` applies (Mathlib's `IsCyclic.commGroup` is built from the
+  existing `Group`). The `FiniteCyclic.HerbrandG` / `FiniteCyclic.Periodicity` modules are **not**
+  re-exported by `CFT.NumberTheory.ClassFieldTheory.ClassFormations`; import them explicitly.
 - **Tate-triviality bridges already exist** — do not re-prove them:
   `groupCohomology.tateTrivial_of_groupCohomology_vanishing` (positive-degree vanishing on every
   subgroup ⇒ `TateTrivial`, all `q : ℤ`), `groupCohomology.tateTrivial_of_isInduced`,
@@ -163,7 +169,11 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 - **Shared-build trap.** The CFT_clean checkout at `/tmp/reshape-proof` does *not* have every Mathlib
   module prebuilt: `Mathlib.NumberTheory.LocalField.Basic`, `Mathlib.FieldTheory.Galois.NormalBasis`
   and `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` had no `.olean` at
-  2026-10-30. The first scaffold import of them triggers a Mathlib build inside the shared package —
+  2026-10-30. Neither did the modules behind the reused ramification / Frobenius nodes:
+  `Mathlib.RingTheory.RamificationInertia.Basic` (`sum_ramification_inertia_eq_finrank`),
+  `…RamificationInertia.Inertia`, `Mathlib.RingTheory.Frobenius` (`arithFrobAt`) and
+  `Mathlib.RingTheory.Invariant.Basic` (`stabilizerHom_surjective`).
+  `RamificationInertia.Ramification`, `Unramified.LocalRing`/`Locus` and `Ideal.Over` are prebuilt. The first scaffold import of them triggers a Mathlib build inside the shared package —
   budget for it (and never `lake clean` there).
 
 ### respectTransparency & reducibility seams
