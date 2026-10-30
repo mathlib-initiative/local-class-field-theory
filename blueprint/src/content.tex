@@ -777,14 +777,23 @@ $K_m\subseteq K_n$; conversely $K_m\subseteq K_n$ forces $m = [K_m:K]\mid [K_n:K
 
 \begin{theorem}[Unramified base change and Frobenius]
 \label{thm:unramified-compositum}
-\lean{LocalField.IsUnramified.sup, LocalField.frobenius_restrict}
-\uses{thm:unramified-splitting-field, def:frobenius, thm:ef-eq-n}
+\lean{LocalField.IsUnramified.sup, LocalField.frobenius_restrict,
+  LocalField.algebraMap_mem_integer_of_mem_integer, LocalField.mem_maximalIdeal_of_algebraMap_mem}
+\leanok
+\uses{thm:unramified-splitting-field, thm:gal-residue-bijective, def:frobenius, thm:ef-eq-n}
 Let $L/K$ be finite and $M/K$ unramified (in $\Omega$). Then $LM/L$ is unramified. Moreover, if
 $N/L$ is unramified with $M\subseteq N$, then $\Frob_{N/L}|_M = \Frob_{M/K}^{\,f(L/K)}$.
 \end{theorem}
 \begin{proof}
-$LM = L(\mu_{q^n-1})$. On residue fields $\Frob_{N/L}$ is $x\mapsto x^{q^{f(L/K)}}$, the
-$f(L/K)$-th power of the $q$-Frobenius.
+\leanok
+$LM = L(\mu_{q^n-1})$: with $Q=q^{[M:K]}$, $M$ is a splitting field of $X^Q-X$ over $K$, so
+$N=LM$ is a splitting field of the separable polynomial $X^Q-X$ over $L$, and $N/L$ is Galois.
+An element of $\Gal(N/L)$ acting trivially on the residue field fixes every root of $X^Q-X$
+(distinct roots have distinct residues), hence is trivial; so $[N:L]\le\#\Gal(\ell_N/\ell_L) =
+f(N/L)\le[N:L]$. For the Frobenius: $M\to N$ maps $\OO_M$ into $\OO_N$ (integers of $M$ are
+integral over $\OO_K$) and $\mathfrak m_N\cap\OO_M=\mathfrak m_M$. On residue fields $\Frob_{N/L}$
+is $x\mapsto x^{\#\ell_L} = x^{q^{f(L/K)}}$, the $f(L/K)$-th power of the $q$-Frobenius, and
+reduction is injective on $\Gal(M/K)$ (Theorem~\ref{thm:gal-residue-bijective}).
 \end{proof}
 
 \begin{definition}[Maximal unramified extension]
