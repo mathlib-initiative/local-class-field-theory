@@ -37,8 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, merge of `main` at `fa5823d` (lcft-50, after lcft-11, lcft-14 and
-lcft-33) into the lcft-15 branch; dashboard regenerated on the merged tree; baseline 84 = census 84
-(85 on `main` − 1 from this task). Modules scanned: 17 (root aggregator + 16 content modules; 14
+lcft-33) into the lcft-15 branch (merge commit `68f3fa8`, re-verified by the reviewer); dashboard
+regenerated on the merged tree; baseline 84 = census 84 (85 on `main` − 1 from this task). Modules scanned: 17 (root aggregator + 16 content modules; 14
 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -73,7 +73,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1221,6 +1221,31 @@ unchanged and consistent with the ledger. **Frontier:** 87 → 86 (−1) against
 **Lesson.** When `origin/main` lags local `main`, review against `main...HEAD` (after checking
 `git merge-base --is-ancestor main HEAD`); the `origin/main...HEAD` diff will otherwise attribute
 already-merged tasks' code to this contribution.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp, fourth post-merge re-review (verdict approve)
+
+**Scope.** Merge commit `68f3fa8` brings local `main` at `fa5823d` (lcft-50 and its ledger
+commits) into the lcft-15 branch. `git merge-base --is-ancestor main HEAD` holds, and
+`main...HEAD` is exactly the lcft-15 contribution: `GaloisUnitsMap.lean` (+`omit [IsScalarTower K
+L L'] in`, proof of `galoisUnitsMap_comp`), `\leanok` on `def:galois-units-map` and
+`thm:galois-units-map-comp` plus a `\leanok` proof environment, baseline 85 → 84, the task file
+and the ledger. The lcft-15 Lean code is byte-identical to the approved revision `3b6ee2a`; the
+merge's only Lean change is lcft-50's `GroupCohomology/Galois.lean`, reviewed under lcft-50.
+(`origin/main` still lags at `0583c5b`; see the previous entry's lesson.)
+
+**Checks.** Gate re-run by the reviewer on `68f3fa8`: `LOCAL-CFT GATE PASS` (310 decls swept, 96
+reach `sorryAx`, every sorry anchored, 81 standard-linter notices, all `declaration uses
+'sorry'`). `sorry_census.py` reports 84 = baseline (no ratchet slack). Scratch `#print axioms`
+(outside the repo) on `galoisUnitsMap_comp`, `galoisUnitsMap`, `galoisRestrictHom`: only
+`propext`/`Classical.choice`/`Quot.sound`. `#check` confirms the node's composite law;
+`lake env lean` on the module emits no warnings.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror table in sync (84 / 14 files). **Debt
+added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two
+`Foundations.Layers` `change`s and lcft-50's `GroupCohomology.Galois::change::mem_unitsInvariants_iff`,
+all annotated `removable:true`). `annotations.json` unchanged and consistent with the ledger.
+**Frontier:** 85 → 84 (−1) against `main`.
 
 ---
 
