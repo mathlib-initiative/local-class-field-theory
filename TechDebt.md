@@ -36,9 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of local `main` (with `lcft-14-layer-galois`, `c2ad5a6`) into
-task `lcft-13-units-rep` (revision `30c09a5`); dashboard regenerated on the merged tree. Modules
-scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
+*Last synced: 2026-10-30, at `3668fae` (merge of local `main` with `lcft-14-layer-galois` into
+task `lcft-13-units-rep`, revision `30c09a5`); dashboard regenerated on that tree by the reviewer
+and identical to the committed copy. Modules scanned: 17 (root aggregator + 16 content modules;
+15 carry sorries). `origin/main` has since gained `lcft-33` (census 92 there), so the merged
+census will be 89. Re-sync this table at merge.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -752,6 +754,42 @@ merged census (expected 90) and re-syncing the mirror table.
 `convert` retires with a stated set equality and `rw`, without new API. The one trap: in
 `(MulAction.stabilizer _ x : Set G)` the `_` stops the `Subgroup → Set` coercion from elaborating,
 so name the group.
+
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` (verdict approve)
+
+**Scope.** The only commit since the previous approve (`9060bd5`) is the merge `3668fae`, which brings
+local `main` (`lcft-14`, `5349243`) into the branch. It resolves the bookkeeping conflicts predicted
+in the previous entry: baseline 90, dashboard regenerated, ledger and annotations merged. The
+three-dot diff against `origin/main` contains exactly the lcft-13 work: the three `Layers.lean`
+proofs, the `hU` binder drop, three `\leanok`s, and the `thm:units-invariants` text. The
+reviewer's gate re-run gives `LOCAL-CFT GATE PASS` (292 decls swept, 114 reach `sorryAx`; every
+sorry anchored; no umbrella namespace). **Frontier on the branch: 93 → 90** (the lcft-13 delta is
+still −3).
+
+**Checks re-done on the merged tree.** Statements re-read against `def:units-rep`,
+`thm:units-rep-discrete` and `thm:units-invariants`: all faithful. `unitsRepInvariantsEquivFixedField`
+has no `hU`, and the node now says "every subgroup". There are no callers on the branch or on
+`origin/main`. The stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`, and the
+proofs use only Mathlib's `stabilizer_isOpen_of_isIntegral` and
+`InfiniteGalois.mem_range_algebraMap_iff_fixed`. Nothing is assumed and nothing is copied. The
+regenerated dashboard is byte-identical to the committed `SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none (since `9060bd5`). **Net delta:** strict 0 → 0, soft
+3 → 3 on the branch. The soft items are lcft-14's two `change`s and this task's `convert`; all are
+removable and annotated.
+
+**Merge note.** `origin/main` (`0583c5b`) has advanced with `lcft-33` (`Galois.lean` only, census
+92). `git merge-tree` shows the Lean and blueprint files auto-merging. Conflicts are again limited to
+`TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. To resolve: set the baseline to
+**89**, regenerate the dashboard (soft stays 3, strict 0), keep both log entries (lcft-33's and
+lcft-13's), and re-sync the mirror table.
+
+**Lesson.** When a merge from `main` touches only bookkeeping files, redo the re-review on the
+merged tree: gate, dashboard regenerated, three-dot diff confirmed to be exactly the task's own
+work. Bookkeeping conflicts happen every time two frontier-lowering tasks land in parallel.
+Resolve the baseline by recomputing it (`sorry_census.py --set-baseline` on the merged tree), never
+by picking either side's number.
 
 
 ### 2026-10-30 — task lcft-14-layer-galois (review; verdict approve)
