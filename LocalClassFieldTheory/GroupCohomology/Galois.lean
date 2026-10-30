@@ -6,10 +6,13 @@ Authors: Local Class Field Theory contributors
 module
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
 public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
 public import Mathlib.FieldTheory.Galois.NormalBasis
 public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 
 /-!
@@ -36,8 +39,78 @@ open CategoryTheory IntermediateField
 -- blueprint: thm:finite-field-units-trivial
 theorem FiniteField.tateTrivial_units (k ℓ : Type) [Field k] [Field ℓ] [Finite ℓ]
     [Algebra k ℓ] :
-    groupCohomology.TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ) :=
-  sorry
+    groupCohomology.TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ) := by
+  -- Tate-triviality from vanishing of `Hⁿ(H, ℓˣ)`, `n > 0`, on every subgroup `H`. Each `H` is
+  -- cyclic, so `Hⁿ` is computed by the periodic complex `ℓˣ --N--> ℓˣ --(σ-1)--> ℓˣ --N--> ⋯`.
+  apply groupCohomology.tateTrivial_of_groupCohomology_vanishing
+  intro H n hn
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := H)
+  let : CommGroup H := IsCyclic.commGroup
+  let : Fintype H := Fintype.ofFinite H
+  -- `H = Gal(ℓ/F)` for its fixed field `F`, and `∏_{h ∈ H} h y = N_{F}(y)`.
+  let F := fixedField H
+  let e : H ≃* Gal(ℓ/F) := subgroupEquivAlgEquiv H
+  have hprod (y : ℓˣ) :
+      ((∏ h : H, (h : Gal(ℓ/k)) • y : ℓˣ) : ℓ) = algebraMap F ℓ (Algebra.norm F (y : ℓ)) := by
+    rw [Algebra.norm_eq_prod_automorphisms, Units.coe_prod]
+    exact Fintype.prod_equiv e.toEquiv _ _ (fun _ => rfl)
+  rcases Nat.even_or_odd n with he | ho
+  · have : NeZero n := ⟨hn.ne'⟩
+    refine (Rep.FiniteCyclicGroup.groupCohomologyIsoEven _ σ hσ n he).isZero_iff.2 ?_
+    rw [← ShortComplex.exact_iff_isZero_homology, ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    obtain ⟨x0, rfl⟩ : ∃ x0 : ℓˣ, Additive.ofMul x0 = x := ⟨Additive.toMul (α := ℓˣ) x, rfl⟩
+    have hx' : Additive.ofMul ((σ : Gal(ℓ/k)) • x0) - Additive.ofMul x0 = 0 := hx
+    rw [sub_eq_zero] at hx'
+    obtain ⟨y, hy⟩ : ∃ y : ℓˣ, ∏ g : H, (g : Gal(ℓ/k)) • y = x0 := by
+      -- `x0` is fixed by `σ`, hence by `H`, so it lies in `F`; it is a norm from `ℓ`.
+      have hfix : ∀ h ∈ H, h (x0 : ℓ) = x0 := by
+        have hσx : (σ : Gal(ℓ/k)) ∈ MulAction.stabilizer Gal(ℓ/k) x0 :=
+          Additive.ofMul.injective hx'
+        intro h hh
+        obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 (hσ ⟨h, hh⟩)
+        have : h • x0 = x0 := by
+          have := (MulAction.stabilizer Gal(ℓ/k) x0).zpow_mem hσx m
+          rwa [← Subgroup.coe_zpow, hm] at this
+        exact congrArg Units.val this
+      obtain ⟨y, hy⟩ := FiniteField.unitsMap_norm_surjective F ℓ
+        (Units.mk0 ⟨(x0 : ℓ), (mem_fixedField_iff _ _).2 hfix⟩
+          (fun h => x0.ne_zero (congrArg Subtype.val h)))
+      refine ⟨y, Units.ext ?_⟩
+      rw [hprod]
+      have := congrArg (fun u : Fˣ => ((u : F) : ℓ)) hy
+      simpa using this
+    refine ⟨Additive.ofMul y, ?_⟩
+    change (∑ g : H, Representation.ofMulDistribMulAction Gal(ℓ/k) ℓˣ (g : Gal(ℓ/k)))
+      (Additive.ofMul y) = Additive.ofMul x0
+    rw [LinearMap.sum_apply]
+    simp only [Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul, ← ofMul_prod, hy]
+  · refine (Rep.FiniteCyclicGroup.groupCohomologyIsoOdd _ σ hσ n ho).isZero_iff.2 ?_
+    rw [← ShortComplex.exact_iff_isZero_homology, ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    obtain ⟨x0, rfl⟩ : ∃ x0 : ℓˣ, Additive.ofMul x0 = x := ⟨Additive.toMul (α := ℓˣ) x, rfl⟩
+    have hx' : (∑ g : H, Representation.ofMulDistribMulAction Gal(ℓ/k) ℓˣ (g : Gal(ℓ/k)))
+      (Additive.ofMul x0) = 0 := hx
+    rw [LinearMap.sum_apply] at hx'
+    have hx'' : ∏ g : H, (g : Gal(ℓ/k)) • x0 = 1 := by
+      simpa only [Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul, ← ofMul_prod,
+        ofMul_eq_zero] using hx'
+    obtain ⟨y, hy⟩ : ∃ y : ℓˣ, (σ : Gal(ℓ/k)) • y / y = x0 := by
+      -- `N_F(x0) = 1`, so Hilbert 90 for the cyclic extension `ℓ / F` applies.
+      have hnorm : Algebra.norm F (x0 : ℓ) = 1 := by
+        apply (algebraMap F ℓ).injective
+        rw [← hprod, hx'', map_one, Units.val_one]
+      have hgen : ∀ g : Gal(ℓ/F), g ∈ Subgroup.zpowers (e σ) := by
+        intro g
+        obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 (hσ (e.symm g))
+        exact Subgroup.mem_zpowers_iff.2 ⟨m, by rw [← map_zpow, hm, MulEquiv.apply_symm_apply]⟩
+      obtain ⟨y, hy⟩ := groupCohomology.exists_div_of_norm_eq_one hgen hnorm
+      refine ⟨y⁻¹, Units.ext ?_⟩
+      rw [← hy, smul_inv', inv_div_inv, Units.val_div_eq_div_val]
+      rfl
+    refine ⟨Additive.ofMul y, ?_⟩
+    change Additive.ofMul ((σ : Gal(ℓ/k)) • y) - Additive.ofMul y = Additive.ofMul x0
+    rw [← ofMul_div, hy]
 
 namespace IsGalois
 
@@ -80,10 +153,7 @@ theorem mem_unitsInvariants_iff (H : Subgroup Gal(L/K)) (x : Additive Lˣ) :
     have := congr_arg (fun y : Additive Lˣ => ((y.toMul : Lˣ) : L)) this
     simpa using this
   · intro hx h
-    change Additive.ofMul (h.1 • x.toMul) = x
-    apply Additive.toMul.injective
-    ext
-    simpa using hx h.1 h.2
+    exact Additive.toMul.injective (Units.ext (hx h.1 h.2))
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- The `H`-invariant units of `L` are the units of the fixed field `Lᴴ`: the `ℤ`-linear
