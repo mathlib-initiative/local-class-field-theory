@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-25 worker at the merge of local `main` `07406e9` (lcft-52)
-into the lcft-25 branch, after the authorised `_frobenius` re-pin and the retirement of the two soft
+*Last synced: 2026-10-30 by the reviewer at the lcft-25 re-review of `d19f1f3` (dashboard
+regenerated on the branch, no diff); previously by the lcft-25 worker at the merge of local `main`
+`07406e9` (lcft-52) into the lcft-25 branch, after the authorised `_frobenius` re-pin and the retirement of the two soft
 `zpow_frobeniusMaximalUnramified_apply` `change`s; dashboard regenerated on the merged tree. Census
 36 = 41 on `main` − 5 (lcft-25, Unramified.MaximalUnramified 5 → 0). Baseline 36. Soft 14 = 14 on
 `main` + 0 (lcft-25's two new `change`s retired before the merge). Modules scanned: 17 (root
@@ -406,6 +407,14 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `Additive.ofMul` (or any `Equiv` between type synonyms), ascribe the numeral's type
   (`Multiplicative.ofAdd (1 : ℤ)`). When reviewing a scaffold, `#check` the statement with
   `set_option pp.explicit true` for every numeral sitting under a type-synonym coercion.
+  *Re-review addendum (`d19f1f3`).* With the ascription, `pp.explicit` shows
+  `@Multiplicative.ofAdd ↑(GrpCat.of (Multiplicative ℤ)) (1 : ℤ)`: `?α` is still the carrier, and
+  the raw `1 : ℤ` is accepted at `↑(GrpCat.of (Multiplicative ℤ))` only by the defeq
+  `Multiplicative ℤ = ℤ`. The value is the generator, so the statement is correct. The proof
+  closes by `zpow_one` after `toAdd (ofAdd (1 : ℤ)) = 1`. It still crosses the synonym by defeq. A
+  cleaner spelling, if the statement is touched again, is `etaFn _ (Multiplicative.ofAdd 1 :
+  Multiplicative ℤ)`, which should elaborate at `?α := ℤ`. Not sent back: the review authorised
+  this exact pin. Optional follow-up only.
 
 ### Soft debt: `change` before a lemma application
 
@@ -5590,6 +5599,31 @@ Strict 0 → 0; soft 14 (= `main`). **Frontier:** 38 → 37 on the branch (re-pi
 
 **Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 36 ≤ baseline 36; 34 standard-linter
 notices, all `declaration uses 'sorry'`.
+
+### 2026-10-30 — task lcft-25-max-unramified (re-review of `d19f1f3`; verdict approve)
+
+**Gate.** The reviewer re-ran `LOCAL-CFT GATE PASS` on `d19f1f3`: 569 decls swept, 45 reach
+`sorryAx`, census 36 ≤ baseline 36, every sorry anchored, naming lint OK, 34 standard-linter
+notices (all `declaration uses 'sorry'`). Scratch `#print axioms` gives `[propext,
+Classical.choice, Quot.sound]` for `galMaximalUnramifiedEquivZHat_frobenius`,
+`frobeniusMaximalUnramified_apply`, `isGalois_maximalUnramified` and `maximalUnramified`. The
+dashboard was regenerated and matches the mirror.
+
+**Checks.** The re-pin is exactly the authorised one-token fix and the proof is genuine:
+`symm_apply_eq`, then `zHatToGalMaximalUnramified_etaFn` and `zpow_one`. The duplicate
+`_apply_frobenius` is gone. `\leanok` on the statement and proof of `thm:gal-max-unramified` is
+justified, since every anchored decl is axiom-clean. The two soft `change`s and the non-terminal
+`simp; rfl` are retired by `rw [Prod.fst_mul, …]`/`rw [Prod.fst_inv, …]`, and the annotation key
+is deleted. Statement nuance: the ascription is still elaborated with the carrier as `?α` (see the
+Part II addendum). It is correct, and a cleaner spelling is an optional follow-up.
+
+**Debt added:** 0. **Debt removed:** soft 2 (lcft-25's own, before merge). **Net delta vs `main`:**
+strict 0 → 0, soft 14 → 14. **Frontier:** 41 → 36 (−5, `Unramified.MaximalUnramified` 5 → 0).
+
+**Lesson (debt removed).** To get an ad-hoc `Subgroup` on a product of Galois groups, rewrite with
+`Prod.fst_mul`/`Prod.snd_mul`/`Prod.fst_inv`/`Prod.snd_inv` and then `AlgEquiv.mul_apply`/
+`AlgEquiv.aut_inv`. This replaces a `change` to the unfolded composite. Use it for any
+"`σ` restricts to `τ`" closure argument (`zpow_mem`).
 
 ---
 
