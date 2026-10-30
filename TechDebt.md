@@ -5457,6 +5457,10 @@ conflict 43 vs 42; re-derived from `sorry_census.py` → 41).
 **Debt.** Added: 0. Removed: 0. Census 41 = 42 on `main` − 1 (`InvariantMap.Order` 5 → 4);
 soft 14 = 9 on `main` + 5 (lcft-52). Strict 0 → 0.
 
+**Gate.** Run by the worker on the merged tree: `LOCAL-CFT GATE PASS`. 527 decls swept, 50 reach
+`sorryAx`. Census 41 ≤ baseline 41. Anchoring and naming OK; 39 standard-linter notices, all
+`declaration uses 'sorry'`. `generate.py` reproduces `SUMMARY.md` with no diff.
+
 ---
 
 # Part IV — Mathlib TODOs
