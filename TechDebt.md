@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into
+*Last synced: 2026-10-30 (reviewer re-sync at `44fdc25`, byte-identical regeneration), worker merge of `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into
 the `lcft-52-tate-trivial-units-subgroup` branch (`a17d4ea`); dashboard regenerated on the merged
 tree. Census 64 = 65 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-60's Hilbert90 1 → 0
 already on `main`). Baseline re-derived and tightened to 64 with `sorry_census.py --set-baseline`
@@ -4108,6 +4108,69 @@ F_U F_V) n` is proved, any vanishing statement on the Galois side transfers in o
 from `fixedFieldAlgebra` and `isGalois_fixedField_of_normal … |>.1`). Reuse this for the degree-2
 layer statements once the corresponding Galois-side facts exist.
 
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-60 (worker)
+
+**Scope.** Worker merge of local `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into the
+approved lcft-52 branch `a17d4ea`. Lean files, `content.tex` and `annotations.json` auto-merged;
+`InvariantMap/Order.lean` is unchanged from the approved revision. Conflicts resolved:
+`TechDebt.md` (both Part III sides kept, mirror re-synced, linter-notice history merged) and
+`dashboard/SUMMARY.md` (regenerated on the merged tree). Following the previous entry's merge note,
+the auto-merged baseline (65, set identically by both sides) was re-derived with
+`sorry_census.py --set-baseline` → 64.
+
+**Gate.** `LOCAL-CFT GATE PASS` on the merged tree: 439 decls swept, 74 reach `sorryAx`; census
+64 ≤ baseline 64; anchoring and naming OK; 62 standard-linter notices, all
+`declaration uses 'sorry'`.
+
+**Debt.** Added: 0. Removed: 0. Census 64 = 65 on `main` − 1 (`InvariantMap.Order` 5 → 4);
+soft 11 = 6 on `main` + 5 (lcft-52). Strict 0 → 0.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-60; verdict approve)
+
+**Scope.** Branch head `44fdc25`, the worker merge of local `main` = `23660f8` (after lcft-60) into
+the approved branch `a17d4ea`. `origin/main` (`8c5e8ed`) is stale again, so `origin/main...HEAD`
+also shows lcft-16 and lcft-60 work already on `main`. The review diffed against local `main`.
+`git diff a17d4ea HEAD` contains only `main`'s lcft-60 delta (`Hilbert90.lean`, the
+`thm:layer-h1-zero` `\leanok` pair, its task file), the re-derived baseline 65 → 64, the
+regenerated `SUMMARY.md` and this ledger. `git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is
+empty. The Lean is still the approved revision, and the pinned signature of
+`LocalField.exists_tateTrivial_unitsSubgroup` is untouched.
+
+**Gate.** Re-run by the reviewer on `44fdc25`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 439
+decls, 74 of which reach `sorryAx`, none of them lcft-52's. Anchoring and naming are OK, and the 62
+standard-linter notices are all `declaration uses 'sorry'`. Census 64 = baseline 64. The worker
+followed the previous entry's merge note: the baseline was re-derived rather than left at the
+auto-merged 65. `generate.py` reproduces `SUMMARY.md` byte-identically, the tree is clean after
+the gate, and the mirror table matches (64 in 10 files; strict 0; soft 11 = Order 5 · Layers 4 ·
+Galois 2).
+
+**Checks.** No lcft-52 Lean moved, so these are unchanged from the earlier lcft-52 entries.
+- *Statement.* Faithful: an open, finite-index `Subrepresentation` of `integerUnitsRep K L` that is
+  `TateTrivial`.
+- *Stack.* `tateTrivial_of_isComplete_filtration` goes through CFT_clean's
+  profinite/`TateCohomology` stack.
+- *Other.* Nothing is copied, there is no Lubin–Tate, no helper is sorried, and the `\leanok` is
+  earned.
+
+**Ledger housekeeping.** The worker's merge entry had been appended *after* Part IV. The reviewer
+moved it into Part III, where it belongs (Part III is append-only, newest last, and comes before
+Part IV). **Next time:** insert new log entries directly above the `# Part IV` heading.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 11 → 11.** For the whole task against
+`main@23660f8`: strict 0 → 0, soft 6 → 11 (+5, all `InvariantMap.Order`). Four are idiomatic
+`convert` closers (`removable:false`). One `Rep.mkIso` `change` is removable, and the verified
+`hsq` + `simp only` fix is still open as a worker follow-up.
+**Frontier:** 65 → 64 (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** Local `main` has moved again, to `fb45305` (lcft-12-ramification; `main` census
+59, baseline 59). `git merge-tree --write-tree HEAD main` auto-merges every Lean file and
+`content.tex`. The conflicts are in `TechDebt.md` (keep both Part III sides), `SUMMARY.md`
+(regenerate), `annotations.json` (union of keys) and `.sorry-baseline` (this time it is a true
+conflict, 64 vs 59). The census after the merge should be 58 (= 59 − 1). The integrator must
+resolve the baseline with `sorry_census.py --set-baseline` on the merged tree, not by picking
+either side.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -4187,20 +4250,3 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** The local `hsq` in the reviewer-verified fix for
   `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
   graded-piece isomorphism (lcft-35/36-style filtrations).
-
-### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-60 (worker)
-
-**Scope.** Worker merge of local `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into the
-approved lcft-52 branch `a17d4ea`. Lean files, `content.tex` and `annotations.json` auto-merged;
-`InvariantMap/Order.lean` is unchanged from the approved revision. Conflicts resolved:
-`TechDebt.md` (both Part III sides kept, mirror re-synced, linter-notice history merged) and
-`dashboard/SUMMARY.md` (regenerated on the merged tree). Following the previous entry's merge note,
-the auto-merged baseline (65, set identically by both sides) was re-derived with
-`sorry_census.py --set-baseline` → 64.
-
-**Gate.** `LOCAL-CFT GATE PASS` on the merged tree: 439 decls swept, 74 reach `sorryAx`; census
-64 ≤ baseline 64; anchoring and naming OK; 62 standard-linter notices, all
-`declaration uses 'sorry'`.
-
-**Debt.** Added: 0. Removed: 0. Census 64 = 65 on `main` − 1 (`InvariantMap.Order` 5 → 4);
-soft 11 = 6 on `main` + 5 (lcft-52). Strict 0 → 0.
