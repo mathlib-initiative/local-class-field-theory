@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, worker merge of `main` (after `lcft-51-card-h2-dvd-abstract`) into the
-`lcft-16-layer-coeff-iso` branch; dashboard regenerated on the merged tree. Census 68 = 71 on
+`lcft-16-layer-coeff-iso` branch (`9612557`); dashboard regenerated on the merged tree (reviewer
+re-verified at `9612557`, fourth lcft-16 review: regenerated `SUMMARY.md` byte-identical). Census 68 = 71 on
 `main` − 3 (lcft-16, the three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2; lcft-51's
 GroupCohomology.OrderBound 1 → 0 already on `main`). Baseline tightened to 68 with
 `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 11 carry
@@ -2812,6 +2813,34 @@ the Part II lesson, M4 and the annotation have been updated.
 **Debt.** Added: 0. Removed: 0. **Net delta of this re-review: strict 0 → 0, soft 6 → 6.** For the
 whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the `convert`, now with a verified
 replacement). Frontier **72 → 69** (−3, Foundations.Layers 5 → 2).
+
+### 2026-10-30 — task lcft-16-layer-coeff-iso, re-review after the merge of `main` through lcft-51 (verdict approve)
+
+**Scope.** Worker merge commit `9612557` merges local `main` = `3d46076` (after
+`lcft-51-card-h2-dvd-abstract`) into the approved branch `2f30096` + ledger commit `713519c`.
+`origin/main` (`bdc7e05`) is stale, so the review diffed against local `main`. Against `main` the
+branch still touches only `Foundations/Layers.lean`, the `thm:layer-coeff-iso` node, the task file,
+the baseline (71 → 68), `SUMMARY.md`, `annotations.json` (the `convert` key) and this file. The
+merge itself only brought in `main`'s already-reviewed lcft-51 content (`GroupCohomology/OrderBound.lean`,
+its task file, its blueprint `\leanok`, its ledger entries), so there is no unreviewed code. There are
+no conflict markers in this file or in `annotations.json` (valid JSON).
+
+**Gate.** Re-run by the reviewer on `9612557`: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 364
+decls, 81 reach `sorryAx`, none of them lcft-16's. Anchoring and naming are OK, with 66
+standard-linter notices (all `declaration uses 'sorry'`). Regenerating the dashboard leaves no diff,
+and the mirror table matches `SUMMARY.md` (68 sorries / 11 files; strict 0; soft 6 = Layers 4 ·
+Galois 2).
+
+**Faithfulness, stack, copying, genuineness.** `Foundations/Layers.lean` is byte-identical to the
+approved `2f30096` version, so these checks are unchanged. The three bridge isos keep their pinned
+types. Each `IsIso` comes from `isIso_map_of_mulEquiv` applied to the real group iso and the
+bijective explicit coefficient inclusion. The coefficients are CFT_clean's
+`layerCoeff`/`Rep.quotientToInvariants`, and nothing was copied.
+
+**Debt.** Added: 0. Removed: 0. **Net delta of this re-review: strict 0 → 0, soft 6 → 6.** For the
+whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the annotated `convert` in
+`isIso_map_of_mulEquiv`, which has a measured `exact` replacement and remains open as a worker
+follow-up). Frontier **71 → 68** (−3, Foundations.Layers 5 → 2).
 
 ### 2026-10-30 — task lcft-51-card-h2-dvd-abstract (review; verdict approve)
 
