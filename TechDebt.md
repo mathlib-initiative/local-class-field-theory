@@ -38,7 +38,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 *Last synced: 2026-10-30, by the lcft-52 worker at the merge of local `main` `c32bd1a`
 (after `lcft-21-unramified-splitting`) into the lcft-52 branch `d0e05a6`; dashboard regenerated on
-the merged tree. Census 52 = 53 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-21's
+the merged tree; re-verified by the reviewer at `a5ca225` (`generate.py` byte-identical). Census 52 = 53 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-21's
 Unramified.Basic 10 → 7 already on `main`). The baseline was a true conflict (55 vs 53) and was
 re-derived with `sorry_census.py --set-baseline` → 52. Soft 12 = 7 on `main` + 5 (lcft-52,
 InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
@@ -5025,6 +5025,34 @@ soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
 **Gate.** Run by the worker on the merge commit `c30bae1`: `LOCAL-CFT GATE PASS`. 502 decls swept,
 62 reach `sorryAx`. Census 52 ≤ baseline 52. Anchoring and naming OK; 50 standard-linter notices,
 all `declaration uses 'sorry'`.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-21; verdict approve)
+
+**Scope.** Branch head `a5ca225` = the worker merge `c30bae1` of local `main` = `c32bd1a` (lcft-21)
+into the approved branch `d0e05a6`, plus a ledger-only commit. `origin/main` = `main` = `c32bd1a`,
+so `origin/main...HEAD` is exactly lcft-52 this time: `Order.lean` +652/−2, the
+`thm:exists-tateTrivial-units-subgroup` node, `SUMMARY.md`, the four lcft-52 annotation keys, the
+baseline, the task file and this ledger. The three merge-only checks: `git diff 1ec9460 HEAD --
+InvariantMap/Order.lean` is empty (Lean = the approved revision); `git diff main HEAD` touches only
+the seven lcft-52 files (lcft-21's `Unramified/Basic.lean` came through byte-identical); the
+baseline (52) and `SUMMARY.md` were re-derived on the merged tree, not auto-merged.
+
+**Gate.** Re-run by the reviewer on `a5ca225`: `LOCAL-CFT GATE PASS`. 502 decls swept, 62 reach
+`sorryAx`, none of them lcft-52's (the four `sorry`s left in `Order.lean` belong to sibling
+tasks lcft-53/54/55). Census 52 ≤ baseline 52; dashboard fresh and census-agreeing; anchoring and
+naming OK; 50 standard-linter notices, all `declaration uses 'sorry'`. `generate.py` leaves the
+tree clean. Mirror matches: 52 in 8 files; strict 0; soft 12 in 5 files.
+
+**Checks (Lean unchanged, re-confirmed).** Statement still the node's: open, finite-index
+`Subrepresentation (integerUnitsRep K L).ρ` with `groupCohomology.TateTrivial`; profinite/CFT_clean
+stack; no copying, no Lubin–Tate; no sorried helper, so `\leanok` stays earned; no strict marker.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 12 → 12.** For the whole task against
+`main@c32bd1a`: strict 0 → 0, soft 7 → 12 (+5, all `InvariantMap.Order`, annotated; the `hsq` +
+`simp only` fix for `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` remains an open
+worker follow-up).
+**Frontier:** 53 → 52 (−1, `InvariantMap.Order` 5 → 4).
 
 ---
 
