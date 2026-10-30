@@ -79,18 +79,6 @@
         "worker follow-up: apply the verified rw (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.InvariantMap.Order::change::herbrandGDefined_integerUnits": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-53, 95b4ad2), 1 marker. `change groupCohomology.herbrandG S.X₂ = 1` only re-spells `integerUnitsRep K L` as the middle term `S.X₂` of the local short complex so that `rw [h]` (h from `herbrandG_mul`) matches syntactically. Reviewer-verified (scratch copy of the decl, `lake env lean`, axioms whitelist-only): replace `refine ⟨h2, ?_⟩; change …; rw [h, h1', …, mul_one]` with `refine ⟨h2, h.trans ?_⟩` followed by `rw [h1', groupCohomology.herbrandG_eq_one_of_finite S.X₃ σ hσ, mul_one]`; `refine`/`Eq.trans` unify `S.X₂` with `integerUnitsRep K L` at default transparency. Requested as a fix in the lcft-53 review.",
-      "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.InvariantMap.Order::change::herbrandG_units": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-53, 95b4ad2), 2 markers. The first `change` re-spells `Rep.ofAlgebraAutOnUnits K L` as `(unitsShortComplex K L).X₂` for `rw [h]`; the second unfolds `(unitsShortComplex K L).X₁/X₃` to `integerUnitsRep K L` / `Rep.trivial ℤ Gal(L/K) ℤ` for `rw [h1', h3']`. Reviewer-verified (scratch `example`, `lake env lean`, no errors): replace both `change`s and `rw [h]` with `refine h.trans ?_` followed by `rw [unitsShortComplex, h1', h3', one_mul, IsGalois.card_aut_eq_finrank]` (unfolding the structure `def` makes the projections reduce for `rw`). Requested as a fix in the lcft-53 review.",
-      "date": "2026-10-30"
     }
   }
 }

@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the reviewer at the lcft-53 review of `95b4ad2` (branch of `main` `07406e9`); dashboard regenerated, no diff. Census 39 = 41 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 39. Soft 17 = 14 on `main` + 3 (lcft-53, InvariantMap.Order 5 → 8; verdict request_changes, all three requested retired). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-30 by the reviewer at the lcft-53 re-review of `f877859` (revision of `95b4ad2`, branch of `main` `07406e9`); dashboard regenerated, no diff. Census 39 = 41 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 39. Soft 14 = 14 on `main` + 0 (lcft-53's three `change`s retired in the revision; InvariantMap.Order 5). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -49,9 +49,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 17 | 6 | InvariantMap.Order 8 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 14 | 6 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
+**Open debt items (`module::marker::decl`):** strict: none. Soft: fourteen sites, all annotated in
 `dashboard/annotations.json`. The nine inherited from `main` (eight keys) are all removable, each
 with a reviewer-verified replacement:
 - `LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict` (lcft-24, `a16597c`). The
@@ -123,14 +123,10 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
 
-The lcft-53 items (`95b4ad2`, all `removable:true`, retirement requested in the lcft-53 review):
-- `LocalClassFieldTheory.InvariantMap.Order::change::herbrandGDefined_integerUnits` (one):
-  `change groupCohomology.herbrandG S.X₂ = 1` only re-spells `integerUnitsRep K L` as `S.X₂` so
-  that `rw [h]` matches. Reviewer-verified: `refine ⟨h2, h.trans ?_⟩` then
-  `rw [h1', groupCohomology.herbrandG_eq_one_of_finite S.X₃ σ hσ, mul_one]`.
-- `LocalClassFieldTheory.InvariantMap.Order::change::herbrandG_units` (two): both `change`s
-  re-spell `unitsShortComplex K L` projections. Reviewer-verified: `refine h.trans ?_` then
-  `rw [unitsShortComplex, h1', h3', one_mul, IsGalois.card_aut_eq_finrank]`.
+The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerUnits` and
+`herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
+`refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
+keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -5553,6 +5549,45 @@ soft 14 → 17 (→ 14 once the requested fixes land). **Frontier:** 41 → 39 (
   `change … S.X₂ …` before `rw [h]`. Use `refine h.trans ?_`: unification sees through the
   projection at default transparency. For a structure `def` such as `unitsShortComplex`,
   `rw [unitsShortComplex]` then makes the `.X₁`/`.X₃` projections reduce, so later `rw`s fire.
+
+
+### 2026-10-30 — task lcft-53-herbrand-units (re-review of `f877859`; verdict approve)
+
+**Scope.** Worker revision `f877859` on top of `95b4ad2` + reviewer ledger `a8d2ae9`. Files:
+`InvariantMap/Order.lean` (the three `change`s removed; helper renamed
+`LocalField.herbrandGDefined_integerUnits` →
+`LocalField.herbrandGDefined_and_herbrandG_eq_one_integerUnits`, its call sites updated;
+`groupCohomology.herbrandGDefined_of_finite` now takes `[Finite A.V]`, matching CFT_clean's
+`herbrandG_eq_one_of_finite`). `content.tex`: the `thm:herbrand-units` `\lean{}` list is updated
+for the rename. Also `SUMMARY.md` and the task file, whose notes now correct the earlier
+"No new debt" claim. The pinned signatures are unchanged.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 533 decls swept, 48 reach `sorryAx`;
+anchoring and naming OK; 37 standard-linter notices, all `declaration uses 'sorry'`.
+`generate.py` leaves `SUMMARY.md` byte-identical. A source grep of `InvariantMap/Order.lean` finds
+exactly the five inherited lcft-52 soft markers (four `convert … using 1` and one `change`).
+
+**Checks.** Statement faithfulness, stack, copying and genuineness all PASS, as in the first
+review; the rename does not change any type. Quality: PASS. Both blocking items, (a) the
+removable `change`s and (b) the misnamed helper, are fixed, and so is the optional `[Finite A.V]`
+nit. The non-blocking generator `σ` in `herbrandGDefined_trivial_int_and_herbrandG_eq_card` is
+kept: it is harmless, because the only `Ĥ⁻¹` cardinality API (`natCard_tateCohomology_negOne_eq`)
+is stated for a cyclic generator.
+
+**Ledger housekeeping.** The two now-orphaned keys
+`InvariantMap.Order::change::herbrandGDefined_integerUnits` and `…::herbrandG_units` were deleted
+from `dashboard/annotations.json`, which is now identical to `main`'s.
+
+**Debt added:** none. **Debt removed:** soft −3, the lcft-53 `change`s from `95b4ad2`.
+**Net delta (task vs. `main`):** strict 0 → 0, soft 14 → 14. **Frontier:** 41 → 39 (−2,
+`InvariantMap.Order` 4 → 2).
+
+**Lessons learnt (debt removed).** The `refine h.trans ?_` lesson recorded in the first lcft-53
+entry worked as predicted. When a multiplicativity lemma is stated on a short complex `S`,
+`Eq.trans` unifies `S.X₂` with the concrete module at default transparency. For a named complex
+`def`, `rw [unitsShortComplex]` reduces the `.X₁`/`.X₃` projections so that the downstream `rw`s
+fire. This pattern can be reused in lcft-54 (`h2-card-cyclic`), which composes the same
+`herbrandG_mul` output.
 
 ---
 
