@@ -62,14 +62,22 @@ instance integer_smulCommClass : SMulCommClass Gal(L/K) 𝒪[K] 𝒪[L] where
 
 /-- For `L / K` finite Galois, the `Gal(L/K)`-invariants of `𝒪[L]` are `𝒪[K]`. -/
 -- blueprint: thm:integer-isInvariant
-instance isInvariant_integer [IsGalois K L] : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K) :=
-  sorry
+instance isInvariant_integer [IsGalois K L] : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K) where
+  isInvariant x hx := by
+    obtain ⟨a, ha⟩ := IntermediateField.mem_bot.mp <|
+      (IsGalois.mem_bot_iff_fixed (F := K) (x : L)).mpr fun σ => congrArg Subtype.val (hx σ)
+    have hint : a ∈ 𝒪[K] := by
+      rw [Valuation.mem_integer_iff, ← Valuation.HasExtension.val_map_le_one_iff
+        (vR := valuation K) (vA := valuation L), ha]
+      exact x.2
+    exact ⟨⟨a, hint⟩, Subtype.ext ha⟩
 
 /-- Every `σ ∈ Gal(L/K)` preserves the maximal ideal `𝓂[L]`. -/
 -- blueprint: def:gal-residue-hom
 theorem mem_stabilizer_maximalIdeal (σ : Gal(L/K)) :
-    σ ∈ MulAction.stabilizer Gal(L/K) 𝓂[L] :=
-  sorry
+    σ ∈ MulAction.stabilizer Gal(L/K) 𝓂[L] := by
+  rw [MulAction.mem_stabilizer_iff, Ideal.pointwise_smul_def]
+  exact IsLocalRing.map_maximalIdeal_of_surjective _ fun x => ⟨σ⁻¹ • x, smul_inv_smul σ x⟩
 
 /-- Reduction of automorphisms `Gal(L/K) → Gal(ℓ/k)`, defined as Mathlib's
 `Ideal.Quotient.stabilizerHom 𝓂[L] 𝓂[K] Gal(L/K)` precomposed with

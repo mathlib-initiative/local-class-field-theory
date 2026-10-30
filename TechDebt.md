@@ -36,16 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-51-card-h2-dvd-abstract`) into the
+*Last synced: 2026-10-30, worker merge of `main` (after `lcft-20-integer-galois-action`) into the
 `lcft-52-tate-trivial-units-subgroup` branch; dashboard regenerated on the merged tree.
-Census 70 = 71 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-51's
-GroupCohomology.OrderBound 1 → 0 already on `main`). Baseline tightened to 70 with
-`sorry_census.py --set-baseline`. Soft 10 = 5 on `main` + 5 (lcft-52, InvariantMap.Order). Modules
-scanned: 17 (root aggregator + 16 content modules; 11 carry sorries).*
+Census 68 = 69 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-20's Unramified.Basic
+12 → 10 and lcft-51's GroupCohomology.OrderBound 1 → 0 already on `main`). Baseline tightened to 68
+with `sorry_census.py --set-baseline`. Soft 10 = 5 on `main` + 5 (lcft-52, InvariantMap.Order).
+Modules scanned: 17 (root aggregator + 16 content modules; 11 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 70 | 11 | Unramified.Basic 12 · InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Foundations.Layers 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Hilbert90 1 | n/a |
+| sorries (frontier) | 68 | 11 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Foundations.Layers 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -119,7 +119,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -1890,6 +1890,191 @@ left side is `map_{N/L→N'/L'} ∘ map_{M/K→N/L}`. The only signature change 
 soft items are inherited from `main` and all are annotated `removable:true`. `annotations.json` is
 unchanged and consistent with the ledger. **Frontier:** 84 → 83 (−1) against `main@7ee9c9e`.
 
+### 2026-10-30 — task lcft-20-integer-galois-action (review; verdict approve)
+
+**Scope.** Worker commit `ec3823a`. The branch is stacked on lcft-11 (`bd13775`, approved
+above), and lcft-11 is not yet on `origin/main` (`0583c5b`). So `git diff origin/main...HEAD`
+shows lcft-11's diff as well. Only `ec3823a` was reviewed as this task. It touches
+`Unramified/Basic.lean`, `content.tex`, the dashboard, the baseline and the task file. It
+closes `LocalField.isInvariant_integer` and `LocalField.mem_stabilizer_maximalIdeal`. No
+signature changed and no helper was added. `\leanok` is set on `thm:integer-isInvariant`
+(statement and proof) and on `def:gal-residue-hom` (a definition node, no proof environment).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 296 decls swept, 94 reach `sorryAx`
+(99 before), every sorry anchored, 82 linter notices (the `sorry` echo). A direct
+`#print axioms` on `isInvariant_integer`, `mem_stabilizer_maximalIdeal`, `galResidueHom` and
+`integerMulSemiringAction` gives only `[propext, Classical.choice, Quot.sound]`. So both
+`\leanok`s are earned: all `\lean{}` decls of both nodes are now sorry-free. Compiling
+`Unramified/Basic.lean` directly gives no warnings except `declaration uses 'sorry'` on the 10
+remaining decls. Frontier: 87 → 85 (`.sorry-baseline` 85, dashboard 85).
+
+**Proofs.** Both follow the blueprint's route.
+- `isInvariant_integer`. A fixed `x` lies in `⊥ = K` (`IsGalois.mem_bot_iff_fixed` and
+  `IntermediateField.mem_bot`). Its preimage is integral by
+  `Valuation.HasExtension.val_map_le_one_iff`. That is the blueprint's "`K ∩ 𝒪_L = 𝒪_K`".
+- `mem_stabilizer_maximalIdeal`. `Ideal.pointwise_smul_def` turns `σ • 𝓂[L]` into a `map`.
+  Then `IsLocalRing.map_maximalIdeal_of_surjective` applies, and surjectivity is witnessed by
+  `σ⁻¹ • x`.
+
+Neither proof assumes what it proves. There is no `simp`, `erw`, `change` or `set_option`.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced.
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 2 → 2 (lcft-14's two
+annotated `change`s in `Foundations.Layers`, untouched), frontier −2. `annotations.json` is
+unchanged and consistent.
+
+**Merge note.** This branch carries lcft-11. Merge lcft-11 first, or merge this branch as a
+whole. In either order the frontier on `main` should land at 85.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `25baa20`; verdict request_changes)
+
+**Scope.** The worker merged local `main` (`fa5823d`: lcft-50 on top of lcft-11/14/33) into the
+branch (`25baa20`). The pre-merge merge note above is now moot: lcft-11 is on `main`. Measured
+against local `main` (`git diff main...HEAD`), the branch's code delta is still exactly `ec3823a`:
+`Unramified/Basic.lean` (+16/−4), three `\leanok`s, dashboard, task file. Nothing new in Lean. The
+merge resolution of this file's Part I mirror is correct.
+
+**Gate.** Re-run by the reviewer on `25baa20`: `LOCAL-CFT GATE PASS`. 308 decls swept, 92 reach
+`sorryAx`, every sorry anchored, 80 linter notices (the `sorry` echo). A direct `#print axioms` on
+the five decls of `thm:integer-isInvariant` and `def:gal-residue-hom` still gives only
+`[propext, Classical.choice, Quot.sound]` on the merged tree, so both `\leanok`s hold. Census on the
+merged tree: **83** (`main` 85, so −2).
+
+**Finding: ratchet left slack.** `scripts/.sorry-baseline` is still **85** (main's value), but the
+merged census is **83**. The gate only checks `census ≤ baseline`, so it passes, but the ratchet is
+2 loose: a later contribution could add two sorries and the gate would not notice. Every earlier
+merge commit set the baseline to the merged count (`1347c05` → 90, `bd13775` → 87, `5ad54e4` → 85).
+The fix is one line: `python3 scripts/sorry_census.py --set-baseline` (→ 83), then commit. The task
+file's `Census 87 -> 85` note should also say the merged figure (`main` 85 → 83). Sent back as
+`request_changes`. The reviewer may not edit the baseline file.
+
+**Dashboard at review:** regenerated on `25baa20`, byte-identical to the committed copy; mirror
+already in sync (83 / 15 files; strict 0; soft 3).
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated
+removable, untouched). Frontier on `main`: 85 → 83. `annotations.json` is unchanged and consistent.
+
+**Lesson (process).** When you merge `main` into a proof branch, re-run
+`sorry_census.py --set-baseline` *after* the merge. Both sides lowered the frontier independently,
+so the merged count is below either parent's baseline, and conflict resolution that just "takes
+main's" baseline leaves the ratchet slack.
+
+**Lesson.** When a scaffolded `Algebra.IsInvariant` instance sits over a valuation-integer
+subring, use the two lemmas above. `IsGalois.mem_bot_iff_fixed` plus
+`Valuation.HasExtension.val_map_le_one_iff` closes it in six lines, with no new API. Next
+time, for "Galois fixes the maximal ideal" on a local ring, don't build a valuation argument:
+use `Ideal.pointwise_smul_def` + `IsLocalRing.map_maximalIdeal_of_surjective`.
+
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review of `5de9f8b`; verdict approve)
+
+**Scope.** The worker's revision `5de9f8b` does exactly what the previous entry asked.
+`scripts/.sorry-baseline` goes 85 → 83 (the merged census), and the task `notes:` records the merged
+figure (`main` 85 → 83 after `fa5823d`). There is no Lean change since `ec3823a`. Against `main`'s
+merge base `fa5823d`, the code delta is still only the two closed sorries in
+`Unramified/Basic.lean`, plus three `\leanok`s.
+
+**Gate.** Re-run by the reviewer on `5de9f8b`: `LOCAL-CFT GATE PASS`. 308 decls swept, 92 reach
+`sorryAx`, every sorry anchored, 80 linter notices (the `sorry` echo). The census is 83 against a
+baseline of 83, so the ratchet is tight. The dashboard regenerates byte-identically.
+
+**Merge note.** `main` moved to `7ee9c9e` (lcft-34, `GroupCohomology.Filtration` −1, baseline 84)
+during this review. A trial `git merge-tree main HEAD` gives **textual conflicts only** in
+`TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. The Lean and blueprint files
+merge cleanly. To resolve:
+- set the baseline with `sorry_census.py --set-baseline`, which should give **82** (84 − 2), not
+  either parent's value;
+- regenerate `SUMMARY.md` (82 sorries / 14 files);
+- in this file, keep both sides' Part III entries, and re-sync the mirror from the regenerated
+  dashboard.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (all annotated
+removable, untouched). Frontier on `main`'s base: 85 → 83 (−2). `annotations.json` is unchanged and
+consistent.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `e97044c`; verdict approve)
+
+**Scope.** The worker merged `main` at `7ee9c9e` (lcft-34) into the branch (`e97044c`), resolving
+the three bookkeeping conflicts the previous entry predicted. Against the merge base `7ee9c9e`
+(= `origin/main`), the code delta is still exactly `ec3823a`: the two closed sorries in
+`Unramified/Basic.lean` (+16/−4) and the three `\leanok`s in `content.tex`. No Lean change.
+The resolution follows the recipe: baseline **82** (84 − 2, from `sorry_census.py`, not either
+parent's value), `SUMMARY.md` regenerated (82 / 14 files), both sides' Part III entries kept,
+mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `e97044c`: `LOCAL-CFT GATE PASS`. 314 decls swept, 91 reach
+`sorryAx`, every sorry anchored, 79 linter notices (the `sorry` echo). Census 82 = baseline 82, so
+the ratchet is tight. `dashboard/generate.py` regenerates byte-identically; the mirror in Part I
+already matches it (82 / 14; strict 0; soft 3).
+
+**Merge note.** Local `main` moved again to `c07fa13` (lcft-15, `Foundations.GaloisUnitsMap`,
+baseline 83, 13 files) during this review. `git merge-tree main HEAD` again gives **textual
+conflicts only** in `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`; Lean and
+blueprint merge cleanly. Resolve the same way: `sorry_census.py --set-baseline` (expected **81** =
+83 − 2), regenerate the dashboard, keep both sides' Part III entries, re-sync the mirror.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (all annotated
+removable, untouched). Frontier on `7ee9c9e`: 84 → 82 (−2). `annotations.json` is unchanged and
+consistent.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `f870708`; verdict approve)
+
+**Scope.** The worker merged local `main` at `c07fa13` (lcft-15, `Foundations.GaloisUnitsMap` −1)
+into the branch (`f870708`). `origin/main` is stale at `7ee9c9e`, so `git diff origin/main...HEAD`
+also shows lcft-15's `galoisUnitsMap_comp` proof; that was reviewed and approved under lcft-15 and
+is not re-judged here. Against the true merge base `c07fa13` (`git diff main...HEAD`) the code delta
+is still exactly `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4) and the
+three `\leanok`s in `content.tex`. No signature changed. The resolution follows the recipe from
+the previous entry: baseline **81** (83 − 2, via `sorry_census.py --set-baseline`), dashboard
+regenerated (81 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `f870708`: `LOCAL-CFT GATE PASS`. 316 decls swept, 90 reach
+`sorryAx`, every sorry anchored, 78 linter notices (the `sorry` echo). Census 81 = baseline 81, so
+the ratchet is tight. `dashboard/generate.py` regenerates byte-identically, and the Part I mirror
+matches it (81 / 13; strict 0; soft 3).
+
+**Statements / proofs (re-checked on the merged tree).** `isInvariant_integer` is still
+`Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]`, which is exactly
+`thm:integer-isInvariant`. `mem_stabilizer_maximalIdeal` is still `σ ∈ MulAction.stabilizer
+Gal(L/K) 𝓂[L]` for every `σ`, which is exactly the stabiliser claim of `def:gal-residue-hom`. Both
+proofs are the short honest ones recorded above. All `\lean{}` decls of both nodes are sorry-free,
+so the `\leanok`s are earned.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated
+removable, untouched). Frontier on `c07fa13`: 83 → 81 (−2). `annotations.json` is unchanged and
+consistent.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `e75d673`; verdict approve)
+
+**Scope.** The worker merged `main` at `872c9e9` (lcft-13, `Foundations.Layers` −3) into the branch
+(`e75d673`). `origin/main` = `872c9e9` = the merge base, so `git diff origin/main...HEAD` is exact.
+The code delta is still only `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4)
+and the three `\leanok`s in `content.tex`. No signature changed, no helper added. The resolution
+follows the recipe: baseline **78** (80 − 2, via `sorry_census.py --set-baseline`), dashboard
+regenerated (78 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `e75d673`: `LOCAL-CFT GATE PASS`. 324 decls swept, 87 reach
+`sorryAx`, every sorry anchored, 75 linter notices (the `sorry` echo). Census 78 = baseline 78, so
+the ratchet is tight. `dashboard/generate.py` regenerates byte-identically. The Part I mirror
+matches it (78 / 13; strict 0; soft 4, i.e. lcft-13's `convert` in `isDiscrete_unitsRep` joins
+the three earlier `change`s; all four annotated removable).
+
+**Statements / proofs (re-checked on the merged tree).** Unchanged from the entries above.
+`isInvariant_integer : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]` is exactly
+`thm:integer-isInvariant`. `mem_stabilizer_maximalIdeal` (every `σ` stabilises `𝓂[L]`) is exactly
+the stabiliser claim of `def:gal-residue-hom`. Both proofs are short and honest. They use no
+`simp`, `erw`, `change` or `set_option`, and neither assumes its conclusion.
+
+**Merge note.** Local `main` has moved again, to `eb04a75` (lcft-10, baseline 76). `git merge-tree
+main HEAD` gives **textual conflicts only** in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`; Lean and blueprint merge cleanly. Resolve the same way:
+`sorry_census.py --set-baseline` (expected **74** = 76 − 2), regenerate the dashboard, keep both
+sides' Part III entries, re-sync the mirror.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 4 → 4 (all inherited
+from `main`, annotated removable, untouched). Frontier on `872c9e9`: 80 → 78 (−2).
+`annotations.json` is unchanged and consistent.
 
 ### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `origin/main` = `0583c5b` (verdict approve)
 
@@ -2607,6 +2792,113 @@ from lcft-10). Frontier for this tree: 80 (`872c9e9`) → 76.
 **Lesson.** Nothing new beyond the sixth-merge note; the three-check re-review (Lean hunk
 unchanged vs. the approved tree, generated files regenerate byte-identically, ledger keeps both
 sides) again sufficed. Land this branch before `main` moves again.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `be0aa4d`; verdict approve)
+
+**Scope.** HEAD `be0aa4d` = the tree approved at `e75d673` + ledger commit `13d7883` + a merge of
+local `main` at `eb04a75` (lcft-10, `Foundations.Basic` 10 → 6). Against that merge base, the code
+delta is still only `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4) and the
+three `\leanok`s in `content.tex`. No signature changed and no helper was added. The merge followed
+the recipe from the previous entry: baseline **74** (76 − 2, via `sorry_census.py --set-baseline`),
+dashboard regenerated (74 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `be0aa4d`: `LOCAL-CFT GATE PASS`. 336 decls swept, 83 reach
+`sorryAx`, every sorry anchored, 71 standard-linter notices on own modules (the `sorry` echo).
+Census 74 = baseline 74, so the ratchet is tight. `dashboard/generate.py` regenerates
+byte-identically, and the Part I mirror matches it (74 / 13; strict 0; soft 4).
+
+**Re-checked.**
+- `isInvariant_integer : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]` is still
+  exactly `thm:integer-isInvariant`.
+- `mem_stabilizer_maximalIdeal` (every `σ` stabilises `𝓂[L]`) is still exactly the stabiliser
+  claim of `def:gal-residue-hom`.
+- `galResidueHom` and `integerMulSemiringAction` are sorry-free (the axiom sweep shows it), so both
+  `\leanok`s are earned.
+- No cohomology is in scope, so the stack check is vacuous. There is no copied text and no
+  Lubin–Tate material.
+
+**Minor (not blocking).** The task file's `notes:` stop at the e75d673 merge (78) and do not yet
+record this merge (merged census 76 → 74). Add one line on the next merge.
+
+**Merge note.** `origin/main` has moved to `bdc7e05` (lcft-32, `GroupCohomology.Galois`, baseline
+75). `git merge-tree origin/main HEAD` gives **textual conflicts only** in `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. Lean and blueprint merge cleanly. Resolve
+the same way: `sorry_census.py --set-baseline` (expected **73** = 75 − 2), regenerate the
+dashboard, keep both sides' Part III entries, and re-sync the mirror.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 4 → 4 (all inherited from
+`main`, annotated removable, untouched). Frontier on `eb04a75`: 76 → 74 (−2). `annotations.json`
+is unchanged and consistent.
+
+**Lesson (process).** This branch has now been re-merged six times for a 16-line diff, and each
+time only the generated files conflicted. When a branch's Lean delta is this small and already
+approved, land it straight after approval. Each extra round only replays the same three-file
+conflict.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `b3e6382`; verdict approve)
+
+**Scope.** HEAD `b3e6382` = the tree approved at `be0aa4d` + ledger commit `1ed0bff` + a merge of
+`main` at `bdc7e05` (lcft-32, `GroupCohomology.Galois` 1 → 0). `origin/main` = `bdc7e05` = the merge
+base, so `git diff origin/main...HEAD` is exact. The code delta is still only `ec3823a`: the two
+closed sorries in `Unramified/Basic.lean` (+16/−4) and the three `\leanok`s in `content.tex`. No
+signature changed and no helper was added. The merge followed the recipe from the previous entry:
+baseline **73** (75 − 2, via `sorry_census.py --set-baseline`), dashboard regenerated (73 / 12
+files), both sides' Part III entries kept, mirror re-synced. The task `notes:` now record the
+be0aa4d and b3e6382 merges, so the earlier minor note is resolved. `git merge-tree origin/main
+HEAD` is conflict-free.
+
+**Gate.** Re-run by the reviewer on `b3e6382`: `LOCAL-CFT GATE PASS`. 338 decls swept, 82 reach
+`sorryAx`, every sorry anchored, 70 standard-linter notices on own modules (the `sorry` echo).
+Census 73 = baseline 73, so the ratchet is tight. `dashboard/generate.py` regenerates
+byte-identically, and the Part I mirror matches it (73 / 12; strict 0; soft 5 = Foundations.Layers
+3 · GroupCohomology.Galois 2, all inherited from `main` and annotated removable). A direct
+`#print axioms` on all five `\lean{}` decls of `thm:integer-isInvariant` and `def:gal-residue-hom`
+(`isInvariant_integer`, `integerMulSemiringAction`, `integer_smulCommClass`,
+`mem_stabilizer_maximalIdeal`, `galResidueHom`) gives only `[propext, Classical.choice, Quot.sound]`,
+so the three `\leanok`s stay earned.
+
+**Re-checked.** Statements unchanged and faithful (`Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under
+`[IsGalois K L]`; every `σ` stabilises `𝓂[L]`). No cohomology in scope, so the stack check is
+vacuous. No copied text, no Lubin–Tate material. No `simp`, `erw`, `change` or `set_option` in
+the two proofs.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 5 → 5 (inherited,
+untouched). Frontier on `bdc7e05`: 75 → 73 (−2). `annotations.json` is unchanged and consistent.
+
+**Merge note.** Land now: the merge into `origin/main` is clean, and the generated files are
+already at their merged values.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `cc2943b`; verdict approve)
+
+**Scope.** HEAD `e2f6959` is the tree approved at `b3e6382`, plus ledger commit `a4e25c3`, plus
+merge `cc2943b` of local `main` at `b43903c` (lcft-30, `UnitsCohomology.Basic` 10 → 7), plus
+`e2f6959`, which only adds a linter-notice count to the ledger. `origin/main` is stale (`bdc7e05`),
+so `git diff origin/main...HEAD` also shows lcft-30's already-approved diff. I measured against
+local `main` with `git diff main...HEAD`. The code delta is still only `ec3823a`: the two closed
+sorries in `Unramified/Basic.lean` (+16/−4) and the three `\leanok`s in `content.tex`. No
+signature changed and no helper was added. `git merge-tree main HEAD` is conflict-free. There are
+no conflict markers in `TechDebt.md`, `SUMMARY.md` or `content.tex`.
+
+**Gate.** I re-ran it on `e2f6959`: `LOCAL-CFT GATE PASS`. 342 decls swept, 80 reach `sorryAx`,
+every sorry is anchored, and own modules give 68 standard-linter notices (the `sorry` echo). The
+census is 70 and the baseline is 70, so the ratchet is tight. `dashboard/generate.py` regenerates
+byte-identically. The Part I mirror matches it: 70 / 12, strict 0, soft 5 (Foundations.Layers 3 ·
+GroupCohomology.Galois 2), all inherited from `main` and annotated removable.
+
+**Re-checked.** The statements are unchanged and faithful: `Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)`
+under `[IsGalois K L]`, and every `σ` stabilises `𝓂[L]`. No cohomology is in scope, so the stack
+check is vacuous. There is no copied text and no Lubin–Tate material. The two proofs use no `simp`,
+`erw`, `change` or `set_option`.
+
+**Minor (not blocking).** The task `notes:` stop at the `b3e6382` merge (73). They do not record
+this merge (72 → 70). Add one line if there is another merge.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 5 → 5 (inherited,
+untouched). Frontier on local `main` `b43903c`: 72 → 70 (−2). `annotations.json` is unchanged and
+consistent.
+
+**Merge note.** Land now. The merge into local `main` is clean, and the generated files already
+hold their merged values.
 
 ### 2026-10-30 — task lcft-32-finite-field-units-trivial (eighth re-review, after merge of lcft-10; verdict approve)
 
@@ -3423,6 +3715,41 @@ changed, census 69, soft 5. `git merge-tree --write-tree HEAD main` auto-merges 
 **68** (69 − 1), with soft 10. This is the fifth review of an unchanged lcft-52 proof. **Land it at
 the next merge slot rather than doing another re-merge-and-re-review cycle.** The orchestrator can
 resolve those three trivially at merge time.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `28ba111`; verdict approve)
+
+**Scope.** HEAD `28ba111` is the tree approved at `e2f6959`, plus ledger commit `23c95a4`, plus a
+merge of local `main` at `3d46076` (lcft-51, `GroupCohomology.OrderBound` 1 → 0). `origin/main` is
+stale (`bdc7e05`), so `git diff origin/main...HEAD` also shows lcft-30's and lcft-51's
+already-approved diffs. Measured against local `main` (`git diff main...HEAD`, merge base =
+`3d46076`): the code delta is still only `ec3823a`, i.e. the two closed sorries in
+`Unramified/Basic.lean` (+16/−4) and the three `\leanok`s in `content.tex`. No signature changed,
+no helper added. `git merge-tree main HEAD` is conflict-free; no conflict markers anywhere. The
+resolution follows the recipe: baseline **69** (71 − 2, via `--set-baseline`), `SUMMARY.md`
+regenerated (69 / 11 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `28ba111`: `LOCAL-CFT GATE PASS`. 357 decls swept, 79 reach
+`sorryAx`, every sorry anchored, no umbrella namespace, 67 standard-linter notices on own modules
+(the `sorry` echo). Census 69 = baseline 69, ratchet tight. `dashboard/generate.py` regenerates
+`SUMMARY.md` byte-identically and the Part I mirror matches it (69 / 11; strict 0; soft 5 =
+Foundations.Layers 3 · GroupCohomology.Galois 2, all inherited and annotated removable).
+
+**Re-checked.** `isInvariant_integer : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under
+`[IsGalois K L]` is exactly `thm:integer-isInvariant`; `mem_stabilizer_maximalIdeal` (every `σ`
+stabilises `𝓂[L]`) is exactly the stabiliser claim of `def:gal-residue-hom`. All five `\lean{}`
+decls of the two nodes are sorry-free (axiom sweep), so the three `\leanok`s stay earned. No
+cohomology in scope (stack check vacuous), no copied text, no Lubin–Tate, and the two proofs use no
+`simp`, `erw`, `change` or `set_option`.
+
+**Minor (not blocking, third time noted).** The task `notes:` still stop at the `b3e6382` merge
+(73); the lcft-30 (72 → 70) and lcft-51 (71 → 69) merges are unrecorded. Purely bookkeeping.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 5 → 5 (inherited,
+untouched). Frontier on local `main` `3d46076`: 71 → 69 (−2). `annotations.json` unchanged and
+consistent.
+
+**Merge note.** Land now — the merge into local `main` is clean and the generated files already
+hold their merged values. A seventh re-merge of a 16-line diff buys nothing.
 
 ---
 
