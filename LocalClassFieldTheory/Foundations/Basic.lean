@@ -5,10 +5,14 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.NumberTheory.LocalField.Basic
-public import Mathlib.RingTheory.Valuation.Extension
+public import Mathlib.RingTheory.Norm.Transitivity
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.Unramified.Basic
+public import Mathlib.RingTheory.Valuation.Extension
+public import Mathlib.Topology.Algebra.Valued.NormedValued
 
 /-!
 # Local fields and their finite extensions
@@ -47,6 +51,49 @@ instance ValuativeExtension.hasExtension_valuation (K L : Type*) [Field K] [Fiel
     (valuation K).HasExtension (valuation L) where
   val_isEquiv_comap r s := by
     simp only [Valuation.comap_apply, ← Valuation.vle_iff_le, ValuativeExtension.vle_iff_vle]
+
+open IntermediateField in
+/-- Over a complete nonarchimedean field `K`, the `[L : K]`-th power of the spectral norm on a
+finite extension `L` is the absolute value of the field norm: `‖x‖_sp ^ [L : K] = |N_{L/K}(x)|`. -/
+theorem spectralNorm_pow_finrank {K L : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+    [CompleteSpace K] [Field L] [Algebra K L] [FiniteDimensional K L] (x : L) :
+    spectralNorm K L x ^ finrank K L = ‖Algebra.norm K x‖ := by
+  have hint : IsIntegral K x := .of_finite K x
+  have hd : (minpoly K x).natDegree ≠ 0 := (minpoly.natDegree_pos hint).ne'
+  rw [Algebra.norm_eq_norm_adjoin K x, norm_pow, ← adjoin.powerBasis_gen hint,
+    Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly, norm_mul, norm_pow, norm_neg, norm_one,
+    one_pow, one_mul, adjoin.powerBasis_gen hint, minpoly_gen,
+    spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow, ← finrank_mul_finrank K K⟮x⟯ L,
+    adjoin.finrank hint, pow_mul, ← Real.rpow_natCast _ (minpoly K x).natDegree,
+    ← Real.rpow_mul (norm_nonneg _)]
+  field_simp
+  simp
+
+open Polynomial in
+/-- A root of a monic polynomial whose coefficients are all `≤ᵥ 1` is itself `≤ᵥ 1` (the integer
+ring of a valuative relation is integrally closed). -/
+theorem ValuativeRel.vle_one_of_eval_eq_zero {L : Type*} [Field L] [ValuativeRel L]
+    {p : L[X]} (hp : p.Monic) (hc : ∀ n, p.coeff n ≤ᵥ 1) {x : L} (hx : p.eval x = 0) :
+    x ≤ᵥ 1 := by
+  set v := valuation L
+  rw [v.vle_one_iff]
+  by_contra! h
+  have hn : p.natDegree ≠ 0 := by
+    intro hn
+    rw [Polynomial.natDegree_eq_zero] at hn
+    obtain ⟨c, rfl⟩ := hn
+    rw [Monic, leadingCoeff_C] at hp
+    simp [hp] at hx
+  rw [eval_eq_sum_range, Finset.sum_range_succ, hp.coeff_natDegree, one_mul,
+    add_eq_zero_iff_eq_neg] at hx
+  apply_fun v at hx
+  rw [Valuation.map_neg, map_pow] at hx
+  refine ne_of_lt (v.map_sum_lt ?_ ?_) hx
+  · exact pow_ne_zero _ (zero_lt_one.trans h).ne'
+  · intro i hi
+    rw [Finset.mem_range] at hi
+    rw [map_mul, map_pow]
+    exact mul_lt_of_le_one_of_lt ((v.vle_one_iff).mp (hc i)) (pow_lt_pow_right₀ h hi)
 
 namespace LocalField
 
@@ -89,28 +136,133 @@ section Extension
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 variable (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
 
+/-- The spectral norm on a finite extension `L` of a local field `K`, packaged abstractly: there is
+a nonarchimedean absolute value `f` on `L` with `f(x) ^ [L : K] = |N_{L/K}(x)|_K` (so comparing `f`
+is comparing norms), extending the absolute value of `K`, and such that `f(x) ≤ 1` forces the
+minimal polynomial of `x` to have integral coefficients (Hensel). The witness is Mathlib's
+`spectralNorm`, for the complete nontrivially normed structure on `K` given by its rank-one
+valuation. -/
+theorem exists_spectralNorm_of_finite :
+    ∃ f : L → ℝ, (∀ x, 0 ≤ f x) ∧ (∀ x, f x = 0 ↔ x = 0) ∧ f 1 = 1 ∧
+      (∀ x y, f (x * y) = f x * f y) ∧ (∀ x y, f (x + y) ≤ max (f x) (f y)) ∧
+      (∀ x y, Algebra.norm K x ≤ᵥ Algebra.norm K y ↔ f x ≤ f y) ∧
+      (∀ a b : K, f (algebraMap K L a) ≤ f (algebraMap K L b) ↔ a ≤ᵥ b) ∧
+      (∀ x, f x ≤ 1 → ∀ n, (minpoly K x).coeff n ≤ᵥ 1) ∧
+      (∃ π : K, 0 < f (algebraMap K L π) ∧ f (algebraMap K L π) < 1) := by
+  let := IsTopologicalAddGroup.rightUniformSpace K
+  have := isUniformAddGroup_of_addCommGroup (G := K)
+  let hr : (Valued.v (R := K)).RankOne :=
+  { hom' := IsRankLeOne.nonempty.some.emb (R := K).comp MonoidWithZeroHom.ValueGroup₀.embedding
+    strictMono' := IsRankLeOne.nonempty.some.strictMono.comp
+        MonoidWithZeroHom.ValueGroup₀.embedding_strictMono }
+  let := Valued.toNontriviallyNormedField K (ValueGroupWithZero K)
+  have : IsUltrametricDist K := Valued.instIsUltrametricDist K (ValueGroupWithZero K)
+  have hK : ∀ a b : K, a ≤ᵥ b ↔ ‖a‖ ≤ ‖b‖ := fun a b => by
+    rw [Valued.toNormedField.norm_le_iff]; exact (valuation K).vle_iff_le
+  have hn : finrank K L ≠ 0 := finrank_pos.ne'
+  refine ⟨spectralNorm K L, fun x => spectralNorm_nonneg x, fun x => ⟨fun h =>
+    eq_zero_of_map_spectralNorm_eq_zero h (Algebra.IsAlgebraic.isAlgebraic x),
+    fun h => h ▸ spectralNorm_zero⟩, spectralNorm_one, spectralAlgNorm_mul,
+    isNonarchimedean_spectralNorm, fun x y => ?_, fun a b => ?_, fun x hx n => ?_, ?_⟩
+  · rw [hK, ← spectralNorm_pow_finrank, ← spectralNorm_pow_finrank,
+      pow_le_pow_iff_left₀ (spectralNorm_nonneg x) (spectralNorm_nonneg y) hn]
+  · rw [spectralNorm_extends, spectralNorm_extends, hK]
+  · rw [hK, norm_one]
+    exact (spectralValue_le_one_iff (minpoly.monic (Algebra.IsIntegral.isIntegral x))).mp hx n
+  · obtain ⟨π, h0, h1⟩ := NormedField.exists_norm_lt_one K
+    exact ⟨π, by rwa [spectralNorm_extends], by rwa [spectralNorm_extends]⟩
+
 /-- The valuative relation on a finite extension `L / K` extending that of `K`: the one given by
-`|x|_L = |N_{L/K}(x)|_K ^ (1 / [L : K])`. -/
+`|x|_L = |N_{L/K}(x)|_K ^ (1 / [L : K])`. As the exponent `1 / [L : K]` is common to both sides,
+`x ≤ᵥ y` is defined as `N_{L/K}(x) ≤ᵥ N_{L/K}(y)`; the ultrametric inequality is the
+nonarchimedean property of the spectral norm (`LocalField.exists_spectralNorm_of_finite`). -/
 -- blueprint: def:extension-valuation
 @[instance_reducible]
 noncomputable def valuativeRelOfFinite (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L] :
-    ValuativeRel L :=
-  sorry
+    ValuativeRel L where
+  vle x y := Algebra.norm K x ≤ᵥ Algebra.norm K y
+  vle_total _ _ := vle_total _ _
+  vle_trans := vle_trans
+  vle_add {x y z} hx hy := by
+    obtain ⟨f, -, -, -, -, hadd, hf, -⟩ := exists_spectralNorm_of_finite K L
+    rw [hf] at hx hy ⊢
+    exact (hadd x y).trans (max_le hx hy)
+  mul_vle_mul_left {x y} h z := by
+    simp only [map_mul]
+    exact mul_vle_mul_left h _
+  vle_mul_cancel {x y z} hz h := by
+    simp only [map_mul] at h
+    exact vle_mul_cancel (by simpa using hz) h
+  not_vle_one_zero := by simp
+  vle_mul_comm {x y} := by simp only [mul_comm]; exact vle_rfl
+
+/-- The defining property of `LocalField.valuativeRelOfFinite`. -/
+theorem vle_valuativeRelOfFinite_iff (x y : L) :
+    @ValuativeRel.vle L _ (valuativeRelOfFinite K L) x y ↔
+      Algebra.norm K x ≤ᵥ Algebra.norm K y :=
+  Iff.rfl
 
 /-- `LocalField.valuativeRelOfFinite` extends the valuative relation of `K`. -/
 -- blueprint: def:extension-valuation
 theorem valuativeExtension_valuativeRelOfFinite :
     letI := valuativeRelOfFinite K L
-    ValuativeExtension K L :=
-  sorry
+    ValuativeExtension K L := by
+  let := valuativeRelOfFinite K L
+  obtain ⟨f, -, -, -, -, -, hf, halg, -⟩ := exists_spectralNorm_of_finite K L
+  exact ⟨fun a b => (hf _ _).trans (halg a b)⟩
 
 /-- Uniqueness of the extension: every valuative relation on a finite extension `L` of `K`
 extending that of `K` is `LocalField.valuativeRelOfFinite K L`. -/
 -- blueprint: thm:extension-valuation-unique
 theorem valuativeRel_eq_valuativeRelOfFinite (R : ValuativeRel L)
-    (h : @ValuativeExtension K L _ _ _ R _) : R = valuativeRelOfFinite K L :=
-  sorry
+    (h : @ValuativeExtension K L _ _ _ R _) : R = valuativeRelOfFinite K L := by
+  obtain ⟨f, hf0, hfz, hf1, hmul, -, hf, halg, hcoeff, π, hπ0, hπ1⟩ :=
+    exists_spectralNorm_of_finite K L
+  have halg1 : ∀ a : K, algebraMap K L a ≤ᵥ 1 ↔ a ≤ᵥ 1 := fun a => by
+    simpa using ValuativeExtension.vle_iff_vle (A := K) (B := L) a 1
+  have hinv : ∀ y : L, y ≠ 0 → f y⁻¹ = (f y)⁻¹ := fun y hy =>
+    eq_inv_of_mul_eq_one_left (by rw [← hmul, inv_mul_cancel₀ hy, hf1])
+  have hpow : ∀ (x : L) (m : ℕ), f (x ^ m) = f x ^ m := fun x m => by
+    induction m with
+    | zero => simp [hf1]
+    | succ m ih => rw [pow_succ, hmul, ih, pow_succ]
+  -- `f u ≤ 1` makes `u` integral over `𝒪[K]`, hence `u ≤ᵥ 1` for any extension `R`.
+  have key₁ : ∀ u : L, f u ≤ 1 → u ≤ᵥ 1 := fun u hu =>
+    vle_one_of_eval_eq_zero ((minpoly.monic (Algebra.IsIntegral.isIntegral (R := K) u)).map _)
+      (fun n => by rw [Polynomial.coeff_map, halg1]; exact hcoeff u hu n)
+      (by rw [Polynomial.eval_map_algebraMap, minpoly.aeval])
+  -- Conversely, if `u ≤ᵥ 1` but `f u > 1`, then a power of `u⁻¹` is `f`-smaller than some
+  -- `π ∈ K` with `|π| < 1`, which forces `1 ≤ᵥ π` in `K`.
+  have key : ∀ u : L, u ≤ᵥ 1 ↔ f u ≤ 1 := by
+    refine fun u => ⟨fun hu => ?_, key₁ u⟩
+    by_contra! hlt
+    have hu0 : u ≠ 0 := by rintro rfl; linarith [(hfz 0).mpr rfl]
+    have hw : f u⁻¹ < 1 := by rw [hinv u hu0]; exact inv_lt_one_of_one_lt₀ hlt
+    obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one hπ0 hw
+    have hπne : algebraMap K L π ≠ 0 := fun h0 => by
+      rw [h0, (hfz 0).mpr rfl] at hπ0; exact hπ0.false
+    have h1 : u⁻¹ ^ m / algebraMap K L π ≤ᵥ 1 := by
+      apply key₁
+      rw [div_eq_mul_inv, hmul, hinv _ hπne, ← div_eq_mul_inv, div_le_one hπ0, hpow]
+      exact hm.le
+    rw [div_vle_one_iff hπne] at h1
+    have h2 : (1 : L) ≤ᵥ algebraMap K L π := by
+      have := mul_vle_mul (by simpa using pow_vle_pow hu m) h1
+      rwa [← mul_pow, mul_inv_cancel₀ hu0, one_pow, one_mul] at this
+    have h3 : (1 : K) ≤ᵥ π := by
+      simpa using (ValuativeExtension.vle_iff_vle (A := K) (B := L) 1 π).mp (by simpa using h2)
+    have := (halg 1 π).mpr h3
+    rw [map_one, hf1] at this
+    linarith
+  ext x y
+  rw [vle_valuativeRelOfFinite_iff, hf]
+  rcases eq_or_ne y 0 with rfl | hy
+  · rw [vle_zero_iff, (hfz 0).mpr rfl, ← hfz]
+    exact ⟨fun h => h ▸ le_rfl, fun h => le_antisymm h (hf0 x)⟩
+  · have hy' : 0 < f y := lt_of_le_of_ne (hf0 y) (Ne.symm ((hfz y).not.mpr hy))
+    rw [← div_vle_one_iff hy, key, div_eq_mul_inv, hmul, hinv y hy, ← div_eq_mul_inv,
+      div_le_one hy']
 
 /-- Finite extensions of local fields are local fields: `L` with the extended valuative relation
 and its valuation topology is a nonarchimedean local field (and `K → L` is a valuative
@@ -119,8 +271,65 @@ extension, `LocalField.valuativeExtension_valuativeRelOfFinite`). -/
 theorem isNonarchimedeanLocalField_of_finite :
     letI := valuativeRelOfFinite K L
     letI := ValuativeRel.topologicalSpace L
-    IsNonarchimedeanLocalField L :=
-  sorry
+    IsNonarchimedeanLocalField L := by
+  let := valuativeRelOfFinite K L
+  unfold ValuativeRel.topologicalSpace
+  let := IsTopologicalAddGroup.rightUniformSpace K
+  have := isUniformAddGroup_of_addCommGroup (G := K)
+  let hr : (Valued.v (R := K)).RankOne :=
+  { hom' := IsRankLeOne.nonempty.some.emb (R := K).comp MonoidWithZeroHom.ValueGroup₀.embedding
+    strictMono' := IsRankLeOne.nonempty.some.strictMono.comp
+        MonoidWithZeroHom.ValueGroup₀.embedding_strictMono }
+  let := Valued.toNontriviallyNormedField K (ValueGroupWithZero K)
+  have : IsUltrametricDist K := Valued.instIsUltrametricDist K (ValueGroupWithZero K)
+  have hK : ∀ a b : K, a ≤ᵥ b ↔ ‖a‖ ≤ ‖b‖ := fun a b => by
+    rw [Valued.toNormedField.norm_le_iff]; exact (valuation K).vle_iff_le
+  have hn : finrank K L ≠ 0 := finrank_pos.ne'
+  -- the extended relation is the order of the spectral norm
+  have hL : ∀ x y : L, x ≤ᵥ y ↔ spectralNorm K L x ≤ spectralNorm K L y := fun x y => by
+    rw [vle_valuativeRelOfFinite_iff, hK, ← spectralNorm_pow_finrank, ← spectralNorm_pow_finrank,
+      pow_le_pow_iff_left₀ (spectralNorm_nonneg x) (spectralNorm_nonneg y) hn]
+  obtain ⟨π, hπ0, hπ1⟩ := NormedField.exists_norm_lt_one K
+  have hπne : π ≠ 0 := norm_pos_iff.mp hπ0
+  -- `L` normed by the spectral norm: a finite-dimensional normed `K`-space
+  let NL := spectralNorm.normedField K L
+  -- its topology is the valuation topology of the extended relation
+  have hval : @IsValuativeTopology L _ _ NL.toUniformSpace.toTopologicalSpace := by
+    let := NL
+    refine IsValuativeTopology.of_zero fun s => ?_
+    rw [Metric.mem_nhds_iff]
+    constructor
+    · rintro ⟨ε, hε, hs⟩
+      obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one hε hπ1
+      refine ⟨Units.mk0 (valuation L (algebraMap K L (π ^ m))) (by simp [hπne]),
+        fun z hz => hs ?_⟩
+      rw [Metric.mem_ball, dist_zero_right]
+      rw [Set.mem_ofPred_eq, Units.val_mk0, ← (valuation L).vlt_iff_lt, vlt, hL,
+        spectralNorm_extends, norm_pow, not_le] at hz
+      exact hz.trans hm
+    · rintro ⟨γ, hγ⟩
+      obtain ⟨y, hy⟩ := valuation_surjective (γ : ValueGroupWithZero L)
+      have hy0 : y ≠ 0 := by rintro rfl; exact γ.ne_zero (by rw [← hy, map_zero])
+      refine ⟨spectralNorm K L y, spectralNorm_zero_lt hy0 (Algebra.IsAlgebraic.isAlgebraic y),
+        fun z hz => hγ ?_⟩
+      rw [Metric.mem_ball, dist_zero_right] at hz
+      rw [Set.mem_ofPred_eq, ← hy, ← (valuation L).vlt_iff_lt, vlt, hL, not_le]
+      exact hz
+  -- finite-dimensional over the locally compact `K`, hence proper
+  have hlc : @LocallyCompactSpace L NL.toUniformSpace.toTopologicalSpace := by
+    let := NL
+    let := spectralNorm.normedSpace K L
+    have : ProperSpace L := FiniteDimensional.proper K L
+    infer_instance
+  have hnt : ValuativeRel.IsNontrivial L := by
+    refine ⟨⟨valuation L (algebraMap K L π), by simp [hπne], fun h1 => ?_⟩⟩
+    rw [← map_one (valuation L), ← (valuation L).veq_iff_eq] at h1
+    have := (hL _ _).mp h1.2
+    rw [spectralNorm_one, spectralNorm_extends] at this
+    linarith
+  rw [← Valuation.toTopologicalSpace_eq (_t := NL.toUniformSpace.toTopologicalSpace)
+    (valuation L)]
+  exact { toIsValuativeTopology := hval, toLocallyCompactSpace := hlc, toIsNontrivial := hnt }
 
 end Extension
 
@@ -133,8 +342,11 @@ variable (L : Type) [Field L] [ValuativeRel L] [Algebra K L] [ValuativeExtension
 relation. -/
 -- blueprint: thm:extension-valuation-unique
 theorem algEquiv_vle_iff [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-    [FiniteDimensional K L] (σ : L ≃ₐ[K] L) (x y : L) : σ x ≤ᵥ σ y ↔ x ≤ᵥ y :=
-  sorry
+    [FiniteDimensional K L] (σ : L ≃ₐ[K] L) (x y : L) : σ x ≤ᵥ σ y ↔ x ≤ᵥ y := by
+  have h := valuativeRel_eq_valuativeRelOfFinite K L ‹ValuativeRel L› ‹ValuativeExtension K L›
+  subst h
+  rw [vle_valuativeRelOfFinite_iff, vle_valuativeRelOfFinite_iff, Algebra.norm_eq_of_algEquiv,
+    Algebra.norm_eq_of_algEquiv]
 
 /-- The ramification index `e(L / K)`, defined as Mathlib's `Ideal.ramificationIdx` of the maximal
 ideal `𝓂[L]` over `𝒪[K]`, for the algebra `𝒪[K] → 𝒪[L]` given by the valuative extension. -/
