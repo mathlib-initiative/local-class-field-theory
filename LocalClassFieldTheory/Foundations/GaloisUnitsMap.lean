@@ -53,12 +53,22 @@ variable (L' N' : Type) [Field L'] [Field N'] [Algebra K L'] [Algebra L L'] [Alg
   [IsScalarTower K L L'] [IsScalarTower K L' N'] [IsScalarTower K M N'] [IsScalarTower L L' N']
   [IsScalarTower L N N'] [IsScalarTower M N N'] [Normal L N]
 
+omit [IsScalarTower K L L'] in
 /-- Functoriality of the change-of-layer maps:
 `map_{N/L → N'/L'} ∘ map_{M/K → N/L} = map_{M/K → N'/L'}`. In particular inflation commutes with
 restriction. -/
 -- blueprint: thm:galois-units-map-comp
 theorem galoisUnitsMap_comp (n : ℕ) :
-    galoisUnitsMap K L M N n ≫ galoisUnitsMap L L' N N' n = galoisUnitsMap K L' M N' n :=
-  sorry
+    galoisUnitsMap K L M N n ≫ galoisUnitsMap L L' N N' n = galoisUnitsMap K L' M N' n := by
+  refine (map_comp _ _ _ _ n).symm.trans (map_congr ?_ ?_ n)
+  · ext σ x
+    apply (algebraMap M N').injective
+    simp only [MonoidHom.comp_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply,
+      AlgEquiv.restrictScalarsHom_apply]
+    rw [AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictScalars_apply,
+      IsScalarTower.algebraMap_apply M N N', AlgEquiv.restrictNormal_commutes,
+      AlgEquiv.restrictScalars_apply, AlgEquiv.restrictNormal_commutes,
+      AlgEquiv.restrictScalars_apply, ← IsScalarTower.algebraMap_apply M N N']
+  · exact LinearMap.ext fun x => Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm
 
 end groupCohomology
