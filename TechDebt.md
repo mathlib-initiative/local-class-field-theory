@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30 by the lcft-53 worker at the merge of local `main` (lcft-35, census 38)
-into the approved lcft-53 branch (`ccef7e8`); dashboard regenerated on the merged tree. Census 36 =
+into the approved lcft-53 branch (`ccef7e8`), then re-verified by the reviewer at the post-merge
+re-review of `fd03243`. The dashboard was regenerated on the merged tree and is byte-identical. Census 36 =
 38 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 36. Soft 17 = 17 on `main` + 0
 (lcft-53 adds no soft debt; the three lcft-35 `change`s in UnitsCohomology.Basic remain). Modules
 scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
@@ -5811,6 +5812,27 @@ sides kept, mirror re-synced), `dashboard/SUMMARY.md` (regenerated), `scripts/.s
 (36, the merged census). **Debt.** Added by the merge: none. Removed: none. **Net delta vs
 `main`:** strict 0 → 0, soft 17 → 17. **Frontier:** 38 → 36 (−2, lcft-53, InvariantMap.Order
 4 → 2).
+
+### 2026-10-30 — task lcft-53-herbrand-units (post-merge re-review of `fd03243`; verdict approve)
+
+**Scope.** Re-review after the worker merged local `main` (through lcft-35, `8bd117f`) into the
+approved lcft-53 branch. The GitHub `origin/main` is stale (`07406e9`), so the reviewer diffed
+against local `main`. `git diff main...HEAD` touches only `InvariantMap/Order.lean` (the two pinned
+bodies and the four anchored helpers, identical to the approved `f877859`), `thm:herbrand-units`
+in `content.tex`, the baseline 38 → 36, `SUMMARY.md`, the task file and this ledger.
+`dashboard/annotations.json` is identical to `main`'s.
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS`. 569 decls swept, 45
+reach `sorryAx`. Census 36 ≤ baseline 36. Anchoring and naming are OK. There are 34
+standard-linter notices. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness and quality all PASS, unchanged from
+the `f877859` approval. No pinned type changed, and the merge did not touch any lcft-53 decl. A
+source grep of the new region finds no `change`, `erw`, `convert` or `set_option`. Its only
+`simp`s are terminal.
+
+**Debt added:** none. **Debt removed:** none. **Net delta (task vs. local `main`):** strict 0 → 0,
+soft 17 → 17. **Frontier:** 38 → 36 (−2, `InvariantMap.Order` 4 → 2).
 
 ---
 
