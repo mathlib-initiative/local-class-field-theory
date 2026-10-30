@@ -36,10 +36,12 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the worker (lcft-17 revision, after `git merge main` bringing in
-lcft-60 `471022f`/`23660f8`); dashboard regenerated. Census 63 = 65 on `main` − 2 (lcft-17:
-`layerCohH2UnitsIso_inf`/`_res`; Foundations.Layers 2 → 0). Baseline 63. Modules scanned: 17
-(root aggregator + 16 content modules; 9 carry sorries). Reviewer to re-sync at review.*
+*Last synced: 2026-10-30 by the reviewer at `78f9ab5` (lcft-17 revision, after the worker's
+`git merge main` bringing in lcft-60 `471022f`/`23660f8`); dashboard regenerates byte-identically.
+Census 63 = 65 on the merged-in `main` − 2 (lcft-17: `layerCohH2UnitsIso_inf`/`_res`;
+Foundations.Layers 2 → 0). Baseline 63. Modules scanned: 17 (root aggregator + 16 content
+modules; 9 carry sorries). Note: local `main` has since advanced (lcft-12 merged, baseline 59), so
+this branch must re-merge `main` and the mirror must be re-synced on the merged tree.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -3725,6 +3727,37 @@ conflicts in `SUMMARY.md`/baseline resolved by regeneration, log entries kept in
 
 **Debt.** Added: 0. Removed: 1 soft (`convert` in `isIso_map_of_mulEquiv`). **Net delta: strict
 0 → 0, soft 6 → 5.** Frontier on merged tree **63** (65 on `main` − 2), baseline 63.
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (re-review of `78f9ab5`; verdict request_changes)
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (axiom sweep 366 decls, 73 reach
+`sorryAx`; anchoring + naming OK; 61 standard-linter notices on own modules, all `declaration uses
+'sorry'`). `python3 dashboard/generate.py` regenerates `SUMMARY.md` byte-identically.
+
+**Lean: PASS.** Both turn-1 items are done and correct. `ModuleCat.hom_apply_eq_of_inv_comp_eq` is a
+faithful, top-level, anchored (`thm:layer-coeff-iso-inf-res` `\lean{}`) abstract lemma; both
+squares now end in a single `exact … key x`. `isIso_map_of_mulEquiv` ends in the measured `exact
+(mapIso e.symm φe he n).isIso_hom`. Pinned statements unchanged; NSW stack (`layerInf`/`layerRes`
+vs. `galoisUnitsMap`) unchanged; nothing copied; proofs genuine.
+
+**Repo hygiene: FAIL (two blockers, neither in Lean).**
+1. *Stray file `tasks/lcft-17*.yaml`* (a literal `*` in the name — a shell-glob redirect gone
+   wrong). It holds the revision note that was meant to be appended to the `notes:` of
+   `tasks/lcft-17-layer-coeff-iso-inf-res.yaml`, is **not valid YAML** (`yaml.safe_load` fails at
+   line 2: an indented scalar with backticks and no key), and sits in `tasks/`, where every
+   `*.yaml` is read as a task. The real task file therefore lacks the revision note.
+   **Lesson:** append to a task's `notes:` by editing the file (or `cat >> "tasks/<exact id>.yaml"`
+   with the full name quoted), never with a glob on the redirect target: the tool shell here is
+   `/bin/sh` (dash), which performs no pathname expansion on redirection targets, so
+   `>> tasks/lcft-17*.yaml` creates a file literally named `lcft-17*.yaml`.
+2. *Stale against `main`.* Local `main` now carries lcft-12 (baseline 59);
+   `git merge-tree main HEAD` conflicts in `TechDebt.md`, `dashboard/SUMMARY.md`,
+   `dashboard/annotations.json`, `scripts/.sorry-baseline`. Re-merge, regenerate, re-set baseline.
+
+**Debt.** Added: 0. Removed: 1 soft (lcft-16 `convert` in `isIso_map_of_mulEquiv`, by the
+reviewer-measured `exact`; key deleted from `annotations.json` — consistent). **Net delta vs. the
+turn-1 tip `b4a3b19`: strict 0 → 0, soft 6 → 5** (Foundations.Layers 3 · GroupCohomology.Galois 2,
+all annotated `removable:true`). Frontier on this branch **63** (lcft-17 contributes −2).
 
 ---
 
