@@ -5022,6 +5022,10 @@ on the merged tree) and `scripts/.sorry-baseline` (true conflict 55 vs 53; re-de
 **Debt.** Added: 0. Removed: 0. Census 52 = 53 on `main` − 1 (`InvariantMap.Order` 5 → 4);
 soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
 
+**Gate.** Run by the worker on the merge commit `c30bae1`: `LOCAL-CFT GATE PASS`. 502 decls swept,
+62 reach `sorryAx`. Census 52 ≤ baseline 52. Anchoring and naming OK; 50 standard-linter notices,
+all `declaration uses 'sorry'`.
+
 ---
 
 # Part IV — Mathlib TODOs
