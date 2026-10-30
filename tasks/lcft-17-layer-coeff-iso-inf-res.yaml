@@ -75,3 +75,10 @@ notes: |
   Note: elaborating `(layerCohH2UnitsIso ..).hom ≫ galoisUnitsMap ..` directly is very slow
   (heartbeat timeout in instance-path defeq); the proofs avoid it by a local abstract lemma
   (`I.inv ≫ f = g ≫ J.inv → J.hom (f x) = g (I.hom x)`) applied to the `map`-level square.
+  Revision (reviewer turn 2): the duplicated local `aux` is now the single top-level lemma
+  `ModuleCat.hom_apply_eq_of_inv_comp_eq` (via `CommSq.horiz_inv`), listed in the node's `\lean{}`.
+  Also retired the lcft-16 soft `convert` in `groupCohomology.isIso_map_of_mulEquiv` (now
+  `exact (mapIso e.symm φe he n).isIso_hom`; annotation key deleted, soft 6 -> 5). Merged local
+  `main` (lcft-60): census on merged tree 63, baseline 63.
+  Revision (reviewer turn 4): removed the stray `tasks/lcft-17*.yaml` (dash does not glob redirect
+  targets), moved its note here; re-merged local `main` (lcft-12).
