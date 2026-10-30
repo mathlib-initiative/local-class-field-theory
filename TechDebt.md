@@ -38,8 +38,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 *Last synced: 2026-10-30, at the merge of local `main` (lcft-23, census 44) into
 `lcft-35-units-filtration-graded` (worker commit `2ce2add`); dashboard regenerated on the merged
-tree. Census 41 = 44 − 3 (lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 41. Modules
-scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
+tree (merge `22eb3aa`), re-verified byte-identical at the post-merge re-review. Census 41 = 44 − 3
+(lcft-35, UnitsCohomology.Basic 6 → 3). Baseline tightened to 41. Modules scanned: 17 (root
+aggregator + 16 content modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -4591,6 +4592,33 @@ note is the tell. Do not reach for `change`. Close the goal with an `exact`/`ref
 (`(Iff.of_eq (congrArg (· = 0) e)).trans ?_`, `congrArg f e`), because default-transparency
 unification gets through the instance mismatch. Better still, build the hom over the same
 `Module ℤ` instance as the pinned type.
+
+### 2026-10-30 — task lcft-35-units-filtration-graded, re-review after the merge of `main` = `37d5b65` (verdict approve)
+
+**Scope.** Merge `22eb3aa` brings `main` (lcft-23, `e0cfa29` + its ledger commits up to `37d5b65`)
+into the already-approved lcft-35 branch (`2ce2add` + ledger `1f6ed64`). The conflicts were only in
+`TechDebt.md`, `dashboard/SUMMARY.md`, `dashboard/annotations.json` and `scripts/.sorry-baseline`.
+They were resolved as the merge note above asks: both log entries and both annotation keys kept,
+baseline 41, dashboard regenerated. Against `main`, the branch diff is exactly the lcft-35
+contribution plus its ledger: `UnitsCohomology/Basic.lean`, `content.tex` (two nodes `\leanok`,
+new proof environment), baseline 44 → 41, `SUMMARY.md`, one annotation key, the task file. The
+merge brings in no Lean outside lcft-23's own `Unramified/MaximalUnramified.lean`.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. 479 decls swept and 50 reach
+`sorryAx`. Census 41 ≤ baseline 41. Every sorry is anchored, the naming lint is OK, and there are
+39 standard-linter notices, all `declaration uses 'sorry'`.
+
+**Checks.** Statements (pinned types unchanged; only the `h` → `_h` binder rename), stack,
+copying and genuineness are as in the first review. Nothing in the merge touches the lcft-35 decls.
+
+**Dashboard.** Regenerating the dashboard gives no diff. The mirror above is in sync: strict 0,
+soft 11 sites in 6 modules. The merge left the lcft-35 annotation key's closing brackets
+mis-indented in `annotations.json`. The JSON was valid; the reviewer re-indented it, with no content
+change.
+
+**Debt.** Added by the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft
+8 → 11 (the three lcft-35 `change` sites, annotated removable). **Frontier:** 44 → 41 (−3, all
+lcft-35). Follow-ups (a)–(d) of the first lcft-35 review are still open and non-blocking.
 
 ---
 
