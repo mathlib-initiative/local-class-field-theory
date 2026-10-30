@@ -734,6 +734,7 @@ Theorem~\ref{thm:frobenius-generator}), $\ell/k$ the residue extension.
 \begin{definition}[Galois module of units]
 \label{def:integer-units-rep}
 \lean{LocalField.integerUnitsRep}
+\leanok
 \uses{def:galois-units-rep, thm:extension-valuation-unique, thm:finite-ext-local-field}
 For $L/K$ finite Galois, $\OO_L^\times$ (written additively) with its $\Gal(L/K)$-action, as an
 object of \texttt{Rep} $\Z$ \texttt{Gal(L/K)}.
@@ -741,13 +742,19 @@ object of \texttt{Rep} $\Z$ \texttt{Gal(L/K)}.
 
 \begin{theorem}[Valuation sequence]
 \label{thm:valuation-ses}
-\lean{LocalField.unitsShortComplex, LocalField.unitsShortComplex_shortExact}
+\lean{LocalField.unitsShortComplex, LocalField.unitsShortComplex_shortExact, LocalField.dvrAddVal_smul, LocalField.addVal_algEquiv}
+\leanok
 \uses{def:integer-units-rep, thm:addVal-surjective-ker, thm:extension-valuation-unique}
 For $L/K$ finite Galois, $0 \to \OO_L^\times \to L^\times \xrightarrow{v_L} \Z \to 0$ is a short
 exact sequence of $\Gal(L/K)$-modules ($\Z$ with trivial action).
 \end{theorem}
 \begin{proof}
-$v_L\circ\sigma = v_L$ by uniqueness of the extended valuation.
+\leanok
+$v_L\circ\sigma = v_L$ by uniqueness of the extended valuation: $\sigma$ preserves $\le_v$, hence
+acts on $\OO_L$ by a ring automorphism, which maps a uniformiser to a uniformiser and units to
+units, so it preserves $\mathrm{addVal}_{\OO_L}$ (\texttt{LocalField.dvrAddVal\_smul}) and hence
+$v_L(a/b) = \mathrm{addVal}(a)-\mathrm{addVal}(b)$ (\texttt{LocalField.addVal\_algEquiv}).
+Exactness is Theorem~\ref{thm:addVal-surjective-ker} for $L$.
 \end{proof}
 
 \begin{theorem}[The valuation sequence splits for unramified $L/K$]

@@ -36,14 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` (post-`lcft-32` on top of `lcft-10`; `GroupCohomology.Galois`
-1 → 0) into task `lcft-20-integer-galois-action` (Unramified.Basic 12 → 10). Dashboard regenerated on the
-merge tree. Census 73 = 75 on `main` − 2 (lcft-20). Baseline set to 73 from `sorry_census.py --set-baseline`.
+*Last synced: 2026-10-30, merge of `main` (post-`lcft-30-valuation-ses`; UnitsCohomology.Basic 10 → 7)
+into task `lcft-20-integer-galois-action` (Unramified.Basic 12 → 10). Dashboard regenerated on the
+merge tree. Census 70 = 72 on `main` − 2 (lcft-20). Baseline set to 70 from `sorry_census.py --set-baseline`.
 Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 73 | 12 | InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Basic 6 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 70 | 12 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -105,7 +105,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge); on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2819,6 +2819,77 @@ branch retires, and +2 for the two lcft-32 `change`s. Frontier vs `main`: **76 �
 approvals. **Lesson (reinforced):** this branch has now been re-reviewed eight times only to
 follow `main`. Land it now, then file the small follow-up task that applies both terms (Galois
 soft 2 → 0).
+
+### 2026-10-30 — task lcft-30-valuation-ses (review; verdict approve)
+
+**Scope.** HEAD `c1464cc` sits on the approved lcft-10 tree (`eb04a75`), which is not yet on
+`main`, so `origin/main...HEAD` also shows lcft-10's `Foundations/Basic.lean` hunk and task file
+(approved seven times; `git show c1464cc` does not touch them). lcft-30's own commit touches
+`UnitsCohomology/Basic.lean`, two `content.tex` nodes, baseline, dashboard and its task file.
+Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (340 decls swept, 86 reach `sorryAx`; every
+sorry anchored; 71 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms` on
+`dvrAddVal_smul`, `addVal_algEquiv`, `unitsShortComplex`, `unitsShortComplex_shortExact`,
+`integerUnitsRep` gives `[propext, Classical.choice, Quot.sound]`. `generate.py` reproduces the
+committed `SUMMARY.md` with no diff.
+
+**Checked.** The pinned signatures of `unitsShortComplex` and `unitsShortComplex_shortExact` are
+unchanged. They match `thm:valuation-ses`: `X₁ = 𝒪[L]ˣ` (`integerUnitsRep`), `X₂ = Lˣ`
+(`Rep.ofAlgebraAutOnUnits`), `X₃ = ℤ` with trivial action, `f` = the unit inclusion, `g = v_L`.
+The two new helpers are honest sub-lemmas, listed in the node's `\lean{}`:
+- `dvrAddVal_smul`: `σ` preserves `addVal` on `𝒪[L]`. Proof: write `a = u·ϖⁿ`; `σ ϖ` is
+  irreducible by `MulEquiv.irreducible_iff`; then `IsDiscreteValuationRing.addVal_def` twice.
+- `addVal_algEquiv`: `v_L ∘ σ = v_L`, via `addVal_div` on `σa/σb`.
+Galois invariance goes through `integerMulSemiringAction` (from `algEquiv_vle_iff`, i.e.
+`thm:extension-valuation-unique`), as the blueprint sketch says. Exactness and epi come from
+`ker_addVal` and `addVal_surjective`; mono is injectivity of the unit inclusion. `\leanok` on
+`def:integer-units-rep` is justified (axioms clean now that lcft-11 has landed). No cohomology in
+scope, so the stack check is vacuous. No copied text, no Lubin–Tate.
+
+**Quality notes (info, not blocking).** `addVal_algEquiv` repeats the 4-line "nonzero fraction
+representative" argument that `Foundations.Basic` already has as the *private* `exists_div_eq`.
+If a later task needs it a third time, make `exists_div_eq` public (it belongs to lcft-10's file)
+instead of copying it again. `zero` and `exact` in `unitsShortComplex_shortExact` use a
+`have hx : … ∈ (addVal L).ker` restatement checked by defeq. This is not `change`, the scanner
+does not count it, and it is the idiomatic way to land in `ker_addVal`.
+
+**Debt.** Added: none (no `set_option`, `erw`, respectTransparency, seam, `change`/`convert`).
+Removed: none. `annotations.json` unchanged. **Net delta:** strict 0 → 0, soft 4 → 4. Frontier
+76 → 73 (−3, this task's three listed sorries).
+
+**Lesson (field note).** Galois invariance of a DVR's `addVal` needs no valuation-uniqueness
+argument at the `ℕ∞` level. Once `σ` acts by a ring automorphism of `𝒪[L]`
+(`MulSemiringAction.toRingEquiv`), `IsDiscreteValuationRing.addVal_def` with the transported
+uniformiser `σ ϖ` (`MulEquiv.irreducible_iff`) and the transported unit
+(`Units.map (MulDistribMulAction.toMonoidHom _ σ) u`) closes it in one `rw`. Reuse this for
+`thm:units-split` and the unit filtration (`unitsFiltration.apply_mem_toSubmodule`).
+
+
+### 2026-10-30 — task lcft-30-valuation-ses (re-review after merge of lcft-32; verdict approve)
+
+**Scope.** HEAD `db78a4c` = the approved lcft-30 commit `c1464cc` + reviewer ledger `5721a94` +
+merge of `main` `bdc7e05` (lcft-32 landed) as `369490e` + a ledger-only commit. `origin/main` is
+`bdc7e05` and is an ancestor of HEAD, so `origin/main...HEAD` is exactly the lcft-30 contribution:
+`UnitsCohomology/Basic.lean` (two helpers + the three filled obligations), two `content.tex` nodes,
+baseline, dashboard, task file, ledger. The Lean/blueprint hunks are byte-identical to the ones
+approved at `c1464cc`; the merge introduced no conflict edits in lcft-30's decls.
+Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (census 72 ≤ baseline 72; 342 decls swept,
+85 reach `sorryAx`; 70 standard-linter notices, all `declaration uses 'sorry'`). `#print axioms`
+(scratch, not committed) on `dvrAddVal_smul`, `addVal_algEquiv`, `unitsShortComplex`,
+`unitsShortComplex_shortExact`, `integerUnitsRep`: `[propext, Classical.choice, Quot.sound]`.
+`generate.py` reproduces the committed `SUMMARY.md` with no diff; mirror table above matches it
+(strict 0, soft 5: Foundations.Layers 3 · GroupCohomology.Galois 2).
+
+**Checked.** Faithfulness, stack, copying, genuineness unchanged from the `c1464cc` entry: pinned
+signatures untouched; `X₁ = 𝒪[L]ˣ`, `X₂ = Lˣ`, `X₃ = ℤ` trivial, `f` = unit inclusion, `g = v_L`;
+`ShortExact` proved field by field (exact via `ker_addVal` through `forget₂ … ModuleCat`, mono by
+injectivity of `𝒪[L]ˣ → Lˣ`, epi by `addVal_surjective`). Galois invariance is a real proof
+(`dvrAddVal_smul` via `addVal_def` on the transported uniformiser), not an assumption. No cohomology
+in scope (stack check vacuous). No copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. `annotations.json` unchanged. **Net delta vs `main`:**
+strict 0 → 0, soft 5 → 5. Frontier 75 → 72 (−3, the task's three listed sorries).
+The info-level note from the `c1464cc` entry stands (the private `Foundations.Basic.exists_div_eq`
+fraction-representative argument is re-inlined in `addVal_algEquiv`; publicise it on third use).
 
 ---
 
