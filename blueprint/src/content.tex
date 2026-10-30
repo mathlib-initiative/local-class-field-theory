@@ -1042,11 +1042,13 @@ $\mathrm{map}_{L^H/K\to L/K}$ by definition.
 \label{thm:card-h2-dvd-abstract}
 \lean{groupCohomology.natCard_H2_dvd_of_cyclic_layers}
 \uses{thm:inf-res-two}
+\leanok
 Let $G$ be finite and $A$ a $G$-module such that, for all subgroups $N\trianglelefteq H\le G$,
 (i) $H^1(N,A)=0$ and (ii) if $H/N$ is cyclic then $|H^2(H/N,A^N)|$ divides $[H:N]$. Then
 $|H^2(G,A)|$ divides $|G|$ (in particular $H^2(G,A)$ is finite).
 \end{theorem}
 \begin{proof}
+\leanok
 For each prime $p$ and Sylow $p$-subgroup $P$, $\cor\circ\res = [G:P]$ is prime to $p$, so the
 $p$-primary part of $H^2(G,A)$ (which is killed by $|G|$) injects into $H^2(P,A)$. A $p$-group
 has a normal subgroup $N$ of index $p$; by (i) and Theorem~\ref{thm:inf-res-two},

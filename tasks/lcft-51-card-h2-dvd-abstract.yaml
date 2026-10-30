@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-51-card-h2-dvd-abstract
 title: "Node 4: abstract bound — |H²(G, A)| divides |G| given cyclic layers and H¹ = 0"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-01-scaffold
@@ -83,3 +83,21 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+
+  Worker session (lcft-51): `groupCohomology.natCard_H2_dvd_of_cyclic_layers` PROVED, axiom-clean
+  (propext, Classical.choice, Quot.sound). Census 98 -> 97. Blueprint node
+  thm:card-h2-dvd-abstract marked \leanok (statement + proof). Route = blueprint sketch:
+  * p-group case (private helper `natCard_H2_dvd_of_isPGroup`, strong induction on |P|): an
+    index-p subgroup N0 of P (Sylow.exists_subgroup_card_pow_prime) is normal because its
+    normalizer has order p^(k+1) (Sylow.prime_pow_dvd_card_normalizer); degree-2 inf-res from
+    CFT_clean's ordinary-cohomology `TateCohomology.infResComplexHigher_mono/_exact` gives
+    |H^2(P)| | |H^2(P/N)| * |H^2(N)| | p * |N|. Hypotheses (i) and the IH are transported from
+    N.subgroupOf P to N via `groupCohomology.mapIso` along `Subgroup.subgroupOfEquivOfLe`.
+  * general case: CFT_clean's `TateCohomology.cor_res_apply_of_open` (cor o res = index) gives
+    |G|-torsion (H = bot) and `res_injOn_primaryComponent_of_open` (Sylow P) injectivity on the
+    p-primary part; finiteness via the embedding into prod_{p | |G|} H^2(P_p, A)
+    (`eq_zero_of_smul_eq_zero_of_primaryComponent_trivial`), then a p-adic valuation count
+    (additive Cauchy shows p does not divide |B / B(p)|). Corestriction was already in CFT_clean;
+    no new anchored helper needed.
+  Note: Mathlib.GroupTheory.Nilpotent / IndexNormal are NOT built in the shared cft Mathlib, so
+  the nilpotent-group lemma was avoided (normalizer argument instead). No new tracked debt.
