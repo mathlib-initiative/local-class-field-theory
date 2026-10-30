@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-32-finite-field-units-trivial` at commit `b103fe6`,
-re-synced after merging `main` (with `lcft-14`) into the branch; `dashboard/SUMMARY.md` regenerated
-on the merged tree (92 sorries, soft 4). Modules scanned: 17 (root aggregator + 16 content modules;
+*Last synced: 2026-10-30, re-review of task `lcft-32-finite-field-units-trivial` at merge commit
+`d55126b` (`main` @ `5349243` merged into the branch). The reviewer regenerated
+`dashboard/SUMMARY.md` on that tree and it came out byte-identical to the committed copy. Modules scanned: 17 (root aggregator + 16 content modules;
 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -748,6 +748,34 @@ Herbrand/periodicity. The even case becomes a norm-surjectivity statement and th
 cyclic Hilbert 90, both already in Mathlib. lcft-53/54 may be able to reuse this pattern. The
 cost is the carrier seam above: pay it once with apply lemmas rather than with a `change` per
 site.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (re-review after merge; verdict approve)
+
+**Scope.** Merge commit `d55126b` (`main` @ `5349243` into the branch) on top of the approved
+worker commit `b103fe6`. The diff was taken as `main...HEAD`, because `origin/main` is stale at
+`4b98c58`. The merge brings in only `lcft-14`'s already-reviewed `Layers.lean` and its
+blueprint/task changes, plus the regenerated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+(92). The lcft-32 Lean diff is unchanged: the proof of `FiniteField.tateTrivial_units`, with no
+statement edits.
+
+**Checks.** The reviewer re-ran the gate on the merged tree: `LOCAL-CFT GATE PASS` (286 decls
+swept, 116 reach `sorryAx`; anchoring and naming lint OK). Scratch `#print axioms
+FiniteField.tateTrivial_units` gives `propext`/`Classical.choice`/`Quot.sound`. The statement
+was checked against `thm:finite-field-units-trivial`: `TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ)`
+means every subgroup and every `q`, and finiteness of `k` follows from `[Algebra k ℓ]` with `ℓ`
+finite. That is faithful. The Mathlib source of `groupCohomology.exists_div_of_norm_eq_one`
+(`∃ y : Lˣ, y / g y = x`) matches the cyclic form newly added to `thm:hilbert90`.
+
+**Soft-debt retest.** The reviewer tried replacing both `change`s with a terminal
+`simp [Rep.norm, …]` / `simp [Rep.applyAsHom, …]` (scratch copy, not committed). Both fail with
+the goal stuck at `ConcreteCategory.hom (ModuleCat.ofHom (Rep.Hom.hom (Rep.ofHom
+{ toLinearMap := Representation.norm …, … })).toLinearMap) (Additive.ofMul y)`. This confirms the
+Part II obstruction: the carrier-level apply lemma is missing. The annotation stays
+`removable:true` with the same `needs`.
+
+**Dashboard at review:** regenerated, identical. **Debt added:** none in this round (the merge
+introduces no markers). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4. Frontier
+93 → 92 relative to `main`.
 
 ---
 
