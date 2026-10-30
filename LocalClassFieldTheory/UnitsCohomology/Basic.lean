@@ -38,6 +38,21 @@ object of `Rep ℤ Gal(L/K)`. -/
 noncomputable abbrev integerUnitsRep : Rep ℤ Gal(L/K) :=
   @Rep.ofMulDistribMulAction Gal(L/K) 𝒪[L]ˣ _ _ Units.mulDistribMulActionRight
 
+/-- `Gal(L/K)` preserves the powers of the maximal ideal: `x ∈ 𝓂[L]ⁱ → σ x ∈ 𝓂[L]ⁱ`. -/
+-- blueprint: def:units-filtration
+theorem smul_mem_maximalIdeal_pow (σ : Gal(L/K)) {x : 𝒪[L]} {i : ℕ} (hx : x ∈ 𝓂[L] ^ i) :
+    σ • x ∈ 𝓂[L] ^ i := by
+  have h := Ideal.mem_map_of_mem (MulSemiringAction.toRingHom Gal(L/K) 𝒪[L] σ) hx
+  rwa [Ideal.map_pow, IsLocalRing.map_maximalIdeal_of_surjective _
+    fun y => ⟨σ⁻¹ • y, smul_inv_smul σ y⟩] at h
+
+/-- A unit `u` maps to `1` in `(R ⧸ I)ˣ` iff `u - 1 ∈ I`. -/
+-- blueprint: def:units-filtration
+theorem _root_.Ideal.Quotient.units_map_mk_eq_one_iff {R : Type*} [CommRing R] (I : Ideal R)
+    (u : Rˣ) : Units.map (Ideal.Quotient.mk I : R →* R ⧸ I) u = 1 ↔ (u : R) - 1 ∈ I := by
+  rw [Units.ext_iff, Units.coe_map, Units.val_one, MonoidHom.coe_ofClass,
+    ← map_one (Ideal.Quotient.mk I), Ideal.Quotient.eq]
+
 /-- The unit filtration `U_L^{(i)} = ker(𝒪[L]ˣ → (𝒪[L] / 𝓂[L]ⁱ)ˣ)`, i.e. `U_L^{(0)} = 𝒪[L]ˣ`
 and `U_L^{(i)} = 1 + 𝓂[L]ⁱ` for `i ≥ 1`: a decreasing filtration of `𝒪[L]ˣ` by
 `Gal(L/K)`-stable subgroups. -/
@@ -45,7 +60,15 @@ and `U_L^{(i)} = 1 + 𝓂[L]ⁱ` for `i ≥ 1`: a decreasing filtration of `𝒪
 noncomputable def unitsFiltration (i : ℕ) : Subrepresentation (integerUnitsRep K L).ρ where
   toSubmodule := (Subgroup.toAddSubgroup
     (Units.map (Ideal.Quotient.mk (𝓂[L] ^ i) : 𝒪[L] →* 𝒪[L] ⧸ 𝓂[L] ^ i)).ker).toIntSubmodule
-  apply_mem_toSubmodule := sorry
+  apply_mem_toSubmodule σ u hu := by
+    have key : ∀ v w : 𝒪[L]ˣ, (w : 𝒪[L]) = σ • (v : 𝒪[L]) →
+        Units.map (Ideal.Quotient.mk (𝓂[L] ^ i) : 𝒪[L] →* 𝒪[L] ⧸ 𝓂[L] ^ i) v = 1 →
+        Units.map (Ideal.Quotient.mk (𝓂[L] ^ i) : 𝒪[L] →* 𝒪[L] ⧸ 𝓂[L] ^ i) w = 1 := by
+      intro v w hw hv
+      rw [Ideal.Quotient.units_map_mk_eq_one_iff] at hv ⊢
+      rw [hw, ← smul_one σ, ← smul_sub]
+      exact smul_mem_maximalIdeal_pow K L σ hv
+    exact key _ _ rfl hu
 
 variable [TopologicalSpace L] [IsNonarchimedeanLocalField L]
 
@@ -281,13 +304,145 @@ theorem IsUnramified.unitsRepIsoBiprod_hom_fst_apply (h : IsUnramified K L) (x :
     (Category.assoc _ _ _).trans (congrArg _ (Limits.biprod.lift_fst _ _))
   exact congrArg (fun f => Rep.Hom.hom f x) e
 
+/-- An equivariant surjection `φ : F₁ → W` whose kernel is `F₂ ∩ F₁` identifies the subquotient
+`F₁ / F₂` with `W`, as representations. -/
+-- blueprint: thm:units-filtration-graded
+noncomputable def _root_.Subrepresentation.subquotientEquivOfSurjective {A G W W' : Type*}
+    [CommRing A] [Monoid G] [AddCommGroup W] [Module A W] [AddCommGroup W'] [Module A W']
+    {ρ : Representation A G W} {ρ' : Representation A G W'} (F₁ F₂ : Subrepresentation ρ)
+    (φ : F₁.toSubmodule →ₗ[A] W') (hφ : Function.Surjective φ)
+    (hker : ∀ x : F₁.toSubmodule, φ x = 0 ↔ (x : W) ∈ F₂)
+    (hequiv : ∀ g x, φ (F₁.toRepresentation g x) = ρ' g (φ x)) :
+    (F₁.subquotient F₂).Equiv ρ' :=
+  .mk ((Submodule.quotEquivOfEq _ _ (by ext x; exact (hker x).symm)).trans
+      (φ.quotKerEquivOfSurjective hφ)) fun g => by
+    refine Submodule.linearMap_qext _ (LinearMap.ext fun x => ?_)
+    exact hequiv g x
+
+/-- `u ∈ U_L^{(i)}` iff `u ≡ 1 (mod 𝓂[L]ⁱ)`. -/
+-- blueprint: thm:units-filtration-graded
+theorem mem_unitsFiltration_iff (i : ℕ) (u : Additive 𝒪[L]ˣ) :
+    u ∈ unitsFiltration K L i ↔ ((u.toMul : 𝒪[L]ˣ) : 𝒪[L]) - 1 ∈ 𝓂[L] ^ i :=
+  Ideal.Quotient.units_map_mk_eq_one_iff _ u.toMul
+
+/-- Every unit of the residue ring `𝒪[L] ⧸ 𝓂[L]` lifts to a unit of `𝒪[L]`. -/
+-- blueprint: thm:units-filtration-graded
+theorem units_map_residue_surjective :
+    Function.Surjective (Units.map (Ideal.Quotient.mk 𝓂[L] : 𝒪[L] →* 𝒪[L] ⧸ 𝓂[L])) :=
+  IsLocalRing.surjective_units_map_of_local_ringHom _ Ideal.Quotient.mk_surjective
+    (IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective)
+
+/-- Reduction of units `U_L^{(0)} = 𝒪[L]ˣ → ℓˣ`, `u ↦ ū`, written additively. -/
+-- blueprint: thm:units-filtration-graded
+noncomputable def unitsFiltrationResidueHom :
+    (unitsFiltration K L 0).toSubmodule →ₗ[ℤ]
+      Rep.ofAlgebraAutOnUnits (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]) :=
+  (Units.map (Ideal.Quotient.mk 𝓂[L] : 𝒪[L] →* 𝒪[L] ⧸ 𝓂[L])).toAdditive.toIntLinearMap ∘ₗ
+    (unitsFiltration K L 0).toSubmodule.subtype
+
 /-- For `L / K` unramified, `U_L^{(0)} / U_L^{(1)} ≅ ℓˣ` compatibly with
 `Gal(L/K) ≅ Gal(ℓ/k)` (`LocalField.galResidueHom`). -/
 -- blueprint: thm:units-filtration-graded
-noncomputable def IsUnramified.unitsFiltrationGradedZeroIso (h : IsUnramified K L) :
+noncomputable def IsUnramified.unitsFiltrationGradedZeroIso (_h : IsUnramified K L) :
     (unitsFiltration K L 0).subquotientRep (unitsFiltration K L 1) ≅
       Rep.res (galResidueHom K L) (Rep.ofAlgebraAutOnUnits (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L])) :=
-  sorry
+  -- induced by reduction `u ↦ ū`, surjective with kernel `U_L^{(1)}`
+  Rep.mkIso <| Subrepresentation.subquotientEquivOfSurjective _ _ (unitsFiltrationResidueHom K L)
+    (fun w => by
+      obtain ⟨u, hu⟩ := units_map_residue_surjective L w.toMul
+      exact ⟨⟨Additive.ofMul u, (mem_unitsFiltration_iff K L 0 _).2 (by simp)⟩,
+        congrArg Additive.ofMul hu⟩)
+    (fun x => (Ideal.Quotient.units_map_mk_eq_one_iff _ ((@Additive.toMul 𝒪[L]ˣ) x.1)).trans
+      (by rw [← pow_one 𝓂[L]]; exact (mem_unitsFiltration_iff K L 1 x.1).symm))
+    (fun _ _ => rfl)
+
+/-- The chosen uniformiser `π` of `K` (the one of `LocalField.uniformizerUnit`), as an element
+of `𝒪[L]`. -/
+-- blueprint: thm:units-filtration-graded
+noncomputable def uniformizerInteger : 𝒪[L] :=
+  algebraMap 𝒪[K] 𝒪[L] (IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- The uniformiser `π ∈ 𝒪[L]` is nonzero. -/
+-- blueprint: thm:units-filtration-graded
+theorem uniformizerInteger_ne_zero : uniformizerInteger K L ≠ 0 :=
+  (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective 𝒪[K] 𝒪[L])).mpr
+    (IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose_spec.ne_zero
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- The uniformiser `π ∈ K` is fixed by `Gal(L/K)`. -/
+-- blueprint: thm:units-filtration-graded
+theorem smul_uniformizerInteger (σ : Gal(L/K)) :
+    σ • uniformizerInteger K L = uniformizerInteger K L :=
+  Subtype.ext (σ.commutes _)
+
+/-- For `L / K` unramified, `π ∈ K` is a uniformiser of `L`: `𝓂[L] = (π)`. -/
+-- blueprint: thm:units-filtration-graded
+theorem IsUnramified.maximalIdeal_eq_span_uniformizerInteger (h : IsUnramified K L) :
+    𝓂[L] = Ideal.span {uniformizerInteger K L} := by
+  have he := map_maximalIdeal_eq_pow K L
+  rw [(isUnramified_iff_ramificationIdx_eq_one K L).mp h, pow_one,
+    (IsDiscreteValuationRing.exists_irreducible 𝒪[K]).choose_spec.maximalIdeal_eq, Ideal.map_span,
+    Set.image_singleton] at he
+  exact he.symm
+
+/-- For `L / K` unramified, `𝓂[L]ⁱ = (πⁱ)`. -/
+-- blueprint: thm:units-filtration-graded
+theorem IsUnramified.maximalIdeal_pow_eq_span (h : IsUnramified K L) (i : ℕ) :
+    𝓂[L] ^ i = Ideal.span {uniformizerInteger K L ^ i} := by
+  rw [h.maximalIdeal_eq_span_uniformizerInteger, Ideal.span_singleton_pow]
+
+/-- For `L / K` unramified, every `u ∈ U_L^{(i)}` is of the form `1 + πⁱ a` with `a ∈ 𝒪[L]`. -/
+-- blueprint: thm:units-filtration-graded
+theorem IsUnramified.exists_sub_one_eq_uniformizerInteger_pow_mul (h : IsUnramified K L) {i : ℕ}
+    (x : (unitsFiltration K L i).toSubmodule) :
+    ∃ a : 𝒪[L], (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) - 1 =
+      uniformizerInteger K L ^ i * a := by
+  have hx := (mem_unitsFiltration_iff K L i x.1).1 x.2
+  rw [h.maximalIdeal_pow_eq_span, Ideal.mem_span_singleton'] at hx
+  obtain ⟨a, ha⟩ := hx
+  exact ⟨a, by rw [← ha, mul_comm]⟩
+
+/-- For `L / K` unramified, the map `U_L^{(i)} → ℓ`, `1 + πⁱ a ↦ ā` (`a` is unique, as `𝒪[L]` is
+a domain). -/
+-- blueprint: thm:units-filtration-graded
+noncomputable def IsUnramified.unitsFiltrationGradedSuccFun (h : IsUnramified K L) (i : ℕ)
+    (x : (unitsFiltration K L i).toSubmodule) : 𝒪[L] ⧸ 𝓂[L] :=
+  Ideal.Quotient.mk 𝓂[L] (h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x).choose
+
+/-- The defining property of `LocalField.IsUnramified.unitsFiltrationGradedSuccFun`:
+`1 + πⁱ a ↦ ā`. -/
+-- blueprint: thm:units-filtration-graded
+theorem IsUnramified.unitsFiltrationGradedSuccFun_eq (h : IsUnramified K L) {i : ℕ}
+    (x : (unitsFiltration K L i).toSubmodule) (a : 𝒪[L])
+    (ha : (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) - 1 =
+      uniformizerInteger K L ^ i * a) :
+    h.unitsFiltrationGradedSuccFun K L i x = Ideal.Quotient.mk 𝓂[L] a := by
+  have hc := (h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x).choose_spec
+  rw [unitsFiltrationGradedSuccFun,
+    mul_left_cancel₀ (pow_ne_zero i (uniformizerInteger_ne_zero K L)) (hc.symm.trans ha)]
+
+/-- For `L / K` unramified and `i ≥ 1`, `1 + πⁱ a ↦ ā` is a homomorphism `U_L^{(i)} → ℓ`:
+`(1 + πⁱ a)(1 + πⁱ b) = 1 + πⁱ (a + b + πⁱ a b)`. -/
+-- blueprint: thm:units-filtration-graded
+noncomputable def IsUnramified.unitsFiltrationGradedSuccHom (h : IsUnramified K L) (i : ℕ)
+    (hi : 0 < i) :
+    (unitsFiltration K L i).toSubmodule →ₗ[ℤ] Rep.ofAlgebraAut (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]) :=
+  (AddMonoidHom.mk' (h.unitsFiltrationGradedSuccFun K L i) fun x y => by
+    obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
+    obtain ⟨b, hb⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L y
+    have hϖ : uniformizerInteger K L ^ i ∈ 𝓂[L] := by
+      rw [h.maximalIdeal_eq_span_uniformizerInteger, Ideal.mem_span_singleton]
+      exact dvd_pow_self _ hi.ne'
+    rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, h.unitsFiltrationGradedSuccFun_eq K L y b hb,
+      h.unitsFiltrationGradedSuccFun_eq K L (x + y) (a + b + uniformizerInteger K L ^ i * a * b),
+      map_add, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mul_mem_right _ _
+        (Ideal.mul_mem_right _ _ hϖ)), add_zero]
+    have hxy : (((@Additive.toMul 𝒪[L]ˣ) (x + y).1) : 𝒪[L]) =
+        (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) *
+          (((@Additive.toMul 𝒪[L]ˣ) y.1) : 𝒪[L]) := rfl
+    rw [hxy, eq_add_of_sub_eq ha, eq_add_of_sub_eq hb]
+    ring).toIntLinearMap
 
 /-- For `L / K` unramified and `i ≥ 1`, `U_L^{(i)} / U_L^{(i+1)} ≅ ℓ` (additively) via
 `1 + πⁱ x ↦ x̄` (`π ∈ K` a uniformiser), compatibly with `Gal(L/K) ≅ Gal(ℓ/k)`. -/
@@ -296,7 +451,36 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccIso (h : IsUnramified K 
     (hi : 0 < i) :
     (unitsFiltration K L i).subquotientRep (unitsFiltration K L (i + 1)) ≅
       Rep.res (galResidueHom K L) (Rep.ofAlgebraAut (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L])) :=
-  sorry
+  Rep.mkIso <| Subrepresentation.subquotientEquivOfSurjective _ _
+    (h.unitsFiltrationGradedSuccHom K L i hi)
+    (fun w => by
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective (I := 𝓂[L]) w
+      have hm : uniformizerInteger K L ^ i * a ∈ 𝓂[L] := by
+        rw [h.maximalIdeal_eq_span_uniformizerInteger, Ideal.mem_span_singleton]
+        exact dvd_mul_of_dvd_left (dvd_pow_self _ hi.ne') a
+      let u : 𝒪[L]ˣ := (IsLocalRing.isUnit_add_of_mem_maximalIdeal isUnit_one hm).unit
+      have hu : (u : 𝒪[L]) - 1 = uniformizerInteger K L ^ i * a := add_sub_cancel_left _ _
+      have hmem : Additive.ofMul u ∈ unitsFiltration K L i := by
+        rw [mem_unitsFiltration_iff, toMul_ofMul, hu, h.maximalIdeal_pow_eq_span,
+          Ideal.mem_span_singleton]
+        exact dvd_mul_right _ _
+      exact ⟨⟨Additive.ofMul u, hmem⟩, h.unitsFiltrationGradedSuccFun_eq K L _ a hu⟩)
+    (fun x => by
+      obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
+      change h.unitsFiltrationGradedSuccFun K L i x = 0 ↔ _
+      rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, Ideal.Quotient.eq_zero_iff_mem]
+      refine Iff.trans ?_ (mem_unitsFiltration_iff K L (i + 1) x.1).symm
+      rw [ha, h.maximalIdeal_pow_eq_span, h.maximalIdeal_eq_span_uniformizerInteger,
+        Ideal.mem_span_singleton, Ideal.mem_span_singleton, pow_succ,
+        mul_dvd_mul_iff_left (pow_ne_zero i (uniformizerInteger_ne_zero K L))])
+    (fun σ x => by
+      obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
+      refine (h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a) ?_).trans ?_
+      · change σ • ((((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L])) - 1 = _
+        rw [← (smul_one σ : σ • (1 : 𝒪[L]) = 1), ← smul_sub, ha, smul_mul', smul_pow',
+          smul_uniformizerInteger]
+      · change _ = galResidueHom K L σ (h.unitsFiltrationGradedSuccFun K L i x)
+        rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, galResidueHom_apply_mk])
 
 /-- **Units are cohomologically trivial**: for `L / K` finite unramified, `𝒪[L]ˣ` is
 Tate-trivial, i.e. `Ĥ^q(H, 𝒪[L]ˣ) = 0` for every subgroup `H ≤ Gal(L/K)` and every `q ∈ ℤ`. -/
