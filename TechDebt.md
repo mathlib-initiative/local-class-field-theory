@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, worker merge of `main` (after `lcft-30-valuation-ses`, on top of
-`lcft-32`/`lcft-10`) into the `lcft-51-card-h2-dvd-abstract` branch; dashboard regenerated on the merged tree.
+`lcft-32`/`lcft-10`) into the `lcft-51-card-h2-dvd-abstract` branch; dashboard regenerated on the merged tree
+(reviewer re-verified at `267974e`, eleventh lcft-51 review: regenerated `SUMMARY.md` byte-identical).
 Census 71 = 72 on `main` − 1 (lcft-51, GroupCohomology.OrderBound 1 → 0; lcft-30's
 UnitsCohomology.Basic 10 → 7 already on `main`). Baseline tightened to 71 with
 `sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 11 carry sorries).*
@@ -3001,7 +3002,7 @@ ledgers' log entries and re-sync the mirror table. lcft-32's soft-debt changes t
 line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
 `| _ m ih =>` body and the unused `with hBp`.
 
-## 2026-10-30 — task lcft-51-card-h2-dvd-abstract (tenth review, after the lcft-32 merge)
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract (tenth review, after the lcft-32 merge)
 
 **Scope.** Branch head `9b15ec8`, which merges `main` at `bdc7e05` (lcft-32 landed) into the
 branch. `origin/main` = local `main` = `bdc7e05` = merge base, so `git diff origin/main...HEAD` is
@@ -3034,6 +3035,45 @@ axiom-clean; no tracked marker added.
 **Nits 1–5 still open** (info, untracked, non-blocking) — fold into the next edit of
 `OrderBound.lean`: unused `classical`; double blank line after `resSubgroupOfIso`; `hfg` shortening
 via `Submodule.toAddSubgroup`; unindented `| _ m ih =>` body; unused `with hBp`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, eleventh review after the worker's merge of `main` through lcft-30 (verdict approve)
+
+**Scope.** Branch head `267974e`, which merges local `main` at `b43903c` (lcft-30 landed:
+`UnitsCohomology.Basic` 10 → 7, baseline 72) into the branch. `origin/main` in this worktree is
+stale, so `git diff origin/main...HEAD` also shows lcft-30's already-reviewed valuation-SES work.
+The real task diff is `git diff main...HEAD` (merge base = `main` = `b43903c`):
+`GroupCohomology/OrderBound.lean`, the `\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline
+72 → 71, the dashboard, the task file and this ledger. `git diff 902eb1a HEAD -- OrderBound.lean`
+is empty: the Lean is still the worker's original text, and **no signature changed**.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (357 decls swept, 84 reach `sorryAx`;
+census 71 ≤ baseline 71; every sorry anchored; no umbrella namespace; 69 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves `SUMMARY.md` byte-identical.
+The mirror table (re-synced in the worker's merge commit) matches it: 71 sorries in 11 files,
+strict 0, soft 5 in 2 files.
+
+**Merge resolution check.** Conflicts were only in the ledger and generated files. Both sides'
+log entries are kept. The baseline was tightened with `--set-baseline` to 71 (= 72 − 1,
+`GroupCohomology.OrderBound` clears). The mirror's sorry row carries lcft-30's
+`UnitsCohomology.Basic 7`. `annotations.json` is byte-identical to `main`'s.
+
+**Checks.** Unchanged from the tenth review. The statement is faithful to
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow cor∘res, degree-2 inf-res), as pinned for this abstract finite-group
+node. There is no copied text and no Lubin–Tate. The proof is genuine and axiom-clean (the gate's
+sweep covers it), and no tracked marker was added.
+
+**Frontier:** 72 → 71 against `b43903c` (−1; GroupCohomology.OrderBound 1 → 0).
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 5.
+`annotations.json` unchanged.
+
+**Housekeeping.** The tenth-review heading was promoted to `##` by mistake. It was demoted to
+`###` to match the rest of Part III.
+
+**Nits 1–5 still open** (info, untracked, non-blocking; fold them into the next edit of
+`OrderBound.lean`): the unused `classical`, the double blank line after `resSubgroupOfIso`, the
+`hfg` shortening via `Submodule.toAddSubgroup`, the unindented `| _ m ih =>` body and the unused
+`with hBp`.
 
 ---
 
