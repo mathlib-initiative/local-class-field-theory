@@ -48,6 +48,11 @@
       "note": "Soft (lcft-52), 1 marker after the `1ec9460` revision (was 7). Retired: FiniteIndex, `hwS`, `hker`, both `hsurj` changes and the second `Rep.mkIso` change; see TechDebt Part III. Remaining: `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after `Submodule.linearMap_qext` in the `Rep.mkIso` compatibility. The worker found that `Representation.quotient_apply` does not fire under `simp` and that `rw` with it times out. Reviewer-verified fix (scratch copy at 1ec9460; it compiles with no warnings and the axioms are whitelist-only): replace the `change` line with `have hsq : ∀ y, (F s).subquotient (F (s + 1)) σ (Submodule.Quotient.mk y) = Submodule.Quotient.mk ((F s).toRepresentation σ y) := fun _ => rfl` followed by `simp only [LinearMap.comp_apply, Submodule.mkQ_apply, hsq, LinearEquiv.coe_coe, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk, TateCohomology.indRep_apply, Representation.trivial_apply]`. The existing `rw [hψ, hψ, …]` tail is unchanged. Better: add `Subrepresentation.subquotient_apply_mk` (rfl, @[simp]) to GroupCohomology/Filtration.lean and drop `hsq`.",
       "date": "2026-10-30"
     },
+    "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
+      "removable": true,
+      "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged.",
+      "date": "2026-10-30"
+    },
     "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
       "removable": true,
       "cause": "soft-defeq-restatement",

@@ -36,17 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 (reviewer re-sync at `44fdc25`, byte-identical regeneration), worker merge of `main` = `23660f8` (after `lcft-60-layer-h1-zero`) into
-the `lcft-52-tate-trivial-units-subgroup` branch (`a17d4ea`); dashboard regenerated on the merged
-tree. Census 64 = 65 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-60's Hilbert90 1 → 0
-already on `main`). Baseline re-derived and tightened to 64 with `sorry_census.py --set-baseline`
-(both sides had moved it 66 → 65, so the auto-merged value was stale). Soft 11 = 6 on `main` + 5
-(lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 10 carry
+*Last synced: 2026-10-30, at the worker merge of local `main` `fb45305` (after
+`lcft-12-ramification`) into the `lcft-52-tate-trivial-units-subgroup` branch (`2d5dfc3`); dashboard
+regenerated on the merged tree. Census 58 = 59 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
+lcft-12's Foundations.Basic 6 → 0 already on `main`). The baseline was a true conflict (64 vs 59)
+and was re-derived with `sorry_census.py --set-baseline` → 58. Soft 12 = 7 on `main` + 5
+(lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 9 carry
 sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 64 | 10 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 | n/a |
+| sorries (frontier) | 58 | 9 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -55,11 +55,16 @@ sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 11 | 3 | InvariantMap.Order 5 · Foundations.Layers 4 · GroupCohomology.Galois 2 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 12 | 4 | InvariantMap.Order 5 · Foundations.Layers 4 · GroupCohomology.Galois 2 · Foundations.Basic 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites, all annotated in
-`dashboard/annotations.json`. The six inherited from `main` (five keys) are all removable, each
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twelve sites, all annotated in
+`dashboard/annotations.json`. The seven inherited from `main` (six keys) are all removable, each
 with a reviewer-verified replacement:
+- `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (lcft-12, `6b7d5b3`). In
+  `map_smul'`, `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product
+  `↑(r * ⟨c * b.repr x i, _⟩)`. Reviewer-verified (scratch copy of `Basic.lean`, no warnings with
+  the lakefile's linter options): delete the `change` and add `MulMemClass.coe_mul` (or
+  `Subring.coe_mul`) to the preceding `simp only` list; the closing `ring` is unchanged.
 - `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
   (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
   `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
@@ -130,7 +135,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -597,8 +602,23 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `have := Valued.instIsUltrametricDist …`, then `hK : a ≤ᵥ b ↔ ‖a‖ ≤ ‖b‖` from
   `Valued.toNormedField.norm_le_iff`. Keep these as **`let`s inside the proof**. A global
   instance would put a second topology/uniformity on `K` next to the valuative one (a diamond).
-  The cost is that the block is duplicated wherever it is needed (twice in
-  `Foundations/Basic.lean`). The real fix is upstream (Part IV M1).
+  The cost is that the block is duplicated wherever it is needed (three times in
+  `Foundations/Basic.lean` since lcft-12: `exists_spectralNorm_of_finite`,
+  `isNonarchimedeanLocalField_of_finite`, `exists_mul_repr_mem_integer`). The real fix is upstream
+  (Part IV M1). A local factoring would have to touch lcft-11's decls, which a proof task's
+  "keep edits local" rule forbids; the next *refactor* task on `Foundations/Basic.lean` should do
+  it (a `private` `def` for the `RankOne` structure plus a `norm_le_norm_iff_vle` lemma).
+- **`Module.Finite 𝒪[K] 𝒪[L]` without separability (lcft-12).** Mathlib's
+  `IsIntegralClosure.finite` needs `Algebra.IsSeparable`. The route that works for any finite
+  `L/K`: under `spectralNorm.normedField`/`normedSpace`, `𝒪[L]` is the closed unit ball
+  (`spectralNorm_pow_finrank` + `pow_le_one_iff_of_nonneg`); the coordinate map
+  `b.equivFun.toContinuousLinearEquiv` is bounded by its `opNorm`, so `π^m · b.repr x i ∈ 𝒪[K]`
+  for `‖π‖^m < (C+1)⁻¹` (`exists_mul_repr_mem_integer`); then `Module.Finite.of_injective` into
+  `𝒪[K]ⁿ` (Noetherian). Reuse it for any later "integers are finite/free over `𝒪[K]`" need.
+- **One prime over `𝓂[K]` (lcft-12).** For `Ideal.sum_ramification_inertia_eq_finrank`, build
+  `Unique ((𝓂[K]).primesOver 𝒪[L])` from `Ideal.primesOver.isMaximal` + `IsLocalRing.eq_maximalIdeal`,
+  then `Fintype.sum_unique`. Rank: `IsFractionRing.finrank_eq 𝒪[K] K 𝒪[L] L`. Unramified:
+  `Algebra.FormallyUnramified.iff_map_maximalIdeal_eq` for the local map `𝒪[K] → 𝒪[L]`.
 - **Mathlib's spectral norm does all of node 0.** For complete ultrametric `K` and finite `L/K`,
   `spectralNorm K L` is multiplicative (`spectralAlgNorm_mul`) and nonarchimedean
   (`isNonarchimedean_spectralNorm`), extends `‖·‖_K` (`spectralNorm_extends`), and satisfies
@@ -2968,6 +2988,118 @@ approvals. **Lesson (reinforced):** this branch has now been re-reviewed eight t
 follow `main`. Land it now, then file the small follow-up task that applies both terms (Galois
 soft 2 → 0).
 
+### 2026-10-30 — task lcft-12-ramification (review; verdict approve)
+
+**Scope.** Worker commit `6b7d5b3`, on top of the approved lcft-10 branch (`eb04a75`), which sits
+on local `main` `872c9e9`. `origin/main...HEAD` therefore also shows lcft-10's already-approved
+`Valuation` section and ledger; the lcft-12 hunk is `git show 6b7d5b3`: `Foundations/Basic.lean`
+(the `FiniteExtension` section), four `content.tex` nodes, dashboard, baseline, task file. Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (347 decls swept, 82 reach `sorryAx`; every sorry
+anchored). Frontier: **76 → 70** (all six targets proved; `Foundations.Basic` now sorry-free).
+
+**Faithfulness.** The six pinned statements are unchanged except for `omit … in` lines that drop
+section instances the proofs do not use (`[FiniteDimensional K L]` on `addVal_algebraMap`; the
+`K`-topology/local-field and `FiniteDimensional K _` instances on the two tower laws). That only
+generalises; no hypothesis was added (lcft-50 precedent). New sorry-free helpers, each in the
+`\lean{}` list of its node: `exists_mul_repr_mem_integer`, `moduleFinite_integer`,
+`ValuativeExtension.isScalarTower_integer` (`thm:ef-eq-n`); `ramificationIdx_eq_addVal`,
+`addVal_algebraMap_integer` (`thm:addVal-algebraMap`); `map_maximalIdeal_eq_pow`
+(`thm:isUnramified-iff`). Their statements say exactly what their docstrings and the node proofs
+say. The reviewer checked that `IsScalarTower 𝒪[K] 𝒪[L] 𝒪[M]` is **not** already found by Mathlib
+instance search (scratch `inferInstance` fails), so the new instance is not redundant. `\leanok`
+on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap`,
+`thm:isUnramified-iff` (statement + proof) is earned: scratch `#print axioms` on all 12 Lean names
+gives `[propext, Classical.choice, Quot.sound]`. The rewritten `thm:isUnramified-iff` proof text
+matches the Lean route.
+
+**Proof genuineness.** Real proofs: `e·f = n` is Mathlib's fundamental identity with the single
+prime over `𝓂[K]` made explicit; finiteness of `𝒪[L]` is proved here (spectral-norm boundedness),
+not assumed; the tower laws are `Ideal.ramificationIdx_tower`/`inertiaDeg_tower` with flatness found
+by instance search; `v_L = e·v_K` goes through `ϖ_K = u·ϖ_L^e`. No cohomology involved (stack check
+vacuous). No kbuzzard text, no Lubin–Tate.
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** strict none. Soft +1: `Foundations.Basic::change::moduleFinite_integer`
+(removable; verified replacement `MulMemClass.coe_mul` in the `simp only`, annotated). Not counted
+by the scanner but noted: in `addVal_algebraMap_integer` a `show algebraMap 𝒪[K] 𝒪[L] v =
+↑(Units.map … v) from rfl` inside the `rw` list is a defeq restatement; the reviewer verified the
+replacement `IsDiscreteValuationRing.addVal_eq_zero_iff.mpr (v.isUnit.map _)` (same scratch build).
+Also the normed-structure `let` block now appears a third time (Part II, Part IV M1) and the
+`hmap` rewrite chain (`maximalIdeal_eq, Ideal.map_span, …, span_singleton_pow`) is written twice
+(`ramificationIdx_eq_addVal`, `map_maximalIdeal_eq_pow`). **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 4 → 5, frontier −6.
+
+**Why approve with soft debt.** lcft-14/lcft-50 precedent: soft debt does not block when it is
+annotated with a verified replacement. Follow-up for the next contributor to touch
+`Foundations/Basic.lean`: apply the two one-line replacements above, factor the `hmap` chain into
+one private lemma, and (refactor task) factor the normed-structure block.
+
+**Lesson.** The worker's notes say "No new tracked debt". True for the strict classes, but the
+dashboard diff shows soft `change` 4 → 5. Same gap as lcft-10: workers should quote the soft row
+of the regenerated dashboard, not only the strict total. Coercion of a subring product
+(`↑(r * ⟨y, _⟩)`) is unfolded by `MulMemClass.coe_mul` in `simp only`; a `change` is never needed.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after merge of `main` (verdict approve)
+
+**Scope.** Worker merge commit `c102439` brings `main` (`bdc7e05`, after lcft-32) into the
+approved lcft-12 branch (`6b7d5b3` + ledger `723b221`). `git diff origin/main HEAD` equals the
+three-dot diff, so `main` is fully contained and the merge dropped nothing. The Lean hunk is
+unchanged from the approved `6b7d5b3`. The merge changed only the ledger mirror, the dashboard,
+and the baseline (75 → 69). Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (349 decls swept,
+81 reach `sorryAx`; census 69 ≤ baseline 69; every sorry anchored). `generate.py` reproduces the
+committed `SUMMARY.md` byte-identically. Frontier on `main`: **75 → 69** (−6, lcft-12's six
+targets; `Foundations.Basic` stays sorry-free).
+
+**Checks re-confirmed on the merged tree.** The six pinned statements are unchanged apart from the
+generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their nodes. The
+`\leanok` marks on the five nodes stand. Proofs are real: finiteness of `𝒪[L]` is proved via
+spectral-norm boundedness, and `e·f = n` uses the single prime over `𝓂[K]`. Stack check is vacuous
+(no cohomology). No copied text, no Lubin–Tate.
+
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (already annotated, removable, with a verified
+`MulMemClass.coe_mul` replacement). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6
+(the previous entry's "4 → 5" was measured against the pre-lcft-32 base; lcft-32 raised
+`GroupCohomology.Galois` from 1 to 2 soft sites on `main` in between), frontier −6.
+
+**Follow-up (unchanged).** The next contributor to touch `Foundations/Basic.lean` should apply the
+`change` → `MulMemClass.coe_mul` and `show … from rfl` → `addVal_eq_zero_iff.mpr (v.isUnit.map _)`
+replacements and factor the duplicated `hmap` chain. A refactor task should factor the
+normed-structure `let` block (Part IV M1).
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the second `main` merge (verdict approve)
+
+**Scope.** HEAD `f0af555` merges `main` `b43903c` (lcft-30 landed) into the approved lcft-12 branch
+(`6b7d5b3` + ledger commits `723b221`, `b0ba10d`, `14297bc`). `git diff b43903c HEAD` equals the
+three-dot diff `main...HEAD`, so the merge dropped nothing and added no conflict edits. The
+Lean hunk is byte-identical to the approved `6b7d5b3` (`git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` is empty). The merge changed only the ledger mirror, the dashboard and the
+baseline (69 → 66). Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (353 decls swept, 79 reach
+`sorryAx`; every sorry anchored; 64 standard-linter notices). `generate.py` reproduces the committed
+`SUMMARY.md` with no diff, and the mirror table above matches it (sorries 66 in 11 files; strict 0;
+soft 6: Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1).
+
+**Checks re-confirmed on the merged tree.** The six pinned statements are unchanged apart from the
+generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their nodes. The
+`\leanok` marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap`,
+`thm:isUnramified-iff` stand. `e·f = n` uses the single prime over `𝓂[K]`. Finiteness of `𝒪[L]`
+is proved via spectral-norm boundedness, not assumed. No cohomology in scope (stack check vacuous).
+No copied text, no Lubin–Tate.
+
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (annotated, removable, verified
+`MulMemClass.coe_mul` replacement). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6,
+frontier 72 → 66 (−6).
+
+**Merge note.** `main` has moved again (`3d46076`, lcft-51 landed, baseline 71). `git merge-tree`
+shows conflicts only in `TechDebt.md` (mirror paragraph/table), `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. There are no Lean or blueprint conflicts. To resolve: keep both ledger
+log entries, regenerate the dashboard, and set the baseline to the merged census (expected
+65 = 71 − 6). Then re-sync the mirror.
+
+**Follow-up (unchanged).** Same as the previous entry: the `change` → `MulMemClass.coe_mul` and
+`show … from rfl` replacements, the duplicated `hmap` chain, and Part IV M1.
+
 ### 2026-10-30 — task lcft-30-valuation-ses (review; verdict approve)
 
 **Scope.** HEAD `c1464cc` sits on the approved lcft-10 tree (`eb04a75`), which is not yet on
@@ -3977,6 +4109,83 @@ The expected merged census is **65** (66 − 1). This is the sixth review of an 
 **Land it at the next merge slot.** The orchestrator can resolve these four generated or ledger
 conflicts mechanically.
 
+### 2026-10-30 — task lcft-12-ramification, re-review after the third `main` merge (verdict approve)
+
+**Scope.** HEAD `64bff7e` merges `main` `3d46076` (lcft-51 landed, baseline 71) into the approved
+lcft-12 branch. `origin/main` in this worktree is stale (`bdc7e05`), so `git diff
+origin/main...HEAD` also shows the already-reviewed lcft-30 and lcft-51 work. The real task diff is
+`git diff 3d46076 HEAD`: `Foundations/Basic.lean`, the five `\leanok` nodes in `content.tex`, the
+dashboard, the baseline 71 → 65, the one annotation, the task file and this ledger. The merge
+dropped nothing. `git diff 6b7d5b3 HEAD -- Foundations/Basic.lean` is empty, so the Lean is the
+approved text.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (368 decls swept, 78 reach `sorryAx`; every
+sorry anchored; no umbrella namespace; 63 standard-linter notices, all `declaration uses 'sorry'`).
+`generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 65 sorries in 10
+files, strict 0, soft 6 in 3 files.
+
+**Checks re-confirmed.** Statements: the six pinned ones are unchanged apart from the generalising
+`omit … in` lines, and the six helpers are in the `\lean{}` lists of their nodes. The `\leanok`
+marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap` and
+`thm:isUnramified-iff` still hold. Proofs: `e·f = n` uses the single prime over `𝓂[K]`, and
+finiteness of `𝒪[L]` is proved, not assumed. Stack check is vacuous (no cohomology). No copied
+text, no Lubin–Tate.
+
+**Frontier:** 71 → 65 against `3d46076` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (annotated, removable, verified replacement
+`MulMemClass.coe_mul`). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6.
+
+**Merge note.** `main` has moved again (`8c5e8ed`, lcft-20 landed: `Unramified.Basic` 12 → 10,
+baseline 69). `git merge-tree` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. There are no Lean or blueprint conflicts. To resolve: keep both ledger
+entries, regenerate the dashboard, and set the baseline to the merged census (expected
+63 = 69 − 6). Then re-sync the mirror.
+
+**Follow-up (unchanged).** Three items for the next contributor to touch `Foundations/Basic.lean`:
+the `change` → `MulMemClass.coe_mul` replacement, the `show … from rfl` →
+`addVal_eq_zero_iff.mpr (v.isUnit.map _)` replacement, and factoring the duplicated `hmap` chain.
+Part IV M1 is separate (a refactor task). The task file's notes still say "Census 76 -> 70", the
+figure from the original session; the merged figure is in this log.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the fourth `main` merge (verdict approve)
+
+**Scope.** HEAD `ae64f88` merges `main` `8c5e8ed` (lcft-20 landed, baseline 69) into the approved
+lcft-12 branch (ledger `0c9766b`). `origin/main` = `8c5e8ed`, and `git diff origin/main HEAD` equals
+the three-dot diff (7 files), so `main` is fully contained and the merge dropped nothing. `git diff
+6b7d5b3 HEAD -- Foundations/Basic.lean` is empty: the Lean is the approved text. The merge itself
+touched only the ledger, the dashboard, the baseline (65 → 63) and the task notes (which now give
+the merged census, closing the previous entry's "76 -> 70" remark).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (368 decls swept, 73 reach `sorryAx`;
+every sorry anchored; no umbrella namespace; 61 standard-linter notices). `sorry_census.py`: 63 =
+baseline 63. `generate.py` leaves `SUMMARY.md` byte-identical; the mirror table matches it (63
+sorries in 10 files, strict 0, soft 6 in 3 files).
+
+**Checks re-confirmed.** Statements of the six pinned decls are unchanged apart from the
+generalising `omit … in` lines; the six helpers sit in the `\lean{}` lists of their nodes; the
+`\leanok` marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap`,
+`thm:isUnramified-iff` hold (all sorry-free decls pass the gate's axiom sweep). Proofs real
+(single prime over `𝓂[K]`; finiteness of `𝒪[L]` proved via spectral-norm boundedness). Stack check
+vacuous (no cohomology). No copied text, no Lubin–Tate.
+
+**Frontier:** 69 → 63 against `8c5e8ed` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (annotated, removable, verified replacement
+`MulMemClass.coe_mul`). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6.
+
+**Merge note.** Local `main` has moved again (`8c7cdd1`, lcft-16 landed: `Foundations/Layers.lean`).
+`git merge-tree` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md`,
+`dashboard/annotations.json` and `scripts/.sorry-baseline` — generated/ledger files; no Lean or
+blueprint conflicts. **Land now** (lcft-51 precedent): resolve by keeping both ledger entries and
+both annotation keys, regenerating the dashboard and setting the baseline to the merged census.
+A fifth re-merge of an unchanged Lean hunk buys nothing.
+
+**Follow-up (unchanged).** For the next contributor to touch `Foundations/Basic.lean`: the
+`change` → `MulMemClass.coe_mul` replacement, the `show … from rfl` →
+`addVal_eq_zero_iff.mpr (v.isUnit.map _)` replacement, factoring the duplicated `hmap` chain.
+Part IV M1 (normed-structure block) is a refactor task.
+
 ### 2026-10-30 — task lcft-16-layer-coeff-iso, re-review after the merge of `main` through lcft-20 (verdict approve)
 
 **Scope.** Worker merge commit `ad20ec5` merges local `main` = `8c5e8ed` (after
@@ -4064,6 +4273,48 @@ gate still passes, since the census has not risen. To lock in the fall, the inte
 `sorry_census.py --set-baseline` (→ 64) after the merge. **Lesson:** when two tasks each lower the
 baseline by the same amount, git merges the change silently with no conflict. Always re-derive
 the baseline after a merge; never trust the auto-merged value.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after the fifth `main` merge (verdict approve)
+
+**Scope.** HEAD `e397e1c` merges local `main` `8c7cdd1` (lcft-16 landed: `Foundations/Layers.lean`,
+baseline 66) into the approved lcft-12 branch (ledger `6d05b8b`). `origin/main` in this worktree is
+stale (`8c5e8ed`), so `git diff origin/main...HEAD` also shows lcft-16's already-approved
+`Layers.lean` work. Diffed against local `main` instead. `main` is an ancestor of HEAD, and the
+two-dot and three-dot diffs agree (7 files: `Foundations/Basic.lean`, `content.tex`, `SUMMARY.md`,
+`annotations.json`, baseline, task file, this ledger). `git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` and `git diff main HEAD -- Foundations/Layers.lean` are both empty. The
+Lean is therefore the approved text, and lcft-16's content came in intact. The merge resolved
+conflicts only in generated and ledger files: both annotation keys kept, both ledger entries kept,
+mirror re-synced, baseline 60. No conflict markers remain.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 375 decls; 70
+reach `sorryAx`, none of them lcft-12's. Every sorry is anchored, there is no umbrella namespace,
+and the own modules carry 58 standard-linter notices, all `declaration uses 'sorry'`. Census 60 =
+baseline 60. `generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 60
+sorries in 10 files, strict 0, soft 7 in 3 files (Layers 4 · Galois 2 · Basic 1).
+
+**Checks re-confirmed.** None of these changed. The six pinned statements are unchanged apart
+from the generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their
+nodes. The `\leanok` marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`,
+`thm:addVal-algebraMap` and `thm:isUnramified-iff` hold, and so do lcft-16's on
+`thm:layer-coeff-iso`. The proofs are real: `e·f = n` goes through the single prime over
+`𝓂[K]`, and finiteness of `𝒪[L]` is proved via spectral-norm boundedness. The stack check is
+vacuous (no cohomology). No copied text, no Lubin–Tate.
+
+**Frontier:** 66 → 60 against `8c7cdd1` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer`, annotated as removable, with the verified
+replacement `MulMemClass.coe_mul`. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 6 → 7.
+
+**Merge note.** Local `main` is still `8c7cdd1`, so this branch fast-forwards. Land now.
+
+**Follow-up (unchanged).** Three items for the next contributor to touch `Foundations/Basic.lean`:
+- replace the `change` with `MulMemClass.coe_mul`;
+- replace `show … from rfl` with `addVal_eq_zero_iff.mpr (v.isUnit.map _)`;
+- factor out the duplicated `hmap` chain.
+
+The lcft-16 follow-up (`convert` → `exact (mapIso e.symm φe he n).isIso_hom` in
+`isIso_map_of_mulEquiv`) is also still open.
 
 ### 2026-10-30 — task lcft-60-layer-h1-zero (review; verdict approve)
 
@@ -4171,6 +4422,67 @@ conflict, 64 vs 59). The census after the merge should be 58 (= 59 − 1). The i
 resolve the baseline with `sorry_census.py --set-baseline` on the merged tree, not by picking
 either side.
 
+### 2026-10-30 — task lcft-12-ramification, re-review after the sixth `main` merge (verdict approve)
+
+**Scope.** HEAD `080a4d4` merges local `main` `23660f8` (lcft-60 landed: `Hilbert90.lean`,
+baseline 65) into the approved lcft-12 branch (ledger `03689a2`). `origin/main` in this worktree is
+still stale (`8c5e8ed`), so the review diffed against local `main`. `main` is an ancestor of HEAD,
+and `git diff main HEAD` has the same 7 files as before (`Foundations/Basic.lean`, `content.tex`,
+`SUMMARY.md`, `annotations.json`, baseline, task file, this ledger). `git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` is empty, and `git diff main HEAD -- Foundations/Layers.lean Hilbert90.lean`
+is empty. So the Lean is still the approved text, and lcft-16's and lcft-60's work came in intact.
+There are no conflict markers, and `annotations.json` parses.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. Build green (5163 jobs). Census 59 ≤
+baseline 59. The axiom sweep scanned 375 decls; 69 reach `sorryAx`, none of them lcft-12's. Every
+sorry is anchored, there is no umbrella namespace, and there are 57 standard-linter notices.
+`generate.py` leaves `SUMMARY.md` byte-identical. The mirror table matches it: 59 sorries in 9
+files, strict 0, soft 7 in 3 files (Layers 4 · Galois 2 · Basic 1).
+
+**Checks re-confirmed (unchanged Lean).** The six pinned statements match `thm:ef-eq-n`,
+`thm:addVal-algebraMap` and `thm:isUnramified-iff`, apart from the generalising `omit … in` lines.
+The six helpers are in their nodes' `\lean{}` lists. The `\leanok` marks on the five nodes hold.
+The proofs are real: finiteness of `𝒪[L]` is proved, not assumed, and there is a single prime over
+`𝓂[K]`. The stack check is vacuous (no cohomology). No copied text, no Lubin–Tate.
+
+**Frontier:** 65 → 59 against `23660f8` (−6; `Foundations.Basic` 6 → 0).
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer`, annotated as removable, with the verified
+replacement `MulMemClass.coe_mul`. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 6 → 7.
+
+**Nit (not blocking).** The task file's census line still reads "merged census is 60 = 66 on
+`main` - 6 … Baseline set to 60". After this merge the figures are 59 = 65 − 6. This log entry
+holds the current figures.
+
+**Merge note.** Local `main` is still `23660f8`, so the branch fast-forwards. Land now: six re-merges
+of an unchanged Lean hunk are enough.
+
+**Follow-up (unchanged).** For the next contributor to touch `Foundations/Basic.lean`:
+- replace the `change` with `MulMemClass.coe_mul`;
+- replace `show … from rfl` with `addVal_eq_zero_iff.mpr (v.isUnit.map _)`;
+- factor out the duplicated `hmap` chain.
+
+The lcft-16 `convert` follow-up and Part IV M1 are also still open.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-12 (worker)
+
+**Scope.** Worker merge of local `main` = `fb45305` (after `lcft-12-ramification`) into the
+approved lcft-52 branch `2d5dfc3`. Lean files (`Foundations/Basic.lean`), `content.tex` and
+lcft-12's task file auto-merged; `InvariantMap/Order.lean` is unchanged from the approved revision.
+Conflicts resolved: `TechDebt.md` (all Part III sides kept, mirror re-synced, open-debt lists
+merged), `dashboard/annotations.json` (union of keys: lcft-52's four `InvariantMap.Order` keys plus
+lcft-12's `Foundations.Basic::change::moduleFinite_integer`), `dashboard/SUMMARY.md` (regenerated on
+the merged tree) and `scripts/.sorry-baseline` (true conflict 64 vs 59; re-derived with
+`sorry_census.py --set-baseline` → 58, picking neither side, as the previous entry's merge note
+asked).
+
+**Gate.** `LOCAL-CFT GATE PASS` on the merged tree: build green (5163 jobs), 450 decls swept, 68
+reach `sorryAx`; census 58 ≤ baseline 58; dashboard fresh; anchoring and naming OK; 56
+standard-linter notices, all `declaration uses 'sorry'`.
+
+**Debt.** Added: 0. Removed: 0. Census 58 = 59 on `main` − 1 (`InvariantMap.Order` 5 → 4);
+soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -4187,8 +4499,9 @@ other Mathlib users, not a PR of one of our theorems.*
   `noncomputable def IsNonarchimedeanLocalField.rankOne : (Valued.v (R := K)).RankOne` (or a
   reducible `def toNontriviallyNormedField`), plus a lemma `norm_le_norm_iff_vle :
   ‖a‖ ≤ ‖b‖ ↔ a ≤ᵥ b`. Mathlib's file already writes this `letI` block three times.
-- **Retires here.** The duplicated setup in `exists_spectralNorm_of_finite` and
-  `isNonarchimedeanLocalField_of_finite` (`Foundations/Basic.lean`), and every later
+- **Retires here.** The duplicated setup in `exists_spectralNorm_of_finite`,
+  `isNonarchimedeanLocalField_of_finite` and (since lcft-12) `exists_mul_repr_mem_integer`
+  (`Foundations/Basic.lean`), and every later
   spectral-norm or normed-space use (e.g. node-1 ramification, node-3 completeness arguments).
 - **Status.** Not opened. Spotted in the lcft-11 review.
 
