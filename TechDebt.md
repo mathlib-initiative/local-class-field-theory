@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` (lcft-14 at `c2ad5a6`) into task
-`lcft-15-galois-units-map-comp` (dashboard regenerated after the merge). Modules scanned: 17 (root
-aggregator + 16 content modules; 14 carry sorries).*
+*Last synced: 2026-10-30, post-merge re-review of task `lcft-15-galois-units-map-comp` at
+`f532524` (`main` = `5349243`, lcft-14, merged in; regenerated dashboard byte-identical to the
+committed copy). Modules scanned: 17 (root aggregator + 16 content modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -66,7 +66,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a`, 89 at `f532524`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -758,6 +758,42 @@ anchored). `lake env lean` on the module: no warnings. Frontier: 98 → 97.
 costs the worker one commit and no re-design. Next time, reviewers should keep giving the
 replacement term verbatim (Part II), and workers should try `simp only [MonoidHom.comp_apply, <hom
 def>, MonoidHom.mk'_apply]` before reaching for `change` on a composite hom application.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp, post-merge re-review (verdict approve)
+
+**Scope.** Merge commit `f532524` brings `main` at `5349243` (lcft-14 and its ledger commit) into
+the approved lcft-15 branch. The orchestrator resolved conflicts in `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. The contribution measured against local
+`main` (`main...HEAD`) is unchanged from the approved revision: `GaloisUnitsMap.lean` (+`omit`,
+proof of `galoisUnitsMap_comp`), two `\leanok`s and a `\leanok` proof environment, baseline
+93 → 92, the task file, and the ledger. The merge touches no line of the lcft-15 Lean code.
+
+**Checks.** The reviewer re-ran the gate on the merged tree: `LOCAL-CFT GATE PASS` (286 decls
+swept, 116 reach `sorryAx`, every sorry anchored, 89 standard-linter notices, all
+`declaration uses 'sorry'`). A scratch `#print axioms` on `galoisUnitsMap_comp` and
+`galoisUnitsMap` shows only `propext`/`Classical.choice`/`Quot.sound`. `#check` confirms the
+statement is the node's composite law. `[IsScalarTower M N N']` appears as an anonymous binder:
+the type does not need it, but the proof does (`IsScalarTower.algebraMap_apply M N N'`). That is
+the node's "compatibly over K" and is not a defect. Frontier on this branch: 93 → 92 (−1).
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** none.
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2. Both soft `change`s are
+lcft-14's, in `Foundations.Layers`, and annotated `removable:true`. `annotations.json` is
+unchanged and consistent with the ledger.
+
+**Merge note for the orchestrator.** Local `main` has moved on to `0583c5b` (lcft-33, which
+also took the census 93 → 92). `git merge-tree main HEAD` reports content conflicts in
+`TechDebt.md` and `dashboard/SUMMARY.md` only. There are no Lean conflicts, and the baselines
+agree textually (both 92). After the merge, the census will be 91 (GaloisUnitsMap 1 → 0 from this
+task, GroupCohomology.Galois 4 → 3 from lcft-33). The merger should therefore regenerate the
+dashboard, run `python3 scripts/sorry_census.py --set-baseline` to lower the baseline to 91 so the
+ratchet does not leave one sorry of slack, and keep both the lcft-33 and the lcft-15 log entries.
+
+**Lesson.** Two tasks that each lower the census by one and are branched from the same base
+write the same baseline value. Git merges the identical line cleanly, so the baseline ends up one
+above the real census. The gate only checks `census ≤ baseline`, so it does not catch this. After
+any merge of two ratcheting branches, re-run `--set-baseline`.
 
 ---
 
