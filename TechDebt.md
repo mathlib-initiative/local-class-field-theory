@@ -94,7 +94,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, `25baa20` and `5de9f8b` on the lcft-20 branch, 79 at `e97044c`, 78 at `f870708`; 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, `25baa20` and `5de9f8b` on the lcft-20 branch, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`; 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -1598,6 +1598,37 @@ so the `\leanok`s are earned.
 `change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated
 removable, untouched). Frontier on `c07fa13`: 83 → 81 (−2). `annotations.json` is unchanged and
 consistent.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `e75d673`; verdict approve)
+
+**Scope.** The worker merged `main` at `872c9e9` (lcft-13, `Foundations.Layers` −3) into the branch
+(`e75d673`). `origin/main` = `872c9e9` = the merge base, so `git diff origin/main...HEAD` is exact.
+The code delta is still only `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4)
+and the three `\leanok`s in `content.tex`. No signature changed, no helper added. The resolution
+follows the recipe: baseline **78** (80 − 2, via `sorry_census.py --set-baseline`), dashboard
+regenerated (78 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `e75d673`: `LOCAL-CFT GATE PASS`. 324 decls swept, 87 reach
+`sorryAx`, every sorry anchored, 75 linter notices (the `sorry` echo). Census 78 = baseline 78, so
+the ratchet is tight. `dashboard/generate.py` regenerates byte-identically. The Part I mirror
+matches it (78 / 13; strict 0; soft 4, i.e. lcft-13's `convert` in `isDiscrete_unitsRep` joins
+the three earlier `change`s; all four annotated removable).
+
+**Statements / proofs (re-checked on the merged tree).** Unchanged from the entries above.
+`isInvariant_integer : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]` is exactly
+`thm:integer-isInvariant`. `mem_stabilizer_maximalIdeal` (every `σ` stabilises `𝓂[L]`) is exactly
+the stabiliser claim of `def:gal-residue-hom`. Both proofs are short and honest. They use no
+`simp`, `erw`, `change` or `set_option`, and neither assumes its conclusion.
+
+**Merge note.** Local `main` has moved again, to `eb04a75` (lcft-10, baseline 76). `git merge-tree
+main HEAD` gives **textual conflicts only** in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`; Lean and blueprint merge cleanly. Resolve the same way:
+`sorry_census.py --set-baseline` (expected **74** = 76 − 2), regenerate the dashboard, keep both
+sides' Part III entries, re-sync the mirror.
+
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 4 → 4 (all inherited
+from `main`, annotated removable, untouched). Frontier on `872c9e9`: 80 → 78 (−2).
+`annotations.json` is unchanged and consistent.
 
 ### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `origin/main` = `0583c5b` (verdict approve)
 
