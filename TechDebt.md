@@ -36,11 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-52 worker at the merge of local `main` `37d5b65` (after
-`lcft-23-unramified-of-degree`) into the lcft-52 branch `bfd26e2`; dashboard regenerated on the
-merged tree. Census 43 = 44 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-23's
-Unramified.MaximalUnramified 9 → 5 already on `main`). The baseline was a true conflict (47 vs 44)
-and was re-derived on the merged tree → 43. Soft 13 = 8 on `main` + 5 (lcft-52, InvariantMap.Order).
+*Last synced: 2026-10-30 by the reviewer at the re-review of the lcft-52 branch `270dbc8` (the
+worker merge of `main` `37d5b65`, after `lcft-23-unramified-of-degree`); dashboard regenerated on the
+merged tree with no diff. Census 43 = 44 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-23's
+Unramified.MaximalUnramified 9 → 5 already on `main`). Baseline 43 (re-derived at the merge after the
+47 vs 44 conflict). Soft 13 = 8 on `main` + 5 (lcft-52, InvariantMap.Order).
 Modules scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -5279,6 +5279,41 @@ soft 13 = 8 on `main` + 5 (lcft-52). Strict 0 → 0.
 **Gate.** Run by the worker on the merged tree: `LOCAL-CFT GATE PASS`. 518 decls swept, 52 reach
 `sorryAx`. Census 43 ≤ baseline 43. Anchoring and naming OK; 41 standard-linter notices, all
 `declaration uses 'sorry'`. `generate.py` reproduces `SUMMARY.md` with no diff.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-23; verdict approve)
+
+**Scope.** Branch head `270dbc8` is the worker merge of `main` `37d5b65` (lcft-23) into the approved
+branch `bfd26e2`. `origin/main` now equals local `main` (`37d5b65`), so `origin/main...HEAD` is
+exactly the seven lcft-52 files: `InvariantMap/Order.lean`, `content.tex`, `SUMMARY.md`,
+`annotations.json`, the baseline, the task file and this ledger. Merge-only checks:
+`git diff 1ec9460 HEAD -- LocalClassFieldTheory/InvariantMap/Order.lean` is empty, so the Lean is
+still the approved revision. lcft-23 touched only `Unramified/MaximalUnramified.lean`, which
+`InvariantMap/Order.lean` does not depend on for this proof.
+
+**Gate.** Re-run by the reviewer on `270dbc8`: `LOCAL-CFT GATE PASS`. 518 decls swept, 52 reach
+`sorryAx`, none of them lcft-52's. Census 43 ≤ baseline 43. Anchoring and naming OK; 41
+standard-linter notices, all `declaration uses 'sorry'`. A scratch `#print axioms` gives
+`[propext, Classical.choice, Quot.sound]` for `LocalField.exists_tateTrivial_unitsSubgroup`,
+`groupCohomology.tateTrivial_of_isComplete_filtration` and
+`LocalField.NormalBasisLatticeBound.exists_normalBasisUnits_limit`. `generate.py` leaves the tree
+clean.
+
+**Checks (Lean unchanged, re-confirmed).** The statement is still the scaffold's, and it matches
+`thm:exists-tateTrivial-units-subgroup`: an open, finite-index, Galois-stable
+`Subrepresentation (integerUnitsRep K L).ρ` with CFT_clean's `groupCohomology.TateTrivial`
+(`Ĥ^q(H, V) = 0` for all `H ≤ G`, `q ∈ ℤ`). The stack is CFT_clean's
+(`tateTrivial_of_groupCohomology_vanishing`, `tateTrivial_of_isInduced`) plus lcft-34's
+`isZero_of_isComplete_filtration`. There is no copying and no Lubin–Tate. No helper is sorried, so
+the `\leanok` on the node and its proof is earned.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 13 → 13.** For the whole task against
+`main@37d5b65`: strict 0 → 0, soft 8 → 13 (+5, all in `InvariantMap.Order` and annotated: four
+`removable:false` idiomatic `convert` closers, plus the removable `change` in
+`exists_tateTrivial_unitsSubgroup`). The `hsq` + `simp only` retirement of
+`InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` is still an open, non-blocking
+worker follow-up, best done via the repo-internal `Subrepresentation.subquotient_apply_mk` (Part IV).
+**Frontier:** 44 → 43 (−1, `InvariantMap.Order` 5 → 4).
 
 ---
 
