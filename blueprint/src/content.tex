@@ -56,12 +56,26 @@ These conventions fix the shape of every Lean declaration named by a node below.
     \texttt{Field.absoluteGaloisGroup K} (which uses the algebraic closure): local fields of
     characteristic $p$ are imperfect, and the Galois correspondence and the identification
     $((\Ksep)^\times)^{\GK} = K^\times$ need a Galois extension.
-  \item \emph{Finite extensions} are realised inside an ambient separable closure $\Omega$ of $K$
-    (\texttt{[IsSepClosure K} $\Omega$\texttt{]}) as \texttt{IntermediateField K} $\Omega$; composita are suprema of
-    intermediate fields. A finite extension carries the unique extension of the valuation
-    (Definition~\ref{def:extension-valuation}) and is again a local field
-    (Theorem~\ref{thm:finite-ext-local-field}). For the formation module $\Omega = \Ksep$ and the
-    base field ranges over the fixed fields $F_U$ of open subgroups $U \le \GK$.
+  \item \emph{Finite extensions.} A finite extension $L/K$ carries the unique extension of the
+    valuation (Definition~\ref{def:extension-valuation}) and is again a local field
+    (Theorem~\ref{thm:finite-ext-local-field}). In Lean (scaffold, task lcft-01) a finite
+    extension is a field \texttt{L : Type} carrying its \emph{own} local-field structure
+    \texttt{[ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]} together with
+    \texttt{[Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]}; definitions only ask
+    for the part of this structure they use. Such a structure exists and is unique
+    (Theorems~\ref{thm:finite-ext-local-field}, \ref{thm:extension-valuation-unique}), so stating
+    a result for an arbitrary compatible structure loses no generality, and it is how towers
+    $K\subseteq L\subseteq M$ are stated (with \texttt{IsScalarTower}). The algebra
+    $\OO_K\to\OO_L$ is Mathlib's \texttt{Valuation.HasExtension} one, fed by
+    \texttt{ValuativeExtension.hasExtension\_valuation}.
+    A \emph{compositum} $N = LM$ is encoded by scalar towers $K\to L\to N$, $K\to M\to N$ and the
+    hypothesis that the images of $L$ and $M$ generate $N$ over $K$; the unramified extension
+    $K_n$ is represented by any unramified $M/K$ of degree $n$ (all are $K$-isomorphic to $K_n$,
+    Theorem~\ref{thm:unramified-of-degree}). Extensions inside an ambient separable closure
+    $\Omega$ (\texttt{[IsSepClosure K} $\Omega$\texttt{]}) are \texttt{IntermediateField K}
+    $\Omega$ (used for $K_n$ and $\Knr$). For the formation module $\Omega = \Ksep$ and the base
+    field ranges over the fixed fields $F_U$ of open subgroups $U \le \GK$, with the algebra
+    $F_U\to F_V$ ($V\le U$) given by inclusion (\texttt{SeparableClosure.fixedFieldAlgebra}).
   \item \emph{Cohomology.} The profinite layer groups are CFT\_clean's
     \texttt{ClassFieldTheory.layerCohH1}/\texttt{layerCohH2}/\texttt{layerInf}/\texttt{layerRes}
     and the profinite Tate groups are \texttt{ContinuousCohomology.tateProfinite}; nothing here
@@ -188,18 +202,22 @@ $\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$.
 
 \begin{definition}[Extension of the valuation to a finite extension]
 \label{def:extension-valuation}
-\lean{LocalField.valuativeRelOfFinite}
+\lean{LocalField.valuativeRelOfFinite, LocalField.valuativeExtension_valuativeRelOfFinite, ValuativeExtension.hasExtension_valuation}
 \uses{def:local-field}
 For a finite extension $L/K$ there is a valuative relation on $L$ extending that of $K$
-(the one given by $|x|_L = |\Nm_{L/K}(x)|_K^{1/[L:K]}$).
+(the one given by $|x|_L = |\Nm_{L/K}(x)|_K^{1/[L:K]}$); that it extends the relation of $K$ is
+\texttt{valuativeExtension\_valuativeRelOfFinite}. Any valuative extension $K\to L$ makes the
+canonical valuation of $L$ an extension of that of $K$ (\texttt{Valuation.HasExtension}), which
+provides Mathlib's algebra $\OO_K\to\OO_L$.
 \end{definition}
 
 \begin{theorem}[Uniqueness of the extension]
 \label{thm:extension-valuation-unique}
-\lean{LocalField.valuativeRel_eq_valuativeRelOfFinite}
+\lean{LocalField.valuativeRel_eq_valuativeRelOfFinite, LocalField.algEquiv_vle_iff}
 \uses{def:extension-valuation}
 Any valuative relation on a finite extension $L$ of $K$ extending that of $K$ equals
-$\mathtt{valuativeRelOfFinite}$. In particular every $K$-automorphism of $L$ preserves it.
+$\mathtt{valuativeRelOfFinite}$. In particular every $K$-automorphism of $L$ preserves it:
+$\sigma x\le_v\sigma y\iff x\le_v y$ (\texttt{algEquiv\_vle\_iff}).
 \end{theorem}
 \begin{proof}
 $K$ is complete; all extensions of a complete absolute value to a finite extension agree.
@@ -412,10 +430,11 @@ multiplication by $a$, $\cyc{aq}\to\cyc{q}$. (CFT\_clean.)
 
 \begin{theorem}[Open subgroups and finite subextensions]
 \label{thm:open-subgroup-fixed-field}
-\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal}
+\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra}
 \uses{thm:krull-galois}
 For $U \le \GK$ open, $F_U/K$ is finite. If $V \le U$ are open with $V$ normal in $U$, then
-$F_V/F_U$ is a finite Galois extension.
+$F_V/F_U$ is a finite Galois extension, for the algebra $F_U\to F_V$ given by inclusion
+(\texttt{fixedFieldAlgebra}).
 \end{theorem}
 
 \begin{definition}[Layer group isomorphism]
@@ -428,18 +447,20 @@ isomorphism $U/V \cong \Gal(F_V/F_U)$.
 
 \begin{theorem}[Layer index]
 \label{thm:layer-index}
-\lean{SeparableClosure.layerIndex_eq_finrank}
+\lean{SeparableClosure.layerIndex_eq_finrank, SeparableClosure.layerIndex_ne_zero}
 \uses{def:layer-galois-equiv, def:layer-cohomology}
-For open $V \le U$, $[U:V] = [F_V:F_U]$; in particular $[U:V] \neq 0$.
+For open $V \le U$, $[U:V] = [F_V:F_U]$; in particular $[U:V] \neq 0$
+(\texttt{layerIndex\_ne\_zero}).
 \end{theorem}
 
 \begin{definition}[Galois-cohomology change-of-layer maps]
 \label{def:galois-units-map}
-\lean{groupCohomology.galoisUnitsMap}
+\lean{groupCohomology.galoisUnitsMap, groupCohomology.galoisRestrictHom}
 \uses{def:galois-units-rep}
 Let $K \subseteq L$ and $K \subseteq M \subseteq N$ be fields with $M/K$ and $N/L$ Galois and
 $M \subseteq N$ compatibly over $K$ (in practice: intermediate fields of $\Omega$ with
-$L \subseteq N$). Restriction $\Gal(N/L)\to\Gal(M/K)$, $\sigma\mapsto\sigma|_M$, together with
+$L \subseteq N$). Restriction $\Gal(N/L)\to\Gal(M/K)$, $\sigma\mapsto\sigma|_M$ (\texttt{galoisRestrictHom}; only
+$M/K$ normal is needed), together with
 the inclusion $M^\times\hookrightarrow N^\times$ form a compatible pair and induce
 \[
   \mathrm{map}^{n}_{M/K \to N/L}\colon H^n(\Gal(M/K), M^\times) \to H^n(\Gal(N/L), N^\times).
@@ -497,10 +518,11 @@ ambient separable closure $\Omega$.
 
 \begin{theorem}[Unramified extensions are generated by roots of unity]
 \label{thm:unramified-splitting-field}
-\lean{LocalField.IsUnramified.isSplittingField}
+\lean{LocalField.IsUnramified.isSplittingField, LocalField.isUnramified_of_isSplittingField}
 \uses{def:unramified, thm:isUnramified-iff, thm:ef-eq-n}
 A finite extension $L/K$ of degree $n$ is unramified iff $L$ is a splitting field of
-$X^{q^n} - X$ over $K$, i.e.\ $L = K(\mu_{q^n-1})$.
+$X^{q^n} - X$ over $K$, i.e.\ $L = K(\mu_{q^n-1})$ (the two directions are
+\texttt{IsUnramified.isSplittingField} and \texttt{isUnramified\_of\_isSplittingField}).
 \end{theorem}
 \begin{proof}
 Hensel's lemma lifts the $(q^n-1)$-th roots of unity of the residue field $\ell = \mathbb{F}_{q^n}$;
@@ -539,7 +561,7 @@ unique. (Mathlib.)
 
 \begin{theorem}[Galois invariants of the integers]
 \label{thm:integer-isInvariant}
-\lean{LocalField.isInvariant_integer}
+\lean{LocalField.isInvariant_integer, LocalField.integerMulSemiringAction, LocalField.integer_smulCommClass}
 \uses{thm:finite-ext-local-field, thm:extension-valuation-unique}
 For $L/K$ finite Galois, $\Gal(L/K)$ acts on $\OO_L$ by ring automorphisms over $\OO_K$, and
 $\OO_L^{\Gal(L/K)} = \OO_K$ (\texttt{Algebra.IsInvariant} $\OO_K$ $\OO_L$ \texttt{Gal(L/K)}).
@@ -551,13 +573,13 @@ $K\cap\OO_L=\OO_K$.
 
 \begin{definition}[Reduction of automorphisms]
 \label{def:gal-residue-hom}
-\lean{LocalField.galResidueHom}
+\lean{LocalField.galResidueHom, LocalField.mem_stabilizer_maximalIdeal}
 \uses{thm:integer-isInvariant, def:stabilizer-hom}
 For $L/K$ finite Galois, every $\sigma\in\Gal(L/K)$ preserves $\OO_L$ and $\mm_L$ and induces
 $\bar\sigma \in \Gal(\ell/k)$. This gives a homomorphism $\Gal(L/K)\to\Gal(\ell/k)$.
 \emph{Defined as} Mathlib's \texttt{Ideal.Quotient.stabilizerHom} $\mm_L$ $\mm_K$
 \texttt{Gal(L/K)} precomposed with $\Gal(L/K)\cong\mathrm{Stab}(\mm_L)=\top$. The stabiliser is
-everything because $\mm_L$ is the unique maximal ideal. The wrapper gives a homomorphism out of
+everything because $\mm_L$ is the unique maximal ideal (\texttt{mem\_stabilizer\_maximalIdeal}). The wrapper gives a homomorphism out of
 $\Gal(L/K)$ itself rather than out of a stabiliser subgroup.
 \end{definition}
 
@@ -574,7 +596,7 @@ $[L:K]=f(L/K)=[\ell:k]$ ($L/K$ is Galois and $e=1$), so it is bijective.
 
 \begin{definition}[Frobenius]
 \label{def:frobenius}
-\lean{LocalField.frobenius, LocalField.isArithFrobAt_frobenius, LocalField.IsUnramified.eq_frobenius}
+\lean{LocalField.frobenius, LocalField.isArithFrobAt_frobenius, LocalField.IsUnramified.eq_frobenius, LocalField.finite_integer_quotient_maximalIdeal}
 \uses{def:arith-frob, thm:integer-isInvariant, def:unramified, thm:gal-residue-bijective}
 For $L/K$ finite Galois, $\Frob_{L/K}\in\Gal(L/K)$ is \emph{defined as} Mathlib's
 \texttt{arithFrobAt} $\OO_K$ \texttt{Gal(L/K)} $\mm_L$. So $\Frob_{L/K}(x) \equiv x^q \pmod{\mm_L}$
@@ -632,11 +654,12 @@ $\Knr = \bigcup_n K_n \subseteq \Ksep$ (the supremum of the intermediate fields 
 
 \begin{theorem}[$\Gal(\Knr/K)\cong\Zhat$]
 \label{thm:gal-max-unramified}
-\lean{LocalField.frobeniusMaximalUnramified, LocalField.galMaximalUnramifiedEquivZHat}
+\lean{LocalField.frobeniusMaximalUnramified, LocalField.galMaximalUnramifiedEquivZHat, LocalField.galMaximalUnramifiedEquivZHat_frobenius}
 \uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum}
 $\Knr/K$ is Galois; the Frobenius elements $\Frob_{K_n/K}$ are compatible and define
 $\Frob\in\Gal(\Knr/K)$, and $\Gal(\Knr/K)\cong\varprojlim_n\Z/n\Z = \Zhat$ as profinite groups,
-with $\Frob\mapsto 1$. (Off the critical path: the formation module only uses the finite layers
+with $\Frob\mapsto 1$ (\texttt{galMaximalUnramifiedEquivZHat\_frobenius}; $\Zhat$ is Mathlib's
+profinite completion of $\Z$, written multiplicatively). (Off the critical path: the formation module only uses the finite layers
 $K_n$.)
 \end{theorem}
 
@@ -781,10 +804,14 @@ uniformiser.
 
 \begin{theorem}[Vanishing for complete filtrations]
 \label{thm:complete-filtration}
-\lean{groupCohomology.isZero_of_isComplete_filtration}
+\lean{groupCohomology.isZero_of_isComplete_filtration, Subrepresentation.subquotient, Subrepresentation.subquotientRep}
 For a finite group $G$, a $G$-module $M$ with a decreasing filtration
 $M = M^0\supseteq M^1\supseteq\cdots$ by $G$-submodules such that $M\to\varprojlim_i M/M^i$ is
 bijective, and $n\ge1$: if $H^n(G, M^i/M^{i+1}) = 0$ for all $i$, then $H^n(G,M)=0$.
+In Lean the filtration is \texttt{F :} $\mathbb{N}\to$ \texttt{Subrepresentation M.}$\rho$ (antitone, $F_0=\top$), bijectivity
+is split into separatedness ($\bigcap_i F_i = 0$) and completeness (sequences Cauchy for the
+filtration converge), and the graded pieces are the subquotient representations
+\texttt{Subrepresentation.subquotientRep} $F_i\,F_{i+1}$.
 \end{theorem}
 \begin{proof}
 Successive approximation of a cocycle by coboundaries $f = \partial(c_0+c_1+\cdots)$ with
@@ -893,12 +920,12 @@ is exact. (CFT\_clean.)
 
 \begin{theorem}[Invariants of $L^\times$ under a normal subgroup]
 \label{thm:units-invariants-iso}
-\lean{IsGalois.unitsRepInvariantsIso}
-\uses{def:galois-units-rep}
+\lean{IsGalois.unitsRepInvariantsIso, IsGalois.unitsRepInvariantsIso_inflation}
+\uses{def:galois-units-rep, def:galois-units-map}
 For $L/K$ finite Galois and $H\trianglelefteq\Gal(L/K)$ with fixed field $L^H$, the
 $\Gal(L/K)/H$-module $(L^\times)^H$ is identified with the $\Gal(L^H/K)$-module $(L^H)^\times$
 along $\Gal(L/K)/H\cong\Gal(L^H/K)$; this identification carries inflation to
-$\mathrm{map}_{L^H/K\to L/K}$.
+$\mathrm{map}_{L^H/K\to L/K}$ (\texttt{unitsRepInvariantsIso\_inflation}).
 \end{theorem}
 
 \begin{theorem}[An order bound from cyclic layers]

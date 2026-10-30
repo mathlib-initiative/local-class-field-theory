@@ -10,6 +10,22 @@ module
 -- placed before the imports makes the `public import` an "invalid 'import' command". The working
 -- idiom (CFT.lean / Mathlib): `module`, then imports, then the docstring.
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
+public import LocalClassFieldTheory.Foundations.Basic
+public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
+public import LocalClassFieldTheory.Foundations.Layers
+public import LocalClassFieldTheory.Unramified.Basic
+public import LocalClassFieldTheory.Unramified.MaximalUnramified
+public import LocalClassFieldTheory.GroupCohomology.Filtration
+public import LocalClassFieldTheory.GroupCohomology.Galois
+public import LocalClassFieldTheory.GroupCohomology.OrderBound
+public import LocalClassFieldTheory.UnitsCohomology.Basic
+public import LocalClassFieldTheory.InvariantMap.Unramified
+public import LocalClassFieldTheory.InvariantMap.Order
+public import LocalClassFieldTheory.InvariantMap.Basic
+public import LocalClassFieldTheory.Hilbert90
+public import LocalClassFieldTheory.Compatibility
+public import LocalClassFieldTheory.FormationModule
+public import LocalClassFieldTheory.Reciprocity
 
 /-!
 # Local Class Field Theory
@@ -24,7 +40,20 @@ and feeds it to the *abstract* class-formation machinery proved sorry-free in `C
 The abstract core is reused read-only from CFT_clean; nothing here redefines it. Content modules
 are added under `LocalClassFieldTheory/` by the development swarm, blueprint-first.
 
-This root module currently re-exports the CFT_clean class-formations aggregator, proving the
-dependency wiring compiles against the pinned toolchain. Spine modules will be added to this
-aggregator as they land.
+This root module re-exports the CFT_clean class-formations aggregator and every spine module,
+so that the gate's honesty sweep sees the whole development. The spine follows the blueprint
+(`blueprint/src/content.tex`) chapter by chapter:
+
+* 0 Foundations: `Foundations.Basic` (local fields, finite extensions, `e`, `f`, unramified),
+  `Foundations.GaloisUnitsMap` (change-of-layer maps), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ` and the
+  layer bridge to CFT_clean);
+* 1 Unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
+* 2 Units cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
+  `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
+* 3 Unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
+* 4 General invariant map: `InvariantMap.Order`, `InvariantMap.Basic`;
+* 5 Hilbert 90: `Hilbert90`;
+* 6 Compatibility squares: `Compatibility`;
+* 7 The local formation module: `FormationModule`;
+* 8 Deliverables: `Reciprocity`.
 -/
