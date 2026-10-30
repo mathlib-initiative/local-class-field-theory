@@ -36,8 +36,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` (after lcft-14 and lcft-33) into task
-`lcft-11-extension-valuation` (`8285f7a`); dashboard regenerated after the merge. Modules scanned:
+*Last synced: 2026-10-30, task `lcft-11-extension-valuation` at merge commit `bd13775` (branch
+`8285f7a` + `main` `0583c5b`, after lcft-14 and lcft-33); dashboard regenerated at re-review. Modules scanned:
 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -65,7 +65,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -855,6 +855,25 @@ regenerated, mirror re-synced. Soft debt is lcft-14's 2 annotated `change`s in
 
 **Lesson.** A round trip is cheap when the request is exact text verified in a scratch build. It
 cost the worker one small commit and the reviewer one diff read.
+
+### 2026-10-30 — task lcft-11-extension-valuation (post-merge re-review; verdict approve)
+
+**Scope.** Merge commit `bd13775`. The branch now contains `origin/main` (`0583c5b`), so
+`git diff origin/main...HEAD` is the true contribution again. The Lean, blueprint and task-file
+diff is the same as at `8285f7a`. The merge only touched `TechDebt.md`, `dashboard/SUMMARY.md`
+and `scripts/.sorry-baseline`, and it did so as the previous entry asked.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 296 decls swept, 99 reach `sorryAx`,
+every sorry anchored, no umbrella namespace, 84 linter notices (the `sorry` echo). A direct
+`#print axioms` on all 10 decls of the three `\leanok` nodes plus the 4 helpers gives only
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s are earned. Frontier at merge: 92 on
+`main` → 87 (`.sorry-baseline` 87, dashboard 87). That is the −5 of this task.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced.
+**Debt added:** 0. **Debt removed:** 0 in this pass. The 3 soft `change`s were already retired
+at `8285f7a`. **Net delta over the task:** strict 0 → 0, soft 0 → 0 for lcft-11's decls. Repo soft
+total is 2, both lcft-14's in `Foundations.Layers`. Frontier −5. `annotations.json` is unchanged and
+consistent: it holds only the two lcft-14 items.
 
 ---
 
