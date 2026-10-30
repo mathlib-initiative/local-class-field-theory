@@ -1,4 +1,20 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal": {
+      "removable": true,
+      "note": "Soft. `change x = τ (τ⁻¹ x)` inside the `hinv` step only unfolds `τ'.1` (τ' := (fixingSubgroupEquiv F_U).symm τ) back to `τ`. Reviewer-verified (scratch copy of Layers.lean, lcft-14 build): replacing `change x = τ (τ⁻¹ x)` and the following `rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]` with `exact (τ.apply_symm_apply x).symm` elaborates.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank": {
+      "removable": true,
+      "note": "Soft. `change (V : Subgroup G_K).relIndex U = _` only unfolds CFT_clean's `layerIndex`. Reviewer-verified (same scratch copy): `rw [layerIndex]` in its place elaborates and the rest of the proof is unchanged.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.GroupCohomology.Galois::change::mem_unitsInvariants_iff": {
+      "removable": true,
+      "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
+      "date": "2026-10-30"
+    }
+  }
 }

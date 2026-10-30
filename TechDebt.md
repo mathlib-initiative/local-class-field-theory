@@ -36,13 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-50-units-invariants-iso` at commit `9205497`. The
+branch is based on `6aea136`, but local `main` has since moved to `5349243` (lcft-14). The table
+below is therefore the dashboard **regenerated on a trial merge of `9205497` into `5349243`**: the
+state `main` will have once this lands. The branch's own committed `dashboard/SUMMARY.md` shows the
+pre-lcft-14 view (frontier 96, soft 1) and will conflict with `main`'s copy. Regenerate it at merge
+time; do not hand-merge it. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry
+sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 91 | 15 | Foundations.Basic 15 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 8 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.Galois 2 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,13 +55,21 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 3 | 2 | Foundations.Layers 2 · GroupCohomology.Galois 1 | — |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):** strict: none. Soft (all three removable, all
+annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
+- `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
+  step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
+  `rw` with `exact (τ.apply_symm_apply x).symm`.
+- `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank`. Here
+  `change (V : Subgroup G_K).relIndex U = _` only unfolds `layerIndex`. Use `rw [layerIndex]`.
+- `LocalClassFieldTheory.GroupCohomology.Galois::change::mem_unitsInvariants_iff` (lcft-50). In
+  the `←` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep` action into
+  `Additive.ofMul (σ • ·)`. Replace the four lines `change …; apply Additive.toMul.injective; ext;
+  simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`.
+
+(The two lcft-01 soft `change`s were retired in `a4f39be`; see Part II "Soft debt".)
 
 Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
@@ -281,6 +293,27 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+
+- **Unfolding a definition: use `rw [foo]`, and use the `apply_symm_apply` family for equivalence
+  coercions.** lcft-14 added two soft `change`s, one of each kind. `change (V).relIndex U = _`
+  only unfolds CFT_clean's `layerIndex`. `change x = τ (τ⁻¹ x)` only rewrites the coercion of
+  `(fixingSubgroupEquiv F).symm τ` back to `τ`. The reviewer checked both replacements against
+  the lcft-14 build: `rw [layerIndex]` for the first, and `exact (τ.apply_symm_apply x).symm` for
+  the second, which also drops a `rw` step. Next time, before writing `change`, ask whether the
+  goal differs only by a definition (then `rw [def]` or `unfold`) or only by an
+  `Equiv.symm`/coercion round trip (then `apply_symm_apply`/`symm_apply_apply`).
+
+- **`Rep` carriers block `simp`/`ext`, but not `exact`.** For `Rep.ofAlgebraAutOnUnits K L`
+  (`= Rep.ofMulDistribMulAction Gal(L/K) Lˣ`), the goal `(A.ρ.comp H.subtype) h x = x` lives in the
+  carrier `↑A`. That carrier is defeq to `Additive Lˣ`, but `ext` finds no extensionality lemma for
+  it. `simp` also leaves `(ρ.comp H.subtype) h x` unreduced, because Mathlib's
+  `Rep.ofMulDistribMulAction_ρ_apply_apply` is stated over `Additive G` and does not fire through
+  the `MonoidHom.comp`. lcft-50 used a `change` to get past this. The reviewer checked a term
+  that elaborates without it: `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`. Here
+  `Units.ext` takes the field-level equation `σ x = x` directly, by defeq. Next time: if the goal
+  is an equation in a `Rep` carrier, build the term
+  `Additive.toMul.injective (Units.ext _)` (or `Subtype.ext _`) and let unification do the
+  unfolding. Do not restate the goal.
 
 ### respectTransparency & reducibility seams
 
@@ -627,6 +660,89 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-14-layer-galois (review; verdict approve)
+
+**Scope.** Worker commit `c2ad5a6`, on top of local `main` (`6aea136`). `origin/main` is stale at
+`4b98c58`, so the review diffed against `main...HEAD`. Changes: proofs of the five node-0 sorries
+in `Foundations/Layers.lean` (`finiteDimensional_fixedField`, `isGalois_fixedField_of_normal`,
+the bijectivity field of `layerMulEquiv`, `layerIndex_eq_finrank`, `layerIndex_ne_zero`);
+`\leanok` on `thm:open-subgroup-fixed-field`, `def:layer-galois-equiv` and `thm:layer-index`;
+baseline, dashboard, task notes. **No statement changed.** Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (284 decls swept, 117 reach `sorryAx`). Frontier: **98 → 93**.
+
+**Checks.** The reviewer ran `#print axioms` in a scratch file (not committed) on all seven
+`\lean{}` names of the three nodes. All depend only on `propext`/`Classical.choice`/`Quot.sound`,
+so the `\leanok`s are earned. The proofs use only Mathlib's infinite Galois correspondence
+(`InfiniteGalois.fixingSubgroup_fixedField`, `isOpen_iff_finite`, `normal_iff_isGalois`,
+`finrank_eq_fixingSubgroup_index`, `AlgEquiv.restrictNormalHom_surjective`) and the tower law.
+Nothing is assumed. `layerMulEquiv` is still the explicit restriction map: only its `sorry`
+bijectivity proof was filled, so the value is not an arbitrary iso. No new linter warnings in
+the module beyond the frontier's `declaration uses 'sorry'`.
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** strict none. Soft: +2 `change` (`Foundations.Layers::change::isGalois_fixedField_of_normal`,
+`Foundations.Layers::change::layerIndex_eq_finrank`). Both are removable, with replacements
+checked against the build (Part II "Soft debt") and annotated. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 0 → +2. This does not block approval, because soft debt is
+excluded from the strict total. It is a follow-up for the next contributor to touch `Layers.lean`.
+
+**Watch item (not this diff's debt).** A *standalone* copy of `Layers.lean` compiled with
+`lake env lean` fails with a `typeclass` heartbeat timeout (`MulAction F_U F_W`). The failure is
+at the statement of the pre-existing sorried inflation-compatibility lemma near line 366, and it
+happens both with and without this diff's edits. The in-tree `lake build` is green. If that lemma's
+proof task hits the same timeout in-tree, look first at the three stacked `letI := fixedFieldAlgebra …`
+instances. Do not add a heartbeat bump.
+
+**Lesson.** The worker's route (`fixingSubgroup_fixedField` on `⟨U, U.isClosed⟩`, then the
+finite-level lemma) is the general pattern for transporting a subgroup statement to a fixed-field
+statement in this repo. The next layer tasks (`lcft-16`, `lcft-17`) can reuse it as is.
+
+### 2026-10-30 — task lcft-50-units-invariants-iso (review; verdict approve)
+
+**Scope.** Worker commit `9205497`, on top of `6aea136`. `origin/main` is stale, and local `main`
+has meanwhile gained lcft-14 (`c2ad5a6`, `5349243`), so the review diffed against `main...HEAD`.
+It fills both node-4-leaf sorries in `GroupCohomology/Galois.lean`:
+- `IsGalois.unitsRepInvariantsIso` is now the explicit `Rep.mkIso` of the ℤ-linear equivalence
+  `unitsInvariantsLinearEquiv` (`x ↦ x` into `(Lᴴ)ˣ`, with the inclusion as inverse).
+  Equivariance comes from `AlgEquiv.restrictNormal_commutes`.
+- `IsGalois.unitsRepInvariantsIso_inflation` follows from `groupCohomology.map_comp` and
+  `map_congr`. Both components close by `rfl`.
+
+There are two new sorry-free helpers, `mem_unitsInvariants_iff` and `unitsInvariantsLinearEquiv`.
+Both are added to the node's `\lean{}`. `\leanok` is set on `thm:units-invariants-iso` and on its
+new `proof`. **No signature changed.** Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (293
+decls swept, 127 reach `sorryAx`). Frontier on the branch: **98 → 96 (−2)**.
+
+**Checks.**
+- *Axioms.* `#print axioms` in a scratch file (not committed) on all four `\lean{}` names gives
+  `propext`/`Classical.choice`/`Quot.sound` only, so the `\leanok` is earned.
+- *Value.* The iso is the blueprint's construction ("`x ↦ x`, inverse the inclusion"), not a
+  `Classical.choice` iso. This is the sorry-valued-data rule of Part II.
+- *Faithfulness.* The statement was pinned in lcft-01 and is unchanged. The new `proof` text in
+  `content.tex` matches the Lean route.
+- *Copying.* None found: no kbuzzard text, no Lubin–Tate.
+
+**Dashboard at review.** Regenerated on the branch: frontier 96, soft 1, identical to the committed
+copy. Regenerated on a trial merge into `main` `5349243`: frontier 91, soft 3. The mirror is synced
+to the trial merge.
+- **Debt added:** strict none. Soft: +1 `change`
+  (`GroupCohomology.Galois::change::mem_unitsInvariants_iff`). It is removable, and the replacement
+  was checked against the build (Part II, "`Rep` carriers"). It is annotated `removable:true`.
+- **Debt removed:** none.
+- **Net delta:** strict 0 → 0, soft +1. Soft debt does not block approval (lcft-14 precedent).
+
+**Merge note.** The branch conflicts with `main` in `scripts/.sorry-baseline` (96 vs 93) and in
+`dashboard/SUMMARY.md`. The correct merged baseline is **91**: the trial merge plus
+`sorry_census.py` give 91. Regenerate `SUMMARY.md` after the merge. This file and
+`annotations.json` were written on top of `main`'s versions. They are supersets of `main`'s, so if
+they conflict, take this branch's copy.
+
+**Lesson.** A finite Galois descent statement for `Rep` modules is cheap when the value is built
+by hand. Membership in the invariants reduces to `mem_fixedField_iff`. The `Rep.mkIso`
+equivariance closes by `restrictNormal_commutes`. The cohomology compatibility is
+`map_comp` + `map_congr` with `rfl` components. Next time, try that last pattern first for any
+"identification carries inflation to the change-of-layer map" lemma (`lcft-16`/`lcft-17`).
 
 ---
 
