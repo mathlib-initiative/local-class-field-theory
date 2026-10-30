@@ -36,16 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the reviewer review of `205563b` (lcft-36, on top of the approved
-lcft-35 branch `8bd117f`); dashboard regenerated on the branch head (byte-identical). Census 36 =
-41 on `main@07406e9` − 3 (lcft-35) − 2 (lcft-36), UnitsCohomology.Basic 6 → 1 (only
-`norm_units_surjective`, lcft-37, remains). Baseline tightened to 36. Soft 17 = 14 on `main` + 3
-(lcft-35, UnitsCohomology.Basic); lcft-36 adds none. Modules scanned: 17 (root aggregator + 16
-content modules; 7 carry sorries).*
+*Last synced: 2026-10-30, at the reviewer review of `0737f65` (lcft-37, on top of the approved
+lcft-36 ledger commit `47e25eb`); dashboard regenerated on the branch head (byte-identical). Census
+35 = 36 − 1 (lcft-37); UnitsCohomology.Basic 1 → 0 (the module is now sorry-free). Baseline
+tightened to 35. Soft 19 = 17 + 2 (lcft-37, `UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`).
+Modules scanned: 17 (root aggregator + 16 content modules; 6 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 36 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 1 | n/a |
+| sorries (frontier) | 35 | 6 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,12 +53,30 @@ content modules; 7 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 17 | 7 | InvariantMap.Order 5 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 19 | 7 | InvariantMap.Order 5 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
-`dashboard/annotations.json`. The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
-`UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight keys) are all
-removable, each with a reviewer-verified replacement:
+**Open debt items (`module::marker::decl`):** strict: none. Soft: nineteen sites, all annotated in
+`dashboard/annotations.json`. The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
+and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
+keys) are all removable, each with a reviewer-verified replacement:
+- `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`
+  (lcft-37, `0737f65`; 2 sites). **Reviewer-verified removable** (scratch copy, `lake env lean`
+  with the lakefile options, no warnings, proof still axiom-clean):
+  - `hv`: `change σ.1 (algebraMap K L ↑↑u) = algebraMap K L ↑↑u` only unfolds the restricted
+    `integerUnitsRep` action on `ofMul v`. Delete it and close with
+    `exact σ.1.commutes ((u : 𝒪[K]) : K)`.
+  - `change … at hw'`: restates `toMul (∑ d, A.ρ d w)` on the `Additive 𝒪[L]ˣ` carrier. A plain
+    `rw [toMul_sum] at hw'` **fails**: the sum lives on the `Rep.res` carrier `↑A`, and the motive
+    is not type-correct at implicit transparency. Replacement: prove the product identity on the
+    `Additive` carrier first, `have hs := congrArg (fun x : 𝒪[L]ˣ => ((x : 𝒪[L]) : L))
+    (toMul_sum Finset.univ fun g : (⊤ : Subgroup Gal(L/K)) => (Additive.ofMul (g.1 • w0) :
+    Additive 𝒪[L]ˣ))`, `simp only [Units.coe_prod, toMul_ofMul] at hs`, `push_cast at hs`. Then,
+    after `apply (algebraMap K L).injective; rw [Algebra.norm_eq_prod_automorphisms]`, finish with
+    `exact (Fintype.prod_equiv Subgroup.topEquiv.symm.toEquiv _ _ fun σ => rfl).trans
+    (hs.symm.trans hw')`. The carrier defeq is absorbed by `trans` at default transparency. This is
+    the same pattern as `FiniteField.tateTrivial_units`.
+
+  Open as a worker follow-up.
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
   (lcft-35, `2ce2add`; 3 sites). They are the kernel, action and residue-action goals of
   `subquotientEquivOfSurjective`. Each `change` restates `unitsFiltrationGradedSuccHom … x` as
@@ -741,6 +758,15 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   The worker measured that `obtain ⟨v, rfl⟩` on the `Rep.res` carrier **times out in whnf**. The
   reviewer measured that the ascribed `let` needs no preceding `change` and works on both the
   `G_K`-carrier and the `Rep.res`-carrier (lcft-13). Next time, start with the ascribed `let`.
+- **`rw [toMul_sum]` on a `Rep.res` carrier fails; instantiate the lemma on the `Additive` carrier
+  and `trans` it in (lcft-37).** In `norm_units_surjective`, `hw' : ↑↑(toMul (∑ d, A.ρ d w)) = …`
+  has its sum on `↑A`. `rw [toMul_sum] at hw'` reports "motive is not type-correct at implicit
+  transparency", so the worker restated `hw'` with a 3-line `change`. Reviewer-verified
+  alternative: `have hs := congrArg (fun x : 𝒪[L]ˣ => ((x : 𝒪[L]) : L)) (toMul_sum Finset.univ
+  fun g => (Additive.ofMul (g.1 • w0) : Additive 𝒪[L]ˣ))`, then `simp only [Units.coe_prod,
+  toMul_ofMul] at hs; push_cast at hs`, and close with `….trans (hs.symm.trans hw')`. Default-
+  transparency unification in `trans` crosses the carrier seam. This is the same mechanism as the
+  `FiniteField.tateTrivial_units` replacement (`exact (LinearMap.sum_apply …).trans …`).
 - **Units out of fixed points.** To lift a fixed unit `v` of `Kˢᵉᵖ` to `Kˣ` (or `F_Uˣ`), prove `v`
   and `v⁻¹` fixed (`Units.val_inv_eq_inv_val, map_inv₀`), lift both
   (`InfiniteGalois.mem_range_algebraMap_iff_fixed`, or `mem_fixedField_iff`), and build the unit
@@ -5763,6 +5789,44 @@ needs no new key. **Net delta of this contribution:** strict 0 → 0, soft 17 �
 **Net delta vs `main@07406e9`:** strict 0 → 0, soft 14 → 17 (+3, all lcft-35).
 **Frontier:** 38 → 36 (−2, lcft-36); 41 → 36 vs `main`. lcft-35 follow-up (d) (anchored
 antitone/complete/separated clauses) is discharged by this task.
+
+---
+
+### 2026-10-30 — task lcft-37-norm-units-surjective (review; verdict approve)
+
+**Scope.** Worker commit `0737f65` on top of the approved lcft-36 branch head `47e25eb`
+(`git diff origin/main...HEAD` = this commit alone). Files: `UnitsCohomology/Basic.lean` (+39/−2,
+the proof of `IsUnramified.norm_units_surjective` only), `content.tex` (`thm:norm-units-surjective`
+gets `\leanok` and a new `\leanok` proof env), baseline 36 → 35, `SUMMARY.md`, the task file.
+
+**Gate.** Re-run by the reviewer on `0737f65`: `LOCAL-CFT GATE PASS` (census 35 ≤ 35; dashboard
+fresh; axiom sweep 570 decls, 44 reach `sorryAx`; anchoring and naming OK; 33 standard-linter
+notices, all `declaration uses 'sorry'`). `#print axioms IsUnramified.norm_units_surjective` by the
+reviewer: `[propext, Classical.choice, Quot.sound]`.
+
+**Checks.** The signature is the scaffold's, unchanged: `∀ u : 𝒪[K]ˣ, ∃ w : 𝒪[L]ˣ,
+N_{L/K} w = u`. This is the substantive (⊇) half of the node's `Nm(𝒪_Lˣ) = 𝒪_Kˣ`; the ⊆ half
+(norms of units are units) is not stated, which is fine for the sole consumer
+(`thm:universal-norms-trivial`). The route matches the new proof env. `Ĥ⁰(⊤, 𝒪[L]ˣ) = 0` comes from
+`tateTrivial_integerUnits` (lcft-36, axiom-clean). CFT_clean's
+`ContinuousCohomology.tateCohomologyZeroIso` presents it as `(𝒪[L]ˣ)^G / N_G`. The image of `u` is
+invariant, hence `N_G w`, and `N_G w = ∏_σ σ w = Nm w` by `Algebra.norm_eq_prod_automorphisms`
+(Galois by `IsUnramified.isGalois`). Every step is proved; nothing rests on an unstated
+assumption. The proof stays on the CFT_clean `TateTrivial`/`tateCohomology` stack, with no copying
+and no Lubin–Tate. Statement faithfulness, stack, copying, genuineness: PASS. Quality: PASS with two
+soft follow-ups. The docstring is present and there are no `set_option`/`erw`/flags. The
+`let : Fintype ↥⊤ := Fintype.ofFinite _` and the `let : MulDistribMulAction …` are load-bearing
+instance plumbing (`tateCohomology` needs `Fintype`; the second fixes the action used by `•`).
+
+**Debt.** Added: 2 soft `change` sites, key
+`UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`, annotated `removable:true`
+with the reviewer-verified replacements above (scratch copy, no warnings). Removed: none.
+**Lesson (Part II "Soft debt").** When `rw [toMul_sum]` (or any `Additive`/`Multiplicative`
+API lemma) fails on a `Rep` carrier `↑A`, do not `change` the hypothesis. Instantiate the lemma on
+the `Additive` carrier with an explicit `f`, push the coercions there, and `trans` it into the
+`Rep`-carrier hypothesis: default-transparency unification crosses the carrier seam. **Net delta of
+this contribution:** strict 0 → 0, soft 17 → 19 (+2). **Frontier:** 36 → 35 (−1).
+`UnitsCohomology.Basic` is now sorry-free.
 
 ---
 
