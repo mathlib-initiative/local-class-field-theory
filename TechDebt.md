@@ -2130,6 +2130,43 @@ removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3. The three soft ite
 line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
 `| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
 
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, eighth review after the worker's merge of `main` through lcft-13 (verdict approve)
+
+**Scope.** Branch head `360a446`. It merges `main` at `872c9e9` (through lcft-13) into the branch.
+`origin/main` is that same commit and is the merge base, so `git diff origin/main...HEAD` is
+exactly this task: `GroupCohomology/OrderBound.lean` (proof plus three private sorry-free helpers
+and the two CFT_clean imports `TateCohomology.InflationRestriction` and `TateCohomology.Sylow`),
+the `\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline 80 → 79, the dashboard, the task
+file and this ledger. `git diff 902eb1a HEAD` on `OrderBound.lean` is empty, so the Lean is still
+the worker's original text. **No signature changed.** The worker resolved the merge as the seventh
+review asked. Both ledgers' log entries are kept, main's Part II notes and soft-debt list
+(including lcft-13's `isDiscrete_unitsRep` `convert`) are kept, the dashboard was regenerated and
+the baseline went to **79** (12 files).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (339 decls swept, 91 reach `sorryAx`;
+census 79 ≤ baseline 79; every sorry anchored; no umbrella namespace; 76 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves the committed `SUMMARY.md`
+byte-identical, and the mirror table above matches it (79/12; strict 0; soft 4 in 2 files:
+Foundations.Layers 3 · GroupCohomology.Galois 1).
+
+**Checks.** Unchanged from the seventh review. The statement was re-read against the node and
+matches it. (i) quantifies over all subgroups, which is equivalent to the node's form (take
+`H = N`). (ii) asks for relative normality, cyclic `H ⧸ N` and `Nat.card H²(H/N, A^N) ∣ relIndex`.
+The `Nat.card` conclusion gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow, cor∘res, degree-2 inf-res), as pinned for this abstract finite-group
+node. The proof is new text, with no kbuzzard text and no Lubin–Tate. It is genuine: the private
+helpers are sorry-free and assume nothing the statement does not give, and the gate's axiom sweep
+confirms the decl is axiom-clean. No tracked marker was added.
+
+**Frontier:** 80 → 79 against `origin/main` (−1). **Debt added:** none. **Debt removed:** none.
+**Net delta:** strict 0 → 0, soft 4 → 4 (lcft-14's two `change`s and lcft-13's `convert` in
+`Foundations.Layers`, lcft-50's `change` in `GroupCohomology.Galois`, all annotated).
+`annotations.json` is unchanged and matches `main`.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
+
 ---
 
 # Part IV — Mathlib TODOs
