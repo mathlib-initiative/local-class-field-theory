@@ -69,7 +69,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 82 at `ec3823a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 82 at `ec3823a`, 80 at `25baa20`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1077,6 +1077,39 @@ unchanged and consistent.
 
 **Merge note.** This branch carries lcft-11. Merge lcft-11 first, or merge this branch as a
 whole. In either order the frontier on `main` should land at 85.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `25baa20`; verdict request_changes)
+
+**Scope.** The worker merged local `main` (`fa5823d`: lcft-50 on top of lcft-11/14/33) into the
+branch (`25baa20`). The pre-merge merge note above is now moot: lcft-11 is on `main`. Measured
+against local `main` (`git diff main...HEAD`), the branch's code delta is still exactly `ec3823a`:
+`Unramified/Basic.lean` (+16/−4), three `\leanok`s, dashboard, task file. Nothing new in Lean. The
+merge resolution of this file's Part I mirror is correct.
+
+**Gate.** Re-run by the reviewer on `25baa20`: `LOCAL-CFT GATE PASS`. 308 decls swept, 92 reach
+`sorryAx`, every sorry anchored, 80 linter notices (the `sorry` echo). A direct `#print axioms` on
+the five decls of `thm:integer-isInvariant` and `def:gal-residue-hom` still gives only
+`[propext, Classical.choice, Quot.sound]` on the merged tree, so both `\leanok`s hold. Census on the
+merged tree: **83** (`main` 85, so −2).
+
+**Finding: ratchet left slack.** `scripts/.sorry-baseline` is still **85** (main's value), but the
+merged census is **83**. The gate only checks `census ≤ baseline`, so it passes, but the ratchet is
+2 loose: a later contribution could add two sorries and the gate would not notice. Every earlier
+merge commit set the baseline to the merged count (`1347c05` → 90, `bd13775` → 87, `5ad54e4` → 85).
+The fix is one line: `python3 scripts/sorry_census.py --set-baseline` (→ 83), then commit. The task
+file's `Census 87 -> 85` note should also say the merged figure (`main` 85 → 83). Sent back as
+`request_changes`. The reviewer may not edit the baseline file.
+
+**Dashboard at review:** regenerated on `25baa20`, byte-identical to the committed copy; mirror
+already in sync (83 / 15 files; strict 0; soft 3).
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 3 → 3 (lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated
+removable, untouched). Frontier on `main`: 85 → 83. `annotations.json` is unchanged and consistent.
+
+**Lesson (process).** When you merge `main` into a proof branch, re-run
+`sorry_census.py --set-baseline` *after* the merge. Both sides lowered the frontier independently,
+so the merged count is below either parent's baseline, and conflict resolution that just "takes
+main's" baseline leaves the ratchet slack.
 
 **Lesson.** When a scaffolded `Algebra.IsInvariant` instance sits over a valuation-integer
 subring, use the two lemmas above. `IsGalois.mem_bot_iff_fixed` plus
