@@ -36,11 +36,12 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-51-card-h2-dvd-abstract` at commit `902eb1a`,
-then re-synced after merging `main` (with `lcft-14`, `c2ad5a6`) into the branch. The
-`SUMMARY.md`/`scripts/.sorry-baseline` conflicts were resolved by regenerating: 92 sorries,
-14 files, matching the earlier post-merge projection. Modules scanned: 17 (root aggregator + 16 content
-modules; 14 carry sorries).*
+*Last synced: 2026-10-30, re-review of task `lcft-51-card-h2-dvd-abstract` at branch head
+`cd1deda` (worker `902eb1a` + merge of `main` through `lcft-14`). The regenerated dashboard is
+byte-identical to the committed copy: 92 sorries, 14 files. `main` has since taken `lcft-33`
+(`69f0a77`, GroupCohomology.Galois 4 → 3). After merging both, the projection is **91 sorries,
+14 files** (Galois 3, OrderBound gone). Regenerate on merge; do not hand-merge the table. Modules
+scanned: 17 (root aggregator + 16 content modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -65,7 +66,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 
 (The two lcft-01 soft `change`s were retired in `a4f39be`; see Part II "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 89 at `cd1deda`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -752,6 +753,36 @@ that the merge is clean.
 `TateCohomology/Sylow.lean` has the whole Sylow-reduction toolkit (Part II, "Finite-group
 cohomology counting"). Next time, grep `CFT/RepresentationTheory/Homological/TateCohomology/`
 before planning an anchored helper.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, re-review after merging `main` (verdict approve)
+
+**Scope.** Branch head `cd1deda`: the worker's `902eb1a`, the first review's ledger commit
+`da31d95`, and a merge of `main` through `lcft-14`. The Lean, blueprint and task diffs against the
+merge base are the same as in the first review. The merge brought in no new code on this branch.
+Gate re-run: `LOCAL-CFT GATE PASS` (299 decls swept, 116 reach `sorryAx`; 89 standard-linter
+notices, all `declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`,
+and `lake env lean` on `OrderBound.lean` reports no warnings.
+
+**Checks.** The statement was re-read against `thm:card-h2-dvd-abstract` and is still faithful
+(same analysis as the first review). The proof route and its CFT_clean lemmas were re-confirmed.
+The whole proof is new text; nothing is copied from kbuzzard and there is no Lubin–Tate. The diff
+adds no tracked marker: no `set_option`, `erw`, `change`/`convert`, flag or seam.
+
+**Dashboard / merge note.** `origin/main` is 4 commits ahead (`lcft-33`). A trial `git merge-tree`
+conflicts only on `TechDebt.md` and `dashboard/SUMMARY.md`, both generated or ledger files. Both
+sides lowered `scripts/.sorry-baseline` 93 → 92, so it merges cleanly but is stale by one. After
+merging, regenerate the dashboard and run `sorry_census.py --set-baseline` (expected 91). Keep both
+ledger log entries (lcft-33's and this one) when resolving.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2 (the
+`lcft-14` `change`s in `Foundations.Layers` are untouched). `annotations.json` is unchanged.
+
+**Further untracked nits** (info; to fold into the next touch of `OrderBound.lean`, together with
+the three from the first review):
+4. In `natCard_H2_dvd_of_isPGroup`, the body after `| _ m ih =>` is not indented. Mathlib style
+   indents the alternative's body, or uses `induction' … with m ih`.
+5. `set Bp := … with hBp`: `hBp` is never used, so drop the `with`.
 
 ---
 
