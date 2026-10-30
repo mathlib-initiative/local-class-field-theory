@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, merge of `main` (post-`lcft-11`, `414f44a`) into task
-`lcft-34-complete-filtration`; dashboard regenerated after the merge and reproduces this table.
+`lcft-34-complete-filtration` (merge commit `b7f7f9a`; re-verified by the reviewer, the dashboard
+regenerated on `b7f7f9a` reproduces this table byte-for-byte).
 Merged deltas on top of `lcft-14`/`lcft-33`: Foundations.Basic −5 (`lcft-11`), Filtration −1
 (`lcft-34`). Baseline tightened to 86 with `sorry_census.py --set-baseline`. Modules scanned: 17
 (root aggregator + 16 content modules; 14 carry sorries).*
@@ -67,7 +68,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 83 at `b7f7f9a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1031,6 +1032,43 @@ the first lcft-34 entry: the unused `[Finite G]` (this needs a statement decisio
 `groupCohomology.inhomogeneousCochains.*` namespacing for the two `d`-lemmas, and the duplicated
 `constructor` branches / `set`→`let`. The task file's `notes:` still quotes the pre-merge census
 ("98 → 97").
+
+### 2026-10-30 — task lcft-34-complete-filtration, re-review after the third `main` merge (verdict approve)
+
+**Scope.** Merge commit `b7f7f9a` (Edison) merges `main` at `414f44a` (post-`lcft-11`) into the
+branch. `origin/main` is stale (`0583c5b`), so `git diff origin/main...HEAD` also shows `lcft-11`'s
+`Foundations/Basic.lean` hunks. Those are already on local `main` and were reviewed there.
+Against local `main` (`git diff main...HEAD`), the branch touches only `Filtration.lean`, the
+`thm:complete-filtration` node, its task file, baseline, `SUMMARY.md` and this file.
+`Filtration.lean` is byte-identical to the approved `74f909b`. `Foundations/` and
+`dashboard/annotations.json` are byte-identical to `main`. The baseline was tightened to **86**
+(the merged census; `main` is at 87), so no slack is left.
+
+**Gate.** Re-run by the reviewer on `b7f7f9a`: `LOCAL-CFT GATE PASS`. Census 86 ≤ baseline 86,
+the dashboard is fresh, the axiom sweep covers 302 decls (98 reach `sorryAx`; none of them is
+in `Filtration`), and anchoring and naming are OK. There are 83 standard-linter notices, all
+`declaration uses 'sorry'`; `Filtration` emits no warnings. Regenerating the dashboard leaves
+no diff.
+
+**Faithfulness and stack, re-checked.** The pinned `isZero_of_isComplete_filtration` is still
+unchanged and still matches `thm:complete-filtration`. Separated plus filtration-Cauchy-convergent
+is equivalent to `M ≅ lim M/Mⁱ`. `F 0 = ⊤`, `Antitone F`, `0 < n` and graded vanishing through
+`subquotientRep` match the node. Mathlib `groupCohomology` of a `Rep` is the right layer for this
+generic finite-group lemma; it is not a profinite-layer statement. Nothing was copied from
+kbuzzard/ClassFieldTheory and there is no Lubin–Tate content.
+
+**Debt.** Added: none. Removed: none. **Net delta: strict 0 → 0, soft 2 → 2.** The two soft items
+are still `lcft-14`'s removable `change`s in `Foundations.Layers`. Frontier (merged branch vs
+`main@414f44a`): **87 → 86** (−1, `Filtration`). The mirror table above is current for `b7f7f9a`.
+
+**Still open (non-blocking, for whoever next touches `Filtration.lean`).** These are quality
+notes 1–3 of the first lcft-34 entry:
+- the unused `[Finite G]`, which needs a statement decision;
+- `groupCohomology.inhomogeneousCochains.*` namespacing for the two `d`-lemmas;
+- the duplicated `constructor` branches, and `set`→`let`.
+
+The task file's `notes:` still quotes the pre-merge census ("98 → 97"); the true merged delta is
+87 → 86.
 
 ---
 
