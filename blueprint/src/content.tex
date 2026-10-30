@@ -561,13 +561,27 @@ Theorem~\ref{thm:units-invariants}).
 
 \begin{theorem}[The bridge is compatible with inflation and restriction]
 \label{thm:layer-coeff-iso-inf-res}
-\lean{SeparableClosure.layerCohH2UnitsIso_inf, SeparableClosure.layerCohH2UnitsIso_res}
+\lean{SeparableClosure.layerCohH2UnitsIso_inf, SeparableClosure.layerCohH2UnitsIso_res,
+  SeparableClosure.layerMulEquiv_mk_apply}
+\leanok
 \uses{thm:layer-coeff-iso, def:galois-units-map}
 For open $W \le V \le U$ normal in $U$, the bridge of Theorem~\ref{thm:layer-coeff-iso} carries
 CFT\_clean's \texttt{layerInf} to the inflation
 $\mathrm{map}_{F_V/F_U\to F_W/F_U}$, and (when also $W \trianglelefteq V$) \texttt{layerRes} to
 the restriction $\mathrm{map}_{F_W/F_U \to F_W/F_V}$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:layer-coeff-iso, def:galois-units-map}
+All four maps are \texttt{groupCohomology.map} of compatible pairs, and the bridge is the inverse
+of the map induced by $(U/V \cong \Gal(F_V/F_U),\ F_V^\times \hookrightarrow C_K^V)$. So it suffices
+that the two composite compatible pairs agree (functoriality \texttt{map\_comp}/\texttt{map\_congr}).
+The coefficient maps are both the inclusion $F_V^\times \hookrightarrow C_K^W$
+(resp.\ $F_W^\times \hookrightarrow C_K^W$). On groups, the class of $\sigma \in U$ (resp.\ $V$)
+goes to $\sigma|_{F_V}$ (resp.\ $\sigma|_{F_W}$) either way: the layer isomorphism sends $\sigma$
+to its restriction (\texttt{layerMulEquiv\_mk\_apply}), and restricting $\sigma|_{F_W}$ further to
+$F_V$ (or regarding it over $F_V$) gives the same automorphism.
+\end{proof}
 
 \begin{definition}[Profinite Tate cohomology; the Brauer group]
 \label{def:brauer-group}

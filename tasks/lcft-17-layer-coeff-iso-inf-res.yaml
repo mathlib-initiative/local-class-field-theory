@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-17-layer-coeff-iso-inf-res
 title: "Node 0 (layer bridge): the bridge isos commute with layer inflation/restriction"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-16-layer-coeff-iso
@@ -65,3 +65,13 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-17): both sorries closed (census 66 -> 64), axiom-clean.
+  Route: every map involved is `groupCohomology.map` of a compatible pair, and the bridge is
+  `(asIso (map e φ 2)).symm`; so each square reduces (via `map_comp`/`map_congr`) to equality of the
+  composite group homs (checked on `QuotientGroup.mk σ`, then pointwise in `Kˢᵉᵖ`) and of the
+  coefficient inclusions (`rfl`). Added sorry-free helper `SeparableClosure.layerMulEquiv_mk_apply`
+  (`layerMulEquiv (mk σ) y = σ y` in `Kˢᵉᵖ`), named in the node's `\lean{}` list; node
+  `thm:layer-coeff-iso-inf-res` is now `\leanok` (statement + new proof env). No new tracked debt.
+  Note: elaborating `(layerCohH2UnitsIso ..).hom ≫ galoisUnitsMap ..` directly is very slow
+  (heartbeat timeout in instance-path defeq); the proofs avoid it by a local abstract lemma
+  (`I.inv ≫ f = g ≫ J.inv → J.hom (f x) = g (I.hom x)`) applied to the `map`-level square.
