@@ -1033,12 +1033,17 @@ by separatedness.
 
 \begin{theorem}[Units are cohomologically trivial]
 \label{thm:units-cohomologically-trivial}
-\lean{LocalField.IsUnramified.tateTrivial_integerUnits}
+\lean{LocalField.IsUnramified.tateTrivial_integerUnits, LocalField.unitsFiltration_zero,
+  LocalField.unitsFiltration_antitone, LocalField.eq_zero_of_forall_mem_unitsFiltration,
+  LocalField.exists_forall_sub_mem_unitsFiltration,
+  groupCohomology.TateTrivial.isZero_groupCohomology_res, groupCohomology.TateTrivial.of_iso_res}
+\leanok
 \uses{def:integer-units-rep, def:tate-trivial, def:unramified}
 For $L/K$ finite unramified, $\OO_L^\times$ is Tate-trivial: $\hat H^q(H,\OO_L^\times)=0$ for
 every subgroup $H\le\Gal(L/K)$ and every $q\in\Z$.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:finite-field-units-trivial, thm:additive-trivial, thm:units-filtration-graded, thm:complete-filtration, thm:tateTrivial-of-vanishing}
 By Theorem~\ref{thm:tateTrivial-of-vanishing} it suffices to show $H^n(H,\OO_L^\times)=0$ for every
 subgroup $H\le G$ and every $n\ge1$.
@@ -1064,11 +1069,21 @@ For $L/K$ unramified, $\Nm_{L/K}(\OO_L^\times)=\OO_K^\times$.
 
 \begin{theorem}[Cohomology of $L^\times$ for unramified $L/K$]
 \label{thm:units-unramified-iso}
-\lean{LocalField.IsUnramified.groupCohomologyUnitsIso}
+\lean{LocalField.IsUnramified.groupCohomologyUnitsIso,
+  LocalField.IsUnramified.isIso_map_unitsShortComplex_g}
+\leanok
 \uses{thm:units-split, thm:units-cohomologically-trivial}
 For $L/K$ unramified and $n\ge1$, $v_L$ induces an isomorphism
 $H^n(G,L^\times)\cong H^n(G,\Z)$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:valuation-ses, thm:units-cohomologically-trivial}
+In the long exact cohomology sequence of $0\to\OO_L^\times\to L^\times\xrightarrow{v_L}\Z\to0$
+the map $H^n(G,L^\times)\to H^n(G,\Z)$ sits between $H^n(G,\OO_L^\times)$ and
+$H^{n+1}(G,\OO_L^\times)$, both zero by Theorem~\ref{thm:units-cohomologically-trivial}; so it is
+injective and surjective. (Equivalently, the sequence splits by Theorem~\ref{thm:units-split}.)
+\end{proof}
 
 % =====================================================================================
 \chapter{The unramified invariant map}
