@@ -36,9 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` (through `lcft-33`, `69f0a77`) into task
-`lcft-51-card-h2-dvd-abstract`; dashboard regenerated after the merge and `scripts/.sorry-baseline`
-re-set to 91. Modules scanned: 17 (root aggregator + 16 content modules; 14 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-51-card-h2-dvd-abstract` at branch head `fb7bcba`
+(the worker's merge of `main` through `lcft-33`, `0583c5b`). The reviewer regenerated the dashboard
+and it was byte-identical to the committed copy; `scripts/.sorry-baseline` is 91. Modules scanned:
+17 (root aggregator + 16 content modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -63,7 +64,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 
 (The two lcft-01 soft `change`s were retired in `a4f39be`; see Part II "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565` and at `cd1deda`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565` and at `cd1deda`, 88 at `fb7bcba`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -825,6 +826,33 @@ the three from the first review):
 4. In `natCard_H2_dvd_of_isPGroup`, the body after `| _ m ih =>` is not indented. Mathlib style
    indents the alternative's body, or uses `induction' … with m ih`.
 5. `set Bp := … with hBp`: `hBp` is never used, so drop the `with`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, third review after the worker's merge of `main` (verdict approve)
+
+**Scope.** Branch head `fb7bcba`, which merges `origin/main` (`0583c5b`, through `lcft-33`) into the
+branch. The merge base is now `origin/main` itself, so `git diff origin/main...HEAD` is exactly
+this task. The Lean, blueprint and task-file content is the same as at `902eb1a`. The merge
+resolved `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (→ 91) as the
+second review asked. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (300 decls swept, 115
+reach `sorryAx`; census 91 ≤ baseline 91; dashboard fresh; 88 standard-linter notices, all
+`declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives `[propext, Classical.choice, Quot.sound]`,
+and `lake env lean` on `OrderBound.lean` prints no warnings.
+
+**Checks.** The statement was re-read against `thm:card-h2-dvd-abstract` and is unchanged from
+the scaffold. It is faithful: (i) is stated for all subgroups, which is equivalent to the node's
+form; (ii) is relative normality plus cyclic quotient plus `Nat.card H² ∣ relIndex`; and the
+`Nat.card` conclusion gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` (Sylow, cor∘res, degree-`n` inf-res), as pinned for this abstract finite-group
+node. The proof text is new: no copying, no Lubin–Tate. The private helpers are sorry-free.
+
+**Frontier:** 92 → 91 against the current `origin/main`. **Debt added:** none. **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2. `annotations.json` is unchanged and
+matches `main`.
+
+**Correction to nit 4 above.** Do not switch to `induction'`. Mathlib now discourages it. The fix
+is to indent the body under `| _ m ih =>`. The five nits stay info-level and untracked; fold them
+into the next edit of `OrderBound.lean`.
 
 ---
 
