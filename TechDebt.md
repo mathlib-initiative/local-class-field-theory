@@ -92,7 +92,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`):
 only `declaration uses 'sorry'` lines remain.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 78 at `8c95b25` on the lcft-13 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -1334,6 +1334,37 @@ To resolve:
 strict 0; soft 4 across 2 files: Foundations.Layers 3, GroupCohomology.Galois 1), both sides' log
 entries kept, mirror re-synced. Lean and blueprint files auto-merged; `annotations.json` needed no
 change.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `7ee9c9e` (verdict approve)
+
+**Scope.** New since the previous approve: the ledger commit `cd486c5` and the merge `8c95b25`
+(local `main` = `7ee9c9e`, lcft-34). `git diff main...HEAD` (merge base `7ee9c9e`) is still
+exactly the lcft-13 work: the three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s
+(`def:units-rep`, `thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, the one
+`convert` annotation, the baseline and the task file. `origin/main` (`0583c5b`) still lags local
+`main`, so `git diff origin/main...HEAD` also shows lcft-11/-34/-50 work; that is not this task's
+diff. The reviewer re-ran the gate: `LOCAL-CFT GATE PASS` (322 decls swept, 93 reach `sorryAx`;
+census 81 ≤ baseline 81; dashboard fresh; every sorry anchored; no umbrella namespace; 78 linter
+notices, all the `sorry` echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField` gives only
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s stand. **Frontier: 84 (on `7ee9c9e`)
+→ 81** (the lcft-13 delta is still −3).
+
+**Checks re-done.** Statements still match the nodes; the data is the explicit inclusion hom
+under `AddEquiv.ofBijective`. Nothing on the merged tree calls `unitsRepInvariantsEquivFixedField`,
+so the `hU` drop is a safe generalisation, and the node text says "every subgroup U". Stack:
+CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. Proofs use only Mathlib's
+`stabilizer_isOpen_of_isIntegral`, `InfiniteGalois.mem_range_algebraMap_iff_fixed` and
+`mem_fixedField_iff`. Nothing is assumed and nothing is copied. Running `python3 dashboard/generate.py`
+leaves the tree clean, and the mirror table matches `dashboard/SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4 on the
+merged branch: Layers 3 (lcft-14's two `change`s, lcft-13's `convert`) and Galois 1 (lcft-50).
+All four are removable and annotated. lcft-13's own contribution over the task: soft +1 (`convert`),
+strict 0.
+
+**Lesson.** None new. Same as the previous merges: re-run the gate on the merged tree, recompute
+the baseline, and confirm the three-dot diff against local `main` (not the stale `origin/main`).
 
 ### 2026-10-30 — task lcft-34-complete-filtration (review; verdict approve)
 
