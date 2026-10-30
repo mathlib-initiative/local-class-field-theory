@@ -2660,6 +2660,39 @@ spectral-norm boundedness, and `e·f = n` uses the single prime over `𝓂[K]`. 
 replacements and factor the duplicated `hmap` chain. A refactor task should factor the
 normed-structure `let` block (Part IV M1).
 
+### 2026-10-30 — task lcft-12-ramification, re-review after the second `main` merge (verdict approve)
+
+**Scope.** HEAD `f0af555` merges `main` `b43903c` (lcft-30 landed) into the approved lcft-12 branch
+(`6b7d5b3` + ledger commits `723b221`, `b0ba10d`, `14297bc`). `git diff b43903c HEAD` equals the
+three-dot diff `main...HEAD`, so the merge dropped nothing and added no conflict edits. The
+Lean hunk is byte-identical to the approved `6b7d5b3` (`git diff 6b7d5b3 HEAD --
+Foundations/Basic.lean` is empty). The merge changed only the ledger mirror, the dashboard and the
+baseline (69 → 66). Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (353 decls swept, 79 reach
+`sorryAx`; every sorry anchored; 64 standard-linter notices). `generate.py` reproduces the committed
+`SUMMARY.md` with no diff, and the mirror table above matches it (sorries 66 in 11 files; strict 0;
+soft 6: Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1).
+
+**Checks re-confirmed on the merged tree.** The six pinned statements are unchanged apart from the
+generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their nodes. The
+`\leanok` marks on `def:ram-inertia`, `def:unramified`, `thm:ef-eq-n`, `thm:addVal-algebraMap`,
+`thm:isUnramified-iff` stand. `e·f = n` uses the single prime over `𝓂[K]`. Finiteness of `𝒪[L]`
+is proved via spectral-norm boundedness, not assumed. No cohomology in scope (stack check vacuous).
+No copied text, no Lubin–Tate.
+
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (annotated, removable, verified
+`MulMemClass.coe_mul` replacement). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6,
+frontier 72 → 66 (−6).
+
+**Merge note.** `main` has moved again (`3d46076`, lcft-51 landed, baseline 71). `git merge-tree`
+shows conflicts only in `TechDebt.md` (mirror paragraph/table), `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. There are no Lean or blueprint conflicts. To resolve: keep both ledger
+log entries, regenerate the dashboard, and set the baseline to the merged census (expected
+65 = 71 − 6). Then re-sync the mirror.
+
+**Follow-up (unchanged).** Same as the previous entry: the `change` → `MulMemClass.coe_mul` and
+`show … from rfl` replacements, the duplicated `hmap` chain, and Part IV M1.
+
 ### 2026-10-30 — task lcft-30-valuation-ses (review; verdict approve)
 
 **Scope.** HEAD `c1464cc` sits on the approved lcft-10 tree (`eb04a75`), which is not yet on
