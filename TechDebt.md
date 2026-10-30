@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (`c07fa13` after `lcft-15-galois-units-map-comp`) into the
-`lcft-32-finite-field-units-trivial` branch; dashboard regenerated on the merged tree. Merged deltas on top of
-`main`: GroupCohomology.Galois −1 (`lcft-32`), on top of lcft-15's GaloisUnitsMap −1. Baseline tightened to 82 with
-`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).
-Reviewer-confirmed at merge commit `3925c32` (sixth lcft-32 re-review): regenerated `SUMMARY.md` is byte-identical.*
+*Last synced: 2026-10-30, worker merge of `main` (`872c9e9`, after `lcft-13-units-rep` on top of
+`lcft-15`) into the `lcft-32-finite-field-units-trivial` branch; dashboard regenerated on the merged tree.
+Census 79 = 80 on `main` − 1 (lcft-32, GroupCohomology.Galois 1 → 0). Baseline tightened to 79 with
+`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 82 | 12 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 8 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 79 | 12 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -53,16 +52,27 @@ Reviewer-confirmed at merge commit `3925c32` (sixth lcft-32 re-review): regenera
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 4 | 2 | Foundations.Layers 2 · GroupCohomology.Galois 2 | — |
+| change / convert *(soft)* | 5 | 2 | Foundations.Layers 3 · GroupCohomology.Galois 2 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: four sites under three keys,
-all annotated in `dashboard/annotations.json`. The two Layers items have a reviewer-verified
-replacement:
+**Open debt items (`module::marker::decl`):** strict: none. Soft: five sites under four keys,
+all removable and all annotated in `dashboard/annotations.json` with a reviewer-verified replacement:
 - `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
   `rw` with `exact (τ.apply_symm_apply x).symm`.
 - `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank`. Here
   `change (V : Subgroup G_K).relIndex U = _` only unfolds `layerIndex`. Use `rw [layerIndex]`.
+- `Foundations.Layers::convert::isDiscrete_unitsRep`: `convert stabilizer_isOpen_of_isIntegral …
+  using 1` followed by `ext σ`. This identifies the stabiliser set `{g | (unitsRep K).ρ g a = a}`
+  with the stabiliser of the field element `↑(toMul a)`. Soft, **removable**, accepted as is. The
+  reviewer measured a convert-free replacement (scratch, compiles with no warnings): state the set
+  equality `e : {g | (unitsRep K).ρ g a = a} = (MulAction.stabilizer Gal(Kˢᵉᵖ/K) ↑(toMul a) : Set _)`
+  (`ext σ; simp only [Set.mem_ofPred_eq, SetLike.mem_coe, MulAction.mem_stabilizer_iff]`, then the
+  same two-direction term), then `rw [e]; exact stabilizer_isOpen_of_isIntegral …`. The group must be
+  named explicitly in `MulAction.stabilizer` (with `_` the coercion to `Set` fails to elaborate). The
+  replacement is two lines longer and no clearer, so it was not requested; the earlier claim that
+  retirement needs a new Mathlib lemma is withdrawn. A Mathlib lemma
+  `MulAction.stabilizer_units_eq` (unit vs. value stabiliser under `MulDistribMulAction`) would still
+  make it a one-liner. Annotated `removable:true` in `annotations.json`.
 - `LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units` (2 sites,
   one per parity). Each `change` restates the last goal of the cyclic-complex step on the
   `Additive ℓˣ` carrier: `N (ofMul y) = ofMul x0` in the even case, `(σ - 1)(ofMul y) = ofMul x0`
@@ -79,10 +89,20 @@ replacement:
 worker at the merge with `main` `fa5823d`, using the reviewer-verified
 `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`; see Part II "Soft debt".)
 
+**Retired at `30c09a5`:** `Foundations.Layers::change::unitsRepInvariantsEquiv` and
+`Foundations.Layers::change::unitsRepInvariantsEquivFixedField` (see the lcft-13 re-review log entry).
+
+**Linter (non-sorry) warnings on own modules:** 0 at `30c09a5`. The `unusedVariables` warning on
+`hU` in `unitsRepInvariantsEquivFixedField` is gone (binder dropped). The reviewer re-checked with
+`lake env lean` on `Foundations/Layers.lean` using the lakefile's `leanOptions`
+(`-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`):
+only `declaration uses 'sorry'` lines remain.
+
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -455,6 +475,20 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   reviewer-verified replacement, handed over as exact text, was applied in one round. Next time,
   keep handing over the exact replacement, not just "remove this `change`".
 
+### `Additive`/`Rep` carriers: destructure with a type-ascribed `let`
+
+- **`let v : (SeparableClosure K)ˣ := Additive.toMul y` beats `change … at y; obtain ⟨v, rfl⟩ :=
+  Additive.ofMul.surjective y`.** Here `y` lives on the carrier of `unitsRep K`, and
+  `classInv (Rep.res U.subtype …)` is defeq to `Additive (Kˢᵉᵖ)ˣ`, but not syntactically.
+  The worker measured that `obtain ⟨v, rfl⟩` on the `Rep.res` carrier **times out in whnf**. The
+  reviewer measured that the ascribed `let` needs no preceding `change` and works on both the
+  `G_K`-carrier and the `Rep.res`-carrier (lcft-13). Next time, start with the ascribed `let`.
+- **Units out of fixed points.** To lift a fixed unit `v` of `Kˢᵉᵖ` to `Kˣ` (or `F_Uˣ`), prove `v`
+  and `v⁻¹` fixed (`Units.val_inv_eq_inv_val, map_inv₀`), lift both
+  (`InfiniteGalois.mem_range_algebraMap_iff_fixed`, or `mem_fixedField_iff`), and build the unit
+  from the two lifts. `algebraMap` injectivity transports `a * b = 1`. This pattern recurs in every
+  `layerCoeff` identification.
+
 ### respectTransparency & reducibility seams
 
 _(none yet — when a `respectTransparency` flag appears, record whether `@[implicit_reducible]` on the
@@ -800,6 +834,120 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-13-units-rep (review; verdict request_changes)
+
+**Scope.** Worker commit `0785c13`, diffed against local `main` = `6aea136`. `origin/main` is stale
+in this worktree, so the three-dot diff against it shows the entire scaffold. Changes:
+`Foundations/Layers.lean` (3 sorries filled), `\leanok` on `def:units-rep`,
+`thm:units-rep-discrete` and `thm:units-invariants` (statement + proof), the baseline, the
+dashboard and the task file. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (289 decls swept,
+126 reach `sorryAx`). Scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField`: each shows only
+`propext`/`Classical.choice`/`Quot.sound`, so the three `\leanok`s are honest. **Frontier: 98 → 95.**
+
+**Statements:** unchanged and faithful to the nodes. The data is the explicit inclusion map
+(`AddEquiv.ofBijective` of the pre-existing hom), not a `Classical.choice` iso. The proofs are real:
+- discreteness comes from Mathlib `stabilizer_isOpen_of_isIntegral`;
+- `G_K`-invariants come from `InfiniteGalois.mem_range_algebraMap_iff_fixed`;
+- `U`-invariants come from the definition of `fixedField`.
+
+**Debt added:** soft +3 (2 `change`, 1 `convert`, all in `Foundations.Layers`), plus 1
+`unusedVariables` linter warning (`hU`). **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 0 → 3.
+
+**Requested.** The reviewer verified each fix in a scratch copy: it compiles, with no warnings.
+1. Drop the unused `hU : IsClosed (U : Set G_K)` from `unitsRepInvariantsEquivFixedField`. This
+   strictly generalises the statement and has no callers. Adjust the blueprint node text from
+   "closed subgroup" to "subgroup", and the proof sketch to say that
+   `(Kˢᵉᵖ)^U = F_U` holds by definition of `F_U`, while the Galois property is used only for
+   `U = G_K` (`F_{G_K} = K`).
+2. Replace `change …; obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y` in `unitsRepInvariantsEquiv`
+   with `let v : (SeparableClosure K)ˣ := Additive.toMul y`.
+3. Delete the dead `change` in `unitsRepInvariantsEquivFixedField`.
+
+After the fixes, the expected state is soft 1 (the `convert`) and 0 non-sorry linter warnings.
+
+**Lesson.** The gate's "standard-linter notices" counter mixes the frontier's
+`declaration uses 'sorry'` echo with real linter warnings. A new `unusedVariables` warning in a
+sorry-free decl therefore hides in a falling number (95 → 93 here). The reviewer must filter out
+`uses 'sorry'` lines and read what is left. Lean's unused-variable linter stays silent on a
+declaration while its body is `sorry`, so an unneeded hypothesis in a pinned signature only
+surfaces when the proof lands. When filling a sorry, check whether every pinned hypothesis was used.
+
+
+### 2026-10-30 — task lcft-13-units-rep, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `30c09a5` on top of `0785c13`, diffed against local `main`'s
+merge base `6aea136`. Changes: `Foundations/Layers.lean` (the three requested fixes), the
+`thm:units-invariants` statement/proof text in `content.tex`, the task notes. Gate re-run by the
+reviewer: `LOCAL-CFT GATE PASS` (289 decls swept, 126 reach `sorryAx`; every sorry anchored).
+Scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv`,
+`unitsRepInvariantsEquivFixedField`: only `propext`/`Classical.choice`/`Quot.sound`, so the three
+`\leanok`s stand. **Frontier: 98 → 95** (unchanged by the revision).
+
+**All three requests from the previous review are done:**
+1. `hU : IsClosed U` dropped from `unitsRepInvariantsEquivFixedField`. Strict generalisation, no
+   callers on the branch or on local `main`. Blueprint node now says "every subgroup U"; the proof
+   sketch says `(Kˢᵉᵖ)^U = F_U` by definition, and the Galois property is used only for `U = G_K`.
+   Docstring matches. Statement re-read against the node: faithful.
+2. `unitsRepInvariantsEquiv` uses `let v : (SeparableClosure K)ˣ := Additive.toMul y`; the
+   `change`/`obtain` pair is gone.
+3. The dead `change` in `unitsRepInvariantsEquivFixedField` is gone. Also
+   `mul_comm a b ▸ hab` → `(mul_comm b a).trans hab` (no `▸` cast in a term proof).
+
+**Dashboard at review:** regenerated, identical to the committed copy; mirror re-synced.
+**Debt added:** none. **Debt removed:** soft −2 (both `change`s), linter −1 (`unusedVariables`).
+**Net delta:** strict 0 → 0, soft 3 → 1, non-sorry linter warnings 1 → 0. `annotations.json`:
+the remaining `convert` is recorded `removable:true` with the measured replacement.
+
+**Merge note.** Local `main` has advanced with `lcft-14` (`c2ad5a6`, frontier 98 → 93, also in
+`Foundations/Layers.lean`). `git merge-tree` shows `Layers.lean` and `content.tex` auto-merge; the
+conflicts are confined to `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`
+(both sides lowered it from 98). Resolve by regenerating the dashboard, setting the baseline to the
+merged census (expected 90) and re-syncing the mirror table.
+
+**Lesson.** When a review claims "retiring this needs a Mathlib lemma", measure it first. Here the
+`convert` retires with a stated set equality and `rw`, without new API. The one trap: in
+`(MulAction.stabilizer _ x : Set G)` the `_` stops the `Subgroup → Set` coercion from elaborating,
+so name the group.
+
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` (verdict approve)
+
+**Scope.** The only commit since the previous approve (`9060bd5`) is the merge `3668fae`, which brings
+local `main` (`lcft-14`, `5349243`) into the branch. It resolves the bookkeeping conflicts predicted
+in the previous entry: baseline 90, dashboard regenerated, ledger and annotations merged. The
+three-dot diff against `origin/main` contains exactly the lcft-13 work: the three `Layers.lean`
+proofs, the `hU` binder drop, three `\leanok`s, and the `thm:units-invariants` text. The
+reviewer's gate re-run gives `LOCAL-CFT GATE PASS` (292 decls swept, 114 reach `sorryAx`; every
+sorry anchored; no umbrella namespace). **Frontier on the branch: 93 → 90** (the lcft-13 delta is
+still −3).
+
+**Checks re-done on the merged tree.** Statements re-read against `def:units-rep`,
+`thm:units-rep-discrete` and `thm:units-invariants`: all faithful. `unitsRepInvariantsEquivFixedField`
+has no `hU`, and the node now says "every subgroup". There are no callers on the branch or on
+`origin/main`. The stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`, and the
+proofs use only Mathlib's `stabilizer_isOpen_of_isIntegral` and
+`InfiniteGalois.mem_range_algebraMap_iff_fixed`. Nothing is assumed and nothing is copied. The
+regenerated dashboard is byte-identical to the committed `SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none (since `9060bd5`). **Net delta:** strict 0 → 0, soft
+3 → 3 on the branch. The soft items are lcft-14's two `change`s and this task's `convert`; all are
+removable and annotated.
+
+**Merge note.** `origin/main` (`0583c5b`) has advanced with `lcft-33` (`Galois.lean` only, census
+92). `git merge-tree` shows the Lean and blueprint files auto-merging. Conflicts are again limited to
+`TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. To resolve: set the baseline to
+**89**, regenerate the dashboard (soft stays 3, strict 0), keep both log entries (lcft-33's and
+lcft-13's), and re-sync the mirror table.
+
+**Lesson.** When a merge from `main` touches only bookkeeping files, redo the re-review on the
+merged tree: gate, dashboard regenerated, three-dot diff confirmed to be exactly the task's own
+work. Bookkeeping conflicts happen every time two frontier-lowering tasks land in parallel.
+Resolve the baseline by recomputing it (`sorry_census.py --set-baseline` on the merged tree), never
+by picking either side's number.
+
 
 ### 2026-10-30 — task lcft-14-layer-galois (review; verdict approve)
 
@@ -1506,6 +1654,194 @@ left side is `map_{N/L→N'/L'} ∘ map_{M/K→N/L}`. The only signature change 
 soft items are inherited from `main` and all are annotated `removable:true`. `annotations.json` is
 unchanged and consistent with the ledger. **Frontier:** 84 → 83 (−1) against `main@7ee9c9e`.
 
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `origin/main` = `0583c5b` (verdict approve)
+
+**Scope.** The only new commit since the previous approve (`d30222b`) is merge `425efc5`. It brings
+in `origin/main` (`lcft-33`, `Galois.lean` only) and resolves the bookkeeping conflicts as the
+previous entry said to: baseline **89** (recomputed; `sorry_census.py` gives 89), dashboard
+regenerated, both log entries kept. The three-dot diff against `origin/main` (merge base
+`0583c5b`) is still exactly the lcft-13 work: three `Layers.lean` proofs, the `hU` drop, three
+`\leanok`s, the `thm:units-invariants` text, and one `convert` annotation. The reviewer re-ran the
+gate: `LOCAL-CFT GATE PASS` (293 decls swept, 113 reach `sorryAx`; every sorry anchored; no
+umbrella namespace). **Frontier: 92 → 89** (lcft-13 delta −3, unchanged).
+
+**Checks re-done.** Statements re-read against `def:units-rep`, `thm:units-rep-discrete` and
+`thm:units-invariants`: faithful. The data is the explicit inclusion hom (`AddEquiv.ofBijective`),
+not a `Classical.choice` iso. Stack: CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`.
+The proofs are genuine, using Mathlib `stabilizer_isOpen_of_isIntegral`,
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` and `mem_fixedField_iff`. Nothing is copied.
+`unitsRepInvariantsEquivFixedField` still has no callers (`Reciprocity.lean` uses only
+`unitsRepInvariantsEquiv`). `python3 dashboard/generate.py` leaves the tree clean, so the mirror
+is unchanged apart from the sync line.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3
+(lcft-14's two `change`s plus this task's `convert`, all removable and annotated).
+
+**Lesson.** None beyond the previous entry's: merges that touch only bookkeeping still get a
+full gate re-run on the merged tree, and the baseline is recomputed, not picked.
+
+**Merge of `main` = `414f44a` (lcft-11).** Only bookkeeping conflicted (`TechDebt.md`,
+`dashboard/SUMMARY.md`, `scripts/.sorry-baseline`); the Lean files merged cleanly. Combined
+frontier **84** (87 on `main` − 3 lcft-13), recomputed with `sorry_census.py --set-baseline`;
+dashboard regenerated; all log entries kept. Soft total 3 (lcft-14's two `change`s + this task's
+`convert`).
+
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `414f44a` (verdict approve)
+
+**Scope.** New since the previous approve: merge `80dcfaa` (local `main` = `414f44a`, lcft-11) and
+the ledger commit `55480e6`. `git diff main...HEAD` (merge base `414f44a`) is still exactly the
+lcft-13 work: the three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s
+(`def:units-rep`, `thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, one
+`convert` annotation, the task file. (`git diff origin/main...HEAD` still shows lcft-11's
+`Foundations/Basic.lean` work because the GitHub remote lags local `main`; that is not this task's
+diff.) The gate was re-run by the reviewer: `LOCAL-CFT GATE PASS` (304 decls swept, 96 reach
+`sorryAx`; every sorry anchored; no umbrella namespace; 81 linter notices, all the `sorry` echo).
+A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv` and
+`unitsRepInvariantsEquivFixedField` gives only `[propext, Classical.choice, Quot.sound]`, so the
+`\leanok`s stand. **Frontier: 87 (on `414f44a`) → 84** (lcft-13 delta −3, unchanged).
+
+**Checks re-done.** Statements re-read against the three nodes: faithful, with the explicit
+inclusion hom as data. Stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. Proofs
+use Mathlib `stabilizer_isOpen_of_isIntegral`, `InfiniteGalois.mem_range_algebraMap_iff_fixed` and
+`mem_fixedField_iff`; nothing is assumed, nothing copied. `python3 dashboard/generate.py` leaves
+the tree clean.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3 on the branch
+(lcft-14's two `change`s plus this task's `convert`; all removable, all annotated).
+
+**Merge note (next one).** Local `main` is now `fa5823d` (`lcft-50-units-invariants-iso`:
+`GroupCohomology/Galois.lean`, baseline 85, one more soft item in `Galois.lean`). `git merge-tree`
+shows the Lean and blueprint files auto-merging; `lcft-50` does not reference
+`unitsRepInvariantsEquivFixedField` (so the `hU` drop cannot break it). Conflicts are again only
+`TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. To resolve: recompute the
+baseline with `sorry_census.py --set-baseline` on the merged tree (expected **82** = 85 − 3),
+regenerate the dashboard (expected strict 0, soft 4 across 2 files: lcft-14's two `change`s,
+lcft-13's `convert`, lcft-50's item), keep every log entry from both sides, take the union of
+`annotations.json`, and re-sync the mirror table.
+
+**Merge done (lcft-13 × `fa5823d`).** Resolved as planned above: baseline **82** via
+`sorry_census.py --set-baseline`, dashboard regenerated (strict 0; soft 4 across 2 files:
+Foundations.Layers 3, GroupCohomology.Galois 1), both sides' log entries kept, mirror re-synced.
+`lake build LocalClassFieldTheory` succeeds and `scripts/local-cft-gate.sh` gives
+`LOCAL-CFT GATE PASS` (79 linter notices, all the `sorry` echo). Note: the gate's
+"dashboard is stale" check fails while the merge is still unstaged; `git add` first, then re-run.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `fa5823d` (verdict approve)
+
+**Scope.** New since the previous approve: merge `df154cd` (local `main` = `fa5823d`, lcft-50)
+and the ledger commit `e27ca7e`. `git diff fa5823d...HEAD` is still exactly the lcft-13 work: the
+three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s (`def:units-rep`,
+`thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, the one `convert`
+annotation, and the task file. The merge brought in lcft-50's `GroupCohomology/Galois.lean`
+unchanged: `git diff fa5823d HEAD -- LocalClassFieldTheory/GroupCohomology` is empty. The reviewer
+re-ran the gate and got `LOCAL-CFT GATE PASS` (316 decls swept, 94 reach `sorryAx`; census 82 ≤
+baseline 82; dashboard fresh; every sorry anchored; no umbrella namespace; 79 linter notices, all
+the `sorry` echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField` gives only
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s stand. **Frontier: 85 (on `fa5823d`)
+→ 82** (the lcft-13 delta is still −3).
+
+**Checks re-done.** The statements still match their nodes. The `hU` drop is a generalisation
+that the blueprint text now states ("every subgroup U"), and nothing calls the decl. The stack is
+still CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. The proofs still use only the
+Mathlib lemmas `stabilizer_isOpen_of_isIntegral` (`FieldTheory/KrullTopology`),
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` (`FieldTheory/Galois/Infinite`) and
+`mem_fixedField_iff`. Nothing is assumed and nothing is copied. `python3 dashboard/generate.py`
+leaves the tree clean, and the mirror table above matches `dashboard/SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4 on the
+merged branch: Layers 3 (lcft-14's two `change`s, lcft-13's `convert`) and Galois 1 (lcft-50).
+All four are removable and annotated.
+
+**Merge note (next one).** During this review local `main` moved to `7ee9c9e`
+(`lcft-34-complete-filtration`: `GroupCohomology/Filtration.lean`, baseline 84).
+`git merge-tree` shows Lean and blueprint files auto-merging (Filtration vs. Layers are disjoint).
+The only conflicts are again `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`.
+To resolve:
+- recompute the baseline on the merged tree with `sorry_census.py --set-baseline` (expected
+  **81** = 84 − 3);
+- regenerate the dashboard;
+- keep both sides' log entries;
+- re-sync the mirror table.
+
+**Merge done (lcft-13 × `7ee9c9e`).** Resolved as planned above: baseline **81** via
+`sorry_census.py --set-baseline` (84 on `main` − 3), dashboard regenerated (81 sorries / 14 files;
+strict 0; soft 4 across 2 files: Foundations.Layers 3, GroupCohomology.Galois 1), both sides' log
+entries kept, mirror re-synced. Lean and blueprint files auto-merged; `annotations.json` needed no
+change.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `7ee9c9e` (verdict approve)
+
+**Scope.** New since the previous approve: the ledger commit `cd486c5` and the merge `8c95b25`
+(local `main` = `7ee9c9e`, lcft-34). `git diff main...HEAD` (merge base `7ee9c9e`) is still
+exactly the lcft-13 work: the three `Layers.lean` proofs, the `hU` binder drop, three `\leanok`s
+(`def:units-rep`, `thm:units-rep-discrete`, `thm:units-invariants` + proof), the node text, the one
+`convert` annotation, the baseline and the task file. `origin/main` (`0583c5b`) still lags local
+`main`, so `git diff origin/main...HEAD` also shows lcft-11/-34/-50 work; that is not this task's
+diff. The reviewer re-ran the gate: `LOCAL-CFT GATE PASS` (322 decls swept, 93 reach `sorryAx`;
+census 81 ≤ baseline 81; dashboard fresh; every sorry anchored; no umbrella namespace; 78 linter
+notices, all the `sorry` echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField` gives only
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s stand. **Frontier: 84 (on `7ee9c9e`)
+→ 81** (the lcft-13 delta is still −3).
+
+**Checks re-done.** Statements still match the nodes; the data is the explicit inclusion hom
+under `AddEquiv.ofBijective`. Nothing on the merged tree calls `unitsRepInvariantsEquivFixedField`,
+so the `hU` drop is a safe generalisation, and the node text says "every subgroup U". Stack:
+CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`. Proofs use only Mathlib's
+`stabilizer_isOpen_of_isIntegral`, `InfiniteGalois.mem_range_algebraMap_iff_fixed` and
+`mem_fixedField_iff`. Nothing is assumed and nothing is copied. Running `python3 dashboard/generate.py`
+leaves the tree clean, and the mirror table matches `dashboard/SUMMARY.md`.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 4 → 4 on the
+merged branch: Layers 3 (lcft-14's two `change`s, lcft-13's `convert`) and Galois 1 (lcft-50).
+All four are removable and annotated. lcft-13's own contribution over the task: soft +1 (`convert`),
+strict 0.
+
+**Lesson.** None new. Same as the previous merges: re-run the gate on the merged tree, recompute
+the baseline, and confirm the three-dot diff against local `main` (not the stale `origin/main`).
+
+**Merge done (lcft-13 × `c07fa13`, lcft-15).** Only bookkeeping conflicted (`TechDebt.md`,
+`dashboard/SUMMARY.md`, `scripts/.sorry-baseline`); Lean and blueprint files auto-merged. Baseline
+**80** via `sorry_census.py --set-baseline` (83 on `main` − 3 lcft-13), dashboard regenerated
+(80 sorries / 13 files; strict 0; soft 4 across 2 files), both sides' log entries kept, mirror
+re-synced.
+
+### 2026-10-30 — task lcft-13-units-rep, re-review after the merge of `main` = `c07fa13` (verdict approve)
+
+**Scope.** New since the previous approve: the ledger commit `aba2421` and the merge `e6faafd`
+(local `main` = `c07fa13`, lcft-15). `git diff main HEAD` (two-dot, so the merged tree against the
+tip of `main`) touches only `Foundations/Layers.lean`, `content.tex`, the dashboard, the baseline,
+`annotations.json`, the task file and this ledger. That is exactly the lcft-13 work: the three
+`Layers.lean` proofs, the `hU` drop, three `\leanok`s, the node text and one `convert` annotation.
+lcft-15's `GaloisUnitsMap.lean` came in unchanged: `git diff main HEAD -- …/GaloisUnitsMap.lean`
+is empty. The `origin/main` remote still lags at `7ee9c9e`, so `git diff origin/main...HEAD`
+shows lcft-15's `galoisUnitsMap_comp` proof too; that is not this task's diff. The reviewer re-ran
+the gate: `LOCAL-CFT GATE PASS` (324 decls swept, 92 reach `sorryAx`; census 80 ≤ baseline 80;
+dashboard fresh; every sorry anchored; no umbrella namespace; 77 linter notices, all the `sorry`
+echo). A scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`, `unitsRepInvariantsEquiv`
+and `unitsRepInvariantsEquivFixedField` gives only `[propext, Classical.choice, Quot.sound]`, so the
+`\leanok`s stand. **Frontier: 83 (on `c07fa13`) → 80** (the lcft-13 delta is still −3).
+
+**Checks re-done.** The statements still match `def:units-rep`, `thm:units-rep-discrete` and
+`thm:units-invariants`. The data is the explicit inclusion hom under `AddEquiv.ofBijective`. The
+only caller is `Reciprocity.lean`, which uses `unitsRepInvariantsEquiv` and not the `U`-version, so
+the `hU` drop is still safe. The stack is CFT_clean's `ContinuousCohomology.IsDiscrete`/`classInv`.
+The proofs are genuine and use only Mathlib's `stabilizer_isOpen_of_isIntegral`,
+`InfiniteGalois.mem_range_algebraMap_iff_fixed` and `mem_fixedField_iff`. Nothing is copied.
+`python3 dashboard/generate.py` leaves the tree clean, and the mirror table matches
+`dashboard/SUMMARY.md`: 80 sorries in 13 files, strict 0, soft 4.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0 and soft 4 → 4 on the
+merged branch. Soft is Layers 3 (lcft-14's two `change`s and lcft-13's `convert`) plus Galois 1
+(lcft-50). lcft-15 added none, because its two `change`s were retired before it merged. All four
+are removable and annotated. lcft-13's own contribution: soft +1 (`convert`), strict 0.
+
+**Lesson.** None new. Since `origin/main` keeps lagging local `main`, check the task's footprint
+with the two-dot `git diff main HEAD`, not the three-dot diff against the remote.
+
 ### 2026-10-30 — task lcft-34-complete-filtration (review; verdict approve)
 
 **Scope.** Worker commit `74f909b`, branched from local `main` at `6aea136`. `origin/main` is stale
@@ -1824,3 +2160,8 @@ other Mathlib users, not a PR of one of our theorems.*
   has the normal basis but no lemma about its coordinates under the Galois action, and this is
   the missing step to "`L` is coinduced as a `Gal(L/K)`-module". *Retires here:* the local
   helper; nothing else. Status: not yet proposed.
+- **`MulAction.stabilizer_units_eq`** (lcft-13). The statement: for a `MulDistribMulAction G M`,
+  the stabiliser of `u : Mˣ` equals the stabiliser of `(u : M)`. It belongs in
+  `Mathlib/Algebra/Group/Units/Action.lean` (or next to `Units.mulDistribMulActionRight`).
+  *Retires here:* the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
+  a one-line `rw`. Status: not yet proposed.
