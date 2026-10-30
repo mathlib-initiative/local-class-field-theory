@@ -859,7 +859,8 @@ uniformiser.
 
 \begin{theorem}[Vanishing for complete filtrations]
 \label{thm:complete-filtration}
-\lean{groupCohomology.isZero_of_isComplete_filtration, Subrepresentation.subquotient, Subrepresentation.subquotientRep}
+\lean{groupCohomology.isZero_of_isComplete_filtration, Subrepresentation.subquotient, Subrepresentation.subquotientRep, groupCohomology.d_comp_linearMap, groupCohomology.d_mem_of_forall_mem, groupCohomology.isZero_groupCohomology_succ_iff, groupCohomology.exists_sub_d_mem_of_isZero_subquotient}
+\leanok
 For a finite group $G$, a $G$-module $M$ with a decreasing filtration
 $M = M^0\supseteq M^1\supseteq\cdots$ by $G$-submodules such that $M\to\varprojlim_i M/M^i$ is
 bijective, and $n\ge1$: if $H^n(G, M^i/M^{i+1}) = 0$ for all $i$, then $H^n(G,M)=0$.
@@ -869,8 +870,16 @@ filtration converge), and the graded pieces are the subquotient representations
 \texttt{Subrepresentation.subquotientRep} $F_i\,F_{i+1}$.
 \end{theorem}
 \begin{proof}
+\leanok
 Successive approximation of a cocycle by coboundaries $f = \partial(c_0+c_1+\cdots)$ with
 $c_i$ valued in $M^i$; the sum converges by completeness (Serre, \emph{Local Fields}, XII \S3).
+In Lean: \texttt{groupCohomology.isZero\_groupCohomology\_succ\_iff} reduces vanishing of
+$H^{m+1}$ to ``every inhomogeneous cocycle is a coboundary''; the one-step lemma
+\texttt{groupCohomology.exists\_sub\_d\_mem\_of\_isZero\_subquotient} pushes a cocycle valued in
+$M^i$ to one valued in $M^{i+1}$ (project to $M^i/M^{i+1}$, use $H^{m+1}=0$ there, lift the
+cochain); the partial sums of the $c_i$ are Cauchy for the filtration, so converge pointwise, and
+$f-\partial c$ lies in every $M^j$ (\texttt{groupCohomology.d\_mem\_of\_forall\_mem}), hence is $0$
+by separatedness.
 \end{proof}
 
 \begin{theorem}[Units are cohomologically trivial]
