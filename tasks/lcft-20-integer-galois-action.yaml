@@ -70,4 +70,6 @@ notes: |
   preimage a ∈ K is integral by `Valuation.HasExtension.val_map_le_one_iff`.
   `mem_stabilizer_maximalIdeal`: `Ideal.pointwise_smul_def` + `IsLocalRing.map_maximalIdeal_of_surjective`.
   `\leanok` added to thm:integer-isInvariant (statement + proof) and def:gal-residue-hom.
-  Census 87 -> 85. No new debt.
+  Census 87 -> 85 (pre-merge). No new debt.
+  After merging local main (`fa5823d`, merge `25baa20`): main 85 -> 83 (−2); `scripts/.sorry-baseline`
+  re-tightened 85 -> 83 via `sorry_census.py --set-baseline` (reviewer revision, turn 5).
