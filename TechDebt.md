@@ -36,17 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, by the reviewer at `868f841` (the worker merge of local `main` `e3a1619`,
-after `lcft-17-layer-coeff-iso-inf-res`, into the `lcft-52-tate-trivial-units-subgroup` branch
-`bfd59ff`); `generate.py` reproduces `SUMMARY.md` byte-identically on this tip. Census 55 = 56 on `main` − 1 (lcft-52,
-InvariantMap.Order 5 → 4; lcft-17's Foundations.Layers 2 → 0 already on `main`). The baseline was a
-true conflict (57 vs 56) and was re-derived with `sorry_census.py --set-baseline` → 55. Soft 11 =
-6 on `main` + 5 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content
-modules; 8 carry sorries).*
+*Last synced: 2026-10-30, by the lcft-52 worker at the merge of local `main` `c32bd1a`
+(after `lcft-21-unramified-splitting`) into the lcft-52 branch `d0e05a6`; dashboard regenerated on
+the merged tree. Census 52 = 53 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4; lcft-21's
+Unramified.Basic 10 → 7 already on `main`). The baseline was a true conflict (55 vs 53) and was
+re-derived with `sorry_census.py --set-baseline` → 52. Soft 12 = 7 on `main` + 5 (lcft-52,
+InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 55 | 8 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 52 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Unramified.Basic 7 · UnitsCohomology.Basic 6 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -55,11 +54,19 @@ modules; 8 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 11 | 4 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 12 | 5 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Foundations.Basic 1 · Unramified.Basic 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites, all annotated in
-`dashboard/annotations.json`. The six inherited from `main` (five keys) are all removable, each
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twelve sites, all annotated in
+`dashboard/annotations.json`. The seven inherited from `main` (six keys) are all removable, each
 with a reviewer-verified replacement:
+- `LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`
+  (lcft-21, `2c0c98f`). In the `Nat.le_induction` step of `hf'`,
+  `have := add_mem ih (…); convert this using 1; ring` only reassociates the telescoping sum
+  `(f n - f m) + (f (n+1) - f n) = f (n+1) - f m`. Reviewer-verified (scratch copy of
+  `Unramified/Basic.lean`, no warnings with the lakefile's linter options): replace the three lines
+  with `rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]` and
+  `exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih` (summands swapped so the
+  identity is `sub_add_sub_cancel`, no `ring`). Open as a worker follow-up.
 - `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (lcft-12, `6b7d5b3`). In
   `map_smul'`, `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product
   `↑(r * ⟨c * b.repr x i, _⟩)`. Reviewer-verified (scratch copy of `Basic.lean`, no warnings with
@@ -103,6 +110,16 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
 
+**Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
+and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
+special cases of Mathlib's `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub` and
+`IsAdicComplete.henselianRing` / `HenselianLocalRing.is_henselian`
+(`Mathlib/RingTheory/Henselian.lean`). The source file is in the pinned Mathlib checkout, but the
+shared prebuilt Mathlib at `/tmp/reshape-proof` has **no `Henselian.olean`** (reviewer-checked), so
+importing it would compile into the shared build tree. Not a scanner category; tracked here.
+Retire once `Mathlib.RingTheory.Henselian` is in the prebuilt set (Part II "Hensel without
+`Mathlib.RingTheory.Henselian`").
+
 (The lcft-16 soft `convert` `Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
 was retired by the lcft-17 worker revision (`78f9ab5`): the reviewer-measured
 `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`; its annotation key is deleted.)
@@ -129,7 +146,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge); 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -680,6 +697,31 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   (`InfiniteGalois.mem_range_algebraMap_iff_fixed`, or `mem_fixedField_iff`), and build the unit
   from the two lifts. `algebraMap` injectivity transports `a * b = 1`. This pattern recurs in every
   `layerCoeff` identification.
+
+### Hensel without `Mathlib.RingTheory.Henselian` (Teichmüller lifts, lcft-21)
+
+- **The prebuilt Mathlib lacks `Henselian.olean`.** `Mathlib/RingTheory/Henselian.lean` (with
+  `IsAdicComplete.henselianRing` and `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`) is in the
+  source tree but was never built in the shared `/tmp/reshape-proof` Mathlib, and importing it would
+  write into that shared build. Check with
+  `ls /tmp/reshape-proof/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/RingTheory/Henselian.olean`
+  before reaching for it.
+- **For `X ^ N - X` with `N ∈ 𝔪` you don't need general Hensel.** The derivative `N x^(N-1) - 1`
+  is a unit, so roots are simple mod `𝔪` (`Polynomial.binomExpansion` + `linear_combination`).
+  `lim a^(N^k)` is a root lifting `a`, and `x ≡ y (mod 𝔪^j) ⇒ x^N ≡ y^N (mod 𝔪^(j+1))` makes it
+  Cauchy: factor `x^N - y^N = (x - y) · Σ xⁱ y^(N-1-i)` with `geom_sum₂_mul`, and the sum is
+  `≡ N y^(N-1) ≡ 0` mod `𝔪`. `IsPrecomplete.prec'` gives the limit and `IsHausdorff.haus'` gives
+  uniqueness. `SModEq` against `I ^ n • ⊤` becomes `x - y ∈ I ^ n` via
+  `SModEq.sub_mem, smul_eq_mul, Ideal.mul_top`.
+- **Getting `IsAdicComplete 𝓂[L] 𝒪[L]` for a local field.** Mathlib's instance needs a uniform
+  structure, so first install
+  `let := IsTopologicalAddGroup.rightUniformSpace L; have := isUniformAddGroup_of_addCommGroup (G := L)`.
+- **`#𝓀[L] = #𝓀[K] ^ f`:** `Ideal.cardQuot_pow_inertiaDeg 𝓂[K] 𝓂[L]` with `Submodule.cardQuot_apply`.
+  **Degree of a lift ≥ degree of the residue:** `minpoly.isIntegrallyClosed_eq_field_fractions`
+  (minpoly over `𝒪[K]` maps to minpoly over `K`), then `minpoly.dvd` after reducing mod `𝓂[K]`.
+- **Telescoping in an ideal without `convert … ; ring`:**
+  `rw [← sub_add_sub_cancel a b c]; exact add_mem hab hbc`. Put the summands in
+  `sub_add_sub_cancel` order (`a - b + (b - c)`) and no `ring` is needed.
 
 ### respectTransparency & reducibility seams
 
@@ -4788,6 +4830,123 @@ at this tip. `annotations.json` is consistent: five soft keys, all `removable:tr
 remote ref can lag, and then the diff picks up unrelated, already-approved work. Confirm the merge
 added no Lean of its own by checking `git diff <main> <merge>` per Lean file.
 
+### 2026-10-30 — task lcft-21-unramified-splitting (review; verdict approve)
+
+**Scope.** Worker commit `2c0c98f` on `fb45305` (= `origin/main` in this worktree). Files:
+`Unramified/Basic.lean` (+329/−7: bodies of the three pinned theorems and 11 new sorry-free
+helpers), `\leanok` on `thm:unramified-splitting-field` and `thm:unramified-isGalois` (statement and proof)
+plus a Lean-route paragraph in the first proof, the baseline (59 → 56), `SUMMARY.md`, and the
+task file. **No pinned signature changed** (checked in the diff: the three statements are
+byte-identical, only `:= sorry` became `:= by …`).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 397 decls swept, 66 reach `sorryAx`.
+Census 56 ≤ baseline 56. Every sorry is anchored, there is no umbrella namespace, and there are 54
+standard-linter notices, all `declaration uses 'sorry'`. `lake env lean` on the module with the
+lakefile options shows only the 7 remaining sorry warnings. A scratch `#print axioms` on
+`IsUnramified.isSplittingField`, `isUnramified_of_isSplittingField`, `IsUnramified.isGalois`,
+`IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` and `nodup_roots_X_pow_sub_X` gives
+`[propext, Classical.choice, Quot.sound]` for each. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement.* The node says: degree-`n` `L/K` is unramified iff `L` is a splitting field of
+  `X^{q^n} - X`, and unramified implies Galois. The Lean statements say exactly that:
+  `IsSplittingField K L (X ^ (Nat.card 𝓀[K] ^ finrank K L) - X)` in both directions, and
+  `IsGalois K L`. The helpers are general, correctly stated lemmas (no hidden hypotheses).
+  Faithful.
+- *Stack.* No cohomology in these nodes; Mathlib field theory and adic completeness only. N/A.
+- *Copying.* None. The Teichmüller lift is a hand-written `a^(N^k)` limit; no Lubin–Tate.
+- *Genuineness.* Real proofs. `IsAdicComplete 𝓂[L] 𝒪[L]` is Mathlib's instance, not an
+  assumption. The splitting direction counts `q^n` distinct lifted roots against
+  `natDegree = q^n`. Generation goes by `[K(x):K] ≥ [ℓ:k] = n` for the lift `x` of a primitive
+  element. The converse injects the `q^n` roots into `ℓ` (simplicity mod `𝔪`) and gets `n ≤ f`,
+  then uses `e·f = n`. Galois follows from separability via `nodup_roots_iff_of_splits`.
+  `\leanok` is earned.
+- *Quality.* Docstrings on every new decl, no `erw`, no `set_option`, the linter is clean, and
+  mid-proof `simp only … at` lists are explicit. Non-blocking follow-ups:
+  (a) the soft `convert` below;
+  (b) `rw [h3, pow_one] at *` in the same lemma; replace with
+      `have h1 : f 1 - x ∈ maximalIdeal R := by simpa using hx 1` and `rw [h3]` (reviewer-verified
+      in the same scratch copy);
+  (c) the preamble `q, n, hq, hn, hN1, hN` is copied verbatim into all three theorems; factor it
+      into a `natCast_card_pow_finrank_mem_maximalIdeal` helper;
+  (d) the module docstring's "Main declarations" doesn't list the new results.
+  The task note "No new debt" is true only for strict debt: one soft `convert` was added.
+
+**Debt added:** strict none. Soft +1:
+`Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`,
+annotated as removable with the verified `sub_add_sub_cancel` replacement. Unscanned: two helpers
+duplicate `Mathlib.RingTheory.Henselian`, which is not prebuilt here (see the mirror note and the
+Part II field note). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 7 → 8.
+**Frontier:** 59 → 56 (−3; Unramified.Basic 10 → 7).
+
+**Merge note.** Local `main` is now `52d07f4` (lcft-31). `git merge-tree` shows conflicts only in
+generated files (`scripts/.sorry-baseline`, `dashboard/SUMMARY.md`) and, once this entry lands, in
+this ledger's Part III tail and the mirror table. Resolve by keeping both log entries, setting the
+baseline to 55, and regenerating the dashboard. There is no Lean conflict: lcft-31 touches only
+`UnitsCohomology/Basic.lean`.
+
+### 2026-10-30 — task lcft-21-unramified-splitting, re-review after the merge of `main` through lcft-31 (verdict approve)
+
+**Scope.** Merge commit `d65f57b` = worker `2c0c98f` + ledger `d114dbb`, merged with local `main`
+`52d07f4` (lcft-31). (`origin/main` in this worktree is stale at `fb45305`; the review diff is
+taken against local `main`.) Against `main`, the tree differs only in lcft-21's own files:
+`Unramified/Basic.lean`, the two `\leanok` nodes, baseline, `SUMMARY.md`, `annotations.json`, the
+task file and this ledger. `git diff 2c0c98f HEAD -- LocalClassFieldTheory` touches only
+`UnitsCohomology/Basic.lean` (lcft-31's content, byte-identical to `main`). So the merge resolved
+with no Lean conflict, as the previous entry predicted. The pinned signatures of
+`IsUnramified.isSplittingField`, `isUnramified_of_isSplittingField` and `IsUnramified.isGalois`
+are still byte-identical to the scaffold.
+
+**Gate.** Re-run by the reviewer on `d65f57b`: `LOCAL-CFT GATE PASS`. 425 decls swept, 65 reach
+`sorryAx`. Census 55 ≤ baseline 55. Every sorry is anchored, there is no umbrella namespace, and
+the 53 standard-linter notices are all `declaration uses 'sorry'`. `python3 dashboard/generate.py`
+leaves `SUMMARY.md` byte-identical (the tree stays clean), and the mirror table above agrees with
+it.
+
+**Checks.** The statement, stack, copying and genuineness findings of the previous entry carry
+over unchanged, because the Lean under review is byte-identical to `2c0c98f`. In particular, all
+three theorems match `thm:unramified-splitting-field` / `thm:unramified-isGalois`, there is no
+cohomology, and nothing is assumed beyond Mathlib's `IsAdicComplete` instance. Quality follow-ups
+(a)–(d) from the previous entry are still open and non-blocking: the soft `convert` at line 200,
+`rw [h3, pow_one] at *` at line 222, the triplicated `q/n/hN` preamble, and the module docstring.
+
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 8 → 8. That is
+lcft-21's +1 soft `convert`, already annotated, now reflected on the merged tree. **Frontier:**
+58 on `main` → 55 (−3; Unramified.Basic 10 → 7).
+
+### 2026-10-30 — task lcft-21-unramified-splitting, re-review after the merge of `main` through lcft-17 (verdict approve)
+
+**Scope.** Merge commit `03bd7fb` = ledger `311bb0e` merged with local `main` `e3a1619`
+(lcft-17). `origin/main` in this worktree is still stale at `fb45305`, so the review diff is again
+taken against local `main`. Against `main`, the only Lean file that differs is
+`Unramified/Basic.lean`, and `git diff 2c0c98f HEAD -- LocalClassFieldTheory/Unramified` is
+empty. So the Lean under review is byte-identical to the worker commit already reviewed twice, and
+the merge added no Lean of its own. The non-Lean differences from `main` are lcft-21's own: the two
+`\leanok` nodes plus the Lean-route paragraph, baseline 53, `SUMMARY.md`, the single added
+`annotations.json` key (none of lcft-17's retired keys came back), the task file, and this ledger
+(lcft-17's entries were kept; the mirror was re-synced by the merger and agrees with the
+regenerated dashboard).
+
+**Gate.** Re-run by the reviewer on `03bd7fb`: `LOCAL-CFT GATE PASS`. 427 decls swept, 63 reach
+`sorryAx`. Census 53 ≤ baseline 53. Every sorry is anchored, there is no umbrella namespace, and
+the 51 standard-linter notices are all `declaration uses 'sorry'`. `python3 dashboard/generate.py`
+leaves `SUMMARY.md` byte-identical.
+
+**Checks.** The Lean is unchanged, so the statement, stack, copying and genuineness findings
+carry over: the pinned signatures still match `thm:unramified-splitting-field` and
+`thm:unramified-isGalois`, there is no cohomology, there is no Lubin–Tate content, and the only
+thing taken from Mathlib is its `IsAdicComplete` instance. Quality follow-ups (a)–(d) are still
+open and non-blocking:
+- the soft `convert` at line 200;
+- `rw [h3, pow_one] at *` at line 222;
+- the `q/n/hN` preamble, still copied into all three theorems;
+- the module docstring's "Main declarations", which doesn't list the new results.
+
+**Debt added:** none in this merge. **Debt removed:** none. **Net delta vs. current `main`:**
+strict 0 → 0, soft 6 → 7. The +1 is lcft-21's annotated, removable `convert`. `main`'s soft count
+fell from 7 to 6 when lcft-17 retired `isIso_map_of_mulEquiv`. **Frontier:** 56 on `main` → 53
+(−3; Unramified.Basic 10 → 7).
+
 ### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-17 (worker)
 
 **Scope.** Worker merge of local `main` = `e3a1619` (after `lcft-17-layer-coeff-iso-inf-res`) into
@@ -4847,6 +5006,21 @@ Each one costs a full gate run (~10 min) and a ledger conflict. Land an approved
 merges. A merge-only re-review needs exactly three checks: `git diff <approved-rev> HEAD` on the
 task's Lean is empty; `git diff <main> HEAD` touches only the task's files; and the baseline and
 `SUMMARY.md` are re-derived rather than auto-merged.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup, merge of `main` through lcft-21 (worker)
+
+**Scope.** Worker merge of local `main` = `c32bd1a` (after `lcft-21-unramified-splitting`) into the approved
+lcft-52 branch `d0e05a6`. Lean files, `content.tex` and `annotations.json` auto-merged: lcft-21
+touches only `Unramified/Basic.lean`, two blueprint nodes and one annotation key, lcft-52 only
+`InvariantMap/Order.lean`, its node and its four keys. `InvariantMap/Order.lean` is unchanged from
+the approved revision. Conflicts resolved: `TechDebt.md` (all Part III log sides kept, mirror
+re-synced, open-debt lists merged, the unscanned-debt note kept, the duplicate Part IV "M5"
+resolved by renumbering lcft-21's Teichmüller entry **M6**), `dashboard/SUMMARY.md` (regenerated
+on the merged tree) and `scripts/.sorry-baseline` (true conflict 55 vs 53; re-derived with
+`sorry_census.py --set-baseline` → 52).
+
+**Debt.** Added: 0. Removed: 0. Census 52 = 53 on `main` − 1 (`InvariantMap.Order` 5 → 4);
+soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
 
 ---
 
@@ -4919,6 +5093,22 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** The root-namespace helper in `InvariantMap/Order.lean`. It is used twice in
   `LocalField.exists_normalBasisLatticeBound`.
 - **Status.** Not opened. Spotted in the lcft-52 review.
+
+### M6 — Teichmüller lifts for `X ^ N - X` over an adically complete local ring *(proposed; lcft-21; renumbered from a duplicate "M5" at the lcft-52 × lcft-21 merge)*
+
+- **Change.** In `Mathlib/RingTheory/Henselian.lean` (or a new
+  `Mathlib/RingTheory/Teichmuller.lean`), add
+  `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (with `N ∈ 𝔪`, every `a` with
+  `a^N ≡ a` lifts to a unique root of `X^N - X`) and the uniqueness half. The uniqueness half is
+  just `eq_of_eval_eq_zero_of_not_isUnit_sub` with the derivative-unit side condition discharged.
+  `Ideal.smodEq_pow_smul_top_iff` (`x ≡ y [SMOD I^n • ⊤] ↔ x - y ∈ I^n`) belongs next to
+  `SModEq.sub_mem`.
+- **Retires here.** The five root-namespace helpers in `Unramified/Basic.lean`
+  (`isUnit_add_of_mem_maximalIdeal`, `isUnit_natCast_mul_pow_sub_one`,
+  `eq_of_pow_eq_self_of_sub_mem`, `pow_sub_pow_mem_pow_succ`,
+  `exists_pow_eq_self_sub_mem_of_isAdicComplete`) and `Ideal.smodEq_pow_smul_top_iff`.
+  Even before upstreaming, a prebuilt `Henselian.olean` lets the first three collapse onto Mathlib.
+- **Status.** Not opened. Spotted in the lcft-21 review.
 
 ### Repo-internal follow-up (not Mathlib): `Subrepresentation.subquotient_apply_mk`
 

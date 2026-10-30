@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-21-unramified-splitting
 title: "Node 1: unramified extensions are splitting fields of X^{q^f} − X, hence Galois"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-12-ramification
@@ -68,3 +68,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Worker session (lcft-21): all 3 sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). Census 59 -> 56. Route: Teichmüller lifting proved by hand
+  (`IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`, limit of a^(N^k) via
+  `IsAdicComplete 𝓂 𝒪` — Mathlib's `RingTheory.Henselian` is not in the prebuilt Mathlib, so it
+  was not imported); simplicity of roots of X^N - X mod 𝓂 (`eq_of_pow_eq_self_of_sub_mem`);
+  #ℓ = q^f via `Ideal.cardQuot_pow_inertiaDeg`; generation of L by the lift of a primitive
+  element of ℓ/k via `minpoly.isIntegrallyClosed_eq_field_fractions`. Blueprint nodes
+  thm:unramified-splitting-field and thm:unramified-isGalois marked \leanok. No new debt.
