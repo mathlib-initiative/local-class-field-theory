@@ -91,8 +91,10 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
 /-- For an open subgroup `U ≤ G_K`, the fixed field `F_U` is a finite extension of `K`. -/
 -- blueprint: thm:open-subgroup-fixed-field
 theorem finiteDimensional_fixedField (U : OpenSubgroup G_K) :
-    FiniteDimensional K (fixedField (U : Subgroup G_K)) :=
-  sorry
+    FiniteDimensional K (fixedField (U : Subgroup G_K)) := by
+  refine (InfiniteGalois.isOpen_iff_finite _).1 ?_
+  rw [InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩]
+  exact U.isOpen
 
 /-- The algebra structure `F_U → F_V` of fixed fields, for subgroups `V ≤ U` of `G_K`, given by
 the inclusion of intermediate fields. -/
@@ -107,13 +109,57 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
     (hVU : V ≤ U) [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
     letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
     FiniteDimensional (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) ∧
-      IsGalois (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
-  sorry
+      IsGalois (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    .of_algebraMap_eq fun _ => rfl
+  have := finiteDimensional_fixedField K V
+  refine ⟨FiniteDimensional.right K _ _, ?_⟩
+  have hU : (fixedField (U : Subgroup G_K)).fixingSubgroup = U :=
+    InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩
+  have hV : (fixedField (V : Subgroup G_K)).fixingSubgroup = V :=
+    InfiniteGalois.fixingSubgroup_fixedField ⟨(V : Subgroup G_K), V.isClosed⟩
+  -- `F_V`, viewed as an intermediate field of `Kˢᵉᵖ / F_U`
+  let L := extendScalars (fixedField_antitone (show (V : Subgroup G_K) ≤ U from hVU))
+  have : IsGalois (fixedField (U : Subgroup G_K)) L := by
+    refine (InfiniteGalois.normal_iff_isGalois L).1 ⟨fun σ hσ τ => ?_⟩
+    -- the underlying `K`-automorphisms of `σ` (in `V`) and `τ` (in `U`)
+    let σ' := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).symm σ
+    let τ' := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).symm τ
+    have hσV : σ'.1 ∈ (V : Subgroup G_K) := by
+      rw [← hV]
+      exact (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun y hy =>
+        (IntermediateField.mem_fixingSubgroup_iff _ _).1 hσ y hy
+    have hτU : τ'.1 ∈ (U : Subgroup G_K) := hU.le τ'.2
+    have hconj := Subgroup.Normal.conj_mem ‹_› ⟨σ'.1, hVU hσV⟩
+      (Subgroup.mem_subgroupOf.2 hσV) ⟨τ'.1, hτU⟩
+    rw [Subgroup.mem_subgroupOf] at hconj
+    have hfix := (IntermediateField.mem_fixingSubgroup_iff _ _).1
+      (((le_iff_le _ _).1 le_rfl) hconj)
+    refine (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => ?_
+    have h := hfix x hx
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, AlgEquiv.mul_apply] at h
+    have hinv : (τ'.1)⁻¹ x = τ⁻¹ x := by
+      apply τ'.1.injective
+      rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
+      change x = τ (τ⁻¹ x)
+      rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
+    rw [hinv] at h
+    exact h
+  exact IsGalois.of_algEquiv
+    { toFun := fun x => ⟨x.1, x.2⟩
+      invFun := fun x => ⟨x.1, x.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      map_mul' := fun _ _ => rfl
+      map_add' := fun _ _ => rfl
+      commutes' := fun _ => rfl :
+        L ≃ₐ[fixedField (U : Subgroup G_K)] fixedField (V : Subgroup G_K) }
 
 /-- For open `V ≤ U` with `V` normal in `U`, restriction `σ ↦ σ|_{F_V}` induces a group
 isomorphism `U/V ≃* Gal(F_V/F_U)`: the map is `U → Gal(Kˢᵉᵖ/F_U) → Gal(F_V/F_U)` (Mathlib's
 `IntermediateField.fixingSubgroupEquiv` followed by `AlgEquiv.restrictNormalHom`), which kills
-`V` and so descends to `U/V`; its bijectivity is the content of the node. -/
+`V` and so descends to `U/V`; it is bijective by the infinite Galois correspondence. -/
 -- blueprint: def:layer-galois-equiv
 noncomputable def layerMulEquiv (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
@@ -135,7 +181,25 @@ noncomputable def layerMulEquiv (U V : OpenSubgroup G_K) (hVU : V ≤ U)
         refine AlgEquiv.ext fun x => Subtype.ext ?_
         exact (AlgEquiv.restrictNormal_commutes _ _ x).trans
           ((mem_fixedField_iff _ _).1 x.2 σ (Subgroup.mem_subgroupOf.1 hσ)))
-    sorry
+    ⟨(injective_iff_map_eq_one _).2 fun q hq => by
+      induction q using QuotientGroup.induction_on with | H σ => ?_
+      rw [QuotientGroup.lift_mk] at hq
+      rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
+      refine (InfiniteGalois.fixingSubgroup_fixedField
+        (⟨(V : Subgroup G_K), V.isClosed⟩ : ClosedSubgroup G_K)).le
+        ((IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => ?_)
+      have h := AlgEquiv.restrictNormal_commutes
+        ((fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).toMonoidHom.comp
+          (Subgroup.inclusion ((le_iff_le _ _).1 le_rfl)) σ) (fixedField (V : Subgroup G_K))
+          ⟨x, hx⟩
+      rw [show AlgEquiv.restrictNormal _ (fixedField (V : Subgroup G_K)) = 1 from hq] at h
+      exact h.symm,
+    fun τ => by
+      obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (SeparableClosure K) τ
+      obtain ⟨σ', rfl⟩ := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).surjective σ
+      have hσ' : σ'.1 ∈ (U : Subgroup G_K) :=
+        (InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩).le σ'.2
+      exact ⟨QuotientGroup.mk ⟨σ'.1, hσ'⟩, rfl⟩⟩
 
 /-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` (`Kˢᵉᵖ ⊇ F_V`), as a morphism of
 `U/V`-representations from the restriction of `F_Vˣ` along `SeparableClosure.layerMulEquiv`
@@ -171,14 +235,40 @@ noncomputable def layerCoeffUnitsHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
 -- blueprint: thm:layer-index
 theorem layerIndex_eq_finrank (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
     letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-    layerIndex U V = finrank (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
-  sorry
+    layerIndex U V = finrank (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    .of_algebraMap_eq fun _ => rfl
+  have := finiteDimensional_fixedField K U
+  -- `[F_U : K] = [G_K : U]` and `[F_V : K] = [G_K : V]` (infinite Galois correspondence)
+  have hU : finrank K (fixedField (U : Subgroup G_K)) = (U : Subgroup G_K).index := by
+    rw [finrank_eq_fixingSubgroup_index,
+      InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩]
+  have hV : finrank K (fixedField (V : Subgroup G_K)) = (V : Subgroup G_K).index := by
+    rw [finrank_eq_fixingSubgroup_index,
+      InfiniteGalois.fixingSubgroup_fixedField ⟨(V : Subgroup G_K), V.isClosed⟩]
+  have hUne : (U : Subgroup G_K).index ≠ 0 := hU ▸ Module.finrank_pos.ne'
+  have h1 := Subgroup.relIndex_mul_index (show (V : Subgroup G_K) ≤ U from hVU)
+  have : Module.Free (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    Module.Free.of_divisionRing _ _
+  have h2 := Module.finrank_mul_finrank K (fixedField (U : Subgroup G_K))
+    (fixedField (V : Subgroup G_K))
+  change (V : Subgroup G_K).relIndex U = _
+  refine mul_right_cancel₀ hUne ?_
+  rw [h1, ← hV, ← h2, hU, mul_comm]
 
 /-- The layer index of open subgroups `V ≤ U` of `G_K` is nonzero. -/
 -- blueprint: thm:layer-index
 theorem layerIndex_ne_zero (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
-    layerIndex U V ≠ 0 :=
-  sorry
+    layerIndex U V ≠ 0 := by
+  let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
+  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    .of_algebraMap_eq fun _ => rfl
+  have := finiteDimensional_fixedField K V
+  have : FiniteDimensional (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
+    FiniteDimensional.right K _ _
+  rw [layerIndex_eq_finrank K U V hVU]
+  exact Module.finrank_pos.ne'
 
 /-- **Layer bridge, degree two**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ²(U/V, C_K^V) ≅ H²(Gal(F_V/F_U), F_Vˣ)`, induced by the compatible pair

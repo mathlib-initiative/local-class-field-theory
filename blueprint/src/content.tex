@@ -451,6 +451,7 @@ multiplication by $a$, $\cyc{aq}\to\cyc{q}$. (CFT\_clean.)
 \begin{theorem}[Open subgroups and finite subextensions]
 \label{thm:open-subgroup-fixed-field}
 \lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra, SeparableClosure.isGalois_fixedField}
+\leanok
 \uses{thm:krull-galois}
 For $U \le \GK$ open, $F_U/K$ is finite, and Galois if $U$ is normal (\texttt{isGalois\_fixedField},
 Mathlib's infinite Galois correspondence). If $V \le U$ are open with $V$ normal in $U$, then
@@ -461,16 +462,20 @@ $F_V/F_U$ is a finite Galois extension, for the algebra $F_U\to F_V$ given by in
 \begin{definition}[Layer group isomorphism]
 \label{def:layer-galois-equiv}
 \lean{SeparableClosure.layerMulEquiv}
+\leanok
 \uses{thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$, restriction $\sigma\mapsto\sigma|_{F_V}$ induces a group
 isomorphism $U/V \cong \Gal(F_V/F_U)$. (Lean: the map $U\to\Gal(\Ksep/F_U)\to\Gal(F_V/F_U)$ is
 built explicitly from \texttt{IntermediateField.fixingSubgroupEquiv} and
-\texttt{AlgEquiv.restrictNormalHom}, and descends to $U/V$; only its bijectivity is open.)
+\texttt{AlgEquiv.restrictNormalHom}, and descends to $U/V$; it is injective since
+$\mathrm{Fix}(F_V)=V$ for closed $V$, and surjective since automorphisms of $F_V/F_U$ extend to
+$\Ksep$ and $\mathrm{Fix}(F_U)=U$.)
 \end{definition}
 
 \begin{theorem}[Layer index]
 \label{thm:layer-index}
 \lean{SeparableClosure.layerIndex_eq_finrank, SeparableClosure.layerIndex_ne_zero}
+\leanok
 \uses{def:layer-galois-equiv, def:layer-cohomology}
 For open $V \le U$, $[U:V] = [F_V:F_U]$; in particular $[U:V] \neq 0$
 (\texttt{layerIndex\_ne\_zero}).
@@ -803,11 +808,13 @@ restriction of an induced module to a subgroup is induced. (CFT\_clean.)
 
 \begin{theorem}[Additive group: cohomologically trivial]
 \label{thm:additive-trivial}
-\lean{IsGalois.tateTrivial_ofAlgebraAut}
+\lean{IsGalois.tateTrivial_ofAlgebraAut, IsGalois.normalBasis_equivFun_smul}
+\leanok
 \uses{thm:normal-basis, def:tate-trivial, def:galois-units-rep, thm:tateTrivial-of-isInduced}
 For $L/K$ finite Galois, the additive Galois module $L$ is Tate-trivial.
 \end{theorem}
 \begin{proof}
+\leanok
 By the normal basis theorem, $L \cong K[\Gal(L/K)] = \Z[\Gal(L/K)]\otimes_\Z K$ is induced
 (\texttt{TateCohomology.IsInduced}). Hence it is Tate-trivial by
 \texttt{groupCohomology.tateTrivial\_of\_isInduced}.
