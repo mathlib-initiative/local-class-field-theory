@@ -177,14 +177,18 @@ $R \to \mathbb{N}_\infty$, $u\varpi^n\mapsto n$ ($u$ a unit, $\varpi$ a uniformi
 
 \begin{definition}[Normalised valuation]
 \label{def:normalized-valuation}
-\lean{LocalField.addVal, LocalField.addVal_integer}
+\lean{LocalField.addVal, LocalField.addValFun, LocalField.addValFun_div, LocalField.addVal_integer, LocalField.addVal_div, LocalField.addVal_sub_addVal_eq}
+\leanok
 \uses{def:local-field, def:dvr-addVal}
 The \emph{normalised additive valuation} $v_K \colon K^\times \to \Z$ is the group homomorphism
 with $v_K(x) = n$ iff $x \in \pi^n\OO_K^\times$, for $\pi$ any uniformiser of $\OO_K$.
 It is \emph{defined as} the extension of Mathlib's \texttt{IsDiscreteValuationRing.addVal}
 $\OO_K$ to $K^\times = \mathrm{Frac}(\OO_K)^\times$, $v_K(a/b) = \mathrm{addVal}(a) - \mathrm{addVal}(b)$.
 The defining compatibility \texttt{LocalField.addVal\_integer} says that
-$v_K(x) = \mathrm{addVal}_{\OO_K}(x)$ for $0\ne x\in\OO_K$. A wrapper is wanted because the Mathlib
+$v_K(x) = \mathrm{addVal}_{\OO_K}(x)$ for $0\ne x\in\OO_K$; more generally
+$v_K(a/b) = \mathrm{addVal}(a) - \mathrm{addVal}(b)$ for every representation
+(\texttt{LocalField.addVal\_div}), well defined since $a/b = c/d$ gives $ad = cb$ in $\OO_K$
+(\texttt{LocalField.addVal\_sub\_addVal\_eq}). A wrapper is wanted because the Mathlib
 function is $\mathbb{N}_\infty$-valued on the ring, while the valuation sequence
 (Theorem~\ref{thm:valuation-ses}) needs a group homomorphism $K^\times\to\Z$.
 \end{definition}
@@ -192,12 +196,15 @@ function is $\mathbb{N}_\infty$-valued on the ring, while the valuation sequence
 \begin{theorem}[Valuation sequence of $K$]
 \label{thm:addVal-surjective-ker}
 \lean{LocalField.addVal_surjective, LocalField.ker_addVal}
+\leanok
 \uses{def:normalized-valuation}
 $v_K$ is surjective and its kernel is the unit group $\OO_K^\times$; i.e.
 $1 \to \OO_K^\times \to K^\times \xrightarrow{v_K} \Z \to 0$ is exact.
 \end{theorem}
 \begin{proof}
-$\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$.
+\leanok
+$\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$. If $v_K(a/b) = 0$ then
+$\mathrm{addVal}(a) = \mathrm{addVal}(b)$, so $a$ and $b$ are associated and $a/b \in \OO_K^\times$.
 \end{proof}
 
 \begin{definition}[Extension of the valuation to a finite extension]
