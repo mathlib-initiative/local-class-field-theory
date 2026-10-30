@@ -696,7 +696,7 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
 the module, of positive order `herbrandIndex`. -/
 -- blueprint: thm:herbrand-units
 theorem _root_.groupCohomology.herbrandGDefined_of_finite {G : Type} [CommGroup G] [Finite G]
-    (A : Rep ℤ G) [Finite A] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
+    (A : Rep ℤ G) [Finite A.V] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
     groupCohomology.HerbrandGDefined A := by
   have hpos : ∀ f g : A.V →+ A.V, groupCohomology.herbrandIndex f g ≠ 0 := fun _ _ =>
     Nat.card_pos.ne'
@@ -760,7 +760,7 @@ theorem _root_.groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_car
 Tate-trivial finite-index subgroup `V` of `LocalField.exists_tateTrivial_unitsSubgroup`,
 `h(𝒪[L]ˣ) = h(V) h(𝒪[L]ˣ / V) = 1 · 1`. -/
 -- blueprint: thm:herbrand-units
-theorem herbrandGDefined_integerUnits [IsGalois K L] [IsCyclic Gal(L/K)] :
+theorem herbrandGDefined_and_herbrandG_eq_one_integerUnits [IsGalois K L] [IsCyclic Gal(L/K)] :
     letI := IsCyclic.commGroup (α := Gal(L/K))
     groupCohomology.HerbrandGDefined (integerUnitsRep K L) ∧
       groupCohomology.herbrandG (integerUnitsRep K L) = 1 := by
@@ -790,16 +790,15 @@ theorem herbrandGDefined_integerUnits [IsGalois K L] [IsCyclic Gal(L/K)] :
   obtain ⟨-, h2, -, h⟩ := groupCohomology.herbrandG_mul (groupCohomology.chi0 σ hσ) σ hσ
     (groupCohomology.span_chi0 σ hσ) hS
     (Or.inr (Or.inr ⟨h1, groupCohomology.herbrandGDefined_of_finite S.X₃ σ hσ⟩))
-  refine ⟨h2, ?_⟩
-  change groupCohomology.herbrandG S.X₂ = 1
-  rw [h, h1', groupCohomology.herbrandG_eq_one_of_finite S.X₃ σ hσ, mul_one]
+  refine ⟨h2, h.trans ?_⟩
+  rw [h1', groupCohomology.herbrandG_eq_one_of_finite S.X₃ σ hσ, mul_one]
 
 /-- For `L / K` cyclic, the Herbrand quotient of `𝒪[L]ˣ` is `1`. -/
 -- blueprint: thm:herbrand-units
 theorem herbrandG_integerUnits [IsGalois K L] [IsCyclic Gal(L/K)] :
     letI := IsCyclic.commGroup (α := Gal(L/K))
     groupCohomology.herbrandG (integerUnitsRep K L) = 1 :=
-  (herbrandGDefined_integerUnits K L).2
+  (herbrandGDefined_and_herbrandG_eq_one_integerUnits K L).2
 
 /-- For `L / K` cyclic of degree `n`, the Herbrand quotient of `Lˣ` is `n`. -/
 -- blueprint: thm:herbrand-units
@@ -808,17 +807,14 @@ theorem herbrandG_units [IsGalois K L] [IsCyclic Gal(L/K)] :
     groupCohomology.herbrandG (Rep.ofAlgebraAutOnUnits K L) = finrank K L := by
   let := IsCyclic.commGroup (α := Gal(L/K))
   obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(L/K))
-  obtain ⟨h1, h1'⟩ := herbrandGDefined_integerUnits K L
+  obtain ⟨h1, h1'⟩ := herbrandGDefined_and_herbrandG_eq_one_integerUnits K L
   obtain ⟨h3, h3'⟩ := groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card σ hσ
   -- The valuation sequence `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0` and multiplicativity.
   obtain ⟨-, -, -, h⟩ := groupCohomology.herbrandG_mul (groupCohomology.chi0 σ hσ) σ hσ
     (groupCohomology.span_chi0 σ hσ) (unitsShortComplex_shortExact K L)
     (Or.inr (Or.inr ⟨h1, h3⟩))
-  change groupCohomology.herbrandG (unitsShortComplex K L).X₂ = finrank K L
-  rw [h]
-  change groupCohomology.herbrandG (integerUnitsRep K L) *
-    groupCohomology.herbrandG (Rep.trivial ℤ Gal(L/K) ℤ) = finrank K L
-  rw [h1', h3', one_mul, IsGalois.card_aut_eq_finrank]
+  refine h.trans ?_
+  rw [unitsShortComplex, h1', h3', one_mul, IsGalois.card_aut_eq_finrank]
 
 /-- **The cyclic case**: for `L / K` cyclic, `|H²(Gal(L/K), Lˣ)| = [L : K]`. -/
 -- blueprint: thm:h2-card-cyclic

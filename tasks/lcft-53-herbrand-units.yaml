@@ -88,7 +88,18 @@ notes: |
   `herbrandG_eq_one_of_finite`; `herbrandG_units` via `unitsShortComplex_shortExact` +
   h(ℤ) = |G| (Ĥ⁰ ≅ ZMod |G| by `cokernelTateH0NormTrivialIsoZMod`, Ĥ⁻¹ = 0 as N_G = ·|G|) and
   `IsGalois.card_aut_eq_finrank`. New sorry-free helpers (anchored in thm:herbrand-units):
-  `LocalField.herbrandGDefined_integerUnits`, `groupCohomology.herbrandGDefined_of_finite`,
+  `LocalField.herbrandGDefined_integerUnits` (renamed in revision), `groupCohomology.herbrandGDefined_of_finite`,
   `groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial`,
   `groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card`. Node marked \leanok.
-  Census 41 → 39. No new debt.
+  Census 41 → 39. CORRECTION: the first submission (95b4ad2) was NOT debt-free — it added three
+  soft `change` markers in `InvariantMap.Order` (one in the integer-units helper, two in
+  `herbrandG_units`), contrary to the "No new debt" claim above.
+  Revision (reviewer feedback on 95b4ad2): all three `change`s removed (`h.trans` +
+  `rw [unitsShortComplex, …]`), so the soft count for `InvariantMap.Order` is back to 14 and the
+  net debt delta of this task is 0. Helper renamed
+  `LocalField.herbrandGDefined_integerUnits` → `LocalField.herbrandGDefined_and_herbrandG_eq_one_integerUnits`
+  (call sites and the thm:herbrand-units `\lean{}` list updated). Optional: `herbrandGDefined_of_finite`
+  now takes `[Finite A.V]` to match CFT_clean's `herbrandG_eq_one_of_finite`. The generator `σ` in
+  `herbrandGDefined_trivial_int_and_herbrandG_eq_card` was kept (non-blocking; only used via
+  `natCard_tateCohomology_negOne_eq`). The two now-orphaned `annotations.json` entries are left in
+  place for the reviewer to delete.
