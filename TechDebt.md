@@ -41,7 +41,8 @@ lcft-14, lcft-33 and lcft-50) into task `lcft-51-card-h2-dvd-abstract`. Dashboar
 the merge tree. Merged deltas: GroupCohomology.OrderBound −1 (`lcft-51`) and
 Foundations.GaloisUnitsMap −1 (`lcft-15`, already on `main`). Baseline tightened to 82 with
 `sorry_census.py --set-baseline` (main's 83 − 1). Modules scanned: 17 (root aggregator + 16
-content modules; 12 carry sorries).*
+content modules; 12 carry sorries). Re-verified by the reviewer at `4370aec` (seventh lcft-51
+review): `generate.py` re-run leaves `SUMMARY.md` byte-identical.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -75,7 +76,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1749,6 +1750,49 @@ line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup
 `| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
 They are deliberately not a re-open: the Lean has been stable across six reviews, and re-opening
 only to fix whitespace would cost another merge cycle against a fast-moving `main`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, seventh review after the worker's merge of `main` through lcft-15 (verdict approve)
+
+**Scope.** Branch head `4370aec`. It merges `main` at `c07fa13` (through lcft-15) into the branch.
+`origin/main` is stale (`7ee9c9e`), so `git diff origin/main...HEAD` also shows lcft-15's
+`GaloisUnitsMap` proof. The real contribution is `git diff main...HEAD` from the merge base
+`c07fa13`: `GroupCohomology/OrderBound.lean`, the `\leanok` pair on `thm:card-h2-dvd-abstract`,
+the baseline, the dashboard, the task file and this ledger. `git diff 902eb1a HEAD` on
+`OrderBound.lean` is empty, so the Lean is still the worker's original text. **No signature
+changed.** The worker resolved the merge as the sixth review asked. Both ledgers' log entries
+are kept, the dashboard was regenerated, and the baseline went to **82** (12 files), not to the
+stale textual 83/13.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (331 decls swept, 94 reach `sorryAx`;
+census 82 ≤ baseline 82; every sorry anchored; no umbrella namespace; 79 standard-linter notices,
+all `declaration uses 'sorry'`). `dashboard/generate.py` re-run leaves the committed `SUMMARY.md`
+unchanged, and the mirror table above matches it (82/12; strict 0; soft 3 in 2 files).
+
+**Checks.** Unchanged from the sixth review. The statement matches the node. (i) quantifies over
+all subgroups, which is equivalent to the node's form. (ii) asks for relative normality, cyclic
+`H ⧸ N` and `Nat.card H² ∣ relIndex`. The `Nat.card` conclusion gives finiteness. The stack is
+Mathlib `groupCohomology` plus CFT_clean `TateCohomology` (Sylow, cor∘res, degree-2 inf-res),
+which is right for this abstract finite-group node. The proof is new text, with no copying and no
+Lubin–Tate. It is genuine: the private helpers are sorry-free and assume nothing the statement
+does not give. No tracked marker was added.
+
+**Merge note (local `main` moved again).** Local `main` is now at `872c9e9` (lcft-13 merged,
+baseline 80, `Foundations.Layers` 8 → 5, soft `change`/`convert` 3 → 4 with
+`Foundations.Layers::convert::isDiscrete_unitsRep`). A trial `git merge-tree main HEAD` conflicts
+only on `TechDebt.md`, `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. No Lean conflict.
+The true merged census is **79**: main's 80 − 1, because `GroupCohomology.OrderBound` clears.
+Twelve files carry sorries. After merging, keep both ledgers' log entries and main's Part II
+`Additive`/`Rep` field note. Keep main's soft-debt list with this branch's `OrderBound` section.
+Then run `python3 dashboard/generate.py` and `sorry_census.py --set-baseline` (expected 79).
+
+**Frontier:** 83 → 82 against the merge base `c07fa13` (−1). **Debt added:** none. **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 3 → 3. The three soft items are lcft-14's two
+`change`s in `Foundations.Layers` and lcft-50's one in `GroupCohomology.Galois`, all annotated.
+`annotations.json` is unchanged and matches the merge base.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
 
 ---
 
