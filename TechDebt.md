@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-25 worker at the merge of local `main` `8bd117f` (lcft-35,
-census 38) into the lcft-25 branch (`c2090ce`); dashboard regenerated on the merged tree. Census
+*Last synced: 2026-10-30, at the reviewer re-review of `1e03eb8`, the lcft-25 worker's merge of
+local `main` `8bd117f` (lcft-35, census 38) into the lcft-25 branch (`c2090ce`); dashboard
+regenerated on the merged tree (byte-identical). Census
 33 = 38 on `main` − 5 (lcft-25, Unramified.MaximalUnramified 5 → 0). Baseline tightened to 33.
 Soft 17 = 17 on `main` + 0 (lcft-25's two `change`s were retired before merging). Modules
 scanned: 17 (root aggregator + 16 content modules; 6 carry sorries).*
@@ -5831,6 +5832,62 @@ replacement terms (mirror open items). **Net delta of this re-review:** strict 0
 (d) — an anchored `unitsFiltration_antitone` plus the complete/separated clauses — should land
 with lcft-36, which consumes them.
 
+### 2026-10-30 — task lcft-25-max-unramified, merge of `main` through lcft-35 (worker)
+
+**Scope.** Worker merge of local `main` = `8bd117f` (after `lcft-35-units-filtration-graded`) into
+the approved lcft-25 branch `c2090ce`. Lean files, `content.tex` and `annotations.json`
+auto-merged: lcft-35 touches only `UnitsCohomology/Basic.lean`, its nodes and its annotation key;
+lcft-25 only `Unramified/MaximalUnramified.lean` and `thm:gal-max-unramified`/`def:max-unramified`.
+Conflicts resolved: `TechDebt.md` (mirror re-synced, linter-notice history merged, both Part III
+log sides kept), `dashboard/SUMMARY.md` (regenerated) and `scripts/.sorry-baseline` (38 vs 36;
+re-derived with `sorry_census.py --set-baseline` → 33).
+**Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 33 ≤ baseline 33; 31 standard-linter
+notices, all `declaration uses 'sorry'`.
+**Debt.** Added by the merge: none. Removed: none. **Net delta vs `main@8bd117f`:** strict 0 → 0,
+soft 17 → 17. **Frontier:** 38 → 33 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
+
+### 2026-10-30 — task lcft-25-max-unramified, re-review after the merge of `main` = `8bd117f` (verdict approve)
+
+**Scope.** The branch head is `1e03eb8`, the worker's merge of local `main` `8bd117f` (lcft-35)
+into the approved lcft-25 branch `c2090ce`. `origin/main` (`07406e9`) is stale, so
+`git diff origin/main...HEAD` also shows lcft-35's `UnitsCohomology/Basic.lean`, which was already
+approved. The review base is local `main` `8bd117f`, an ancestor of HEAD. Against that base the diff
+is exactly the lcft-25 contribution plus its ledger. Checks: `git diff d19f1f3 1e03eb8` on
+`Unramified/` is empty, so the Lean is the approved revision. The content diff `c2090ce..1e03eb8` is
+byte-for-byte lcft-35's `07406e9..8bd117f` content diff (287 lines each). There was no Lean
+conflict: the two tasks touch disjoint modules, nodes and annotation keys.
+
+**Gate.** The reviewer re-ran the gate on `1e03eb8` and got `LOCAL-CFT GATE PASS`. The axiom sweep
+covered 605 decls, of which 42 reach `sorryAx`. Census 33 ≤ baseline 33. Anchoring and naming are
+OK. There are 31 standard-linter notices, all `declaration uses 'sorry'`. Scratch
+`#print axioms` gives `[propext, Classical.choice, Quot.sound]` for
+`galMaximalUnramifiedEquivZHat_frobenius`, `galMaximalUnramifiedEquivZHat`,
+`frobeniusMaximalUnramified_apply`, `isGalois_maximalUnramified` and `maximalUnramified`. So the
+`\leanok` on `def:max-unramified` and `thm:gal-max-unramified` still holds. `generate.py` leaves
+`SUMMARY.md` byte-identical, the mirror matches it, and `annotations.json` parses.
+
+**Checks.** Statement faithfulness: PASS. `#check` shows the authorised pin
+`… = etaFn ↧(Multiplicative ℤ) (Multiplicative.ofAdd 1)`, with `1 : ℤ` ascribed in source, which
+is the generator (see the Part II numeral note). Stack: n/a, since node 1 has no cohomology.
+Copying: PASS. Genuineness: PASS. Quality: PASS, with one optional follow-up below.
+
+**Ledger housekeeping.** The worker had appended its merge entry after Part IV, at the end of the
+file. The reviewer moved it into Part III, just above this entry. Part III stays append-only and
+newest last.
+
+**Optional follow-up (quality, not blocking).** `Unramified/MaximalUnramified.lean` repeats the same
+four-line block 16 times across the lcft-23/-24/-25 decls: `let := valuativeRelOfFinite K (Kₙ)`,
+`ValuativeRel.topologicalSpace`, `isNonarchimedeanLocalField_of_finite` and
+`valuativeExtension_valuativeRelOfFinite`. A scoped helper would remove the repetition, for example
+an `abbrev`/`def` bundling the canonical local-field structure on `Kₙ`, or a small `local macro`
+`with_local_field_structure Kₙ`. It is not tracked debt, because the scanner does not count it. Pick
+it up when the next task touches this file.
+
+**Debt.** Added: 0. Removed: 0. **Net delta of this re-review:** strict 0 → 0, soft 17 → 17.
+**Net delta vs `main@8bd117f`:** strict 0 → 0, soft 17 → 17 (lcft-25 retired its own two soft
+`change`s before the first merge). **Frontier:** 38 → 33 (−5, all lcft-25,
+`Unramified.MaximalUnramified` 5 → 0).
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -5937,17 +5994,3 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean`),
   and it simplifies `LocalField.separable_X_pow_card_pow_sub_X`.
 - **Status.** Not opened. Spotted in the lcft-23 review.
-
-### 2026-10-30 — task lcft-25-max-unramified, merge of `main` through lcft-35 (worker)
-
-**Scope.** Worker merge of local `main` = `8bd117f` (after `lcft-35-units-filtration-graded`) into
-the approved lcft-25 branch `c2090ce`. Lean files, `content.tex` and `annotations.json`
-auto-merged: lcft-35 touches only `UnitsCohomology/Basic.lean`, its nodes and its annotation key;
-lcft-25 only `Unramified/MaximalUnramified.lean` and `thm:gal-max-unramified`/`def:max-unramified`.
-Conflicts resolved: `TechDebt.md` (mirror re-synced, linter-notice history merged, both Part III
-log sides kept), `dashboard/SUMMARY.md` (regenerated) and `scripts/.sorry-baseline` (38 vs 36;
-re-derived with `sorry_census.py --set-baseline` → 33).
-**Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 33 ≤ baseline 33; 31 standard-linter
-notices, all `declaration uses 'sorry'`.
-**Debt.** Added by the merge: none. Removed: none. **Net delta vs `main@8bd117f`:** strict 0 → 0,
-soft 17 → 17. **Frontier:** 38 → 33 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
