@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the lcft-25 worker's second merge of local `main` (through lcft-36,
-census 36) into the approved lcft-25 branch (`4e6a3de`); dashboard regenerated on the merged tree.
+*Last synced: 2026-10-30, at the reviewer re-review of `84b05f2` (the lcft-25 worker's second
+merge of local `main` = `47e25eb`, through lcft-36, into the approved lcft-25 branch `4e6a3de`);
+dashboard regenerated on the merged tree by the reviewer (byte-identical).
 Census 31 = 36 on `main` − 5 (lcft-25, Unramified.MaximalUnramified 5 → 0). Baseline tightened to
 31. Soft 17 = 17 on `main` + 0. Modules scanned: 17 (root aggregator + 16 content modules; 6 carry
 sorries).*
@@ -5957,6 +5958,33 @@ re-derived with `sorry_census.py --set-baseline` → 31).
 **Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 31 ≤ baseline 31; axiom sweep 612 decls, 40 reach `sorryAx`; 29 standard-linter notices, all `declaration uses 'sorry'`.
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main` (lcft-36):** strict 0 → 0,
 soft 17 → 17. **Frontier:** 36 → 31 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
+
+### 2026-10-30 — task lcft-25-max-unramified, re-review after the merge of `main` = `47e25eb` (verdict approve)
+
+**Scope.** Branch head `84b05f2`, the worker's second merge of `main` (`47e25eb`, lcft-36) into the
+approved lcft-25 branch `4e6a3de`. `origin/main` is now `47e25eb` and is the merge base, so
+`git diff origin/main...HEAD` is exactly the lcft-25 contribution plus its ledger. Checks:
+`git diff d19f1f3 HEAD -- LocalClassFieldTheory/Unramified/` is empty, so the Lean is the approved
+revision. The merge content diff `4e6a3de..84b05f2` on `InvariantMap/Order.lean`,
+`UnitsCohomology/Basic.lean`, `content.tex` and the lcft-36 task file is identical, hunk for hunk,
+to lcft-36's own `8bd117f..47e25eb`. `annotations.json` is unchanged against `main`.
+
+**Gate.** The reviewer re-ran the gate on `84b05f2` and got `LOCAL-CFT GATE PASS`. The axiom sweep
+covered 612 decls, of which 40 reach `sorryAx`. Census 31 ≤ baseline 31. Anchoring and naming are
+OK. There are 29 standard-linter notices, all `declaration uses 'sorry'`. Scratch `#print axioms`
+gives `[propext, Classical.choice, Quot.sound]` for `galMaximalUnramifiedEquivZHat_frobenius`,
+`frobeniusMaximalUnramified_apply`, `isGalois_maximalUnramified`, `maximalUnramified` and
+`frobeniusMaximalUnramified_ne_one`. So the `\leanok` on `def:max-unramified` and
+`thm:gal-max-unramified` still holds. `generate.py` leaves `SUMMARY.md` byte-identical, the mirror
+matches it, and `annotations.json` parses.
+
+**Checks.** Statement faithfulness: PASS (unchanged, authorised pin). Stack: n/a (node 1 has no
+cohomology). Copying: PASS. Genuineness: PASS. Quality: PASS. The optional follow-up from the
+previous re-review still stands: the repeated four-line local-field-structure block in
+`Unramified/MaximalUnramified.lean`.
+
+**Debt.** Added: 0. Removed: 0. **Net delta vs `main@47e25eb`:** strict 0 → 0, soft 17 → 17.
+**Frontier:** 36 → 31 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
 
 ---
 
