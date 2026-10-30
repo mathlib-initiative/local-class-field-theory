@@ -134,7 +134,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4295,6 +4295,39 @@ cohomology, and nothing is assumed beyond Mathlib's `IsAdicComplete` instance. Q
 **Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 8 → 8. That is
 lcft-21's +1 soft `convert`, already annotated, now reflected on the merged tree. **Frontier:**
 58 on `main` → 55 (−3; Unramified.Basic 10 → 7).
+
+### 2026-10-30 — task lcft-21-unramified-splitting, re-review after the merge of `main` through lcft-17 (verdict approve)
+
+**Scope.** Merge commit `03bd7fb` = ledger `311bb0e` merged with local `main` `e3a1619`
+(lcft-17). `origin/main` in this worktree is still stale at `fb45305`, so the review diff is again
+taken against local `main`. Against `main`, the only Lean file that differs is
+`Unramified/Basic.lean`, and `git diff 2c0c98f HEAD -- LocalClassFieldTheory/Unramified` is
+empty. So the Lean under review is byte-identical to the worker commit already reviewed twice, and
+the merge added no Lean of its own. The non-Lean differences from `main` are lcft-21's own: the two
+`\leanok` nodes plus the Lean-route paragraph, baseline 53, `SUMMARY.md`, the single added
+`annotations.json` key (none of lcft-17's retired keys came back), the task file, and this ledger
+(lcft-17's entries were kept; the mirror was re-synced by the merger and agrees with the
+regenerated dashboard).
+
+**Gate.** Re-run by the reviewer on `03bd7fb`: `LOCAL-CFT GATE PASS`. 427 decls swept, 63 reach
+`sorryAx`. Census 53 ≤ baseline 53. Every sorry is anchored, there is no umbrella namespace, and
+the 51 standard-linter notices are all `declaration uses 'sorry'`. `python3 dashboard/generate.py`
+leaves `SUMMARY.md` byte-identical.
+
+**Checks.** The Lean is unchanged, so the statement, stack, copying and genuineness findings
+carry over: the pinned signatures still match `thm:unramified-splitting-field` and
+`thm:unramified-isGalois`, there is no cohomology, there is no Lubin–Tate content, and the only
+thing taken from Mathlib is its `IsAdicComplete` instance. Quality follow-ups (a)–(d) are still
+open and non-blocking:
+- the soft `convert` at line 200;
+- `rw [h3, pow_one] at *` at line 222;
+- the `q/n/hN` preamble, still copied into all three theorems;
+- the module docstring's "Main declarations", which doesn't list the new results.
+
+**Debt added:** none in this merge. **Debt removed:** none. **Net delta vs. current `main`:**
+strict 0 → 0, soft 6 → 7. The +1 is lcft-21's annotated, removable `convert`. `main`'s soft count
+fell from 7 to 6 when lcft-17 retired `isIso_map_of_mulEquiv`. **Frontier:** 56 on `main` → 53
+(−3; Unramified.Basic 10 → 7).
 
 ---
 
