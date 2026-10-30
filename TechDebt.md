@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, task `lcft-11-extension-valuation` at merge commit `bd13775` (branch
-`8285f7a` + `main` `0583c5b`, after lcft-14 and lcft-33); dashboard regenerated at re-review. Modules scanned:
+*Last synced: 2026-10-30, task `lcft-20-integer-galois-action` at branch commit `ec3823a` (stacked on
+lcft-11's merge commit `bd13775`; `origin/main` `0583c5b`); dashboard regenerated at review. Modules scanned:
 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 87 | 15 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 8 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 3 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 85 | 15 | Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 8 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 3 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -65,7 +65,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 82 at `ec3823a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -874,6 +874,48 @@ every sorry anchored, no umbrella namespace, 84 linter notices (the `sorry` echo
 at `8285f7a`. **Net delta over the task:** strict 0 → 0, soft 0 → 0 for lcft-11's decls. Repo soft
 total is 2, both lcft-14's in `Foundations.Layers`. Frontier −5. `annotations.json` is unchanged and
 consistent: it holds only the two lcft-14 items.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (review; verdict approve)
+
+**Scope.** Worker commit `ec3823a`. The branch is stacked on lcft-11 (`bd13775`, approved
+above), and lcft-11 is not yet on `origin/main` (`0583c5b`). So `git diff origin/main...HEAD`
+shows lcft-11's diff as well. Only `ec3823a` was reviewed as this task. It touches
+`Unramified/Basic.lean`, `content.tex`, the dashboard, the baseline and the task file. It
+closes `LocalField.isInvariant_integer` and `LocalField.mem_stabilizer_maximalIdeal`. No
+signature changed and no helper was added. `\leanok` is set on `thm:integer-isInvariant`
+(statement and proof) and on `def:gal-residue-hom` (a definition node, no proof environment).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 296 decls swept, 94 reach `sorryAx`
+(99 before), every sorry anchored, 82 linter notices (the `sorry` echo). A direct
+`#print axioms` on `isInvariant_integer`, `mem_stabilizer_maximalIdeal`, `galResidueHom` and
+`integerMulSemiringAction` gives only `[propext, Classical.choice, Quot.sound]`. So both
+`\leanok`s are earned: all `\lean{}` decls of both nodes are now sorry-free. Compiling
+`Unramified/Basic.lean` directly gives no warnings except `declaration uses 'sorry'` on the 10
+remaining decls. Frontier: 87 → 85 (`.sorry-baseline` 85, dashboard 85).
+
+**Proofs.** Both follow the blueprint's route.
+- `isInvariant_integer`. A fixed `x` lies in `⊥ = K` (`IsGalois.mem_bot_iff_fixed` and
+  `IntermediateField.mem_bot`). Its preimage is integral by
+  `Valuation.HasExtension.val_map_le_one_iff`. That is the blueprint's "`K ∩ 𝒪_L = 𝒪_K`".
+- `mem_stabilizer_maximalIdeal`. `Ideal.pointwise_smul_def` turns `σ • 𝓂[L]` into a `map`.
+  Then `IsLocalRing.map_maximalIdeal_of_surjective` applies, and surjectivity is witnessed by
+  `σ⁻¹ • x`.
+
+Neither proof assumes what it proves. There is no `simp`, `erw`, `change` or `set_option`.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced.
+**Debt added:** 0. **Debt removed:** 0. **Net delta:** strict 0 → 0, soft 2 → 2 (lcft-14's two
+annotated `change`s in `Foundations.Layers`, untouched), frontier −2. `annotations.json` is
+unchanged and consistent.
+
+**Merge note.** This branch carries lcft-11. Merge lcft-11 first, or merge this branch as a
+whole. In either order the frontier on `main` should land at 85.
+
+**Lesson.** When a scaffolded `Algebra.IsInvariant` instance sits over a valuation-integer
+subring, use the two lemmas above. `IsGalois.mem_bot_iff_fixed` plus
+`Valuation.HasExtension.val_map_le_one_iff` closes it in six lines, with no new API. Next
+time, for "Galois fixes the maximal ideal" on a local ring, don't build a valuation argument:
+use `Ideal.pointwise_smul_def` + `IsLocalRing.map_maximalIdeal_of_surjective`.
 
 ---
 
