@@ -25,6 +25,29 @@
       ],
       "date": "2026-10-30"
     },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.mul_sub_mem": {
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52). `convert this using 1; push_cast; ring` closes a lattice membership whose element differs from `this`'s only by a ring identity. This is the idiomatic Mathlib closer; the alternatives (`have := by ring; rw`) are longer and no more robust. Not sent back.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.inv_mem_normalBasisUnits": {
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52), 1 marker after revision. The `change` was retired by `rw [mem_normalBasisUnits]` and the inline `hu1` replaced by `integerUnit_mul_inv_val`. The remaining `convert this using 1; linear_combination …` closer is idiomatic and stays.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.exists_normalBasisUnits_limit": {
+      "removable": false,
+      "cause": "idiomatic",
+      "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup": {
+      "removable": true,
+      "note": "Soft (lcft-52), 1 marker after the `1ec9460` revision (was 7). Retired: FiniteIndex, `hwS`, `hker`, both `hsurj` changes and the second `Rep.mkIso` change; see TechDebt Part III. Remaining: `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after `Submodule.linearMap_qext` in the `Rep.mkIso` compatibility. The worker found that `Representation.quotient_apply` does not fire under `simp` and that `rw` with it times out. Reviewer-verified fix (scratch copy at 1ec9460; it compiles with no warnings and the axioms are whitelist-only): replace the `change` line with `have hsq : ∀ y, (F s).subquotient (F (s + 1)) σ (Submodule.Quotient.mk y) = Submodule.Quotient.mk ((F s).toRepresentation σ y) := fun _ => rfl` followed by `simp only [LinearMap.comp_apply, Submodule.mkQ_apply, hsq, LinearEquiv.coe_coe, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk, TateCohomology.indRep_apply, Representation.trivial_apply]`. The existing `rw [hψ, hψ, …]` tail is unchanged. Better: add `Subrepresentation.subquotient_apply_mk` (rfl, @[simp]) to GroupCohomology/Filtration.lean and drop `hsq`.",
+      "date": "2026-10-30"
+    },
     "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
       "removable": true,
       "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged.",

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-52-tate-trivial-units-subgroup
 title: "Node 4: 𝒪_Lˣ contains an open Gal(L/K)-stable Tate-trivial subgroup"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-11-extension-valuation
@@ -85,4 +85,18 @@ description: |
     remain sorried and why.
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
-  at filing: 1. No worker session yet.
+  at filing: 1.
+  Worker session: `LocalField.exists_tateTrivial_unitsSubgroup` PROVED, axiom-clean
+  (propext, Classical.choice, Quot.sound); census 84 -> 83. Statement untouched. Route (all in
+  `InvariantMap/Order.lean`, helpers in section `ExistsTateTrivialUnitsSubgroup` above the theorem,
+  none sorried): ϖ a uniformiser of K; lattice ϖⁿM := elements whose `IsGalois.normalBasis`
+  coordinates lie in ϖⁿ𝒪[K] (`normalBasisLattice`); trace-dual basis + `trace_eq_sum_automorphisms`
+  + Galois-invariance of the valuation give a constant k comparing ϖⁿM with valuation balls
+  (`NormalBasisLatticeBound`, `exists_normalBasisLatticeBound`); V_i := 1 + ϖ^(3k+1+i) M are
+  Galois-stable subgroups; V_0 open (contains a valuation ball) hence finite index (𝒪[L]ˣ compact);
+  filtration separated + complete (`IsAdicComplete 𝓂[K] 𝒪[K]` coordinatewise); graded pieces ≅
+  Ind_G(𝒪[K]/ϖ) via reduced coordinates, hence Tate-trivial; generic
+  `groupCohomology.tateTrivial_of_isComplete_filtration` (restrict filtration to each H, then
+  CFT_clean's `tateTrivial_of_groupCohomology_vanishing`). Only generic dependency on lcft-11 is the
+  proved `valuativeRel_eq_valuativeRelOfFinite`/`algEquiv_vle_iff`; lcft-34's proved
+  `isZero_of_isComplete_filtration`. No new tracked debt. Blueprint node + proof marked \leanok.
