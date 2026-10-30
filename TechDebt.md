@@ -36,12 +36,12 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-00-blueprint` at commit `711788a`. Modules
-scanned: 1 (`LocalClassFieldTheory`, the root aggregator; no content modules yet).*
+*Last synced: 2026-10-30, review of task `lcft-01-scaffold` at commit `318acb5`. Modules
+scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 0 | 0 | — | n/a |
+| sorries (frontier) | 94 | 15 | Foundations.Basic 15 · Foundations.Layers 12 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 7 · Unramified.MaximalUnramified 7 · Compatibility 5 · InvariantMap.Order 5 · GroupCohomology.Galois 4 · GroupCohomology.OrderBound 2 · InvariantMap.Unramified 2 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -50,9 +50,16 @@ scanned: 1 (`LocalClassFieldTheory`, the root aggregator; no content modules yet
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 2 | 2 | Foundations.GaloisUnitsMap 1 · Unramified.Basic 1 | — |
 
-**Open debt items (`module::marker::decl`):** none. `dashboard/annotations.json`: no items.
+**Open debt items (`module::marker::decl`):**
+
+| site | why it exists | removable? |
+|---|---|---|
+| `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap` | restates the intertwining goal of the inclusion `Mˣ → Nˣ` before `exact AlgEquiv.restrictNormal_commutes` | **yes** — reviewer-verified: `ext x; exact AlgEquiv.restrictNormal_commutes _ _ _` closes it with no `change` (Part II) |
+| `LocalClassFieldTheory.Unramified.Basic::change::integer_smulCommClass` | restates `σ • r • x = r • σ • x` on `𝒪[L]` as the `L`-level equation | **yes** — reviewer-verified: `Subtype.ext <| map_smul σ (r : K) (x : L)` (Part II) |
+
+`dashboard/annotations.json` records both as `removable:true`. Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices: 93" are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -211,6 +218,38 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   clone. `LocalClassFieldTheory/.gitkeep` (commit `711788a`) prevents it. Keep it until the first
   content module lands; deleting it then is optional and harmless. Next time: test the gate from a
   `git clone`, not only in the working tree, after any change to a `lean_lib` glob.
+
+### Scaffolding: sorry-valued data must be *pinned*
+
+- **A sorry-valued `def` is only as honest as the spec that pins it.** Task lcft-01 allowed
+  "definitions whose value is the deliverable" to be `:= sorry`, provided the type is faithful.
+  The type alone does not encode a blueprint node that *defines* the object as a specific
+  composite ("the transport of `inv_{F_V/F_U}` along the bridge", "evaluation at Frobenius",
+  "induced by the compatible pair"). Ask of every sorry-valued def: *which anchored theorem
+  determines its value uniquely?* A compatibility square is not enough on its own. Any
+  automorphism that commutes with the square still satisfies it. Negation, for example,
+  commutes with `cyclicIncl` and `cyclicMul`, so `-layerInv` satisfies `layerInv_inf` and
+  `layerInv_res` too, and the reciprocity sign is then undetermined. Two sorry-valued defs
+  related only to each other are worse still:
+  `galMaximalUnramifiedEquivZHat_frobenius` is satisfied by setting
+  `frobeniusMaximalUnramified := equiv.symm 1`.
+- **Prefer "real data + sorried `Prop` obligation" to sorry-valued data.** The lcft-01 scaffold
+  already does this well in places: `groupCohomologyUnitsIso` is
+  `asIso (map v_L) sorry`, and `unitsRepInvariantsEquiv` is `AddEquiv.ofBijective <explicit map>
+  sorry`. The value is then fixed by construction, and the hole is only the property. Use this
+  pattern whenever the blueprint says *defined as*. Keep a bare `:= sorry` value only for a
+  genuinely existential deliverable (`valuativeRelOfFinite`, pinned by its uniqueness theorem).
+  Also allowed: a value fully determined by a spec lemma (`addVal`, pinned on generators by
+  `addVal_integer`).
+
+### Soft debt: `change` before a lemma application
+
+- **`ext x; exact <lemma>` usually needs no `change`.** Both `change`s in lcft-01 restated a goal
+  only so that the closing lemma's statement was visible. The reviewer checked that
+  `exact AlgEquiv.restrictNormal_commutes _ _ _` (in `galoisUnitsMap`) and
+  `Subtype.ext <| map_smul σ (r : K) (x : L)` (in `integer_smulCommClass`) elaborate unchanged
+  without them, by unification up to defeq. Next time, try the bare `exact` first and add
+  `change` only if unification actually fails.
 
 ### respectTransparency & reducibility seams
 
@@ -380,6 +419,58 @@ re-synced on every review, and the generated summary still wins on any disagreem
    Mathlib-idiomatic one, since it gives dot notation.
 3. `rem:sign-convention` must be resolved against `finiteRec` before
    `normResidueMulEquiv_unramified` is stated.
+
+### 2026-10-30 — task lcft-01-scaffold (review; verdict request_changes)
+
+**Scope.** Worker commits `60ae535`, `318acb5`: 16 new modules under `LocalClassFieldTheory/`,
+all wired into the root aggregator. `content.tex` gains 14 auxiliary `\lean{}` names. The census
+baseline goes `0 → 94`. This is the one task allowed to raise it, and it does so with anchored
+holes. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (229 decls swept, 116 reach
+`sorryAx` only; every sorry anchored). The 93 "standard-linter notices" are all
+`declaration uses 'sorry'`.
+
+**Dashboard at review:** regenerated, identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md). The mirror table at the head of this file is
+re-synced. **Debt added:** 0 strict; 2 soft `change` (`galoisUnitsMap`,
+`integer_smulCommClass`). The reviewer showed both are removable (Part II, "Soft debt").
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → +2, frontier 0 → 94
+(scaffold). `annotations.json`: both soft items recorded `removable:true` with the replacement
+term.
+
+**Design debt found (not counted by the scanner, sent back to the worker).** Several sorry-valued
+definitions that the blueprint *defines* as specific maps are not pinned by any anchored theorem.
+Their types are faithful, but their values are free (Part II, "sorry-valued data must be
+pinned"):
+1. `LocalField.layerInv` (`def:layer-inv`) is constrained only by `layerInv_inf`/`layerInv_res`,
+   and `-layerInv` satisfies both. So `formationModule`, and with it `localReciprocityMap`, is not
+   tied to `LocalField.inv` at all.
+2. `SeparableClosure.layerCohH2UnitsIso`/`layerCohH1UnitsIso`/`layerMulEquiv` should be "induced
+   by the compatible pair". They are arbitrary isos.
+3. `LocalField.invUnramified` and `groupCohomology.H2TrivialIntAddEquiv` should be "composite via
+   `v_L`, the connecting map, evaluation at Frobenius". As written they are fixed only up to a
+   compatible `Ẑˣ` twist.
+4. `LocalField.normResidueMulEquiv` (`thm:finite-local-reciprocity`) has no tie to the class
+   module, the fundamental class or `finiteRec` (it is only pinned for unramified `L`). The sign
+   check that `rem:sign-convention` and carry-forward item 3 asked for was deferred.
+5. `LocalField.brauerAddEquiv` is missing the node's "restricting to `inv_{L/K}` on each
+   layer" clause.
+6. `LocalField.frobeniusMaximalUnramified` has no spec. That makes
+   `galMaximalUnramifiedEquivZHat_frobenius` satisfiable trivially. The node's "`Kⁿʳ/K` is
+   Galois" is also not stated.
+
+What checks out: every other statement was read against its node, including hypotheses,
+conclusion and cohomology group, and matches. The stack is right throughout. The layer
+statements use CFT_clean's `layerCohH2`/`layerCohH1`/`layerInf`/`layerRes`/`layerIndex`/
+`cyclicIncl`/`cyclicMul`. `layerInv_inf`/`_res` copy `FormationModule.inf_square`/`res_square`
+exactly, including the `layerIndex_mul ▸` cast. `formationModule` assembles them with no gap.
+No kbuzzard text and no Lubin–Tate. Carry-forward item 2 (one namespace for the Frobenius
+triple) is still open: `zpowers_frobenius`/`orderOf_frobenius` sit in `LocalField.*` with an
+explicit `h`, while `IsUnramified.isCyclic` is in `IsUnramified.*`.
+
+**Lesson.** The scaffold is the cheapest place to fix *values*, not only names and types. Once
+proofs land on top of an arbitrary `:= sorry` iso, re-pinning it means re-proving them. Next
+time: for each sorry-valued def, write down the anchored theorem that determines it uniquely. If
+there is none, make it real data with a sorried `Prop` obligation, or add the missing spec lemma.
 
 ---
 

@@ -1,4 +1,15 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap": {
+      "removable": true,
+      "note": "Soft. The `change` only restates the intertwining goal of `Mˣ → Nˣ` before `exact AlgEquiv.restrictNormal_commutes _ _ _`. Reviewer-verified (scratch file against the lcft-01 build): `ext x; exact AlgEquiv.restrictNormal_commutes _ _ _` elaborates without it.",
+      "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Unramified.Basic::change::integer_smulCommClass": {
+      "removable": true,
+      "note": "Soft. The `change` restates `σ • r • x = r • σ • x` on `𝒪[L]` at the level of `L`. Reviewer-verified: `smul_comm σ r x := Subtype.ext <| map_smul σ (r : K) (x : L)` elaborates without it.",
+      "date": "2026-10-30"
+    }
+  }
 }
