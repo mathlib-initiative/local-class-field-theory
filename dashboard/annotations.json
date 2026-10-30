@@ -21,6 +21,11 @@
       "removable": true,
       "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
+      "removable": true,
+      "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged.",
+      "date": "2026-10-30"
     }
   }
 }
