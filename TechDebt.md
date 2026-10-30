@@ -66,7 +66,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -839,6 +839,37 @@ ratchet does not leave one sorry of slack, and keep both the lcft-33 and the lcf
 write the same baseline value. Git merges the identical line cleanly, so the baseline ends up one
 above the real census. The gate only checks `census ≤ baseline`, so it does not catch this. After
 any merge of two ratcheting branches, re-run `--set-baseline`.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp, second post-merge re-review (verdict approve)
+
+**Scope.** Merge commit `87b56ea` brings `main` at `0583c5b` (lcft-33 and its ledger commit) into
+the lcft-15 branch. It regenerates the dashboard and re-sets the baseline 92 → 91, which is what the
+previous entry's merge note asked for. `origin/main...HEAD` is now exactly the lcft-15 contribution:
+`GaloisUnitsMap.lean` (+`omit [IsScalarTower K L L'] in` and the proof of `galoisUnitsMap_comp`),
+`\leanok` on `def:galois-units-map` and `thm:galois-units-map-comp` plus a `\leanok` proof
+environment, the task file, the baseline and the ledger. The merge's only Lean change is lcft-33's
+`GroupCohomology/Galois.lean`, which was reviewed under that task. The lcft-15 Lean code is
+byte-identical to the approved revision `3b6ee2a`.
+
+**Checks.** The reviewer re-ran the gate on `87b56ea`: `LOCAL-CFT GATE PASS` (287 decls swept, 115
+reach `sorryAx`, every sorry anchored, 88 standard-linter notices, all `declaration uses 'sorry'`).
+`sorry_census.py` reports 91, equal to the baseline, so the ratchet has no slack. The statement still
+encodes the node's composite law exactly. The proof is Mathlib's `map_comp`/`map_congr` plus
+transitivity of restriction checked after `M ↪ N'`. It uses no `change`, no `erw` and no
+`set_option`, and its one mid-proof `simp only` is a closed lemma list.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); the mirror table (91 / 14 files) is already in sync.
+**Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft 2 → 2. Both soft
+`change`s belong to lcft-14 (`Foundations.Layers`, annotated `removable:true`). `annotations.json`
+is unchanged and consistent with the ledger.
+
+**Merge note for the orchestrator.** Local `main` has moved on again, to `414f44a` (lcft-11,
+frontier 87). `git merge-tree main HEAD` reports content conflicts in `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline` only; there are no Lean conflicts. The
+merged census will be 86 (87 on `main`, minus this task's 1). Resolve the baseline to 86 with
+`python3 scripts/sorry_census.py --set-baseline`, not by picking either side (91 or 87). Then
+regenerate the dashboard and keep every task's log entries.
 
 ---
 
