@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, by the worker at the merge of local `main` `52d07f4` (after
-`lcft-31-units-split`) into the `lcft-52-tate-trivial-units-subgroup` branch `f1b87da`; dashboard
-regenerated on the merged tree. Census 57 = 58 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
+*Last synced: 2026-10-30, by the reviewer at `896af3f` (the worker merge of local `main` `52d07f4`,
+after `lcft-31-units-split`, into the `lcft-52-tate-trivial-units-subgroup` branch `f1b87da`);
+dashboard regenerated on the merged tree and byte-identical to the committed `SUMMARY.md`. Census 57 = 58 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
 lcft-31's UnitsCohomology.Basic 7 → 6 already on `main`). The baseline auto-merged to 58 and was
 re-derived with `sorry_census.py --set-baseline` → 57. Soft 12 = 7 on `main` + 5 (lcft-52,
 InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 9 carry sorries).*
@@ -4589,6 +4589,43 @@ re-derived with `sorry_census.py --set-baseline` → 57.
 
 **Debt.** Added: 0. Removed: 0. Census 57 = 58 on `main` − 1 (`InvariantMap.Order` 5 → 4);
 soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-31; verdict approve)
+
+**Scope.** Branch head `896af3f`, the worker merge of local `main` = `52d07f4` (lcft-31-units-split)
+into the approved branch `f1b87da`. `origin/main` (`fb45305`) lags local `main`, so
+`origin/main...HEAD` also shows lcft-31's already-approved `UnitsCohomology/Basic.lean` and task
+file. Against local `main` the merge-base is `52d07f4` and `main...HEAD` is exactly lcft-52 (7
+files: `Order.lean` +652/−2, `content.tex` (only the `thm:exists-tateTrivial-units-subgroup`
+node), `SUMMARY.md`, `annotations.json` (the four lcft-52 keys), baseline, task file, this ledger).
+`git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is empty: the Lean is still the approved
+revision. `git diff main HEAD -- LocalClassFieldTheory/` touches only `Order.lean`, so lcft-31's
+`UnitsCohomology/Basic.lean` came in intact. The pinned signature of
+`LocalField.exists_tateTrivial_unitsSubgroup` is untouched.
+
+**Gate.** Re-run by the reviewer on `896af3f`: `LOCAL-CFT GATE PASS`. Build green (5163 jobs);
+478 decls swept, 67 reach `sorryAx`, none of them lcft-52's. Census 57 ≤ baseline 57, and the
+baseline was re-derived rather than taken from the auto-merge (both sides said 58). Anchoring and
+naming OK; 55 standard-linter notices, all `declaration uses 'sorry'`. `generate.py` reproduces
+`SUMMARY.md` byte-identically and the tree is clean afterwards. `annotations.json` parses. The
+mirror table matches: 57 in 9 files; strict 0; soft 12 = Order 5 · Layers 4 · Galois 2 · Basic 1.
+
+**Checks (Lean unchanged, so re-confirmed rather than re-derived).** Statement faithful to the node
+(open, finite-index `Subrepresentation` of `integerUnitsRep K L`, `TateTrivial`); profinite /
+`TateCohomology` stack via lcft-34's `isZero_of_isComplete_filtration` and CFT_clean's
+`tateTrivial_of_groupCohomology_vanishing`; nothing copied, no Lubin–Tate; no sorried helper, so
+the `\leanok` pair is earned. Diff-scan of the new `Order.lean` lines: no `erw`, `set_option`,
+respectTransparency or seam; the five soft markers are the four idiomatic `convert` closers and the
+one removable `Rep.mkIso` `change`, all already annotated.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 12 → 12.** For the whole task against
+`main@52d07f4`: strict 0 → 0, soft 7 → 12 (+5, all `InvariantMap.Order`; the `hsq` + `simp only`
+fix for the `Rep.mkIso` `change` remains an open worker follow-up).
+**Frontier:** 58 → 57 (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** `main` is still `52d07f4`, so the branch fast-forwards. Land now; this is the
+ninth review of an unchanged proof.
 
 ---
 
