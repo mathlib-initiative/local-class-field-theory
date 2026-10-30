@@ -947,7 +947,8 @@ By the normal basis theorem, $L \cong K[\Gal(L/K)] = \Z[\Gal(L/K)]\otimes_\Z K$ 
 
 \begin{definition}[Higher unit groups]
 \label{def:units-filtration}
-\lean{LocalField.unitsFiltration}
+\lean{LocalField.unitsFiltration, LocalField.smul_mem_maximalIdeal_pow, Ideal.Quotient.units_map_mk_eq_one_iff}
+\leanok
 \uses{def:integer-units-rep}
 $U_L^{(0)} = \OO_L^\times$ and $U_L^{(i)} = 1+\mm_L^i$ for $i\ge1$: a decreasing filtration of
 $\OO_L^\times$ by $\Gal(L/K)$-stable subgroups, complete and separated
@@ -956,13 +957,22 @@ $\OO_L^\times$ by $\Gal(L/K)$-stable subgroups, complete and separated
 
 \begin{theorem}[Graded pieces of the unit filtration]
 \label{thm:units-filtration-graded}
-\lean{LocalField.IsUnramified.unitsFiltrationGradedZeroIso, LocalField.IsUnramified.unitsFiltrationGradedSuccIso}
+\lean{LocalField.IsUnramified.unitsFiltrationGradedZeroIso, LocalField.IsUnramified.unitsFiltrationGradedSuccIso, Subrepresentation.subquotientEquivOfSurjective, LocalField.mem_unitsFiltration_iff, LocalField.units_map_residue_surjective, LocalField.unitsFiltrationResidueHom, LocalField.uniformizerInteger, LocalField.uniformizerInteger_ne_zero, LocalField.smul_uniformizerInteger, LocalField.IsUnramified.maximalIdeal_eq_span_uniformizerInteger, LocalField.IsUnramified.maximalIdeal_pow_eq_span, LocalField.IsUnramified.exists_sub_one_eq_uniformizerInteger_pow_mul, LocalField.IsUnramified.unitsFiltrationGradedSuccFun, LocalField.IsUnramified.unitsFiltrationGradedSuccFun_eq, LocalField.IsUnramified.unitsFiltrationGradedSuccHom}
+\leanok
 \uses{def:units-filtration, thm:gal-residue-bijective, thm:units-split}
 For $L/K$ unramified, compatibly with $G\cong\Gal(\ell/k)$:
 $U_L^{(0)}/U_L^{(1)}\cong\ell^\times$ and, for $i\ge1$,
 $U_L^{(i)}/U_L^{(i+1)}\cong\ell$ (additive) via $1+\pi^i x\mapsto \bar x$ with $\pi\in K$ a
 uniformiser.
 \end{theorem}
+\begin{proof}
+\leanok
+Reduction $u\mapsto\bar u$ is a surjection $\OO_L^\times\to\ell^\times$ ($\OO_L$ is local) with
+kernel $U_L^{(1)}$. For $i\ge1$: as $e(L/K)=1$, $\pi$ is a uniformiser of $L$, so
+$U_L^{(i)}=1+\pi^i\OO_L$ and $1+\pi^i a\mapsto\bar a$ is well defined; it is a homomorphism since
+$(1+\pi^i a)(1+\pi^i b)=1+\pi^i(a+b+\pi^i ab)$, it is surjective, and its kernel is $U_L^{(i+1)}$.
+Both maps are $G$-equivariant along $G\to\Gal(\ell/k)$, as $\sigma(\pi)=\pi$.
+\end{proof}
 
 \begin{theorem}[Vanishing for complete filtrations]
 \label{thm:complete-filtration}

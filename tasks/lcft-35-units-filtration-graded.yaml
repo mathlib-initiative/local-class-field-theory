@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-35-units-filtration-graded
 title: "Node 2: the unit filtration U^i_L and its graded pieces (lˣ, then l)"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-22-frobenius
@@ -80,3 +80,21 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Worker session (lcft-35): all 3 sorries closed, axiom-clean (propext, Classical.choice,
+  Quot.sound); census 48 -> 45.
+  - `unitsFiltration`: Galois stability via `smul_mem_maximalIdeal_pow` (σ maps 𝓂[L]ⁱ into itself:
+    `Ideal.map_pow` + `IsLocalRing.map_maximalIdeal_of_surjective`) and
+    `Ideal.Quotient.units_map_mk_eq_one_iff`.
+  - `unitsFiltrationGradedZeroIso`: explicit — reduction `u ↦ ū` (`unitsFiltrationResidueHom`),
+    surjective (`units_map_residue_surjective`), kernel `U¹`, equivariance `rfl`. The `h`
+    binder was renamed `_h` (unramifiedness is not needed for the degree-0 piece; the type is
+    unchanged).
+  - `unitsFiltrationGradedSuccIso`: explicit — `1 + πⁱ a ↦ ā` with `π ∈ K` the chosen
+    uniformiser (`uniformizerInteger`, the one of `uniformizerUnit`), `a` unique since `𝒪[L]`
+    is a domain; `𝓂[L] = (π)` from `map_maximalIdeal_eq_pow` and `e = 1`.
+  - Generic helper `Subrepresentation.subquotientEquivOfSurjective` (equivariant surjection
+    with kernel `F₂ ∩ F₁` ⇒ `F₁/F₂ ≅ W`). All helpers anchored in the `\lean{}` lists of
+    `def:units-filtration` / `thm:units-filtration-graded`; both nodes marked `\leanok`.
+  - Quirk: `Module ℤ (Additive (𝒪[L] ⧸ 𝓂[L])ˣ)` fails instance synthesis directly (the
+    `Ideal.Quotient.commRing` unification fails on this quotient); worked around by typing
+    codomains as `Rep.ofAlgebraAutOnUnits …` / `Rep.ofAlgebraAut …`. No debt introduced.
