@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-15-galois-units-map-comp` at commit `58e7547`
+(regenerated dashboard byte-identical to the committed one). Modules scanned: 17 (root aggregator +
+16 content modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 97 | 14 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,13 +51,16 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 2 | 1 | Foundations.GaloisUnitsMap 2 | 0 (both removable) |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):**
+- `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp` (×2, soft,
+  **removable**, introduced by `58e7547`). (a) The first `change` unfolds the composite
+  `galoisRestrictHom` (`MonoidHom.comp` of `restrictNormalHom`/`restrictScalarsHom`) so that the
+  `rw [AlgEquiv.restrictNormal_commutes, …]` chain can fire. (b) The second one restates the
+  `Additive.ofMul`/`Units.map` coefficient goal before `congrArg … Units.ext`. The reviewer
+  verified replacements with no `change` (scratch build, not committed); see Part II "Soft debt"
+  and the lcft-15 log entry. Recorded in `dashboard/annotations.json` as `removable:true`.
 
 Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
@@ -281,6 +284,24 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+- **Unfolding a composite `MonoidHom` application: `simp only`, not `change` (and not `dsimp`).**
+  In `galoisUnitsMap_comp` (lcft-15) the goal after `ext σ x; apply (algebraMap M N').injective`
+  is an application of `(restrictNormalHom M).comp (restrictScalarsHom K)`. `rw` cannot see
+  `restrictNormal` through it, so the worker restated the goal with `change`. Retire it with
+  `simp only [MonoidHom.comp_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply,
+  AlgEquiv.restrictScalarsHom_apply]` (the `rw` chain then runs unchanged). Or, terminally:
+  `rw [IsScalarTower.algebraMap_apply M N N']` followed by `simp only [MonoidHom.comp_apply,
+  AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply, AlgEquiv.restrictScalarsHom_apply,
+  AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictScalars_apply,
+  ← IsScalarTower.algebraMap_apply]`. Trap the reviewer measured: `dsimp only` with the same
+  lemma list unfolds `restrictNormalHom` to `MonoidHom.mk' …` but does **not** fire
+  `MonoidHom.mk'_apply`, so the goal stays stuck. Use `simp only`. Mathlib's own
+  `AlgEquiv.restrictNormalHom_comp` proof uses the same `simp only` set.
+- **`LinearMap.ext` on a `Units.map` coefficient map closes by term, no `change`.**
+  `refine LinearMap.ext fun x => Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm`
+  elaborates directly. The `Additive.ofMul`/`toMul` wrappers are defeq and unification sees
+  through them, so neither the `change` nor the `congrArg Additive.ofMul` is needed. This is the
+  same lesson as the bullet above: try the bare term first.
 
 ### respectTransparency & reducibility seams
 
@@ -627,6 +648,39 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp (review; verdict request_changes)
+
+**Scope.** Worker commit `58e7547`. It proves `groupCohomology.galoisUnitsMap_comp` with
+`groupCohomology.map_comp` and `map_congr`, adds `omit [IsScalarTower K L L'] in` (an unused
+section instance, so the statement gets strictly stronger), puts `\leanok` on
+`def:galois-units-map` and `thm:galois-units-map-comp` and adds a `\leanok` proof environment,
+and lowers the baseline. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (281 decls swept,
+128 reach `sorryAx`; every sorry anchored). Frontier: 98 → 97.
+
+**Faithfulness.** The Lean statement `galoisUnitsMap K L M N n ≫ galoisUnitsMap L L' N N' n =
+galoisUnitsMap K L' M N' n` is exactly the node's
+`map_{N/L→N'/L'} ∘ map_{M/K→N/L} = map_{M/K→N'/L'}`. The extra towers (`M N N'`, `L N N'`,
+`L L' N'`, `K L' N'`, `K M N'`) are what "compatibly" means in the node, and dropping
+`K L L'` loses nothing. The proof is genuine: Mathlib functoriality, plus a check that
+restriction is transitive after the injection `M ↪ N'`. Nothing smuggled.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** 2 soft
+`change` in `Foundations.GaloisUnitsMap::galoisUnitsMap_comp`. The worker's note says "No new
+tracked debt", which holds for strict debt only. The dashboard soft count went 0 → 2. **Debt
+removed:** none. **Net delta:** strict 0 → 0, soft 0 → +2. `annotations.json`: one
+`removable:true` entry carrying both replacements.
+
+**Why request_changes.** Both `change`s are removable. The reviewer checked each replacement in a
+scratch build (not committed; both variants compile, no `change`, no new warnings). Part II
+"Soft debt" gives the exact terms. This is the second time the repo has met this pattern (lcft-01
+had the same issue). The fix takes minutes, and the soft count should return to 0 before merge.
+
+**Lesson.** `change` to expose a `MonoidHom.comp`/`MonoidHom.mk'` application is a `simp only
+[MonoidHom.comp_apply, <hom def>, MonoidHom.mk'_apply, …]`. `dsimp only` does *not* fire
+`mk'_apply` here, so do not stop at `dsimp`. Next time, when the dashboard's soft column moves,
+say so in the task notes. "No new tracked debt" should name the strict/soft split.
 
 ---
 
