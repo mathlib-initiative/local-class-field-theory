@@ -38,9 +38,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 *Last synced: 2026-10-30, at the merge of `main` (lcft-22 + lcft-23, census 44) into
 `lcft-24-unramified-compositum` (worker commits `a16597c`/`5aacf19`); dashboard regenerated on the
-merged tree. Census 42 = 53 − 5 (lcft-22, Unramified.Basic 7 → 2) − 4 (lcft-23,
-Unramified.MaximalUnramified 9 → 5) − 2 (lcft-24, Unramified.Basic 2 → 0). Baseline tightened to
-42. Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
+merged tree (merge `ccdc0b6`) and re-verified byte-identical at the post-merge re-review. Census
+42 = 53 − 5 (lcft-22, Unramified.Basic 7 → 2) − 4 (lcft-23, Unramified.MaximalUnramified 9 → 5)
+− 2 (lcft-24, Unramified.Basic 2 → 0). Baseline tightened to 42. Modules scanned: 17 (root
+aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -4592,6 +4593,38 @@ are kept. Dashboard regenerated on the merged tree.
 
 **Debt.** Added: none by the merge. **Net delta:** soft 8 (main) + 1 (lcft-24) = 9 sites in 5
 modules; strict 0. **Frontier:** 44 (main) − 2 (lcft-24) = 42; baseline 42.
+
+### 2026-10-30 — task lcft-24-unramified-compositum, re-review after the merge of `main` = `37d5b65` (verdict approve)
+
+**Scope.** Merge `ccdc0b6` brings `main` (lcft-22 + lcft-23, through ledger commit `37d5b65`) into
+the already-approved lcft-24 branch. Against `origin/main`, the branch diff is now exactly the
+lcft-24 contribution: `Unramified/Basic.lean` (the two filled bodies and the two helpers),
+`content.tex` (`thm:unramified-compositum` gets `\leanok`, the helper `\lean{}` entries and
+`\uses{thm:gal-residue-bijective}`), the baseline 44 → 42, the dashboard, one annotation, the task
+file and this ledger. The worker resolved only ledger conflicts. No Lean outside lcft-24's own
+decls changed. lcft-23's `MaximalUnramified.lean` imports `Basic.lean`, so the merged gate rebuilt
+it against the lcft-24 `Basic`.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. 452 decls swept and 51 reach
+`sorryAx`. Census 42 ≤ baseline 42. Every sorry is anchored, the naming lint is OK, and there are
+40 standard-linter notices (= 42 − 2, all `declaration uses 'sorry'`). A scratch `#print axioms`
+on the merged tree gives `[propext, Classical.choice, Quot.sound]` for `IsUnramified.sup`,
+`frobenius_restrict`, `algebraMap_mem_integer_of_mem_integer` and
+`mem_maximalIdeal_of_algebraMap_mem`.
+
+**Checks.**
+- *Statements.* Re-read against `thm:unramified-compositum`. They are unchanged since the first
+  review. The only signature edit is still the binder rename `hN` → `_hN`, and the type is the same.
+- *Stack, copying, genuineness, quality.* As in the first review. Nits (a)–(c) there remain open
+  and non-blocking.
+
+**Dashboard.** Regenerating the dashboard gives no diff. The mirror above is in sync: strict 0,
+soft 9 sites in 5 modules.
+
+**Debt.** Added: none by the merge. Removed: none. **Net delta:** strict 0 → 0, soft 9 → 9 on the
+branch (main 8 + lcft-24's `convert` 1). **Frontier:** 42 (lcft-24's own contribution is −2).
+The soft `Unramified.Basic::convert::frobenius_restrict` is still open as a worker follow-up, with
+the reviewer-verified `refine Eq.subst …` replacement recorded in the annotation.
 
 ---
 
