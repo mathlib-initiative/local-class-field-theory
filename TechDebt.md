@@ -138,10 +138,33 @@ topic. Empty at bootstrap; the swarm fills it.*
 
 ### Reusing CFT_clean's abstract core
 
-_(none yet — record here the non-obvious shapes of `FormationModule`, `layerCohH1/H2`,
-`cyclicTarget`, `rec`, `nakayamaTate*` as we wire the local instance to them. Note in particular
-that CFT_clean uses its own **profinite** layer-cohomology stack, not Mathlib's finite-group Tate
-cohomology — targeting the wrong stack is a trap worth one entry the moment it bites.)_
+CFT_clean uses its own **profinite** layer-cohomology stack, not Mathlib's finite-group Tate
+cohomology — targeting the wrong stack is the first trap to avoid. Shapes recorded while reviewing
+the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinned CFT_clean build):
+
+- **`FormationModule` normality is relative.** Every field quantifies over `V ≤ U` with
+  `[((V : Subgroup G).subgroupOf U).Normal]` — `V` normal *in `U`*, not in `G`. So the local
+  `inv_{U/V}` must exist for every finite Galois `F_V/F_U` with an arbitrary finite base `F_U`, i.e.
+  the whole invariant-map theory must be stated over an arbitrary local field and re-instantiated
+  at `F_U`. `res_square` carries a `layerIndex_mul hWV hVU ▸` cast on the `inv U W` side; match it
+  exactly rather than restating.
+- **`groupCohomology.herbrandG`, `herbrandG_mul`, `cyclic_periodicity`, `herbrandG_eq_one_of_finite`
+  need `[CommGroup G]`** plus an explicit generator `σ` (`∀ g, g ∈ zpowers σ`) and, for periodicity,
+  a generator `χ` of `Ĥ²(G, ℤ)`. `Gal(L/K)` is only a `Group`: a cyclic Galois group must be given a
+  `CommGroup` (e.g. `IsCyclic.commGroup`) *compatibly with its `Group`*, or the statement must be
+  transported. Decide this once, in the scaffold, before stating `herbrandG_units`.
+- **Tate-triviality bridges already exist** — do not re-prove them:
+  `groupCohomology.tateTrivial_of_groupCohomology_vanishing` (positive-degree vanishing on every
+  subgroup ⇒ `TateTrivial`, all `q : ℤ`), `groupCohomology.tateTrivial_of_isInduced`,
+  `groupCohomology.tateTrivial_of_twoConsecutiveDegrees`, `cohomologicallyTrivial_iff_tateTrivial`.
+- **`ClassFieldTheory.rec`/`recMul` need `G : Type`** (universe 0) and
+  `[IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]`; the domain is
+  `ClassFieldTheory.classInv A` (an `abbrev`), not `A.ρ.invariants` spelled by hand.
+- **Shared-build trap.** The CFT_clean checkout at `/tmp/reshape-proof` does *not* have every Mathlib
+  module prebuilt: `Mathlib.NumberTheory.LocalField.Basic`, `Mathlib.FieldTheory.Galois.NormalBasis`
+  and `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90` had no `.olean` at
+  2026-10-30. The first scaffold import of them triggers a Mathlib build inside the shared package —
+  budget for it (and never `lake clean` there).
 
 ### respectTransparency & reducibility seams
 
@@ -150,7 +173,18 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
 
 ### Mathlib naming & linters
 
-_(none yet.)_
+- **Search Mathlib before naming a local-field notion.** Mathlib (pin `b5d0cc06b3`) already has
+  `Ideal.ramificationIdx` / `Ideal.inertiaDeg` (RingTheory, length-based), the fundamental identity
+  `Ideal.sum_ramification_inertia_eq_finrank` (finite **flat** over a domain — no separability),
+  `IsDiscreteValuationRing.addVal`, `AlgHom.IsArithFrobAt` (arithmetic Frobenius),
+  `Ideal.Quotient.stabilizerHom` (decomposition group → residue Galois group), and
+  `Algebra.Unramified` / `Algebra.IsUnramifiedAt`. A parallel `LocalField.ramificationIdx` etc.
+  is a layout we would have to rewrite to upstream (Part I §2.2). If a local-field wrapper is
+  wanted for ergonomics, *define it as* the Mathlib notion and say so in the blueprint node.
+- **The anchor check matches short names.** `scripts/blueprint_anchor.py` accepts a sorried decl
+  whose *short* name equals the last component of any `\lean{}` entry. Generic short names
+  (`inv`, `sup`, `isCyclic`, `isGalois`, `frobenius`) therefore anchor *any* sorried decl of that
+  short name anywhere; the reviewer's statement-faithfulness pass must check the namespace too.
 
 ---
 
@@ -170,6 +204,51 @@ Baseline is all-zero on every class (one trivial root module, no markers). From 
 PR onward, the reviewer regenerates the dashboard and logs here. This is the §I.3 advantage made
 concrete: unlike CFT_clean, we never have to reconstruct why a flag exists — it is recorded the
 moment it is introduced.
+
+### 2026-10-30 — task lcft-00-blueprint (review; verdict request_changes)
+
+**Scope.** Blueprint-only: `blueprint/src/content.tex` (93 anchored environments, 131 `\lean{}`
+names: 37 reused from Mathlib/CFT_clean under `\leanok`, 94 new for lcft-01) plus the leanblueprint
+project files. No `.lean` file changed.
+
+**Dashboard snapshot at review** (regenerated with `python3 dashboard/generate.py`; this is a dated
+historical record of the generated numbers at this commit — the live figures are in
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md), which wins on any disagreement):
+
+| class | open | files | per-module |
+|---|---:|---:|---|
+| sorries (frontier) | 0 | 0 | — |
+| respectTransparency | 0 | 0 | — |
+| maxHeartbeats | 0 | 0 | — |
+| maxRecDepth | 0 | 0 | — |
+| set_option (other) | 0 | 0 | — |
+| erw | 0 | 0 | — |
+| native_decide (banned) | 0 | 0 | — |
+| seam | 0 | 0 | — |
+| **total (strict)** | **0** | **0** | 1 module scanned (`LocalClassFieldTheory`), all-zero |
+| change *(soft)* | 0 | 0 | — |
+
+**Debt added:** none (no Lean). **Debt removed:** none. **Net delta:** 0 strict, 0 soft, frontier
+0 → 0. `annotations.json`: unchanged (no items to justify).
+
+**Design debt found (not counted by the scanner, sent back to the worker):**
+1. *Mathlib duplication in the Foundations / unramified chapters* — fresh `LocalField.addVal`,
+   `ramificationIdx`, `inertiaDeg`, `ramificationIdx_mul_inertiaDeg` (with a from-scratch `ef = n`
+   proof), `IsUnramified`, `galResidueHom`, `frobenius`, none tied to the Mathlib notions listed in
+   Part II "Mathlib naming". This is the cheapest moment to fix it: names are fixed here.
+2. *Missing CFT_clean Tate-triviality bridges in the DAG* —
+   `thm:exists-tateTrivial-units-subgroup` concludes `TateTrivial` (all `q : ℤ`, every subgroup)
+   for an arbitrary Galois group, but its proof only reaches `Hⁿ`, `n ≥ 1`, via
+   `thm:complete-filtration`; the step to all `q` (`tateTrivial_of_groupCohomology_vanishing`) and
+   the induced-module step (`tateTrivial_of_isInduced`, also needed by `thm:additive-trivial`) are
+   not nodes.
+3. *`CommGroup` requirement of the Herbrand/periodicity API* not recorded in `rem:lean-conventions`
+   (see Part II).
+
+**Lesson.** A blueprint-only review is still a debt review: the debt it can introduce is
+*structural* (duplicated API, an un-noded proof step), and it is cheapest to retire before the
+scaffold freezes the names. Next time: for every non-`\leanok` node in a foundations chapter, grep
+Mathlib for the concept before accepting a fresh name.
 
 ---
 
