@@ -140,6 +140,47 @@ theorem tateTrivial_ofAlgebraAut : groupCohomology.TateTrivial (Rep.ofAlgebraAut
   ext x τ
   exact normalBasis_equivFun_smul K L σ x τ
 
+omit [FiniteDimensional K L] [IsGalois K L] in
+/-- A unit of `L` is invariant under `H ≤ Gal(L/K)` iff it lies in the fixed field `Lᴴ`. -/
+-- blueprint: thm:units-invariants-iso
+theorem mem_unitsInvariants_iff (H : Subgroup Gal(L/K)) (x : Additive Lˣ) :
+    x ∈ Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype) ↔
+      ((x.toMul : Lˣ) : L) ∈ fixedField H := by
+  rw [mem_fixedField_iff]
+  constructor
+  · intro hx h hh
+    have : Additive.ofMul (h • x.toMul) = x := hx ⟨h, hh⟩
+    have := congr_arg (fun y : Additive Lˣ => ((y.toMul : Lˣ) : L)) this
+    simpa using this
+  · intro hx h
+    exact Additive.toMul.injective (Units.ext (hx h.1 h.2))
+
+omit [FiniteDimensional K L] [IsGalois K L] in
+/-- The `H`-invariant units of `L` are the units of the fixed field `Lᴴ`: the `ℤ`-linear
+equivalence `(Lˣ)ᴴ ≃ (Lᴴ)ˣ` (in additive notation), `x ↦ x`, with inverse the inclusion. -/
+-- blueprint: thm:units-invariants-iso
+noncomputable def unitsInvariantsLinearEquiv (H : Subgroup Gal(L/K)) :
+    Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype) ≃ₗ[ℤ]
+      Additive (fixedField H)ˣ :=
+  AddEquiv.toIntLinearEquiv
+  { toFun x := Additive.ofMul <|
+      Units.mk0 ⟨((Additive.toMul (x.1 : Additive Lˣ) : Lˣ) : L),
+        (mem_unitsInvariants_iff K L H _).1 x.2⟩ fun h => by
+          simpa using congr_arg Subtype.val h
+    invFun u := ⟨Additive.ofMul (Units.map (algebraMap (fixedField H) L : fixedField H →* L)
+      u.toMul), (mem_unitsInvariants_iff K L H _).2
+      ((Additive.toMul u : (fixedField H)ˣ) : fixedField H).2⟩
+    left_inv x := by
+      apply Subtype.ext
+      apply (Additive.toMul : Additive Lˣ ≃ Lˣ).injective
+      exact Units.ext rfl
+    right_inv u := by
+      apply Additive.toMul.injective
+      ext; rfl
+    map_add' x y := by
+      apply Additive.toMul.injective
+      ext; rfl }
+
 /-- For `L / K` finite Galois and `H ⊴ Gal(L/K)`, the `Gal(L/K)/H`-module `(Lˣ)ᴴ` is identified
 with the `Gal(Lᴴ/K)`-module `(Lᴴ)ˣ` along `Gal(L/K)/H ≃* Gal(Lᴴ/K)`
 (`IsGalois.normalAutEquivQuotient`). -/
@@ -148,7 +189,15 @@ noncomputable def unitsRepInvariantsIso (H : Subgroup Gal(L/K)) [H.Normal] :
     Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits K L) H ≅
       Rep.res (normalAutEquivQuotient H).toMonoidHom
         (Rep.ofAlgebraAutOnUnits K (fixedField H)) :=
-  sorry
+  Rep.mkIso <| .mk (unitsInvariantsLinearEquiv K L H) fun q => by
+    induction q using QuotientGroup.induction_on with
+    | H σ =>
+      ext x
+      apply (Additive.toMul : Additive (fixedField H)ˣ ≃ (fixedField H)ˣ).injective
+      apply Units.ext
+      apply Subtype.ext
+      exact (AlgEquiv.restrictNormal_commutes σ (fixedField H)
+        ⟨_, (mem_unitsInvariants_iff K L H _).1 x.2⟩).symm
 
 /-- The identification `IsGalois.unitsRepInvariantsIso` carries inflation
 `Hⁿ(Gal(L/K)/H, (Lˣ)ᴴ) → Hⁿ(Gal(L/K), Lˣ)` to the change-of-layer map
@@ -160,7 +209,12 @@ theorem unitsRepInvariantsIso_inflation (H : Subgroup Gal(L/K)) [H.Normal]
     groupCohomology.map (normalAutEquivQuotient H).toMonoidHom
         (unitsRepInvariantsIso K L H).inv n ≫
       (groupCohomology.infNatTrans (k := ℤ) H n).app (Rep.ofAlgebraAutOnUnits K L) =
-      groupCohomology.galoisUnitsMap K K (fixedField H) L n :=
-  sorry
+      groupCohomology.galoisUnitsMap K K (fixedField H) L n := by
+  rw [groupCohomology.infNatTrans_app, groupCohomology.galoisUnitsMap]
+  refine (groupCohomology.map_comp _ _ _ _ n).symm.trans (groupCohomology.map_congr ?_ ?_ n)
+  · ext σ x
+    rfl
+  · ext x
+    rfl
 
 end IsGalois

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-50-units-invariants-iso
 title: "Node 4: (Lˣ)^{Gal(L/M)} ≅ Mˣ and its compatibility with inflation"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-01-scaffold
@@ -82,3 +82,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-50): both sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound). `unitsRepInvariantsIso` is the explicit construction `Rep.mkIso` of the
+  ℤ-linear equivalence `IsGalois.unitsInvariantsLinearEquiv` ((Lˣ)ᴴ → (Lᴴ)ˣ, x ↦ x, inverse the
+  inclusion), equivariance via `AlgEquiv.restrictNormal_commutes`; helper
+  `IsGalois.mem_unitsInvariants_iff` (H-invariant unit ⇔ lies in Lᴴ). `_inflation` follows from
+  `groupCohomology.map_comp` + `map_congr` (both group maps are σ ↦ σ|_{Lᴴ}, both module maps the
+  inclusion; closed by `rfl`). Helpers added to the node's `\lean{}` list; node + proof marked
+  `\leanok`. Census 98 → 96. No new tracked debt.
