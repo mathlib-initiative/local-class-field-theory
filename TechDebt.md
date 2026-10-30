@@ -99,7 +99,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 76 at `79466a9` on the lcft-10 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2183,6 +2183,37 @@ from lcft-10). Frontier for this tree: 83 (`c07fa13`) → 79.
 **Lesson.** This is the sixth ledger-only re-merge of a four-decl task, which confirms the earlier
 note: land small foundational tasks immediately after approval. Merge this one before the next
 `main` move.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the seventh merge (verdict approve)
+
+**Scope.** HEAD `4b17706` = the previously approved tree `79466a9` + ledger commit `97e0b2e` +
+merge of local `main` at `872c9e9` (lcft-13). `origin/main` (`7ee9c9e`) is stale in this worktree,
+so `origin/main...HEAD` also shows lcft-13's `Layers.lean` and lcft-15's `GaloisUnitsMap.lean`
+hunks (both already reviewed and on local `main`). Against local `main` (an ancestor of HEAD) the
+diff is lcft-10 only: `Foundations/Basic.lean`, the two `content.tex` nodes, baseline, dashboard,
+task file, ledger. `git diff 79466a9 HEAD -- LocalClassFieldTheory/Foundations/Basic.lean` is
+empty, so the valuation hunk is byte-identical to the one approved six times; `git diff main HEAD`
+on `Layers.lean`, `GaloisUnitsMap.lean` and `annotations.json` is empty, so the merge took
+lcft-13's side verbatim. No conflict markers in `TechDebt.md`. Gate re-run by the reviewer:
+`LOCAL-CFT GATE PASS` (336 decls swept, 88 reach `sorryAx`; every sorry anchored; 73
+standard-linter notices on own modules, all `declaration uses 'sorry'`, none in the `Valuation`
+section). `sorry_census.py`: 76 = `scripts/.sorry-baseline` (80 on `872c9e9` − 4). `generate.py`
+reproduces the committed `dashboard/SUMMARY.md` with no diff. `annotations.json` (four soft items:
+lcft-14 `change` ×2 and lcft-13 `convert` ×1 in `Foundations.Layers`, lcft-50 `change` ×1 in
+`GroupCohomology.Galois`, all removable) matches the mirror table (soft 4, 2 files).
+
+**Re-checked.** Pinned signatures of `addVal`, `addVal_integer`, `addVal_surjective`,
+`ker_addVal` unchanged and faithful to `def:normalized-valuation` / `thm:addVal-surjective-ker`;
+`addVal` is the blueprint's explicit `v(a/b) = addVal a − addVal b` with representative
+independence proved (`addValFun_div`, `addVal_sub_addVal_eq`); `\leanok` on both nodes justified.
+No cohomology in scope (stack check vacuous); no copied text, no Lubin–Tate.
+
+**Debt.** Added: none. Removed: none. **Net delta (this step):** strict 0 → 0, soft 4 → 4 (none
+from lcft-10). Frontier for this tree: 80 (`872c9e9`) → 76.
+
+**Lesson.** Nothing new beyond the sixth-merge note; the three-check re-review (Lean hunk
+unchanged vs. the approved tree, generated files regenerate byte-identically, ledger keeps both
+sides) again sufficed. Land this branch before `main` moves again.
 
 ---
 
