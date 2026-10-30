@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, fourth merge of task `lcft-10-normalized-valuation` with local `main`
-(`083f45b` + `main` `fa5823d`, lcft-50); dashboard regenerated on the merged tree. Modules
+*Last synced: 2026-10-30, re-review of task `lcft-10-normalized-valuation` after its fourth merge
+with local `main` (HEAD `e2078a2` = `083f45b` + `main` `fa5823d`, lcft-50); dashboard regenerated
+by the reviewer on that tree, no diff. Modules
 scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -1266,6 +1267,49 @@ mirror table.
 **Lesson.** A small, high-traffic task like this one gets stuck re-merging: each landing on `main`
 forces another ledger merge. Next time, land small foundational tasks first, or make
 `.sorry-baseline`/`SUMMARY.md` merge-regenerated (custom merge driver) rather than hand-resolved.
+
+### 2026-10-30 — task lcft-10-normalized-valuation, re-review after the fourth merge (verdict approve)
+
+**Scope.** HEAD `e2078a2` = approved revision `2fdf523` + ledger commits + merge of local `main`
+at `fa5823d` (lcft-50). Note that `origin/main` (`0583c5b`) is stale in this worktree, so
+`origin/main...HEAD` also shows lcft-11/lcft-50 files. Against local `main`, the merge base is
+`fa5823d`, and `git diff main...HEAD -- LocalClassFieldTheory` is exactly lcft-10's
+`Foundations/Basic.lean` hunk (`dvrAddVal_ne_top`, `exists_div_eq`, `addVal_sub_addVal_eq`,
+`addValFun`, `addValFun_div`, `addVal`, `addVal_div`, and the three proofs), unchanged from the
+approved revision. The reviewer re-ran the gate: `LOCAL-CFT GATE PASS` (320 decls swept, 93 reach
+`sorryAx`; every sorry anchored; 78 standard-linter notices, all `declaration uses 'sorry'`, none
+in the `Valuation` section). `sorry_census.py` gives 81, which equals `scripts/.sorry-baseline`
+(85 on `fa5823d` − 4). `generate.py` reproduces the committed `dashboard/SUMMARY.md` with no diff.
+`annotations.json` (three soft `change`s: two lcft-14 in `Foundations.Layers`, one lcft-50 in
+`GroupCohomology.Galois`, all removable) matches the mirror table.
+
+**Re-checked.** I read the hunk in full again. The pinned signatures of `addVal`,
+`addVal_integer`, `addVal_surjective` and `ker_addVal` are unchanged and faithful to
+`def:normalized-valuation` / `thm:addVal-surjective-ker`. `addVal` is the blueprint's own
+construction `v(a/b) = addVal a − addVal b`. The `choose` only picks a representative, and
+`addValFun_div` proves the value does not depend on that choice, so this is not an arbitrary
+choice. `ker_addVal` is a real proof: equal `addVal` gives associated elements, so `a/b` is a
+unit of `𝒪[K]`. It does not lean on an over-strong import. All finishing `simp`s are terminal,
+there is no `erw`/`change`/`set_option`, and every public decl has a docstring. `\leanok` on both
+nodes is justified. No cohomology is in scope, so the stack check is vacuous. No copied text, no
+Lubin–Tate.
+
+**Debt.** Added: none. Removed: none in this step. **Net delta (this step):** strict 0 → 0, soft
+3 → 3 (lcft-14 ×2, lcft-50 ×1, none from lcft-10). Frontier for this tree: 85 (`fa5823d`) → 81.
+
+**Pending merge (fifth).** Local `main` moved again to `7ee9c9e` (lcft-34, frontier 84; closes
+the `GroupCohomology.Filtration` sorry, adds no debt, leaves `annotations.json` untouched).
+`git merge-tree main HEAD` shows conflicts only in `TechDebt.md`, `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline`. The Lean files are disjoint (`Foundations/Basic.lean` from lcft-10,
+`GroupCohomology/Filtration.lean` from lcft-34). Resolution: run the census and set the baseline
+to **80** (= 84 − 4). Regenerate the dashboard, which then lists 14 files (the Filtration row goes).
+Keep both log entries (lcft-34 first) and re-sync the mirror table. The lcft-10 Lean hunk needs no
+re-review if `git diff main...HEAD -- LocalClassFieldTheory` is still just this hunk.
+
+**Lesson.** Same as the third-merge entry, now measured: this four-decl task has been re-merged
+four times, each for ledger-only conflicts. Per-review ledger commits on a long-lived branch make
+`TechDebt.md` the main source of conflicts. A `merge=union` (or regenerate-on-merge) driver for
+`dashboard/SUMMARY.md` and `.sorry-baseline` would remove two of the three.
 
 ---
 
