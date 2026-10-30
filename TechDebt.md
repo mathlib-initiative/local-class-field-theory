@@ -39,7 +39,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-30, worker merge of `main` (`872c9e9`, after `lcft-13-units-rep` on top of
 `lcft-15`) into the `lcft-32-finite-field-units-trivial` branch; dashboard regenerated on the merged tree.
 Census 79 = 80 on `main` − 1 (lcft-32, GroupCohomology.Galois 1 → 0). Baseline tightened to 79 with
-`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
+`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).
+Reviewer-confirmed at merge commit `7dcbdf4` (seventh lcft-32 re-review): regenerated `SUMMARY.md` is byte-identical.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -101,7 +102,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2115,6 +2116,42 @@ the regenerated `SUMMARY.md`.
 approvals accepted it. **Rule from this:** a verified soft-debt fix that a branch carries through
 repeated `main` merges should become its own small task, not keep riding as a note. Filing a
 follow-up task that applies both terms (soft 4 → 2) is recommended.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (seventh re-review, after merge of lcft-13; verdict approve)
+
+**Scope.** Merge commit `7dcbdf4` merges local `main` at `872c9e9` (after `lcft-13-units-rep`)
+into the branch, on top of the approved `8912d73`. `origin/main` is still stale (`7ee9c9e`), so
+`origin/main...HEAD` wrongly shows lcft-13's `Layers.lean` and lcft-15's `GaloisUnitsMap.lean` as
+part of this contribution; the review diffed against local `main` (merge-base `872c9e9`).
+`git diff main...HEAD` is the same lcft-32 contribution as before: the proof of
+`FiniteField.tateTrivial_units`, its three imports, the lcft-50 `mem_unitsInvariants_iff` cleanup,
+the blueprint edits (`thm:finite-field-units-trivial` `\leanok`, new Mathlib node
+`thm:cyclic-cohomology-complex`, cyclic Hilbert 90 added to `thm:hilbert90`), baseline, annotation
+and task file. `git diff 8912d73 HEAD` touches only lcft-13 files (`Layers.lean`, its blueprint
+nodes, its task file) and generated or reviewer-owned files. The Lean in
+`GroupCohomology/Galois.lean` is unchanged since the last approval.
+
+**Gate.** Re-run on `7dcbdf4`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 326 decls, 91 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+76 standard-linter notices, all `declaration uses 'sorry'`. Census 79 ≤ baseline 79 (`main`: 80).
+Regenerating the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries. The
+statement (`[Field k] [Field ℓ] [Finite ℓ] [Algebra k ℓ]`, conclusion
+`TateTrivial (Rep.ofAlgebraAutOnUnits k ℓ)`) matches the node: every subgroup, every `q ∈ ℤ`;
+finiteness of `k` is implied and not needed. The proof is real, with no sorried helper. Nothing
+was copied.
+
+**Debt.** Added: none. Removed: none. **Net delta vs `main@872c9e9`: strict 0 → 0, soft 3 → 5**
+(+2, the two lcft-32 `change`s; main's 3 are lcft-13's `Layers` sites). Frontier vs `main`:
+**80 → 79** (−1, `GroupCohomology.Galois`). The mirror table above agrees with the regenerated
+`SUMMARY.md`.
+
+**Still open (non-blocking, now four merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still carry the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`). They remain soft and non-blocking, consistent with the six earlier
+approvals. The recommendation stands: file a small follow-up task that applies both terms
+(Galois soft 2 → 0). Lean edits are outside the reviewer's write scope.
 
 ---
 
