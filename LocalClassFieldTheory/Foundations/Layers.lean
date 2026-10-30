@@ -100,6 +100,16 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
       exact ⟨Additive.ofMul ⟨a, b, hab, (mul_comm b a).trans hab⟩,
         Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
+/-- A unit of `Kˢᵉᵖ` fixed by a subgroup `H ≤ G_K` is (the image of) a unit of `F_H`. -/
+-- blueprint: thm:layer-coeff-iso
+theorem exists_units_fixedField_eq (H : Subgroup G_K) (v : (SeparableClosure K)ˣ)
+    (hv : ∀ σ ∈ H, σ (v : SeparableClosure K) = v) :
+    ∃ w : (fixedField H)ˣ, ((w : fixedField H) : SeparableClosure K) = v :=
+  ⟨⟨⟨_, (mem_fixedField_iff _ _).2 hv⟩,
+    ⟨((v⁻¹ : (SeparableClosure K)ˣ) : SeparableClosure K), (mem_fixedField_iff _ _).2
+      fun σ hσ => by rw [Units.val_inv_eq_inv_val, map_inv₀, hv σ hσ]⟩,
+    Subtype.ext (Units.mul_inv v), Subtype.ext (Units.inv_mul v)⟩, rfl⟩
+
 /-- For a subgroup `U ≤ G_K` with fixed field `F_U`, the `U`-invariants of `C_K|_U` are
 additively equivalent to `F_Uˣ` via `F_U ⊆ Kˢᵉᵖ`. -/
 -- blueprint: thm:units-invariants
@@ -123,18 +133,10 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K) :
     fun y => by
       -- a `U`-fixed element of `Kˢᵉᵖ` lies in `F_U` by definition of the fixed field
       obtain ⟨y, hy⟩ := y
-      let v : (SeparableClosure K)ˣ := Additive.toMul y
-      have hv : ∀ σ : U, σ.1 (v : SeparableClosure K) = v := fun σ =>
+      exact (exists_units_fixedField_eq K U (Additive.toMul y) fun σ hσ =>
         congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
-          SeparableClosure K)) (hy σ)
-      have h1 : (v : SeparableClosure K) ∈ fixedField U :=
-        (mem_fixedField_iff U _).2 fun σ hσ => hv ⟨σ, hσ⟩
-      have h2 : ((v⁻¹ : (SeparableClosure K)ˣ) : SeparableClosure K) ∈ fixedField U :=
-        (mem_fixedField_iff U _).2 fun σ hσ => by
-          rw [Units.val_inv_eq_inv_val, map_inv₀, hv ⟨σ, hσ⟩]
-      let w : (fixedField U)ˣ := ⟨⟨_, h1⟩, ⟨_, h2⟩, Subtype.ext (Units.mul_inv v),
-        Subtype.ext (Units.inv_mul v)⟩
-      exact ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext rfl⟩⟩).symm
+          SeparableClosure K)) (hy ⟨σ, hσ⟩)).elim fun w hw =>
+        ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext hw⟩⟩).symm
 
 /-- For an open subgroup `U ≤ G_K`, the fixed field `F_U` is a finite extension of `K`. -/
 -- blueprint: thm:open-subgroup-fixed-field
@@ -318,6 +320,41 @@ theorem layerIndex_ne_zero (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
   rw [layerIndex_eq_finrank K U V hVU]
   exact Module.finrank_pos.ne'
 
+/-- A group isomorphism `e : G ≃* H` together with a bijective morphism of representations
+`Res(e)(A) ⟶ B` induces an isomorphism `Hⁿ(H, A) ≅ Hⁿ(G, B)` on group cohomology. -/
+-- blueprint: thm:layer-coeff-iso
+theorem _root_.groupCohomology.isIso_map_of_mulEquiv {k G H : Type u} [CommRing k] [Group G]
+    [Group H] {A : Rep k H} {B : Rep k G} (e : G ≃* H) (φ : Rep.res e.toMonoidHom A ⟶ B)
+    (hφ : Function.Bijective φ.hom) (n : ℕ) :
+    IsIso (groupCohomology.map e.toMonoidHom φ n) := by
+  let φe : A.V ≃ₗ[k] B.V := LinearEquiv.ofBijective φ.hom.toLinearMap hφ
+  have he : ∀ h, φe.toLinearMap ∘ₗ A.ρ h = B.ρ (e.symm h) ∘ₗ φe.toLinearMap := fun h =>
+    LinearMap.ext fun x => by
+      have hx := Rep.hom_comm_apply φ (e.symm h) x
+      simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply,
+        MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hx
+      exact hx
+  have := (groupCohomology.mapIso e.symm φe he n).isIso_hom
+  convert this using 1
+  exact groupCohomology.map_congr rfl (by ext; rfl) n
+
+/-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` is bijective: a `V`-fixed unit of `Kˢᵉᵖ`
+is a unit of `F_V`. -/
+-- blueprint: thm:layer-coeff-iso
+theorem bijective_layerCoeffUnitsHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
+    [((V : Subgroup G_K).subgroupOf (U : Subgroup G_K)).Normal] :
+    Function.Bijective (layerCoeffUnitsHom K U V hVU).hom := by
+  refine ⟨fun x y h => ?_, fun y => ?_⟩
+  · have h' := congrArg (fun z : layerCoeff (unitsRep K) U V =>
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+          SeparableClosure K)) h
+    exact Additive.toMul.injective (Units.ext (Subtype.ext h'))
+  · obtain ⟨y, hy⟩ := y
+    obtain ⟨w, hw⟩ := exists_units_fixedField_eq K V (Additive.toMul y) fun σ hσ =>
+      congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
+          SeparableClosure K)) (hy ⟨⟨σ, hVU hσ⟩, Subgroup.mem_subgroupOf.2 hσ⟩)
+    exact ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext hw⟩
+
 /-- **Layer bridge, degree two**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ²(U/V, C_K^V) ≅ H²(Gal(F_V/F_U), F_Vˣ)`, induced by the compatible pair
 (`U/V ≃* Gal(F_V/F_U)`, `C_K^V = F_Vˣ`). -/
@@ -329,10 +366,11 @@ noncomputable def layerCohH2UnitsIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
       groupCohomology (Rep.ofAlgebraAutOnUnits (fixedField (U : Subgroup G_K))
         (fixedField (V : Subgroup G_K))) 2 :=
   letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
-  -- the node
+  -- the map is induced by the compatible pair, an isomorphism since the group map is a group
+  -- isomorphism and the coefficient map is bijective
   (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
-    (layerCoeffUnitsHom K U V hVU) 2) sorry).symm
+    (layerCoeffUnitsHom K U V hVU) 2)
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_layerCoeffUnitsHom K U V hVU) 2)).symm
 
 /-- **Layer bridge, degree one**: for open `V ≤ U` with `V` normal in `U`,
 `Ĥ¹(U/V, C_K^V) ≅ H¹(Gal(F_V/F_U), F_Vˣ)`. -/
@@ -344,10 +382,11 @@ noncomputable def layerCohH1UnitsIso (U V : OpenSubgroup G_K) (hVU : V ≤ U)
       groupCohomology (Rep.ofAlgebraAutOnUnits (fixedField (U : Subgroup G_K))
         (fixedField (V : Subgroup G_K))) 1 :=
   letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
-  -- the node
+  -- the map is induced by the compatible pair, an isomorphism since the group map is a group
+  -- isomorphism and the coefficient map is bijective
   (@asIso _ _ _ _ (groupCohomology.map (layerMulEquiv K U V hVU).toMonoidHom
-    (layerCoeffUnitsHom K U V hVU) 1) sorry).symm
+    (layerCoeffUnitsHom K U V hVU) 1)
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_layerCoeffUnitsHom K U V hVU) 1)).symm
 
 /-- For an open normal subgroup `U ⊴ G_K`, the fixed field `F_U` is Galois over `K`
 (Mathlib's infinite Galois correspondence, `InfiniteGalois.normal_iff_isGalois`). -/
@@ -381,6 +420,22 @@ noncomputable def quotientUnitsHom (U : OpenNormalSubgroup G_K) :
         ext x
         exact Additive.toMul.injective (Units.ext (AlgEquiv.restrictNormal_commutes _ _ _)) }
 
+/-- The coefficient inclusion `F_Uˣ ↪ C_K^U` is bijective: a `U`-fixed unit of `Kˢᵉᵖ` is a
+unit of `F_U`. -/
+-- blueprint: thm:layer-coeff-iso
+theorem bijective_quotientUnitsHom (U : OpenNormalSubgroup G_K) :
+    Function.Bijective (quotientUnitsHom K U).hom := by
+  refine ⟨fun x y h => ?_, fun y => ?_⟩
+  · have h' := congrArg (fun z : Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K) =>
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+          SeparableClosure K)) h
+    exact Additive.toMul.injective (Units.ext (Subtype.ext h'))
+  · obtain ⟨y, hy⟩ := y
+    obtain ⟨w, hw⟩ := exists_units_fixedField_eq K U (Additive.toMul y) fun σ hσ =>
+      congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
+          SeparableClosure K)) (hy ⟨σ, hσ⟩)
+    exact ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext hw⟩
+
 /-- **Layer bridge for the colimit system**: for an open normal `U ⊴ G_K`, the layer
 `H²(G_K/U, C_K^U)` of CFT_clean's finite layer system (whose colimit is
 `Br(K) = ContinuousCohomology.tateProfinite (unitsRep K) 2`) is `H²(Gal(F_U/K), F_Uˣ)`, induced
@@ -389,11 +444,12 @@ by the compatible pair (`G_K/U ≃* Gal(F_U/K)`, `F_Uˣ = C_K^U`). -/
 noncomputable def quotientCohH2UnitsIso (U : OpenNormalSubgroup G_K) :
     groupCohomology (Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K)) 2 ≅
       groupCohomology (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))) 2 :=
-  -- the map is induced by the compatible pair; that it is an isomorphism is the content of
-  -- the node
+  -- the map is induced by the compatible pair, an isomorphism since the group map is a group
+  -- isomorphism and the coefficient map is bijective
   (@asIso _ _ _ _ (groupCohomology.map (InfiniteGalois.normalAutEquivQuotient
       (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
-    (quotientUnitsHom K U) 2) sorry).symm
+    (quotientUnitsHom K U) 2)
+    (groupCohomology.isIso_map_of_mulEquiv _ _ (bijective_quotientUnitsHom K U) 2)).symm
 
 /-- The layer bridge carries CFT_clean's inflation `layerInf` to the Galois-cohomology inflation
 `map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/

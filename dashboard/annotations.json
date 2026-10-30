@@ -47,6 +47,15 @@
       "removable": true,
       "note": "Soft (lcft-52), 1 marker after the `1ec9460` revision (was 7). Retired: FiniteIndex, `hwS`, `hker`, both `hsurj` changes and the second `Rep.mkIso` change; see TechDebt Part III. Remaining: `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after `Submodule.linearMap_qext` in the `Rep.mkIso` compatibility. The worker found that `Representation.quotient_apply` does not fire under `simp` and that `rw` with it times out. Reviewer-verified fix (scratch copy at 1ec9460; it compiles with no warnings and the axioms are whitelist-only): replace the `change` line with `have hsq : ∀ y, (F s).subquotient (F (s + 1)) σ (Submodule.Quotient.mk y) = Submodule.Quotient.mk ((F s).toRepresentation σ y) := fun _ => rfl` followed by `simp only [LinearMap.comp_apply, Submodule.mkQ_apply, hsq, LinearEquiv.coe_coe, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk, TateCohomology.indRep_apply, Representation.trivial_apply]`. The existing `rw [hψ, hψ, …]` tail is unchanged. Better: add `Subrepresentation.subquotient_apply_mk` (rfl, @[simp]) to GroupCohomology/Filtration.lean and drop `hsq`.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1; exact map_congr rfl (by ext; rfl) n` identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`; `rw [map_congr …]` fails syntactically. Reviewer-verified removable at 2f30096 (scratch, axiom-clean): replace the three lines with `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom` — `exact` unifies e.symm.symm with e and ofHom ⟨φe,_⟩ with φ by defeq.",
+      "date": "2026-10-30",
+      "needs": [
+        "worker follow-up: apply the verified `exact` term (not applied in review: reviewer write scope excludes Lean)"
+      ]
     }
   }
 }
