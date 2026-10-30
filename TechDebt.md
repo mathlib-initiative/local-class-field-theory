@@ -36,12 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-32-finite-field-units-trivial` at commit `b103fe6`.
-This branch forked from `6aea136`, before `lcft-14` merged into `main`. The table therefore shows
-the **post-merge** tree (`main` @ `5349243` + `b103fe6`). The reviewer regenerated the dashboard on
-an extract of that merge tree. The branch's own committed `dashboard/SUMMARY.md` shows 97 / soft 2
-(Galois 2) because it lacks lcft-14. Re-run `python3 dashboard/generate.py` after the merge; the
-generated file wins. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-32-finite-field-units-trivial` at commit `b103fe6`,
+re-synced after merging `main` (with `lcft-14`) into the branch; `dashboard/SUMMARY.md` regenerated
+on the merged tree (92 sorries, soft 4). Modules scanned: 17 (root aggregator + 16 content modules;
+15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
