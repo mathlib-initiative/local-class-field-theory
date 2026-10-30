@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-34-complete-filtration
 title: "Node 2: a complete separated filtration with cohomologically trivial graded pieces is trivial"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-01-scaffold
@@ -80,3 +80,12 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  2026-10-30 worker session: PROVED `groupCohomology.isZero_of_isComplete_filtration` (axiom-clean:
+  propext, Classical.choice, Quot.sound). Census 98 -> 97. Route = blueprint sketch (successive
+  approximation of inhomogeneous cocycles). Sorry-free helpers added in Filtration.lean and listed in
+  the node's \lean{}: `groupCohomology.d_comp_linearMap` (d commutes with equivariant linear maps),
+  `groupCohomology.d_mem_of_forall_mem` (d preserves subrep-valued cochains),
+  `groupCohomology.isZero_groupCohomology_succ_iff` (H^{m+1}=0 iff every cocycle is a coboundary),
+  `groupCohomology.exists_sub_d_mem_of_isZero_subquotient` (one-step lifting lemma). Node
+  thm:complete-filtration marked \leanok (statement + proof). No new tracked debt. Note: the
+  `[Finite G]` hypothesis of the pinned statement is not actually needed by the proof (kept as pinned).

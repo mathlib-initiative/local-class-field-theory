@@ -73,3 +73,5 @@ notes: |
   Census 87 -> 85 (pre-merge). No new debt.
   After merging local main (`fa5823d`, merge `25baa20`): main 85 -> 83 (−2); `scripts/.sorry-baseline`
   re-tightened 85 -> 83 via `sorry_census.py --set-baseline` (reviewer revision, turn 5).
+  After merging local main again (post-lcft-34, main at 84): merged census 84 -> 82 (−2);
+  baseline set to 82, dashboard regenerated (82 / 14 files).
