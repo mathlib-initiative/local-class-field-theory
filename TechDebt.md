@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-30, at the merge of `main` (lcft-22, census 48) into
-`lcft-23-unramified-of-degree` (worker commit `e0cfa29`); dashboard regenerated on the merged tree.
+`lcft-23-unramified-of-degree` (worker commit `e0cfa29`, merge `2cdcd25`); dashboard regenerated on
+the merged tree and re-verified byte-identical at the post-merge re-review.
 Census 44 = 53 − 5 (lcft-22, Unramified.Basic 7 → 2) − 4 (lcft-23, Unramified.MaximalUnramified
 9 → 5). Baseline tightened to 44. Modules scanned: 17 (root aggregator + 16 content modules; 8
 carry sorries).*
@@ -4463,6 +4464,39 @@ Part II and annotated. Also untracked: a bare `simp only` used as a beta step in
   worked.
 - (d) `Polynomial.separable_X_pow_sub_X_of_isUnit` is a characteristic-free generalisation of
   Mathlib's `galois_poly_separable`, and is a Mathlib candidate (Part IV M6).
+
+### 2026-10-30 — task lcft-23-unramified-of-degree, re-review after the merge of `main` = `7e4d5fc` (verdict approve)
+
+**Scope.** Merge `2cdcd25` brings `main` (lcft-22, `6b88aff` + its ledger commit `7e4d5fc`) into
+the already-approved lcft-23 branch. Against `main`, the branch diff is exactly the lcft-23
+contribution: `Unramified/MaximalUnramified.lean`, `content.tex` (the two nodes made `\leanok` and
+the new proof environment), the baseline, the dashboard, the annotation and this ledger. Nothing
+from lcft-22 is lost or rewritten. The merge touches no Lean outside lcft-22's own
+`Unramified/Basic.lean` changes. `MaximalUnramified.lean` imports that file, so the lcft-23 proofs
+were rebuilt against the new `Basic`.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. 443 decls swept and 53 reach
+`sorryAx`. Census 44 ≤ baseline 44. Every sorry is anchored, the naming lint is OK, and there are
+42 standard-linter notices. A scratch `#print axioms` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for all four filled decls, the four helper theorems, the
+instance `finiteDimensional_unramifiedOfDegree` and `unramifiedOfDegree`. The lcft-21 lemmas they
+rely on (`IsUnramified.isSplittingField`, `isUnramified_of_isSplittingField`,
+`valuativeRel_eq_valuativeRelOfFinite`) therefore still compile sorry-free after lcft-22 edited
+`Basic.lean`.
+
+**Checks.**
+- *Statements.* Re-read against `thm:unramified-of-degree` and unchanged since the first review.
+  The `omit [IsSepClosure K Ω]` on `eq_unramifiedOfDegree` is still sound. An unramified `L` is a
+  splitting field of `X^{q^n}-X`, so all `q^n` roots of the polynomial in `Ω` already lie in `L`,
+  and no separable-closure hypothesis is needed.
+- *Stack, copying, genuineness.* As in the first review.
+
+**Dashboard.** Regenerating the dashboard gives no diff. The mirror above is in sync: strict 0,
+soft 8 sites in 5 modules.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 8 → 8. **Frontier:** 44
+(unchanged by the merge; lcft-23's own contribution is −4). Follow-ups (a)–(d) above are still
+open and non-blocking.
 
 ---
 
