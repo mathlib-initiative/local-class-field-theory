@@ -173,8 +173,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `Mathlib.RingTheory.RamificationInertia.Basic` (`sum_ramification_inertia_eq_finrank`),
   `…RamificationInertia.Inertia`, `Mathlib.RingTheory.Frobenius` (`arithFrobAt`) and
   `Mathlib.RingTheory.Invariant.Basic` (`stabilizerHom_surjective`).
-  `RamificationInertia.Ramification`, `Unramified.LocalRing`/`Locus` and `Ideal.Over` are prebuilt. The first scaffold import of them triggers a Mathlib build inside the shared package —
-  budget for it (and never `lake clean` there).
+  `RamificationInertia.Ramification`, `Unramified.LocalRing`/`Locus` and `Ideal.Over` are
+  prebuilt (reviewer re-checked the `.olean`s, 2026-10-30). The first scaffold import of the
+  missing ones triggers a Mathlib build inside the shared package — budget for it (and never
+  `lake clean` there).
 
 ### respectTransparency & reducibility seams
 
@@ -259,6 +261,49 @@ historical record of the generated numbers at this commit — the live figures a
 *structural* (duplicated API, an un-noded proof step), and it is cheapest to retire before the
 scaffold freezes the names. Next time: for every non-`\leanok` node in a foundations chapter, grep
 Mathlib for the concept before accepting a fresh name.
+
+### 2026-10-30 — task lcft-00-blueprint, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `97632b7` (blueprint-only: `content.tex`, task notes, two
+Part II paragraphs of this file). No `.lean` file changed; gate re-run by the reviewer: PASS.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md) — all-zero baseline on every class, frontier
+closed (no Lean content yet). **Debt added:** none. **Debt removed (counted):** none. **Net delta:**
+0 strict, 0 soft, frontier unchanged. `annotations.json`: unchanged (no items to justify).
+
+**Design debt from the previous review — all three retired:**
+1. *Mathlib duplication* → retired. `LocalField.addVal`, `ramificationIdx`/`inertiaDeg`,
+   `IsUnramified`, `galResidueHom`, `frobenius` are now nodes *defined as* `IsDiscreteValuationRing.addVal`,
+   `Ideal.ramificationIdx`/`inertiaDeg`, `Algebra.Unramified`, `Ideal.Quotient.stabilizerHom`,
+   `arithFrobAt`, each with a `\leanok` Mathlib node and a stated reason for the wrapper; `ef = n`
+   now goes through `Ideal.sum_ramification_inertia_eq_finrank`. Reviewer grepped the pinned
+   Mathlib for every reused name and its namespace (`AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt`,
+   root `IsArithFrobAt`/`arithFrobAt`, `Algebra.unramified_iff_forall`, …): all exist as named.
+2. *Missing Tate-triviality bridges* → retired. `thm:tateTrivial-of-vanishing` and
+   `thm:tateTrivial-of-isInduced` are `\leanok` CFT_clean nodes (signatures checked: the vanishing
+   bridge needs `[Finite Γ] [Small.{0} A.V]`, fine for `K : Type`); the units and open-subgroup
+   proofs now reach all `q : ℤ` through them, and the periodicity edge is gone from the unramified
+   units proof.
+3. *CommGroup convention* → retired. Recorded in `rem:lean-conventions` and Part II. The reviewer
+   independently elaborated `herbrandG (Rep.ofAlgebraAutOnUnits K L)` and `chi0 σ hσ` under
+   `letI := IsCyclic.commGroup (α := L ≃ₐ[K] L)` against the pinned build: it elaborates. (The
+   style linter prefers `let` to `letI` in a *proof*; in a *statement* `letI` is right.)
+
+**Graph check (reviewer script):** labels unique, every `\uses` resolves, the `\uses` graph is
+acyclic, no `\lean{}` name repeated, no umbrella namespace.
+
+**Process note.** The worker's commit edited Part II of this file. The content was checked and
+kept: the CommGroup decision was re-elaborated and the `.olean` list re-checked. This file is
+reviewer-owned, though. Next time, put such findings in the task notes and the reviewer moves them
+here, so the ledger has a single author.
+
+**Lesson.** Reusing Mathlib pays off at once. Moving `ef = n` onto the fundamental identity turned
+a from-scratch filtration argument into four hypothesis checks: finite, flat, one prime, rank. It
+also pinned the exact imports, three of which are not prebuilt in the shared build (Part II).
+Next time: when a wrapper node says "defined as Mathlib X", check X's typeclass hypotheses
+(`[Q.IsPrime] [Finite (S ⧸ Q)] [Algebra.IsInvariant R S G]` for `arithFrobAt`). Each one should
+be discharged by a named node in the blueprint; here `thm:integer-isInvariant` supplies the last.
 
 ---
 
