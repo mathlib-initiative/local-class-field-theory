@@ -40,7 +40,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 into the `lcft-12-ramification` branch (worker commit `6b7d5b3`); dashboard regenerated on the
 merged tree. Census 69 = 76 (common base) − 6 (lcft-12, Foundations.Basic 6 → 0) − 1 (lcft-32,
 GroupCohomology.Galois 1 → 0). Baseline tightened to 69 with `sorry_census.py --set-baseline`.
-Modules scanned: 17 (root aggregator + 16 content modules; 11 carry sorries).*
+Modules scanned: 17 (root aggregator + 16 content modules; 11 carry sorries). Reviewer re-verified
+at merge commit `c102439`: `generate.py` reproduces the committed `SUMMARY.md` byte-identically.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -2631,6 +2632,34 @@ one private lemma, and (refactor task) factor the normed-structure block.
 dashboard diff shows soft `change` 4 → 5. Same gap as lcft-10: workers should quote the soft row
 of the regenerated dashboard, not only the strict total. Coercion of a subring product
 (`↑(r * ⟨y, _⟩)`) is unfolded by `MulMemClass.coe_mul` in `simp only`; a `change` is never needed.
+
+### 2026-10-30 — task lcft-12-ramification, re-review after merge of `main` (verdict approve)
+
+**Scope.** Worker merge commit `c102439` brings `main` (`bdc7e05`, after lcft-32) into the
+approved lcft-12 branch (`6b7d5b3` + ledger `723b221`). `git diff origin/main HEAD` equals the
+three-dot diff, so `main` is fully contained and the merge dropped nothing. The Lean hunk is
+unchanged from the approved `6b7d5b3`. The merge changed only the ledger mirror, the dashboard,
+and the baseline (75 → 69). Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (349 decls swept,
+81 reach `sorryAx`; census 69 ≤ baseline 69; every sorry anchored). `generate.py` reproduces the
+committed `SUMMARY.md` byte-identically. Frontier on `main`: **75 → 69** (−6, lcft-12's six
+targets; `Foundations.Basic` stays sorry-free).
+
+**Checks re-confirmed on the merged tree.** The six pinned statements are unchanged apart from the
+generalising `omit … in` lines. The six helpers are in the `\lean{}` lists of their nodes. The
+`\leanok` marks on the five nodes stand. Proofs are real: finiteness of `𝒪[L]` is proved via
+spectral-norm boundedness, and `e·f = n` uses the single prime over `𝓂[K]`. Stack check is vacuous
+(no cohomology). No copied text, no Lubin–Tate.
+
+**Debt added (relative to `main`):** strict none. Soft +1:
+`Foundations.Basic::change::moduleFinite_integer` (already annotated, removable, with a verified
+`MulMemClass.coe_mul` replacement). **Debt removed:** none. **Net delta:** strict 0 → 0, soft 5 → 6
+(the previous entry's "4 → 5" was measured against the pre-lcft-32 base; lcft-32 brought
+`GroupCohomology.Galois` 2 soft sites to `main` in between), frontier −6.
+
+**Follow-up (unchanged).** The next contributor to touch `Foundations/Basic.lean` should apply the
+`change` → `MulMemClass.coe_mul` and `show … from rfl` → `addVal_eq_zero_iff.mpr (v.isUnit.map _)`
+replacements and factor the duplicated `hmap` chain. A refactor task should factor the
+normed-structure `let` block (Part IV M1).
 
 ---
 
