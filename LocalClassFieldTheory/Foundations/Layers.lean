@@ -86,8 +86,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
     fun y => by
       -- `Kˢᵉᵖ / K` is Galois, so a `G_K`-fixed element lies in `K` (`thm:krull-galois`)
       obtain ⟨y, hy⟩ := y
-      change Additive (SeparableClosure K)ˣ at y
-      obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y
+      let v : (SeparableClosure K)ˣ := Additive.toMul y
       have hfix : ∀ σ : G_K, σ (v : SeparableClosure K) = v := fun σ =>
         congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
           SeparableClosure K)) (hy σ)
@@ -98,14 +97,13 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
       obtain ⟨b, hb⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed _).2 hfix'
       have hab : a * b = 1 := (algebraMap K (SeparableClosure K)).injective (by
         rw [map_mul, ha, hb, Units.mul_inv, map_one])
-      exact ⟨Additive.ofMul ⟨a, b, hab, mul_comm a b ▸ hab⟩,
+      exact ⟨Additive.ofMul ⟨a, b, hab, (mul_comm b a).trans hab⟩,
         Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
-/-- For a closed subgroup `U ≤ G_K` with fixed field `F_U`, the `U`-invariants of `C_K|_U` are
+/-- For a subgroup `U ≤ G_K` with fixed field `F_U`, the `U`-invariants of `C_K|_U` are
 additively equivalent to `F_Uˣ` via `F_U ⊆ Kˢᵉᵖ`. -/
 -- blueprint: thm:units-invariants
-noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
-    (hU : IsClosed (U : Set G_K)) :
+noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K) :
     classInv (Rep.res U.subtype (unitsRep K)) ≃+ Additive (fixedField U)ˣ :=
   (AddEquiv.ofBijective
     ({ toFun := fun x => ⟨Additive.ofMul (Units.map ((fixedField U).val : fixedField U →*
@@ -125,7 +123,6 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K)
     fun y => by
       -- a `U`-fixed element of `Kˢᵉᵖ` lies in `F_U` by definition of the fixed field
       obtain ⟨y, hy⟩ := y
-      change Additive (SeparableClosure K)ˣ at y
       let v : (SeparableClosure K)ˣ := Additive.toMul y
       have hv : ∀ σ : U, σ.1 (v : SeparableClosure K) = v := fun σ =>
         congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :

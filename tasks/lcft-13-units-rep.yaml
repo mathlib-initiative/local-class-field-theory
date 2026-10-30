@@ -91,3 +91,12 @@ notes: |
     `Rep.res U.subtype` carrier times out in whnf; use `let v := Additive.toMul y` instead.
   Blueprint: `\leanok` added to def:units-rep, thm:units-rep-discrete, thm:units-invariants
   (statement + proof).
+  Revision (reviewer feedback, discussion turn 2): dropped the unneeded binder
+  `(hU : IsClosed (U : Set G_K))` from `unitsRepInvariantsEquivFixedField` (reviewer-authorised
+  generalisation; no callers), clearing the only non-sorry linter warning on this repo's modules.
+  Blueprint thm:units-invariants statement now says "every subgroup U"; proof says (Kˢᵉᵖ)^U = F_U
+  by definition of the fixed field and the Galois property is used only for U = G_K. Docstring
+  updated. Removed the two dead `change ... at y` lines (unitsRepInvariantsEquiv now uses
+  `let v := Additive.toMul y`); `mul_comm a b ▸ hab` -> `(mul_comm b a).trans hab`. Soft debt
+  3 -> 1 (the remaining `convert`/change in Layers), no `warning:` on LocalClassFieldTheory/
+  besides `declaration uses 'sorry'`.

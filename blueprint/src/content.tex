@@ -397,7 +397,7 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
 equivalent to \texttt{Additive K}$^\times$ via the inclusion $K \subseteq \Ksep$
-(\texttt{unitsRepInvariantsEquiv}). More generally, for every closed subgroup $U\le\GK$ with fixed
+(\texttt{unitsRepInvariantsEquiv}). More generally, for every subgroup $U\le\GK$ with fixed
 field $F_U$, the $U$-invariants of \texttt{Rep.res U.subtype} $C_K$ are additively equivalent to
 \texttt{Additive} $F_U^\times$ via $F_U\subseteq\Ksep$ (\texttt{unitsRepInvariantsEquivFixedField}).
 This is the form the layer bridge (Theorem~\ref{thm:layer-coeff-iso}) uses for
@@ -405,8 +405,9 @@ This is the form the layer bridge (Theorem~\ref{thm:layer-coeff-iso}) uses for
 \end{theorem}
 \begin{proof}
 \leanok
-$\Ksep/K$ is Galois, so $(\Ksep)^{U} = F_U$ for closed $U$ by the Galois correspondence. The case
-$U=\GK$ gives $F_U=K$.
+$(\Ksep)^{U} = F_U$ holds for every subgroup $U$ by definition of the fixed field, applied to a
+unit and its inverse. The Galois property of $\Ksep/K$ is used only for $U=\GK$, to get
+$F_{\GK}=K$.
 \end{proof}
 
 \section{The layer bridge}
