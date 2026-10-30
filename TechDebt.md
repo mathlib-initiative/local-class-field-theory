@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
+*Last synced: 2026-10-30, review of task `lcft-13-units-rep` at commit `0785c13` (regenerated
+dashboard identical to the committed one). Modules scanned: 17 (root aggregator + 16 content
 modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 95 | 15 | Foundations.Basic 15 · Unramified.Basic 12 · Foundations.Layers 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,15 +51,36 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 3 | 1 | Foundations.Layers 3 | — |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):**
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+- `Foundations.Layers::change::unitsRepInvariantsEquiv`: `change Additive (Kˢᵉᵖ)ˣ at y` before
+  `obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y`. **Removable**: the reviewer checked that
+  `let v : (SeparableClosure K)ˣ := Additive.toMul y` replaces both lines and the decl still
+  compiles with no warnings (scratch copy). Fix requested in the lcft-13 review.
+- `Foundations.Layers::change::unitsRepInvariantsEquivFixedField`: `change Additive (Kˢᵉᵖ)ˣ at y`
+  before `let v : (SeparableClosure K)ˣ := Additive.toMul y`. **Removable**: the type-ascribed
+  `let` does the coercion, so the `change` is dead. Deleting the line compiles (scratch copy).
+  Fix requested in the lcft-13 review.
+- `Foundations.Layers::convert::isDiscrete_unitsRep`: `convert stabilizer_isOpen_of_isIntegral …
+  using 1` followed by `ext σ`. This identifies the stabiliser of `a : Additive (Kˢᵉᵖ)ˣ` with the
+  stabiliser of the field element `↑(toMul a)`. Soft and acceptable. A clean retirement needs a
+  Mathlib-style lemma `MulAction.stabilizer_units_eq` (the stabiliser of a unit under a
+  `MulDistribMulAction` equals the stabiliser of its value), which Mathlib does not have under that
+  name at pin `b5d0cc06b3`. Not annotated, because soft items default to removable.
+
+**Linter (non-sorry) warnings on own modules:** 1 at `0785c13`. This is the repo's first.
+`Foundations/Layers.lean`: ``Variable name `hU` is not explicitly referenced`` in
+`unitsRepInvariantsEquivFixedField`. The closedness hypothesis is mathematically unneeded
+(`fixedField U` is the `U`-fixed subfield by definition, for every subgroup `U`). Dropping it
+compiles cleanly (scratch copy). Fix requested in the lcft-13 review. All other gate
+"standard-linter notices" are `declaration uses 'sorry'`.
+
+`dashboard/annotations.json` is still empty. That is correct: no item above is claimed
+not-removable.
+
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" count every own-module `warning:` line. At `0785c13` they are 93: 92 `declaration uses 'sorry'` (the frontier's echo, not linter debt) and the one `unusedVariables` warning above (real linter debt).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -281,6 +302,20 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+
+### `Additive`/`Rep` carriers: destructure with a type-ascribed `let`
+
+- **`let v : (SeparableClosure K)ˣ := Additive.toMul y` beats `change … at y; obtain ⟨v, rfl⟩ :=
+  Additive.ofMul.surjective y`.** Here `y` lives on the carrier of `unitsRep K`, and
+  `classInv (Rep.res U.subtype …)` is defeq to `Additive (Kˢᵉᵖ)ˣ`, but not syntactically.
+  The worker measured that `obtain ⟨v, rfl⟩` on the `Rep.res` carrier **times out in whnf**. The
+  reviewer measured that the ascribed `let` needs no preceding `change` and works on both the
+  `G_K`-carrier and the `Rep.res`-carrier (lcft-13). Next time, start with the ascribed `let`.
+- **Units out of fixed points.** To lift a fixed unit `v` of `Kˢᵉᵖ` to `Kˣ` (or `F_Uˣ`), prove `v`
+  and `v⁻¹` fixed (`Units.val_inv_eq_inv_val, map_inv₀`), lift both
+  (`InfiniteGalois.mem_range_algebraMap_iff_fixed`, or `mem_fixedField_iff`), and build the unit
+  from the two lifts. `algebraMap` injectivity transports `a * b = 1`. This pattern recurs in every
+  `layerCoeff` identification.
 
 ### respectTransparency & reducibility seams
 
@@ -627,6 +662,46 @@ decls reachable from each `\lean{}` name, then check that each one's owner is in
 closure. It catches edges that a blueprint-only trace misses, because Lean dependencies (instances,
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
+
+### 2026-10-30 — task lcft-13-units-rep (review; verdict request_changes)
+
+**Scope.** Worker commit `0785c13`, diffed against local `main` = `6aea136`. `origin/main` is stale
+in this worktree, so the three-dot diff against it shows the entire scaffold. Changes:
+`Foundations/Layers.lean` (3 sorries filled), `\leanok` on `def:units-rep`,
+`thm:units-rep-discrete` and `thm:units-invariants` (statement + proof), the baseline, the
+dashboard and the task file. Gate re-run by the reviewer: `LOCAL-CFT GATE PASS` (289 decls swept,
+126 reach `sorryAx`). Scratch `#print axioms` on `unitsRep`, `isDiscrete_unitsRep`,
+`unitsRepInvariantsEquiv` and `unitsRepInvariantsEquivFixedField`: each shows only
+`propext`/`Classical.choice`/`Quot.sound`, so the three `\leanok`s are honest. **Frontier: 98 → 95.**
+
+**Statements:** unchanged and faithful to the nodes. The data is the explicit inclusion map
+(`AddEquiv.ofBijective` of the pre-existing hom), not a `Classical.choice` iso. The proofs are real:
+- discreteness comes from Mathlib `stabilizer_isOpen_of_isIntegral`;
+- `G_K`-invariants come from `InfiniteGalois.mem_range_algebraMap_iff_fixed`;
+- `U`-invariants come from the definition of `fixedField`.
+
+**Debt added:** soft +3 (2 `change`, 1 `convert`, all in `Foundations.Layers`), plus 1
+`unusedVariables` linter warning (`hU`). **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 0 → 3.
+
+**Requested.** The reviewer verified each fix in a scratch copy: it compiles, with no warnings.
+1. Drop the unused `hU : IsClosed (U : Set G_K)` from `unitsRepInvariantsEquivFixedField`. This
+   strictly generalises the statement and has no callers. Adjust the blueprint node text from
+   "closed subgroup" to "subgroup", and the proof sketch to say that
+   `(Kˢᵉᵖ)^U = F_U` holds by definition of `F_U`, while the Galois property is used only for
+   `U = G_K` (`F_{G_K} = K`).
+2. Replace `change …; obtain ⟨v, rfl⟩ := Additive.ofMul.surjective y` in `unitsRepInvariantsEquiv`
+   with `let v : (SeparableClosure K)ˣ := Additive.toMul y`.
+3. Delete the dead `change` in `unitsRepInvariantsEquivFixedField`.
+
+After the fixes, the expected state is soft 1 (the `convert`) and 0 non-sorry linter warnings.
+
+**Lesson.** The gate's "standard-linter notices" counter mixes the frontier's
+`declaration uses 'sorry'` echo with real linter warnings. A new `unusedVariables` warning in a
+sorry-free decl therefore hides in a falling number (95 → 93 here). The reviewer must filter out
+`uses 'sorry'` lines and read what is left. Lean's unused-variable linter stays silent on a
+declaration while its body is `sorry`, so an unneeded hypothesis in a pinned signature only
+surfaces when the proof lands. When filling a sorry, check whether every pinned hypothesis was used.
 
 ---
 
