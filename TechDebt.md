@@ -36,17 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-verified by the reviewer at `ad20ec5` (dashboard regenerates
-byte-identically); originally synced at the worker merge of `main` (after `lcft-20-integer-galois-action`) into the
-`lcft-16-layer-coeff-iso` branch; dashboard regenerated on the merged tree. Census 66 = 71 on the
-pre-merge base − 2 (lcft-20, Unramified.Basic 12 → 10, already on `main` at 69) − 3 (lcft-16, the three
-layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline tightened to 66 with
-`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 11 carry
-sorries).*
+*Last synced: 2026-10-30 by the reviewer at `b4a3b19` (task `lcft-17-layer-coeff-iso-inf-res`,
+stacked on the approved `lcft-16-layer-coeff-iso` branch; dashboard regenerates byte-identically).
+Census 64 = 66 at `8c7cdd1` (lcft-16 approved tip) − 2 (lcft-17: `layerCohH2UnitsIso_inf`/`_res`;
+Foundations.Layers 2 → 0). Baseline 64. Modules scanned: 17 (root aggregator + 16 content
+modules; 10 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 66 | 11 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 · Hilbert90 1 | n/a |
+| sorries (frontier) | 64 | 10 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -532,6 +530,24 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `SeparableClosure.exists_units_fixedField_eq` and all three call sites now use it. Inside the
   `AddEquiv.ofBijective` surjectivity branch of `unitsRepInvariantsEquivFixedField`, destructuring
   it with `obtain ⟨w, hw⟩` hits a `whnf` heartbeat timeout; `(… ).elim fun w hw => ⟨…⟩` is instant.
+
+- **Commuting squares through a bridge `(asIso (map e φ n)).symm`** (lcft-17,
+  `layerCohH2UnitsIso_inf/_res`). Prove the square at the `groupCohomology.map` level first:
+  `(map_comp …).symm.trans (map_congr ?_ ?_ n)).trans (map_comp …)`, then check the group-hom
+  equality on `QuotientGroup.mk σ` (`QuotientGroup.monoidHom_ext`, `AlgEquiv.ext`, `Subtype.ext`)
+  and the coefficient equality by `ext; rfl`. A spec lemma `layerMulEquiv_mk_apply`
+  (`layerMulEquiv (mk σ) y = σ y` in `Kˢᵉᵖ`, a one-term `AlgEquiv.restrictNormal_commutes`) does
+  the pointwise work. **Do not** elaborate `(layerCohH2UnitsIso ..).hom ≫ galoisUnitsMap ..` or a
+  `CommSq.horiz_inv` on the concrete bridge isos: the reviewer measured both — `MulAction
+  (fixedField U) (fixedField W)` synthesis and `isDefEq` time out. Pass the `map`-level square
+  to an *abstract* lemma on `ModuleCat` isos (`I.inv ≫ f = g ≫ J.inv → J.hom (f x) = g (I.hom x)`)
+  instead; abstracting the isos keeps unification cheap. State that lemma **once**, top-level, not
+  as an in-proof `have` per call site (see the lcft-17 log entry).
+- **Scratch-checking a module needs the lakefile options.** `lake env lean File.lean` without
+  `-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false`
+  fails on the *unchanged* `Foundations/Layers.lean` (typeclass timeout on the `galoisUnitsMap`
+  statement of `layerCohH2UnitsIso_inf`). `maxSynthPendingDepth = 3` is load-bearing there; pass
+  the options before concluding a scratch edit broke anything.
 
 ### Local fields as complete normed fields (spectral-norm route, lcft-11)
 
@@ -3617,6 +3633,51 @@ annotated soft `convert`. Purely bookkeeping.
 whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the annotated `convert` in
 `isIso_map_of_mulEquiv`, which has a measured `exact` replacement and is still open as a worker
 follow-up). Frontier **69 → 66** (−3, Foundations.Layers 5 → 2).
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (review; verdict request_changes)
+
+**Scope.** The branch is stacked on the approved lcft-16 branch, and lcft-16 is not yet on
+`origin/main`, so `origin/main...HEAD` also shows lcft-16. The lcft-17 work is the single commit
+`b4a3b19`. It touches `Foundations/Layers.lean` (bodies of `layerCohH2UnitsIso_inf`/`_res`, plus
+the new sorry-free spec lemma `layerMulEquiv_mk_apply`), the node `thm:layer-coeff-iso-inf-res`
+(gains `\lean{…layerMulEquiv_mk_apply}`, `\leanok`, and a proof env with `\uses`), `SUMMARY.md`,
+the baseline (66 → 64) and the task file. No signature was edited.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 365 decls, and
+74 reach `sorryAx`. Anchoring and naming are OK, with 62 standard-linter notices on own modules
+(all `declaration uses 'sorry'`). `#print axioms` on `layerCohH2UnitsIso_inf`, `_res`,
+`layerMulEquiv_mk_apply` and `layerCohH2UnitsIso` gives `[propext, Classical.choice, Quot.sound]`.
+
+**Faithfulness / stack / copying / genuineness: PASS.** The pinned statements are unchanged and
+match the node: inflation is `galoisUnitsMap F_U F_U F_V F_W` (restriction `Gal(F_W/F_U) →
+Gal(F_V/F_U)`, inclusion `F_Vˣ → F_Wˣ`), and restriction is `galoisUnitsMap F_U F_V F_W F_W`. Both
+sides use CFT_clean's `layerInf`/`layerRes`. The proof is real: functoriality of
+`groupCohomology.map`, a pointwise check of the group homs through `layerMulEquiv_mk_apply` +
+`restrictNormal_commutes`, and the coefficient maps agreeing by `rfl`. No imported over-strong
+lemma, and no copying.
+
+**Quality: FAIL (one item).** The 8-line in-proof `have aux : ∀ {A B C D : ModuleCat ℤ} (I : A ≅ C)
+(J : B ≅ D) …` is pasted verbatim into both proofs. This is the same pattern as lcft-16's
+duplicated fixed-unit argument (Part II). **Reviewer-verified fix** (scratch copy, compiles with the
+lakefile options, with no warnings besides the frontier's `declaration uses 'sorry'`): one
+top-level lemma above `layerCohH2UnitsIso_inf`,
+```
+/-- Transport a commutative square along the inverses of two isomorphisms, at a point. -/
+theorem _root_.ModuleCat.hom_apply_eq_of_inv_comp_eq {A B C D : ModuleCat ℤ} (I : A ≅ C)
+    (J : B ≅ D) {f : A ⟶ B} {g : C ⟶ D} (h : I.inv ≫ f = g ≫ J.inv) (x : A) :
+    J.hom.hom (f.hom x) = g.hom (I.hom.hom x) :=
+  congr($(((CommSq.mk h).horiz_inv (f := I.symm) (i := J.symm)).w.symm).hom x)
+```
+Each proof then ends `exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x`. That is a net −9 lines,
+and the manual `rw [← Iso.inv_comp_eq, …]` chain is replaced by Mathlib's `CommSq.horiz_inv`.
+(Applying `CommSq.horiz_inv` directly to the concrete bridge isos times out; see Part II.) Also
+recommended while the file is open: the open lcft-16 soft `convert` in `isIso_map_of_mulEquiv`
+(measured `exact` replacement in the mirror's open items).
+
+**Debt.** Added: 0. Removed: 0. **Net delta: strict 0 → 0, soft 6 → 6** (Foundations.Layers 4 ·
+GroupCohomology.Galois 2, all annotated, unchanged). Frontier **66 → 64** (−2, Foundations.Layers
+2 → 0; that module is now sorry-free). `annotations.json` is unchanged: no new marker, and the
+lcft-16 `convert` key is still accurate.
 
 ---
 
