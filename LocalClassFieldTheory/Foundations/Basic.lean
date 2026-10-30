@@ -9,10 +9,10 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.NumberTheory.LocalField.Basic
 public import Mathlib.RingTheory.Norm.Transitivity
-public import Mathlib.Topology.Algebra.Valued.NormedValued
-public import Mathlib.RingTheory.Valuation.Extension
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.Unramified.Basic
+public import Mathlib.RingTheory.Valuation.Extension
+public import Mathlib.Topology.Algebra.Valued.NormedValued
 
 /-!
 # Local fields and their finite extensions
@@ -221,8 +221,8 @@ theorem valuativeRel_eq_valuativeRelOfFinite (R : ValuativeRel L)
     exists_spectralNorm_of_finite K L
   have halg1 : ∀ a : K, algebraMap K L a ≤ᵥ 1 ↔ a ≤ᵥ 1 := fun a => by
     simpa using ValuativeExtension.vle_iff_vle (A := K) (B := L) a 1
-  have hinv : ∀ y : L, y ≠ 0 → f y⁻¹ = (f y)⁻¹ := fun y hy => by
-    exact eq_inv_of_mul_eq_one_left (by rw [← hmul, inv_mul_cancel₀ hy, hf1])
+  have hinv : ∀ y : L, y ≠ 0 → f y⁻¹ = (f y)⁻¹ := fun y hy =>
+    eq_inv_of_mul_eq_one_left (by rw [← hmul, inv_mul_cancel₀ hy, hf1])
   have hpow : ∀ (x : L) (m : ℕ), f (x ^ m) = f x ^ m := fun x m => by
     induction m with
     | zero => simp [hf1]
@@ -273,7 +273,7 @@ theorem isNonarchimedeanLocalField_of_finite :
     letI := ValuativeRel.topologicalSpace L
     IsNonarchimedeanLocalField L := by
   let := valuativeRelOfFinite K L
-  change @IsNonarchimedeanLocalField L _ _ (valuation L).subgroups_basis.topology
+  unfold ValuativeRel.topologicalSpace
   let := IsTopologicalAddGroup.rightUniformSpace K
   have := isUniformAddGroup_of_addCommGroup (G := K)
   let hr : (Valued.v (R := K)).RankOne :=
@@ -304,7 +304,6 @@ theorem isNonarchimedeanLocalField_of_finite :
       refine ⟨Units.mk0 (valuation L (algebraMap K L (π ^ m))) (by simp [hπne]),
         fun z hz => hs ?_⟩
       rw [Metric.mem_ball, dist_zero_right]
-      change spectralNorm K L z < ε
       rw [Set.mem_ofPred_eq, Units.val_mk0, ← (valuation L).vlt_iff_lt, vlt, hL,
         spectralNorm_extends, norm_pow, not_le] at hz
       exact hz.trans hm
@@ -314,7 +313,6 @@ theorem isNonarchimedeanLocalField_of_finite :
       refine ⟨spectralNorm K L y, spectralNorm_zero_lt hy0 (Algebra.IsAlgebraic.isAlgebraic y),
         fun z hz => hγ ?_⟩
       rw [Metric.mem_ball, dist_zero_right] at hz
-      change spectralNorm K L z < spectralNorm K L y at hz
       rw [Set.mem_ofPred_eq, ← hy, ← (valuation L).vlt_iff_lt, vlt, hL, not_le]
       exact hz
   -- finite-dimensional over the locally compact `K`, hence proper
