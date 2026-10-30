@@ -73,3 +73,29 @@ notes: |
   and the off-spine 25, 93, 94. The node-4 order chain 34->52->53->54->55 has ~4 levels of slack
   before 57 needs it.
 
+
+  Revision 2026-10-30 (reviewer turn 2, two gaps fixed; task files only, no Lean/blueprint/baseline):
+  (1) Missing edge: lcft-52 now depends_on lcft-11 (thm:exists-tateTrivial-units-subgroup ->
+  def:integer-units-rep -> thm:extension-valuation-unique; Lean: integerUnitsRep ->
+  integerMulSemiringAction -> algEquiv_vle_iff, sorried in lcft-11). The node-4 decomposition list
+  in lcft-50..59 updated to match. Edges re-derived by tracing \uses{} THROUGH ownerless nodes
+  (sorry-free, non-\leanok nodes have no owning task, so an owner-map that stops at them drops
+  edges). Cross-checked at the kernel level: a scratch Lean pass (not committed) collected, for all
+  125 \lean{} names of non-\leanok nodes, every project decl reachable in type/value that contains
+  sorryAx directly, mapped it to its owning task, and checked it is in the task's depends_on
+  closure. Both checks: 0 missing edges after the fix (lcft-52 -> lcft-11 was the only one).
+  (2) \leanok ownership for the 12 sorry-free, non-\leanok nodes: each is assigned to the task that
+  owns or transitively depends on its last dependency, via a "Blueprint certification" section
+  that says to mark it \leanok once #print axioms on its decls is clean (and a line in the
+  Blueprint-status protocol bullet):
+    lcft-12: def:ram-inertia, def:unramified          lcft-13: def:units-rep
+    lcft-15: def:galois-units-map                     lcft-23: def:unramified-of-degree
+    lcft-25: def:max-unramified                       lcft-30: def:integer-units-rep
+    lcft-40: thm:h2-int-hom                           lcft-72: def:layer-inv
+    lcft-90: def:local-reciprocity, def:universal-norm-subgroup, def:tate-nakayama-duality
+  (node 7 stays with lcft-80). Both checks confirm every certifier's closure covers its node's
+  blueprint dependencies and the Lean sorry dependencies. The kernel trace shows 8 of these 12
+  nodes' decls are already axiom-clean; integerUnitsRep (lcft-11), layerInv,
+  localReciprocityMap and tateNakayamaDuality still reach sorryAx. rem:* nodes need no \leanok.
+  Coverage unchanged: 95 sorried decls / 98 sorries, each in exactly one task. Critical path
+  unchanged: 16 deep (15 to lcft-90); lcft-52 stays at depth 2. tend-task verify tasks -> valid.

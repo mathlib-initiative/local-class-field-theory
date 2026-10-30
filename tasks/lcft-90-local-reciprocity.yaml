@@ -20,6 +20,17 @@ description: |
 
   Also certify (no sorry of its own) that LocalField.localReciprocityMap and LocalField.tateNakayamaDuality are axiom-clean once lcft-80 lands; mark def:local-reciprocity and def:tate-nakayama-duality \leanok then.
 
+  ## Blueprint certification (sorry-free nodes owned by this task)
+  These blueprint nodes have no `sorry` of their own and are not yet `\leanok`; this task owns
+  their certification because it owns (or transitively depends on) their last dependency.
+  Mark each one `\leanok` (statement, and its `proof` environment if it has one) in
+  `blueprint/src/content.tex` once `#print axioms` on its Lean declarations shows only
+  propext/Classical.choice/Quot.sound (scratch file, not committed). Do this before marking
+  this task complete; if a declaration still reaches `sorryAx`, record the chain in `notes:`.
+  - `def:local-reciprocity` (`LocalField.localReciprocityMap`) — still reaches `sorryAx` through the sorries of lcft-13, -14, -16, -58, -60 and -72 (all in this task's dependency closure, via lcft-80).
+  - `def:universal-norm-subgroup` (`LocalField.universalNormSubgroup`) — already axiom-clean when this task was filed (scratch `#print axioms`-style trace, 2026-10-30).
+  - `def:tate-nakayama-duality` (`LocalField.tateNakayamaDuality`) — still reaches `sorryAx` through the sorries of lcft-14, -16, -58, -60 and -72 (all in this task's dependency closure, via lcft-80).
+
   ## Dependencies
   `depends_on` mirrors the blueprint `\uses{}` edges of the node(s) above (statement + proof),
   mapped to the tasks that own the used nodes; nodes already `\leanok` (Mathlib / CFT_clean) need
@@ -54,6 +65,7 @@ description: |
     rename or reformat unrelated declarations.
   - **Blueprint status.** When all Lean decls of a blueprint node are sorry-free and axiom-clean, add
     `\leanok` to that node's statement and to its `proof` environment in `blueprint/src/content.tex`.
+    This includes every node in the "Blueprint certification" section above.
   - **Ratchet and gate.**
     ```bash
     lake build                                   # "Build completed successfully"

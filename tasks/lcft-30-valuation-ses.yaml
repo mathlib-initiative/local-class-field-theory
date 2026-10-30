@@ -30,6 +30,15 @@ description: |
                                      thm:units-unramified-iso                 <- lcft-31..35
   - lcft-37-norm-units-surjective    thm:norm-units-surjective (off spine)     <- lcft-36
 
+  ## Blueprint certification (sorry-free nodes owned by this task)
+  These blueprint nodes have no `sorry` of their own and are not yet `\leanok`; this task owns
+  their certification because it owns (or transitively depends on) their last dependency.
+  Mark each one `\leanok` (statement, and its `proof` environment if it has one) in
+  `blueprint/src/content.tex` once `#print axioms` on its Lean declarations shows only
+  propext/Classical.choice/Quot.sound (scratch file, not committed). Do this before marking
+  this task complete; if a declaration still reaches `sorryAx`, record the chain in `notes:`.
+  - `def:integer-units-rep` (`LocalField.integerUnitsRep`) — still reaches `sorryAx` through `LocalField.algEquiv_vle_iff` (lcft-11, already a dependency of this task).
+
   ## Dependencies
   `depends_on` mirrors the blueprint `\uses{}` edges of the node(s) above (statement + proof),
   mapped to the tasks that own the used nodes; nodes already `\leanok` (Mathlib / CFT_clean) need
@@ -64,6 +73,7 @@ description: |
     rename or reformat unrelated declarations.
   - **Blueprint status.** When all Lean decls of a blueprint node are sorry-free and axiom-clean, add
     `\leanok` to that node's statement and to its `proof` environment in `blueprint/src/content.tex`.
+    This includes every node in the "Blueprint certification" section above.
   - **Ratchet and gate.**
     ```bash
     lake build                                   # "Build completed successfully"

@@ -4,12 +4,17 @@ title: "Node 4: 𝒪_Lˣ contains an open Gal(L/K)-stable Tate-trivial subgroup"
 status: open
 priority: default
 depends_on:
+  - lcft-11-extension-valuation
   - lcft-34-complete-filtration
 summary: >
   Ratchet down the node-4 open-subgroup sorry (hard-node sub-lemma): existence of an open finite-
   index Galois-stable subgroup V ⊆ 𝒪_Lˣ with V TateTrivial.
 description: |
   Proof task for blueprint node(s) `thm:exists-tateTrivial-units-subgroup`.
+  Note: the statement is phrased over `LocalField.integerUnitsRep`, whose Galois action
+  (`integerMulSemiringAction`) goes through `LocalField.algEquiv_vle_iff` (lcft-11), hence the
+  lcft-11 edge (blueprint: thm:exists-tateTrivial-units-subgroup -> def:integer-units-rep ->
+  thm:extension-valuation-unique).
   File(s): `LocalClassFieldTheory/InvariantMap/Order.lean`.
 
   ## Sorries to ratchet down (1 textual `sorry`; census delta target −1)
@@ -20,7 +25,7 @@ description: |
   (`a <- b` means a depends on b):
   - lcft-50-units-invariants-iso     thm:units-invariants-iso (leaf)
   - lcft-51-card-h2-dvd-abstract     thm:card-h2-dvd-abstract (leaf; abstract order bound)
-  - lcft-52-tate-trivial-units-subgroup  thm:exists-tateTrivial-units-subgroup <- lcft-34
+  - lcft-52-tate-trivial-units-subgroup  thm:exists-tateTrivial-units-subgroup <- lcft-11, lcft-34
   - lcft-53-herbrand-units           thm:herbrand-units (h(𝒪_Lˣ)=1, h(Lˣ)=[L:K]) <- lcft-30, lcft-52
   - lcft-54-h2-card-cyclic           thm:h2-card-cyclic (|H²| = [L:K], cyclic L/K) <- lcft-53
   - lcft-55-h2-card-dvd              thm:h2-card-dvd (|H²| ∣ [L:K], all L/K)       <- lcft-11, lcft-50, lcft-51, lcft-54

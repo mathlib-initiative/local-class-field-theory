@@ -22,7 +22,7 @@ description: |
   (`a <- b` means a depends on b):
   - lcft-50-units-invariants-iso     thm:units-invariants-iso (leaf)
   - lcft-51-card-h2-dvd-abstract     thm:card-h2-dvd-abstract (leaf; abstract order bound)
-  - lcft-52-tate-trivial-units-subgroup  thm:exists-tateTrivial-units-subgroup <- lcft-34
+  - lcft-52-tate-trivial-units-subgroup  thm:exists-tateTrivial-units-subgroup <- lcft-11, lcft-34
   - lcft-53-herbrand-units           thm:herbrand-units (h(𝒪_Lˣ)=1, h(Lˣ)=[L:K]) <- lcft-30, lcft-52
   - lcft-54-h2-card-cyclic           thm:h2-card-cyclic (|H²| = [L:K], cyclic L/K) <- lcft-53
   - lcft-55-h2-card-dvd              thm:h2-card-dvd (|H²| ∣ [L:K], all L/K)       <- lcft-11, lcft-50, lcft-51, lcft-54
