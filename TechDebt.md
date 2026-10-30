@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the review of the `lcft-17-layer-coeff-iso-inf-res` branch tip
-`6656a50` (after its merge of local `main` `fb45305`, which carries lcft-12); dashboard regenerated
-by the reviewer, byte-identical to the committed one. Census 57 = 59 on `main` − 2 (lcft-17,
-Foundations.Layers 2 → 0; that module is now sorry-free). Baseline 57. Modules scanned: 17 (root
-aggregator + 16 content modules; 8 carry sorries).*
+*Last synced: 2026-10-30, at the worker merge of local `main` `52d07f4` (carrying lcft-31) into
+the `lcft-17-layer-coeff-iso-inf-res` branch (tip `1c64c08`); dashboard regenerated. Census 56 =
+58 on `main` − 2 (lcft-17, Foundations.Layers 2 → 0; that module is now sorry-free). Baseline 56.
+Modules scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 57 | 8 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 56 | 8 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -4081,6 +4080,63 @@ Minor style note, not blocking: the tactic-mode `let := fixedFieldAlgebra …` l
 **Debt.** Added: 0. Removed: 0 this turn (the 1 soft `convert` removal was recorded at turn 4).
 **Net delta of the whole contribution vs. `main`: strict 0 → 0, soft 7 → 6** (Foundations.Layers
 4 → 3). Frontier **59 → 57** (−2). The mirror table above was re-synced at this tip.
+
+### 2026-10-30 — task lcft-31-units-split (review; verdict approve)
+
+**Scope.** Worker commit `22a4834` on `main` = `fb45305` (lcft-12 landed). The diff touches only
+`UnitsCohomology/Basic.lean` (new helpers immediately above `IsUnramified.unitsRepIsoBiprod`, its
+body, and two pinning spec lemmas right after it), the `thm:units-split` node in `content.tex`
+(`\lean{}` list extended, `\leanok` on statement and a new `proof` environment), the baseline
+(59 → 58), `SUMMARY.md` and the task file. **The pinned signature of `unitsRepIsoBiprod` is
+unchanged.**
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (403 decls swept, 68 reach `sorryAx`;
+census 58 ≤ baseline 58; every sorry anchored; no umbrella namespace; 56 standard-linter notices,
+all `declaration uses 'sorry'`; no lint from the new lines 126–282). A scratch `#print axioms`
+(not committed) on `unitsRepIsoBiprod`, `…_hom_snd`, `…_hom_fst_apply` and
+`IsUnramified.addVal_uniformizerUnit` gives `[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.**
+- *Statement / data faithfulness.* `unitsRepIsoBiprod` was sorry-valued **data**. It is now the
+  blueprint's explicit map, not an arbitrary iso. `uniformizerUnit K` is a chosen irreducible of
+  `𝒪[K]`. Then `unitsSplitAux` is `x ↦ x − v_L(x)•π` (additive notation for `x π^{-v_L(x)}`), and
+  `unitsAddEquivProd` is `x ↦ (retraction x, v_L x)` with inverse `(u, n) ↦ u + n•π`. This is
+  upgraded to a `Representation.Equiv` onto `ρ_{𝒪ˣ}.prod ρ_ℤ`, then composed with the canonical
+  `biprod.uniqueUpToIso … (Rep.binaryBiconeIsBilimit _ _)`. Two spec lemmas pin the data:
+  `hom ≫ biprod.snd = (unitsShortComplex K L).g` (that is, `v_L`), and the first component equals
+  `unitsRetraction`. Together they determine the iso, so a downstream user cannot be fooled by an
+  opaque choice. The helper statements match the node text: `v_K(π)=1`, `v_L(π)=e·1=1` for
+  `e=1`, `σπ=π`, `v_L(xπ^{-v_L x})=0`, and equivariance from `v_L∘σ=v_L`. All 16 helpers are in
+  the node's `\lean{}` list.
+- *Stack.* No cohomology here. The objects are CFT_clean / Mathlib `Rep ℤ Gal(L/K)` modules, the
+  same ones `unitsShortComplex` uses, so they feed the profinite stack downstream.
+- *Genuineness.* The proof uses only lcft-12's `addVal_algebraMap` and
+  `isUnramified_iff_ramificationIdx_eq_one`, and lcft-30's `ker_addVal` and `addVal_algEquiv`.
+  All four are sorry-free. `e = 1` is used where it should be (`v_L(π)=1`), and nothing is assumed.
+- *Copying.* None. No Lubin–Tate.
+- *Quality.* Docstrings on every public decl. Every `simp only` is terminal, and there is no
+  `erw`, `change`, `convert` or `set_option`. `omit … in` trims the unused `L` instances. Non-blocking
+  nits:
+  - `uniformizerUnit` re-binds `(K : Type) [Field K] …` even though `K` is already a section
+    variable. The re-binding is redundant and shadows the variable.
+  - `units_map_integer_subtype_injective` is essentially
+    `Units.map_injective Subtype.val_injective` transported through `toAdditive`, and could be
+    written that way.
+
+**Debt.** Added: none (strict 0, soft 0 in this diff). Removed: none. `annotations.json` unchanged.
+**Net delta:** strict 0 → 0, soft 7 → 7 (all inherited, annotated, removable). Frontier **59 → 58**
+(−1).
+
+**Lesson (field note; from the worker's notes, confirmed in review).** The statement of
+`unitsRepIsoBiprod` mixes two instance paths. `Rep.ofAlgebraAutOnUnits K L` elaborates its
+`AlgEquiv` over `CommRing.toCommSemiring K`, while `integerUnitsRep` and `Rep.trivial` sit over
+`Semifield.toCommSemiring K`. As a result, `simp` and `rw` with `biprod.lift_fst`/`lift_snd` and
+the `Iso` lemmas fail to match syntactically on this iso. The spec lemmas instead use term-mode
+`(Category.assoc _ _ _).trans (congrArg _ (biprod.lift_snd _ _))`, which unifies at default
+transparency, and need no flag. Downstream (lcft-35/36) should do the same rather than reach for
+`erw`. Also: going through `Representation.Equiv` onto `ρ.prod` and then
+`biprod.uniqueUpToIso … Rep.binaryBiconeIsBilimit` is the clean way to build an *explicit* iso into
+a `Rep` biproduct.
 
 ---
 

@@ -83,3 +83,6 @@ notes: |
   Revision (reviewer turn 4): removed the stray `tasks/lcft-17*.yaml` (dash does not glob redirect
   targets), moved its note here; re-merged local `main` (lcft-12): census on merged tree 57 (59 - 2), baseline 57,
   gate PASS; annotations = union minus the retired `isIso_map_of_mulEquiv` convert key.
+  Revision (orchestrator turn 7, merge race): merged local `main` `52d07f4` (lcft-31,
+  UnitsCohomology.Basic 7 -> 6): census on merged tree 56 (58 - 2), baseline 56, dashboard
+  regenerated, TechDebt mirror re-synced, log entries kept (lcft-17 then lcft-31); gate PASS.
