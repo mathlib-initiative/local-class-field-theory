@@ -2142,8 +2142,9 @@ statement (`[Field k] [Field ℓ] [Finite ℓ] [Algebra k ℓ]`, conclusion
 finiteness of `k` is implied and not needed. The proof is real, with no sorried helper. Nothing
 was copied.
 
-**Debt.** Added: none. Removed: none. **Net delta vs `main@872c9e9`: strict 0 → 0, soft 3 → 5**
-(+2, the two lcft-32 `change`s; main's 3 are lcft-13's `Layers` sites). Frontier vs `main`:
+**Debt.** Since the last approval: added none, removed none. **Net delta vs `main@872c9e9`:
+strict 0 → 0, soft 4 → 5** (−1 `Galois::change::mem_unitsInvariants_iff`, retired by this branch;
++2 for the two lcft-32 `change`s; main's other 3 soft sites are in `Layers`). Frontier vs `main`:
 **80 → 79** (−1, `GroupCohomology.Galois`). The mirror table above agrees with the regenerated
 `SUMMARY.md`.
 
