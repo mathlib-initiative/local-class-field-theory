@@ -25,7 +25,7 @@
     "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
       "removable": true,
       "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1; exact map_congr rfl (by ext; rfl) n` identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`. `rw [map_congr (ψ := …) rfl rfl n]` fails (e.symm.symm.toMonoidHom is not syntactically e.toMonoidHom). No measured convert-free replacement; a Mathlib `groupCohomology.isIso_map_of_bijective` would retire it.",
+      "note": "Soft (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1; exact map_congr rfl (by ext; rfl) n` identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`. `rw [map_congr (ψ := …) rfl rfl n]` fails (e.symm.symm.toMonoidHom is not syntactically e.toMonoidHom). No measured convert-free replacement; the upstream lemma filed as TechDebt.md Part IV M4 (`groupCohomology.isIso_map_of_mulEquiv` / a `mapIso` in the `map e φ` orientation) would retire it.",
       "date": "2026-10-30"
     }
   }
