@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-16-layer-coeff-iso
 title: "Node 0 (layer bridge): CFT_clean layer cohomology ≅ Galois cohomology of the fixed field"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-13-units-rep
@@ -69,3 +69,10 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Worker session (lcft-16): all 3 IsIso sorries closed (census 80 -> 77). Added sorry-free helpers
+  `groupCohomology.isIso_map_of_mulEquiv` (group iso + bijective coefficient map => iso on
+  cohomology, via Mathlib's `groupCohomology.mapIso` + `map_congr`),
+  `SeparableClosure.bijective_layerCoeffUnitsHom`, `SeparableClosure.bijective_quotientUnitsHom`;
+  all named in the `\lean{}` list of `thm:layer-coeff-iso`, which is now `\leanok` (statement +
+  new proof env). No new tracked debt. The remaining Layers.lean sorries
+  (`layerCohH2UnitsIso_inf/_res`, node `thm:layer-coeff-iso-inf-res`) belong to another task.
