@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the worker merge of local `main` `fb45305` (after
-`lcft-12-ramification`) into the `lcft-52-tate-trivial-units-subgroup` branch (`2d5dfc3`); dashboard
-regenerated on the merged tree. Census 58 = 59 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
+*Last synced: 2026-10-30, by the reviewer at `8ea6420` (the worker merge of local `main` `fb45305`,
+after `lcft-12-ramification`, into the `lcft-52-tate-trivial-units-subgroup` branch `2d5dfc3`);
+dashboard regenerated on the merged tree and byte-identical to the committed `SUMMARY.md`. Census 58 = 59 on `main` − 1 (lcft-52, InvariantMap.Order 5 → 4;
 lcft-12's Foundations.Basic 6 → 0 already on `main`). The baseline was a true conflict (64 vs 59)
 and was re-derived with `sorry_census.py --set-baseline` → 58. Soft 12 = 7 on `main` + 5
 (lcft-52, InvariantMap.Order). Modules scanned: 17 (root aggregator + 16 content modules; 9 carry
@@ -4482,6 +4482,44 @@ standard-linter notices, all `declaration uses 'sorry'`.
 
 **Debt.** Added: 0. Removed: 0. Census 58 = 59 on `main` − 1 (`InvariantMap.Order` 5 → 4);
 soft 12 = 7 on `main` + 5 (lcft-52). Strict 0 → 0.
+
+### 2026-10-30 — task lcft-52-tate-trivial-units-subgroup (re-review after merge of lcft-12; verdict approve)
+
+**Scope.** Branch head `8ea6420`, the worker merge of `main` = `fb45305` (lcft-12-ramification)
+into the approved branch `2d5dfc3`. `origin/main` = local `main` = `fb45305` this time, and it is an
+ancestor of HEAD, so `origin/main...HEAD` is exactly lcft-52's delta (7 files: `Order.lean`,
+`content.tex`, `SUMMARY.md`, `annotations.json`, baseline, task file, this ledger).
+`git diff 1ec9460 HEAD -- InvariantMap/Order.lean` is empty: the Lean is still the approved
+revision. `git diff fb45305 HEAD -- LocalClassFieldTheory/Foundations/` is empty: lcft-12's
+`Basic.lean` came in intact. The only lcft-52 `-` lines in `Order.lean` are the removed `sorry`;
+the pinned signature of `LocalField.exists_tateTrivial_unitsSubgroup` is untouched.
+
+**Gate.** Re-run by the reviewer on `8ea6420`: `LOCAL-CFT GATE PASS`. 450 decls swept, 68 reach
+`sorryAx`, none of them lcft-52's. Anchoring and naming OK. 56 standard-linter notices, all
+`declaration uses 'sorry'`. Census 58 = baseline 58. The baseline was re-derived (not picked from
+either side), as the previous merge note asked. `generate.py` reproduces `SUMMARY.md`
+byte-identically and the tree is clean afterwards. The mirror table matches: 58 in 9 files;
+strict 0; soft 12 = Order 5 · Layers 4 · Galois 2 · Basic 1. `annotations.json` parses and is the
+union of the two sides (lcft-52's four `InvariantMap.Order` keys plus lcft-12's
+`Foundations.Basic::change::moduleFinite_integer`).
+
+**Checks (Lean unchanged, so re-confirmed rather than re-derived).**
+- *Statement.* Faithful to `thm:exists-tateTrivial-units-subgroup`: an open, finite-index
+  `Subrepresentation` of `integerUnitsRep K L` that is `TateTrivial` (every subgroup, every degree).
+- *Stack.* `tateTrivial_of_isComplete_filtration` restricts the filtration to each `H` and closes
+  through lcft-34's `isZero_of_isComplete_filtration` and CFT_clean's
+  `tateTrivial_of_groupCohomology_vanishing`. That is the profinite/`TateCohomology` stack.
+- *Other.* Nothing is copied and there is no Lubin–Tate. No helper is sorried; the 4 remaining
+  `Order.lean` sorries belong to other nodes. The `\leanok` pair is earned.
+
+**Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
+**Net delta of this re-review: strict 0 → 0, soft 12 → 12.** For the whole task against
+`main@fb45305`: strict 0 → 0, soft 7 → 12 (+5, all `InvariantMap.Order`). Four are idiomatic
+`convert` closers (`removable:false`). One `Rep.mkIso` `change` is removable, and the verified
+`hsq` + `simp only` fix is still open as a worker follow-up.
+**Frontier:** 59 → 58 (−1, `InvariantMap.Order` 5 → 4).
+
+**Merge note.** `main` has not moved past `fb45305`, so the branch fast-forwards. Land now.
 
 ---
 
