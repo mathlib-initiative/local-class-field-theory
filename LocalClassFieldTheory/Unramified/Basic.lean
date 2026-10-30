@@ -559,17 +559,171 @@ variable (N : Type) [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchim
 theorem IsUnramified.sup (hM : IsUnramified K M)
     (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
       ⊤) :
-    IsUnramified L N :=
-  sorry
+    IsUnramified L N := by
+  classical
+  set Q := Nat.card 𝓀[K] ^ finrank K M with hQdef
+  have hs : IsSplittingField K M (X ^ Q - X : K[X]) := hM.isSplittingField
+  have hQ1 : 1 < Q := Nat.one_lt_pow finrank_pos.ne' Finite.one_lt_card
+  have hQN : ((Q : ℕ) : 𝒪[N]) ∈ 𝓂[N] := by
+    have h := natCast_card_residueField_mem_maximalIdeal K L
+    have h' : ((Nat.card 𝓀[K] : ℕ) : 𝒪[N]) ∈ 𝓂[N] := by
+      simpa using map_nonunit (algebraMap 𝒪[L] 𝒪[N]) _ h
+    rw [hQdef, Nat.cast_pow]
+    exact Ideal.pow_mem_of_mem _ h' _ finrank_pos
+  set P : L[X] := X ^ Q - X with hPdef
+  have hP0 : P ≠ 0 := (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hQ1)).ne_zero
+  have hPN : P.map (algebraMap L N) = ((X ^ Q - X : K[X]).map (algebraMap K M)).map
+      (algebraMap M N) := by simp [P]
+  have hsplit : (P.map (algebraMap L N)).Splits := hPN ▸ hs.splits.map _
+  -- every element of `N` lies in the field generated over `L` by the roots of `P`
+  have htop : IntermediateField.adjoin L (P.rootSet N) = ⊤ := by
+    set F := IntermediateField.adjoin L (P.rootSet N)
+    have hL : (IsScalarTower.toAlgHom K L N).fieldRange ≤ F.restrictScalars K := by
+      rintro _ ⟨a, rfl⟩
+      exact F.algebraMap_mem a
+    have hM' : (IsScalarTower.toAlgHom K M N).fieldRange ≤ F.restrictScalars K := by
+      have hadj : IntermediateField.adjoin K ((X ^ Q - X : K[X]).rootSet M) = ⊤ := by
+        apply IntermediateField.toSubalgebra_injective
+        rw [IntermediateField.adjoin_toSubalgebra, IntermediateField.top_toSubalgebra]
+        exact hs.adjoin_rootSet
+      rw [AlgHom.fieldRange_eq_map, ← hadj, IntermediateField.adjoin_map,
+        IntermediateField.adjoin_le_iff]
+      rintro _ ⟨r, hr, rfl⟩
+      refine IntermediateField.subset_adjoin L _ ?_
+      rw [mem_rootSet] at hr ⊢
+      refine ⟨hP0, ?_⟩
+      have hrQ : r ^ Q = r := by simpa [sub_eq_zero] using hr.2
+      rw [hPdef, map_sub, map_pow, aeval_X, ← map_pow, hrQ, sub_self]
+    exact IntermediateField.restrictScalars_injective K
+      (top_le_iff.mp (hN ▸ sup_le hL hM'))
+  have hspl : IsSplittingField L N P :=
+    ⟨hsplit, by
+      rw [← IntermediateField.adjoin_toSubalgebra, htop, IntermediateField.top_toSubalgebra]⟩
+  have hsep : P.Separable := by
+    rw [← separable_map (algebraMap L N), ← nodup_roots_iff_of_splits (map_ne_zero hP0) hsplit]
+    simpa [P] using nodup_roots_X_pow_sub_X N hQ1 hQN
+  have : IsGalois L N := IsGalois.of_separable_splitting_field hsep
+  -- reduction `Gal(N/L) → Gal(ℓ_N/ℓ_L)` is injective: an automorphism acting trivially on the
+  -- residue field fixes every root of `P` (their residues are distinct), hence is trivial
+  have hinj : Function.Injective (galResidueHom L N) := by
+    rw [injective_iff_map_eq_one]
+    intro σ hσ
+    have hroot : ∀ r ∈ P.rootSet N, σ r = r := by
+      intro r hr
+      have hrQ : r ^ Q = r := by
+        rw [mem_rootSet, hPdef] at hr
+        simpa [sub_eq_zero] using hr.2
+      have hri := mem_integer_of_pow_eq_self N hQ1 hrQ
+      have hσr : (σ r) ^ Q = σ r := by rw [← map_pow, hrQ]
+      have hσri := mem_integer_of_pow_eq_self N hQ1 hσr
+      have := IsLocalRing.eq_of_pow_eq_self_of_sub_mem hQN (r := ⟨σ r, hσri⟩) (s := ⟨r, hri⟩)
+        (Subtype.ext (by simpa using hσr)) (Subtype.ext (by simpa using hrQ)) ?_
+      · exact congrArg Subtype.val this
+      rw [← Ideal.Quotient.eq]
+      have h1 := galResidueHom_apply_mk L N σ ⟨r, hri⟩
+      rw [hσ] at h1
+      exact h1.symm
+    have : (σ : N →ₐ[L] N) = AlgHom.id L N := by
+      refine AlgHom.ext_of_adjoin_eq_top ?_ (fun r hr => hroot r hr)
+      rw [← IntermediateField.adjoin_toSubalgebra, htop, IntermediateField.top_toSubalgebra]
+    exact AlgEquiv.ext fun x => DFunLike.congr_fun this x
+  rw [isUnramified_iff_inertiaDeg_eq_finrank]
+  have h1 : finrank L N ≤ inertiaDeg L N := by
+    rw [← IsGalois.card_aut_eq_finrank, ← natCard_residueGal_eq_inertiaDeg]
+    have : Finite ((𝒪[N] ⧸ 𝓂[N]) ≃ₐ[𝒪[L] ⧸ 𝓂[L]] (𝒪[N] ⧸ 𝓂[N])) :=
+      Finite.of_injective _ DFunLike.coe_injective
+    exact Nat.card_le_card_of_injective _ hinj
+  have hef := ramificationIdx_mul_inertiaDeg L N
+  have he : ramificationIdx L N ≠ 0 := by
+    rintro h0
+    rw [h0, zero_mul] at hef
+    exact finrank_pos.ne' hef.symm
+  have h2 : inertiaDeg L N ≤ finrank L N := by
+    rw [← hef]
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero he)
+  omega
+
+include K L in
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] [FiniteDimensional K L]
+  [TopologicalSpace M] [IsNonarchimedeanLocalField M] [TopologicalSpace N]
+  [IsNonarchimedeanLocalField N] [FiniteDimensional L N] in
+/-- For `K ⊆ L ⊆ N` and `K ⊆ M ⊆ N` with `M / K` finite, `M → N` maps `𝒪[M]` into `𝒪[N]`:
+an integer of `M` is integral over `𝒪[K]`, hence over `𝒪[L]`, hence `≤ᵥ 1` in `N`. -/
+-- blueprint: thm:unramified-compositum
+theorem algebraMap_mem_integer_of_mem_integer {x : M} (hx : x ∈ 𝒪[M]) :
+    algebraMap M N x ∈ 𝒪[N] := by
+  obtain ⟨p, hp, hpx⟩ := Algebra.IsIntegral.isIntegral (R := 𝒪[K]) (⟨x, hx⟩ : 𝒪[M])
+  rw [Valuation.mem_integer_iff, ← (valuation N).vle_one_iff]
+  refine vle_one_of_eval_eq_zero (p := p.map ((algebraMap K N).comp (algebraMap 𝒪[K] K)))
+    (hp.map _) (fun n => ?_) ?_
+  · rw [coeff_map, RingHom.comp_apply, IsScalarTower.algebraMap_apply K L N,
+      ← map_one (algebraMap L N), ValuativeExtension.vle_iff_vle, ← map_one (algebraMap K L),
+      ValuativeExtension.vle_iff_vle, (valuation K).vle_one_iff]
+    exact (p.coeff n).2
+  · have h := congrArg ((algebraMap M N).comp (𝒪[M]).subtype) hpx
+    rw [hom_eval₂, map_zero] at h
+    rw [eval_map, ← h]
+    congr 1
+    ext c
+    exact IsScalarTower.algebraMap_apply K M N c
+
+include K L in
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] [FiniteDimensional K L]
+  [FiniteDimensional L N] in
+/-- In the situation of `LocalField.algebraMap_mem_integer_of_mem_integer`, an integer of `M`
+whose image lies in `𝓂[N]` lies in `𝓂[M]` (units of `𝒪[M]` map to units of `𝒪[N]`). -/
+-- blueprint: thm:unramified-compositum
+theorem mem_maximalIdeal_of_algebraMap_mem {y : 𝒪[M]}
+    (hy : (⟨algebraMap M N y, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N y.2⟩ :
+      𝒪[N]) ∈ 𝓂[N]) : y ∈ 𝓂[M] := by
+  by_contra h
+  have hu : IsUnit y := by simpa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using h
+  obtain ⟨z, hz⟩ := hu.exists_right_inv
+  refine (IsLocalRing.mem_maximalIdeal _).mp hy (IsUnit.of_mul_eq_one
+    ⟨algebraMap M N z, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N z.2⟩ ?_)
+  apply Subtype.ext
+  simp only [MulMemClass.mk_mul_mk, OneMemClass.coe_one, ← map_mul, ← MulMemClass.coe_mul, hz,
+    map_one]
 
 /-- Frobenius under base change: for `L / K` finite, `M / K` unramified and `N / L` unramified
-with `M ⊆ N` (compatibly over `K`), `Frob_{N/L}|_M = Frob_{M/K} ^ f(L/K)`. -/
+with `M ⊆ N` (compatibly over `K`), `Frob_{N/L}|_M = Frob_{M/K} ^ f(L/K)`. (The proof only
+uses that `Frob_{N/L}` is an arithmetic Frobenius at `𝓂[N]`; the unramifiedness of `N / L` is what
+makes `Frob_{N/L}` canonical, `LocalField.IsUnramified.eq_frobenius`.) -/
 -- blueprint: thm:unramified-compositum
-theorem frobenius_restrict (hM : IsUnramified K M) (hN : IsUnramified L N) [IsGalois K M]
+theorem frobenius_restrict (hM : IsUnramified K M) (_hN : IsUnramified L N) [IsGalois K M]
     [IsGalois L N] :
     AlgEquiv.restrictNormalHom M (AlgEquiv.restrictScalarsHom K (frobenius L N)) =
-      frobenius K M ^ inertiaDeg K L :=
-  sorry
+      frobenius K M ^ inertiaDeg K L := by
+  set τ := AlgEquiv.restrictNormalHom M (AlgEquiv.restrictScalarsHom K (frobenius L N))
+  set q := Nat.card (𝒪[K] ⧸ 𝓂[K])
+  -- `Frob_{M/K} ^ n` reduces to `x ↦ x ^ (q ^ n)`
+  have hF : ∀ (n : ℕ) (y : 𝒪[M] ⧸ 𝓂[M]),
+      galResidueHom K M (frobenius K M ^ n) y = y ^ (q ^ n) := by
+    intro n
+    induction n with
+    | zero => intro y; simp
+    | succ n ih =>
+      intro y
+      rw [pow_succ, map_mul, AlgEquiv.mul_apply,
+        galResidueHom_apply_of_isArithFrobAt K M (isArithFrobAt_frobenius K M), ih, ← pow_mul,
+        pow_succ, mul_comm]
+  -- reduction is injective on `Gal(M/K)`; on `𝒪[M]`, `Frob_{N/L}` is `x ↦ x ^ #ℓ_L` modulo
+  -- `𝓂[N]`, hence modulo `𝓂[M]`, and `#ℓ_L = q ^ f(L/K)`
+  refine hM.galResidueHom_bijective.1 (AlgEquiv.ext fun x => ?_)
+  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+  rw [hF, galResidueHom_apply_mk, ← map_pow, Ideal.Quotient.eq]
+  apply mem_maximalIdeal_of_algebraMap_mem (K := K) (L := L) M N
+  have h := isArithFrobAt_frobenius L N
+    ⟨algebraMap M N x, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N x.2⟩
+  rw [← Ideal.over_def 𝓂[N] 𝓂[L]] at h
+  have hq : Nat.card (𝒪[L] ⧸ 𝓂[L]) = q ^ inertiaDeg K L :=
+    natCard_residueField_eq_pow_inertiaDeg K L
+  rw [hq] at h
+  convert h using 1
+  apply Subtype.ext
+  simp only [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, map_sub, map_pow]
+  congr 1
+  exact AlgEquiv.restrictNormal_commutes _ M (x : M)
 
 end Compositum
 

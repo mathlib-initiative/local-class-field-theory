@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-24-unramified-compositum
 title: "Node 1: compositum of unramified is unramified; Frobenius restricts to Frobenius"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-12-ramification
@@ -67,3 +67,16 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-24): both sorries proved, axiom-clean (propext/Classical.choice/Quot.sound);
+  census 48 -> 46, baseline lowered. `IsUnramified.sup`: N is a splitting field over L of the
+  separable X^Q - X (Q = q^[M:K]), so N/L is Galois; Gal(N/L) -> Gal(l_N/l_L) is injective (an
+  automorphism trivial on residues fixes each root, roots have distinct residues), giving
+  [N:L] <= f(N/L) <= [N:L]. `frobenius_restrict`: via two new (sorry-free) helpers
+  `algebraMap_mem_integer_of_mem_integer` / `mem_maximalIdeal_of_algebraMap_mem` (M -> N maps
+  O_M into O_N and m_N meets O_M in m_M -- no ValuativeExtension M N instance is assumed, so this is
+  derived via integrality over O_K), then injectivity of reduction on Gal(M/K). Both helpers are
+  named in the node's \lean{} list; node marked \leanok (statement + proof); \uses gained
+  thm:gal-residue-bijective (owned by lcft-22, already a dependency). The binder `hN` of
+  `frobenius_restrict` was renamed `_hN` (type unchanged): the identity holds for any arithmetic
+  Frobenius at m_N, so the unramifiedness hypothesis is mathematically unused and the
+  unusedVariables linter flagged it. No new tracked debt.
