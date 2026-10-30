@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-15-galois-units-map-comp` at commit `58e7547`
+*Last synced: 2026-10-30, re-review of task `lcft-15-galois-units-map-comp` at commit `3b6ee2a`
 (regenerated dashboard byte-identical to the committed one). Modules scanned: 17 (root aggregator +
 16 content modules; 14 carry sorries).*
 
@@ -51,18 +51,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 2 | 1 | Foundations.GaloisUnitsMap 2 | 0 (both removable) |
+| change / convert *(soft)* | 0 | 0 | — | 0 |
 
-**Open debt items (`module::marker::decl`):**
-- `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp` (×2, soft,
-  **removable**, introduced by `58e7547`). (a) The first `change` unfolds the composite
-  `galoisRestrictHom` (`MonoidHom.comp` of `restrictNormalHom`/`restrictScalarsHom`) so that the
-  `rw [AlgEquiv.restrictNormal_commutes, …]` chain can fire. (b) The second one restates the
-  `Additive.ofMul`/`Units.map` coefficient goal before `congrArg … Units.ext`. The reviewer
-  verified replacements with no `change` (scratch build, not committed); see Part II "Soft debt"
-  and the lcft-15 log entry. Recorded in `dashboard/annotations.json` as `removable:true`.
+**Open debt items (`module::marker::decl`):** none. The two soft `change`s in
+`LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp` (introduced by
+`58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry. `annotations.json` is
+empty, which is correct.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -301,7 +297,9 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `refine LinearMap.ext fun x => Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm`
   elaborates directly. The `Additive.ofMul`/`toMul` wrappers are defeq and unification sees
   through them, so neither the `change` nor the `congrArg Additive.ofMul` is needed. This is the
-  same lesson as the bullet above: try the bare term first.
+  same lesson as the bullet above: try the bare term first. **Confirmed at `3b6ee2a`:** the worker
+  applied the mid-proof `simp only` variant and the `LinearMap.ext … Units.ext` term verbatim; the
+  module elaborates with no warnings and the soft count returned to 0.
 
 ### respectTransparency & reducibility seams
 
@@ -681,6 +679,31 @@ had the same issue). The fix takes minutes, and the soft count should return to 
 [MonoidHom.comp_apply, <hom def>, MonoidHom.mk'_apply, …]`. `dsimp only` does *not* fire
 `mk'_apply` here, so do not stop at `dsimp`. Next time, when the dashboard's soft column moves,
 say so in the task notes. "No new tracked debt" should name the strict/soft split.
+
+### 2026-10-30 — task lcft-15-galois-units-map-comp, revision (review; verdict approve)
+
+**Scope.** Worker revision commit `3b6ee2a` on top of `58e7547` (and the reviewer ledger commit
+`297d07e`). It replaces both mid-proof `change`s in `groupCohomology.galoisUnitsMap_comp` with the
+reviewer-verified terms, deletes the `annotations.json` entry, resyncs the dashboard and updates
+the task notes (now naming the strict/soft split, as the previous lesson asked). The statement is
+unchanged from the first round (`omit [IsScalarTower K L L'] in` only, strictly stronger). Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (283 decls swept, 128 reach `sorryAx`; every sorry
+anchored). `lake env lean` on the module: no warnings. Frontier: 98 → 97.
+
+**Note on the diff base.** `origin/main` lags local `main` (it predates `lcft-01`), so
+`origin/main...HEAD` shows the whole stacked scaffold. The contribution reviewed here is
+`6aea136..HEAD`; the earlier commits were reviewed under their own tasks.
+
+**Dashboard at review:** regenerated, byte-identical to the committed
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); mirror re-synced. **Debt added:** none.
+**Debt removed:** 2 soft `change` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`).
+**Net delta over the task:** strict 0 → 0, soft 0 → 0 (+2 in round 1, −2 in this revision).
+`annotations.json`: empty, consistent with the ledger.
+
+**Lesson.** A soft-debt round trip with an exact, scratch-verified replacement in the review
+costs the worker one commit and no re-design. Next time, reviewers should keep giving the
+replacement term verbatim (Part II), and workers should try `simp only [MonoidHom.comp_apply, <hom
+def>, MonoidHom.mk'_apply]` before reaching for `change` on a composite hom application.
 
 ---
 
