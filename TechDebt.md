@@ -38,7 +38,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 *Last synced: 2026-10-30 by the lcft-53 worker at the merge of local `main` (lcft-36, `47e25eb`,
 census 36) into the approved lcft-53 branch (`590001b`). The dashboard was regenerated on the merged
-tree. Census 34 = 36 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 34. Soft 17 = 17
+tree; the reviewer re-ran the gate and the generator on `43ede3e` (byte-identical, verified). Census 34 = 36 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 34. Soft 17 = 17
 on `main` + 0 (lcft-53 adds no soft debt; the three lcft-35 `change`s in UnitsCohomology.Basic
 remain). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
@@ -5904,6 +5904,29 @@ resolved: `TechDebt.md` (both log sides kept, mirror re-synced) and `dashboard/S
 (regenerated). `scripts/.sorry-baseline` tightened 36 → 34, the merged census. **Debt.** Added by
 the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft 17 → 17.
 **Frontier:** 36 → 34 (−2, lcft-53, InvariantMap.Order 4 → 2).
+
+### 2026-10-30 — task lcft-53-herbrand-units (post-merge re-review of `43ede3e`; verdict approve)
+
+**Scope.** Re-review after the worker merged `origin/main` (now `47e25eb`, through lcft-36) into the
+approved lcft-53 branch. `git diff origin/main...HEAD` touches only `InvariantMap/Order.lean` (the two
+pinned bodies and the four anchored helpers), `thm:herbrand-units` in `content.tex` (`\lean{}` list +
+`\leanok` ×2), the baseline 36 → 34, `SUMMARY.md`, the task file and this ledger.
+`git diff f877859 HEAD -- InvariantMap/Order.lean` is exactly lcft-36's verbatim removal of
+`groupCohomology.tateTrivial_of_isComplete_filtration` (moved to `UnitsCohomology/Basic.lean`, same
+name, imported by `Order`), so the lcft-53 code is byte-identical to the approved revision.
+`dashboard/annotations.json` is identical to `main`'s.
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS`. 576 decls swept, 43
+reach `sorryAx`. Census 34 ≤ baseline 34; anchoring and naming OK; 32 standard-linter notices.
+`generate.py` leaves `SUMMARY.md` byte-identical. Source grep of `Order.lean` shows only the five
+inherited lcft-52 soft markers (four `convert … using 1`, one `change`); none in the lcft-53 region.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness and quality all PASS, unchanged from
+the `f877859` approval (pinned types unchanged; helpers are true general facts; CFT_clean
+`herbrandG_mul`/`chi0` route; SES built and proved exact in place).
+
+**Debt added:** none. **Debt removed:** none. **Net delta (task vs. `origin/main`):** strict 0 → 0,
+soft 17 → 17. **Frontier:** 36 → 34 (−2, `InvariantMap.Order` 4 → 2).
 
 ---
 
