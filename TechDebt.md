@@ -36,10 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, merge of `main` (through lcft-50, `fa5823d`) into task
-`lcft-51-card-h2-dvd-abstract` (branch head `0e5853a`). Dashboard regenerated after the merge;
-`scripts/.sorry-baseline` is 84 (main's 85 − 1 lcft-51, `GroupCohomology.OrderBound`). Modules
-scanned: 17 (root aggregator + 16 content modules; 14 carry sorries).*
+*Last synced: 2026-10-30, fifth review of task `lcft-51-card-h2-dvd-abstract` at branch head
+`80f350d` (the worker's merge of `main` through lcft-50, `fa5823d`). The reviewer regenerated the
+dashboard, and it is byte-identical to the committed copy. `scripts/.sorry-baseline` is 84 (main's
+85 − 1 lcft-51, `GroupCohomology.OrderBound`). Modules scanned: 17 (root aggregator + 16 content
+modules; 14 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -70,7 +71,7 @@ annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1207,6 +1208,41 @@ matches `main`.
 `hfg` shortening, the unindented `| _ m ih =>` body and the unused `with hBp`. They are
 cosmetic and do not block. They are restated as review comments so the next edit of
 `OrderBound.lean` folds them in.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, fifth review after the worker's merge of `main` through lcft-50 (verdict approve)
+
+**Scope.** Branch head `80f350d`. It merges local `main` (`fa5823d`, through lcft-50) into the
+branch, as the fourth review's merge note asked. `origin/main` is still stale, so the review
+diffed `main...HEAD`, whose merge base is now `fa5823d` itself. The diff against `main` is exactly
+this task: `GroupCohomology/OrderBound.lean` (the proof plus three private sorry-free helpers and
+two new CFT_clean imports, `TateCohomology.InflationRestriction` and `TateCohomology.Sylow`), the
+`\leanok` pair on `thm:card-h2-dvd-abstract`, the baseline 85 → 84, the dashboard, the task file
+and this ledger. **No signature changed.** The OrderBound Lean is byte-for-byte that of `902eb1a`.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (323 decls swept, 96 reach `sorryAx`;
+census 84 ≤ baseline 84; every sorry anchored; no umbrella namespace; 81 standard-linter notices,
+all `declaration uses 'sorry'`). A fresh scratch `#print axioms
+groupCohomology.natCard_H2_dvd_of_cyclic_layers` (not committed) gives
+`[propext, Classical.choice, Quot.sound]`. `lake build` of the module prints no warnings from
+`OrderBound.lean`. The only warnings are CFT_clean's own unused-simp-arg notices in
+`CompleteResolutionTateBridge.lean`, which are upstream and not ours.
+
+**Checks.** All unchanged from the fourth review. The statement is faithful to the node. (i) is
+stated for every subgroup, which is equivalent to the node's form with `H = N`. (ii) is relative
+normality plus cyclic `H ⧸ N` plus `Nat.card H²(H/N, A^N) ∣ relIndex`. The `Nat.card` conclusion
+gives finiteness. The stack is Mathlib `groupCohomology` plus CFT_clean `TateCohomology`, which is
+right for this abstract finite-group node. The proof text is new: no kbuzzard text, no Lubin–Tate.
+The proof is genuine, since every imported fact is a general sorry-free lemma and nothing is
+assumed. The diff adds no tracked marker.
+
+**Frontier:** 85 → 84 against `main` (−1). **Debt added:** none. **Debt removed:** none. **Net
+delta:** strict 0 → 0. Soft stays 3 → 3: lcft-14's two `change`s in `Foundations.Layers` and
+lcft-50's one in `GroupCohomology.Galois`, all already annotated. `annotations.json` is unchanged
+and matches `main`.
+
+**Nits 1–5 still open** (info, untracked, non-blocking): the unused `classical`, the double blank
+line after `resSubgroupOfIso`, the `hfg` shortening via `Submodule.toAddSubgroup`, the unindented
+`| _ m ih =>` body, and the unused `with hBp`. Fold them into the next edit of `OrderBound.lean`.
 
 ---
 
