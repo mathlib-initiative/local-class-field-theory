@@ -39,7 +39,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-30, worker merge of `main` (`c07fa13` after `lcft-15-galois-units-map-comp`) into the
 `lcft-32-finite-field-units-trivial` branch; dashboard regenerated on the merged tree. Merged deltas on top of
 `main`: GroupCohomology.Galois −1 (`lcft-32`), on top of lcft-15's GaloisUnitsMap −1. Baseline tightened to 82 with
-`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).*
+`sorry_census.py --set-baseline`. Modules scanned: 17 (root aggregator + 16 content modules; 12 carry sorries).
+Reviewer-confirmed at merge commit `3925c32` (sixth lcft-32 re-review): regenerated `SUMMARY.md` is byte-identical.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -1745,6 +1746,39 @@ merge) agrees with the regenerated `SUMMARY.md`.
 reviewer-verified `exact` replacements since `43006c3`, and they have now survived two merges
 without being applied. This is the cheapest soft-debt retirement in the tree (soft 4 → 2). Whoever
 next touches `GroupCohomology/Galois.lean` should apply them first.
+
+### 2026-10-30 — task lcft-32-finite-field-units-trivial (sixth re-review, after merge of lcft-15; verdict approve)
+
+**Scope.** Merge commit `3925c32` merges local `main` at `c07fa13` (after
+`lcft-15-galois-units-map-comp`) into the branch, on top of the approved `4807bca`. `origin/main`
+is still stale (`7ee9c9e`), so `origin/main...HEAD` wrongly shows lcft-15's `GaloisUnitsMap.lean`
+proof as part of this contribution; the review diffed against local `main` (merge-base `c07fa13`).
+`git diff main...HEAD` is the same lcft-32 contribution as before: the proof of
+`FiniteField.tateTrivial_units`, its three imports, the lcft-50 `mem_unitsInvariants_iff` cleanup,
+the blueprint edits, baseline, annotation and task file. `git diff 4807bca HEAD` touches only
+lcft-15 files (`GaloisUnitsMap.lean`, its two blueprint nodes, its task file) and generated or
+reviewer-owned files. The Lean in `GroupCohomology/Galois.lean` is unchanged since the last approval.
+
+**Gate.** Re-run on `3925c32`: `LOCAL-CFT GATE PASS`. The axiom sweep covers 318 decls, 94 of
+which reach `sorryAx` (none in `GroupCohomology.Galois`). Anchoring and naming are OK. There are
+79 standard-linter notices, all `declaration uses 'sorry'`. Census 82 ≤ baseline 82. Regenerating
+the dashboard leaves no diff.
+
+**Faithfulness, stack, copying, genuineness.** Unchanged since the earlier lcft-32 entries. The
+statement was re-read against `thm:finite-field-units-trivial`: `TateTrivial` quantifies over
+every subgroup and every `q ∈ ℤ`, matching the node. No sorried helper; nothing was copied.
+
+**Debt.** Added: none. Removed: none. **Net delta vs `main`: strict 0 → 0, soft 4 → 4.** Frontier
+vs `main@c07fa13`: **83 → 82** (−1, `GroupCohomology.Galois`). The mirror table above agrees with
+the regenerated `SUMMARY.md`.
+
+**Still open (non-blocking, now three merges old).** The two `change`s in
+`FiniteField.tateTrivial_units` still have the reviewer-verified `exact` replacements from
+`43006c3` (annotation `needs`), and they have not been applied. They stay non-blocking because
+`change` restating a goal across the `ModuleCat.ofHom` carrier wrapper is soft debt and earlier
+approvals accepted it. **Rule from this:** a verified soft-debt fix that a branch carries through
+repeated `main` merges should become its own small task, not keep riding as a note. Filing a
+follow-up task that applies both terms (soft 4 → 2) is recommended.
 
 ---
 
