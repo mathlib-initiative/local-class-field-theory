@@ -36,14 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the review of `lcft-23-unramified-of-degree` (worker commit
-`e0cfa29`), dashboard regenerated on the branch tree (byte-identical to the committed copy).
-Census 49 = 53 on `main` − 4 (lcft-23, Unramified.MaximalUnramified 9 → 5). Baseline tightened to
-49. Modules scanned: 17 (root aggregator + 16 content modules; 8 carry sorries).*
+*Last synced: 2026-10-30, at the merge of `main` (lcft-22, census 48) into
+`lcft-23-unramified-of-degree` (worker commit `e0cfa29`); dashboard regenerated on the merged tree.
+Census 44 = 53 − 5 (lcft-22, Unramified.Basic 7 → 2) − 4 (lcft-23, Unramified.MaximalUnramified
+9 → 5). Baseline tightened to 44. Modules scanned: 17 (root aggregator + 16 content modules; 8
+carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 49 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.Basic 7 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 44 | 8 | InvariantMap.Basic 10 · Reciprocity 9 · UnitsCohomology.Basic 6 · InvariantMap.Order 5 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · Unramified.Basic 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -141,7 +142,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -4347,6 +4348,69 @@ strict 0 → 0, soft 6 → 7. The +1 is lcft-21's annotated, removable `convert`
 fell from 7 to 6 when lcft-17 retired `isIso_map_of_mulEquiv`. **Frontier:** 56 on `main` → 53
 (−3; Unramified.Basic 10 → 7).
 
+### 2026-10-30 — task lcft-22-frobenius (review; verdict approve)
+
+**Scope.** Worker commit `6b88aff` on `main` = `origin/main` = `c32bd1a`. Files:
+`Unramified/Basic.lean` (+77/−10: bodies of the five pinned theorems and five new sorry-free
+helpers placed immediately above their users), `content.tex` (`\lean{}` lists of
+`def:gal-residue-hom`, `thm:gal-residue-bijective`, `def:frobenius`, `thm:frobenius-generator`
+extended; `\leanok` on the last three nodes' statements and proofs; `thm:frobenius-generator`
+gains `\uses{thm:gal-residue-bijective}`, which matches its new proof), baseline 53 → 48,
+`SUMMARY.md`, task file. **No pinned signature changed** (each hunk only turns `:= sorry` into
+`:= by …`).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 434 decls swept, 58 reach `sorryAx`;
+census 48 ≤ baseline 48; anchoring and naming OK; 46 standard-linter notices (= 51 − 5, all
+`declaration uses 'sorry'`; the new lines add no lint). A scratch `#print axioms` on the five
+pinned theorems, the five helpers, `frobenius` and `isArithFrobAt_frobenius` gives
+`[propext, Classical.choice, Quot.sound]` for each. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement faithfulness.* `galResidueHom_bijective` is bijectivity of the reduction
+  `Gal(L/K) →* Gal((𝒪[L]⧸𝓂[L])/(𝒪[K]⧸𝓂[K]))` under `IsUnramified` (node: "is an isomorphism").
+  `eq_frobenius` is uniqueness of an `IsArithFrobAt 𝒪[K] σ 𝓂[L]` element (node: Frob is canonical
+  in the unramified case). `zpowers_frobenius`/`orderOf_frobenius`/`isCyclic` are exactly
+  "generates", "order `n = [L:K]`", "cyclic". The helpers are true general lemmas with no hidden
+  hypotheses: surjectivity for `[IsGalois K L]`; `#Gal(ℓ/k) = f(L/K)`; the representative formula
+  (`rfl`); "an arithmetic Frobenius reduces to `x ↦ x^q`"; "`Frob` reduces to
+  `FiniteField.frobeniusAlgEquivOfAlgebraic`". All anchored in the right node. PASS.
+- *Stack.* No cohomology in these nodes (Mathlib Galois/Frobenius API only). N/A, PASS.
+- *Copying.* None; no Lubin–Tate. The route is the node's own sketch (stabilizerHom
+  surjectivity + order count; generation via `𝔽_{q^n}/𝔽_q`). PASS.
+- *Genuineness.* Real proofs. Surjectivity is Mathlib's `Ideal.Quotient.stabilizerHom_surjective`
+  (needs `IsGalois`, discharged by lcft-21's sorry-free `IsUnramified.isGalois`). The counting uses
+  `FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`, `IsGalois.card_aut_eq_finrank` and
+  lcft-12's `isUnramified_iff_inertiaDeg_eq_finrank`. Uniqueness goes through injectivity, not an
+  assumed lemma. `\leanok` is earned on all three nodes. PASS.
+- *Quality.* Docstrings on every new decl; no `erw`, `change`, `convert`, `set_option`; the one
+  non-terminal `simp only [zpow_natCast, map_pow]` is an explicit list. PASS, with non-blocking
+  nits:
+  (a) `isCyclic`'s body (nested `have … := by rw …; trivial; exact this`) can be the one-liner
+      `isCyclic_iff_exists_zpowers_eq_top.mpr ⟨_, h.zpowers_frobenius⟩` (after `have :=
+      h.isGalois`), and `orderOf_frobenius`'s `fun σ => by rw [h.zpowers_frobenius]; trivial` can be
+      `fun σ => h.zpowers_frobenius ▸ Subgroup.mem_top σ`. Both reviewer-verified in a scratch file
+      with the lakefile options, no warnings.
+  (b) `galResidueHom_frobenius` carries three `letI`s in its *statement* (`Ideal.Quotient.field`
+      is not an instance, and `frobeniusAlgEquivOfAlgebraic` needs `Field`/`Fintype`). This is
+      acceptable as a helper, but if it is upstreamed, prefer stating it pointwise (which is
+      `galResidueHom_apply_of_isArithFrobAt`) or over `𝓀[·]`.
+  (c) The tactic-mode `let : Field … := Ideal.Quotient.field _` lines would read better as
+      `letI` (the same house-style nit as lcft-17).
+  (d) The module docstring's "Main declarations" still omits the lcft-21/22 results.
+
+**Debt added:** none (strict 0, soft 0 in this diff). **Debt removed:** none (the lcft-21 soft
+`convert` in `exists_pow_eq_self_sub_mem_of_isAdicComplete` is still open; the worker did not touch
+it). `annotations.json` unchanged. **Net delta:** strict 0 → 0, soft 7 → 7. **Frontier:** 53 → 48
+(−5; Unramified.Basic 7 → 2, leaving only the two `Compositum` sorries).
+
+**Lesson (field note).** For a finite residue extension, `#Gal(ℓ/k) = [ℓ:k]` is a one-line `rw`
+with no `IsGalois` instance search on `ℓ/k`: use
+`Nat.card_congr (Equiv.ofBijective _ (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow k ℓ))`
+and `Fintype.card_fin`, after installing `Field` on both quotients via `Ideal.Quotient.field`
+and `Fintype.ofFinite` on `k`. Then `Surjective.bijective_of_nat_card_le` turns surjectivity plus
+the order count into bijectivity. To compare two automorphisms of `L`, compare their reductions and
+use `galResidueHom_bijective.1`.
+
 ### 2026-10-30 — task lcft-23-unramified-of-degree (review; verdict approve)
 
 **Scope.** Worker commit `e0cfa29` on top of `c32bd1a`, against `origin/main`. The only Lean file
@@ -4387,7 +4451,8 @@ filled decls, the five helpers and `unramifiedOfDegree`.
 reviewer verified a `rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, …]` replacement, now in
 Part II and annotated. Also untracked: a bare `simp only` used as a beta step in `hℓ`;
 `beta_reduce` is reviewer-verified as a drop-in. **Debt removed:** none. **Net delta:** strict
-0 → 0, soft 7 → 8. **Frontier:** 53 → 49 (−4; Unramified.MaximalUnramified 9 → 5).
+0 → 0, soft 7 → 8. **Frontier:** 53 → 49 (−4; Unramified.MaximalUnramified 9 → 5); after merging `main`
+(lcft-22, 48) the combined census is 44.
 
 **Follow-ups (non-blocking).**
 - (a) Apply the verified `rw` for the soft `change`.
