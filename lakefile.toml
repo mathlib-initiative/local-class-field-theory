@@ -26,9 +26,15 @@ path = "/tmp/reshape-proof"
 
 [[lean_lib]]
 name = "LocalClassFieldTheory"
-# Build the root module and every module under it, so the gate checks the whole tree (not just what
-# the root happens to import) — matching CFT_clean's `globs = ["CFT.+"]` discipline.
-globs = ["LocalClassFieldTheory.+"]
+# Build the root module AND every module under it, so the gate checks the whole tree (not just what
+# the root happens to import). The root is listed EXPLICITLY (`Glob.one`) in addition to the `.+`
+# subtree glob: while `LocalClassFieldTheory/` is still empty, a bare `["LocalClassFieldTheory.+"]`
+# builds NOTHING (verified: `lake build` → "1 job", no root `.olean`), because `andSubmodules`
+# enumerates the — empty — subdirectory and does not materialize the root on its own. Without the
+# root `.olean` the honesty sweep (`lake env lean --run scripts/axiom_sweep.lean`) cannot import the
+# project and the gate fails from a fresh worktree. Listing the root keeps it building at every size;
+# `.+` picks up spine modules as the swarm adds them (dedup handles the overlap once they exist).
+globs = ["LocalClassFieldTheory", "LocalClassFieldTheory.+"]
 # Every module here uses the Lean module system (matching Mathlib master and CFT_clean): Lake warns
 # on any non-module file, and downstream consumers must be modules too.
 requiresModuleSystem = true

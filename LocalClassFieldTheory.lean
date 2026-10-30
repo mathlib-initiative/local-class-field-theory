@@ -5,6 +5,12 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
+-- Imports must come right after `module`, before any command — including a `/-! -/` docstring.
+-- The v4.35.0 module-system header grammar is `module >> prelude? >> import*`, so a docstring
+-- placed before the imports makes the `public import` an "invalid 'import' command". The working
+-- idiom (CFT.lean / Mathlib): `module`, then imports, then the docstring.
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
+
 /-!
 # Local Class Field Theory
 
@@ -22,5 +28,3 @@ This root module currently re-exports the CFT_clean class-formations aggregator,
 dependency wiring compiles against the pinned toolchain. Spine modules will be added to this
 aggregator as they land.
 -/
-
-public import CFT.NumberTheory.ClassFieldTheory.ClassFormations

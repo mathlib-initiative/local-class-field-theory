@@ -110,9 +110,13 @@ step "(4) blueprint anchoring"
 # --- (5) naming lint -------------------------------------------------------------------------------
 step "(5) naming lint (no umbrella namespace)"
 "$PY" scripts/naming_lint.py || fail "umbrella-namespace naming violation"
-# Surface Mathlib standard-linter findings from the build as tracked debt (not a hard fail here).
-LINTS="$(grep -c -iE 'linter|deprecated' "$BUILD_LOG" 2>/dev/null || true)"
-echo "mathlib standard-linter notices in build log: ${LINTS:-0} (tracked debt; see TechDebt.md)"
+# Surface Mathlib standard-linter findings as tracked debt (not a hard fail here). Count ONLY notices
+# on THIS repo's own modules: the build log also replays the CFT dependency's warnings (`CFT/...`),
+# which are CFT_clean's debt (tracked in its own ledger), not ours. A warning line is
+# `warning: <path>:<line>:<col>: …`; ours reference the root `LocalClassFieldTheory.lean` or the
+# `LocalClassFieldTheory/` tree. (The dashboard is the authoritative tracker and scans only our source.)
+LINTS="$(grep -cE '^warning: LocalClassFieldTheory(\.lean|/)' "$BUILD_LOG" 2>/dev/null || true)"
+echo "local-cft standard-linter notices (own modules): ${LINTS:-0} (tracked debt; see TechDebt.md)"
 
 rm -f "$BUILD_LOG"
 echo
