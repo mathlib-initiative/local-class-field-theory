@@ -66,7 +66,7 @@ in `dashboard/annotations.json` with a reviewer-verified replacement):
 (`Foundations.Basic::change::isNonarchimedeanLocalField_of_finite`) in `8285f7a`; see Part II
 "Soft debt".)
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `69f0a77`, 89 at `92fc565`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -1005,6 +1005,41 @@ matches `main`.
 **Correction to nit 4 above.** Do not switch to `induction'`. Mathlib now discourages it. The fix
 is to indent the body under `| _ m ih =>`. The five nits stay info-level and untracked; fold them
 into the next edit of `OrderBound.lean`.
+
+### 2026-10-30 — task lcft-51-card-h2-dvd-abstract, fourth review after the worker's merge of `main` through lcft-11 (verdict approve)
+
+**Scope.** Branch head `993fcec`, which merges `main` through `lcft-11` (`414f44a`) into the
+branch. `origin/main` (`0583c5b`) is stale. Local `main` has since moved on to `lcft-50`
+(`fa5823d`, baseline 85). So the review diffed `main...HEAD`, whose merge base is `414f44a`. The
+OrderBound Lean, the blueprint `\leanok` pair and the task-file content are byte-for-byte those of
+`902eb1a`. The merge only brought in lcft-11's already-reviewed `Foundations.Basic` work. Gate
+re-run by the reviewer: `LOCAL-CFT GATE PASS` (311 decls swept, 98 reach `sorryAx`; census 86 ≤
+baseline 86; 83 standard-linter notices, all `declaration uses 'sorry'`). A fresh scratch
+`#print axioms groupCohomology.natCard_H2_dvd_of_cyclic_layers` gives
+`[propext, Classical.choice, Quot.sound]`. `lake env lean` on `OrderBound.lean` prints no
+warnings. `dashboard/generate.py` re-run leaves the committed `SUMMARY.md` unchanged.
+
+**Checks.** Everything is unchanged from the third review. The statement is faithful to
+`thm:card-h2-dvd-abstract`. The stack is Mathlib `groupCohomology` plus CFT_clean
+`TateCohomology` Sylow/cor∘res/inf-res, the right stack for this abstract finite-group node.
+The proof text is new, with no kbuzzard text and no Lubin–Tate. The proof is genuine: every
+imported fact is a general, sorry-free lemma. No tracked marker was added.
+
+**Merge note.** A trial `git merge-tree main HEAD` conflicts only on `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. These are the ledger and generated
+files: `main` has 85 after lcft-50 and the branch has 86. Resolve by keeping both sides' log
+entries, then regenerating the dashboard and running `sorry_census.py --set-baseline`
+(expected **84**). No Lean file conflicts.
+
+**Frontier:** −1 against the merge base (87 → 86); −1 against current `main` once merged
+(85 → 84). **Debt added:** none. **Debt removed:** none. **Net delta:** strict 0 → 0, soft
+2 → 2 (lcft-14's `change`s in `Foundations.Layers`). `annotations.json` is unchanged and
+matches `main`.
+
+**Nits 1–5 still open** (info, untracked): the unused `classical`, the double blank line, the
+`hfg` shortening, the unindented `| _ m ih =>` body and the unused `with hBp`. They are
+cosmetic and do not block. They are restated as review comments so the next edit of
+`OrderBound.lean` folds them in.
 
 ---
 
