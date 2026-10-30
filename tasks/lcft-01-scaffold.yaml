@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-01-scaffold
 title: "Lay down the blueprint-anchored sorried Lean scaffold for the whole NSW spine"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-00-blueprint
@@ -58,3 +58,80 @@ notes: |
   scaffold total — the ONLY task permitted to raise it with anchored holes. Every later proof task
   ratchets it DOWN. Keep node granularity aligned with the blueprint so critical-path depth is
   measurable once this lands.
+
+  Session 2026-10-30 (worker): DONE. Sorried scaffold for the whole spine builds green; gate PASS
+  (census 94 = baseline 94; axiom sweep 229 decls, 116 reach sorryAx only; every sorry anchored).
+  Modules (all wired into the root aggregator LocalClassFieldTheory.lean):
+    Foundations/{Basic,GaloisUnitsMap,Layers} (node 0), Unramified/{Basic,MaximalUnramified} (1),
+    GroupCohomology/{Filtration,Galois,OrderBound} + UnitsCohomology/Basic (2/3 generalities + 2),
+    InvariantMap/Unramified (3), InvariantMap/{Order,Basic} (4), Hilbert90 (5), Compatibility (6),
+    FormationModule (7; task text suggested FormationInstance), Reciprocity (8).
+  All 103 blueprint \lean names exist (checked with env.contains over every \lean entry, leanok
+  ones too). The scaffold needed 14 auxiliary names; each was added to the \lean list of its node
+  in content.tex (PDF still builds with zero undefined refs): ValuativeExtension.hasExtension_valuation,
+  LocalField.valuativeExtension_valuativeRelOfFinite, LocalField.algEquiv_vle_iff,
+  LocalField.integerMulSemiringAction, LocalField.integer_smulCommClass,
+  LocalField.mem_stabilizer_maximalIdeal, LocalField.finite_integer_quotient_maximalIdeal,
+  LocalField.isUnramified_of_isSplittingField, LocalField.galMaximalUnramifiedEquivZHat_frobenius,
+  groupCohomology.galoisRestrictHom, SeparableClosure.fixedFieldAlgebra,
+  SeparableClosure.layerIndex_ne_zero, IsGalois.unitsRepInvariantsIso_inflation,
+  Subrepresentation.subquotient/subquotientRep.
+  Design (recorded in rem:lean-conventions item 3): a finite extension L/K is a type with its OWN
+  local-field structure + [ValuativeExtension K L] [FiniteDimensional K L] (exists & unique by
+  valuativeRelOfFinite / valuativeRel_eq_valuativeRelOfFinite); towers via IsScalarTower; a
+  compositum N = LM via towers + "images of L and M generate N"; K_n represented by any unramified
+  M/K of degree n. Layer fixed fields F_U ⊆ F_V use the inclusion algebra fixedFieldAlgebra (letI in
+  statements). 𝒪[K] → 𝒪[L] is Mathlib's Valuation.HasExtension algebra.
+  REAL (sorry-free) definitions, so statements are pinned, not type-degenerate: ramificationIdx,
+  inertiaDeg, IsUnramified (:= Algebra.Unramified 𝒪[K] 𝒪[L]), integerMulSemiringAction,
+  galResidueHom (:= stabilizerHom ∘ codRestrict), frobenius (:= arithFrobAt), unramifiedOfDegree,
+  maximalUnramified, unitsRep, galoisUnitsMap (genuinely proved intertwining), integerUnitsRep,
+  fundamentalClass, formationModule, isClassFormation, localReciprocityMap, universalNormSubgroup,
+  tateNakayamaDuality. Real data with an anchored sorried proof obligation: unitsFiltration
+  (Galois-stability), unitsShortComplex (v_L-equivariance, f ≫ g = 0), groupCohomologyUnitsIso
+  (IsIso of the v_L-induced map), unitsRepInvariantsEquiv(FixedField) (bijectivity of the explicit
+  inclusion map). Sorry-VALUED data (deliverable isomorphisms; pinned by their spec theorems):
+  addVal (pinned by addVal_integer), valuativeRelOfFinite (pinned by uniqueness), layerMulEquiv,
+  layerCohH{1,2}UnitsIso (pinned by _inf/_res), unitsRepIsoBiprod, the two graded isos,
+  H2TrivialIntAddEquiv, invUnramified (pinned by invUnramified_galoisUnitsMap), inv (pinned by
+  inv_eq_invUnramified_of_inf_eq), layerInv (pinned by layerInv_inf/_res), normResidueMulEquiv
+  (pinned by _unramified), brauerAddEquiv, frobeniusMaximalUnramified, galMaximalUnramifiedEquivZHat.
+  Debt introduced: none strict (dashboard strict total 0; 2 soft `change` in proofs).
+
+  PROOF FRONTIER for lcft-02 (sorried decls per blueprint node; 93 decls / 94 textual sorries):
+   ch0 Foundations (28): def:normalized-valuation 2, thm:addVal-surjective-ker 2,
+     def:extension-valuation 2, thm:extension-valuation-unique 2, thm:finite-ext-local-field 1,
+     thm:ef-eq-n 3, thm:addVal-algebraMap 1, thm:isUnramified-iff 2, thm:units-rep-discrete 1,
+     thm:units-invariants 2, thm:open-subgroup-fixed-field 2, def:layer-galois-equiv 1,
+     thm:layer-index 2, thm:galois-units-map-comp 1, thm:layer-coeff-iso 2,
+     thm:layer-coeff-iso-inf-res 2.
+   ch1 Unramified (19): thm:unramified-splitting-field 2, thm:unramified-isGalois 1,
+     thm:integer-isInvariant 1, def:gal-residue-hom 1, thm:gal-residue-bijective 1, def:frobenius 1,
+     thm:frobenius-generator 3, thm:unramified-of-degree 4, thm:unramified-compositum 2,
+     thm:gal-max-unramified 3 (off critical path).
+   ch2 Units (12): thm:valuation-ses 2, thm:units-split 1, thm:finite-field-units-trivial 1,
+     thm:additive-trivial 1, def:units-filtration 1, thm:units-filtration-graded 2,
+     thm:complete-filtration 1, thm:units-cohomologically-trivial 1, thm:norm-units-surjective 1,
+     thm:units-unramified-iso 1.
+   ch3 Unramified inv (3): thm:h2-int-hom 1, def:inv-unramified 1, thm:inv-unramified-map 1.
+   ch4 General inv (18): thm:units-invariants-iso 2, thm:card-h2-dvd-abstract 1,
+     thm:exists-tateTrivial-units-subgroup 1, thm:herbrand-units 2, thm:h2-card-cyclic 1,
+     thm:h2-card-dvd 1, thm:unramified-res-zero 1, thm:unramified-split 1, def:inv 1,
+     thm:inv-characterization 2, thm:h2-cyclic-order 2, thm:units-isClassModule 1,
+     def:fundamental-class 1, thm:brauer-split 1.
+   ch5 Hilbert 90 (1): thm:layer-h1-zero 1.
+   ch6 Compatibility (5): thm:inv-inf 1, thm:inv-res 1, def:layer-inv 1, thm:layer-inv-inf 1,
+     thm:layer-inv-res 1.
+   ch7 Formation module (0): formationModule / isClassFormation are sorry-free assemblies of
+     ch5+ch6 (they become axiom-clean automatically once those land).
+   ch8 Deliverables (7): thm:local-reciprocity-dense 1, thm:local-reciprocity-ker 1,
+     thm:finite-local-reciprocity 1, thm:local-reciprocity-unramified 1, thm:brauer-iso 1,
+     thm:universal-norms-trivial 2 (off critical path; needs the existence theorem sub-graph).
+  Dependency edges are exactly the \uses{} of content.tex (statement + proof \uses). Chapter-level
+  DAG: 0 → 1 → 2 → 3 → 4 → 6 → 7 → 8; 0 → 5 → 7; 2,3 → 4; 0 (layer bridge) → 6, 8.
+  Follow-ups to fold into the proof tasks: (a) rem:sign-convention — check the Frob^{+v_K(x)} sign
+  of normResidueMulEquiv_unramified against CFT_clean's finiteRec orientation before proving it;
+  (b) brauerAddEquiv has no layer-compatibility lemma yet (needs an identification of the
+  tateProfinite colimit layer H²(G/U, C^U) with Galois cohomology; add the anchored lemma when
+  thm:brauer-iso is attacked); (c) unitsRepIsoBiprod / graded isos are sorry-valued — the proof task
+  should give them as the explicit maps of the blueprint, not arbitrary isos.

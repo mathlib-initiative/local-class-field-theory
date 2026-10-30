@@ -41,6 +41,8 @@ lake build
 
 ## Status
 
-Early. The root module currently re-exports the CFT_clean class-formations aggregator (dependency
-wiring proven green). The blueprint DAG of the NSW route (`blueprint/src/content.tex`) is authored
-and fixes the Lean declaration names; the sorried Lean scaffold that realises it comes next.
+Scaffolded. The blueprint DAG of the NSW route (`blueprint/src/content.tex`) fixes the Lean
+declaration names, and the Lean scaffold under `LocalClassFieldTheory/` realises every one of them
+with a blueprint-faithful statement; the remaining proofs are anchored `sorry`s. The live proof
+frontier (sorry census) is in [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); it is filled in
+blueprint-dependency order and only ever falls.
