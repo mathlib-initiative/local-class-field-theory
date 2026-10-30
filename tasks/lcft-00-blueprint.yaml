@@ -1,0 +1,66 @@
+schema_version: "1"
+id: lcft-00-blueprint
+title: "Author the leanblueprint DAG for the NSW cohomological route to local class field theory"
+status: open
+priority: high
+depends_on: []
+summary: >
+  Set up the leanblueprint project under blueprint/ and author src/content.tex as the full
+  Neukirch–Schmidt–Wingberg (NSW) cohomological dependency graph for local CFT — every spine node a
+  \begin{definition}/\begin{theorem} with \label/\lean/\uses — fixing the Lean decl names the
+  scaffold (lcft-01) will realise. No Lean content changes in this task; the gate must stay green
+  (zero sorries).
+description: |
+  This is the design-the-statement-DAG task. Blueprint-first means the statement graph comes before
+  any Lean. You author the blueprint; the next task lays down the matching sorried Lean scaffold.
+
+  ## Deliverables
+  1. A working leanblueprint project under `blueprint/`: `src/content.tex` (the node graph), plus
+     `src/web.tex`, `src/print.tex`, `src/macros/*`, and the `leanblueprint`/`plastex` config needed
+     for the HTML + PDF dependency graph to build. Replace the existing `src/content.tex` stub.
+  2. `src/content.tex` encodes the NSW route as a dependency DAG. Each node is a
+     `\begin{definition}`/`\begin{theorem}`/`\begin{lemma}` carrying:
+       - `\label{...}`   a stable blueprint label (e.g. `thm:inv-unramified`),
+       - `\lean{<decl>}` the FULLY-QUALIFIED Lean declaration name that will realise it (Mathlib
+         naming, object-named namespaces, NO umbrella namespace — e.g. `LocalField.invUnramified`,
+         not `LocalClassFieldTheory.invUnramified`),
+       - `\uses{<labels>}` its blueprint dependencies (the DAG edges),
+       - the precise mathematical statement.
+
+  ## The spine to encode (expand each into the nodes/sub-lemmas it needs)
+  Work entirely in CFT_clean's PROFINITE layer stack from
+  `CFT.NumberTheory.ClassFieldTheory.ClassFormations` (`FormationModule`, `layerCohH2`, `layerCohH1`,
+  `layerInf`, `layerRes`, `cyclicTarget`, `cyclicIncl`, `cyclicMul`, `layerIndex`, `rec`, `recMul`,
+  `nakayamaTate*`) — NOT Mathlib's finite-`G` Tate cohomology. Reference kbuzzard/ClassFieldTheory
+  only for statement shapes; it takes the Lubin–Tate route, we stay cohomological — copy nothing.
+
+    0. Foundations — `K` a nonarchimedean local field on Mathlib's `IsNonarchimedeanLocalField`;
+       `K̄`, the profinite `Gal(K̄/K)`, `K̄ˣ` as a discrete `Rep ℤ Gal` in CFT_clean's framework.
+    1. Unramified layer — `Kⁿʳ`; `Gal(L/K)` cyclic (Frobenius) for finite unramified `L/K`;
+       `Gal(Kⁿʳ/K) ≅ Ẑ`.
+    2. Units cohomologically trivial — `Ĥ^q(Gal(L/K), 𝒪_Lˣ) = 0` for finite unramified `L/K`, via
+       the valuation s.e.s. `1 → 𝒪_Lˣ → Lˣ → ℤ → 0`. (Hard; break into sub-lemmas.)
+    3. Invariant map, unramified — `Ĥ²(Gal(L/K), Lˣ) ≅ (1/n)ℤ/ℤ`; define `invUnramified`; tower
+       compatibility.
+    4. Invariant map, general — every class in `Ĥ²(Gal(K̄/K), K̄ˣ)` splits over a finite unramified
+       extension ⇒ extend `inv` to all finite `L/K` and to `Br(K) ≅ ℚ/ℤ`; `Ĥ²(Gal(L/K), Lˣ)` cyclic
+       of order `[L:K]`. (Hard; the crux. Break into sub-lemmas.)
+    5. Hilbert 90 — `Ĥ¹(Gal(L/K), Lˣ) = 0`, lifted from Mathlib's `Hilbert90` into `layerCohH1`.
+    6. Compatibility squares — `inf_square` / `res_square` for the local `inv`.
+    7. `FormationModule (K̄ˣ)` instance — assemble nodes 3–6.
+    8. Local CFT deliverables — feed the instance to CFT_clean's `rec`/`recMul`/`nakayamaTate*` ⇒
+       local reciprocity map + local Tate duality; final API echoing kbuzzard's SHAPES.
+
+  ## Rules & gate
+  - Choose Lean decl names once, here, and keep lcft-01 faithful to them (the gate's
+    `scripts/blueprint_anchor.py` matches every sorried decl to a `\lean{}` node).
+  - No umbrella namespace (`scripts/naming_lint.py`). Mathlib conventions throughout.
+  - This task adds no Lean, so the sorry census stays 0; still run `bash scripts/local-cft-gate.sh`
+    and confirm `LOCAL-CFT GATE PASS` before marking complete. Regenerate + commit
+    `dashboard/SUMMARY.md` if anything changed it.
+  - Commit `blueprint/**`. Do not edit lakefile.toml / lean-toolchain / lake-manifest.json.
+notes: |
+  Filed by the operator at bootstrap, 2026-10-30. First task of the local-CFT swarm.
+  The blueprint README (blueprint/README.md) states the \lean{}/\uses{} convention and gives a
+  worked node example. CFT_clean's own blueprint (at /tmp/reshape-proof, referenced in its source as
+  `-- blueprint.tex cf:...`) is the house style to match.

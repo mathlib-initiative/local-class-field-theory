@@ -1,0 +1,45 @@
+schema_version: "1"
+id: lcft-02-nodetasks
+title: "Generate one proof task per spine node from the committed blueprint + scaffold"
+status: open
+priority: high
+depends_on:
+  - lcft-01-scaffold
+summary: >
+  Read the committed blueprint DAG and the sorried scaffold and emit one well-formed proof task YAML
+  per node (and per hard sub-lemma group) under tasks/, each with depends_on edges mirroring the
+  blueprint \uses{} graph, so the swarm fills the frontier in dependency order. Pure task authoring —
+  no Lean changes.
+description: |
+  The scaffold (lcft-01) is down and the frontier is baselined. Turn the blueprint DAG into the
+  proof worklist.
+
+  ## Deliverables
+  1. For each spine node, author `tasks/lcft-NN-<slug>.yaml` (e.g. `lcft-10-foundations`,
+     `lcft-20-unramified`, `lcft-30-units-cohomology`, …) whose body tells a worker to RATCHET DOWN
+     that node's sorries: fill the node's goals in the scaffold using CFT_clean's `ClassFormations`
+     API + Mathlib, leave genuinely-out-of-reach goals sorried with a `-- blueprint:<label>` and a
+     `notes:` obstruction, regenerate the dashboard, lower the baseline via
+     `python3 scripts/sorry_census.py --set-baseline`, and pass `bash scripts/local-cft-gate.sh`.
+  2. `depends_on` of each proof task mirrors the blueprint `\uses{}` edges (node 3 depends on nodes 1
+     and 2; node 7 depends on 3–6; node 8 depends on 7; etc.) so proof work flows in dependency order.
+  3. Split the two HARD nodes (2 units-cohomologically-trivial; 4 invariant-map-general/splitting)
+     into several sub-lemma tasks each, with their own internal `depends_on`, since a single worker
+     is unlikely to clear either in one budget. Record the intended sub-lemma decomposition in each
+     task body.
+  4. Set `priority: high` on the critical-path nodes (0→1→2→3→4→5→6→7→8) and `default` on
+     off-critical-path sub-lemmas, so the serial spine gets scheduled first.
+
+  ## Rules
+  - Every task YAML must validate against the tend task schema (schema_version "1"; non-blank
+    id/title/summary/description; `depends_on` a list of existing task ids; status open; priority
+    default/high/max). Run `uv run tend-task verify tasks/<file>` mentally — keep fields non-blank.
+  - Do not touch any Lean file or the baseline here; this task only writes `tasks/*.yaml`.
+  - List every task id you created in the `tasks_created` field.
+  - Run `bash scripts/local-cft-gate.sh` (it should still PASS — no Lean changed) and commit the new
+    task files before marking complete.
+notes: |
+  Filed by the operator at bootstrap, 2026-10-30. This decouples task generation from scaffolding so
+  the proof worklist is a reviewable deliverable with explicit DAG edges. After this lands, the
+  operator reports the node list + measured critical-path depth (serial-dependency depth is the real
+  deadline lever — no receding estimates).

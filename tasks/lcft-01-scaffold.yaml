@@ -1,0 +1,60 @@
+schema_version: "1"
+id: lcft-01-scaffold
+title: "Lay down the blueprint-anchored sorried Lean scaffold for the whole NSW spine"
+status: open
+priority: high
+depends_on:
+  - lcft-00-blueprint
+summary: >
+  Create one Lean file per spine node under LocalClassFieldTheory/, each declaration carrying its
+  blueprint-faithful statement with a `sorry` body, named exactly as its `\lean{}` blueprint node.
+  Wire every module into the root aggregator, build green with sorries, raise the census baseline to
+  the new total, and regenerate the dashboard. No proofs yet — this is the scaffold.
+description: |
+  The blueprint DAG (lcft-00) now fixes the statements and the Lean decl names. Realise it as a
+  typechecking sorried scaffold.
+
+  ## Deliverables
+  1. One Lean file per spine node (and per sub-lemma group) under `LocalClassFieldTheory/`, following
+     the module system (`module`; `public import`; `@[expose] public section`) — mirror the existing
+     `LocalClassFieldTheory.lean`. Suggested layout (adapt to the blueprint you authored):
+       LocalClassFieldTheory/Foundations.lean          (node 0)
+       LocalClassFieldTheory/Unramified.lean            (node 1)
+       LocalClassFieldTheory/UnitsCohomology.lean       (node 2)
+       LocalClassFieldTheory/InvariantMapUnramified.lean(node 3)
+       LocalClassFieldTheory/InvariantMap.lean          (node 4)
+       LocalClassFieldTheory/Hilbert90.lean             (node 5)
+       LocalClassFieldTheory/Compatibility.lean         (node 6)
+       LocalClassFieldTheory/FormationInstance.lean     (node 7)
+       LocalClassFieldTheory/Reciprocity.lean           (node 8)
+  2. Each declaration has the EXACT statement its blueprint node specifies (faithful hypotheses and
+     conclusion, in CFT_clean's profinite layer stack) and a `sorry` (or `:= sorry`-style) body.
+     The decl's fully-qualified name must equal its `\lean{}` node. Definitions whose *value* is the
+     deliverable may use `sorry` as the value; keep the TYPE faithful.
+  3. Wire every new module into the root aggregator `LocalClassFieldTheory.lean` (directly or via a
+     sub-aggregator it imports) so none escapes the axiom sweep (`scripts/aggregator_check.py`).
+  4. `lake build` green (sorries are well-typed holes — no `error:`). Then:
+       python3 dashboard/generate.py
+       python3 scripts/sorry_census.py --set-baseline     # raise the baseline to the scaffold total
+     and commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  5. Run `bash scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS` (build green · census == baseline ·
+     dashboard fresh · aggregator complete · axiom sweep clean · every sorry anchored · no umbrella
+     namespace).
+
+  ## Honesty rules (binding)
+  - A `sorry` is the ONLY placeholder. No `native_decide`/`admit`/`sorryAx`/raw `axiom`/`unsafe`/
+    `@[implemented_by]`. Do not make any statement vacuous or type-degenerate to make it "typecheck
+    trivially" — the statement must be the real theorem.
+  - Signatures pin CFT_clean's profinite `layerCohH*` stack, not Mathlib's finite-`G` stack.
+  - Mathlib naming, no umbrella namespace.
+
+  ## Generate the proof frontier
+  After the scaffold lands, do NOT attempt proofs here. Instead report (in the `tasks_created` field
+  and `notes`) the per-node sorry counts and the blueprint-dependency edges, so lcft-02 can emit one
+  proof task per node with correct `depends_on`. This task is complete when the sorried scaffold
+  builds green and the gate passes.
+notes: |
+  Filed by the operator at bootstrap, 2026-10-30. This raises the census baseline from 0 to the
+  scaffold total — the ONLY task permitted to raise it with anchored holes. Every later proof task
+  ratchets it DOWN. Keep node granularity aligned with the blueprint so critical-path depth is
+  measurable once this lands.
