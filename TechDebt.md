@@ -36,13 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, review of task `lcft-50-units-invariants-iso` at commit `9205497`. The
-branch is based on `6aea136`, but local `main` has since moved to `5349243` (lcft-14). The table
-below is therefore the dashboard **regenerated on a trial merge of `9205497` into `5349243`**: the
-state `main` will have once this lands. The branch's own committed `dashboard/SUMMARY.md` shows the
-pre-lcft-14 view (frontier 96, soft 1) and will conflict with `main`'s copy. Regenerate it at merge
-time; do not hand-merge it. Modules scanned: 17 (root aggregator + 16 content modules; 15 carry
-sorries).*
+*Last synced: 2026-10-30, post-merge re-review of task `lcft-50-units-invariants-iso` at merge
+commit `aacd7d6` (`032ca7f` + `main` `5349243`). The regenerated dashboard is identical to the
+committed copy, so the earlier trial-merge figures are now the real tree. Modules scanned: 17 (root
+aggregator + 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -743,6 +740,34 @@ by hand. Membership in the invariants reduces to `mem_fixedField_iff`. The `Rep.
 equivariance closes by `restrictNormal_commutes`. The cohomology compatibility is
 `map_comp` + `map_congr` with `rfl` components. Next time, try that last pattern first for any
 "identification carries inflation to the change-of-layer map" lemma (`lcft-16`/`lcft-17`).
+
+### 2026-10-30 — task lcft-50-units-invariants-iso, post-merge re-review (verdict approve)
+
+**Scope.** Merge commit `aacd7d6` brings `main` `5349243` (lcft-14) into the approved branch
+(`9205497` + ledger `032ca7f`). It resolved the four predicted conflicts (`TechDebt.md`,
+`dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline`). The diff
+against `main` is still the lcft-50 contribution alone. `Galois.lean`, the `content.tex` node and
+the task file are unchanged since the first review.
+
+**Checks.**
+- The reviewer re-ran the gate on the merged tree: `LOCAL-CFT GATE PASS`.
+- `scripts/.sorry-baseline` = **91**, which matches the census. `python3 dashboard/generate.py`
+  leaves the tree clean, so the committed `SUMMARY.md` is current.
+- `annotations.json` has all three soft items: the two lcft-14 items and the lcft-50 item.
+- `#print axioms` on `unitsRepInvariantsIso` and `unitsRepInvariantsIso_inflation` gives
+  `propext`/`Classical.choice`/`Quot.sound` only.
+- The reviewer re-checked the soft-`change` replacement for `mem_unitsInvariants_iff`
+  (`exact Additive.toMul.injective (Units.ext (hx h.1 h.2))`) in a scratch file against the merged
+  build, and it elaborates. The annotation stays `removable:true`.
+
+**Dashboard at review.** Frontier 91 on the merged tree (`main` 93 → 91, −2). Strict 0. Soft 3.
+- **Debt added (this re-review):** none. The +1 soft `change` was already logged above.
+- **Debt removed:** none.
+- **Net delta vs `main`:** strict 0 → 0, soft 2 → 3 (+1, removable, annotated).
+
+**Lesson.** When a branch is approved against a stale base, sync the reviewer's ledger to a
+trial merge with the moving `main`. That made this merge mechanical: the ledger and annotations
+on the branch were supersets of `main`'s, and the baseline had been pre-computed. Keep doing it.
 
 ---
 
