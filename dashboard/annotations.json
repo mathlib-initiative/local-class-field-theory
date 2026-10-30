@@ -1,12 +1,4 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {
-    "LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp": {
-      "removable": true,
-      "cause": "soft-restatement",
-      "note": "Two soft `change`s (introduced 58e7547). (a) unfolds galoisRestrictHom composite: replace by `simp only [MonoidHom.comp_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply, AlgEquiv.restrictScalarsHom_apply]` before the existing rw chain (dsimp only does NOT fire mk'_apply). (b) coefficient goal: replace the whole bullet by `exact LinearMap.ext fun x => Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm`. Both reviewer-verified in scratch builds.",
-      "needs": [],
-      "date": "2026-10-30"
-    }
-  }
+  "items": {}
 }

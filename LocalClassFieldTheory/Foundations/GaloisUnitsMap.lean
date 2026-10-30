@@ -62,17 +62,13 @@ theorem galoisUnitsMap_comp (n : ℕ) :
     galoisUnitsMap K L M N n ≫ galoisUnitsMap L L' N N' n = galoisUnitsMap K L' M N' n := by
   refine (map_comp _ _ _ _ n).symm.trans (map_congr ?_ ?_ n)
   · ext σ x
-    change (((σ.restrictScalars L).restrictNormal N).restrictScalars K).restrictNormal M x =
-      (σ.restrictScalars K).restrictNormal M x
     apply (algebraMap M N').injective
+    simp only [MonoidHom.comp_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply,
+      AlgEquiv.restrictScalarsHom_apply]
     rw [AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictScalars_apply,
       IsScalarTower.algebraMap_apply M N N', AlgEquiv.restrictNormal_commutes,
       AlgEquiv.restrictScalars_apply, AlgEquiv.restrictNormal_commutes,
       AlgEquiv.restrictScalars_apply, ← IsScalarTower.algebraMap_apply M N N']
-  · refine LinearMap.ext fun x => ?_
-    change Additive.ofMul (Units.map (algebraMap N N' : N →* N')
-        (Units.map (algebraMap M N : M →* N) (Additive.toMul x))) =
-      Additive.ofMul (Units.map (algebraMap M N' : M →* N') (Additive.toMul x))
-    exact congrArg Additive.ofMul (Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm)
+  · exact LinearMap.ext fun x => Units.ext (IsScalarTower.algebraMap_apply M N N' _).symm
 
 end groupCohomology

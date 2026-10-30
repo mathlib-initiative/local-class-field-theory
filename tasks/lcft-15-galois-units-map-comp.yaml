@@ -83,4 +83,8 @@ notes: |
   98 → 97. Added `omit [IsScalarTower K L L'] in` (unused section instance; strictly strengthens the
   statement, no other change). `\leanok` added to `def:galois-units-map` and
   `thm:galois-units-map-comp` (+ a short `\leanok` proof environment); `#print axioms` on
-  galoisUnitsMap / galoisRestrictHom / galoisUnitsMap_comp all clean. No new tracked debt.
+  galoisUnitsMap / galoisRestrictHom / galoisUnitsMap_comp all clean. No strict debt; soft `change`
+  0 → 0 after revision (reviewer turn 2: both mid-proof `change`s replaced by the bare
+  `simp only [MonoidHom.comp_apply, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply,
+  AlgEquiv.restrictScalarsHom_apply]` and `exact LinearMap.ext fun x => Units.ext ...`; the
+  annotations.json entry was removed).
