@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, task `lcft-13-units-rep`, merge of `main` = `c07fa13` (lcft-15,
-after lcft-34, `lcft-50`, `lcft-11`, `lcft-14` and `lcft-33`) into this branch at `aba2421`; dashboard
-regenerated on the merged tree. Census 80 = 84 on `7ee9c9e` − 3 (lcft-13, Foundations.Layers 8 → 5)
-− 1 (lcft-15, GaloisUnitsMap 1 → 0). Baseline re-set to 80 with `sorry_census.py --set-baseline`.
-Modules scanned: 17 (root aggregator + 16 content modules; 13 carry sorries).*
+*Last synced: 2026-10-30, task `lcft-16-layer-coeff-iso`, worker commit `a7335bb` (branch of
+`main` = `872c9e9`); dashboard regenerated on this tree, no diff. Census 77 = 80 − 3 (lcft-16, the
+three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline 77. Modules scanned: 17
+(root aggregator + 16 content modules; 13 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 80 | 13 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · Foundations.Layers 5 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · GroupCohomology.Galois 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 77 | 13 | Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Foundations.Layers 2 · GroupCohomology.Galois 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -53,10 +52,26 @@ Modules scanned: 17 (root aggregator + 16 content modules; 13 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 4 | 2 | Foundations.Layers 3 · GroupCohomology.Galois 1 | — |
+| change / convert *(soft)* | 7 | 2 | Foundations.Layers 6 · GroupCohomology.Galois 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft (all four removable, all
-annotated in `dashboard/annotations.json` with a reviewer-verified replacement):
+**Open debt items (`module::marker::decl`):** strict: none. Soft (all seven removable — the
+`convert` in `isIso_map_of_mulEquiv` without a measured replacement yet — all annotated in
+`dashboard/annotations.json`):
+- `LocalClassFieldTheory.Foundations.Layers::change::_root_.groupCohomology.isIso_map_of_mulEquiv`
+  (lcft-16, ×2). In `he`, the two `change`s restate `φ.hom (A.ρ h x) = B.ρ (e.symm h) (φ.hom x)`
+  and then unfold `(Rep.res e A).ρ (e.symm h)` to `A.ρ (e (e.symm h))` so that
+  `e.apply_symm_apply` can fire. Reviewer-verified replacement (scratch file against `a7335bb`):
+  `have hx := Rep.hom_comm_apply φ (e.symm h) x;
+  simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+  MulEquiv.apply_symm_apply] at hx; exact hx` (wrapped in `LinearMap.ext fun x => by …`).
+  `simpa only … using` does *not* close it (the `LinearEquiv.ofBijective` coercion stays folded);
+  the `exact` closes by defeq.
+- `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
+  (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
+  `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
+  Not retired: `rw [map_congr (ψ := …) rfl rfl n]` fails to find the pattern (the `e.symm.symm`
+  monoid hom is not syntactically `e.toMonoidHom`). Honest soft debt; a Mathlib
+  `groupCohomology.isIso_map_of_bijective` (Part IV candidate) would retire it.
 - `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
   `rw` with `exact (τ.apply_symm_apply x).symm`.
@@ -396,6 +411,23 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `Finset.sum_Ico_eq_sub`. Convergence is needed only *pointwise* in the cochain argument, so
   `[Finite G]` is not used. This is why `isZero_of_isComplete_filtration` carries an unused
   `[Finite G]` (kept because the statement is pinned; see the lcft-34 log entry).
+
+- **An iso on cohomology from a group iso and a bijective coefficient map** (lcft-16,
+  `groupCohomology.isIso_map_of_mulEquiv` in `Foundations/Layers.lean`). Mathlib's
+  `groupCohomology.mapIso e e' he n` wants a `LinearEquiv` of carriers and a commuting square
+  against `e`. Build the `LinearEquiv` with `LinearEquiv.ofBijective φ.hom.toLinearMap hφ`, then
+  match `map e φ n` with `(mapIso e.symm φe he n).hom` by `map_congr`. Reuse this lemma for every
+  later "the bridge is an iso" obligation; do not re-derive it.
+- **`Rep.res` actions unfold through `Rep.res_obj_ρ`.** `(Rep.res f A).ρ g` is `A.ρ (f g)` only up
+  to defeq. To rewrite with `e.apply_symm_apply` inside it, use
+  `simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+  MulEquiv.apply_symm_apply] at hx`. Do not restate the goal with `change`.
+- **Fixed units lift to the fixed field, once.** "A unit of `Kˢᵉᵖ` fixed by `H` is a unit of `F_H`"
+  is a single fact. Prove it once as a lemma
+  (`∃ w : (fixedField H)ˣ, ((w : fixedField H) : Kˢᵉᵖ) = v`, a one-term proof via
+  `mem_fixedField_iff` and `Units.val_inv_eq_inv_val`/`map_inv₀`) and use it in every surjectivity
+  argument. lcft-16 first pasted the 14-line argument from `unitsRepInvariantsEquivFixedField` into
+  two new lemmas (see the lcft-16 log entry).
 
 ### Local fields as complete normed fields (spectral-norm route, lcft-11)
 
@@ -1842,6 +1874,45 @@ notes 1–3 of the first lcft-34 entry:
 
 The task file's `notes:` still quotes the pre-merge census ("98 → 97"); the true merged delta is
 85 → 84.
+
+### 2026-10-30 — task lcft-16-layer-coeff-iso (review; verdict request_changes)
+
+**Scope.** Worker commit `a7335bb` on a branch of `main` = `872c9e9` (`origin/main` = merge-base,
+no drift). Touches `Foundations/Layers.lean`, the `thm:layer-coeff-iso` node (now `\leanok`,
+statement and new proof env), the task file, the baseline (80 → 77) and `SUMMARY.md`.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 330 decls (89
+reach `sorryAx`; none of the new or filled ones), anchoring OK, naming OK, 74 standard-linter
+notices (all `declaration uses 'sorry'`). Regenerating the dashboard leaves no diff.
+
+**Faithfulness.** No pinned signature was edited; only the three `IsIso` `sorry`s were replaced.
+The new helpers are faithful and anchored in `thm:layer-coeff-iso`. `isIso_map_of_mulEquiv`
+(group iso + bijective `Rep` morphism ⇒ `IsIso (map e φ n)`) is a genuine Mathlib-shaped lemma
+proved from `mapIso`. `bijective_layerCoeffUnitsHom` and `bijective_quotientUnitsHom` state exactly
+"`F_Vˣ ↪ C_K^V` / `F_Uˣ ↪ C_K^U` is bijective". All three proofs are real, with no over-strong import
+and no smuggled hypothesis. The stack is right: CFT_clean `layerCoeff`/`Rep.quotientToInvariants`
+coefficients, mapped into Mathlib `groupCohomology` of the finite Galois groups exactly as the node
+says. Nothing was copied and there is no Lubin–Tate content.
+
+**Why request_changes (quality).** The surjectivity argument "a `V`-fixed unit of `Kˢᵉᵖ` and its
+inverse lie in `F_V`" is pasted verbatim into both `bijective_*` lemmas, and it is also a copy of
+the one already in `unitsRepInvariantsEquivFixedField` (the task text pointed at that decl for
+reuse). That is three copies of a 14-line block. The reviewer verified a refactor in a scratch file
+against `a7335bb`. A one-term lemma `exists_units_fixedField_eq (H) (v) (hv : ∀ σ ∈ H, σ v = v) :
+∃ w : (fixedField H)ˣ, ↑↑w = v` shrinks each surjectivity branch to four lines. Optional: retire
+the two new `change`s (recipe in the mirror's open-items list).
+
+**Debt.** Added: 3 soft (`Foundations.Layers::change::_root_.groupCohomology.isIso_map_of_mulEquiv`
+×2, `…::convert::…isIso_map_of_mulEquiv` ×1), annotated in `annotations.json`. Removed: none.
+**Net delta: strict 0 → 0, soft 4 → 7.** Frontier **80 → 77** (−3, Foundations.Layers 5 → 2; the
+remaining two are `layerCohH2UnitsIso_inf/_res`, node `thm:layer-coeff-iso-inf-res`, another task).
+
+**Where the difficulty lies (the `convert`).** `mapIso e.symm φe he n` has `.hom = map e.symm.symm
+(ofHom ⟨φe, _⟩) n`. `e.symm.symm.toMonoidHom` is defeq but not syntactically `e.toMonoidHom`, so
+`rw [map_congr …]` cannot find the pattern, and `convert … using 1` + `map_congr rfl (by ext; rfl)`
+is the shortest closure found. A Mathlib lemma `groupCohomology.isIso_map_of_bijective` (a
+`MulEquiv` group map plus a bijective `Rep` hom gives `IsIso`) is the natural upstream home and
+would retire it.
 
 ---
 
