@@ -39,7 +39,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-30, merge of `main` (post-`lcft-10` at `eb04a75`, Foundations.Basic 10 → 6)
 into task `lcft-20-integer-galois-action` (Unramified.Basic 12 → 10). Dashboard regenerated on the merge
 tree. Census 74 = 76 on `main` − 2 (lcft-20). Baseline set to 74 from `sorry_census.py --set-baseline`.
-Modules scanned: 17 (root aggregator + 16 content modules; 13 carry sorries).*
+Modules scanned: 17 (root aggregator + 16 content modules; 13 carry sorries). Re-verified by the
+reviewer at `be0aa4d` (the merge commit itself): `generate.py` reproduces `SUMMARY.md` byte-identically.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -98,7 +99,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -2398,6 +2399,48 @@ from lcft-10). Frontier for this tree: 80 (`872c9e9`) → 76.
 **Lesson.** Nothing new beyond the sixth-merge note; the three-check re-review (Lean hunk
 unchanged vs. the approved tree, generated files regenerate byte-identically, ledger keeps both
 sides) again sufficed. Land this branch before `main` moves again.
+
+### 2026-10-30 — task lcft-20-integer-galois-action (re-review after merge `be0aa4d`; verdict approve)
+
+**Scope.** HEAD `be0aa4d` = the tree approved at `e75d673` + ledger commit `13d7883` + a merge of
+local `main` at `eb04a75` (lcft-10, `Foundations.Basic` 10 → 6). Against that merge base, the code
+delta is still only `ec3823a`: the two closed sorries in `Unramified/Basic.lean` (+16/−4) and the
+three `\leanok`s in `content.tex`. No signature changed and no helper was added. The merge followed
+the recipe from the previous entry: baseline **74** (76 − 2, via `sorry_census.py --set-baseline`),
+dashboard regenerated (74 / 13 files), both sides' Part III entries kept, mirror re-synced.
+
+**Gate.** Re-run by the reviewer on `be0aa4d`: `LOCAL-CFT GATE PASS`. 336 decls swept, 83 reach
+`sorryAx`, every sorry anchored, 71 standard-linter notices on own modules (the `sorry` echo).
+Census 74 = baseline 74, so the ratchet is tight. `dashboard/generate.py` regenerates
+byte-identically, and the Part I mirror matches it (74 / 13; strict 0; soft 4).
+
+**Re-checked.**
+- `isInvariant_integer : Algebra.IsInvariant 𝒪[K] 𝒪[L] Gal(L/K)` under `[IsGalois K L]` is still
+  exactly `thm:integer-isInvariant`.
+- `mem_stabilizer_maximalIdeal` (every `σ` stabilises `𝓂[L]`) is still exactly the stabiliser
+  claim of `def:gal-residue-hom`.
+- `galResidueHom` and `integerMulSemiringAction` are sorry-free (the axiom sweep shows it), so both
+  `\leanok`s are earned.
+- No cohomology is in scope, so the stack check is vacuous. There is no copied text and no
+  Lubin–Tate material.
+
+**Minor (not blocking).** The task file's `notes:` stop at the e75d673 merge (78) and do not yet
+record this merge (merged census 76 → 74). Add one line on the next merge.
+
+**Merge note.** `origin/main` has moved to `bdc7e05` (lcft-32, `GroupCohomology.Galois`, baseline
+75). `git merge-tree origin/main HEAD` gives **textual conflicts only** in `TechDebt.md`,
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline`. Lean and blueprint merge cleanly. Resolve
+the same way: `sorry_census.py --set-baseline` (expected **73** = 75 − 2), regenerate the
+dashboard, keep both sides' Part III entries, and re-sync the mirror.
+
+**Debt.** Added: none. Removed: none. **Net delta:** strict 0 → 0, soft 4 → 4 (all inherited from
+`main`, annotated removable, untouched). Frontier on `eb04a75`: 76 → 74 (−2). `annotations.json`
+is unchanged and consistent.
+
+**Lesson (process).** This branch has now been re-merged six times for a 16-line diff, and each
+time only the generated files conflicted. When a branch's Lean delta is this small and already
+approved, land it straight after approval. Each extra round only replays the same three-file
+conflict.
 
 ---
 
