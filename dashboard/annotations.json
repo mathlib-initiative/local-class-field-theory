@@ -22,11 +22,6 @@
       "note": "Soft. In the `<-` direction, `change Additive.ofMul (h.1 • x.toMul) = x` unfolds the `Rep.ofAlgebraAutOnUnits` action on the carrier so that `ext`/`simpa` can fire (`ext` finds no extensionality lemma for the `Rep` carrier). Reviewer-verified (scratch file against the lcft-50 build): replacing the four lines `change …; apply Additive.toMul.injective; ext; simpa using hx h.1 h.2` with `exact Additive.toMul.injective (Units.ext (hx h.1 h.2))` elaborates.",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.Foundations.Layers::change::_root_.groupCohomology.isIso_map_of_mulEquiv": {
-      "removable": true,
-      "note": "Soft (x2, lcft-16). In `he`, `change` restates the hom_comm_apply goal and unfolds `(Rep.res e A).ρ (e.symm h)` to `A.ρ (e (e.symm h))` so `e.apply_symm_apply` fires. Reviewer-verified (scratch file vs a7335bb): `LinearMap.ext fun x => by have hx := Rep.hom_comm_apply φ (e.symm h) x; simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hx; exact hx` elaborates. `simpa only … using` does not (ofBijective coercion stays folded).",
-      "date": "2026-10-30"
-    },
     "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
       "removable": true,
       "cause": "soft-defeq-restatement",

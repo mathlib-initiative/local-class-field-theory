@@ -52,20 +52,11 @@ three layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline 77. Mo
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 7 | 2 | Foundations.Layers 6 · GroupCohomology.Galois 1 | — |
+| change / convert *(soft)* | 5 | 2 | Foundations.Layers 4 · GroupCohomology.Galois 1 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft (all seven removable — the
+**Open debt items (`module::marker::decl`):** strict: none. Soft (all five removable — the
 `convert` in `isIso_map_of_mulEquiv` without a measured replacement yet — all annotated in
 `dashboard/annotations.json`):
-- `LocalClassFieldTheory.Foundations.Layers::change::_root_.groupCohomology.isIso_map_of_mulEquiv`
-  (lcft-16, ×2). In `he`, the two `change`s restate `φ.hom (A.ρ h x) = B.ρ (e.symm h) (φ.hom x)`
-  and then unfold `(Rep.res e A).ρ (e.symm h)` to `A.ρ (e (e.symm h))` so that
-  `e.apply_symm_apply` can fire. Reviewer-verified replacement (scratch file against `a7335bb`):
-  `have hx := Rep.hom_comm_apply φ (e.symm h) x;
-  simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-  MulEquiv.apply_symm_apply] at hx; exact hx` (wrapped in `LinearMap.ext fun x => by …`).
-  `simpa only … using` does *not* close it (the `LinearEquiv.ofBijective` coercion stays folded);
-  the `exact` closes by defeq.
 - `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
   (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
   `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
@@ -427,7 +418,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   (`∃ w : (fixedField H)ˣ, ((w : fixedField H) : Kˢᵉᵖ) = v`, a one-term proof via
   `mem_fixedField_iff` and `Units.val_inv_eq_inv_val`/`map_inv₀`) and use it in every surjectivity
   argument. lcft-16 first pasted the 14-line argument from `unitsRepInvariantsEquivFixedField` into
-  two new lemmas (see the lcft-16 log entry).
+  two new lemmas (see the lcft-16 log entry); the revision added
+  `SeparableClosure.exists_units_fixedField_eq` and all three call sites now use it. Inside the
+  `AddEquiv.ofBijective` surjectivity branch of `unitsRepInvariantsEquivFixedField`, destructuring
+  it with `obtain ⟨w, hw⟩` hits a `whnf` heartbeat timeout; `(… ).elim fun w hw => ⟨…⟩` is instant.
 
 ### Local fields as complete normed fields (spectral-norm route, lcft-11)
 

@@ -76,3 +76,8 @@ notes: |
   all named in the `\lean{}` list of `thm:layer-coeff-iso`, which is now `\leanok` (statement +
   new proof env). No new tracked debt. The remaining Layers.lean sorries
   (`layerCohH2UnitsIso_inf/_res`, node `thm:layer-coeff-iso-inf-res`) belong to another task.
+  Revision (reviewer turn 2): factored the "fixed unit lifts to the fixed field" surjectivity
+  argument into `SeparableClosure.exists_units_fixedField_eq` (added to the node's `\lean{}` list)
+  and used it in `bijective_layerCoeffUnitsHom`, `bijective_quotientUnitsHom` and (body only)
+  `unitsRepInvariantsEquivFixedField`; removed the two soft `change`s in
+  `isIso_map_of_mulEquiv` (annotation dropped). Soft debt 7 -> 5; census stays 77.
