@@ -100,5 +100,5 @@ notes: |
   Blueprint: thm:isUnramified-iff now also \uses{thm:addVal-algebraMap} (its proof uses
   map_maximalIdeal_eq_pow, which goes through ramificationIdx_eq_addVal). No new tracked debt.
   Census history: 76 -> 70 in the original session; after the successive merges of `main`
-  (lcft-30, lcft-51, lcft-20) the merged census is 63 = 69 on `main` - 6 (Foundations.Basic 6 -> 0).
-  Baseline set to 63 via sorry_census.py --set-baseline.
+  (lcft-30, lcft-51, lcft-20, lcft-16) the merged census is 60 = 66 on `main` - 6
+  (Foundations.Basic 6 -> 0). Baseline set to 60 via sorry_census.py --set-baseline.

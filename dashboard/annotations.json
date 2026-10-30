@@ -29,6 +29,15 @@
       "removable": true,
       "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged.",
       "date": "2026-10-30"
+    },
+    "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "Soft (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1; exact map_congr rfl (by ext; rfl) n` identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`; `rw [map_congr …]` fails syntactically. Reviewer-verified removable at 2f30096 (scratch, axiom-clean): replace the three lines with `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom` — `exact` unifies e.symm.symm with e and ofHom ⟨φe,_⟩ with φ by defeq.",
+      "date": "2026-10-30",
+      "needs": [
+        "worker follow-up: apply the verified `exact` term (not applied in review: reviewer write scope excludes Lean)"
+      ]
     }
   }
 }

@@ -539,7 +539,8 @@ $M^\times\hookrightarrow N^\times\hookrightarrow N'^\times$ being $M^\times\hook
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
-\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso}
+\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.exists_units_fixedField_eq, SeparableClosure.bijective_layerCoeffUnitsHom, SeparableClosure.bijective_quotientUnitsHom, groupCohomology.isIso_map_of_mulEquiv}
+\leanok
 \uses{def:units-rep, def:layer-galois-equiv, def:layer-cohomology, thm:units-invariants, def:galois-units-rep, thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$ there are isomorphisms
 \[
@@ -551,8 +552,21 @@ $\Br(K)$ is $H^2(\Gal(F_U/K),F_U^\times)$ (\texttt{quotientCohH2UnitsIso}, via M
 $\GK/U\cong\Gal(F_U/K)$, \texttt{InfiniteGalois.normalAutEquivQuotient}). (Lean: each bridge is
 the inverse of \texttt{groupCohomology.map} of the compatible pair, whose coefficient part is
 the explicit inclusion $F_V^\times\hookrightarrow C_K^V$ (\texttt{layerCoeffUnitsHom},
-\texttt{quotientUnitsHom}, equivariance proved); only the \texttt{IsIso} obligation is open.)
+\texttt{quotientUnitsHom}, equivariance proved).)
 \end{theorem}
+\begin{proof}
+\leanok
+A group isomorphism $e : G \cong H$ together with a bijective $G$-equivariant map
+$\mathrm{Res}_e(A)\to B$ induces an isomorphism $H^n(H,A)\cong H^n(G,B)$: its inverse is induced
+by $(e^{-1}, \varphi^{-1})$, and functoriality of $\mathrm{map}$ gives both composites as the
+identity (\texttt{groupCohomology.isIso\_map\_of\_mulEquiv}, via Mathlib's
+\texttt{groupCohomology.mapIso}). The group maps are isomorphisms
+(Definition~\ref{def:layer-galois-equiv}, \texttt{InfiniteGalois.normalAutEquivQuotient}); the
+coefficient inclusions $F_V^\times\hookrightarrow C_K^V$ are bijective since a $V$-fixed unit of
+$\Ksep$ and its inverse lie in $F_V$ by definition of the fixed field
+(\texttt{bijective\_layerCoeffUnitsHom}, \texttt{bijective\_quotientUnitsHom}; cf.\
+Theorem~\ref{thm:units-invariants}).
+\end{proof}
 
 \begin{theorem}[The bridge is compatible with inflation and restriction]
 \label{thm:layer-coeff-iso-inf-res}
