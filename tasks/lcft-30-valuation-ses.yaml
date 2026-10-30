@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-30-valuation-ses
 title: "Node 2: the valuation short exact sequence 0 → 𝒪_Lˣ → Lˣ → ℤ → 0 of Gal(L/K)-modules"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-10-normalized-valuation
@@ -89,3 +89,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Session 1 (worker): all 3 sorries filled, axiom-clean (propext/Classical.choice/Quot.sound).
+  `isIntertwining'` via new proved helpers `LocalField.dvrAddVal_smul` (σ preserves addVal on
+  𝒪[L]: ring automorphism keeps irreducibles/units) and `LocalField.addVal_algEquiv`
+  (v_L ∘ σ = v_L, via addVal_div); `zero` and exactness from `ker_addVal`, epi from
+  `addVal_surjective`, mono from injectivity of the unit inclusion. Helpers added to the
+  `\lean{}` list of thm:valuation-ses. `\leanok` added to thm:valuation-ses (statement + proof)
+  and to def:integer-units-rep (`#print axioms LocalField.integerUnitsRep` is clean now that
+  `algEquiv_vle_iff` is proved). Census 76 -> 73. No new debt.
