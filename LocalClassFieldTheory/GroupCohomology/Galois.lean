@@ -7,6 +7,7 @@ module
 
 public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
 public import Mathlib.FieldTheory.Galois.NormalBasis
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
@@ -115,10 +116,29 @@ namespace IsGalois
 
 variable (K L : Type) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
 
+/-- The coordinates in the normal basis `σ(b)` (`IsGalois.normalBasis`) intertwine the Galois
+action on `L` with left translation on `Gal(L/K) → K`: the `τ`-coordinate of `σ • x` is the
+`σ⁻¹τ`-coordinate of `x`. -/
+-- blueprint: thm:additive-trivial
+theorem normalBasis_equivFun_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
+    (normalBasis K L).equivFun (σ • x) τ = (normalBasis K L).equivFun x (σ⁻¹ * τ) := by
+  set b := normalBasis K L
+  obtain ⟨c, rfl⟩ := b.equivFun.symm.surjective x
+  suffices h : σ • b.equivFun.symm c = b.equivFun.symm (fun τ ↦ c (σ⁻¹ * τ)) by
+    rw [h, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+  rw [b.equivFun_symm_apply, b.equivFun_symm_apply, Finset.smul_sum]
+  refine Fintype.sum_equiv (Equiv.mulLeft σ) _ _ fun τ ↦ ?_
+  rw [Equiv.coe_mulLeft, inv_mul_cancel_left, AlgEquiv.smul_def, map_smul, normalBasis_apply τ,
+    normalBasis_apply (σ * τ), AlgEquiv.mul_apply]
+
 /-- For `L / K` finite Galois, the additive Galois module `L` is Tate-trivial. -/
 -- blueprint: thm:additive-trivial
-theorem tateTrivial_ofAlgebraAut : groupCohomology.TateTrivial (Rep.ofAlgebraAut K L) :=
-  sorry
+theorem tateTrivial_ofAlgebraAut : groupCohomology.TateTrivial (Rep.ofAlgebraAut K L) := by
+  -- Normal basis: `L ≅ Map(Gal(L/K), K) = Ind_G(K)`, which is induced, hence Tate-trivial.
+  refine groupCohomology.tateTrivial_of_isInduced ⟨Rep.trivial ℤ Gal(L/K) K, ⟨Rep.mkIso ?_⟩⟩
+  refine .mk ((normalBasis K L).equivFun.restrictScalars ℤ) fun σ ↦ ?_
+  ext x τ
+  exact normalBasis_equivFun_smul K L σ x τ
 
 /-- For `L / K` finite Galois and `H ⊴ Gal(L/K)`, the `Gal(L/K)/H`-module `(Lˣ)ᴴ` is identified
 with the `Gal(Lᴴ/K)`-module `(Lᴴ)ˣ` along `Gal(L/K)/H ≃* Gal(Lᴴ/K)`
