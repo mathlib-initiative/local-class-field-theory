@@ -49,6 +49,36 @@ noncomputable def unitsFiltration (i : ℕ) : Subrepresentation (integerUnitsRep
 
 variable [TopologicalSpace L] [IsNonarchimedeanLocalField L]
 
+/-- Every `σ ∈ Gal(L/K)` preserves the discrete valuation of `𝒪[L]`: `σ` acts on `𝒪[L]` by a ring
+automorphism, which maps irreducibles to irreducibles and units to units. -/
+-- blueprint: thm:valuation-ses
+theorem dvrAddVal_smul (σ : Gal(L/K)) (a : 𝒪[L]) :
+    IsDiscreteValuationRing.addVal 𝒪[L] (σ • a) = IsDiscreteValuationRing.addVal 𝒪[L] a := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · rw [smul_zero]
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
+  obtain ⟨n, u, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible ha hϖ
+  have hσϖ : Irreducible (σ • ϖ) :=
+    (MulEquiv.irreducible_iff (MulSemiringAction.toRingEquiv Gal(L/K) 𝒪[L] σ)).mpr hϖ
+  rw [IsDiscreteValuationRing.addVal_def _ u hϖ n rfl,
+    IsDiscreteValuationRing.addVal_def _ (Units.map (MulDistribMulAction.toMonoidHom 𝒪[L] σ) u)
+      hσϖ n (by rw [smul_mul', smul_pow']; rfl)]
+
+/-- The normalised valuation is `Gal(L/K)`-invariant: `v_L(σ x) = v_L(x)`. -/
+-- blueprint: thm:valuation-ses
+theorem addVal_algEquiv (σ : Gal(L/K)) (x : Lˣ) :
+    addVal L (Additive.ofMul (Units.map (σ : L →* L) x)) = addVal L (Additive.ofMul x) := by
+  obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := 𝒪[L]) (x : L)
+  have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have ha0 : a ≠ 0 := by
+    rintro rfl
+    exact x.ne_zero (by rw [← hab, map_zero, zero_div])
+  have hσ : ((σ • a : 𝒪[L]) : L) / ((σ • b : 𝒪[L]) : L) = Units.map (σ : L →* L) x := by
+    rw [Units.coe_map, ← hab, MonoidHom.coe_ofClass, map_div₀]
+    rfl
+  rw [addVal_div L ha0 hb0 x hab, addVal_div L ((smul_ne_zero_iff_ne σ).mpr ha0)
+    ((smul_ne_zero_iff_ne σ).mpr hb0) _ hσ, dvrAddVal_smul K L, dvrAddVal_smul K L]
+
 /-- The valuation sequence `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0` of `Gal(L/K)`-modules (`ℤ` with trivial
 action): the first map is the inclusion of units, the second the normalised valuation `v_L`. -/
 -- blueprint: thm:valuation-ses
@@ -61,13 +91,37 @@ noncomputable def unitsShortComplex : ShortComplex (Rep ℤ Gal(L/K)) where
       isIntertwining' := fun _ => rfl }
   g := Rep.ofHom
     { toLinearMap := (addVal L).toIntLinearMap
-      isIntertwining' := sorry }
-  zero := sorry
+      isIntertwining' := fun σ => by
+        ext x
+        exact addVal_algEquiv K L σ x.toMul }
+  zero := by
+    ext x
+    have hx : Additive.ofMul (Units.map (𝒪[L].subtype : 𝒪[L] →* L) x.toMul) ∈ (addVal L).ker := by
+      rw [ker_addVal]
+      exact ⟨x.toMul, rfl⟩
+    exact hx
 
 /-- The valuation sequence is short exact. -/
 -- blueprint: thm:valuation-ses
-theorem unitsShortComplex_shortExact : (unitsShortComplex K L).ShortExact :=
-  sorry
+theorem unitsShortComplex_shortExact : (unitsShortComplex K L).ShortExact where
+  exact := by
+    apply (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)).reflects_exact_of_faithful
+    rw [ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    have hx' : x ∈ (addVal L).ker := hx
+    rw [ker_addVal] at hx'
+    obtain ⟨u, hu⟩ := hx'
+    exact ⟨Additive.ofMul u, hu⟩
+  mono_f := by
+    rw [Rep.mono_iff_injective]
+    intro a b h
+    apply Additive.toMul.injective
+    apply Units.ext
+    apply Subtype.ext
+    exact congrArg (fun y : Additive Lˣ => ((y.toMul : Lˣ) : L)) h
+  epi_g := by
+    rw [Rep.epi_iff_surjective]
+    exact addVal_surjective L
 
 /-- For `L / K` unramified, `x ↦ (x π^{-v_L(x)}, v_L(x))` (`π ∈ K` a uniformiser) is an
 isomorphism of `Gal(L/K)`-modules `Lˣ ≅ 𝒪[L]ˣ ⊕ ℤ`. -/
