@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the reviewer at `b4a3b19` (task `lcft-17-layer-coeff-iso-inf-res`,
-stacked on the approved `lcft-16-layer-coeff-iso` branch; dashboard regenerates byte-identically).
-Census 64 = 66 at `8c7cdd1` (lcft-16 approved tip) − 2 (lcft-17: `layerCohH2UnitsIso_inf`/`_res`;
-Foundations.Layers 2 → 0). Baseline 64. Modules scanned: 17 (root aggregator + 16 content
-modules; 10 carry sorries).*
+*Last synced: 2026-10-30 by the worker (lcft-17 revision, after `git merge main` bringing in
+lcft-60 `471022f`/`23660f8`); dashboard regenerated. Census 63 = 65 on `main` − 2 (lcft-17:
+`layerCohH2UnitsIso_inf`/`_res`; Foundations.Layers 2 → 0). Baseline 63. Modules scanned: 17
+(root aggregator + 16 content modules; 9 carry sorries). Reviewer to re-sync at review.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 64 | 10 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 · Hilbert90 1 | n/a |
+| sorries (frontier) | 63 | 9 | InvariantMap.Basic 10 · Unramified.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · UnitsCohomology.Basic 7 · Foundations.Basic 6 · InvariantMap.Order 5 · Compatibility 4 · InvariantMap.Unramified 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -53,21 +52,13 @@ modules; 10 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 6 | 2 | Foundations.Layers 4 · GroupCohomology.Galois 2 | — |
+| change / convert *(soft)* | 5 | 2 | Foundations.Layers 3 · GroupCohomology.Galois 2 | — |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: six sites under five keys,
+**Open debt items (`module::marker::decl`):** strict: none. Soft: five sites under four keys,
 all removable and all annotated in `dashboard/annotations.json`, each with a reviewer-verified
-replacement:
-- `LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
-  (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1` then
-  `exact map_congr rfl (by ext; rfl) n`: identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`.
-  `rw [map_congr (ψ := …) rfl rfl n]` fails to find the pattern (the `e.symm.symm` monoid hom is
-  not syntactically `e.toMonoidHom`). **Reviewer-verified removable at `2f30096`** (scratch copy,
-  axiom-clean, instant): replace the last three lines with
-  `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`. `exact` unifies
-  `e.symm.symm.toMonoidHom` with `e.toMonoidHom` and `ofHom ⟨φe.toLinearMap, _⟩` with `φ` by
-  defeq (structure eta), so neither `convert` nor `map_congr` is needed. Open as a worker
-  follow-up.
+replacement. (Retired in the lcft-17 revision: `Foundations.Layers::convert::
+_root_.groupCohomology.isIso_map_of_mulEquiv`, replaced by the verified
+`exact (groupCohomology.mapIso e.symm φe he n).isIso_hom`; annotation key deleted.)
 - `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
   `rw` with `exact (τ.apply_symm_apply x).symm`.
@@ -117,7 +108,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge)) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -3634,6 +3625,49 @@ whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the annotated `conv
 `isIso_map_of_mulEquiv`, which has a measured `exact` replacement and is still open as a worker
 follow-up). Frontier **69 → 66** (−3, Foundations.Layers 5 → 2).
 
+### 2026-10-30 — task lcft-60-layer-h1-zero (review; verdict approve)
+
+**Scope.** Worker commit `471022f` on local `main` = `8c7cdd1` (lcft-16 landed). `origin/main`
+(`8c5e8ed`) is stale, so `git diff origin/main...HEAD` also shows lcft-16's already-approved
+layer-bridge work; the review diffed `main...HEAD`. The real diff touches only
+`Hilbert90.lean` (the body of `isZero_layerCohH1_unitsRep`), the `\leanok` pair on
+`thm:layer-h1-zero`, the baseline (66 → 65), `SUMMARY.md` and the task file. **No signature
+changed**; no helper added.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (364 decls swept, 75 reach `sorryAx`;
+census 65 ≤ baseline 65; every sorry anchored; no umbrella namespace; 63 standard-linter notices,
+all `declaration uses 'sorry'`). A scratch `#print axioms SeparableClosure.isZero_layerCohH1_unitsRep`
+(not committed) gives `[propext, Classical.choice, Quot.sound]`. `dashboard/generate.py` re-run
+leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement.* Pinned and unchanged: `IsZero (layerCohH1 (unitsRep K) U V hVU)` for open
+  `V ≤ U ≤ G_K` with `(V.subgroupOf U).Normal`. This is exactly the node's
+  "`Ĥ¹(U/V, C_K^V) = 0` for open `V ⊴ U`" in CFT_clean's profinite `layerCohH1`, i.e. axiom (I)
+  of a formation module. Faithful.
+- *Stack.* CFT_clean `layerCohH1`, transported along lcft-16's `layerCohH1UnitsIso` to Mathlib
+  `groupCohomology (Rep.ofAlgebraAutOnUnits F_U F_V) 1`, as the node's proof sketch says.
+- *Genuineness.* The proof is three lines: install the `F_U → F_V` algebra, take
+  `FiniteDimensional F_U F_V` from `isGalois_fixedField_of_normal` (sorry-free), then
+  `IsZero.of_iso` along the bridge with `ModuleCat.isZero_iff_subsingleton` fed by Mathlib's
+  `groupCohomology.H1ofAutOnUnitsUnique` (Noether's Hilbert 90). The bridge's `IsIso` is
+  discharged by lcft-16's real `isIso_map_of_mulEquiv`, so nothing is assumed. `\leanok` on the
+  statement and proof is earned.
+- *Copying.* None; no Lubin–Tate.
+- *Quality.* Docstring present; no `simp`, `erw`, `change`, `convert` or `set_option`. The
+  anonymous `let := fixedFieldAlgebra …` matches the existing house style in `Foundations.Layers`
+  (`isGalois_fixedField_of_normal`).
+
+**Debt.** Added: none. Removed: none. `annotations.json` unchanged. **Net delta:** strict 0 → 0,
+soft 6 → 6 (all inherited, annotated, removable). Frontier **66 → 65** (−1; `Hilbert90` cleared).
+
+**Lesson (field note).** Once a layer bridge `layerCohHn ≅ groupCohomology (Rep.ofAlgebraAutOnUnits
+F_U F_V) n` is proved, any vanishing statement on the Galois side transfers in one line:
+`IsZero.of_iso (ModuleCat.isZero_iff_subsingleton.2 inferInstance) bridge`, provided the
+`Algebra F_U F_V` and `FiniteDimensional` instances are in context before elaboration (take both
+from `fixedFieldAlgebra` and `isGalois_fixedField_of_normal … |>.1`). Reuse this for the degree-2
+layer statements once the corresponding Galois-side facts exist.
+
 ### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (review; verdict request_changes)
 
 **Scope.** The branch is stacked on the approved lcft-16 branch, and lcft-16 is not yet on
@@ -3678,6 +3712,19 @@ recommended while the file is open: the open lcft-16 soft `convert` in `isIso_ma
 GroupCohomology.Galois 2, all annotated, unchanged). Frontier **66 → 64** (−2, Foundations.Layers
 2 → 0; that module is now sorry-free). `annotations.json` is unchanged: no new marker, and the
 lcft-16 `convert` key is still accurate.
+
+### 2026-10-30 — task lcft-17-layer-coeff-iso-inf-res (worker revision)
+
+**Changes.** Applied the reviewer's required fix: the duplicated in-proof `have aux` in
+`layerCohH2UnitsIso_inf`/`_res` is replaced by one top-level lemma
+`ModuleCat.hom_apply_eq_of_inv_comp_eq` (via Mathlib's `CommSq.horiz_inv`), added to the
+`\lean{}` list of `thm:layer-coeff-iso-inf-res`. Applied the recommended lcft-16 follow-up:
+`groupCohomology.isIso_map_of_mulEquiv` now ends `exact (groupCohomology.mapIso e.symm φe he
+n).isIso_hom` (no `convert`), and its annotation key is deleted. Merged local `main` (lcft-60);
+conflicts in `SUMMARY.md`/baseline resolved by regeneration, log entries kept in order.
+
+**Debt.** Added: 0. Removed: 1 soft (`convert` in `isIso_map_of_mulEquiv`). **Net delta: strict
+0 → 0, soft 6 → 5.** Frontier on merged tree **63** (65 on `main` − 2), baseline 63.
 
 ---
 

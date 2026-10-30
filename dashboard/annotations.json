@@ -24,15 +24,6 @@
         "worker follow-up: apply the two verified `exact` terms (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-16). `convert (mapIso e.symm φe he n).isIso_hom using 1; exact map_congr rfl (by ext; rfl) n` identifies `map e φ n` with `map e.symm.symm (ofHom ⟨φe,_⟩) n`; `rw [map_congr …]` fails syntactically. Reviewer-verified removable at 2f30096 (scratch, axiom-clean): replace the three lines with `exact (groupCohomology.mapIso e.symm φe he n).isIso_hom` — `exact` unifies e.symm.symm with e and ofHom ⟨φe,_⟩ with φ by defeq.",
-      "date": "2026-10-30",
-      "needs": [
-        "worker follow-up: apply the verified `exact` term (not applied in review: reviewer write scope excludes Lean)"
-      ]
     }
   }
 }

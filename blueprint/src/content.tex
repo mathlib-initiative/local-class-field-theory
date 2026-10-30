@@ -562,7 +562,7 @@ Theorem~\ref{thm:units-invariants}).
 \begin{theorem}[The bridge is compatible with inflation and restriction]
 \label{thm:layer-coeff-iso-inf-res}
 \lean{SeparableClosure.layerCohH2UnitsIso_inf, SeparableClosure.layerCohH2UnitsIso_res,
-  SeparableClosure.layerMulEquiv_mk_apply}
+  SeparableClosure.layerMulEquiv_mk_apply, ModuleCat.hom_apply_eq_of_inv_comp_eq}
 \leanok
 \uses{thm:layer-coeff-iso, def:galois-units-map}
 For open $W \le V \le U$ normal in $U$, the bridge of Theorem~\ref{thm:layer-coeff-iso} carries
@@ -1261,12 +1261,14 @@ cyclic Galois with generator $\sigma$, every $x$ with $\Nm_{L/K}(x)=1$ is $y/\si
 \begin{theorem}[Hilbert 90 on the layers]
 \label{thm:layer-h1-zero}
 \lean{SeparableClosure.isZero_layerCohH1_unitsRep}
+\leanok
 \uses{thm:hilbert90, thm:layer-coeff-iso}
 For every field $K$ and open subgroups $V\trianglelefteq U$ of $\GK$,
 $\hat H^1(U/V, C_K^V)=0$ (CFT\_clean's \texttt{layerCohH1}; this is axiom~(I) of a formation
 module).
 \end{theorem}
 \begin{proof}
+\leanok
 Via the bridge, $\hat H^1(U/V,C_K^V)\cong H^1(\Gal(F_V/F_U),F_V^\times)=0$.
 \end{proof}
 

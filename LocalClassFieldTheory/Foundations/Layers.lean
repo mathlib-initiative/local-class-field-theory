@@ -334,9 +334,7 @@ theorem _root_.groupCohomology.isIso_map_of_mulEquiv {k G H : Type u} [CommRing 
       simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply,
         MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hx
       exact hx
-  have := (groupCohomology.mapIso e.symm φe he n).isIso_hom
-  convert this using 1
-  exact groupCohomology.map_congr rfl (by ext; rfl) n
+  exact (groupCohomology.mapIso e.symm φe he n).isIso_hom
 
 /-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` is bijective: a `V`-fixed unit of `Kˢᵉᵖ`
 is a unit of `F_V`. -/
@@ -467,6 +465,13 @@ theorem layerMulEquiv_mk_apply (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     (isGalois_fixedField_of_normal K U V hVU).2.to_normal
   AlgEquiv.restrictNormal_commutes _ _ y
 
+/-- Transport a commutative square along the inverses of two isomorphisms, at a point. -/
+-- blueprint: thm:layer-coeff-iso-inf-res
+theorem _root_.ModuleCat.hom_apply_eq_of_inv_comp_eq {A B C D : ModuleCat ℤ} (I : A ≅ C)
+    (J : B ≅ D) {f : A ⟶ B} {g : C ⟶ D} (h : I.inv ≫ f = g ≫ J.inv) (x : A) :
+    J.hom.hom (f.hom x) = g.hom (I.hom.hom x) :=
+  congr($(((CommSq.mk h).horiz_inv (f := I.symm) (i := J.symm)).w.symm).hom x)
+
 /-- The layer bridge carries CFT_clean's inflation `layerInf` to the Galois-cohomology inflation
 `map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/
 -- blueprint: thm:layer-coeff-iso-inf-res
@@ -514,14 +519,7 @@ theorem layerCohH2UnitsIso_inf (U V W : OpenSubgroup G_K)
       exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
     · ext y
       rfl
-  have aux : ∀ {A B C D : ModuleCat ℤ} (I : A ≅ C) (J : B ≅ D) (f : A ⟶ B) (g : C ⟶ D),
-      I.inv ≫ f = g ≫ J.inv → ∀ x : A, J.hom.hom (f.hom x) = g.hom (I.hom.hom x) := by
-    intro A B C D I J f g h x
-    have h' : f ≫ J.hom = I.hom ≫ g := by
-      rw [← Iso.inv_comp_eq, ← Category.assoc, h, Category.assoc, Iso.inv_hom_id,
-        Category.comp_id]
-    exact congrArg (fun φ => ModuleCat.Hom.hom φ x) h'
-  exact aux _ _ _ _ key x
+  exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x
 
 /-- The layer bridge carries CFT_clean's restriction `layerRes` to the Galois-cohomology
 restriction `map_{F_W/F_U → F_W/F_V}`, for open `W ≤ V ≤ U` with `V, W` normal in `U` and `W`
@@ -569,13 +567,6 @@ theorem layerCohH2UnitsIso_res (U V W : OpenSubgroup G_K)
       exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
     · ext y
       rfl
-  have aux : ∀ {A B C D : ModuleCat ℤ} (I : A ≅ C) (J : B ≅ D) (f : A ⟶ B) (g : C ⟶ D),
-      I.inv ≫ f = g ≫ J.inv → ∀ x : A, J.hom.hom (f.hom x) = g.hom (I.hom.hom x) := by
-    intro A B C D I J f g h x
-    have h' : f ≫ J.hom = I.hom ≫ g := by
-      rw [← Iso.inv_comp_eq, ← Category.assoc, h, Category.assoc, Iso.inv_hom_id,
-        Category.comp_id]
-    exact congrArg (fun φ => ModuleCat.Hom.hom φ x) h'
-  exact aux _ _ _ _ key x
+  exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x
 
 end SeparableClosure

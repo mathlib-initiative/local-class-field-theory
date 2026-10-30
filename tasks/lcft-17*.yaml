@@ -1,0 +1,5 @@
+  Revision (reviewer turn 2): the duplicated local `aux` is now the single top-level lemma
+  `ModuleCat.hom_apply_eq_of_inv_comp_eq` (via `CommSq.horiz_inv`), listed in the node's `\lean{}`.
+  Also retired the lcft-16 soft `convert` in `groupCohomology.isIso_map_of_mulEquiv` (now
+  `exact (mapIso e.symm φe he n).isIso_hom`; annotation key deleted, soft 6 -> 5). Merged local
+  `main` (lcft-60): census on merged tree 63, baseline 63.
