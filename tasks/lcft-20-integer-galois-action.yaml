@@ -75,3 +75,5 @@ notes: |
   re-tightened 85 -> 83 via `sorry_census.py --set-baseline` (reviewer revision, turn 5).
   After merging local main again (post-lcft-34, main at 84): merged census 84 -> 82 (−2);
   baseline set to 82, dashboard regenerated (82 / 14 files).
+  After merging local main again (post-lcft-15, main at 83): merged census 83 -> 81 (−2);
+  baseline set to 81 via `--set-baseline`, dashboard regenerated (81 / 13 files).
