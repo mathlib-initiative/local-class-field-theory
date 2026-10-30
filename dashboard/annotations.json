@@ -1,4 +1,10 @@
 {
   "_README": "Per-item justifications for debt markers, read by dashboard/generate.py. Keyed `module::marker::decl` (e.g. `LocalClassFieldTheory.Foundations.LocalField::respectTransparency::localField_inv`). This key survives line drift. A respectTransparency item with `removable:false` AND a `cause` is counted as JUSTIFIED debt (kept visible in source, moved out of the removable count); everything else is removable. Fields: {removable:bool, cause:'upstream'|'intrinsic'|..., note:'why, concretely', needs:[...], date:'YYYY-MM-DD'}. An honest `removable:false` must survive the honesty test — see TechDebt.md Part I. Empty to start; the swarm's reviewer curates it.",
-  "items": {}
+  "items": {
+    "LocalClassFieldTheory.Foundations.Basic::change::isNonarchimedeanLocalField_of_finite": {
+      "removable": true,
+      "note": "3 soft `change`s, introduced by lcft-11 (5d9571b). The reviewer built each fix in a scratch copy. (a) `change spectralNorm K L z < ε` and (b) `change spectralNorm K L z < spectralNorm K L y at hz` do nothing: the closing `exact` unifies ‖z‖ (spectralNorm.normedField) with `spectralNorm K L z` by defeq, so delete both. (c) `change @IsNonarchimedeanLocalField L _ _ (valuation L).subgroups_basis.topology` is load-bearing for the following `rw [← Valuation.toTopologicalSpace_eq …]`; replace it with `unfold ValuativeRel.topologicalSpace`.",
+      "date": "2026-10-30"
+    }
+  }
 }

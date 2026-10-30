@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, re-review of task `lcft-02-nodetasks` at commit `e961881` (no Lean change
-since `a4f39be`; regenerated dashboard identical). Modules scanned: 17 (root aggregator + 16 content
-modules; 15 carry sorries).*
+*Last synced: 2026-10-30, review of task `lcft-11-extension-valuation` at commit `5d9571b`
+(regenerated dashboard byte-identical to the committed copy). Modules scanned: 17 (root aggregator
++ 16 content modules; 15 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 98 | 15 | Foundations.Basic 15 · Foundations.Layers 13 · Unramified.Basic 12 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
+| sorries (frontier) | 93 | 15 | Foundations.Layers 13 · Unramified.Basic 12 · Foundations.Basic 10 · InvariantMap.Basic 10 · UnitsCohomology.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 9 · InvariantMap.Order 5 · Compatibility 4 · GroupCohomology.Galois 4 · InvariantMap.Unramified 3 · Foundations.GaloisUnitsMap 1 · GroupCohomology.Filtration 1 · GroupCohomology.OrderBound 1 · Hilbert90 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -51,15 +51,20 @@ modules; 15 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 0 | 0 | — | — |
+| change / convert *(soft)* | 3 | 1 | Foundations.Basic 3 | 0 |
 
-**Open debt items (`module::marker::decl`):** none. The two soft `change`s recorded at commit
-`318acb5` (`Foundations.GaloisUnitsMap::change::galoisUnitsMap`,
-`Unramified.Basic::change::integer_smulCommClass`) were retired in `a4f39be` with exactly the
-reviewer-verified replacement terms (Part II "Soft debt", Part III log). `dashboard/annotations.json`
-is empty again, which matches.
+**Open debt items (`module::marker::decl`):**
+- `LocalClassFieldTheory.Foundations.Basic::change::isNonarchimedeanLocalField_of_finite` — 3 soft
+  `change`s, introduced by lcft-11 (`5d9571b`). **All removable; the reviewer checked each fix in a
+  scratch copy of the file.** (a) `change spectralNorm K L z < ε` and (b)
+  `change spectralNorm K L z < spectralNorm K L y at hz` do nothing: the closing `exact` unifies
+  `‖z‖` with `spectralNorm K L z` by defeq, so both lines can simply be deleted. (c) `change
+  @IsNonarchimedeanLocalField L _ _ (valuation L).subgroups_basis.topology` is load-bearing (the
+  following `rw [← Valuation.toTopologicalSpace_eq …]` needs the unfolded instance). It can be
+  replaced by `unfold ValuativeRel.topologicalSpace`. Sent back as `request_changes`. Recorded
+  `removable:true` in `annotations.json`.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 90 at `5d9571b`) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
 trap, a measured cost, a method that worked, a failure and the rule taken from it. If an entry
@@ -262,11 +267,15 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     comparison of two connecting maps. Next time, build on the `δ` of the CFT_clean identity you
     will later have to match.
 - **Existential sorry-valued data that is still open (honest, but watch it).** These have a bare
-  `:= sorry` value: `addVal`, `valuativeRelOfFinite`, `inv`, `brauerAddEquiv`,
+  `:= sorry` value: `addVal`, `inv`, `brauerAddEquiv`,
   `frobeniusMaximalUnramified`, `galMaximalUnramifiedEquivZHat`. Each is pinned by an anchored
-  spec: `addVal_integer`, uniqueness, `inv_eq_invUnramified_of_inf_eq`,
+  spec: `addVal_integer`, `inv_eq_invUnramified_of_inf_eq`,
   `brauerAddEquiv_apply_layer`, `frobeniusMaximalUnramified_apply`, and `_frobenius` with
-  continuity. `IsUnramified.unitsRepIsoBiprod` and the two `unitsFiltrationGraded*Iso` have a
+  continuity. (`valuativeRelOfFinite` left this list at lcft-11, `5d9571b`: it is now the
+  explicit relation `x ≤ᵥ y ↔ N_{L/K} x ≤ᵥ N_{L/K} y`, with spec `vle_valuativeRelOfFinite_iff :=
+  Iff.rfl`. That is the right way to retire existential data. Give the blueprint's formula as the
+  value, put the hard property, here the ultrametric inequality, into a `Prop` field, and the spec
+  lemma becomes `Iff.rfl`.) `IsUnramified.unitsRepIsoBiprod` and the two `unitsFiltrationGraded*Iso` have a
   docstring formula (`x ↦ (xπ^{-v(x)}, v(x))`, `1+πⁱx ↦ x̄`) that the value does not carry. Only
   the iso's *existence* is used downstream (cohomology computations), so the statement is
   honest. But the proof task for `thm:units-split` / `thm:units-filtration-graded` should build
@@ -281,6 +290,51 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   without them, by unification up to defeq. Next time, try the bare `exact` first and add
   `change` only if unification actually fails. **Confirmed at `a4f39be`:** the worker applied
   both terms verbatim, the build stayed green, and the soft count went to 0.
+
+### Local fields as complete normed fields (spectral-norm route, lcft-11)
+
+- **A local field gets its norm from `IsRankLeOne`, locally.** Mathlib (pin `b5d0cc06b3`) has no
+  global `NontriviallyNormedField K` for `[IsNonarchimedeanLocalField K]`. The recipe that works
+  (lcft-11, and Mathlib's own `NumberTheory/LocalField/Basic.lean` three times) is:
+  `let := IsTopologicalAddGroup.rightUniformSpace K`, `have := isUniformAddGroup_of_addCommGroup`,
+  `let hr : Valued.v.RankOne := { hom' := IsRankLeOne.nonempty.some.emb.comp
+  ValueGroup₀.embedding, … }`, `let := Valued.toNontriviallyNormedField K (ValueGroupWithZero K)`,
+  `have := Valued.instIsUltrametricDist …`, then `hK : a ≤ᵥ b ↔ ‖a‖ ≤ ‖b‖` from
+  `Valued.toNormedField.norm_le_iff`. Keep these as **`let`s inside the proof**. A global
+  instance would put a second topology/uniformity on `K` next to the valuative one (a diamond).
+  The cost is that the block is duplicated wherever it is needed (twice in
+  `Foundations/Basic.lean`). The real fix is upstream (Part IV M1).
+- **Mathlib's spectral norm does all of node 0.** For complete ultrametric `K` and finite `L/K`,
+  `spectralNorm K L` is multiplicative (`spectralAlgNorm_mul`) and nonarchimedean
+  (`isNonarchimedean_spectralNorm`), extends `‖·‖_K` (`spectralNorm_extends`), and satisfies
+  `‖x‖^[L:K] = |N(x)|` (new `spectralNorm_pow_finrank`, which goes through
+  `spectralNorm_eq_norm_coeff_zero_rpow` and `Algebra.norm_eq_norm_adjoin`). Hensel's integrality
+  is `spectralValue_le_one_iff`. `spectralNorm.normedField`/`normedSpace` with
+  `FiniteDimensional.proper` give local compactness. To identify the norm topology with the
+  valuative one, use `IsValuativeTopology.of_zero` + `Metric.mem_nhds_iff`, then
+  `Valuation.toTopologicalSpace_eq`.
+- **Uniqueness without `spectralNorm_unique`.** Any extension `R` agrees with the spectral one,
+  because `f u ≤ 1 ⇒ u` is integral over `𝒪_K` ⇒ `u ≤_R 1`
+  (`ValuativeRel.vle_one_of_eval_eq_zero`). The converse is an archimedean power trick against a
+  `π` with `0 < |π| < 1`. This route avoids having to put a norm on an arbitrary `R`.
+- **Shared-build trap, continued.** The spectral-norm imports
+  (`Analysis.Normed.Unbundled.SpectralNorm`, `RingTheory.Norm.Transitivity`,
+  `Topology.Algebra.Valued.NormedValued`, `Analysis.Normed.Module.FiniteDimension`) needed 14
+  Mathlib modules that were not prebuilt (one-off, about 15 s; worker's measurement).
+
+### Soft debt: `change` that does nothing, and `change` that unfolds an instance (lcft-11)
+
+- **`change` before an `exact` that unifies by defeq does nothing.** In
+  `isNonarchimedeanLocalField_of_finite`, `change spectralNorm K L z < ε` restated `‖z‖ < ε` under
+  `spectralNorm.normedField`. The closing `exact hz.trans hm` already unifies the two, so the line
+  can be deleted. The same holds for `change … at hz` before `exact hz`. The reviewer confirmed
+  both with a scratch build. This is the lcft-01 lesson again: try the bare `exact` first.
+- **To expose a `def`-instance in the goal before a `rw`, use `unfold`, not a hand-written
+  `change`.** `letI := ValuativeRel.topologicalSpace L` puts an opaque instance in the goal.
+  `unfold ValuativeRel.topologicalSpace` turns it into `(valuation L).subgroups_basis.topology`,
+  so `rw [← Valuation.toTopologicalSpace_eq (_t := …)]` matches. The scanner does not count
+  `unfold`, and that is honest: `unfold` does not restate the goal by hand, so a later edit to the
+  instance cannot leave it silently stale.
 
 ### respectTransparency & reducibility seams
 
@@ -628,6 +682,49 @@ closure. It catches edges that a blueprint-only trace misses, because Lean depen
 sorried lemmas inside a definition's value) need not appear in `\uses{}`. Next time, run it when
 the task set is first authored, not after review.
 
+### 2026-10-30 — task lcft-11-extension-valuation (review; verdict request_changes)
+
+**Scope.** Worker commit `5d9571b`, which touches `Foundations/Basic.lean`, `content.tex`, the
+dashboard, the baseline and the task file. `origin/main` in the worktree is stale, so the
+contribution was diffed against local `main` (`6aea136`). Five sorries are closed:
+`valuativeRelOfFinite` (now real data), `valuativeExtension_valuativeRelOfFinite`,
+`valuativeRel_eq_valuativeRelOfFinite`, `isNonarchimedeanLocalField_of_finite` and
+`algEquiv_vle_iff`. Four sorry-free helpers are added: `spectralNorm_pow_finrank`,
+`ValuativeRel.vle_one_of_eval_eq_zero`, `LocalField.exists_spectralNorm_of_finite` and
+`LocalField.vle_valuativeRelOfFinite_iff`. `\leanok` is set on `def:extension-valuation`,
+`thm:extension-valuation-unique` (+proof) and `thm:finite-ext-local-field` (+proof). Gate re-run
+by the reviewer: `LOCAL-CFT GATE PASS` (292 decls swept, 112 reach `sorryAx`; every sorry is
+anchored). The 90 linter notices are all `declaration uses 'sorry'`, and compiling the file
+directly shows no other warning. Frontier: 98 → 93.
+
+**Statements.** No signature changed against `main`. The new value of `valuativeRelOfFinite` is
+the blueprint's `|x|_L = |N(x)|^{1/[L:K]}` with the common exponent dropped, so it is faithful.
+The uniqueness theorem, the Galois invariance (via `Algebra.norm_eq_of_algEquiv`) and the
+local-field theorem are proved in full against unchanged statements. No helper assumes what it
+proves: `exists_spectralNorm_of_finite` is witnessed by Mathlib's `spectralNorm` and proved
+outright.
+
+**Dashboard at review:** regenerated, byte-identical to the committed copy; mirror re-synced.
+**Debt added:** 0 strict. 3 soft `change`, all in `isNonarchimedeanLocalField_of_finite`. All
+three are removable, and the reviewer verified each fix: delete two, and replace the third with
+`unfold ValuativeRel.topologicalSpace` (Part II, "`change` that does nothing").
+**Debt removed:** none. **Net delta:** strict 0 → 0, soft 0 → +3, frontier −5.
+`annotations.json` records the soft item as `removable:true` with the fix.
+
+**Not counted, recorded as upstream debt.** The rank-one → normed-field block is duplicated in
+two declarations. It is Mathlib's own idiom, repeated three times in
+`NumberTheory/LocalField/Basic.lean`, so it is not sent back. It becomes Part IV M1. Two of the
+new lemmas are general and upstreamable (M2, M3).
+
+**Sent back (request_changes).** (1) Retire the 3 soft `change`s with the verified replacements.
+(2) Drop the redundant `by exact` in `hinv`. (3) Optional: sort the import block, and add
+`LocalField.vle_valuativeRelOfFinite_iff` to the `\lean{}` list of `def:extension-valuation`.
+
+**Lesson.** Making existential sorried data concrete paid off. Once `valuativeRelOfFinite` is
+the norm comparison, its spec is `Iff.rfl`, Galois invariance takes two rewrites, and the
+uniqueness proof only has to compare `R` with an explicit relation. Next time, for a "there
+exists a structure" node, look for the formula in the blueprint first and use it as the value.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -638,4 +735,29 @@ root-cause fixes behind our hardest `removable:false` annotations (§I.6): a red
 missing nine-lemma, a degree-general API — a change that removes a *class* of our flags and helps
 other Mathlib users, not a PR of one of our theorems.*
 
-_(none yet)_
+### M1 — a named rank-one / normed structure for `IsNonarchimedeanLocalField` *(proposed)*
+
+- **Change.** In `Mathlib/NumberTheory/LocalField/Basic.lean`, add
+  `noncomputable def IsNonarchimedeanLocalField.rankOne : (Valued.v (R := K)).RankOne` (or a
+  reducible `def toNontriviallyNormedField`), plus a lemma `norm_le_norm_iff_vle :
+  ‖a‖ ≤ ‖b‖ ↔ a ≤ᵥ b`. Mathlib's file already writes this `letI` block three times.
+- **Retires here.** The duplicated setup in `exists_spectralNorm_of_finite` and
+  `isNonarchimedeanLocalField_of_finite` (`Foundations/Basic.lean`), and every later
+  spectral-norm or normed-space use (e.g. node-1 ramification, node-3 completeness arguments).
+- **Status.** Not opened. Spotted in the lcft-11 review.
+
+### M2 — `spectralNorm_pow_finrank` *(proposed)*
+
+- **Change.** Move `spectralNorm_pow_finrank` (`‖x‖_sp ^ [L:K] = ‖N_{L/K} x‖` over a complete
+  ultrametric `K`) into `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`, next to
+  `spectralNorm_eq_norm_coeff_zero_rpow`.
+- **Retires here.** The root-namespace helper in `Foundations/Basic.lean`.
+- **Status.** Not opened.
+
+### M3 — `ValuativeRel.vle_one_of_eval_eq_zero` (the integer ring is integrally closed) *(proposed)*
+
+- **Change.** Move it into `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean`. It is
+  stated for the relation, so it could also be stated as
+  `IsIntegrallyClosedIn 𝒪[L] L`-style API.
+- **Retires here.** The helper in `Foundations/Basic.lean`.
+- **Status.** Not opened.
