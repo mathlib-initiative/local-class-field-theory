@@ -203,36 +203,56 @@ $\OO_K$ is a discrete valuation ring; a uniformiser has valuation $1$.
 \begin{definition}[Extension of the valuation to a finite extension]
 \label{def:extension-valuation}
 \lean{LocalField.valuativeRelOfFinite, LocalField.valuativeExtension_valuativeRelOfFinite, ValuativeExtension.hasExtension_valuation}
+\leanok
 \uses{def:local-field}
 For a finite extension $L/K$ there is a valuative relation on $L$ extending that of $K$
 (the one given by $|x|_L = |\Nm_{L/K}(x)|_K^{1/[L:K]}$); that it extends the relation of $K$ is
 \texttt{valuativeExtension\_valuativeRelOfFinite}. Any valuative extension $K\to L$ makes the
 canonical valuation of $L$ an extension of that of $K$ (\texttt{Valuation.HasExtension}), which
 provides Mathlib's algebra $\OO_K\to\OO_L$.
+In Lean, $x\le_v y$ is \emph{defined} as $\Nm_{L/K}(x)\le_v\Nm_{L/K}(y)$ (the exponent
+$1/[L:K]$ is common to both sides). The ultrametric inequality comes from Mathlib's spectral norm
+$\|\cdot\|_{sp}$ on $L$ (for the complete absolute value of $K$ given by its rank-one
+valuation): it is a nonarchimedean multiplicative norm with
+$\|x\|_{sp}^{[L:K]} = |\Nm_{L/K}(x)|_K$ (\texttt{spectralNorm\_pow\_finrank},
+\texttt{LocalField.exists\_spectralNorm\_of\_finite}).
 \end{definition}
 
 \begin{theorem}[Uniqueness of the extension]
 \label{thm:extension-valuation-unique}
 \lean{LocalField.valuativeRel_eq_valuativeRelOfFinite, LocalField.algEquiv_vle_iff}
+\leanok
 \uses{def:extension-valuation}
 Any valuative relation on a finite extension $L$ of $K$ extending that of $K$ equals
 $\mathtt{valuativeRelOfFinite}$. In particular every $K$-automorphism of $L$ preserves it:
 $\sigma x\le_v\sigma y\iff x\le_v y$ (\texttt{algEquiv\_vle\_iff}).
 \end{theorem}
 \begin{proof}
+\leanok
 $K$ is complete; all extensions of a complete absolute value to a finite extension agree.
+Concretely, let $\le_R$ extend $\le_v$ of $K$; it suffices that $u\le_R 1\iff\|u\|_{sp}\le 1$.
+If $\|u\|_{sp}\le 1$, the minimal polynomial of $u$ has coefficients in $\OO_K$ (Hensel, via
+the spectral value), so $u$ is integral over $\OO_K$ and $u\le_R 1$
+(\texttt{ValuativeRel.vle\_one\_of\_eval\_eq\_zero}). Conversely if $u\le_R 1$ but
+$\|u\|_{sp}>1$, pick $\pi\in K$ with $0<|\pi|<1$ and $m$ with $\|u^{-1}\|_{sp}^m<|\pi|$;
+then $u^{-m}\le_R\pi$ and $u^m\le_R 1$ give $1\le_R\pi$, contradicting $|\pi|<1$. Galois
+invariance follows since $\Nm_{L/K}\circ\sigma=\Nm_{L/K}$.
 \end{proof}
 
 \begin{theorem}[Finite extensions of local fields are local fields]
 \label{thm:finite-ext-local-field}
 \lean{LocalField.isNonarchimedeanLocalField_of_finite}
+\leanok
 \uses{def:extension-valuation, thm:extension-valuation-unique}
 Let $L/K$ be finite, equipped with the extended valuation and its valuation topology. Then $L$ is
 a nonarchimedean local field, and the inclusion $K \to L$ is a valuative extension.
 \end{theorem}
 \begin{proof}
-$L$ is a finite-dimensional normed $K$-vector space, hence locally compact; the value group
-is nontrivial since it contains that of $K$.
+\leanok
+$L$ is a finite-dimensional normed $K$-vector space (spectral norm), hence locally compact; the
+spectral-norm topology is the valuation topology of the extended relation, since
+$x\le_v y\iff\|x\|_{sp}\le\|y\|_{sp}$. The value group is nontrivial since it contains
+that of $K$.
 \end{proof}
 
 \begin{definition}[Ramification index and inertia degree of a prime]
