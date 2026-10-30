@@ -36,7 +36,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, worker merge of `main` (after `lcft-20-integer-galois-action`) into the
+*Last synced: 2026-10-30, re-verified by the reviewer at `ad20ec5` (dashboard regenerates
+byte-identically); originally synced at the worker merge of `main` (after `lcft-20-integer-galois-action`) into the
 `lcft-16-layer-coeff-iso` branch; dashboard regenerated on the merged tree. Census 66 = 71 on the
 pre-merge base − 2 (lcft-20, Unramified.Basic 12 → 10, already on `main` at 69) − 3 (lcft-16, the three
 layer-bridge `IsIso` sorries; Foundations.Layers 5 → 2). Baseline tightened to 66 with
@@ -3582,6 +3583,40 @@ consistent.
 
 **Merge note.** Land now — the merge into local `main` is clean and the generated files already
 hold their merged values. A seventh re-merge of a 16-line diff buys nothing.
+
+### 2026-10-30 — task lcft-16-layer-coeff-iso, re-review after the merge of `main` through lcft-20 (verdict approve)
+
+**Scope.** Worker merge commit `ad20ec5` merges local `main` = `8c5e8ed` (after
+`lcft-20-integer-galois-action`) into the approved branch `9612557` + ledger commit `a1c27d3`.
+`origin/main` (`bdc7e05`) is stale, so the review diffed against local `main`. Against `main` the
+branch still touches only `Foundations/Layers.lean`, the `thm:layer-coeff-iso` node, the task file,
+the baseline (69 → 66), `SUMMARY.md`, `annotations.json` (the `convert` key) and this file.
+`git diff 9612557 HEAD` shows the merge brought in only `main`'s already-approved lcft-20 content
+(`Unramified/Basic.lean`, its task file, its three `\leanok`s, its ledger entries).
+`Foundations/Layers.lean` is byte-identical to the approved version. The worker's conflict
+resolution in this file (mirror re-sync and the Part II lessons kept) is accurate, and no conflict
+markers remain.
+
+**Gate.** Re-run by the reviewer on `ad20ec5`: `LOCAL-CFT GATE PASS`. The axiom sweep scanned 364
+decls, and 76 reach `sorryAx`, none of them lcft-16's. Anchoring and naming are OK, with 64
+standard-linter notices on own modules. Census 66 = baseline 66. Regenerating the dashboard leaves
+no diff, and the mirror matches `SUMMARY.md` (66 sorries / 11 files; strict 0; soft 6 = Layers 4 ·
+Galois 2).
+
+**Faithfulness, stack, copying, genuineness.** These are unchanged since the turn-2 approval and
+were re-checked against the node text. The three bridge isos keep their pinned types. Each `IsIso`
+comes from `isIso_map_of_mulEquiv`, applied to the real group iso (`layerMulEquiv` /
+`normalAutEquivQuotient`) and the bijective explicit coefficient inclusion. The coefficients are
+CFT_clean's `layerCoeff`/`Rep.quotientToInvariants`. Nothing was copied and there is no Lubin–Tate
+content.
+
+**Minor (not blocking).** The task `notes:` still say "No new tracked debt", but the task adds one
+annotated soft `convert`. Purely bookkeeping.
+
+**Debt.** Added: 0. Removed: 0. **Net delta of this re-review: strict 0 → 0, soft 6 → 6.** For the
+whole task against `main`: strict 0 → 0, soft 5 → 6 (+1, the annotated `convert` in
+`isIso_map_of_mulEquiv`, which has a measured `exact` replacement and is still open as a worker
+follow-up). Frontier **69 → 66** (−3, Foundations.Layers 5 → 2).
 
 ---
 
