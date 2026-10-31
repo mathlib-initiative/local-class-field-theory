@@ -1304,6 +1304,7 @@ sequence and multiplicativity give $h(L^\times) = h(\OO_L^\times)\,h(\Z) = n$.
 \begin{theorem}[The cyclic case]
 \label{thm:h2-card-cyclic}
 \lean{LocalField.natCard_H2_units_of_isCyclic}
+\leanok
 \uses{thm:herbrand-units, thm:hilbert90, thm:cyclic-periodicity}
 If $L/K$ is cyclic (\texttt{[IsCyclic Gal(L/K)]}), $|H^2(\Gal(L/K),L^\times)| = [L:K]$. The
 statement involves only \texttt{groupCohomology} for the \texttt{Group} structure. The proof
@@ -1311,6 +1312,7 @@ switches to \texttt{IsCyclic.commGroup} (Remark~\ref{rem:lean-conventions}) to a
 and the Herbrand quotient.
 \end{theorem}
 \begin{proof}
+\leanok
 $|H^2| = |\hat H^0| = h(L^\times)\,|\hat H^{-1}| = h(L^\times)\,|H^1| = n$ by periodicity and
 Hilbert 90.
 \end{proof}

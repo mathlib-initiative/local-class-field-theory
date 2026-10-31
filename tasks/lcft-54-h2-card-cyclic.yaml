@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-54-h2-card-cyclic
 title: "Node 4: |H²(Gal(L/K), Lˣ)| = [L:K] for L/K cyclic"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-53-herbrand-units
@@ -80,3 +80,19 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (lcft-54): proved `LocalField.natCard_H2_units_of_isCyclic` axiom-clean
+  (propext, Classical.choice, Quot.sound). Route: under `IsCyclic.commGroup` and a local
+  `Fintype.ofFinite` (CFT_clean's Tate API binds `Fintype` via `Fintype.ofFinite`), periodicity
+  `groupCohomology.tateCohomology_periodic_iso` gives Ĥ² ≅ Ĥ⁰ and Ĥ¹ ≅ Ĥ⁻¹;
+  `TateCohomology.tateCohomologyIsoGroupCohomology` identifies Ĥ¹, Ĥ² with H¹, H²; Hilbert 90
+  (`groupCohomology.H1ofAutOnUnitsUnique`) gives |Ĥ⁻¹| = 1; then `herbrandG_units` gives
+  |Ĥ⁰| = [L:K]. Census 34 → 33. Blueprint node thm:h2-card-cyclic marked \leanok. Correction: the
+  first submission (9e394be) was NOT debt-free: it added one soft `change` in `hH1` (restating the
+  periodicity degree `-1 + 2 * 1` as `((1 : ℕ) : ℤ)`) plus a fragile `rw …; rfl` closer in `hH2`
+  (dashboard soft 17 → 18).
+  Revision (reviewer request_changes, turn 2): replaced `hH2`/`hH1` with the reviewer-verified
+  `≪≫` compositions (`e2.symm ≪≫ tateCohomologyIsoGroupCohomology A 2`,
+  `e1.symm ≪≫ tateCohomologyIsoGroupCohomology A 1`), which let `≪≫` check the degree defeq;
+  no `change`/`rfl` remains. Soft count back to 17 (InvariantMap.Order 6 → 5); the annotation key
+  `InvariantMap.Order::change::natCard_H2_units_of_isCyclic` was deleted. Net debt for this task:
+  strict 0, soft 0. Census 33 = baseline; gate PASS.

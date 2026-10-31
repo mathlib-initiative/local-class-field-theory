@@ -789,8 +789,30 @@ theorem herbrandG_units [IsGalois K L] [IsCyclic Gal(L/K)] :
 /-- **The cyclic case**: for `L / K` cyclic, `|H²(Gal(L/K), Lˣ)| = [L : K]`. -/
 -- blueprint: thm:h2-card-cyclic
 theorem natCard_H2_units_of_isCyclic [IsGalois K L] [IsCyclic Gal(L/K)] :
-    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) = finrank K L :=
-  sorry
+    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) = finrank K L := by
+  let := IsCyclic.commGroup (α := Gal(L/K))
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(L/K))
+  -- CFT_clean's Tate API binds `Fintype` through `Fintype.ofFinite`.
+  let : Fintype Gal(L/K) := Fintype.ofFinite _
+  -- `h(Lˣ) = |Ĥ⁰| / |Ĥ⁻¹| = [L : K]`.
+  have h := herbrandG_units K L
+  set A := Rep.ofAlgebraAutOnUnits K L
+  have hχ := groupCohomology.span_chi0 σ hσ
+  -- Periodicity: `Ĥ² ≅ Ĥ⁰` and `Ĥ¹ ≅ Ĥ⁻¹`.
+  obtain ⟨e2⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ hχ A 0 1
+  obtain ⟨e1⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ hχ A (-1) 1
+  -- In positive degrees Tate cohomology is group cohomology.
+  have hH2 : Nat.card (groupCohomology A 2) = Nat.card (tateCohomology A 0) :=
+    Nat.card_congr (e2.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv |>.symm
+  -- Hilbert 90: `Ĥ⁻¹ ≅ Ĥ¹ = H¹ = 0`.
+  have hH1 : Nat.card (tateCohomology A (-1)) = 1 :=
+    (Nat.card_congr (e1.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv).trans
+      (Nat.card_unique (α := groupCohomology.H1 A))
+  rw [groupCohomology.herbrandG, hH1, Nat.cast_one, div_one] at h
+  rw [hH2]
+  exact_mod_cast h
 
 /-- For `L / K` finite Galois, `|H²(Gal(L/K), Lˣ)|` divides `[L : K]`. -/
 -- blueprint: thm:h2-card-dvd
