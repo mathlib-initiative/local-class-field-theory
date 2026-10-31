@@ -36,16 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-58 branch head `02dbb72` (worker
-commit `3c4bcce` + revision `02dbb72` on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
-branch tree and is byte-identical to the committed `SUMMARY.md`. Census 18 = 21 on `main` − 3
-(lcft-58: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_eq_invUnramified`; InvariantMap.Basic
-8 → 5). Baseline 18. Soft 20 = 20 on `main` (lcft-58 adds no scanned marker). Modules scanned: 17
-(root aggregator + 16 content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-71 branch head `9573a7a` (one
+worker commit on `main` = `364c35a`, through lcft-58, census 18). The dashboard was regenerated on
+the branch tree and is byte-identical to the committed `SUMMARY.md`. Census 17 = 18 on `main` − 1
+(lcft-71: `inv_res`; Compatibility 4 → 3). Baseline 17. Soft 20 = 20 on `main` (lcft-71 adds no
+scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 18 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 4 | n/a |
+| sorries (frontier) | 17 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -233,6 +232,32 @@ Existing callers are unaffected, because `IsSepClosure K Ω` still gives `IsSepC
 delete the four `_of_isAlgClosed` copies. This is a cross-node edit (it touches
 `thm:unramified-of-degree`'s decls), so it is a follow-up task and not an lcft-58 fix. The scanner
 does not count it, so it is tracked here.
+
+**Unscanned debt (duplicated proof boilerplate, lcft-58 → lcft-71).** Two in-proof blocks are now
+copied between `inv_eq_invUnramified_of_inf_eq` (`InvariantMap/Basic.lean`) and
+`inv_res_of_inf_eq` / `inv_res` (`Compatibility.lean`). `inv_inf` (node 6, still sorried) will
+need both again.
+- *The `Kₙ`-splitting `obtain`* (6 lines: a type-ascribed `obtain ⟨y, hy⟩ : … ∈ LinearMap.range …`,
+  then `rw [range_galoisUnitsMap_unramifiedCompositum]; exact ⟨x, rfl⟩`). **Reviewer-verified
+  one-liner** (scratch copy of `Compatibility.lean`, `lake env lean` with the lakefile options, no
+  new warnings): `obtain ⟨y, hy⟩ := (range_galoisUnitsMap_unramifiedCompositum K L).ge ⟨x, rfl⟩`.
+  The same replacement applies verbatim at the lcft-58 site. Not requested at lcft-71, because the
+  pattern copies the lcft-58 block that was approved. Apply it in the next task that touches either
+  decl (e.g. lcft-70 `inv_inf`).
+- *The compositum-of-two-subfields setup* (`f₁, f₂, C := f₁.fieldRange ⊔ f₂.fieldRange, g₁, g₂`,
+  two `Algebra` lets, four `IsScalarTower`s, `FiniteDimensional`, the four
+  `valuativeRelOfFinite`/`topologicalSpace`/`isNonarchimedeanLocalField_of_finite`/
+  `valuativeExtension_valuativeRelOfFinite` lines, and `hsup` via
+  `IntermediateField.sup_fieldRange_eq_top`). It is about 20 lines, in
+  `invUnramified_eq_of_galoisUnitsMap_eq` and `inv_res_of_inf_eq`. **Where the difficulty lies:**
+  the block installs *local* instances (`Algebra K' C`, `ValuativeRel C`, …) that later steps
+  consume, so it cannot just become a lemma. The retirement is a named
+  `LocalField.compositum (f₁ : A →ₐ[K] E) (f₂ : B →ₐ[K] E) : IntermediateField K E` with
+  `Algebra A`/`Algebra B` instances and the tower lemmas declared once, plus a
+  `theorem IsUnramified.compositum` packaging `IsUnramified.sup` + `sup_fieldRange_eq_top`. The
+  `ValuativeRel` on it stays a `let` (it is extended from a chosen base, and `valuativeRelOfFinite`
+  is not canonical), but that part is only four lines. This cross-node refactor is a follow-up
+  task, not an lcft-71 fix.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -7299,6 +7324,44 @@ needs a local `have`.
 `*_unramifiedOfDegree_of_isAlgClosed` lemmas) stays open with its retirement path (relax the
 `MaximalUnramified` originals to `[IsSepClosed Ω]`). **Net delta vs `main@190114f`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5). `annotations.json`: unchanged.
+
+### 2026-10-31 — task lcft-71-inv-res (review of `9573a7a`; verdict approve)
+
+**Scope.** Diff `main@364c35a...9573a7a` (one commit). Lean: `Compatibility.lean` only (+85/−2).
+- `LocalField.inv_res` (pinned; signature byte-unchanged) is proved. It splits `x` by `Kₙ` inside
+  `N = LKₙ` (`range_galoisUnitsMap_unramifiedCompositum`) and applies the new helper.
+- New helper `LocalField.inv_res_of_inf_eq`, anchored in `thm:inv-res`'s `\lean{}`. Given a
+  splitting datum `infl_{L→N} x = infl_{M→N} y` with `M / K` unramified, it builds the compositum
+  `C = K'M ⊆ N`. `C / K'` is unramified by `IsUnramified.sup`. Two passes of `galoisUnitsMap_comp`
+  give `infl_{L→N}(res x) = infl_{C→N}(map y)` over `K'`. The proof concludes with
+  `inv_eq_invUnramified_of_inf_eq` (over `K'`, then over `K`) and `invUnramified_galoisUnitsMap`.
+  This is exactly the blueprint sketch, with `N`, `M` general instead of `LKₙ`, `Kₙ`.
+- Blueprint: `thm:inv-res` gets `\leanok` (statement and proof), and its `\lean{}` list gains the
+  helper. `\uses{}` is unchanged and already covers every node used.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. Census 17 ≤ baseline 17. Anchoring and
+naming are OK. The own-module notices are all `declaration uses 'sorry'`, and there is no linter
+warning on the new code. `generate.py` leaves `SUMMARY.md` byte-identical. A scratch
+`#print axioms` on `inv_res`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq` and
+`invUnramified_galoisUnitsMap` gives `[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.** Statement faithfulness: PASS (`inv_res` is unchanged; `galoisUnitsMap K K' L L` is
+`res`; the helper's hypotheses are exactly the characterisation's splitting datum). Stack: PASS.
+Copying / Lubin–Tate: PASS. Genuineness: PASS (no sorried or over-strong dependency, and the
+unramified input `invUnramified_galoisUnitsMap` is the proved node-5 lemma). Quality: PASS. The
+proof has no `erw`, no `set_option` and no mid-proof `simp`, and every scalar tower is
+`IsScalarTower.of_algebraMap_eq`. The duplicated boilerplate is recorded as an unscanned item in the
+dashboard-mirror section, with a reviewer-verified one-liner for the `Kₙ`-splitting `obtain`.
+
+**Lesson (Part II candidate).** To pull an element out of a range equality
+`range f = range g` at `g x`, use `(h.ge ⟨x, rfl⟩ : ∃ y, f y = g x)`, i.e.
+`obtain ⟨y, hy⟩ := h.ge ⟨x, rfl⟩`. Don't restate the membership with a type ascription and
+`rw [h]`.
+
+**Debt added:** strict 0, soft 0 (scanned). Unscanned: the duplicated `Kₙ`-splitting and
+compositum blocks (see above). **Removed:** none. **Net delta vs `main@364c35a`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 18 → 17 (−1, Compatibility 4 → 3). `annotations.json`: unchanged (no
+new scanned marker).
 
 ---
 
