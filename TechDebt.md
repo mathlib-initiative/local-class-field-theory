@@ -36,9 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-72 worker at the merge of `main` (through lcft-91, census 10)
-into the approved lcft-72 branch `d37cb1d`; dashboard regenerated on the merged tree (to be
-re-verified by the reviewer). Census 8 = 10 on `main` − 2 (lcft-72: `layerInv_inf`,
+*Last synced: 2026-10-31 by the reviewer at the lcft-72 post-merge re-review of `acc1726` (the
+worker's merge of `main@075d185`, through lcft-91, census 10, into the approved lcft-72 branch
+`f7e15a8`/`d37cb1d`). The reviewer re-ran the full gate and regenerated the dashboard on the merged
+tree: byte-identical, worktree clean. Census 8 = 10 on `main` − 2 (lcft-72: `layerInv_inf`,
 `layerInv_res`; Compatibility 2 → 0). Baseline 8. Soft 20 = 20 on `main` + 0. Modules scanned: 17
 (root aggregator + 16 content modules; 2 carry sorries).*
 
@@ -237,6 +238,44 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
+
+**Unscanned debt (a re-proved CFT_clean lemma and a non-standard name, lcft-72; open, sent back).**
+Found at the post-merge re-review of `acc1726`. The Lean there is byte-identical to the approved
+`d37cb1d`; both earlier lcft-72 reviews missed these two points.
+- `LocalClassFieldTheory.Compatibility` · `layerInv_res`: the local
+  `have hcast : ∀ {m n : ℕ} (h : m = n) (y : cyclicTarget m), ((h ▸ y : cyclicTarget n) : QModZ) = y`
+  (4 lines, `rintro m n rfl y; rfl`) re-proves CFT_clean's public
+  `ClassFieldTheory.coe_cyclicTarget_cast` (`AxiomsSubstrate.lean`, next to `coe_cyclicMul`), which
+  has the same statement. **Reviewer-verified removable** (scratch copy of `Compatibility.lean`,
+  `lake env lean` with the lakefile options: no warnings; `#print axioms LocalField.layerInv_res` =
+  `[propext, Classical.choice, Quot.sound]`). Delete `hcast` and rewrite with
+  ```lean
+  apply Subtype.ext
+  rw [coe_cyclicMul, coe_cyclicTarget_cast, coe_layerInv K V W hWV,
+    coe_layerInv K U W (hWV.trans hVU), SeparableClosure.layerCohH2UnitsIso_res K U V W hWV hVU x]
+  ```
+  The closing `exact` is unchanged.
+- `LocalClassFieldTheory.Compatibility` · `coe_layerInv` states `(layerInv K U V hVU x : QModZ) = …`,
+  the value at `x` of an equivalence into a subtype. Mathlib names that shape `coe_<e>_apply`
+  (`LinearEquiv.coe_ofEq_apply`), and so does this repo (`coe_invUnramified_apply`,
+  `coe_invOfRangeEq_apply`, `coe_frobenius_unramifiedOfDegree_apply`). Rename it
+  `coe_layerInv_apply`, and update the `\lean{}` list of `def:layer-inv` and the four call sites
+  (reviewer-verified in the same scratch, axiom-clean; one `rw` line then needs reflowing to 100
+  columns).
+- *Not requested (design follow-up):* the fixed-field instance telescope (`fixedFieldAlgebra`,
+  `finiteDimensional_fixedField`, `valuativeRelOfFinite`, `ValuativeRel.topologicalSpace`,
+  `isNonarchimedeanLocalField_of_finite`, `isGalois_fixedField_of_normal`) is now spelled out four
+  times in `Compatibility.lean`: in the body of `layerInv`, the statement of `coe_layerInv`, and the
+  proofs of `layerInv_inf` and `layerInv_res` (the last two add `W` lines). This is not the lcft-70
+  overfield wiring below; it is a separate pattern. **Where the difficulty lies:** the relation on
+  `F_U` is the *chosen* `valuativeRelOfFinite K F_U`. A global instance on `↥(fixedField ↑U)` would
+  be non-canonical: it would form a diamond with any relation Mathlib later gives intermediate
+  fields. The proofs also pass a second relation explicitly on the same kind of carrier
+  (`valuativeRelOfFinite F_U F_V` on `F_V` in `layerInv_res`, for the uniqueness argument). The fix
+  is a type synonym that carries the local-field instances once (e.g. a `def`
+  `SeparableClosure.layerField K U := fixedField U`), or one bundled structure threaded through
+  `layerCohH2UnitsIso`. Either touches the lcft-16/17 bridge statements, so it is a cross-node
+  follow-up task, not an lcft-72 fix.
 
 **Unscanned debt (duplicated repo content, lcft-58).** The four `LocalField.*_unramifiedOfDegree_of_isAlgClosed`
 lemmas (`isSplittingField_`, `finrank_`, `isGalois_`, `isUnramified_`; `InvariantMap/Basic.lean`)
@@ -468,6 +507,21 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `groupCohomology.tateTrivial_of_groupCohomology_vanishing` (positive-degree vanishing on every
   subgroup ⇒ `TateTrivial`, all `q : ℤ`), `groupCohomology.tateTrivial_of_isInduced`,
   `groupCohomology.tateTrivial_of_twoConsecutiveDegrees`, `cohomologicallyTrivial_iff_tateTrivial`.
+- **The cyclic-target API already exists, so do not re-prove it (lcft-72).** It lives in
+  `CFT/NumberTheory/ClassFieldTheory/ClassFormations/AxiomsSubstrate.lean`:
+  - `coe_cyclicMul`: `↑(cyclicMul a q _ _ x) = a • ↑x`;
+  - `coe_cyclicTarget_cast`: `↑(h ▸ t) = ↑t` along an index equality `m = n`, which is the
+    `res_square` cast;
+  - `cyclicTarget_cast_cast`, `cyclicTarget_dvd_le` and `cyclicMul_surjective`.
+
+  There is no `coe_cyclicIncl`. Because `cyclicIncl` is `@[implicit_reducible]`,
+  `rw [cyclicIncl, AddSubgroup.coe_inclusion]` unfolds it. To compare the two sides of
+  `inf_square`/`res_square`, apply `Subtype.ext` and rewrite both sides to `ℚ/ℤ` values with these
+  lemmas. CFT_clean's own `invMap_cor_square` does this in a single
+  `simp only [cyclicIncl, AddSubgroup.coe_inclusion, coe_cyclicMul, coe_cyclicTarget_cast, …]`.
+  Before you write a local cast or coercion lemma about `cyclicTarget`, grep that file. CFT_clean
+  itself still carries two private copies, `coe_cyclicTarget_cast_res` and
+  `coe_cyclicTarget_cast_defl`. They are CFT_clean's debt, not a pattern to copy.
 - **Proving `TateTrivial` from an explicit induced structure (lcft-33, `69f0a77`).** The shape
   that worked for `IsGalois.tateTrivial_ofAlgebraAut`, with no `change`/`erw`/flag:
   `groupCohomology.tateTrivial_of_isInduced ⟨Rep.trivial ℤ G A, ⟨Rep.mkIso (.mk e fun g ↦ ?_)⟩⟩`,
@@ -7751,6 +7805,67 @@ sorry-free). `annotations.json`: net unchanged vs `main` (the transient key was 
 `isGalois_fixedField_of_normal`). This is the same "overfield wiring" pattern already flagged in
 the dashboard-mirror section. It is a candidate for a shared `SeparableClosure` instance bundle
 when that extraction lands.
+
+### 2026-10-31 — task lcft-72-layer-inv-squares (post-merge re-review of `acc1726`; verdict request_changes)
+
+**Scope.** Worker merge commit `acc1726` merges `main@075d185` (through lcft-91, census 10) into
+the approved lcft-72 branch (`d37cb1d` + ledger `f7e15a8`). There were conflicts only in this
+ledger and the generated `SUMMARY.md`. `Compatibility.lean` is byte-identical to `d37cb1d`
+(`git diff d37cb1d acc1726 -- LocalClassFieldTheory/Compatibility.lean` is empty), and the blueprint
+auto-merged. Against `d37cb1d`, everything the merge brings in is lcft-91's (`Reciprocity.lean`,
+`thm:finite-local-reciprocity`, its task file). Against `main`, the branch changes
+`Compatibility.lean` (+103/−4), `content.tex` (`def:layer-inv`, `thm:layer-inv-inf`,
+`thm:layer-inv-res`), `SUMMARY.md`, baseline 10 → 8, the task file and this ledger. The worker's
+ledger resolution kept both sides (lcft-91's entries first, then lcft-72's). The reviewer checked it
+against both parents and nothing was dropped.
+
+**Gate.** Re-run in full by the reviewer on `acc1726`: `LOCAL-CFT GATE PASS`. Census 8 ≤ baseline
+8. The dashboard is fresh and agrees (8), and the aggregator is OK. `AXIOM SWEEP PASS — 724 project
+decls scanned, 8 use sorryAx`. Anchoring and naming are OK. There are 8 own-module notices, all
+`declaration uses 'sorry'` (InvariantMap.Basic 1, Reciprocity 7). `generate.py` leaves `SUMMARY.md`
+byte-identical, and the worktree is clean. A scratch `#print axioms` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for each of `LocalField.layerInv`, `coe_layerInv`,
+`layerInv_inf`, `layerInv_res`, `inv_inf` and `inv_res`. So the `\leanok` marks on `def:layer-inv`,
+`thm:layer-inv-inf` and `thm:layer-inv-res` still hold.
+
+**Checks.**
+- Faithfulness: PASS (unchanged since `d37cb1d`). `layerInv_inf` and `layerInv_res` are
+  byte-identical to the scaffold. They are `FormationModule.inf_square`/`res_square` at
+  `A := SeparableClosure.unitsRep K`, `inv := layerInv K` and
+  `index_ne_zero := SeparableClosure.layerIndex_ne_zero K`, including the
+  `layerIndex_mul hWV hVU ▸` cast. `coe_layerInv` is the `rfl` unfolding of `def:layer-inv`.
+- Stack, copying, genuineness: PASS.
+- Quality: FAIL. There are two small, reviewer-verified fixes, both missed by the two earlier
+  reviews:
+  (a) the local `hcast` in `layerInv_res` re-proves CFT_clean's
+  `ClassFieldTheory.coe_cyclicTarget_cast`. This corrects the two earlier lcft-72 entries, which
+  called `hcast` the right way to remove the cast. It duplicates an existing API lemma;
+  (b) `coe_layerInv` should be `coe_layerInv_apply` (Mathlib `coe_ofEq_apply`; repo
+  `coe_invUnramified_apply`, `coe_invOfRangeEq_apply`).
+  Both are in the mirror item above, with the verified replacement. One scratch copy with both
+  applied compiles with no warnings. In it, `#print axioms` on `coe_layerInv_apply`, `layerInv_inf`
+  and `layerInv_res` gives `[propext, Classical.choice, Quot.sound]`. A negative control (an unknown
+  identifier in place of `coe_cyclicTarget_cast`) fails, which shows the scratch does elaborate the
+  proof bodies.
+- Measured, not requested: `hRV ▸ valuativeExtension_valuativeRelOfFinite _ _` does **not** replace
+  the 8-line `ValuativeExtension F_U F_V` block. `▸` fails ("does not contain the expected result
+  type"), because the relation is an implicit instance argument of the expected type. The worker's
+  `@ValuativeExtension … (valuativeRelOfFinite F_U F_V) _` followed by `rw [hRV] at h` is the right
+  shape here.
+
+**Lessons.**
+- Before writing a local lemma about CFT_clean's cyclic targets, grep `AxiomsSubstrate.lean`
+  (Part II "Reusing CFT_clean's abstract core", new bullet).
+- `▸` cannot transport a Prop-valued class across an equality of the *instance* (here two
+  `ValuativeRel` structures). State the class with `@` and the explicit structure, then
+  `rw [h] at this`.
+- A post-merge re-review re-reads the whole contribution, not only the merge delta. Both findings
+  here were in code that had already been approved.
+
+**Debt added:** none scanned (strict 0, soft 0). Unscanned: +1 open item (the `hcast` duplicate and
+the name), sent back. **Removed:** none. **Net delta vs `main@075d185`:** strict 0 → 0, soft 20 → 20.
+**Frontier:** 10 → 8 (−2, Compatibility 2 → 0; the module is sorry-free). `annotations.json`:
+unchanged (net 0 keys vs `main`).
 
 ---
 
