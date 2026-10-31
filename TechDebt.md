@@ -37,7 +37,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
 *Last synced: 2026-10-31 by the lcft-54 worker at its merge of local `main` (through lcft-25,
-census 29) into the approved lcft-54 branch `adb48ae`; dashboard regenerated on the merged tree.
+census 29) into the approved lcft-54 branch `adb48ae`; dashboard regenerated on the merged tree;
+re-verified byte-identical by the lcft-54 reviewer at `16962e2`.
 Census 28 = 29 on `main` − 1 (lcft-54, InvariantMap.Order 2 → 1). Baseline 28. Soft 17 = 17 on
 `main` + 0. Modules scanned: 17 (root aggregator + 16 content modules; 6 carry sorries).*
 
@@ -6303,6 +6304,26 @@ re-synced, both Part III log sides kept, main's lcft-25 entries first), `dashboa
 `sorry_census.py --set-baseline` → 28).
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0,
 soft 17 → 17. **Frontier:** 29 → 28 (−1, lcft-54, `InvariantMap.Order` 2 → 1).
+
+### 2026-10-31 — task lcft-54-h2-card-cyclic, re-review after the merge of `main` through lcft-25 (verdict approve)
+
+**Scope.** Branch head `16962e2` (worker merge of `main` = `65aa64e` into the approved `adb48ae`).
+`git diff origin/main...HEAD -- LocalClassFieldTheory` is exactly the approved body of
+`LocalField.natCard_H2_units_of_isCyclic` (the `≪≫` revision, no `change`, no `rfl` closer);
+`content.tex` adds `\leanok` ×2 to `thm:h2-card-cyclic`; baseline 29 → 28; `annotations.json`
+unchanged vs `main` (the transient lcft-54 key was added and deleted on the branch, net 0).
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS` (618 decls swept, 37
+reach `sorryAx`; census 28 ≤ baseline 28; anchoring and naming OK; 26 standard-linter notices).
+`#print axioms`: `natCard_H2_units_of_isCyclic` and `herbrandG_units` both
+`[propext, Classical.choice, Quot.sound]`. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness, quality: PASS (unchanged from the
+`61e03a2` approval). Worker's mirror re-sync and merge log entry checked against the regenerated
+dashboard: correct.
+
+**Debt added:** none. **Debt removed:** none. **Net delta vs `main@65aa64e`:** strict 0 → 0,
+soft 17 → 17. **Frontier:** 29 → 28 (−1, `InvariantMap.Order` 2 → 1).
 
 ---
 
