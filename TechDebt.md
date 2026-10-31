@@ -36,12 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-91 branch head `3f5934d` (worker
+*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-91 branch head `c8c57f9` (worker
 commit on `main` = `475bf7a`, through lcft-59, census 14). The dashboard was regenerated on the
 branch tree and is byte-identical to the committed `SUMMARY.md`. Census 12 = 14 on `main` − 2
-(lcft-91: both sorries of `normResidueMulEquiv`; Reciprocity 9 → 7). Baseline 12. Soft 21 = 20 on
-`main` + 1 (lcft-91: `Reciprocity::change::normResidueMulEquiv`, annotated `removable:true`, sent
-back). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
+(lcft-91: both sorries of `normResidueMulEquiv`; Reciprocity 9 → 7). Baseline 12. Soft 20 = 20 on
+`main` + 0 (lcft-91's transient `Reciprocity::change::normResidueMulEquiv` was retired in the
+revision; annotation key deleted). Modules scanned: 17 (root aggregator + 16 content modules; 3
+carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -54,18 +55,17 @@ back). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorrie
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 21 | 9 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 · Reciprocity 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty-one sites, all annotated in
-`dashboard/annotations.json`. Newest (lcft-91, `3f5934d`; open, sent back):
-- `LocalClassFieldTheory.Reciprocity::change::normResidueMulEquiv` (1 site). In the surjectivity
-  half, `change (finiteRec _ _ _ hγ).hom ((groupCohomology.H0Iso _).inv.hom (ι …)) = _` only unfolds
-  the `let`-bound composite `rec_L`, so that `rw [hι, hw, ModuleCat.inv_hom_apply]` can fire.
-  **Reviewer-verified removable** (scratch copy, lakefile options, no new warnings): state `hrec`
-  directly in the unfolded form (`have hrec : (finiteRec _ _ (isClassModule_units K L) hγ).hom
-  ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) = Additive.ofMul a`,
-  same `rw`/`exact hh`), and keep `exact congrArg Additive.toMul hrec`. The closing `exact`
-  absorbs the `rec_L` unfolding. Sent back (lcft-91 `request_changes`).
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
+`dashboard/annotations.json`.
+- *Retired (lcft-91 revision, `c8c57f9`):* `LocalClassFieldTheory.Reciprocity::change::normResidueMulEquiv`
+  (1 site). In the surjectivity half, the `change` only unfolded the `let`-bound composite `rec_L`
+  so that `rw [hι, hw, ModuleCat.inv_hom_apply]` could fire. The revision applied the
+  reviewer-verified fix: `hrec` is stated directly in the unfolded form
+  `(finiteRec _ _ (isClassModule_units K L) hγ).hom ((groupCohomology.H0Iso _).inv.hom (ι …)) =
+  Additive.ofMul a`, and the closing `exact congrArg Additive.toMul hrec` absorbs the `let`.
+  Annotation key deleted.
 
 Earlier history of the soft sites (lcft-54's former transient site is retired, see the item after the
 lcft-52 list). lcft-41's first submission (`e0f989f`) added five, all in `InvariantMap.Unramified`.
@@ -7398,6 +7398,43 @@ reach `sorryAx`. Anchoring and naming are OK, and there are 12 own-module notice
 **Debt added:** soft +1 (`Reciprocity::change::normResidueMulEquiv`, annotated `removable:true`).
 **Removed:** none. **Net delta vs `main@475bf7a`:** strict 0 → 0, soft 20 → 21.
 **Frontier:** 14 → 12 (−2, Reciprocity 9 → 7). `annotations.json`: +1 key.
+
+### 2026-10-31 — task lcft-91-finite-local-reciprocity (re-review of `c8c57f9`; verdict approve)
+
+**Scope.** Revision commit `c8c57f9` (`Reciprocity.lean` +29/−12, `content.tex` `\lean{}` list,
+`SUMMARY.md`, `annotations.json` −1 key, task notes) on top of `3f5934d` and the reviewer's ledger
+commit `22fec8b`. It applies all three quality fixes from the first review:
+(a) the soft `change` in the surjectivity half of `normResidueMulEquiv` is gone (`hrec` is stated
+in the unfolded form, and the rewrite is now `rw [hι, ← hw, ModuleCat.inv_hom_apply]` because
+`generalize` orients `hw` the other way);
+(b) the helpers left `LocalField` and no longer need `omit`. They are now
+`groupCohomology.ofAlgebraAutOnUnits_norm_apply` (next to Mathlib's `norm_ofAlgebraAutOnUnits_eq`)
+and `ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff`. The `namespace
+LocalField` block is closed and reopened around them, and the `\lean{}` list and call sites are
+updated;
+(c) `obtain ⟨w, hw⟩ : ∃ w, w = … := ⟨_, rfl⟩` is replaced by `generalize hw : … = w`.
+The pinned signature of `normResidueMulEquiv` is byte-unchanged, and so is its explicit
+`finiteRec ∘ H0Iso.inv ∘ ι` map.
+
+**Gate.** Re-run by the reviewer on `c8c57f9`: `LOCAL-CFT GATE PASS`. The sweep covers 722 decls, 19 of which reach `sorryAx`, anchoring and naming are OK, and there are 12 own-module notices. `generate.py` leaves
+`SUMMARY.md` byte-identical, and the worktree is clean after regeneration.
+
+**Checks.** Faithfulness, stack, copying and genuineness: PASS, as in the first review. No statement
+changed beyond the two helper renames, and the helper types are unchanged. Quality: PASS. Two
+info-level nits do not block:
+- the blueprint proof text still cites the helper by its old short name
+  `finiteRec\_H0Iso\_inv\_eq\_zero\_iff`. The `\lean{}` list is correct; this is prose only;
+- the `ClassFieldTheory` helper takes `K` explicit (from the section `variable`) although it is
+  determined by `c`.
+Either can be folded into a later touch of the file.
+
+**Lesson (Part II candidate).** `generalize hw : e = w` replaces the
+`obtain ⟨w, hw⟩ : ∃ w, w = e := ⟨_, rfl⟩` idiom. It gives `hw : e = w`, so the later rewrite is
+`rw [← hw]` (it was `rw [hw]`).
+
+**Debt added:** none. **Removed:** soft −1 (`Reciprocity::change::normResidueMulEquiv`, added in
+`3f5934d` and retired in `c8c57f9`). **Net delta vs `main@475bf7a`:** strict 0 → 0, soft 20 → 20.
+**Frontier:** 14 → 12 (−2, Reciprocity 9 → 7). `annotations.json`: net 0 keys vs `main`.
 
 ---
 
