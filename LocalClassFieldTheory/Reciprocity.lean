@@ -60,6 +60,94 @@ theorem localReciprocityMap_eq_one_iff (x : Kˣ) :
     localReciprocityMap K x = 1 ↔ x ∈ universalNormSubgroup K :=
   sorry
 
+end LocalField
+
+namespace groupCohomology
+
+variable (K : Type) [Field K]
+
+/-- For `L / K` finite Galois and `y ∈ Lˣ`, the norm `∑_σ σ • y` of the `Gal(L/K)`-module `Lˣ`
+(`Rep.ofAlgebraAutOnUnits K L`) is `N_{L/K}(y)`, for any `Fintype` structure on `Gal(L/K)`. -/
+theorem ofAlgebraAutOnUnits_norm_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+    [IsGalois K L] [Fintype Gal(L/K)] (y : Lˣ) :
+    ((Additive.toMul ((Rep.ofAlgebraAutOnUnits K L).ρ.norm (Additive.ofMul y)) : Lˣ) : L) =
+      algebraMap K L (Algebra.norm K (y : L)) := by
+  cases Subsingleton.elim ‹Fintype Gal(L/K)› (AlgEquiv.fintype K L)
+  exact groupCohomology.norm_ofAlgebraAutOnUnits_eq y
+
+end groupCohomology
+
+namespace ClassFieldTheory
+
+variable (K : Type) [Field K]
+
+/-- The kernel of CFT_clean's `finiteRec` for the class module `Lˣ`, read on
+`Kˣ ⊆ (Lˣ)^{Gal(L/K)}`: for `v ∈ (Lˣ)^{Gal(L/K)}` the image of `x ∈ Kˣ`, `rec(v) = 0` iff
+`x ∈ N_{L/K}(Lˣ)`. -/
+theorem finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] [DecidableEq Gal(L/K)]
+    (c : groupCohomology.cocycles₂ (Rep.ofAlgebraAutOnUnits K L))
+    (hC : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits K L))
+    (hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits K L)
+      (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits K L) c))
+    (x : Kˣ) (v : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants)
+    (hv : v.1 = (Additive.ofMul (Units.map (algebraMap K L : K →* L) x) : Additive Lˣ)) :
+    (finiteRec _ c hC hγ).hom ((groupCohomology.H0Iso _).inv.hom v) = 0 ↔
+      x ∈ (Units.map (Algebra.norm K : L →* K)).range := by
+  have hinj : Function.Injective (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom :=
+    (ModuleCat.mono_iff_injective _).1 inferInstance
+  have hnorm (y : (Rep.coinvariantsFunctor ℤ Gal(L/K)).obj (Rep.ofAlgebraAutOnUnits K L)) :
+      (TateCohomology.tateH0Norm (Rep.ofAlgebraAutOnUnits K L)).hom
+        ((groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom y) =
+      (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom
+        ((TateCohomology.normCoinvariantsToInvariants (Rep.ofAlgebraAutOnUnits K L)).hom y) := by
+    have hcomp : (groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv ≫
+        TateCohomology.tateH0Norm (Rep.ofAlgebraAutOnUnits K L) =
+        TateCohomology.normCoinvariantsToInvariants (Rep.ofAlgebraAutOnUnits K L) ≫
+          (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv := by
+      rw [TateCohomology.tateH0Norm_eq_H0Iso_comp, ← Category.assoc, Iso.inv_hom_id,
+        Category.id_comp]
+    exact congrArg (fun m => m.hom y) hcomp
+  rw [← LinearMap.mem_ker, finiteRec_ker, normSubmodule, LinearMap.mem_range]
+  constructor
+  · rintro ⟨z, hz⟩
+    obtain ⟨y, hy⟩ := (ModuleCat.epi_iff_surjective
+      ((Rep.coinvariantsMk ℤ _).app (Rep.ofAlgebraAutOnUnits K L))).1 inferInstance
+        ((groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).hom.hom z)
+    have hz' : z = (groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom
+        (((Rep.coinvariantsMk ℤ _).app (Rep.ofAlgebraAutOnUnits K L)).hom y) := by
+      rw [hy, ModuleCat.inv_hom_apply]
+    rw [hz', hnorm] at hz
+    have hval := congrArg Subtype.val (hinj hz)
+    rw [TateCohomology.normCoinvariantsToInvariants_coinvariantsMk] at hval
+    refine ⟨Additive.toMul y, Units.ext <| (algebraMap K L).injective ?_⟩
+    have hx : algebraMap K L x = ((Additive.toMul (v.1 : Additive Lˣ) : Lˣ) : L) := by
+      rw [hv]; rfl
+    rw [hx, ← hval]
+    let : Fintype Gal(L/K) := Fintype.ofFinite _
+    exact (groupCohomology.ofAlgebraAutOnUnits_norm_apply K L (Additive.toMul y)).symm
+  · rintro ⟨y, rfl⟩
+    refine ⟨(groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom
+      (((Rep.coinvariantsMk ℤ _).app (Rep.ofAlgebraAutOnUnits K L)).hom (Additive.ofMul y)), ?_⟩
+    rw [hnorm]
+    congr 1
+    apply Subtype.ext
+    refine (TateCohomology.normCoinvariantsToInvariants_coinvariantsMk
+      (Rep.ofAlgebraAutOnUnits K L)
+      ((Additive.ofMul y : Additive Lˣ) : (Rep.ofAlgebraAutOnUnits K L).V)).trans ?_
+    apply Additive.toMul.injective
+    apply Units.ext
+    let : Fintype Gal(L/K) := Fintype.ofFinite _
+    refine (groupCohomology.ofAlgebraAutOnUnits_norm_apply K L y).trans ?_
+    rw [hv]
+    rfl
+
+end ClassFieldTheory
+
+namespace LocalField
+
+variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
 /-- **Finite local reciprocity** (the norm residue isomorphism): for `L / K` finite Galois,
 `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`. It is induced by CFT_clean's reciprocity homomorphism
 `ClassFieldTheory.finiteRec` of the class module `Lˣ` (`LocalField.isClassModule_units`) at a
@@ -91,9 +179,35 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
     ((finiteRec (Rep.ofAlgebraAutOnUnits K L) hc.choose (isClassModule_units K L)
       hγ).hom.toAddMonoidHom.comp
         (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom.toAddMonoidHom).comp ι
+  -- the kernel of `rec_L` is exactly the norm group
+  have hker (x : Kˣ) : MonoidHom.toAdditive.symm rec_L x = 1 ↔
+      x ∈ (Units.map (Algebra.norm K : L →* K)).range :=
+    toMul_eq_one.trans (finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff K hc.choose
+      (isClassModule_units K L) hγ x (ι (Additive.ofMul x)) rfl)
   MulEquiv.ofBijective
-    (QuotientGroup.lift _ (MonoidHom.toAdditive.symm rec_L) sorry)
-    sorry
+    (QuotientGroup.lift _ (MonoidHom.toAdditive.symm rec_L) fun x hx => (hker x).2 hx)
+    ⟨(injective_iff_map_eq_one _).2 fun q => QuotientGroup.induction_on q fun x hx =>
+        (QuotientGroup.eq_one_iff x).2 ((hker x).1 hx),
+      fun a => by
+        obtain ⟨h, hh⟩ := finiteRec_surjective (Rep.ofAlgebraAutOnUnits K L) hc.choose
+          (isClassModule_units K L) hγ (Additive.ofMul a)
+        generalize hw : (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).hom.hom h = w
+        obtain ⟨k, hk⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
+          ((Additive.toMul (w.1 : Additive Lˣ) : Lˣ) : L)).2 fun σ =>
+            congrArg (fun u : Additive Lˣ => ((Additive.toMul u : Lˣ) : L)) (w.2 σ)
+        have hk0 : k ≠ 0 := by
+          rintro rfl
+          rw [map_zero] at hk
+          exact (Additive.toMul (w.1 : Additive Lˣ)).ne_zero hk.symm
+        refine ⟨QuotientGroup.mk (Units.mk0 k hk0), ?_⟩
+        have hι : ι (Additive.ofMul (Units.mk0 k hk0)) = w :=
+          Subtype.ext <| Additive.toMul.injective <| Units.ext hk
+        have hrec : (finiteRec _ _ (isClassModule_units K L) hγ).hom
+            ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) =
+              Additive.ofMul a := by
+          rw [hι, ← hw, ModuleCat.inv_hom_apply]
+          exact hh
+        exact congrArg Additive.toMul hrec⟩
 
 /-- **Unramified normalisation**: for `L / K` unramified and `x ∈ Kˣ`, the norm residue
 isomorphism sends the class of `x` to `Frob_{L/K} ^ v_K(x)`; in particular a uniformiser maps to
