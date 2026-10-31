@@ -756,6 +756,181 @@ theorem isFundamentalClass_fundamentalClass :
     exact Subtype.ext hk
   rw [← map_zsmul, hx, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
 
+section BrauerSplit
+
+open IntermediateField
+
+/-- The colimit-system layer bridge `SeparableClosure.quotientCohH2UnitsIso` carries CFT_clean's
+finite-layer inflation `ContinuousCohomology.inflationMap` (`H²(G/U, C^U) → H²(G/V, C^V)` for
+open normal `V ≤ U`) to the Galois-cohomology inflation `map_{F_U/F → F_V/F}`. -/
+-- blueprint: thm:brauer-split
+theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [Field F]
+    {U V : OpenNormalSubgroup Gal(SeparableClosure F/F)}
+    (h : (V : Subgroup Gal(SeparableClosure F/F)) ≤ U)
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep F)
+      (U : Subgroup Gal(SeparableClosure F/F))) 2) :
+    letI := SeparableClosure.fixedFieldAlgebra F h
+    haveI : IsScalarTower F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
+        (fixedField (V : Subgroup Gal(SeparableClosure F/F))) := .of_algebraMap_eq fun _ => rfl
+    haveI := SeparableClosure.isGalois_fixedField F U
+    (SeparableClosure.quotientCohH2UnitsIso F V).hom.hom
+        ((ContinuousCohomology.inflationMap h 2).hom x) =
+      (groupCohomology.galoisUnitsMap F F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
+        (fixedField (V : Subgroup Gal(SeparableClosure F/F))) 2).hom
+        ((SeparableClosure.quotientCohH2UnitsIso F U).hom.hom x) := by
+  let := SeparableClosure.fixedFieldAlgebra F h
+  have : IsScalarTower F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
+      (fixedField (V : Subgroup Gal(SeparableClosure F/F))) := .of_algebraMap_eq fun _ => rfl
+  have := SeparableClosure.isGalois_fixedField F U
+  have := SeparableClosure.isGalois_fixedField F V
+  refine ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ ?_ x
+  refine ((groupCohomology.map_comp _ _ _ _ 2).symm.trans
+    (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
+  · refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
+      Subtype.ext ?_)
+    have h1 := AlgEquiv.restrictNormal_commutes σ
+      (fixedField (U : Subgroup Gal(SeparableClosure F/F))) y
+    have h2 := AlgEquiv.restrictNormal_commutes σ
+      (fixedField (V : Subgroup Gal(SeparableClosure F/F)))
+      (algebraMap _ (fixedField (V : Subgroup Gal(SeparableClosure F/F))) y)
+    have h3 := AlgEquiv.restrictNormal_commutes (AlgEquiv.restrictScalars F
+      (AlgEquiv.restrictNormal σ (fixedField (V : Subgroup Gal(SeparableClosure F/F)))))
+      (fixedField (U : Subgroup Gal(SeparableClosure F/F))) y
+    exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
+  · ext y
+    rfl
+
+/-- A finite Galois `E ⊆ Fˢᵉᵖ` is the fixed field of an open normal subgroup: its fixing
+subgroup. -/
+-- blueprint: thm:brauer-split
+theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Field F]
+    (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E] [IsGalois F E] :
+    ∃ U : OpenNormalSubgroup Gal(SeparableClosure F/F),
+      (U : Subgroup Gal(SeparableClosure F/F)) = E.fixingSubgroup :=
+  ⟨{ toSubgroup := E.fixingSubgroup
+     isOpen' := E.fixingSubgroup_isOpen
+     isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }, rfl⟩
+
+/-- `F_{U ⊓ V} = F_U F_V` for open subgroups `U, V ≤ G_F` (infinite Galois correspondence). -/
+-- blueprint: thm:brauer-split
+theorem _root_.SeparableClosure.fixedField_inf (F : Type) [Field F]
+    (U V : OpenSubgroup Gal(SeparableClosure F/F)) :
+    fixedField ((U : Subgroup Gal(SeparableClosure F/F)) ⊓ V) =
+      fixedField (U : Subgroup Gal(SeparableClosure F/F)) ⊔ fixedField (V : Subgroup _) := by
+  have h := InfiniteGalois.fixedField_fixingSubgroup
+    (fixedField (U : Subgroup Gal(SeparableClosure F/F)) ⊔
+      fixedField (V : Subgroup Gal(SeparableClosure F/F)))
+  have hU : (fixedField (U : Subgroup Gal(SeparableClosure F/F))).fixingSubgroup = U :=
+    InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup Gal(SeparableClosure F/F)), U.isClosed⟩
+  have hV : (fixedField (V : Subgroup Gal(SeparableClosure F/F))).fixingSubgroup = V :=
+    InfiniteGalois.fixingSubgroup_fixedField ⟨(V : Subgroup Gal(SeparableClosure F/F)), V.isClosed⟩
+  rw [IntermediateField.fixingSubgroup_sup, hU, hV] at h
+  exact h
+
+/-- An intermediate field equal to `Kₙ` (`n ≥ 1`) is unramified over `K`, for any compatible
+local-field structure. -/
+-- blueprint: thm:brauer-split
+theorem isUnramified_of_eq_unramifiedOfDegree {Ω : Type} [Field Ω] [Algebra K Ω]
+    [IsSepClosure K Ω] {E : IntermediateField K Ω} {n : ℕ} (hn : n ≠ 0)
+    (hE : E = unramifiedOfDegree K Ω n) [ValuativeRel E] [ValuativeExtension K E] :
+    IsUnramified K E := by
+  subst hE
+  exact isUnramified_unramifiedOfDegree K Ω hn
+
+
+/-- **Splitting on the layers** (field form). For open normal `U, V ⊴ G_K` with `F_V = Kₙ`,
+`n = [F_U : K]`, every class of `H²(Gal(F_U/K), F_Uˣ)` has the same inflation to
+`F_{U ⊓ V} = F_U Kₙ` as some class of `H²(Gal(F_V/K), F_Vˣ)` (`thm:unramified-split`). -/
+-- blueprint: thm:brauer-split
+theorem exists_galoisUnitsMap_fixedField_inf_eq (U V : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (hV : fixedField (V : Subgroup Gal(SeparableClosure K/K)) =
+      unramifiedOfDegree K (SeparableClosure K)
+        (finrank K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))))
+    (y : groupCohomology (Rep.ofAlgebraAutOnUnits K
+      (fixedField (U : Subgroup Gal(SeparableClosure K/K)))) 2) :
+    letI := SeparableClosure.fixedFieldAlgebra K (inf_le_left (a := U) (b := V))
+    letI := SeparableClosure.fixedFieldAlgebra K (inf_le_right (a := U) (b := V))
+    haveI : IsScalarTower K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K))) :=
+      .of_algebraMap_eq fun _ => rfl
+    haveI : IsScalarTower K (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K))) :=
+      .of_algebraMap_eq fun _ => rfl
+    haveI := SeparableClosure.isGalois_fixedField K U
+    haveI := SeparableClosure.isGalois_fixedField K V
+    ∃ z, (groupCohomology.galoisUnitsMap K K (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K)))
+        2).hom z =
+      (groupCohomology.galoisUnitsMap K K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K)))
+        2).hom y := by
+  let L := fixedField (U : Subgroup Gal(SeparableClosure K/K))
+  let M := fixedField (V : Subgroup Gal(SeparableClosure K/K))
+  let N := fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K))
+  have : FiniteDimensional K L := SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have : IsGalois K L := SeparableClosure.isGalois_fixedField K U
+  have : FiniteDimensional K M := SeparableClosure.finiteDimensional_fixedField K V.toOpenSubgroup
+  have : IsGalois K M := SeparableClosure.isGalois_fixedField K V
+  have : FiniteDimensional K N :=
+    SeparableClosure.finiteDimensional_fixedField K (U ⊓ V).toOpenSubgroup
+  have : IsGalois K N := SeparableClosure.isGalois_fixedField K (U ⊓ V)
+  let := SeparableClosure.fixedFieldAlgebra K (inf_le_left (a := U) (b := V))
+  let := SeparableClosure.fixedFieldAlgebra K (inf_le_right (a := U) (b := V))
+  have : IsScalarTower K L N := .of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower K M N := .of_algebraMap_eq fun _ => rfl
+  have : FiniteDimensional L N := FiniteDimensional.right K L N
+  have hn : finrank K L ≠ 0 := finrank_pos.ne'
+  -- local-field structures extended from `K` (on `L`, `M`) and from `L` (on `N`)
+  let := valuativeRelOfFinite K L
+  let := ValuativeRel.topologicalSpace L
+  have := isNonarchimedeanLocalField_of_finite K L
+  have := valuativeExtension_valuativeRelOfFinite K L
+  let := valuativeRelOfFinite K M
+  let := ValuativeRel.topologicalSpace M
+  have := isNonarchimedeanLocalField_of_finite K M
+  have := valuativeExtension_valuativeRelOfFinite K M
+  let := valuativeRelOfFinite L N
+  let := ValuativeRel.topologicalSpace N
+  have := isNonarchimedeanLocalField_of_finite L N
+  have := valuativeExtension_valuativeRelOfFinite L N
+  have hMu : IsUnramified K M := isUnramified_of_eq_unramifiedOfDegree K hn hV
+  have hdeg : finrank K M = finrank K L := by
+    rw [show M = _ from hV]
+    exact finrank_unramifiedOfDegree K _ hn
+  have hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
+      ⊤ := by
+    refine IntermediateField.sup_fieldRange_eq_top N _ _ ?_
+    have hL : N.val.comp (IsScalarTower.toAlgHom K L N) = L.val := rfl
+    have hM' : N.val.comp (IsScalarTower.toAlgHom K M N) = M.val := rfl
+    rw [hL, hM', IntermediateField.fieldRange_val, IntermediateField.fieldRange_val]
+    exact (SeparableClosure.fixedField_inf K U.toOpenSubgroup V.toOpenSubgroup).symm
+  exact (range_inf_unramifiedOfDegree_eq hMu hdeg hN).ge ⟨y, rfl⟩
+
+/-- **Splitting on the layers** (colimit-system form): for open normal `U, V ⊴ G_K` with
+`F_V = Kₙ`, `n = [F_U : K]`, every class of `H²(G_K/U, C_K^U)` has the same inflation to the
+layer `G_K/(U ⊓ V)` as some class of `H²(G_K/V, C_K^V)`. -/
+-- blueprint: thm:brauer-split
+theorem exists_inflationMap_inf_eq (U V : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (hV : fixedField (V : Subgroup Gal(SeparableClosure K/K)) =
+      unramifiedOfDegree K (SeparableClosure K)
+        (finrank K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))))
+    (y : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    ∃ z, (ContinuousCohomology.inflationMap (inf_le_right (a := U) (b := V)) 2).hom z =
+      (ContinuousCohomology.inflationMap (inf_le_left (a := U) (b := V)) 2).hom y := by
+  obtain ⟨z', hz'⟩ := exists_galoisUnitsMap_fixedField_inf_eq K U V hV
+    ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom y)
+  refine ⟨(SeparableClosure.quotientCohH2UnitsIso K V).inv.hom z', ?_⟩
+  apply (ModuleCat.mono_iff_injective (SeparableClosure.quotientCohH2UnitsIso K (U ⊓ V)).hom).1
+    inferInstance
+  rw [SeparableClosure.quotientCohH2UnitsIso_inflationMap,
+    SeparableClosure.quotientCohH2UnitsIso_inflationMap]
+  have hzz : (SeparableClosure.quotientCohH2UnitsIso K V).hom.hom
+      ((SeparableClosure.quotientCohH2UnitsIso K V).inv.hom z') = z' :=
+    Iso.inv_hom_id_apply (SeparableClosure.quotientCohH2UnitsIso K V) z'
+  rw [hzz]
+  exact hz'
+
 /-- **Brauer classes split over `Kⁿʳ`.** Every element of `Br(K) = Ĥ²(G_K, (Kˢᵉᵖ)ˣ)` (CFT_clean's
 `tateProfinite`, the colimit of the finite layers along inflation) lies in the image of the
 colimit coprojection from the layer `Gal(Kₙ/K)` for some `n ≥ 1`. -/
@@ -768,7 +943,38 @@ theorem brauer_split_unramified
         x ∈ LinearMap.range
           (colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
               (Opposite.op U) ≫
-            eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom :=
-  sorry
+            eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom := by
+  set D := ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2
+  have hD := ContinuousCohomology.tateProfinite_of_pos (SeparableClosure.unitsRep K) 2 (by decide)
+  -- `x` is represented on some layer `H²(G_K / U, C_K^U)`
+  obtain ⟨U, y, hy⟩ := Concrete.colimit_exists_rep D ((eqToHom hD).hom x)
+  have hx : x = (eqToHom hD.symm).hom ((colimit.ι D U).hom y) := by
+    rw [hy, ← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
+  induction U using Opposite.rec with | op U => ?_
+  have : FiniteDimensional K (fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have hn : finrank K (fixedField (U : Subgroup Gal(SeparableClosure K/K))) ≠ 0 :=
+    finrank_pos.ne'
+  -- the layer `V` with `F_V = Kₙ`, `n = [F_U : K]`
+  obtain ⟨V, hV⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K
+    (unramifiedOfDegree K (SeparableClosure K)
+      (finrank K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))))
+  refine ⟨_, hn, V, hV, ?_⟩
+  have hFV : fixedField (V : Subgroup Gal(SeparableClosure K/K)) =
+      unramifiedOfDegree K (SeparableClosure K)
+        (finrank K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))) := by
+    rw [hV]
+    exact InfiniteGalois.fixedField_fixingSubgroup _
+  -- `y` and some `z` on the layer `V` have the same inflation to the layer `U ⊓ V`
+  obtain ⟨z, hz⟩ := exists_inflationMap_inf_eq K U V hFV y
+  refine ⟨z, ?_⟩
+  rw [hx, ModuleCat.comp_apply]
+  congr 1
+  rw [← colimit.w D (homOfLE (inf_le_right (a := U) (b := V))).op,
+    ← colimit.w D (homOfLE (inf_le_left (a := U) (b := V))).op, ModuleCat.comp_apply,
+    ModuleCat.comp_apply]
+  exact congrArg _ hz
+
+end BrauerSplit
 
 end LocalField

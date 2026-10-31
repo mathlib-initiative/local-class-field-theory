@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-93-brauer
 title: "Node 8 (off spine): Br(K) ≃ ℚ/ℤ via the local invariants (incl. thm:brauer-split)"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-16-layer-coeff-iso
@@ -70,3 +70,22 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+
+  Worker session (lcft-93): all 3 sorries filled, axiom-clean (propext, Classical.choice,
+  Quot.sound); census 12 -> 9.
+  - brauer_split_unramified (InvariantMap/Basic.lean, stays in place): represent the class on a
+    layer U (Concrete.colimit_exists_rep), take V = fixing group of K_n (n = [F_U:K]), and apply
+    range_inf_unramifiedOfDegree_eq to F_U, F_V = K_n, F_{U ⊓ V} = F_U F_V (infinite Galois
+    correspondence), transported along quotientCohH2UnitsIso. Helpers (sorry-free, anchored in
+    thm:brauer-split's \lean list): SeparableClosure.quotientCohH2UnitsIso_inflationMap,
+    SeparableClosure.exists_openNormalSubgroup_coe_eq, SeparableClosure.fixedField_inf,
+    LocalField.isUnramified_of_eq_unramifiedOfDegree,
+    LocalField.exists_galoisUnitsMap_fixedField_inf_eq, LocalField.exists_inflationMap_inf_eq.
+    (Split into two helpers to stay under the default heartbeat budget; no set_option.)
+  - brauerAddEquiv: AddEquiv.ofBijective of LocalField.brauerInv = eqToHom ≫ colimit.desc of the
+    cocone LocalField.brauerInvCocone of layer invariant maps LocalField.brauerLayerInv
+    (x ↦ inv_{F_U/K}(quotientCohH2UnitsIso x)), naturality from inv_inf. Injective (each class
+    lives on a layer, inv injective) and surjective (r mod ℤ ∈ cyclicTarget (den r), hit on the
+    K_n layer). brauerAddEquiv_apply_layer is brauerInv_apply_layer (colimit.ι_desc).
+  - Blueprint: \leanok + proof environments added to thm:brauer-split and thm:brauer-iso.
+  No new tracked debt.
