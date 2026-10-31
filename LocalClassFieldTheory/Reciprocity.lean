@@ -60,7 +60,12 @@ theorem localReciprocityMap_eq_one_iff (x : Kˣ) :
     localReciprocityMap K x = 1 ↔ x ∈ universalNormSubgroup K :=
   sorry
 
-omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+end LocalField
+
+namespace groupCohomology
+
+variable (K : Type) [Field K]
+
 /-- For `L / K` finite Galois and `y ∈ Lˣ`, the norm `∑_σ σ • y` of the `Gal(L/K)`-module `Lˣ`
 (`Rep.ofAlgebraAutOnUnits K L`) is `N_{L/K}(y)`, for any `Fintype` structure on `Gal(L/K)`. -/
 theorem ofAlgebraAutOnUnits_norm_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
@@ -70,12 +75,17 @@ theorem ofAlgebraAutOnUnits_norm_apply (L : Type) [Field L] [Algebra K L] [Finit
   cases Subsingleton.elim ‹Fintype Gal(L/K)› (AlgEquiv.fintype K L)
   exact groupCohomology.norm_ofAlgebraAutOnUnits_eq y
 
-omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+end groupCohomology
+
+namespace ClassFieldTheory
+
+variable (K : Type) [Field K]
+
 /-- The kernel of CFT_clean's `finiteRec` for the class module `Lˣ`, read on
 `Kˣ ⊆ (Lˣ)^{Gal(L/K)}`: for `v ∈ (Lˣ)^{Gal(L/K)}` the image of `x ∈ Kˣ`, `rec(v) = 0` iff
 `x ∈ N_{L/K}(Lˣ)`. -/
-theorem finiteRec_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L] [FiniteDimensional K L]
-    [IsGalois K L] [DecidableEq Gal(L/K)]
+theorem finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] [DecidableEq Gal(L/K)]
     (c : groupCohomology.cocycles₂ (Rep.ofAlgebraAutOnUnits K L))
     (hC : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits K L))
     (hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits K L)
@@ -115,7 +125,7 @@ theorem finiteRec_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L] [Fini
       rw [hv]; rfl
     rw [hx, ← hval]
     let : Fintype Gal(L/K) := Fintype.ofFinite _
-    exact (ofAlgebraAutOnUnits_norm_apply K L (Additive.toMul y)).symm
+    exact (groupCohomology.ofAlgebraAutOnUnits_norm_apply K L (Additive.toMul y)).symm
   · rintro ⟨y, rfl⟩
     refine ⟨(groupHomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom
       (((Rep.coinvariantsMk ℤ _).app (Rep.ofAlgebraAutOnUnits K L)).hom (Additive.ofMul y)), ?_⟩
@@ -128,9 +138,15 @@ theorem finiteRec_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L] [Fini
     apply Additive.toMul.injective
     apply Units.ext
     let : Fintype Gal(L/K) := Fintype.ofFinite _
-    refine (ofAlgebraAutOnUnits_norm_apply K L y).trans ?_
+    refine (groupCohomology.ofAlgebraAutOnUnits_norm_apply K L y).trans ?_
     rw [hv]
     rfl
+
+end ClassFieldTheory
+
+namespace LocalField
+
+variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- **Finite local reciprocity** (the norm residue isomorphism): for `L / K` finite Galois,
 `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`. It is induced by CFT_clean's reciprocity homomorphism
@@ -166,7 +182,7 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
   -- the kernel of `rec_L` is exactly the norm group
   have hker (x : Kˣ) : MonoidHom.toAdditive.symm rec_L x = 1 ↔
       x ∈ (Units.map (Algebra.norm K : L →* K)).range :=
-    toMul_eq_one.trans (finiteRec_H0Iso_inv_eq_zero_iff K hc.choose
+    toMul_eq_one.trans (finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff K hc.choose
       (isClassModule_units K L) hγ x (ι (Additive.ofMul x)) rfl)
   MulEquiv.ofBijective
     (QuotientGroup.lift _ (MonoidHom.toAdditive.symm rec_L) fun x hx => (hker x).2 hx)
@@ -175,8 +191,7 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
       fun a => by
         obtain ⟨h, hh⟩ := finiteRec_surjective (Rep.ofAlgebraAutOnUnits K L) hc.choose
           (isClassModule_units K L) hγ (Additive.ofMul a)
-        obtain ⟨w, hw⟩ : ∃ w, w = (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).hom.hom h :=
-          ⟨_, rfl⟩
+        generalize hw : (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).hom.hom h = w
         obtain ⟨k, hk⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
           ((Additive.toMul (w.1 : Additive Lˣ) : Lˣ) : L)).2 fun σ =>
             congrArg (fun u : Additive Lˣ => ((Additive.toMul u : Lˣ) : L)) (w.2 σ)
@@ -187,10 +202,10 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
         refine ⟨QuotientGroup.mk (Units.mk0 k hk0), ?_⟩
         have hι : ι (Additive.ofMul (Units.mk0 k hk0)) = w :=
           Subtype.ext <| Additive.toMul.injective <| Units.ext hk
-        have hrec : rec_L (Additive.ofMul (Units.mk0 k hk0)) = Additive.ofMul a := by
-          change (finiteRec _ _ _ hγ).hom
-            ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) = _
-          rw [hι, hw, ModuleCat.inv_hom_apply]
+        have hrec : (finiteRec _ _ (isClassModule_units K L) hγ).hom
+            ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) =
+              Additive.ofMul a := by
+          rw [hι, ← hw, ModuleCat.inv_hom_apply]
           exact hh
         exact congrArg Additive.toMul hrec⟩
 
