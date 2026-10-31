@@ -135,6 +135,149 @@ variable (N : Type) [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchim
   [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N]
   [ValuativeExtension L N] [FiniteDimensional L N]
 
+/-- For `f : G' →* G` and a short complex `X` of `G`-modules, the cochain maps
+`C^•(G, Xᵢ) → C^•(G', f^* Xᵢ)` induced by `f` assemble into a morphism of short complexes of
+cochain complexes. -/
+-- blueprint: thm:inv-unramified-map
+noncomputable def _root_.groupCohomology.cochainsMapShortComplexHom {G G' : Type} [Group G]
+    [Group G'] (f : G' →* G) (X : ShortComplex (Rep ℤ G)) :
+    X.map (groupCohomology.cochainsFunctor ℤ G) ⟶
+      (X.map (Rep.resFunctor f)).map (groupCohomology.cochainsFunctor ℤ G') where
+  τ₁ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₁))
+  τ₂ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₂))
+  τ₃ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₃))
+  comm₁₂ := by
+    ext n : 1
+    apply ModuleCat.hom_ext
+    ext x
+    rfl
+  comm₂₃ := by
+    ext n : 1
+    apply ModuleCat.hom_ext
+    ext x
+    rfl
+
+/-- The map on cohomology induced by a group homomorphism `f : G' →* G` commutes with the
+connecting maps of a short exact sequence of `G`-modules and of its pullback along `f`. -/
+-- blueprint: thm:inv-unramified-map
+theorem _root_.groupCohomology.map_comp_δ {G G' : Type} [Group G] [Group G']
+    {X : ShortComplex (Rep ℤ G)} (hX : X.ShortExact) (f : G' →* G) (i j : ℕ) (hij : i + 1 = j) :
+    groupCohomology.map f (𝟙 (Rep.res f X.X₃)) i ≫
+        groupCohomology.δ ((Rep.shortExact_res f).2 hX) i j hij =
+      groupCohomology.δ hX i j hij ≫ groupCohomology.map f (𝟙 (Rep.res f X.X₁)) j :=
+  (HomologicalComplex.HomologySequence.δ_naturality
+    (groupCohomology.cochainsMapShortComplexHom f X)
+    (groupCohomology.map_cochainsFunctor_shortExact hX)
+    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res f).2 hX))
+      i j hij).symm
+
+/-- Naturality of `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)` in the group: for `f : G' →* G`, the map
+`H²(G, ℤ) → H²(G', ℤ)` induced by `f` corresponds to precomposition with `f`. -/
+-- blueprint: thm:inv-unramified-map
+theorem _root_.groupCohomology.H2TrivialIntAddEquiv_map {G G' : Type} [Group G] [Finite G]
+    [Group G'] [Finite G'] (f : G' →* G) (x : groupCohomology (Rep.trivial ℤ G ℤ) 2) :
+    groupCohomology.H2TrivialIntAddEquiv G'
+        ((groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom x) =
+      (groupCohomology.H2TrivialIntAddEquiv G x).comp f.toAdditive := by
+  obtain ⟨y, rfl⟩ : ∃ y, (TateCohomology.hTwoZIsoHOneQModZ G).inv.hom y = x :=
+    ⟨(TateCohomology.hTwoZIsoHOneQModZ G).hom.hom x, by simp⟩
+  -- move `f` across the connecting map `δ : H¹(·, ℚ/ℤ) → H²(·, ℤ)`
+  have h := congrArg (fun φ => φ.hom y)
+    (groupCohomology.map_comp_δ (TateCohomology.qSES_shortExact G) f 1 2 rfl)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  rw [TateCohomology.hTwoZIsoHOneQModZ_inv]
+  have h' : (groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom
+      ((groupCohomology.δ (TateCohomology.qSES_shortExact G) 1 2 rfl).hom y) =
+      (groupCohomology.δ (TateCohomology.qSES_shortExact G') 1 2 rfl).hom
+        ((groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom y) := h.symm
+  rw [h']
+  -- on `H¹(·, ℚ/ℤ) = Hom(·, ℚ/ℤ)`, the map induced by `f` is precomposition with `f`
+  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (groupCohomology.H1π _)).1 inferInstance y
+  refine AddMonoidHom.ext fun g => ?_
+  have key : ∀ (H : Type) [Group H] [Finite H]
+      (z : groupCohomology (TateCohomology.QZMod (G := H)) 1) (g : Additive H),
+      groupCohomology.H2TrivialIntAddEquiv H
+          ((groupCohomology.δ (TateCohomology.qSES_shortExact H) 1 2 rfl).hom z) g =
+        QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))
+          ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom z g) := by
+    intro H _ _ z g
+    rw [← TateCohomology.hTwoZIsoHOneQModZ_inv]
+    simp [groupCohomology.H2TrivialIntAddEquiv]
+    rfl
+  have e2 : (groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom
+      ((groupCohomology.H1π _).hom c) = (groupCohomology.H1π _).hom
+        (groupCohomology.mapCocycles₁ f (𝟙 (TateCohomology.QZMod (G := G'))) c) :=
+    congrArg (fun φ => φ.hom c) (groupCohomology.H1π_comp_map
+      (A := TateCohomology.QZMod (G := G)) f (𝟙 (TateCohomology.QZMod (G := G'))))
+  have e3 : ∀ {H : Type} [Group H]
+      (c' : groupCohomology.cocycles₁ (TateCohomology.QZMod (G := H))) (g : Additive H),
+      (groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom
+        ((groupCohomology.H1π _).hom c') g = c' g.toMul := fun c' g =>
+    congrArg (fun φ => φ.hom c' g) (groupCohomology.H1π_comp_H1IsoOfIsTrivial_hom _)
+  rw [AddMonoidHom.comp_apply, key, key, e2, e3, e3]
+  rfl
+
+/-- Multiplication by `n ∈ ℤ` on a `G`-module induces multiplication by `n` on cohomology. -/
+-- blueprint: thm:inv-unramified-map
+theorem _root_.groupCohomology.map_id_zsmul_apply {G : Type} [Group G] {A : Rep ℤ G} (n : ℤ)
+    (i : ℕ) (z : groupCohomology A i) :
+    (groupCohomology.map (MonoidHom.id G) (n • 𝟙 A) i).hom z = n • z := by
+  change ((HomologicalComplex.homologyFunctor _ _ i).map
+    ((groupCohomology.cochainsFunctor ℤ G).map (n • 𝟙 _))).hom z = _
+  rw [Functor.map_zsmul, CategoryTheory.Functor.map_id, Functor.map_zsmul,
+    CategoryTheory.Functor.map_id]
+  rfl
+
+include K L in
+omit [FiniteDimensional K L] [IsGalois K M] in
+/-- In the situation of `LocalField.invUnramified_galoisUnitsMap` (`M / K` and `N / L`
+unramified, `M ⊆ N` over `K`), `v_N(x) = e(L / K) v_M(x)` for `x ∈ Mˣ`: units of `𝒪[M]` stay
+units in `𝒪[N]`, and a uniformiser `π` of `K` (a uniformiser of `M`) has
+`v_N(π) = e(N / L) e(L / K) = e(L / K)`. -/
+-- blueprint: thm:inv-unramified-map
+theorem addVal_units_map_algebraMap_of_isUnramified (hM : IsUnramified K M)
+    (hN : IsUnramified L N) (m : Additive Mˣ) :
+    addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive m) =
+      ramificationIdx K L * addVal M m := by
+  set Φ : Additive Mˣ →+ ℤ := (addVal N).comp (Units.map (algebraMap M N : M →* N)).toAdditive
+  change Φ m = _
+  have hu : ∀ u : Additive 𝒪[M]ˣ,
+      Φ ((Units.map (𝒪[M].subtype : 𝒪[M] →* M)).toAdditive u) = 0 := by
+    intro u
+    let w : 𝒪[N]ˣ :=
+      ⟨⟨algebraMap M N (u.toMul : 𝒪[M]),
+          algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N (u.toMul : 𝒪[M]).2⟩,
+        ⟨algebraMap M N ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]),
+          algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N
+            ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]).2⟩,
+        Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul]),
+        Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul])⟩
+    change addVal N _ = 0
+    rw [← AddMonoidHom.mem_ker, ker_addVal]
+    exact ⟨w, Units.ext rfl⟩
+  have hπ : Φ (Additive.ofMul (Units.map (algebraMap K M : K →* M) (uniformizerUnit K))) =
+      ramificationIdx K L := by
+    change addVal N _ = _
+    have : Units.map (algebraMap M N : M →* N)
+        (Units.map (algebraMap K M : K →* M) (uniformizerUnit K)) =
+        Units.map (algebraMap L N : L →* N)
+          (Units.map (algebraMap K L : K →* L) (uniformizerUnit K)) := by
+      ext
+      simp [← IsScalarTower.algebraMap_apply]
+    rw [MonoidHom.toAdditive_apply_apply, toMul_ofMul, this, addVal_algebraMap,
+      addVal_algebraMap, addVal_uniformizerUnit,
+      (isUnramified_iff_ramificationIdx_eq_one L N).mp hN]
+    simp
+  -- `m = u π^{v_M(m)}` with `u ∈ 𝒪[M]ˣ`
+  have hm : m = unitsSplitAux K M m + addVal M m •
+      Additive.ofMul (Units.map (algebraMap K M : K →* M) (uniformizerUnit K)) := by
+    simp [unitsSplitAux]
+  obtain ⟨u, hu'⟩ := hM.unitsSplitAux_mem K M m
+  rw [hm, map_add, map_zsmul, ← hu', hu, hπ, map_add, map_zsmul,
+    addVal_units_map_integer_subtype, hM.addVal_uniformizerUnit K M]
+  simp [mul_comm]
+
 /-- **Unramified invariants under change of layer.** Let `L / K` be finite and let `M / K`,
 `N / L` be unramified with `M ⊆ N` compatibly over `K`. Then for `x ∈ H²(Gal(M/K), Mˣ)`,
 `inv_{N/L}(map_{M/K → N/L} x) = [L : K] · inv_{M/K}(x)` in `ℚ/ℤ`. In particular (`L = K`) the
@@ -144,7 +287,57 @@ unramified invariant map is compatible with inflation, and (`M = N`)
 theorem invUnramified_galoisUnitsMap (hM : IsUnramified K M) (hN : IsUnramified L N)
     (x : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
     (invUnramified L N hN ((groupCohomology.galoisUnitsMap K L M N 2).hom x) : QModZ) =
-      finrank K L • (invUnramified K M hM x : QModZ) :=
-  sorry
+      finrank K L • (invUnramified K M hM x : QModZ) := by
+  have := hN.isGalois
+  let r := groupCohomology.galoisRestrictHom K L M N
+  let e : ℤ := (ramificationIdx K L : ℤ)
+  let φ : Rep.res r (Rep.ofAlgebraAutOnUnits K M) ⟶ Rep.ofAlgebraAutOnUnits L N :=
+    Rep.ofHom
+      { toLinearMap := (Units.map (algebraMap M N : M →* N)).toAdditive.toIntLinearMap
+        isIntertwining' := fun σ => by
+          ext x
+          exact AlgEquiv.restrictNormal_commutes _ _ _ }
+  let vM : Rep.ofAlgebraAutOnUnits K M ⟶ Rep.trivial ℤ Gal(M/K) ℤ := (unitsShortComplex K M).g
+  let vN : Rep.ofAlgebraAutOnUnits L N ⟶ Rep.trivial ℤ Gal(N/L) ℤ := (unitsShortComplex L N).g
+  let ψ : Rep.res r (Rep.trivial ℤ Gal(M/K) ℤ) ⟶ Rep.trivial ℤ Gal(N/L) ℤ :=
+    e • 𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)
+  -- `v_N ∘ (Mˣ ↪ Nˣ) = e(L/K) · v_M`, so `v_N* ∘ map = e(L/K) · (res_ℤ ∘ v_M*)`
+  have h0 : groupCohomology.galoisUnitsMap K L M N 2 = groupCohomology.map r φ 2 := rfl
+  have h1 := (groupCohomology.map_comp r (MonoidHom.id _) φ vN 2).symm
+  have h2 := (groupCohomology.map_comp (A := Rep.ofAlgebraAutOnUnits K M) (MonoidHom.id _) r
+    vM ψ 2).symm
+  have hmor : groupCohomology.map r φ 2 ≫ groupCohomology.map (MonoidHom.id _) vN 2 =
+      groupCohomology.map (MonoidHom.id _) vM 2 ≫ groupCohomology.map r ψ 2 := by
+    refine h1.trans ((groupCohomology.map_congr rfl ?_ 2).trans h2.symm)
+    ext m
+    exact (addVal_units_map_algebraMap_of_isUnramified (K := K) (L := L) M N hM hN m).trans rfl
+  have hx : ((groupCohomology.functor ℤ Gal(N/L) 2).map (unitsShortComplex L N).g).hom
+      ((groupCohomology.galoisUnitsMap K L M N 2).hom x) =
+      (groupCohomology.map r ψ 2).hom ((groupCohomology.map (MonoidHom.id _) vM 2).hom x) :=
+    congrArg (fun f => f.hom x) hmor
+  have hψ : ∀ z, (groupCohomology.map r ψ 2).hom z =
+      e • (groupCohomology.map r (𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)) 2).hom z := by
+    intro z
+    have h4 := groupCohomology.map_comp (A := Rep.trivial ℤ Gal(M/K) ℤ)
+      (B := Rep.trivial ℤ Gal(N/L) ℤ) (C := Rep.trivial ℤ Gal(N/L) ℤ) r (MonoidHom.id _)
+      (𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)) (e • 𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)) 2
+    have h5 : groupCohomology.map r ψ 2 = groupCohomology.map (r.comp (MonoidHom.id _))
+        ((Rep.resFunctor (MonoidHom.id _)).map (𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)) ≫
+          (e • 𝟙 (Rep.trivial ℤ Gal(N/L) ℤ))) 2 :=
+      groupCohomology.map_congr rfl rfl 2
+    exact (congrArg (fun f => f.hom z) (h5.trans h4)).trans
+      (groupCohomology.map_id_zsmul_apply e 2 _)
+  -- `H²(·, ℤ) ≅ Hom(·, ℚ/ℤ)` turns `res_ℤ` into precomposition with `Gal(N/L) → Gal(M/K)`, and
+  -- `Frob_{N/L}|_M = Frob_{M/K} ^ f(L/K)`; finally `e(L/K) f(L/K) = [L : K]`
+  change groupCohomology.H2TrivialIntAddEquiv Gal(N/L)
+      (((groupCohomology.functor ℤ Gal(N/L) 2).map (unitsShortComplex L N).g).hom
+        ((groupCohomology.galoisUnitsMap K L M N 2).hom x)) (Additive.ofMul (frobenius L N)) =
+    finrank K L • groupCohomology.H2TrivialIntAddEquiv Gal(M/K)
+      ((groupCohomology.map (MonoidHom.id _) vM 2).hom x) (Additive.ofMul (frobenius K M))
+  rw [hx, hψ, map_zsmul, AddMonoidHom.smul_apply, groupCohomology.H2TrivialIntAddEquiv_map,
+    AddMonoidHom.comp_apply, MonoidHom.toAdditive_apply_apply, toMul_ofMul,
+    show r (frobenius L N) = frobenius K M ^ inertiaDeg K L from frobenius_restrict M N hM hN,
+    ofMul_pow, map_nsmul, ← ramificationIdx_mul_inertiaDeg K L, mul_smul]
+  exact natCast_zsmul _ _
 
 end LocalField

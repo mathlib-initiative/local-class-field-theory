@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-41-inv-unramified-map
 title: "Node 3: inv_unramified is compatible with the Galois-units maps (multiplication by the local degree)"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-11-extension-valuation
@@ -67,3 +67,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (worker): proved `LocalField.invUnramified_galoisUnitsMap` (census 25 -> 24), axiom-clean
+  (propext, Classical.choice, Quot.sound). Route as in the blueprint: `v_N ∘ (Mˣ ↪ Nˣ) = e(L/K)·v_M`
+  (new helper `LocalField.addVal_units_map_algebraMap_of_isUnramified`), naturality of
+  `H²(·,ℤ) ≃+ Hom(·,ℚ/ℤ)` in the group (new `groupCohomology.H2TrivialIntAddEquiv_map`, via the
+  general group-changing δ-naturality `groupCohomology.map_comp_δ` /
+  `groupCohomology.cochainsMapShortComplexHom`, and `groupCohomology.map_id_zsmul_apply`),
+  `LocalField.frobenius_restrict`, and `e·f = [L:K]`. All helpers sorry-free, listed in the
+  `\lean{}` of `thm:inv-unramified-map`; node marked `\leanok` (statement + proof). No new debt.

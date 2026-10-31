@@ -1168,7 +1168,11 @@ generates the cyclic group $G$ of order $n$).
 
 \begin{theorem}[Unramified invariants under change of layer]
 \label{thm:inv-unramified-map}
-\lean{LocalField.invUnramified_galoisUnitsMap}
+\lean{LocalField.invUnramified_galoisUnitsMap,
+  LocalField.addVal_units_map_algebraMap_of_isUnramified,
+  groupCohomology.H2TrivialIntAddEquiv_map, groupCohomology.map_comp_δ,
+  groupCohomology.cochainsMapShortComplexHom, groupCohomology.map_id_zsmul_apply}
+\leanok
 \uses{def:inv-unramified, def:galois-units-map, thm:unramified-compositum, thm:addVal-algebraMap, thm:ef-eq-n, thm:finite-ext-local-field}
 Let $K\subseteq L$ with $L/K$ finite, $K\subseteq M\subseteq N$ with $M/K$ and $N/L$
 unramified. For $x\in H^2(\Gal(M/K),M^\times)$,
@@ -1179,9 +1183,14 @@ In particular ($L=K$) $\inv$ is compatible with inflation in unramified towers, 
 $\inv_{N/L}\circ\res = [L:K]\cdot\inv_{N/K}$ for $K\subseteq L\subseteq N$ unramified.
 \end{theorem}
 \begin{proof}
-$\Frob_{N/L}|_M = \Frob_{M/K}^{f(L/K)}$ and $v_N|_{M} = e(L/K)\,v_M$ (as $N/M$ has ramification
-index $e(L/K)$); the two factors multiply to $e(L/K)f(L/K) = [L:K]$, and both the valuation and
-the connecting map are natural in the compatible pair.
+\leanok
+$\Frob_{N/L}|_M = \Frob_{M/K}^{f(L/K)}$ and $v_N|_{M} = e(L/K)\,v_M$ (units of $\mathcal O_M$ stay
+units in $\mathcal O_N$, and a uniformiser $\pi$ of $K$, which is one of $M$, has
+$v_N(\pi) = e(N/L)e(L/K) = e(L/K)$); the two factors multiply to $e(L/K)f(L/K) = [L:K]$. The
+valuation is natural in the compatible pair, and so is the isomorphism
+$H^2(G,\Z)\cong\mathrm{Hom}(G,\QZ)$: the connecting map of $0\to\Z\to\Q\to\QZ\to0$ commutes with
+the maps induced by any group homomorphism $\Gal(N/L)\to\Gal(M/K)$ (snake-lemma naturality), and
+on $H^1(\cdot,\QZ)=\mathrm{Hom}(\cdot,\QZ)$ that map is precomposition.
 \end{proof}
 
 % =====================================================================================
