@@ -1346,11 +1346,13 @@ $L^H$, which is a local field by Theorem~\ref{thm:finite-ext-local-field}.
 \begin{theorem}[Unramified classes of degree $n$ die in $L$]
 \label{thm:unramified-res-zero}
 \lean{LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero}
+\leanok
 \uses{thm:inv-unramified-map, thm:unramified-of-degree, thm:unramified-compositum}
 Let $n=[L:K]$ and $N = LK_n$. For every $y\in H^2(\Gal(K_n/K),K_n^\times)$,
 $\mathrm{map}_{K_n/K\to N/L}(y)=0$.
 \end{theorem}
 \begin{proof}
+\leanok
 $N/L$ is unramified and $\inv_{N/L}(\mathrm{map}(y)) = n\cdot\inv_{K_n/K}(y) = 0$ since
 $\inv_{K_n/K}(y)\in\cyc{n}$; $\inv_{N/L}$ is injective.
 \end{proof}

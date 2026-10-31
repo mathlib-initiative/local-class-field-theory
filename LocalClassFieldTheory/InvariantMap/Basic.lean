@@ -46,6 +46,7 @@ variable {N : Type} [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchim
   [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N]
   [ValuativeExtension L N] [FiniteDimensional L N]
 
+omit [IsGalois K L] in
 /-- **Unramified classes of degree `n` die in `L`.** Let `n = [L : K]`, `M = Kₙ` unramified of
 degree `n` and `N = LM`. Then `map_{M/K → N/L}(y) = 0` for every `y ∈ H²(Gal(M/K), Mˣ)`. -/
 -- blueprint: thm:unramified-res-zero
@@ -54,8 +55,17 @@ theorem galoisUnitsMap_unramifiedOfDegree_eq_zero (hM : IsUnramified K M)
     (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
       ⊤)
     (y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
-    (groupCohomology.galoisUnitsMap K L M N 2).hom y = 0 :=
-  sorry
+    (groupCohomology.galoisUnitsMap K L M N 2).hom y = 0 := by
+  -- `N / L` is unramified, so `inv_{N/L}` is injective and
+  -- `inv_{N/L}(map y) = [L : K] • inv_{M/K}(y) = 0`, as `inv_{M/K}(y) ∈ (1/[M:K])ℤ/ℤ`
+  have hLN : IsUnramified L N := IsUnramified.sup M N hM hN
+  refine (invUnramified L N hLN).injective (Subtype.ext ?_)
+  rw [map_zero, ZeroMemClass.coe_zero, invUnramified_galoisUnitsMap M N hM hLN y, ← hdeg]
+  obtain ⟨k, hk⟩ := (invUnramified K M hM y).2
+  rw [← hk, smul_comm, cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply,
+    ← QuotientAddGroup.mk_nsmul, nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr
+      finrank_pos.ne'), (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1),
+    smul_zero]
 
 /-- **Every class is split by an unramified extension.** Let `n = [L : K]`, `M = Kₙ` unramified
 of degree `n` and `N = LM` (finite Galois over `K`). Inside `H²(Gal(N/K), Nˣ)` the images of the

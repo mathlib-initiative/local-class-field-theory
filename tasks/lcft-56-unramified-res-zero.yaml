@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-56-unramified-res-zero
 title: "Node 4: unramified classes of degree [L:K] die in LKₙ"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-23-unramified-of-degree
@@ -82,3 +82,8 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Worker session: proved LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero (axiom-clean:
+  propext, Classical.choice, Quot.sound) via IsUnramified.sup (N/L unramified), injectivity of
+  invUnramified L N, invUnramified_galoisUnitsMap and n • (1/n)ℤ/ℤ = 0. Added
+  `omit [IsGalois K L] in` (unused section instance; strictly more general signature).
+  Blueprint thm:unramified-res-zero marked \leanok (statement + proof). Census 23 -> 22.
