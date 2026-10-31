@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-37-norm-units-surjective
 title: "Node 2 (off spine): the norm 𝒪_Lˣ → 𝒪_Kˣ is surjective for L/K unramified"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-36-units-cohomologically-trivial
@@ -77,3 +77,10 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Worker session (lcft-37): proved `LocalField.IsUnramified.norm_units_surjective` axiom-clean
+  (propext, Classical.choice, Quot.sound). Route: Ĥ⁰(⊤, 𝒪[L]ˣ) = 0 from
+  `tateTrivial_integerUnits`, presented as (𝒪[L]ˣ)^G / N_G via CFT_clean's
+  `ContinuousCohomology.tateCohomologyZeroIso`; the image of u is G-invariant hence N_G w, and
+  N_G w = ∏_σ σ w = Algebra.norm K w (`Algebra.norm_eq_prod_automorphisms`, L/K Galois by
+  `IsUnramified.isGalois`). No new debt. Blueprint node thm:norm-units-surjective marked \leanok
+  (statement + new proof env). Census 36 → 35.
