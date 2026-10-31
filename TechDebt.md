@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-41 worker (revision session) on the merge of local `main` =
-`c5b6665` (through lcft-55, census 24) into the lcft-41 branch; dashboard regenerated on the merged
-tree. Census 23 = 24 on `main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`;
-InvariantMap.Unramified 1 → 0, so the module is sorry-free). Baseline 23. Soft 20 = 19 on `main` + 1
-(lcft-41: `map_id_zsmul_apply`, kept on purpose; the other four lcft-41 sites are retired). Modules
-scanned: 17 (root aggregator + 16 content modules; 3 carry sorries). The reviewer re-syncs this at
-review.*
+*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-41 branch head `c97da07`
+(worker revision + merge of local `main` = `c5b6665`, through lcft-55, census 24). The dashboard was
+regenerated on the branch tree and is byte-identical to the committed `SUMMARY.md`. Census 23 = 24 on
+`main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`; InvariantMap.Unramified 1 → 0, so the module
+is sorry-free). Baseline 23. Soft 20 = 19 on `main` + 1 (lcft-41: `map_id_zsmul_apply`, annotated,
+not requested; the other four lcft-41 sites are retired). Modules scanned: 17 (root aggregator + 16
+content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -6984,6 +6984,35 @@ without warnings, and the gate passes on the merged tree.
 `addVal_units_map_algebraMap_of_isUnramified` ×3 and `invUnramified_galoisUnitsMap` ×1).
 **Net delta vs `main@c5b6665`:** strict 0 → 0, soft 19 → 20 (+1, `map_id_zsmul_apply`, annotated).
 **Frontier:** 24 → 23 (−1, InvariantMap.Unramified 1 → 0).
+
+### 2026-10-31 — task lcft-41-inv-unramified-map (re-review of `c97da07`; verdict approve)
+
+**Scope.** Diff `main@c5b6665...c97da07`. Lean: `InvariantMap/Unramified.lean` only (+202: the
+proof of `invUnramified_galoisUnitsMap`, the five helpers from the first submission, and the new
+`rfl` lemma `LocalField.coe_invUnramified_apply`). Also `content.tex` (`thm:inv-unramified-map`
+`\leanok` ×2, helpers in its `\lean{}`), baseline 24 → 23, `SUMMARY.md`, `annotations.json`
+(+1 key, the two orphaned lcft-41 keys gone), and the task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (654 decls swept, 33 reach `sorryAx`;
+anchoring and naming OK; 22 standard-linter notices, down from 23). `generate.py` leaves
+`SUMMARY.md` byte-identical. `lake env lean InvariantMap/Unramified.lean` gives no warnings. Scratch
+`#print axioms` on `invUnramified_galoisUnitsMap`, `coe_invUnramified_apply`,
+`addVal_units_map_algebraMap_of_isUnramified` and `H2TrivialIntAddEquiv_map` all gives
+`[propext, Classical.choice, Quot.sound]`.
+
+**Fix list from the previous review.** (1) `coe_invUnramified_apply` was added, and the five-line
+`change` became `rw [coe_invUnramified_apply, coe_invUnramified_apply]`: done. (2) `set Φ` and its
+three `change`s are gone, with `hu`/`hπ` stated directly: done. (3) The dead `h0` is deleted: done.
+(4) `key`'s mid-proof `simp` is now a `simp only` list: done. The `map_id_zsmul_apply` `change`
+was optional and stays, annotated `removable:true`.
+
+**Checks.** Statement faithfulness: PASS. The pinned signature is unchanged, and the new lemma is a
+definitional unfolding of `def:inv-unramified`. Stack: PASS. Copying / Lubin–Tate: PASS.
+Genuineness: PASS. Quality: PASS. Debt ledger: updated (this entry and the mirror sync note).
+
+**Debt added:** none beyond the first submission's annotated `map_id_zsmul_apply`. **Removed vs
+first submission:** soft −4. **Net delta vs `main@c5b6665`:** strict 0 → 0, soft 19 → 20 (+1).
+**Frontier:** 24 → 23 (−1).
 
 ---
 
