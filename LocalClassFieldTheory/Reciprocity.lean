@@ -421,18 +421,6 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
         LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
         Function.comp_apply, Iso.inv_hom_id_apply, y]
       rfl
-    have hL : ∀ g, (TateCohomology.hOneQModZIsoHom Gal(L/K)).hom.hom χ
-        (Additive.ofMul (Abelianization.of g)) =
-        (groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom χ (Additive.ofMul g) := by
-      intro g
-      have hAb : ∀ ψ : Additive Gal(L/K) →+ ℚ ⧸ Submodule.span ℤ {(1 : ℚ)},
-          TateCohomology.homAbelianizationAddEquiv Gal(L/K) _ ψ
-            (Additive.ofMul (Abelianization.of g)) = ψ (Additive.ofMul g) := by
-        intro ψ
-        conv_rhs =>
-          rw [← (TateCohomology.homAbelianizationAddEquiv Gal(L/K) _).symm_apply_apply ψ]
-        rfl
-      exact hAb _
     have hinv : (inv K L ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
         y) : QModZ) = n • groupCohomology.H2TrivialIntAddEquiv Gal(L/K) y
           (Additive.ofMul (frobenius K L)) := by
@@ -440,7 +428,7 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
       refine (congrArg (fun w => groupCohomology.H2TrivialIntAddEquiv Gal(L/K) w
         (Additive.ofMul (frobenius K L))) hz).trans ?_
       rw [map_zsmul, AddMonoidHom.smul_apply]
-    rw [hIapp, hinv, hH2, map_zsmul E.symm, hL, ofMul_zpow, map_zsmul]
+    rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]
     exact congrArg (n • ·) (E.symm_apply_apply _)
   rw [normResidueMulEquiv]
   refine key _ ?_ _

@@ -101,3 +101,24 @@ notes: |
   Gate on the merge commit: LOCAL-CFT GATE PASS (census 6 <= baseline 6; dashboard fresh,
   byte-identical; sweep 757 decls, 13 use sorryAx; anchoring and naming OK; 6 own-module notices,
   all `declaration uses sorry`).
+  Revision (reviewer turn 4). No change to statements, census, baseline or dashboard.
+  (1) In `normResidueMulEquiv_unramified`, the 12-line `have hL` re-proved CFT_clean's
+  `ClassFieldTheory.hOneQModZIsoHom_apply_of` (FiniteReciprocity/Inflation.lean, already in
+  scope), and its inner `hAb` re-proved `TateCohomology.homAbelianizationAddEquiv_apply_of`.
+  `hL` is deleted, and the closing rewrite now uses the CFT_clean lemma directly:
+  `rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]`.
+  The following `exact congrArg (n • ·) (E.symm_apply_apply _)` is unchanged.
+  (2) In content.tex, the proof environment of thm:local-reciprocity-unramified now also
+  `\uses` thm:addVal-algebraMap and thm:isUnramified-iff, because the Lean proof calls
+  `addVal_algebraMap` and `isUnramified_iff_ramificationIdx_eq_one` in `hx`. This matches
+  thm:units-split and thm:inv-unramified-map.
+  `let : Fintype G := Fintype.ofFinite G` is kept, and main is still 0123037, so no merge.
+  lake build is green. Reciprocity's only notices are the four pre-existing `declaration uses
+  sorry`; the last two moved from lines 652/657 to 640/645. No line exceeds 100 characters.
+  Scratch `#print axioms` is unchanged: [propext, Classical.choice, Quot.sound] for the theorem
+  and both lemma helpers, [propext, Quot.sound] for `Rep.intHomOfInvariant`.
+  `python3 dashboard/generate.py` leaves SUMMARY.md byte-identical (6 sorries, strict debt 0).
+  Census 6 = baseline 6.
+  Gate: LOCAL-CFT GATE PASS (census 6 <= baseline 6; dashboard fresh, census agrees; aggregator
+  OK; sweep 757 decls, 13 use sorryAx; anchoring and naming OK; 6 own-module notices, all
+  `declaration uses sorry`). TechDebt.md is not touched: the reviewer retires the unscanned item.
