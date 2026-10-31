@@ -36,10 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-54 worker at its merge of local `main` (through lcft-37,
-census 28) into the approved lcft-54 branch `d83de0e`; dashboard regenerated on the merged tree.
-Census 27 = 28 on `main` − 1 (lcft-54, InvariantMap.Order 2 → 1). Baseline 27. Soft 19 = 19 on
-`main` + 0. Modules scanned: 17 (root aggregator + 16 content modules; 5 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-54 branch head `5ed5da9` (worker
+merge of local `main` through lcft-37, census 28, into the approved `d83de0e`); dashboard
+regenerated on the merged tree, byte-identical. Census 27 = 28 on `main` − 1 (lcft-54,
+InvariantMap.Order 2 → 1). Baseline 27. Soft 19 = 19 on `main` + 0. Modules scanned: 17 (root
+aggregator + 16 content modules; 5 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -6478,6 +6479,28 @@ before the lcft-54 entries, the stray `---` between them dropped) and `dashboard
 `sorry_census.py --set-baseline` → 27.
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0,
 soft 19 → 19. **Frontier:** 28 → 27 (−1, lcft-54, `InvariantMap.Order` 2 → 1).
+
+### 2026-10-31 — task lcft-54-h2-card-cyclic, re-review after the merge of `main` through lcft-37 (verdict approve)
+
+**Scope.** Branch head `5ed5da9` (worker merge of local `main` = `ff186e6` into the approved
+`d83de0e`). `git diff main...HEAD -- LocalClassFieldTheory` is exactly the approved body of
+`LocalField.natCard_H2_units_of_isCyclic` (the `≪≫` revision: no `change`, no `rfl` closer);
+`content.tex` adds `\leanok` ×2 to `thm:h2-card-cyclic`; baseline 28 → 27; `annotations.json`
+identical to `main` (lcft-37's `norm_units_surjective` key carried over unchanged).
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS` (618 decls swept, 36
+reach `sorryAx`; census 27 ≤ baseline 27; dashboard fresh; anchoring and naming OK; 25
+standard-linter notices). `#print axioms`: `natCard_H2_units_of_isCyclic` and `herbrandG_units`
+both `[propext, Classical.choice, Quot.sound]`. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.** Statement faithfulness (signature untouched; `Nat.card H²(Gal(L/K), Lˣ) = [L:K]` under
+`[IsGalois K L] [IsCyclic Gal(L/K)]`, matching the node), stack, copying, genuineness (Hilbert 90 via
+the `Unique (H1 A)` instance, periodicity, `herbrandG_units` — all axiom-clean), quality: PASS
+(unchanged from the `61e03a2` approval). Worker's mirror re-sync and merge log entry checked against
+the regenerated dashboard: correct.
+
+**Debt added:** none. **Debt removed:** none. **Net delta vs `main@ff186e6`:** strict 0 → 0,
+soft 19 → 19. **Frontier:** 28 → 27 (−1, `InvariantMap.Order` 2 → 1).
 
 ---
 
