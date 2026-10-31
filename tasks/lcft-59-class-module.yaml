@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-59-class-module
 title: "Node 4: H²(Gal(L/K), Lˣ) cyclic of order [L:K]; Lˣ is a class module; the fundamental class"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-58-inv
@@ -84,3 +84,13 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 4. No worker session yet.
+  Session 1 (worker): all 4 sorries filled, axiom-clean (propext, Classical.choice, Quot.sound).
+  natCard_H2_units / isAddCyclic_H2_units transport through the AddEquiv `inv K L` onto
+  `cyclicTarget [L:K]` (card via Nat.card_zmultiples + addOrderOf_cyclicGen; cyclic via
+  AddSubgroup.isAddCyclic_zmultiples). isClassModule_units: for H ≤ Gal(L/K), F = L^H gets the
+  local-field structure extended from K; groupCohomology.mapIso along subgroupEquivAlgEquiv
+  identifies H•(H, Lˣ) with H•(Gal(L/F), Lˣ); Ĥ¹ = 0 by Mathlib Hilbert 90 (H1 subsingleton),
+  Ĥ² ≃+ ZMod |H| via natCard_H2_units/isAddCyclic_H2_units over F, finrank_fixedField_eq_card and
+  zmodAddCyclicAddEquiv. isFundamentalClass_fundamentalClass: every i(y) = k • u_{L/K} read off
+  from inv(i y) ∈ zmultiples (cyclicGen n). \leanok added to thm:h2-cyclic-order,
+  thm:units-isClassModule (+proof), def:fundamental-class. Census 18 -> 14. No new debt.

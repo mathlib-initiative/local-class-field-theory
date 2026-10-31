@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-70 branch head `970d813` (worker
-commit `970d813` on `main` = `364c35a`, through lcft-58, census 18). The dashboard was regenerated
-on the branch tree and is byte-identical to the committed `SUMMARY.md`. Census 17 = 18 on `main` − 1
-(lcft-70: `inv_inf`; Compatibility 4 → 3). Baseline 17. Soft 20 = 20 on `main` (lcft-70 adds no
+*Last synced: 2026-10-31 at the merge of lcft-70 (branch head `970d813`) with `main` through
+lcft-59 (`7470aea`, census 14). The dashboard was regenerated on the merged tree. Census 13 = 14 on
+`main` − 1 (lcft-70: `inv_inf`; Compatibility 4 → 3). Baseline 13. Soft 20 = 20 on `main` (lcft-70 adds no
 scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 17 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 3 | n/a |
+| sorries (frontier) | 13 | 3 | Reciprocity 9 · Compatibility 3 · InvariantMap.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -7316,6 +7315,42 @@ needs a local `have`.
 `MaximalUnramified` originals to `[IsSepClosed Ω]`). **Net delta vs `main@190114f`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5). `annotations.json`: unchanged.
 
+### 2026-10-31 — task lcft-59-class-module (review of `7470aea`; verdict approve)
+
+**Scope.** One worker commit `7470aea` on `main@364c35a`: `InvariantMap/Basic.lean` (+41/−6),
+`\leanok` on `thm:h2-cyclic-order`, `thm:units-isClassModule` (statement + proof) and
+`def:fundamental-class`, `SUMMARY.md`, baseline 18 → 14, and the task file. It fills the four node-4
+class-module sorries. No pinned signature changed; `fundamentalClass` was already defined in lcft-58.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The sweep covers 715 decls, 20 of which
+reach `sorryAx`. Anchoring and naming are OK. A separate `#print axioms` on the four decls and
+`fundamentalClass` gives `[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.**
+- Faithfulness: PASS. `TateCohomology.IsClassModule` unfolds to "for all `H`, `IsZero Ĥ¹(res H)`
+  and `Ĥ²(res H) ≃+ ZMod |H|`", and `IsFundamentalClass γ` is `zmultiples γ = ⊤`. These match
+  `def:class-module` and `thm:units-isClassModule`. The card and cyclicity statements match
+  `thm:h2-cyclic-order`.
+- Stack: PASS. Both statements go through `inv K L : H² ≃+ cyclicTarget [L:K]` (CFT_clean's
+  `cyclicTarget`/`cyclicGen`) and `TateCohomology.tateCohomologyIsoGroupCohomology`.
+- Copying: PASS. Nothing is lifted from elsewhere and nothing uses Lubin–Tate.
+- Genuineness: PASS. Card and cyclicity come by transport through `inv`.
+  - `isClassModule_units` follows the blueprint route. It builds the fixed field `F = L^H` with
+    the extended local-field structure (`valuativeRelOfFinite`, `isNonarchimedeanLocalField_of_finite`).
+    `groupCohomology.mapIso` along `IntermediateField.subgroupEquivAlgEquiv H` (identity on
+    coefficients; compatibility by `rfl`) gives `H•(H, Lˣ) ≅ H•(Gal(L/F), Lˣ)`. Then come Mathlib
+    Hilbert 90 (`Subsingleton H1`) and the corollary over `F`, with `finrank_fixedField_eq_card`.
+  - `isFundamentalClass_fundamentalClass` reads `i y = k • u` off `inv(i y) ∈ zmultiples (cyclicGen n)`.
+- Quality: PASS. The proofs are short and use `rw` and terms. There is no `change`, `erw`, `set_option`
+  or mid-proof `simp`, and the docstrings are already present.
+
+**Lesson (Part II candidate).** To identify `H•(H, M)` for `H ≤ Gal(L/K)` with
+`H•(Gal(L/L^H), M)`, use `groupCohomology.mapIso (IntermediateField.subgroupEquivAlgEquiv H)
+(LinearEquiv.refl ℤ _) (fun _ => rfl)`. It needs no new lemma and puts no debt marker on the
+`Rep.res` / `Rep.ofAlgebraAutOnUnits` carrier.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@364c35a`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 18 → 14 (−4, InvariantMap.Basic 5 → 1). `annotations.json`: unchanged.
 
 ### 2026-10-31 — task lcft-70-inv-inf (review of `970d813`; verdict approve)
 
