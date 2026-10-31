@@ -1670,36 +1670,58 @@ $\hat H^i(G,\Hom(A,C))\cong\hat H^{2-i}(G,A)^\vee$ for all $i\in\Z$. (CFT\_clean
 
 \begin{definition}[Local reciprocity map]
 \label{def:local-reciprocity}
-\lean{LocalField.localReciprocityMap}
+\lean{LocalField.localReciprocityMap, LocalField.localReciprocityMap_apply}
+\leanok
 \uses{def:local-formation-module, def:rec-abstract, thm:units-invariants}
 $\rec_K\colon K^\times\to\GK^{\ab}$ is CFT\_clean's \texttt{recMul} for the local formation
 module, precomposed with $K^\times\cong C_K^{\GK}$ (Theorem~\ref{thm:units-invariants}); a group
-homomorphism.
+homomorphism (unfolded by \texttt{localReciprocityMap\_apply}).
 \end{definition}
 
 \begin{theorem}[Dense image]
 \label{thm:local-reciprocity-dense}
 \lean{LocalField.denseRange_localReciprocityMap}
+\leanok
 \uses{def:local-reciprocity, def:rec-abstract}
 $\rec_K(K^\times)$ is dense in $\GK^{\ab}$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{def:rec-abstract, thm:units-invariants}
+$K^\times\to C_K^{\GK}$ is a bijection (Theorem~\ref{thm:units-invariants}), so $\rec_K$ has the
+same image as CFT\_clean's $\rec_{\GK}$ on $C_K^{\GK}$, which is dense (\texttt{rec\_denseRange}).
+\end{proof}
 
 \begin{definition}[Universal norms of $K$]
 \label{def:universal-norm-subgroup}
 \lean{LocalField.universalNormSubgroup}
+\leanok
 \uses{def:local-field}
 $\Nm(K) = \bigcap_{L}\Nm_{L/K}(L^\times)\le K^\times$, over finite Galois $L/K$ in $\Ksep$.
 \end{definition}
 
 \begin{theorem}[Kernel of local reciprocity]
 \label{thm:local-reciprocity-ker}
-\lean{LocalField.localReciprocityMap_eq_one_iff}
+\lean{LocalField.localReciprocityMap_eq_one_iff, LocalField.mem_universalNormSubgroup_iff,
+  SeparableClosure.mem_normImage_unitsRep_iff, SeparableClosure.coe_layerNorm_quotientUnitsHom}
+\leanok
 \uses{def:local-reciprocity, def:universal-norm-subgroup, def:rec-abstract, thm:layer-coeff-iso}
 $\rec_K(x)=1$ iff $x\in\Nm(K)$.
 \end{theorem}
 \begin{proof}
-CFT\_clean's \texttt{rec\_ker}, with the layer norm groups $\Nm_{G/U}C_K^U$ identified with
-$\Nm_{F_U/K}(F_U^\times)$ through the bridge.
+\leanok
+\uses{def:rec-abstract, thm:layer-coeff-iso, thm:units-invariants, thm:open-subgroup-fixed-field, thm:krull-galois}
+By CFT\_clean's \texttt{rec\_ker}, $\rec_K(x)=1$ iff $x\in C_K^{\GK}$ is a universal norm, that
+is, lies in the layer norm group $\Nm_{\GK/U}C_K^U$ for every open normal $U\trianglelefteq\GK$. The
+finite Galois $L/K$ inside $\Ksep$ are exactly the fixed fields $F_U$ of these $U$ (Krull's Galois
+correspondence, Theorem~\ref{thm:open-subgroup-fixed-field}), so
+$\Nm(K)=\bigcap_U\Nm_{F_U/K}(F_U^\times)$ (\texttt{mem\_universalNormSubgroup\_iff}); it remains
+to identify the layer norm groups. The bridge $F_U^\times\cong C_K^U$ (\texttt{quotientUnitsHom},
+Theorem~\ref{thm:layer-coeff-iso}) is equivariant along $\GK/U\cong\Gal(F_U/K)$, so the layer
+norm $\Nm_{\GK/U}$ of the image of $w\in F_U^\times$ is the image of
+$\prod_{\sigma\in\Gal(F_U/K)}\sigma(w)=\Nm_{F_U/K}(w)$ (\texttt{coe\_layerNorm\_quotientUnitsHom},
+via Mathlib's \texttt{norm\_ofAlgebraAutOnUnits\_eq}). As the bridge is bijective, $x\in K^\times$
+is a norm from $C_K^U$ iff $x\in\Nm_{F_U/K}(F_U^\times)$ (\texttt{mem\_normImage\_unitsRep\_iff}).
 \end{proof}
 
 \begin{theorem}[Finite local reciprocity]
@@ -1819,6 +1841,7 @@ the layer of $K_n$ (Definition~\ref{def:inv}, $[K_n:K]=n$).
 \begin{definition}[Local Tate--Nakayama duality]
 \label{def:tate-nakayama-duality}
 \lean{LocalField.tateNakayamaDuality}
+\leanok
 \uses{def:local-formation-module, def:nakayama-tate-abstract, thm:units-rep-discrete}
 For $A$ a finitely generated $\Z$-free discrete $\GK$-module and $i\in\Z$: the topological
 isomorphism $\hat H^i(\GK,\Hom(A,(\Ksep)^\times))\cong\hat H^{2-i}(\GK,A)^\vee$, i.e.\ CFT\_clean's

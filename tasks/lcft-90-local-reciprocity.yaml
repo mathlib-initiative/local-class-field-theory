@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-90-local-reciprocity
 title: "Node 8: the local reciprocity map has dense image and kernel = universal norms"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-13-units-rep
@@ -81,3 +81,55 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (2026-10-31, on main 8ff8568; dependencies lcft-13, lcft-16 and lcft-80 have
+  landed): BOTH SORRIES PROVED, axiom-clean, statements untouched. Census 4 -> 2; baseline 2. The
+  2 left are lcft-94's (universalNormSubgroup_eq_bot, localReciprocityMap_injective), not this
+  task's.
+  1. denseRange_localReciprocityMap: x ↦ (unitsRepInvariantsEquiv K).symm (ofMul x) is surjective
+     (an AddEquiv after ofMul), so range rec_K = range recMul (Function.Surjective.range_comp).
+     That range is dense by ClassFieldTheory.rec_denseRange.
+  2. localReciprocityMap_eq_one_iff: rec_K x = 1 ↔ rec v = 0 (recMul, toMul_eq_one)
+     ↔ ↑v ∈ universalNorms (rec_ker) ↔ ∀ U open normal, ↑v ∈ normImage (unitsRep K) U
+     (mem_universalNorms). On the other side, universalNormSubgroup K = ⋂_U N_{F_U/K}(F_Uˣ)
+     (new LocalField.mem_universalNormSubgroup_iff: each finite Galois L ⊆ Kˢᵉᵖ is F_U for
+     U = L.fixingSubgroup, which is open and normal (Mathlib's InfiniteGalois); conversely each
+     F_U is finite and Galois by finiteDimensional_fixedField / isGalois_fixedField). So it is
+     enough to compare layer by layer, which new SeparableClosure.mem_normImage_unitsRep_iff does:
+     v is a norm from C_K^U iff its element of Kˣ lies in N_{F_U/K}(F_Uˣ). That rests on
+     bijective_quotientUnitsHom plus new SeparableClosure.coe_layerNorm_quotientUnitsHom (the
+     layer norm of the bridge image of w ∈ F_Uˣ is N_{F_U/K}(w)), proved in three steps:
+     Rep.norm_comm_apply for the equivariant bridge quotientUnitsHom; reindexing the norm along
+     normalAutEquivQuotient (Equiv.sum_comp); and Mathlib's
+     groupCohomology.norm_ofAlgebraAutOnUnits_eq. The file's ofAlgebraAutOnUnits_norm_apply
+     wrapper is declared further down the file, so it cannot be used here.
+  New helper decls (all sorry-free, axiom-clean, named in \lean{}):
+  LocalField.localReciprocityMap_apply (def:local-reciprocity);
+  LocalField.mem_universalNormSubgroup_iff, SeparableClosure.mem_normImage_unitsRep_iff and
+  SeparableClosure.coe_layerNorm_quotientUnitsHom (thm:local-reciprocity-ker). Each sits directly
+  above its user in Reciprocity.lean. The two SeparableClosure lemmas are in a `namespace
+  SeparableClosure` block (open IntermediateField, local G_K notation as in Layers.lean) placed
+  between the first LocalField block and a reopened one holding localReciprocityMap_eq_one_iff.
+  No other declaration was moved or edited.
+  Performance (found while proving; no set_option was needed): elaborating `rfl` / `Iff.rfl` /
+  `exact toMul_eq_one` directly against `localReciprocityMap K x` took 3 s, and its kernel check
+  took 40 s. The elaborator and kernel unfold recMul/rec before the MonoidHom coercion. Unfolding
+  first with `simp only [localReciprocityMap, MonoidHom.coe_mk, OneHom.coe_mk]` (packaged as
+  localReciprocityMap_apply) keeps every step under a second. Likewise the dense proof rewrites
+  with `funext localReciprocityMap_apply` then `← Function.comp_def`; a stated `⇑rec_K = f ∘ g`
+  hypothesis cost 19 s in the kernel. Reciprocity.lean now compiles in about 20 s, against about
+  19 s before.
+  Certification: scratch `#print axioms` (not committed) gives [propext, Classical.choice,
+  Quot.sound] for localReciprocityMap, universalNormSubgroup, tateNakayamaDuality, both proved
+  theorems and the four helpers. Blueprint \leanok added to def:local-reciprocity,
+  thm:local-reciprocity-dense (statement plus a new proof env), def:universal-norm-subgroup,
+  thm:local-reciprocity-ker (statement plus proof; proof sketch expanded, proof \uses adds
+  thm:units-invariants, thm:open-subgroup-fixed-field, thm:krull-galois) and
+  def:tate-nakayama-duality. The blueprint PDF (latexmk -pdf print.tex on a scratch copy, output
+  deleted) builds with no undefined references.
+  No new debt: no set_option, erw, change/convert or respectTransparency; dashboard strict total
+  stays 0.
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0. Build green; census
+  2 <= baseline 2; dashboard fresh and the census agrees (2); aggregator OK; AXIOM SWEEP PASS (768
+  project decls scanned, 2 use sorryAx, both lcft-94's); anchoring and naming OK. There are 2
+  own-module linter notices, both `declaration uses 'sorry'` on lcft-94's decls. The gate takes
+  about 14 min in total (the axiom sweep alone about 13 min), so it was run in the background.
