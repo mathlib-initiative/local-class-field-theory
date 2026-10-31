@@ -33,8 +33,69 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 theorem inv_inf (L L' : Type) [Field L] [Field L'] [Algebra K L] [Algebra K L'] [Algebra L L']
     [IsScalarTower K L L'] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K L']
     [IsGalois K L'] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
-    (inv K L' ((groupCohomology.galoisUnitsMap K K L L' 2).hom x) : QModZ) = inv K L x :=
-  sorry
+    (inv K L' ((groupCohomology.galoisUnitsMap K K L L' 2).hom x) : QModZ) = inv K L x := by
+  let := valuativeRelOfFinite K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  have := isNonarchimedeanLocalField_of_finite K
+    (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  have := valuativeExtension_valuativeRelOfFinite K
+    (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  have hKn : IsUnramified K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)) :=
+    isUnramified_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne'
+  -- `x` and some `y₀ ∈ H²(Gal(Kₙ/K), Kₙˣ)` have the same inflation to `LKₙ`, `n = [L : K]`
+  obtain ⟨y₀, hy₀⟩ : (groupCohomology.galoisUnitsMap K K L (unramifiedCompositum K L) 2).hom x ∈
+      LinearMap.range (groupCohomology.galoisUnitsMap K K
+        (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+        (unramifiedCompositum K L) 2).hom := by
+    rw [range_galoisUnitsMap_unramifiedCompositum]
+    exact ⟨x, rfl⟩
+  rw [inv_eq_invUnramified_of_inf_eq (N := unramifiedCompositum K L) hKn x y₀ hy₀.symm]
+  -- a common finite Galois extension `E ⊇ L', LKₙ` of `K`, compatibly over `L`
+  have : FiniteDimensional L (unramifiedCompositum K L) :=
+    Module.Finite.of_restrictScalars_finite K L _
+  let ι : unramifiedCompositum K L →ₐ[L] AlgebraicClosure L' := IsAlgClosed.lift
+  let f : L' →ₐ[K] AlgebraicClosure L' := IsScalarTower.toAlgHom K L' (AlgebraicClosure L')
+  let g : unramifiedCompositum K L →ₐ[K] AlgebraicClosure L' := ι.restrictScalars K
+  let E : IntermediateField K (AlgebraicClosure L') := f.fieldRange ⊔ g.fieldRange
+  have : IsGalois K E := IntermediateField.isGalois_sup_fieldRange f g
+  have : FiniteDimensional K E := IntermediateField.finiteDimensional_sup_fieldRange f g
+  let fE : L' →ₐ[K] E := f.codRestrict E.toSubalgebra fun z =>
+    le_sup_left (a := f.fieldRange) ⟨z, rfl⟩
+  let gE : unramifiedCompositum K L →ₐ[K] E := g.codRestrict E.toSubalgebra fun z =>
+    le_sup_right (b := g.fieldRange) ⟨z, rfl⟩
+  let : Algebra L' E := fE.toAlgebra
+  let : Algebra (unramifiedCompositum K L) E := gE.toAlgebra
+  let : Algebra L E := ((algebraMap L' E).comp (algebraMap L L')).toAlgebra
+  let : Algebra (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)) E :=
+    ((algebraMap (unramifiedCompositum K L) E).comp
+      (algebraMap (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+        (unramifiedCompositum K L))).toAlgebra
+  have : IsScalarTower K L' E := IsScalarTower.of_algebraMap_eq fun z => (fE.commutes z).symm
+  have : IsScalarTower K (unramifiedCompositum K L) E :=
+    IsScalarTower.of_algebraMap_eq fun z => (gE.commutes z).symm
+  have : IsScalarTower L L' E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+      (unramifiedCompositum K L) E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower K L E := IsScalarTower.of_algebraMap_eq' <| by
+    rw [IsScalarTower.algebraMap_eq K L' E, IsScalarTower.algebraMap_eq K L L']
+    rfl
+  have : IsScalarTower K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)) E :=
+    IsScalarTower.of_algebraMap_eq' <| by
+      rw [IsScalarTower.algebraMap_eq K (unramifiedCompositum K L) E,
+        IsScalarTower.algebraMap_eq K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+          (unramifiedCompositum K L)]
+      rfl
+  have : IsScalarTower L (unramifiedCompositum K L) E :=
+    IsScalarTower.of_algebraMap_eq fun a => Subtype.ext <|
+      (IsScalarTower.algebraMap_apply L L' (AlgebraicClosure L') a).symm.trans (ι.commutes a).symm
+  -- in `E`: `infl_{L' → E}(infl_{L → L'} x) = infl_{L → E} x = infl_{Kₙ → E} y₀`
+  have h₁ := groupCohomology.galoisUnitsMap_comp K K
+    (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)) (unramifiedCompositum K L) K E 2
+  have h₂ := groupCohomology.galoisUnitsMap_comp K K L (unramifiedCompositum K L) K E 2
+  have h₃ := groupCohomology.galoisUnitsMap_comp K K L L' K E 2
+  refine inv_eq_invUnramified_of_inf_eq (N := E) hKn _ y₀ ?_
+  rw [← h₁, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, h₃, ← h₂, ModuleCat.hom_comp,
+    ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hy₀]
 
 /-- **Invariants and restriction.** For `K ⊆ K' ⊆ L` with `L / K` finite Galois and
 `x ∈ H²(Gal(L/K), Lˣ)`, `inv_{L/K'}(res x) = [K' : K] · inv_{L/K}(x)` in `ℚ/ℤ`. -/

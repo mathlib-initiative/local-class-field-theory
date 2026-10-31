@@ -1499,15 +1499,20 @@ Via the bridge, $\hat H^1(U/V,C_K^V)\cong H^1(\Gal(F_V/F_U),F_V^\times)=0$.
 \begin{theorem}[Invariants and inflation]
 \label{thm:inv-inf}
 \lean{LocalField.inv_inf}
+\leanok
 \uses{thm:inv-characterization, thm:galois-units-map-comp, def:galois-units-map}
 For $K\subseteq L\subseteq L'$ with $L/K$, $L'/K$ finite Galois and $x\in H^2(\Gal(L/K),L^\times)$,
 $\inv_{L'/K}(\infl x) = \inv_{L/K}(x)$, i.e.\ $\inv_{L'/K}\circ\infl = \mathrm{incl}\circ\inv_{L/K}$
 with $\mathrm{incl}\colon\cyc{[L:K]}\hookrightarrow\cyc{[L':K]}$.
 \end{theorem}
 \begin{proof}
-If $\infl_{L\to N}x = \infl_{K_n\to N}y$ then inflating further to $N' = L'K_{n'}$ shows
-$\infl_{L'\to N'}(\infl x) = \infl_{K_{n'}\to N'}(\infl y)$; conclude by
-Theorem~\ref{thm:inv-characterization} and the unramified inflation case.
+\leanok
+With $n=[L:K]$ and $N=LK_n$, let $\infl_{L\to N}x = \infl_{K_n\to N}y$, so
+$\inv_{L/K}(x)=\inv_{K_n/K}(y)$. Inflating further to a finite Galois $N'\supseteq L',N$ (the
+compositum of $L'$ and an $L$-embedding of $N$) shows, by functoriality
+(Theorem~\ref{thm:galois-units-map-comp}),
+$\infl_{L'\to N'}(\infl x) = \infl_{L\to N'}x = \infl_{K_n\to N'}y$; conclude
+$\inv_{L'/K}(\infl x)=\inv_{K_n/K}(y)$ by Theorem~\ref{thm:inv-characterization}.
 \end{proof}
 
 \begin{theorem}[Invariants and restriction]
