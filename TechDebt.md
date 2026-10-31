@@ -36,22 +36,18 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-72 revision-2 re-review of `b06a82d`. That
-branch is the worker's merge `acc1726` of `main@075d185` (through lcft-91), plus ledger `f5e1f71`,
-plus the revision. The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the
-dashboard: byte-identical, worktree clean. Census 8 = 10 on `main@075d185` − 2 (lcft-72:
-`layerInv_inf`, `layerInv_res`; Compatibility 2 → 0). Baseline 8. Soft 20 = 20 on `main` + 0.
-Every live soft site has a matching `annotations.json` key; the reviewer audited this at
-`b06a82d`, see the `InvariantMap.Order` re-key below. Modules scanned: 17 (root aggregator + 16
-content modules; 2 carry sorries).*
-*Stale against `main`:* `main` has since moved to `0123037` (lcft-93; census 7 = Reciprocity 5 ·
-Compatibility 2). Expected after the merge: census 5 (Reciprocity 5 only, since lcft-93 closed
-InvariantMap.Basic's sorry and lcft-72 closes Compatibility's two), baseline 5, soft 20, strict 0.
-Re-sync at the post-merge re-review.
+*Last synced: 2026-10-31 by the lcft-72 worker at the merge of `main@0123037` (through lcft-93,
+census 7) into the approved lcft-72 branch `fa84d57` (revision 2 `b06a82d` plus the reviewer's
+ledger commit); dashboard regenerated on the merged tree (to be re-verified by the reviewer).
+Census 5 = 7 on `main@0123037` − 2 (lcft-72: `layerInv_inf`, `layerInv_res`; Compatibility
+2 → 0). Baseline 5. Soft 20 = 20 on `main` + 0; strict 0. The site↔key audit (the generator's
+`RE_CHANGE` + `nearest_decl`) was re-run on the merged tree: 20 soft sites under 15 keys, no
+unannotated site, no orphan key, 4 `removable:false` sites. Modules scanned: 17 (root aggregator +
+16 content modules; 1 carries sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 8 | 2 | Reciprocity 7 · InvariantMap.Basic 1 | n/a |
+| sorries (frontier) | 5 | 1 | Reciprocity 5 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -64,8 +60,19 @@ Re-sync at the post-merge re-review.
 
 **Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
-the live marker: no site is unannotated and no key is orphaned. The most recently retired items
-(lcft-72, lcft-91) are listed first:
+the live marker: no site is unannotated and no key is orphaned; the lcft-72 worker re-ran the same
+audit on the merged tree of `main@0123037` with the same result. The most recently retired items
+(lcft-93, lcft-72, lcft-91) are listed first:
+- *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
+  `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
+  (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
+  `brauerInv_injective`,
+  `replace hx := ZeroMemClass.coe_eq_zero.1 ((brauerLayerInv_apply K U y).symm.trans hx)` then
+  `rw [map_eq_zero_iff _ (AddEquiv.injective _)] at hx`; in `brauerInv_surjective`,
+  `refine (brauerInv_apply_layer K V _).trans ((brauerLayerInv_apply K V _).trans ?_)` before the
+  existing `rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]`. Both annotation keys are
+  deleted. Both proofs are axiom-clean on the merged tree. The lesson, with the measured reason
+  `rw` cannot do the same job, is in Part II (*Soft debt: `change` before a lemma application*).
 - *Retired (lcft-72 revision `d37cb1d`):* `LocalClassFieldTheory.Compatibility::change::layerInv_inf` (1 site). After `apply Subtype.ext`,
   `change (layerInv K U W _ _ : QModZ) = (layerInv K U V hVU x : QModZ)` only unfolds the
   `ℚ/ℤ`-coercion of `cyclicIncl` (= `AddSubgroup.inclusion`) on the right-hand side. CFT_clean has
@@ -352,6 +359,40 @@ its own copy of the overfield wiring (see the item above).
   `ValuativeRel` on it stays a `let` (it is extended from a chosen base, and `valuativeRelOfFinite`
   is not canonical), but that part is only four lines. This cross-node refactor is a follow-up
   task, not an lcft-71 fix.
+
+**Unscanned debt (duplicated proof block, lcft-93; watch item).** The fact that every class of
+`Br(K) = tateProfinite (unitsRep K) 2` lies on some finite layer is re-derived inline twice,
+near-verbatim, in about 5 lines. Each copy does `tateProfinite_of_pos`, then
+`Concrete.colimit_exists_rep` on `(eqToHom hD).hom x`, then the
+`eqToHom_trans`/`eqToHom_refl`/`ModuleCat.id_apply` cancellation, then `Opposite.rec`. The copies
+are in `LocalField.brauer_split_unramified` (`InvariantMap/Basic.lean`) and
+`LocalField.brauerInv_injective` (`Reciprocity.lean`). CFT_clean inlines the same pattern at its
+own sites and names it only in degree 1 (`ContinuousCohomology.exists_eq_layerInfl`).
+**Reviewer-verified extraction** (scratch file importing the built tree `bc4c09c`, lakefile
+options, `#print axioms` = `[propext, Classical.choice, Quot.sound]`):
+```lean
+theorem … (x : ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2) :
+    ∃ (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+      (y : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+        (U : Subgroup Gal(SeparableClosure K/K))) 2),
+      (colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
+          (Opposite.op U) ≫
+        eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom y = x := by
+  have hD := ContinuousCohomology.tateProfinite_of_pos (SeparableClosure.unitsRep K) 2 (by decide)
+  obtain ⟨⟨U⟩, y, hy⟩ := Concrete.colimit_exists_rep
+    (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) ((eqToHom hD).hom x)
+  refine ⟨U, y, ?_⟩
+  rw [ModuleCat.comp_apply, hy, ← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
+    ModuleCat.id_apply]
+```
+The pattern `⟨⟨U⟩, y, hy⟩` destructures the `Opposite` index directly, so the separate
+`induction U using Opposite.rec` step goes away. The lemma uses no local-field structure: stated
+inside `LocalField`, it trips `linter.unusedSectionVars` (measured). Its home is therefore
+`SeparableClosure.*` for any field, or better CFT_clean (`ContinuousCohomology.*`, any `A` and
+`i > 0`), as an upstream item for that repo. It was not requested at lcft-93: there are two short
+copies, and both were approved in round 1. **Trigger:** a third caller (e.g. a
+restriction/corestriction law for `brauerAddEquiv`, or the local Tate–Nakayama duality in degree 2)
+should extract this lemma rather than copy the block again.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -665,6 +706,20 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `asIso` is already unfolded) does it for every client, and `rw [coe_invUnramified_apply]` then
   runs. Reviewer-verified. Next time a def is built as `AddEquiv.ofBijective (codRestrict …)`,
   ship its `coe_apply` `rfl` lemma in the same commit.
+- **When `rw` with the `rfl` `_apply` lemma cannot fire, chain it with `.trans` instead of
+  `change` (lcft-93).** `brauerInv_injective`/`_surjective` each restated a goal or hypothesis
+  about `(brauerInv K).hom (…)` in the unfolded form `↑(inv K F_U (quotientCohH2UnitsIso … x))`
+  with a 2–3-line `change`. *Why `rw` fails* (measured at the re-review, scratch copy of
+  `brauerInv_surjective`): after `rw [brauerInv_apply_layer]` the goal reads
+  `((brauerInvCocone K).ι.app (op V)).hom …`, so the pattern `brauerLayerInv ?K ?U ?x` does not
+  occur syntactically. The target is also ill-typed at implicit transparency (`↑r : QModZ` against
+  the vertex `↑(brauerInvCocone K).pt`), and the error says exactly that. `.trans` unifies at
+  default transparency, so it crosses both seams. On a goal:
+  `refine (brauerInv_apply_layer K V _).trans ((brauerLayerInv_apply K V _).trans ?_)`. On a
+  hypothesis: `replace hx := ZeroMemClass.coe_eq_zero.1 ((brauerLayerInv_apply K U y).symm.trans hx)`.
+  Both were applied verbatim in `f184a36` and are axiom-clean on the merged tree. Next time a map
+  is a composite (`colimit.desc`, `ofBijective`, `{ f with … }`), ship its `rfl` `_apply` lemma
+  with it and use it through `.trans` wherever the goal is in the cocone or `ModuleCat` spelling.
 - **Don't `set Φ := f.comp g` and then `change` back and forth (lcft-41).** `set` cannot fold
   `f (g m)` into `(f.comp g) m` (not syntactic), so the worker needed `change Φ m = _` and later
   `change f _ = …` to unfold again. State the helper facts about `f (g …)` directly and use one more
@@ -1089,6 +1144,40 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 - **Split ∧-lemmas.** Prove the conjoint result once as a `private` core and expose the two halves
   (`injective_galoisUnitsMap_two`, `range_galoisUnitsMap_two_eq_ker`), matching CFT_clean's
   `injective_tateInflation_two` / `range_tateInflation_two_eq_ker_res`.
+
+### Maps out of `Br(K) = tateProfinite (unitsRep K) 2` (`Reciprocity.lean`, lcft-93)
+
+- **Build the map as a cocone, then pin it on layers.** Define the layer maps
+  (`brauerLayerInv K U : H²(G_K/U, C_K^U) →ₗ[ℤ] QModZ`). Get naturality from the finite-layer
+  compatibility (`inv_inf`, transported along the bridge by `quotientCohH2UnitsIso_inflationMap`).
+  Then set `brauerInv := eqToHom (tateProfinite_of_pos …) ≫ colimit.desc _ cocone`. The layer
+  spec is `colimit.ι_desc_apply` once the two `eqToHom`s cancel
+  (`rw [← ModuleCat.comp_apply, eqToHom_trans]; rfl`). The `≃+` is then `AddEquiv.ofBijective` of
+  that explicit map. This is an explicit construction, not an arbitrary iso: it is what
+  "sorry-valued data must be pinned" (above) asks for. Typing the map's codomain as
+  `(brauerInvCocone K).pt` rather than `ModuleCat.of ℤ QModZ` kept `rw` steps type-correct (worker
+  report).
+- **`AddMonoidHom.toIntLinearMap` is the wrong instance here.** For a ℤ-linear map out of
+  `groupCohomology … n`, `toIntLinearMap` uses `AddCommGroup.toIntModule`, which is not the
+  `homologyData.left` module instance that `ModuleCat.ofHom` expects in the cocone. Build it as
+  `{ f with map_smul' := fun n x => (congrArg f (int_smul_eq_zsmul _ n x)).trans (map_zsmul f n x) }`.
+  For the same reason, `@[simps]` on the cocone generates an ill-typed `ι_app` lemma. Both were
+  measured at the first lcft-93 review.
+- **Finite Galois `E ⊆ Fˢᵉᵖ` gives an open normal subgroup directly:**
+  `{ toSubgroup := E.fixingSubgroup, isOpen' := E.fixingSubgroup_isOpen,
+  isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }`. Recover `F_U = E` with
+  `InfiniteGalois.fixedField_fixingSubgroup`. And `F_{U ⊓ V} = F_U ⊔ F_V` for open `U, V` is
+  `InfiniteGalois.fixedField_fixingSubgroup (F_U ⊔ F_V)` rewritten by
+  `IntermediateField.fixingSubgroup_sup` and `InfiniteGalois.fixingSubgroup_fixedField` (closedness
+  from `OpenSubgroup.isClosed`).
+- **Over budget? Split the proof instead of raising `maxHeartbeats`.** The worker kept the
+  `thm:brauer-split` proof under the default heartbeat budget, with no `set_option`, by cutting it
+  in two. The *field form* (`exists_galoisUnitsMap_fixedField_inf_eq`) installs the three
+  local-field structures and applies `range_inf_unramifiedOfDegree_eq`. The *colimit form*
+  (`exists_inflationMap_inf_eq`) only transports that across `quotientCohH2UnitsIso`. Each half
+  elaborates in budget. If a half still runs over, first profile it with the per-tactic heartbeat
+  method of CFT_clean Part II §15 to find the tactic that owns the cost. Do not reach for
+  `set_option maxHeartbeats` first.
 
 ### respectTransparency & reducibility seams
 
@@ -7775,6 +7864,171 @@ worktree is clean. A scratch `#print axioms` on `LocalField.normResidueMulEquiv`
 20 → 20. **Frontier:** 12 → 10 (−2, Reciprocity 9 → 7). `annotations.json`: unchanged (net 0 keys
 vs `main`).
 
+### 2026-10-31 — task lcft-93-brauer (review of `8a64d3c`; verdict request_changes)
+
+**Scope.** One worker commit `8a64d3c` on `main@8dc89ff`. Lean: `InvariantMap/Basic.lean` (+175/−2,
+section `BrauerSplit`: the body of `brauer_split_unramified` plus six sorry-free helpers, all
+anchored in `thm:brauer-split`'s `\lean{}`) and `Reciprocity.lean` (+161/−2: `brauerLayerInv`,
+`brauerLayerInv_apply`, `brauerLayerInv_inflationMap`, `brauerInvCocone`, `brauerInv`,
+`brauerInv_apply_layer`, `brauerInv_injective`, `brauerInv_surjective`, anchored in
+`thm:brauer-iso`, and the bodies of the pinned `brauerAddEquiv` / `brauerAddEquiv_apply_layer`).
+Blueprint: `\leanok` and new `proof` environments on `thm:brauer-split` and `thm:brauer-iso`.
+Baseline 12 → 9.
+
+**Gate.** Re-run by the reviewer (detached, the one-shot exceeds the 600 s tool window):
+`LOCAL-CFT GATE PASS`. Build green, census 9 ≤ 9, dashboard fresh and in agreement, aggregator OK,
+`AXIOM SWEEP PASS — 743 project decls scanned, 15 use sorryAx`, anchoring OK, naming OK, 8
+own-module notices (all `declaration uses 'sorry'`). A scratch `#print axioms` gives
+`[propext, Classical.choice, Quot.sound]` for `brauer_split_unramified`, `brauerAddEquiv` and
+`brauerAddEquiv_apply_layer`.
+
+**Checks.**
+- Faithfulness: PASS. All three pinned signatures are byte-unchanged. `brauerAddEquiv` is
+  `AddEquiv.ofBijective` of `brauerInv = eqToHom ≫ colimit.desc (brauerInvCocone K)`, the cocone of
+  the layer maps `x ↦ inv_{F_U/K}(quotientCohH2UnitsIso x)`. That is the blueprint's colimit of
+  invariant maps, not an arbitrary iso. `brauerAddEquiv_apply_layer` then holds by `colimit.ι_desc`.
+  The helpers' statements are the steps of the node's proof sketch.
+- Stack: PASS (`finiteLayerSystem`/`tateProfinite`/`inflationMap`, `cyclicTarget`/`cyclicGen`,
+  `quotientCohH2UnitsIso`).
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. The splitting input is lcft-57's proved `range_inf_unramifiedOfDegree_eq`. The
+  cocone naturality is lcft-70's proved `inv_inf`. Injectivity uses `Concrete.colimit_exists_rep`
+  and the layer `inv` being an equivalence. Surjectivity hits `r mod ℤ` on the `K_{den r}` layer.
+- Quality: FAIL (minor). There are two new soft `change`s, both removable by a shorter
+  reviewer-verified term (above), and a stray double blank line before
+  `exists_galoisUnitsMap_fixedField_inf_eq`. Precedent: lcft-41 and lcft-57 were sent back for
+  removable `change`s.
+
+**Lessons (Part II candidates).**
+- A `rfl` unfolding lemma for a bundled hom (`brauerLayerInv_apply`) retires a goal-restating
+  `change` when it is chained by `.trans` (`(foo_apply_layer …).trans ((bar_apply …).trans ?_)`).
+  `.trans` unifies at default transparency, so it also absorbs the `ModuleCat` vertex vs. carrier
+  mismatch that blocks `rw`.
+- For a `ℤ`-linear map out of `groupCohomology … n`, `AddMonoidHom.toIntLinearMap` picks
+  `AddCommGroup.toIntModule` and then mismatches the `homologyData.left` module instance that
+  `ModuleCat.ofHom` expects. Keep `{ f with map_smul' := … map_zsmul … }`. For the same reason,
+  `@[simps]` on a `Cocone` built from such maps generates an ill-typed `ι_app` lemma.
+
+**Debt added:** strict 0. Soft +2 (`Reciprocity::change::brauerInv_injective`,
+`Reciprocity::change::brauerInv_surjective`), both annotated `removable:true` with the fix.
+**Removed:** none. **Net delta vs `main@8dc89ff`:** strict 0 → 0, soft 20 → 22 (to fall back to
+20 in the revision). **Frontier:** 12 → 9 (−3; InvariantMap.Basic 1 → 0, Reciprocity 9 → 7).
+`annotations.json`: +2 keys.
+
+### 2026-10-31 — task lcft-93-brauer (worker revision + merge of `main` through lcft-91)
+
+**Scope.** Revision commit applying the three requested fixes: the two soft `change`s in
+`brauerInv_injective` / `brauerInv_surjective` are replaced by the reviewer-verified `.trans`
+chains, and the stray double blank line before `exists_galoisUnitsMap_fixedField_inf_eq` is
+deleted. The two `annotations.json` keys are removed and the dashboard is regenerated (soft
+22 → 20). The optional `\uses{thm:brauer-split}` edge on `thm:brauer-iso`'s proof is kept as a
+mathematical reference. Then `main@075d185` (lcft-91, census 10) is merged. Textual conflicts were
+only in `TechDebt.md` (mirror header, open items, ledger; both ledger sides kept, `main`'s entries
+first), the generated `SUMMARY.md` and the baseline. There was no Lean conflict:
+`Reciprocity.lean` auto-merged, because lcft-91 (`normResidueMulEquiv`) and lcft-93 (the Brauer
+section) touch disjoint declarations. Baseline 9 / 10 → 7.
+
+**Debt added:** none. **Removed:** soft −2 (the two lcft-93 `change`s). **Net delta vs
+`main@075d185`:** strict 0 → 0, soft 20 → 20. **Frontier:** 10 → 7 (−3; InvariantMap.Basic
+1 → 0, Reciprocity 7 → 5). `annotations.json`: net 0 keys vs `main`.
+
+### 2026-10-31 — task lcft-93-brauer (re-review of `bc4c09c`; verdict approve)
+
+**Scope.** The review covers two worker commits on top of the reviewer's ledger commit `61a1731`.
+- `f184a36`, the revision: `Reciprocity.lean` +3/−7, in `brauerInv_injective` and
+  `brauerInv_surjective`. `InvariantMap/Basic.lean` loses the one blank line. The two annotation keys
+  are deleted and `SUMMARY.md` is regenerated.
+- `bc4c09c`, the merge of `main@075d185` (lcft-91).
+
+The revision delta `8a64d3c..f184a36` is exactly the three requested fixes and nothing else.
+
+The merge is honest. `git merge-tree --write-tree f184a36 075d185` reproduces `bc4c09c`
+byte-for-byte for `Reciprocity.lean`, `InvariantMap/Basic.lean`, `content.tex`, the root
+aggregator, the lcft-91 task file and `annotations.json`. Only the three conflicted files
+(`TechDebt.md`, `SUMMARY.md`, the baseline) and the lcft-93 task note were resolved by hand.
+
+Against `main@075d185`, the branch changes `InvariantMap/Basic.lean` (+207/−2) and `Reciprocity.lean`
+(+159/−2). It also changes `content.tex` (`\leanok` and proof environments on `thm:brauer-split` and
+`thm:brauer-iso`), `SUMMARY.md`, the baseline (10 → 7), the task file and this ledger. The three
+pinned signatures (`brauer_split_unramified`, `brauerAddEquiv`, `brauerAddEquiv_apply_layer`) are
+byte-identical to `main`, checked mechanically.
+
+**Gate.** The reviewer re-ran it detached on `bc4c09c`: `LOCAL-CFT GATE PASS`.
+- Build green; census 7 ≤ baseline 7.
+- The dashboard is fresh and agrees with the census; `generate.py` leaves `SUMMARY.md`
+  byte-identical.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 750 project decls scanned, 14 use sorryAx`. That is the lcft-91 tree's 17
+  minus the 3 holes filled here.
+- Anchoring and naming OK.
+- 7 own-module notices, all `declaration uses 'sorry'`, one per remaining hole. The new code adds
+  no linter notice.
+
+The reviewer also ran a scratch `#print axioms` (importing the built tree) on all 17
+new or changed declarations. These are the 7 names in `thm:brauer-split`'s `\lean{}` (1 pinned
+and 6 helpers) and the 10 in `thm:brauer-iso`'s (2 pinned and 8 helpers). Every one gives
+`[propext, Classical.choice, Quot.sound]`.
+
+The dependency trees are clean too:
+- `.lake/packages/mathlib`'s "local changes" are only deleted non-Lean files (CI, docs,
+  devcontainer), with 0 modified `.lean` files.
+- `/tmp/reshape-proof` (CFT_clean) has 0 modified `.lean` files.
+
+**Checks.**
+- Faithfulness: PASS, unchanged from the `8a64d3c` review.
+  - `brauerAddEquiv` is `AddEquiv.ofBijective` of the explicit `brauerInv`, which is
+    `eqToHom ≫ colimit.desc` over the cocone of `inv_{F_U/K} ∘ quotientCohH2UnitsIso`. The spec
+    `_apply_layer` pins it on every layer, and every class lies on a layer, so the spec determines it.
+  - The blueprint proof prose of both nodes matches the Lean route.
+  - All 17 `\lean{}` names resolve.
+- Stack: PASS. Every `Br(K)` object is CFT_clean's profinite
+  `ContinuousCohomology.{tateProfinite, finiteLayerSystem, inflationMap}`, with transitions
+  `inflationMap`. The finite layers go through `groupCohomology.map`/`galoisUnitsMap`. No Mathlib
+  finite-`G` Tate cohomology is used.
+- Copying / Lubin–Tate: PASS. No hits in the diff. The code is written against this repo's and
+  CFT_clean's own API.
+- Genuineness: PASS.
+  - The splitting rests on the proved `range_inf_unramifiedOfDegree_eq` (lcft-57), applied at
+    `F_U`, `K_n`, `F_{U⊓V} = F_U ⊔ F_V`.
+  - Naturality rests on the proved `inv_inf` (lcft-70).
+  - None of the 7 remaining holes (reciprocity, universal norms, `layerInv_inf`/`layerInv_res`)
+    is in the cone.
+- Quality: PASS. All three round-1 fixes are applied verbatim. There is no `set_option`, `erw`,
+  respectTransparency flag or seam, the soft count is 0 in the touched modules, and docstrings are
+  present. The heartbeat budget was met by splitting the proof, not by a bump. Two info-level items
+  do not block:
+  (a) The duplicated "class lives on a layer" block is now recorded as an unscanned watch item in
+  the dashboard-mirror section, with a reviewer-verified extraction.
+  (b) An optional golf in `exists_inflationMap_inf_eq`: the 4-line
+  `have hzz := Iso.inv_hom_id_apply …; rw [hzz]; exact hz'` collapses into the preceding rewrite,
+  as `rwa [quotientCohH2UnitsIso_inflationMap, quotientCohH2UnitsIso_inflationMap,
+  Iso.inv_hom_id_apply]`. Reviewer-verified, scratch file, axiom-clean.
+  Both can be applied in the next task that touches either decl. The worker kept the optional
+  `\uses{thm:brauer-split}` on `thm:brauer-iso`'s proof as a mathematical reference. That is
+  acceptable: the statement's own prose cites the node.
+- Ledger: the worker's merge-time re-sync of the mirror table was checked against the regenerated
+  `SUMMARY.md` and is correct (re-stamped by the reviewer above).
+
+**Lessons (folded into Part II).**
+- *Soft debt: `change` before a lemma application* has a new bullet. It covers why `rw` with an
+  `rfl` `_apply` lemma misses after `rw [brauerInv_apply_layer]`: the cocone `ι.app` spelling, plus
+  a target that is ill-typed at implicit transparency. The scratch probe measured both. `.trans`
+  crosses both seams.
+- *Maps out of `Br(K)`* is a new section: the cocone construction and layer spec, the
+  `toIntLinearMap`/`@[simps]` instance trap, open normal subgroups from finite Galois subfields,
+  `fixedField_inf`, and splitting a proof to stay inside the heartbeat budget.
+
+**Coordination note.** lcft-92 (`normResidueMulEquiv_unramified`) is in revision concurrently. That
+declaration's `sorry` is the line just above lcft-93's insertion point in `Reciprocity.lean`, so
+whichever branch merges second may see an adjacent-hunk textual conflict. There is no semantic
+overlap.
+
+**Debt added:** none. The branch is scanned-debt-free against `main`. The unscanned watch item
+records a 2-copy duplication that has been present since `8a64d3c`. **Removed:** none at this
+re-review; the soft −2 was recorded at the revision. **Net delta vs `main@075d185`:** strict
+0 → 0, soft 20 → 20. **Frontier:** 10 → 7 (−3; InvariantMap.Basic 1 → 0, Reciprocity 7 → 5).
+`annotations.json`: unchanged, net 0 keys vs `main`.
+
 ### 2026-10-31 — task lcft-72-layer-inv-squares (review of `5e7df33`; verdict request_changes)
 
 **Scope.** Diff `origin/main...5e7df33`: `Compatibility.lean` (new sorry-free `rfl` helper
@@ -7975,6 +8229,43 @@ Resolving the merge:
 20 → 20; the unscanned item was opened and closed within lcft-72, so net 0. **Frontier:** 10 → 8
 (−2, Compatibility 2 → 0). `annotations.json`: 3 keys re-keyed as housekeeping, net 0 keys vs
 `main`.
+
+### 2026-10-31 — task lcft-72-layer-inv-squares (worker merge of `main` through lcft-93)
+
+**Scope.** The orchestrator's merge of the approved branch `fa84d57` into `main` failed on textual
+conflicts, because lcft-93 had landed (`main@0123037`, census 7). The worker merged `main` into the
+branch. Textual conflicts were only in `TechDebt.md` (mirror header, open debt items, ledger), the
+generated `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (main 7, branch 8). Resolution, as
+the revision-2 merge note asks:
+- the baseline is set to the merged census, 5;
+- `SUMMARY.md` is regenerated, not hand-merged;
+- both ledger sides are kept (lcft-93's entries first, then lcft-72's), the open-items list keeps
+  both retired items (lcft-93's first, the more recent retirement), and the mirror is re-synced on
+  the merged tree. A line-multiset check against both parents shows that only the two superseded
+  mirror headers and frontier rows, and the rewritten open-items header, were dropped.
+
+There was no Lean or blueprint conflict. `Compatibility.lean` is byte-identical to `b06a82d`.
+`content.tex` auto-merged, because lcft-93's `thm:brauer-split`/`thm:brauer-iso` and lcft-72's
+`def:layer-inv`/`thm:layer-inv-inf`/`thm:layer-inv-res` are disjoint. `annotations.json` is the
+branch's, since `main` has not touched it since `075d185`. The site↔key audit (generator's
+`RE_CHANGE` + `nearest_decl`), re-run on the merged tree, finds 20 soft sites under 15 keys, no
+unannotated site, no orphan key, and 4 `removable:false` sites.
+
+**Gate.** The worker ran it in full on the merged tree: `LOCAL-CFT GATE PASS`.
+- Build green; census 5 ≤ baseline 5; the dashboard is fresh and agrees (5); aggregator OK.
+- `AXIOM SWEEP PASS — 751 project decls scanned, 5 use sorryAx`, i.e. only the five sorried
+  `Reciprocity` declarations themselves.
+- Anchoring and naming OK. There are 5 own-module notices, all `declaration uses 'sorry'`
+  (`Reciprocity`).
+
+A scratch `#print axioms` on the merged tree gives `[propext, Classical.choice, Quot.sound]` for
+`LocalField.layerInv`, `coe_layerInv_apply`, `layerInv_inf`, `layerInv_res`, `inv_inf` and
+`inv_res`. **Coordination note:** it also gives the same for `LocalField.formationModule` and
+`LocalField.isClassFormation`, so lcft-80's certification of `def:local-formation-module` and
+`thm:is-class-formation` is now unblocked. That is left to lcft-80, which owns those nodes.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 7 → 5 (−2, Compatibility 2 → 0). `annotations.json`: net 0 keys vs `main`.
 
 ---
 

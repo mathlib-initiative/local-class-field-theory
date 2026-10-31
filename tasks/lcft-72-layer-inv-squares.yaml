@@ -98,3 +98,14 @@ notes: |
   layerInv_inf/layerInv_res and the \lean{} list of def:layer-inv. Signatures unchanged. Census
   stays 8 (baseline 8), SUMMARY.md unchanged, no warnings; #print axioms on layerInv,
   coe_layerInv_apply, layerInv_inf, layerInv_res: [propext, Classical.choice, Quot.sound].
+  Merge 2 (orchestrator merge into main failed on textual conflicts): merged main@0123037 (through
+  lcft-93) into this branch. Conflicts were only in TechDebt.md (mirror header, open debt items,
+  ledger; both ledger sides kept, lcft-93's entries first), the generated dashboard/SUMMARY.md
+  (regenerated, not hand-merged) and scripts/.sorry-baseline. Compatibility.lean is byte-identical
+  to b06a82d; content.tex auto-merged (disjoint nodes); annotations.json is this branch's (untouched
+  on main since 075d185). Census 8 -> 5 (Reciprocity 5 only:
+  lcft-93 closed InvariantMap.Basic 1 and Reciprocity 2), baseline lowered to 5; soft 20, strict 0.
+  Mirror re-synced on the merged tree; site<->key audit re-run there (20 soft sites under 15 keys,
+  none unannotated, no orphan key). Full gate PASS on the merged tree; #print axioms on layerInv,
+  coe_layerInv_apply, layerInv_inf, layerInv_res (and inv_inf, inv_res): [propext,
+  Classical.choice, Quot.sound].
