@@ -607,8 +607,45 @@ theorem IsUnramified.tateTrivial_integerUnits (h : IsUnramified K L) :
 `N_{L/K}(𝒪[L]ˣ) = 𝒪[K]ˣ`. -/
 -- blueprint: thm:norm-units-surjective
 theorem IsUnramified.norm_units_surjective (h : IsUnramified K L) (u : 𝒪[K]ˣ) :
-    ∃ w : 𝒪[L]ˣ, Algebra.norm K ((w : 𝒪[L]) : L) = ((u : 𝒪[K]) : K) :=
-  sorry
+    ∃ w : 𝒪[L]ˣ, Algebra.norm K ((w : 𝒪[L]) : L) = ((u : 𝒪[K]) : K) := by
+  have := h.isGalois
+  -- `Ĥ⁰(Gal(L/K), 𝒪[L]ˣ) = (𝒪[L]ˣ)^G / N_G(𝒪[L]ˣ)` vanishes by Tate-triviality
+  let A := Rep.res (⊤ : Subgroup Gal(L/K)).subtype (integerUnitsRep K L)
+  let : Fintype (⊤ : Subgroup Gal(L/K)) := Fintype.ofFinite _
+  have hZ : Limits.IsZero (tateCohomology A 0) := h.tateTrivial_integerUnits K L ⊤ 0
+  have hQ := ModuleCat.subsingleton_of_isZero
+    (hZ.of_iso (ContinuousCohomology.tateCohomologyZeroIso A).symm)
+  have key : ∀ x y : A.V, (((Additive.toMul x : 𝒪[L]ˣ) : 𝒪[L]) : L) =
+      (((Additive.toMul y : 𝒪[L]ˣ) : 𝒪[L]) : L) → x = y :=
+    fun x y hxy => Additive.toMul.injective (Units.ext (Subtype.ext hxy))
+  -- the image of `u` in `𝒪[L]ˣ` is `Gal(L/K)`-invariant, hence a norm
+  let v : 𝒪[L]ˣ := Units.map (algebraMap 𝒪[K] 𝒪[L] : 𝒪[K] →* 𝒪[L]) u
+  have hv : (Additive.ofMul v : A.V) ∈ A.ρ.invariants := by
+    intro σ
+    refine key _ _ ?_
+    change σ.1 (algebraMap K L ((u : 𝒪[K]) : K)) = algebraMap K L ((u : 𝒪[K]) : K)
+    exact σ.1.commutes _
+  have hmem : (⟨Additive.ofMul v, hv⟩ : A.ρ.invariants) ∈
+      ContinuousCohomology.normSubmodule A := by
+    rw [← Submodule.Quotient.mk_eq_zero]
+    exact Subsingleton.elim _ _
+  obtain ⟨w, hw⟩ := hmem
+  let w0 : 𝒪[L]ˣ := Additive.toMul w
+  refine ⟨w0, ?_⟩
+  -- `N_G w = ∏_σ σ w = N_{L/K} w`
+  have hw' := congrArg (fun x : A.ρ.invariants =>
+    (((Additive.toMul (x : A.V) : 𝒪[L]ˣ) : 𝒪[L]) : L)) hw
+  simp only [ContinuousCohomology.tateNormToInvariants_apply_coe, Representation.norm,
+    LinearMap.sum_apply] at hw'
+  let : MulDistribMulAction Gal(L/K) 𝒪[L]ˣ := Units.mulDistribMulActionRight
+  change ((((Additive.toMul (∑ g : (⊤ : Subgroup Gal(L/K)),
+    (Additive.ofMul (g.1 • w0) : Additive 𝒪[L]ˣ))) : 𝒪[L]ˣ) : 𝒪[L]) : L) =
+      algebraMap K L u at hw'
+  rw [toMul_sum, Units.coe_prod] at hw'
+  push_cast [toMul_ofMul] at hw'
+  apply (algebraMap K L).injective
+  rw [Algebra.norm_eq_prod_automorphisms, ← hw']
+  exact Fintype.prod_equiv Subgroup.topEquiv.symm.toEquiv _ _ fun σ => rfl
 
 /-- For `L / K` unramified and `n ≥ 1`, `v_L` induces an isomorphism on `Hⁿ`: in the long exact
 sequence of `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0`, the neighbouring groups `Hⁿ(𝒪[L]ˣ)` and `Hⁿ⁺¹(𝒪[L]ˣ)`

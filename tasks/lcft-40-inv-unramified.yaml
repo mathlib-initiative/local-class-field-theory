@@ -94,3 +94,6 @@ notes: |
   orphaned `InvariantMap.Unramified::change::*` keys were deleted from dashboard/annotations.json.
   Census unchanged at 32; gate passes. Optional `coe_invUnramified_apply` simp lemma left for
   thm:inv-unramified-map.
+  Merge of local `main` through lcft-37 (census 28): Lean/content.tex auto-merged (disjoint);
+  conflicts in TechDebt.md, dashboard/SUMMARY.md, scripts/.sorry-baseline resolved; baseline
+  re-derived to 26 (= 28 − 2), dashboard regenerated, mirror re-synced.
