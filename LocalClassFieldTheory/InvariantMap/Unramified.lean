@@ -128,6 +128,15 @@ noncomputable def invUnramified (h : IsUnramified K L) :
         ((IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv.apply_symm_apply
           _)).trans (by rw [AddEquiv.apply_symm_apply, hχ])⟩
 
+/-- The value of `invUnramified` in `ℚ/ℤ`: evaluate the character attached to `v_L(x)` at
+`Frob_{L/K}`. -/
+-- blueprint: def:inv-unramified
+theorem coe_invUnramified_apply (h : IsUnramified K L) [IsGalois K L]
+    (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
+    (invUnramified K L h x : QModZ) = groupCohomology.H2TrivialIntAddEquiv Gal(L/K)
+      (((groupCohomology.functor ℤ Gal(L/K) 2).map (unitsShortComplex K L).g).hom x)
+      (Additive.ofMul (frobenius K L)) := rfl
+
 variable {K L}
 variable (M : Type) [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]
   [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M] [IsGalois K M]
@@ -203,7 +212,11 @@ theorem _root_.groupCohomology.H2TrivialIntAddEquiv_map {G G' : Type} [Group G] 
           ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom z g) := by
     intro H _ _ z g
     rw [← TateCohomology.hTwoZIsoHOneQModZ_inv]
-    simp [groupCohomology.H2TrivialIntAddEquiv]
+    simp only [groupCohomology.H2TrivialIntAddEquiv, TateCohomology.qSES_X₃,
+      TateCohomology.qSES_X₁, AddEquiv.trans_apply, AddEquiv.coe_mk,
+      Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
+      LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+      Function.comp_apply, Iso.inv_hom_id_apply]
     rfl
   have e2 : (groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom
       ((groupCohomology.H1π _).hom c) = (groupCohomology.H1π _).hom
@@ -240,10 +253,8 @@ theorem addVal_units_map_algebraMap_of_isUnramified (hM : IsUnramified K M)
     (hN : IsUnramified L N) (m : Additive Mˣ) :
     addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive m) =
       ramificationIdx K L * addVal M m := by
-  set Φ : Additive Mˣ →+ ℤ := (addVal N).comp (Units.map (algebraMap M N : M →* N)).toAdditive
-  change Φ m = _
-  have hu : ∀ u : Additive 𝒪[M]ˣ,
-      Φ ((Units.map (𝒪[M].subtype : 𝒪[M] →* M)).toAdditive u) = 0 := by
+  have hu : ∀ u : Additive 𝒪[M]ˣ, addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive
+      ((Units.map (𝒪[M].subtype : 𝒪[M] →* M)).toAdditive u)) = 0 := by
     intro u
     let w : 𝒪[N]ˣ :=
       ⟨⟨algebraMap M N (u.toMul : 𝒪[M]),
@@ -253,12 +264,11 @@ theorem addVal_units_map_algebraMap_of_isUnramified (hM : IsUnramified K M)
             ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]).2⟩,
         Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul]),
         Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul])⟩
-    change addVal N _ = 0
     rw [← AddMonoidHom.mem_ker, ker_addVal]
     exact ⟨w, Units.ext rfl⟩
-  have hπ : Φ (Additive.ofMul (Units.map (algebraMap K M : K →* M) (uniformizerUnit K))) =
+  have hπ : addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive
+      (Additive.ofMul (Units.map (algebraMap K M : K →* M) (uniformizerUnit K)))) =
       ramificationIdx K L := by
-    change addVal N _ = _
     have : Units.map (algebraMap M N : M →* N)
         (Units.map (algebraMap K M : K →* M) (uniformizerUnit K)) =
         Units.map (algebraMap L N : L →* N)
@@ -274,7 +284,7 @@ theorem addVal_units_map_algebraMap_of_isUnramified (hM : IsUnramified K M)
       Additive.ofMul (Units.map (algebraMap K M : K →* M) (uniformizerUnit K)) := by
     simp [unitsSplitAux]
   obtain ⟨u, hu'⟩ := hM.unitsSplitAux_mem K M m
-  rw [hm, map_add, map_zsmul, ← hu', hu, hπ, map_add, map_zsmul,
+  rw [hm, map_add, map_add, map_zsmul, map_zsmul, ← hu', hu, hπ, map_add, map_zsmul,
     addVal_units_map_integer_subtype, hM.addVal_uniformizerUnit K M]
   simp [mul_comm]
 
@@ -302,7 +312,6 @@ theorem invUnramified_galoisUnitsMap (hM : IsUnramified K M) (hN : IsUnramified 
   let ψ : Rep.res r (Rep.trivial ℤ Gal(M/K) ℤ) ⟶ Rep.trivial ℤ Gal(N/L) ℤ :=
     e • 𝟙 (Rep.trivial ℤ Gal(N/L) ℤ)
   -- `v_N ∘ (Mˣ ↪ Nˣ) = e(L/K) · v_M`, so `v_N* ∘ map = e(L/K) · (res_ℤ ∘ v_M*)`
-  have h0 : groupCohomology.galoisUnitsMap K L M N 2 = groupCohomology.map r φ 2 := rfl
   have h1 := (groupCohomology.map_comp r (MonoidHom.id _) φ vN 2).symm
   have h2 := (groupCohomology.map_comp (A := Rep.ofAlgebraAutOnUnits K M) (MonoidHom.id _) r
     vM ψ 2).symm
@@ -329,12 +338,8 @@ theorem invUnramified_galoisUnitsMap (hM : IsUnramified K M) (hN : IsUnramified 
       (groupCohomology.map_id_zsmul_apply e 2 _)
   -- `H²(·, ℤ) ≅ Hom(·, ℚ/ℤ)` turns `res_ℤ` into precomposition with `Gal(N/L) → Gal(M/K)`, and
   -- `Frob_{N/L}|_M = Frob_{M/K} ^ f(L/K)`; finally `e(L/K) f(L/K) = [L : K]`
-  change groupCohomology.H2TrivialIntAddEquiv Gal(N/L)
-      (((groupCohomology.functor ℤ Gal(N/L) 2).map (unitsShortComplex L N).g).hom
-        ((groupCohomology.galoisUnitsMap K L M N 2).hom x)) (Additive.ofMul (frobenius L N)) =
-    finrank K L • groupCohomology.H2TrivialIntAddEquiv Gal(M/K)
-      ((groupCohomology.map (MonoidHom.id _) vM 2).hom x) (Additive.ofMul (frobenius K M))
-  rw [hx, hψ, map_zsmul, AddMonoidHom.smul_apply, groupCohomology.H2TrivialIntAddEquiv_map,
+  rw [coe_invUnramified_apply, coe_invUnramified_apply, hx, hψ, map_zsmul,
+    AddMonoidHom.smul_apply, groupCohomology.H2TrivialIntAddEquiv_map,
     AddMonoidHom.comp_apply, MonoidHom.toAdditive_apply_apply, toMul_ofMul,
     show r (frobenius L N) = frobenius K M ^ inertiaDeg K L from frobenius_restrict M N hM hN,
     ofMul_pow, map_nsmul, ← ramificationIdx_mul_inertiaDeg K L, mul_smul]

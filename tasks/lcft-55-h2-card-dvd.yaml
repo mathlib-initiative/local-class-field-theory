@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-55-h2-card-dvd
 title: "Node 4: |H²(Gal(L/K), Lˣ)| divides [L:K] for every finite Galois L/K"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-11-extension-valuation
@@ -85,3 +85,13 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session 1 (worker): proved `LocalField.natCard_H2_units_dvd` axiom-clean (propext,
+  Classical.choice, Quot.sound) via `groupCohomology.natCard_H2_dvd_of_cyclic_layers`:
+  (i) H¹ = 0 on every subgroup N by Mathlib's Hilbert 90 along `subgroupEquivAlgEquiv N`;
+  (ii) layer N ≤ H rebased over F = Lᴴ (local field via `valuativeRelOfFinite`) along
+  `H ≃* Gal(L/F)` (`QuotientGroup.congr` + `LinearEquiv.ofEq` of invariants), then the new helper
+  `LocalField.natCard_H2_quotientToInvariants_units_of_isCyclic` (anchored in the node's `\lean{}`)
+  = `unitsRepInvariantsIso` + `natCard_H2_units_of_isCyclic` over F. Added
+  `omit [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
+  [ValuativeExtension K L] in` (unused-section-vars linter; generalises, callers unaffected).
+  Census 27 → 26; node `thm:h2-card-dvd` marked \leanok. No new tracked debt.

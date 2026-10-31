@@ -36,16 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-41 branch head `e0f989f` (worker
-commit on `origin/main` = `0bdfa1e`); dashboard regenerated, byte-identical to the committed
-`SUMMARY.md`. Census 24 = 25 on `main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`;
-InvariantMap.Unramified 1 → 0, the module is sorry-free). Baseline 24. Soft 24 = 19 on `main` + 5
-(lcft-41, all `InvariantMap.Unramified`; four measured removable, sent back). Modules scanned: 17
-(root aggregator + 16 content modules; 4 carry sorries).*
+*Last synced: 2026-10-31 by the lcft-41 worker (revision session) on the merge of local `main` =
+`c5b6665` (through lcft-55, census 24) into the lcft-41 branch; dashboard regenerated on the merged
+tree. Census 23 = 24 on `main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`;
+InvariantMap.Unramified 1 → 0, so the module is sorry-free). Baseline 23. Soft 20 = 19 on `main` + 1
+(lcft-41: `map_id_zsmul_apply`, kept on purpose; the other four lcft-41 sites are retired). Modules
+scanned: 17 (root aggregator + 16 content modules; 3 carry sorries). The reviewer re-syncs this at
+review.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 24 | 4 | InvariantMap.Basic 10 · Reciprocity 9 · Compatibility 4 · InvariantMap.Order 1 | n/a |
+| sorries (frontier) | 23 | 3 | InvariantMap.Basic 10 · Reciprocity 9 · Compatibility 4 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,23 +55,24 @@ InvariantMap.Unramified 1 → 0, the module is sorry-free). Baseline 24. Soft 24
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 24 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 5 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty-four sites, all annotated in
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
 `dashboard/annotations.json` (lcft-54's former transient site is retired, see the item after the
-lcft-52 list). The five newest are lcft-41's (`e0f989f`), all in `InvariantMap.Unramified`:
-- `…InvariantMap.Unramified::change::addVal_units_map_algebraMap_of_isUnramified` (3 sites:
+lcft-52 list). lcft-41's first submission (`e0f989f`) added five, all in `InvariantMap.Unramified`.
+Its revision retired four of them (the first two items below); one is left open:
+- *Retired (lcft-41 revision):* `…InvariantMap.Unramified::change::addVal_units_map_algebraMap_of_isUnramified` (3 sites:
   `change Φ m = _` after `set Φ := (addVal N).comp …`, and `change addVal N _ = 0` /
   `change addVal N _ = _` in `hu`/`hπ` to unfold `Φ` again). **Reviewer-verified removable**
   (scratch, lakefile options, no warnings, axiom-clean): drop `Φ`, state `hu`/`hπ` directly about
   `addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive …)`, delete both inner `change`s,
   and open the final chain with `rw [hm, map_add, map_add, map_zsmul, map_zsmul, ← hu', hu, hπ, …]`.
-  Sent back (lcft-41 `request_changes`).
-- `…InvariantMap.Unramified::change::invUnramified_galoisUnitsMap` (1 site): the five-line
+  Sent back (lcft-41 `request_changes`); applied verbatim in the revision, annotation key deleted.
+- *Retired (lcft-41 revision):* `…InvariantMap.Unramified::change::invUnramified_galoisUnitsMap` (1 site): the five-line
   `change` unfolds both `invUnramified` coercions to the composite. **Reviewer-verified removable**:
   add the `rfl` lemma `LocalField.coe_invUnramified_apply` (carried lcft-40 follow-up (b)) and replace
   the `change` with `rw [coe_invUnramified_apply, coe_invUnramified_apply]`; the rest of the `rw`
-  chain is unchanged. Sent back.
+  chain is unchanged. Sent back; applied in the revision, annotation key deleted.
 - `…InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply` (1 site):
   unfolds the `abbrev` `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so the
   `Functor.map_zsmul` of two additive functors can fire. Removable, but the measured `change`-free
@@ -822,6 +824,21 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   object up to defeq, and `Nat.card_congr (…).toLinearEquiv.toEquiv` gives the cardinality
   equation in one term. CFT_clean's own `cyclic_low_degree_*` corollaries use the explicit
   alternative `eqToIso (by congr 1; ring) ≪≫ e`, which is also fine.
+
+- **Rebasing a cohomology layer onto an intermediate field: no casts, no `change` (lcft-55).**
+  To use a theorem stated over the base `K` (here `natCard_H2_units_of_isCyclic`) for a layer
+  `N ≤ H ≤ Gal(L/K)`, put the base at `F = Lᴴ` (`fixedField H`). Give `F` its local-field structure
+  with `let := valuativeRelOfFinite K F`, `let := ValuativeRel.topologicalSpace F`,
+  `have := isNonarchimedeanLocalField_of_finite K F`, and move the group along
+  `IntermediateField.subgroupEquivAlgEquiv H : H ≃* Gal(L/F)`. The quotient goes along
+  `QuotientGroup.congr N' (N'.map eH) eH rfl`. The coefficients go along `LinearEquiv.ofEq` of the
+  two invariant submodules, which are the same subgroup of `Lˣ` (proved by `ext` + `mem_map`).
+  `groupCohomology.mapIso e φ hφ n` then takes the compatibility `hφ` by
+  `QuotientGroup.induction_on` + `ext; rfl`, because both actions are literally `σ • x`.
+  `Nat.card_congr (…).toLinearEquiv.toEquiv` turns each iso into an equation of cardinals. The
+  index bookkeeping `relIndex = index (subgroupOf) = Nat.card (H ⧸ N')` is plain `rw`. No soft or
+  strict marker is needed anywhere in the chain. Apply the same template to the remaining node-4
+  tasks (lcft-57 rebases over `Lᴴ` too).
 
 ### Soft debt: `change` that does nothing, and `change` that unfolds an instance (lcft-11)
 
@@ -6820,6 +6837,81 @@ from CFT_clean). Copying / Lubin–Tate: PASS. Genuineness: PASS. Quality: PASS 
 `main@94a749e`:** strict 0 → 0, soft 19 → 19 (0). **Frontier:** 27 → 25 (−2,
 InvariantMap.Unramified 3 → 1).
 
+### 2026-10-31 — task lcft-55-h2-card-dvd (review; verdict approve)
+
+**Scope.** Worker commit `7223c7a` on top of the approved lcft-54 head `94a749e`. Reviewed diff
+(`94a749e..7223c7a`): `InvariantMap/Order.lean` proves `LocalField.natCard_H2_units_dvd` and adds
+the proved helper `LocalField.natCard_H2_quotientToInvariants_units_of_isCyclic`, which is
+anchored in `thm:h2-card-dvd`'s `\lean{}`. It also adds two imports (`GroupCohomology.Galois`,
+`GroupCohomology.OrderBound`). `content.tex` adds `\leanok` ×2 to `thm:h2-card-dvd`; baseline
+27 → 26; the task file is updated. `annotations.json` is unchanged.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (621 decls swept, 35 reach `sorryAx`;
+census 26 ≤ baseline 26; dashboard fresh; anchoring and naming OK; 24 standard-linter notices, one
+fewer than before). `#print axioms`: `natCard_H2_units_dvd` and
+`natCard_H2_quotientToInvariants_units_of_isCyclic` both give `[propext, Classical.choice,
+Quot.sound]`. Running `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement faithfulness:* PASS. The pinned conclusion `Nat.card H²(Gal(L/K), Lˣ) ∣ finrank K L`
+  under `[IsGalois K L]` is unchanged. The new `omit [ValuativeRel L] [TopologicalSpace L]
+  [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in` only drops unused instance
+  hypotheses, so the theorem gets more general and is still the node. There are no explicit-argument
+  changes and no downstream callers. The helper says
+  `|H²(Gal(M/F) ⧸ N, (Mˣ)ᴺ)| = [Gal(M/F) : N]` for cyclic `Gal(M/F) ⧸ N` over a local `F`. This is
+  exactly the proof sketch's "has order `[H:N]` by Theorem `thm:h2-card-cyclic` over the base `Lᴴ`".
+- *Stack:* PASS. It uses the repo's abstract bound `groupCohomology.natCard_H2_dvd_of_cyclic_layers`
+  (lcft-51), Mathlib's `groupCohomology`, and the lcft-50 `IsGalois.unitsRepInvariantsIso`. No
+  finite-`G` Tate drift beyond what lcft-54 already uses.
+- *Copying:* PASS. No Lubin–Tate, and the route is the blueprint's own.
+- *Genuineness:* PASS. Hilbert 90 comes from the `Unique (H1 _)` instance along
+  `subgroupEquivAlgEquiv`. The cyclic layers come from lcft-54 over `Lᴴ`. Every dependency is
+  axiom-clean.
+- *Quality:* PASS. Docstrings are present, the `omit … in` idiom matches the rest of the file, and
+  there is no `erw`, `set_option` or `change`. The single `ext x; rfl` closes the `mapIso`
+  compatibility goal, where the two actions are definitionally the same `σ • x`.
+
+**Debt added:** none. **Debt removed:** none. **Net delta vs `main@ff186e6`:** strict 0 → 0,
+soft 19 → 19. **Frontier:** 27 → 26 for this task (−1; `InvariantMap.Order` 1 → 0, now sorry-free).
+That is 28 → 26 against `main` together with lcft-54. Lesson recorded in Part II ("Rebasing a
+cohomology layer onto an intermediate field").
+
+### 2026-10-31 — task lcft-55-h2-card-dvd, merge of `main` through lcft-40 (worker)
+
+**Scope.** Worker merge of local `main` = `0bdfa1e` (through lcft-40, census 25) into the approved
+lcft-55 branch `998d523` (census 26), after the orchestrator's merge into `main` failed on a race.
+Lean files and `content.tex` auto-merged: lcft-40 touches only `InvariantMap/Unramified.lean` and
+`def:inv-unramified`/`thm:h2-int-hom`, lcft-55 only `InvariantMap/Order.lean` and
+`thm:h2-card-dvd`. Conflicts were confined to `scripts/.sorry-baseline`, `dashboard/SUMMARY.md` and
+this file. Resolved by re-deriving the baseline with `sorry_census.py --set-baseline` (→ 24 =
+25 − 1), regenerating the dashboard, re-syncing the mirror, and keeping both task logs (lcft-40's
+entries, then lcft-55's).
+
+**Debt added by the merge:** none. **Removed:** none. **Net delta vs `main@0bdfa1e`:** strict 0 → 0,
+soft 19 → 19. **Frontier:** 25 → 24 (−1, lcft-55, `InvariantMap.Order` 1 → 0).
+
+### 2026-10-31 — task lcft-55-h2-card-dvd, post-merge re-review (reviewer; verdict approve)
+
+**Scope.** Branch head `1202d29` = worker merge of `main@0bdfa1e` into the approved `998d523`.
+`origin/main` is an ancestor of the head. The Lean diff against `main` is unchanged from the approved
+`7223c7a`: `InvariantMap/Order.lean` only (proof of `natCard_H2_units_dvd`, the proved helper
+`natCard_H2_quotientToInvariants_units_of_isCyclic`, two imports, the `omit … in`). Merge conflicts
+were confined to `scripts/.sorry-baseline`, `dashboard/SUMMARY.md`, and this file; all three were
+re-derived, not hand-edited.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS` (638 decls swept, 34 reach `sorryAx`;
+census 24 ≤ baseline 24; anchoring and naming OK; 23 standard-linter notices). `#print axioms` on
+the merged tree gives `[propext, Classical.choice, Quot.sound]` for both lcft-55 decls.
+`generate.py` leaves `SUMMARY.md` byte-identical. `sorry_census.py` total 24 matches the baseline.
+
+**Checks (all PASS, same as the pre-merge review).** The statement is the pinned node. The `omit`
+only drops `L`'s unused valuative instances, and `K` keeps its local-field hypotheses, which the
+cyclic case needs. There are still no callers outside `Order.lean`. The stack is unchanged. There is
+no copying. The proof is genuine. Quality is unchanged.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@0bdfa1e`:** strict 0 → 0, soft 19 → 19.
+**Frontier:** 25 → 24 (−1). `annotations.json` is unchanged: lcft-55 adds no marker.
+
 ### 2026-10-31 — task lcft-41-inv-unramified-map (review; verdict request_changes)
 
 **Scope.** Worker commit `e0f989f` on `origin/main` = `0bdfa1e`. Files: `InvariantMap/Unramified.lean`
@@ -6866,6 +6958,32 @@ duplicate it again.
 1 × `invUnramified_galoisUnitsMap`, 1 × `_root_.groupCohomology.map_id_zsmul_apply`), all annotated.
 Strict +0. **Removed:** none. **Net delta:** strict 0 → 0, soft 19 → 24 (+5; → 20 once the requested
 fixes land). **Frontier:** 25 → 24 (−1, InvariantMap.Unramified 1 → 0).
+
+### 2026-10-31 — task lcft-41-inv-unramified-map, revision + merge of `main` through lcft-55 (worker)
+
+**Scope.** Response to the lcft-41 `request_changes`, plus a merge of local `main` = `c5b6665`
+(through lcft-55, census 24) into the branch. Lean: `InvariantMap/Unramified.lean` only. Fixes 1–4
+were applied as the review gave them: (1) new `rfl` lemma `LocalField.coe_invUnramified_apply`
+right after `invUnramified`, and the five-line `change` in `invUnramified_galoisUnitsMap` replaced
+by `rw [coe_invUnramified_apply, coe_invUnramified_apply]`; (2) `set Φ` and the three `change`s in
+`addVal_units_map_algebraMap_of_isUnramified` removed, with `hu`/`hπ` stated directly; (3) the dead
+`have h0` deleted; (4) the mid-proof `simp` in `H2TrivialIntAddEquiv_map`'s `key` is now the
+`simp?` `simp only` list. The `change` in `map_id_zsmul_apply` is kept on purpose (optional, not
+requested). The two orphaned annotation keys are deleted. Merge: Lean and `content.tex`
+auto-merged; lcft-55 touches only `InvariantMap/Order.lean`. Conflicts were confined to
+`dashboard/SUMMARY.md` and this file. Both were re-derived: the baseline was set with
+`sorry_census.py --set-baseline` (→ 23), the dashboard regenerated and the mirror re-synced. Both
+task logs are kept (lcft-55's entries, then lcft-41's).
+
+**Checks.** `#print axioms`: `invUnramified_galoisUnitsMap`,
+`addVal_units_map_algebraMap_of_isUnramified`, `H2TrivialIntAddEquiv_map` and
+`coe_invUnramified_apply` all give `[propext, Classical.choice, Quot.sound]`. The module builds
+without warnings, and the gate passes on the merged tree.
+
+**Debt added:** none (relative to the first submission). **Removed:** soft −4 (lcft-41's
+`addVal_units_map_algebraMap_of_isUnramified` ×3 and `invUnramified_galoisUnitsMap` ×1).
+**Net delta vs `main@c5b6665`:** strict 0 → 0, soft 19 → 20 (+1, `map_id_zsmul_apply`, annotated).
+**Frontier:** 24 → 23 (−1, InvariantMap.Unramified 1 → 0).
 
 ---
 

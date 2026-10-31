@@ -74,4 +74,16 @@ notes: |
   general group-changing δ-naturality `groupCohomology.map_comp_δ` /
   `groupCohomology.cochainsMapShortComplexHom`, and `groupCohomology.map_id_zsmul_apply`),
   `LocalField.frobenius_restrict`, and `e·f = [L:K]`. All helpers sorry-free, listed in the
-  `\lean{}` of `thm:inv-unramified-map`; node marked `\leanok` (statement + proof). No new debt.
+  `\lean{}` of `thm:inv-unramified-map`; node marked `\leanok` (statement + proof).
+  Correction: the first submission was NOT debt-free; it added 5 soft `change`s (all in
+  `InvariantMap/Unramified.lean`).
+  Session 2 (worker, revision after reviewer request_changes): retired 4 of the 5 soft `change`s.
+  (a) Added the `rfl` lemma `LocalField.coe_invUnramified_apply` and replaced the five-line
+  `change` in `invUnramified_galoisUnitsMap` with `rw [coe_invUnramified_apply,
+  coe_invUnramified_apply]`. (b) Dropped `set Φ` and the three `change`s in
+  `addVal_units_map_algebraMap_of_isUnramified`; `hu`/`hπ` are now stated directly. (c) Deleted the
+  unused `have h0`. (d) The mid-proof `simp` in `H2TrivialIntAddEquiv_map`'s `key` is now a
+  `simp only`. The one `change` left, in `groupCohomology.map_id_zsmul_apply`, is kept on purpose:
+  the measured change-free form is longer, and it stays annotated in `dashboard/annotations.json`.
+  The two orphaned annotation keys are deleted. Merged local `main` (through lcft-55): census
+  23 (= 24 on `main` − 1), soft 20 (1 left in InvariantMap.Unramified). All decls remain axiom-clean.

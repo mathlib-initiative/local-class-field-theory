@@ -98,24 +98,6 @@
       ],
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.InvariantMap.Unramified::change::addVal_units_map_algebraMap_of_isUnramified": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-41 (e0f989f), 3 sites: `change Φ m = _` after `set Φ := (addVal N).comp (Units.map …).toAdditive`, and `change addVal N _ = 0` / `= _` in hu/hπ to unfold Φ again. REVIEWER-VERIFIED REMOVABLE (scratch, lakefile options, no warnings, axiom-clean): drop Φ, state hu/hπ directly about `addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive …)`, delete the two inner changes, and start the final chain with `rw [hm, map_add, map_add, map_zsmul, map_zsmul, ← hu', hu, hπ, …]`.",
-      "needs": [
-        "worker follow-up (lcft-41 request_changes)"
-      ],
-      "date": "2026-10-31"
-    },
-    "LocalClassFieldTheory.InvariantMap.Unramified::change::invUnramified_galoisUnitsMap": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-41 (e0f989f), 1 site: five-line `change` unfolding both `↑(invUnramified …)` coercions to `H2TrivialIntAddEquiv (v_* x) (ofMul Frob)`. REVIEWER-VERIFIED REMOVABLE: add `theorem coe_invUnramified_apply (h : IsUnramified K L) [IsGalois K L] (x) : (invUnramified K L h x : QModZ) = groupCohomology.H2TrivialIntAddEquiv Gal(L/K) (((groupCohomology.functor ℤ Gal(L/K) 2).map (unitsShortComplex K L).g).hom x) (Additive.ofMul (frobenius K L)) := rfl` and replace the change with `rw [coe_invUnramified_apply, coe_invUnramified_apply]`.",
-      "needs": [
-        "worker follow-up (lcft-41 request_changes)"
-      ],
-      "date": "2026-10-31"
-    },
     "LocalClassFieldTheory.InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply": {
       "removable": true,
       "cause": "soft-defeq-restatement",
