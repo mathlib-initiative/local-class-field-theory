@@ -223,9 +223,8 @@ theorem brauerInv_injective : Function.Injective (brauerInv K).hom := by
       (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
     SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
   have := SeparableClosure.isGalois_fixedField K U
-  change ((inv K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-    ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom y) : QModZ)) = 0 at hx
-  rw [ZeroMemClass.coe_eq_zero, map_eq_zero_iff _ (AddEquiv.injective _)] at hx
+  replace hx := ZeroMemClass.coe_eq_zero.1 ((brauerLayerInv_apply K U y).symm.trans hx)
+  rw [map_eq_zero_iff _ (AddEquiv.injective _)] at hx
   have hy0 : y = 0 := by
     apply (ModuleCat.mono_iff_injective (SeparableClosure.quotientCohH2UnitsIso K U).hom).1
       inferInstance
@@ -261,10 +260,7 @@ theorem brauerInv_surjective : Function.Surjective (brauerInv K).hom := by
       ((SeparableClosure.quotientCohH2UnitsIso K V).inv.hom
         ((inv K (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K)))).symm
           ⟨_, hq⟩)), ?_⟩
-  rw [brauerInv_apply_layer]
-  change ((inv K (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K)))
-    ((SeparableClosure.quotientCohH2UnitsIso K V).hom.hom
-      ((SeparableClosure.quotientCohH2UnitsIso K V).inv.hom _)) : QModZ)) = _
+  refine (brauerInv_apply_layer K V _).trans ((brauerLayerInv_apply K V _).trans ?_)
   rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]
 
 /-- The **local invariant map on the Brauer group**: an additive isomorphism

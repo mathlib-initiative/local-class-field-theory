@@ -837,7 +837,6 @@ theorem isUnramified_of_eq_unramifiedOfDegree {Ω : Type} [Field Ω] [Algebra K 
   subst hE
   exact isUnramified_unramifiedOfDegree K Ω hn
 
-
 /-- **Splitting on the layers** (field form). For open normal `U, V ⊴ G_K` with `F_V = Kₙ`,
 `n = [F_U : K]`, every class of `H²(Gal(F_U/K), F_Uˣ)` has the same inflation to
 `F_{U ⊓ V} = F_U Kₙ` as some class of `H²(Gal(F_V/K), F_Vˣ)` (`thm:unramified-split`). -/

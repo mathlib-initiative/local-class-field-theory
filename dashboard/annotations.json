@@ -103,24 +103,6 @@
       "cause": "soft-defeq-restatement",
       "note": "lcft-41 (e0f989f), 1 site: unfolds the abbrev `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so `Functor.map_zsmul` of the two additive functors fires. Measured change-free form: `have h : cochainsMap (MonoidHom.id G) (n • 𝟙 A) = n • 𝟙 _ := (Functor.map_zsmul (cochainsFunctor ℤ G)).trans (by rw [Functor.map_id]; rfl)`, likewise `h'` for `homologyFunctor _ _ i`, then `rw [groupCohomology.map, h, h']; rfl`. Longer and no clearer, so not requested. Root fix: a Mathlib `(groupCohomology.functor k G n).Additive` instance.",
       "date": "2026-10-31"
-    },
-    "LocalClassFieldTheory.Reciprocity::change::brauerInv_injective": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-93 (8a64d3c), 1 site: after `rw [hx', brauerInv_apply_layer] at hx`, `change ((inv K F_U (quotientCohH2UnitsIso K U).hom.hom y) : QModZ) = 0 at hx` unfolds `(brauerInvCocone K).ι.app (op U)` to the layer inv AND retypes the `0` from the ModuleCat vertex to QModZ (without the retyping `rw [ZeroMemClass.coe_eq_zero] at hx` finds no instance). Reviewer-verified removable (scratch copy of Reciprocity.lean, `lake env lean`, `#print axioms brauerAddEquiv` = [propext, Classical.choice, Quot.sound]): replace the `change` and the following `rw [ZeroMemClass.coe_eq_zero, map_eq_zero_iff …] at hx` with `replace hx := ZeroMemClass.coe_eq_zero.1 ((brauerLayerInv_apply K U y).symm.trans hx)` then `rw [map_eq_zero_iff _ (AddEquiv.injective _)] at hx`. Note: `@[simps]` on brauerInvCocone does NOT work (the generated `ι_app` lemma is ill-typed: the groupCohomology vs homologyData.left module instances disagree); and `AddMonoidHom.toIntLinearMap` for brauerLayerInv breaks the cocone for the same instance reason, so the worker's `{ f with map_smul' := … }` is load-bearing.",
-      "needs": [
-        "worker: apply the verified replacement (sent back in the lcft-93 review)"
-      ],
-      "date": "2026-10-31"
-    },
-    "LocalClassFieldTheory.Reciprocity::change::brauerInv_surjective": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-93 (8a64d3c), 1 site: after `rw [brauerInv_apply_layer]`, a 3-line `change` unfolds the cocone leg to `inv K F_V (iso.hom (iso.inv _))` so `rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]` fires. Reviewer-verified removable (same scratch check): replace `rw [brauerInv_apply_layer]` + the `change` with `refine (brauerInv_apply_layer K V _).trans ((brauerLayerInv_apply K V _).trans ?_)` and keep the final `rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]`. Pattern: chain the `rfl` unfolding lemma with `.trans` instead of restating the goal.",
-      "needs": [
-        "worker: apply the verified replacement (sent back in the lcft-93 review)"
-      ],
-      "date": "2026-10-31"
     }
   }
 }
