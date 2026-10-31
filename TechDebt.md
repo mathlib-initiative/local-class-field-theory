@@ -36,14 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-72 worker at the merge of `main@0123037` (through lcft-93,
-census 7) into the approved lcft-72 branch `fa84d57` (revision 2 `b06a82d` plus the reviewer's
-ledger commit); dashboard regenerated on the merged tree (to be re-verified by the reviewer).
-Census 5 = 7 on `main@0123037` − 2 (lcft-72: `layerInv_inf`, `layerInv_res`; Compatibility
-2 → 0). Baseline 5. Soft 20 = 20 on `main` + 0; strict 0. The site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl`) was re-run on the merged tree: 20 soft sites under 15 keys, no
-unannotated site, no orphan key, 4 `removable:false` sites. Modules scanned: 17 (root aggregator +
-16 content modules; 1 carries sorries).*
+*Last synced: 2026-10-31 by the reviewer at the lcft-72 post-merge re-review of `0a4130c` (the
+worker's merge of `main@0123037`, through lcft-93, census 7, into the approved lcft-72 branch
+`fa84d57`). The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the
+dashboard: byte-identical, worktree clean. Census 5 = 7 on `main@0123037` − 2 (lcft-72:
+`layerInv_inf`, `layerInv_res`; Compatibility 2 → 0). Baseline 5. Soft 20 = 20 on `main` + 0;
+strict 0. The reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl`)
+on `0a4130c`: 20 soft sites under 15 keys, no unannotated site, no orphan key, and 3
+`removable:false` keys covering 4 sites. The worker's merge-time re-sync of this table was checked
+row by row against the regenerated `SUMMARY.md` and is correct. Modules scanned: 17 (root
+aggregator + 16 content modules; 1 carries sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -257,6 +259,25 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
+**Unscanned debt (a dead instance `have`, lcft-72): open, sent back at the post-merge re-review
+of `0a4130c`.** The reviewer found it by ablating both square proofs line by line. Each scratch
+copy was compiled with `lake env lean` and the lakefile `[leanOptions]` passed as `-D` flags. All
+four earlier lcft-72 reviews missed it; none of them ablated the instance telescopes.
+- *Open:* `LocalClassFieldTheory.Compatibility` · `layerInv_res`, lines 297–298:
+  `have : IsScalarTower K (fixedField U) (fixedField V) := .of_algebraMap_eq fun _ => rfl`. It is
+  dead. `fixedFieldAlgebra` is an `abbrev` for
+  `(IntermediateField.inclusion _).toRingHom.toAlgebra`, so Mathlib's instance
+  `IsScalarTower.of_algHom` already supplies this tower. `trace.Meta.synthInstance` reports the
+  instance it finds as `IsScalarTower.of_algHom (inclusion …)`.
+- **Reviewer-verified removable.** Deleting exactly those two lines compiles with no warnings.
+  `#print axioms` on `layerInv_res` and `layerInv_inf` stays `[propext, Classical.choice,
+  Quot.sound]`, and `#count_heartbeats` on `layerInv_res` falls from 171,119 to 164,213.
+- **The rest is load-bearing.** The other 32 setup statements of the two proofs are needed: each
+  removal fails with a Lean error. In particular, the `F_U → F_V → F_W` tower `have` is **not**
+  automatic, because all three algebra structures are local `let`s, so it stays.
+- Sent back (lcft-72 `request_changes`). The same redundant restatement occurs at six sites
+  outside lcft-72; they are recorded in Part IV (repo-internal follow-up).
+
 **Unscanned debt (a re-proved CFT_clean lemma and a non-standard name, lcft-72): retired in
 `b06a82d`.** Found at the post-merge re-review of `acc1726`; both earlier lcft-72 reviews missed
 these two points. The worker applied the reviewer-verified replacements verbatim in revision 2.
@@ -290,7 +311,7 @@ The reviewer re-verified them at `b06a82d`: full gate PASS, no warnings, and scr
   `isNonarchimedeanLocalField_of_finite`, `isGalois_fixedField_of_normal`) is spelled out four
   times in `Compatibility.lean`: in the body of `layerInv`, in the statement of
   `coe_layerInv_apply`, and in the proofs of `layerInv_inf` and `layerInv_res` (the last two add
-  `W` lines). Still open at `b06a82d`. This is not the lcft-70
+  `W` lines). Still open at `0a4130c`. This is not the lcft-70
   overfield wiring below; it is a separate pattern. **Where the difficulty lies:** the relation on
   `F_U` is the *chosen* `valuativeRelOfFinite K F_U`. A global instance on `↥(fixedField ↑U)` would
   be non-canonical: it would form a diamond with any relation Mathlib later gives intermediate
@@ -1178,6 +1199,41 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   elaborates in budget. If a half still runs over, first profile it with the per-tactic heartbeat
   method of CFT_clean Part II §15 to find the tactic that owns the cost. Do not reach for
   `set_option maxHeartbeats` first.
+
+### Fixed-field scalar towers, and how to ablate an instance telescope (lcft-72)
+
+- **`IsScalarTower K F_U F_V` is automatic for `fixedFieldAlgebra`.**
+  `SeparableClosure.fixedFieldAlgebra K h` is an `abbrev` for
+  `(IntermediateField.inclusion _).toRingHom.toAlgebra`. Instance search unfolds it and applies
+  Mathlib's `IsScalarTower.of_algHom`; the traced instance is
+  `IsScalarTower.of_algHom (inclusion …)`. So after `let := fixedFieldAlgebra K h`, the line
+  `have : IsScalarTower K F_U F_V := .of_algebraMap_eq fun _ => rfl` is dead. Do not restate it.
+- **Towers over local algebra structures are not automatic.** For the tower `F_U → F_V → F_W`,
+  all three algebra structures are local `let`s, so no instance applies. State it with
+  `.of_algebraMap_eq fun _ => rfl`.
+- **Ablate long instance telescopes before approving them.** No linter flags an unused
+  `this`-named instance `have`.
+  - In a scratch copy, delete one statement at a time and recompile.
+  - Treat a statement as load-bearing only if its removal fails with an actual Lean error.
+  - At lcft-72 this found one dead statement (two lines) among 33.
+- **Scratch builds must pass the lakefile `[leanOptions]`.** Plain `lake env lean` does not apply
+  them. Without `-DmaxSynthPendingDepth=3`, even an *unmodified* copy of `Foundations/Layers.lean`
+  fails at L491 (`failed to synthesize MulAction ↥(fixedField ↑U) ↥(fixedField ↑W)`, typeclass
+  timeout). Use
+  `lake env lean -DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false -Dpp.unicode.fun=true <file>`,
+  and compile an unmodified control first.
+- **Parallel `lake env` runs can fail before Lean starts.** Each invocation rewrites the package
+  remotes ("remote URL changed"), and concurrent runs can collide. The symptom is `rc=1` with no
+  Lean error.
+  - In a parallel ablation, re-run every failure that printed no Lean error, sequentially.
+  - Such a failure can hide a removable line. It cannot invent one, because a "removable"
+    verdict needs `rc=0`.
+- **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
+  200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
+  setup before reaching for the option.
+  - `layerInv_res`: 171,119, about 86% of the budget (164,213 without the dead `have`).
+  - `layerInv_inf`: 117,305.
+  - `coe_layerInv_apply`: 37,220.
 
 ### respectTransparency & reducibility seams
 
@@ -8267,6 +8323,85 @@ A scratch `#print axioms` on the merged tree gives `[propext, Classical.choice, 
 **Debt added:** none. **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft
 20 → 20. **Frontier:** 7 → 5 (−2, Compatibility 2 → 0). `annotations.json`: net 0 keys vs `main`.
 
+### 2026-10-31 — task lcft-72-layer-inv-squares (post-merge re-review of `0a4130c`; verdict request_changes)
+
+**Scope.** This review covers the worker's merge commit `0a4130c` and, following the `acc1726`
+lesson, the whole lcft-72 contribution against `main`, not only the merge delta. The merge's
+parents are the approved branch `fa84d57` and `main@0123037` (through lcft-93). Against `main`, the
+branch changes:
+- `Compatibility.lean` (+100/−4): the `rfl` lemma `coe_layerInv_apply` and the proofs of
+  `layerInv_inf`/`layerInv_res`;
+- `content.tex`: `\leanok` on `def:layer-inv`, `thm:layer-inv-inf` and `thm:layer-inv-res`, with
+  their proof environments;
+- `SUMMARY.md`, baseline 7 → 5, and the task file;
+- this ledger and `annotations.json` (the reviewer's earlier `::change::` → `::convert::` re-key).
+
+**Merge verification.**
+- `Compatibility.lean` is byte-identical to `b06a82d`, and `annotations.json` to the branch side
+  `fa84d57`.
+- One correction to the worker's note that `annotations.json` was "untouched on main since
+  `075d185`": two `main` commits did touch it. lcft-93's ledger commit `61a1731` added two transient
+  keys, and its revision `f184a36` deleted them. The net change on `main` is zero, so taking the
+  branch's file is correct.
+- Against `main`, `content.tex` carries only the lcft-72 node edits.
+- For this ledger, a line-multiset check against both parents and the merge base `075d185` shows
+  that only the superseded mirror headers, frontier rows and open-items header were dropped (15
+  lines from the branch, 9 from `main`). No base line kept by both sides was lost.
+
+**Gate.** The reviewer re-ran it in full on `0a4130c`: `LOCAL-CFT GATE PASS`.
+- Census 5 ≤ baseline 5; the dashboard is fresh and agrees (5); the aggregator is OK.
+- `AXIOM SWEEP PASS — 751 project decls scanned, 5 use sorryAx`. All five are the sorried
+  `Reciprocity` declarations.
+- Anchoring and naming are OK. There are 5 own-module notices, all `declaration uses 'sorry'`
+  (`Reciprocity`), none in `Compatibility`.
+
+**Axioms and environment.**
+- A scratch `#print axioms`, run from `/tmp`, gives `[propext, Classical.choice, Quot.sound]` for
+  `LocalField.layerInv`, `coe_layerInv_apply`, `layerInv_inf`, `layerInv_res`, `inv_inf`,
+  `inv_res`, `formationModule` and `isClassFormation`.
+- So lcft-80's certification of `formationModule`/`isClassFormation` is unblocked. That is
+  lcft-80's to do.
+- Lake reports "local changes" in the Mathlib checkout. They are deleted non-Lean files only: no
+  `.lean` file is modified, and the checkout is at the manifest rev `b5d0cc06`.
+
+**Checks.**
+- Faithfulness: PASS. Re-checked against `FormationModule` (`Axioms.lean:113–147`):
+  - `layerInv_inf`/`layerInv_res` are `inf_square`/`res_square` verbatim, at
+    `A := unitsRep K`, `inv := layerInv K` and `index_ne_zero := layerIndex_ne_zero K`, and their
+    signatures are unchanged from the scaffold;
+  - `coe_layerInv_apply` is the `rfl` unfolding of `def:layer-inv`;
+  - the proof-level `\uses{thm:extension-valuation-unique, thm:layer-index}` resolve to
+    `valuativeRel_eq_valuativeRelOfFinite` and `layerIndex_eq_finrank`, which the proof uses.
+- Stack, copying, genuineness: PASS. Both proofs are transports along
+  `layerCohH2UnitsIso_{inf,res}` combined with `inv_{inf,res}`, and nothing is assumed.
+- Quality: FAIL, on one point.
+  - The `have : IsScalarTower K F_U F_V` in `layerInv_res` (L297–298) is dead, because
+    `IsScalarTower.of_algHom` already supplies it; see the open item at the top of this file.
+  - The fix is a two-line deletion, reviewer-verified under the lakefile options: no warnings, still
+    axiom-clean, and heartbeats 171,119 → 164,213.
+
+**How it was found.** The reviewer ablated all 33 instance-setup statements of the two proofs, one
+at a time. Two harness pitfalls turned up, and both are now in Part II:
+- plain `lake env lean` ignores `[leanOptions]`, so an unmodified copy of
+  `Foundations/Layers.lean` fails without `-DmaxSynthPendingDepth=3`;
+- parallel `lake env` runs can fail spuriously, with `rc=1` and no Lean error.
+
+The same dead restatement sits at six sites outside lcft-72: three in `Foundations.Layers`, one in
+`Reciprocity`, and two at statement level in `InvariantMap.Basic`. They are recorded as a Part IV
+repo-internal follow-up and **not** requested here, because they belong to other tasks'
+declarations.
+
+**Lessons.**
+- Over `K`, the `fixedFieldAlgebra` towers come for free. Only towers whose algebra structures are
+  all local need to be stated.
+- Ablate long instance telescopes, compiling with the lakefile options, before approving them.
+
+**Debt added:** none scanned (strict 0, soft 0). Unscanned: +1 open item (the dead `have`), sent
+back. The six non-lcft-72 sites already exist on `main`; this review only *records* them.
+**Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft 20 → 20. **Frontier:** 7 → 5
+(−2, Compatibility 2 → 0). `annotations.json`: unchanged (net 0 keys vs `main`). A dead `have` is
+not a scanned marker, so it gets no key.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -8376,6 +8511,28 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** The local `hsq` in the reviewer-verified fix for
   `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
   graded-piece isomorphism (lcft-35/36-style filtrations).
+
+### Repo-internal follow-up (not Mathlib): drop the redundant `IsScalarTower K F_U F_V` restatements *(lcft-72 post-merge review)*
+
+- **Change.** Delete each `have`/`haveI : IsScalarTower K (fixedField U) (fixedField V) :=
+  .of_algebraMap_eq fun _ => rfl` that follows a `let`/`letI := fixedFieldAlgebra K h`. Mathlib's
+  `IsScalarTower.of_algHom` instance supplies it (see the Part II note on fixed-field scalar
+  towers).
+- **Sites measured redundant.** The reviewer removed each line on its own in a scratch copy of its
+  file, compiled with the lakefile options, and got no errors and no warnings.
+  - *Tactic-level (proof-only changes):*
+    - `Foundations/Layers.lean` L164 (`isGalois_fixedField_of_normal`), L290
+      (`layerIndex_eq_finrank`) and L315 (`layerIndex_ne_zero`);
+    - `Reciprocity.lean` L274 (`brauerLayerInv_inflationMap`).
+  - *Statement-level:* `InvariantMap/Basic.lean` L852 and L855
+    (`exists_galoisUnitsMap_fixedField_inf_eq`). These are `haveI`s in the theorem type, so
+    removing them changes the instance term in the statement. Re-check downstream users.
+  - Each line was measured only by itself and only against its own file. Run the full gate after
+    removing several at once.
+- **Retires here.** Six dead lines across three modules. The lcft-72 site (`Compatibility.lean`
+  L297, `layerInv_res`) is sent back in that task.
+- **Status.** Open. It is cross-module (these are other tasks' proved declarations), so it is a
+  follow-up task and not an lcft-72 fix.
 
 ### M7 — `Polynomial.separable_X_pow_sub_X_of_isUnit` *(proposed; lcft-23; renumbered from a duplicate "M6" at the lcft-52 × lcft-23 merge)*
 
