@@ -36,8 +36,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-58 branch head `3c4bcce` (one worker
-commit on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
+*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-58 branch head `02dbb72` (worker
+commit `3c4bcce` + revision `02dbb72` on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
 branch tree and is byte-identical to the committed `SUMMARY.md`. Census 18 = 21 on `main` − 3
 (lcft-58: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_eq_invUnramified`; InvariantMap.Basic
 8 → 5). Baseline 18. Soft 20 = 20 on `main` (lcft-58 adds no scanned marker). Modules scanned: 17
@@ -7267,6 +7267,38 @@ warnings).
 lemmas, recorded above with their retirement path. **Removed:** none. **Net delta vs
 `main@190114f`:** strict 0 → 0, soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5).
 `annotations.json`: unchanged (no new scanned marker).
+
+### 2026-10-31 — task lcft-58-inv (re-review of `02dbb72`; verdict approve)
+
+**Scope.** Revision commit `02dbb72` (`InvariantMap/Basic.lean`, +9/−14) on top of `3c4bcce`
+and the reviewer's ledger commit `550626d`. It applies all four quality fixes from the first review:
+(a) `ValuativeExtension.trans` is now stated over `[CommSemiring A] [CommSemiring B] [Semiring C]`,
+and `ValuativeExtension.refl` is an `instance` over `[CommSemiring A]`. The local
+`have : ValuativeExtension K K := …` in `invUnramified_eq_of_galoisUnitsMap_eq` is gone, and
+instance search now finds it. (b) `coe_invOfRangeEq_apply` closes with `rw [← hy]; rfl`. (c) The
+type ascription on `coe_invOfRangeEq_apply … |>.trans` in `inv_eq_invUnramified_of_inf_eq` is
+dropped. (d) `exact {}` is replaced by `infer_instance` in `IntermediateField.isGalois_sup_fieldRange`
+and `unramifiedCompositum.isGalois`. Nothing else changed. The three pinned signatures and the
+blueprint text are the same as at the first review.
+
+**Gate.** Re-run by the reviewer on `02dbb72`: `LOCAL-CFT GATE PASS`. The sweep covers 713 decls,
+25 of which reach `sorryAx`. Anchoring and naming are OK, and the 17 own-module notices are all
+`declaration uses 'sorry'`. `generate.py` leaves `SUMMARY.md` byte-identical, and the worktree is
+clean after regeneration. Mathlib has no `ValuativeExtension A A` instance or `trans` lemma (the
+only `ValuativeExtension` instance there is `Completion.valuativeExtension`), so the new global
+instance does not duplicate one. It is a `Prop` class, so it cannot cause a data diamond.
+
+**Checks.** Statement faithfulness, data honesty, stack, copying and genuineness: PASS, as in the
+first review (no statement changed). Quality: PASS (all of (a)–(d) applied).
+
+**Lesson (Part II candidate).** A reflexivity fact about a `Prop`-valued class (here
+`ValuativeExtension A A`) should be a global `instance`, not a theorem. Otherwise every caller
+needs a local `have`.
+
+**Debt added:** none. **Removed:** none (scanned). The unscanned duplicated-content item (the four
+`*_unramifiedOfDegree_of_isAlgClosed` lemmas) stays open with its retirement path (relax the
+`MaximalUnramified` originals to `[IsSepClosed Ω]`). **Net delta vs `main@190114f`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5). `annotations.json`: unchanged.
 
 ---
 
