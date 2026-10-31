@@ -209,6 +209,152 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
           exact hh
         exact congrArg Additive.toMul hrec⟩
 
+end LocalField
+
+/-- The `G`-map `ℤ → C`, `m ↦ m • a`, attached to an invariant `a ∈ Cᴳ` (`ℤ` with trivial
+action). -/
+noncomputable def Rep.intHomOfInvariant {G : Type} [Group G] (C : Rep.{0} ℤ G)
+    (a : C.ρ.invariants) : Rep.trivial ℤ G ℤ ⟶ C :=
+  Rep.ofHom
+    { toLinearMap := LinearMap.toSpanSingleton ℤ C a.1
+      isIntertwining' := fun g => by
+        ext
+        simp [a.2 g] }
+
+/-- Characters `H¹(G, ℚ/ℤ) = Hom(Gᵃᵇ, ℚ/ℤ)` separate the points of `Gᵃᵇ`. -/
+theorem TateCohomology.eq_of_hOneQModZIsoHom_apply_eq {G : Type} [Group G]
+    {σ₀ σ₁ : Additive (Abelianization G)}
+    (h : ∀ χ : groupCohomology (TateCohomology.QZMod (G := G)) 1,
+      (hOneQModZIsoHom G).hom.hom χ σ₀ = (hOneQModZIsoHom G).hom.hom χ σ₁) : σ₀ = σ₁ := by
+  rw [← sub_eq_zero]
+  refine CharacterModule.eq_zero_of_character_apply fun c' => ?_
+  let ψ : Additive (Abelianization G) →ₗ[ℤ] ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
+    qModAddCircleEquiv.symm.toLinearMap ∘ₗ c'.toIntLinearMap
+  have hψ := h ((hOneQModZIsoHom G).inv.hom ψ)
+  rw [Iso.inv_hom_id_apply] at hψ
+  have : c' σ₀ = c' σ₁ := by
+    have := congrArg qModAddCircleEquiv hψ
+    simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearEquiv.apply_symm_apply] at this
+    exact this
+  rw [map_sub, this, sub_self]
+
+namespace ClassFieldTheory
+
+open MonoidalCategory TateCohomology groupCohomology
+
+/-- **The reciprocity map against characters.** Let `C` be a class module for the finite group
+`G` with fundamental class `[c]`, and let `I : H²(G, C) → ℚ/ℤ` be additive with
+`I([c]) = 1/#G`. For `a ∈ Cᴳ` and a character `χ ∈ H¹(G, ℚ/ℤ)`,
+`χ(rec_G(a)) = I(f_a* (δχ))`, where `f_a : ℤ → C` is `m ↦ m • a` and `δ : H¹(G, ℚ/ℤ) ≅ H²(G, ℤ)`.
+This unwinds CFT_clean's characterising identity `finrec_nakayama_map_spec`
+(`χ(σ) = inv(ρ(σ) ∪ δχ)`): `ρ(rec_G(a))` is the class of `a = f_a*(1)` in `Ĥ⁰(G, C)`, and
+`f_a*(1) ∪ δχ = f_a*(1 ∪ δχ) = f_a*(δχ)` by functoriality and unitality of the cup product. -/
+theorem hOneQModZIsoHom_finiteRec_H0Iso_inv {G : Type} [Group G] [Finite G]
+    [DecidableEq G] (C : Rep.{0} ℤ G) (c : cocycles₂ C) (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
+    (I : groupCohomology C 2 →+ ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
+    (hI : I ((groupCohomology.H2π C).hom c) = Submodule.Quotient.mk ((1 : ℚ) / Nat.card G))
+    (a : C.ρ.invariants) (χ : groupCohomology (QZMod (G := G)) 1) :
+    (hOneQModZIsoHom G).hom.hom χ
+        ((finiteRec C c hC hγ).hom ((groupCohomology.H0Iso C).inv.hom a)) =
+      I ((groupCohomology.map (MonoidHom.id G) (Rep.intHomOfInvariant C a) 2).hom
+        ((hTwoZIsoHOneQModZ G).inv.hom χ)) := by
+  let : Fintype G := Fintype.ofFinite G
+  set f := Rep.intHomOfInvariant C a
+  -- `ρ(rec(a))` is the class of `a` in `Ĥ⁰(G, C)`
+  have h1 : (rho C c hC hγ).hom.hom
+      ((finiteRec C c hC hγ).hom ((groupCohomology.H0Iso C).inv.hom a)) =
+      (tateH0ToTateZero C).hom ((groupCohomology.H0Iso C).inv.hom a) := by
+    simp only [finiteRec, recProjection, reciprocityIso, rhoNormQuot, tateH0ToTateZero,
+      Iso.symm_hom, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply]
+    exact Iso.inv_hom_id_apply _ _
+  -- the class of `a` is the image of `1 ∈ Ĥ⁰(G, ℤ)` under `f : ℤ → C`
+  have h2 : (tateH0ToTateZero C).hom ((groupCohomology.H0Iso C).inv.hom a) =
+      ((tateCohomologyFunctor 0).map f).hom groupCohomology.tateFundamentalClass := by
+    let one1 : (𝟙_ (Rep ℤ G)).ρ.invariants :=
+      ⟨(1 : ℤ), by rw [Representation.mem_invariants]; intro g; simp⟩
+    have hnat : (tateH0ToTateZero C).hom
+        ((groupCohomology.map (MonoidHom.id G) f 0).hom
+          ((groupCohomology.H0Iso (𝟙_ (Rep ℤ G))).inv.hom one1)) =
+        ((tateCohomologyFunctor 0).map f).hom
+          ((tateH0ToTateZero (𝟙_ (Rep ℤ G))).hom
+            ((groupCohomology.H0Iso (𝟙_ (Rep ℤ G))).inv.hom one1)) :=
+      congrArg (fun φ => φ.hom ((groupCohomology.H0Iso (𝟙_ (Rep ℤ G))).inv.hom one1))
+        (tateH0ToTateZero_naturality f)
+    have h0 : (groupCohomology.map (MonoidHom.id G) f 0).hom
+        ((groupCohomology.H0Iso (𝟙_ (Rep ℤ G))).inv.hom one1) =
+        (groupCohomology.H0Iso C).inv.hom a := by
+      apply (ModuleCat.mono_iff_injective (groupCohomology.H0Iso C).hom).1 inferInstance
+      rw [← ModuleCat.comp_apply, groupCohomology.map_id_comp_H0Iso_hom, ModuleCat.comp_apply,
+        Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
+      apply Subtype.ext
+      simp only [Rep.invariantsFunctor, f, Rep.intHomOfInvariant, one1]
+      exact @one_smul _ _ _ C.hV2.toMulAction _
+    rw [← h0]
+    exact hnat
+  -- `f_*(1) ∪ β = f_*(β)`: functoriality of the cup product and `1 ∪ β = β`
+  have h3 : ∀ β : tateCohomology (Zrep (G := G)) 2, (nakayamaCup C).hom
+        (((tateCohomologyFunctor 0).map f).hom tateFundamentalClass ⊗ₜ[ℤ] β) =
+      ((tateCohomologyFunctor 2).map f).hom β := by
+    intro β
+    have hsq : MonoidalCategory.tensorHom f (𝟙 (Zrep (G := G))) ≫ trivPairing C =
+        trivPairing (Zrep (G := G)) ≫ f := by
+      rw [trivPairing, trivPairing, MonoidalCategory.tensorHom_id]
+      exact MonoidalCategory.rightUnitor_naturality f
+    have hfun := (groupCohomology.tateCup_isTateCup (k := ℤ) (G := G)).functorial
+      f (𝟙 (Zrep (G := G))) f (trivPairing (Zrep (G := G))) (trivPairing C) hsq 0 2
+    rw [CategoryTheory.Functor.map_id] at hfun
+    have key := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hfun)
+      (tateFundamentalClass ⊗ₜ[ℤ] β)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_tensorHom,
+      ModuleCat.hom_id] at key
+    have hunit := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+      (groupCohomology.tateCup_left_unitor (k := ℤ) (G := G) (𝟙_ (Rep ℤ G)) 2)) β
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id, LinearMap.id_coe,
+      id_eq, ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
+      ModuleCat.MonoidalCategory.whiskerRight_apply] at hunit
+    have hone : (oneHom (k := ℤ) (G := G)).hom 1 = tateFundamentalClass := by
+      rw [oneHom_apply]
+      exact @one_smul _ _ _ (tateCohomology (𝟙_ (Rep ℤ G)) 0).isModule.toMulAction _
+    have he : ∀ (X : Rep ℤ G) (h : tateCohomology X (0 + 2) = tateCohomology X 2) x,
+        (eqToHom h).hom x = x := fun _ _ _ => rfl
+    rw [unitors_equal, he, hone] at hunit
+    simp only [nakayamaCup, ModuleCat.hom_comp, LinearMap.comp_apply, he]
+    refine key.trans ?_
+    exact congrArg (fun y => ((tateCohomologyFunctor 2).map f).hom y) hunit
+  -- `inv` of `Ĥ²(G, C)` against `I`: both send the fundamental class to `1 / #G`
+  have h5 : ∀ y, zmodQZ (G := G) (invTop C c hC hγ y) =
+      I ((tateCohomologyIsoGroupCohomology C 2).hom.hom y) := by
+    intro y
+    obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1
+      ((isFundamentalClass_iff C _).1 hγ ▸ AddSubgroup.mem_top y)
+    rw [map_zsmul, map_zsmul, map_zsmul, map_zsmul, invTop_tateClass, tateClassOfCocycle,
+      Iso.inv_hom_id_apply, hI]
+    congr 1
+    simpa using zmodQZ_intCast (G := G) 1
+  have hs := congrArg (zmodQZ (G := G)) (finrec_nakayama_map_spec C c hC hγ
+    ((finiteRec C c hC hγ).hom ((groupCohomology.H0Iso C).inv.hom a)) χ)
+  rw [charEval, zmodQZ_zmodQZTorsionEquiv_symm, h1, h2, h3, h5] at hs
+  refine hs.trans (congrArg I ?_)
+  have h6 : (tateCohomologyIsoGroupCohomology C 2).hom.hom
+      (((tateCohomologyFunctor 2).map f).hom ((deltaIso (G := G)).hom.hom χ)) =
+      (groupCohomology.map (MonoidHom.id G) f 2).hom
+        ((tateCohomologyIsoGroupCohomology (Zrep (G := G)) 2).hom.hom
+          ((deltaIso (G := G)).hom.hom χ)) :=
+    congrArg (fun φ => φ.hom ((deltaIso (G := G)).hom.hom χ))
+      (tateCohomologyFunctor_map_comp_isoGroupCohomology (k := ℤ) f 2)
+  rw [h6]
+  congr 1
+  simp only [deltaIso, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
+  exact Iso.inv_hom_id_apply (tateCohomologyIsoGroupCohomology (Zrep (G := G)) 2) _
+
+end ClassFieldTheory
+
+namespace LocalField
+
+variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
 /-- **Unramified normalisation**: for `L / K` unramified and `x ∈ Kˣ`, the norm residue
 isomorphism sends the class of `x` to `Frob_{L/K} ^ v_K(x)`; in particular a uniformiser maps to
 Frobenius. (Sign convention: blueprint `rem:sign-convention`; checked against
@@ -218,8 +364,75 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
     [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
     [IsGalois K L] (h : IsUnramified K L) (x : Kˣ) :
     normResidueMulEquiv K L (QuotientGroup.mk x) =
-      Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x)) :=
-  sorry
+      Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x)) := by
+  let : DecidableEq Gal(L/K) := Classical.decEq _
+  -- `ℚ ⧸ span ℤ {1} ≃+ ℚ/ℤ`
+  let E := QuotientAddGroup.quotientAddEquivOfEq
+    (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))
+  -- `x` as an element of `(Lˣ)^{Gal(L/K)}`
+  let a : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants :=
+    ⟨Additive.ofMul (Units.map (algebraMap K L : K →* L) x),
+      fun σ => Additive.toMul.injective <| Units.ext <| σ.commutes _⟩
+  have key : ∀ (c : groupCohomology.cocycles₂ (Rep.ofAlgebraAutOnUnits K L))
+      (hc : (groupCohomology.H2π _).hom c = fundamentalClass K L)
+      (hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits K L)
+        (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits K L) c)),
+      (finiteRec (Rep.ofAlgebraAutOnUnits K L) c (isClassModule_units K L) hγ).hom
+          ((groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom a) =
+        Additive.ofMul (Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x))) := by
+    intro c hc hγ
+    -- `I = inv_{L/K}`, read in `ℚ ⧸ span ℤ {1}`
+    let I : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2 →+ ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
+      E.symm.toAddMonoidHom.comp ((cyclicTarget (finrank K L)).subtype.comp
+        (inv K L).toAddMonoidHom)
+    have hIapp : ∀ z, I z = E.symm (inv K L z : QModZ) := fun _ => rfl
+    have hI : I ((groupCohomology.H2π _).hom c) =
+        Submodule.Quotient.mk ((1 : ℚ) / Nat.card Gal(L/K)) := by
+      rw [hIapp, hc, fundamentalClass, AddEquiv.apply_symm_apply, IsGalois.card_aut_eq_finrank]
+      rfl
+    refine TateCohomology.eq_of_hOneQModZIsoHom_apply_eq fun χ => ?_
+    rw [hOneQModZIsoHom_finiteRec_H0Iso_inv _ c _ hγ I hI a χ]
+    set y := (TateCohomology.hTwoZIsoHOneQModZ Gal(L/K)).inv.hom χ
+    set n := addVal K (Additive.ofMul x)
+    -- `v_L ∘ (m ↦ x^m) = v_K(x) • id` on `ℤ`, as `e(L/K) = 1`
+    have hv : Rep.intHomOfInvariant _ a ≫ (unitsShortComplex K L).g =
+        n • 𝟙 (Rep.trivial ℤ Gal(L/K) ℤ) := by
+      ext
+      have hx : addVal L ((1 : ℤ) • Additive.ofMul (Units.map (algebraMap K L : K →* L) x)) =
+          n • (1 : ℤ) := by
+        rw [one_smul, addVal_algebraMap, (isUnramified_iff_ramificationIdx_eq_one K L).mp h,
+          smul_eq_mul, mul_one]
+        simp only [Nat.cast_one, one_mul, n]
+      exact hx
+    have hz : ((groupCohomology.functor ℤ Gal(L/K) 2).map (unitsShortComplex K L).g).hom
+        ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom y) =
+          n • y := by
+      have := congrArg (fun φ => φ.hom y)
+        ((groupCohomology.functor ℤ Gal(L/K) 2).map_comp (Rep.intHomOfInvariant _ a)
+          (unitsShortComplex K L).g)
+      refine this.symm.trans ?_
+      simp only [hv]
+      exact groupCohomology.map_id_zsmul_apply _ 2 y
+    have hH2 : ∀ g, groupCohomology.H2TrivialIntAddEquiv Gal(L/K) y g =
+        E ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom χ g) := by
+      intro g
+      simp only [groupCohomology.H2TrivialIntAddEquiv, AddEquiv.trans_apply, AddEquiv.coe_mk,
+        Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
+        LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+        Function.comp_apply, Iso.inv_hom_id_apply, y]
+      rfl
+    have hinv : (inv K L ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom
+        y) : QModZ) = n • groupCohomology.H2TrivialIntAddEquiv Gal(L/K) y
+          (Additive.ofMul (frobenius K L)) := by
+      rw [inv_eq_invUnramified K L h, coe_invUnramified_apply]
+      refine (congrArg (fun w => groupCohomology.H2TrivialIntAddEquiv Gal(L/K) w
+        (Additive.ofMul (frobenius K L))) hz).trans ?_
+      rw [map_zsmul, AddMonoidHom.smul_apply]
+    rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]
+    exact congrArg (n • ·) (E.symm_apply_apply _)
+  rw [normResidueMulEquiv]
+  refine key _ ?_ _
+  exact Exists.choose_spec (p := fun c => (groupCohomology.H2π _).hom c = fundamentalClass K L) _
 
 /-- The invariant map on the layer `H²(G_K/U, C_K^U)` of the colimit system defining `Br(K)`:
 `x ↦ inv_{F_U/K}(x)`, with `x` read in `H²(Gal(F_U/K), F_Uˣ)` through the layer bridge

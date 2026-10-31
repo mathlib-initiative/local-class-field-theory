@@ -1724,11 +1724,39 @@ injective. It is surjective because $\rec_G$ is and $(L^\times)^G=K^\times$ ($L/
 
 \begin{theorem}[Unramified normalisation]
 \label{thm:local-reciprocity-unramified}
-\lean{LocalField.normResidueMulEquiv_unramified}
+\lean{LocalField.normResidueMulEquiv_unramified,
+  ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv,
+  TateCohomology.eq_of_hOneQModZIsoHom_apply_eq, Rep.intHomOfInvariant}
 \uses{thm:finite-local-reciprocity, def:inv-unramified, def:frobenius, def:normalized-valuation}
+\leanok
 For $L/K$ unramified and $x\in K^\times$, the norm residue isomorphism sends the class of $x$ to
 $\Frob_{L/K}^{\,v_K(x)}$; in particular a uniformiser maps to Frobenius.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:inv-characterization, def:fundamental-class, thm:h2-int-hom, def:finite-rec, thm:addVal-algebraMap, thm:isUnramified-iff}
+Write $G=\Gal(L/K)$, $C=L^\times$, $n=[L:K]=\#G$. First, for any class module $C$ of a finite
+group $G$ with fundamental class $[c]$ and any additive $I\colon H^2(G,C)\to\QZ$ with
+$I([c])=1/\#G$: for $a\in C^G$ and $\chi\in H^1(G,\QZ)$,
+$\chi(\rec_G(a)) = I(f_{a*}\,\delta\chi)$, where $f_a\colon\Z\to C$ is $m\mapsto a^m$
+(\texttt{hOneQModZIsoHom\_finiteRec\_H0Iso\_inv}). Indeed, by CFT\_clean's characterising identity
+\texttt{finrec\_nakayama\_map\_spec}, $\chi(\rec_G(a)) = \inv(\rho(\rec_G(a))\cup\delta\chi)$;
+$\rho(\rec_G(a))$ is the class of $a=f_{a*}(1)$ in $\hat H^0(G,C)$; functoriality of the Tate
+cup product along $f_a$ and its left unitality give $f_{a*}(1)\cup\delta\chi =
+f_{a*}(1\cup\delta\chi) = f_{a*}(\delta\chi)$; and CFT\_clean's $\inv$ agrees with $I$ because
+both are additive and send the generator $[c]$ of the cyclic group $\hat H^2(G,C)$ to $1/\#G$.
+
+Apply this with $c$ representing $u_{L/K}$ and $I=\inv_{L/K}$ ($\inv_{L/K}(u_{L/K})=1/n$), and
+$a=x\in K^\times=(L^\times)^G$. Since $L/K$ is unramified, $\inv_{L/K}=\inv^{\mathrm{nr}}_{L/K}$
+(Theorem~\ref{thm:inv-characterization}) is $v_{L*}$ followed by
+$H^2(G,\Z)\cong\Hom(G,\QZ)$ and evaluation at $\Frob_{L/K}$. Now $v_L\circ f_x$ is
+multiplication by $v_L(x)=e\,v_K(x)=v_K(x)$ on $\Z$, so $v_{L*}f_{x*}\delta\chi =
+v_K(x)\,\delta\chi$ and $\chi(\rec_G(x)) = v_K(x)\,\chi(\Frob_{L/K}) =
+\chi(\Frob_{L/K}^{v_K(x)})$. Characters $\chi\in H^1(G,\QZ)=\Hom(G^{\ab},\QZ)$ separate the
+points of $G^{\ab}$ (\texttt{eq\_of\_hOneQModZIsoHom\_apply\_eq}), so
+$\rec_G(x)=\Frob_{L/K}^{v_K(x)}$ in $G^{\ab}$. This is the sign recorded in
+Remark~\ref{rem:sign-convention}.
+\end{proof}
 \begin{remark}
 \label{rem:sign-convention}
 The sign in Theorem~\ref{thm:local-reciprocity-unramified} depends on the orientation of the

@@ -119,3 +119,16 @@ notes: |
   Classical.choice, Quot.sound]. #count_heartbeats in a scratch copy (lakefile options):
   layerInv_res 170,740 -> 163,825 (control = unmodified copy), layerInv_inf 117,454 unchanged.
   Full gate PASS (751 decls swept, 5 use sorryAx, all in Reciprocity).
+  Merge 3 (main moved again): merged main@5686b7f (through lcft-92) into this branch on top of
+  revision 3 c20a79c. Conflicts only in TechDebt.md (mirror header re-synced on the merged tree;
+  ledger keeps both sides, lcft-92's entries first, then lcft-72's, plus a worker-merge entry),
+  the generated dashboard/SUMMARY.md (regenerated, not hand-merged) and scripts/.sorry-baseline
+  (main 6, branch 5). Compatibility.lean is c20a79c's and Reciprocity.lean is main's; content.tex
+  auto-merged (disjoint nodes); annotations.json is this branch's (no commit in 0123037..main
+  touches it). Census 5 -> 4 (Reciprocity 4 only: lcft-92 closed
+  normResidueMulEquiv_unramified), baseline lowered to 4; soft 20, strict 0. Site<->key audit
+  re-run on the merged tree: 20 soft sites under 15 keys, none unannotated, no orphan key, 3
+  removable:false keys covering 4 sites. Full gate PASS on the merged tree (758 decls swept, 4 use
+  sorryAx, all in Reciprocity); #print axioms on layerInv, coe_layerInv_apply, layerInv_inf,
+  layerInv_res (and inv_inf, inv_res, formationModule, isClassFormation): [propext,
+  Classical.choice, Quot.sound].

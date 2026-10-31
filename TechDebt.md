@@ -36,20 +36,21 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-72 post-merge re-review of `0a4130c` (the
-worker's merge of `main@0123037`, through lcft-93, census 7, into the approved lcft-72 branch
-`fa84d57`). The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the
-dashboard: byte-identical, worktree clean. Census 5 = 7 on `main@0123037` − 2 (lcft-72:
-`layerInv_inf`, `layerInv_res`; Compatibility 2 → 0). Baseline 5. Soft 20 = 20 on `main` + 0;
-strict 0. The reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl`)
-on `0a4130c`: 20 soft sites under 15 keys, no unannotated site, no orphan key, and 3
-`removable:false` keys covering 4 sites. The worker's merge-time re-sync of this table was checked
-row by row against the regenerated `SUMMARY.md` and is correct. Modules scanned: 17 (root
-aggregator + 16 content modules; 1 carries sorries).*
+*Last synced: 2026-10-31 by the lcft-72 worker at the merge of `main@5686b7f` (through lcft-92,
+census 6) into the lcft-72 branch at revision 3 `c20a79c` (on the reviewer's ledger commit
+`1f940c7`); dashboard regenerated on the merged tree (to be re-verified by the reviewer). Census
+4 = 6 on `main@5686b7f` − 2 (lcft-72: `layerInv_inf`, `layerInv_res`; Compatibility 2 → 0), i.e.
+5 on the branch − 1 (lcft-92: `normResidueMulEquiv_unramified`; Reciprocity 5 → 4). Baseline 4.
+Soft 20 = 20 on `main` + 0; strict 0. The site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl`) was re-run on the merged tree: 20 soft sites under 15 keys, no unannotated site,
+no orphan key, and 3 `removable:false` keys covering 4 sites. Modules scanned: 17 (root aggregator
++ 16 content modules; 1 carries sorries). Unscanned: the lcft-92 item was retired in `c581eaf`
+(below); the lcft-72 dead-`have` item (below) is addressed by revision 3 `c20a79c`, pending the
+reviewer's confirmation.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 5 | 1 | Reciprocity 5 | n/a |
+| sorries (frontier) | 4 | 1 | Reciprocity 4 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -58,7 +59,7 @@ aggregator + 16 content modules; 1 carries sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
 
 **Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
@@ -415,6 +416,28 @@ copies, and both were approved in round 1. **Trigger:** a third caller (e.g. a
 restriction/corestriction law for `brauerAddEquiv`, or the local Tate–Nakayama duality in degree 2)
 should extract this lemma rather than copy the block again.
 
+**Unscanned debt (duplicated CFT_clean content, lcft-92) — retired in `c581eaf`;
+reviewer-confirmed at the `c581eaf` re-review.** Inside `LocalField.normResidueMulEquiv_unramified`
+(`Reciprocity.lean`), the in-proof `have hL` (12 lines at `c80a684`) re-proved CFT_clean's
+`ClassFieldTheory.hOneQModZIsoHom_apply_of` (`…/FiniteReciprocity/Inflation.lean`), which states
+`(hOneQModZIsoHom G).hom.hom w (ofMul (Abelianization.of x)) = (H1IsoOfIsTrivial QZMod).hom w (ofMul x)`.
+Its inner `have hAb`, closed by `conv_rhs => rw [← (homAbelianizationAddEquiv …).symm_apply_apply ψ]; rfl`,
+re-proved `TateCohomology.homAbelianizationAddEquiv_apply_of` (`…/TateCohomology/Transfer.lean`).
+Both lemmas were already in the import closure, and `ClassFieldTheory` is open in the file.
+- **What the worker changed (applied verbatim from the reviewer-verified fix).** All 12 lines of
+  `hL` are deleted. The closing chain names the library lemma where `hL` used to be:
+  `rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]`. The
+  following `exact congrArg (n • ·) (E.symm_apply_apply _)` is unchanged.
+- **Verified.** The reviewer re-ran the gate on `c581eaf`: PASS, with the same 6 own-module
+  `declaration uses 'sorry'` notices and none in the edited proof. An independent
+  `#print axioms` still gives `[propext, Classical.choice, Quot.sound]` for the theorem.
+- **Lesson.** The library lemma `rw`s directly on the `.hom.hom` spelling this repo uses, so no
+  bridging `change` or `show` is needed. Before unfolding any CFT_clean iso by hand, grep for its
+  `_apply` / `_apply_of` lemmas (Part II, *Reusing CFT_clean's abstract core*).
+
+No open item is left on this branch, and the entry stays here as the record of the retirement. It
+never had an `annotations.json` key, because the scanner does not count duplicated content.
+
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
 special cases of Mathlib's `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub` and
@@ -625,6 +648,56 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   prebuilt (reviewer re-checked the `.olean`s, 2026-10-30). The first scaffold import of the
   missing ones triggers a Mathlib build inside the shared package — budget for it (and never
   `lake clean` there).
+- **Evaluating CFT_clean's character isos: use its `_apply_of` lemmas, do not unfold (lcft-92).**
+  - `ClassFieldTheory.hOneQModZIsoHom_apply_of` (`FiniteReciprocity/Inflation.lean`):
+    `(hOneQModZIsoHom G).hom.hom w (ofMul (Abelianization.of x)) = (H1IsoOfIsTrivial QZMod).hom w (ofMul x)`.
+  - `TateCohomology.homAbelianizationAddEquiv_apply_of` (`TateCohomology/Transfer.lean`): the
+    `Gᵃᵇ`-factorisation step it is built on.
+  - `TateCohomology.hOneQModZIsoHom_apply`: the `rfl` unfolding to `homAbelianizationAddEquiv`.
+
+  The first one `rw`s directly on the `.hom.hom` spelling this repo uses (measured at lcft-92). The
+  `ConcreteCategory.hom` spelling on its right-hand side is absorbed by the following
+  `ofMul_zpow`/`map_zsmul` and the closing `exact`. lcft-92 re-derived it inline with a
+  `conv_rhs => rw [← e.symm_apply_apply ψ]; rfl` trick. That was sent back, and revision
+  `c581eaf` retired it by naming the lemma in the closing `rw` chain (−12 lines). Before unfolding
+  any CFT_clean iso by hand, run `grep -rn "<isoName>_apply" /tmp/reshape-proof/CFT`.
+- **Evaluating `finiteRec` against characters: abstract the normaliser (lcft-92).** Prove the
+  characterising identity once, for an abstract additive `I : H²(G, C) →+ ℚ/ℤ` with
+  `I([c]) = 1/#G`. The lemma is `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv`:
+  `χ(rec_G(a)) = I(f_a* δχ)` for `f_a = Rep.intHomOfInvariant C a : ℤ → C`. Then specialise.
+  The steps:
+  - CFT_clean's `invTop` agrees with any such `I` by cyclicity: `isFundamentalClass_iff` +
+    `AddSubgroup.mem_zmultiples_iff`, then `map_zsmul` and `invTop_tateClass`. So a concrete
+    `inv_{L/K}` plugs in without unfolding CFT_clean's `inv`.
+  - The cup-product step `f_*(1) ∪ β = f_*(β)` is `tateCup_isTateCup.functorial` with the square
+    `(f ⊗ 𝟙) ≫ trivPairing C = trivPairing ℤ ≫ f`. That square is `rightUnitor_naturality f` after
+    `tensorHom_id`. Then apply `tateCup_left_unitor`.
+  - `ρ(rec(a))` is the class of `a`: unfold `finiteRec`/`recProjection`/`reciprocityIso`/`rhoNormQuot`
+    and close with `Iso.inv_hom_id_apply`.
+
+  CFT_clean states its finite-reciprocity API under `Fintype G`. A lemma that takes `[Finite G]`
+  must install `let : Fintype G := Fintype.ofFinite G`. That `let` is load-bearing: removing it
+  breaks instance synthesis at three sites (measured at lcft-92).
+- **`1 • x = x` on a `Rep ℤ G` / `ModuleCat ℤ` carrier: name the carrier's module instance
+  (lcft-92).** The scalar action of `ℤ` on the carrier of `C : Rep ℤ G` comes from `C.hV2`, and on
+  `X : ModuleCat ℤ` it comes from `X.isModule`. Both are opaque structure fields, so neither is
+  defeq to the canonical `zsmul` action that instance search picks
+  (`instMulActionIntOfSubtractionMonoid`, the action behind `AddCommGroup.toIntModule`); they are
+  only propositionally equal, because `Module ℤ` is a subsingleton. As a result the generic lemmas
+  fail. The two failures, measured at the `c581eaf` re-review in scratch copies of
+  `Reciprocity.lean`:
+  - `exact one_smul ℤ _` fails with *synthesized type class instance is not definitionally equal to
+    expression inferred by typing rules*: Lean synthesizes `instMulActionIntOfSubtractionMonoid`
+    but the goal carries `C.hV2.toMulAction`.
+  - `exact one_zsmul _` fails as well: the instance problem is stuck, or the type does not match at
+    the `DistribMulAction.toDistribSMul` instance.
+
+  What works is passing the instance: `exact @one_smul _ _ _ C.hV2.toMulAction _`, or for a
+  `ModuleCat` vertex `exact @one_smul _ _ _ (tateCohomology (𝟙_ (Rep ℤ G)) 0).isModule.toMulAction _`.
+  Both sites are in `hOneQModZIsoHom_finiteRec_H0Iso_inv`. The explicit `@` is **not debt**: it is
+  neither a seam nor a transparency flag, and the scanner rightly ignores it. It is the same root
+  cause as lcft-93's `AddMonoidHom.toIntLinearMap` trap (*Maps out of `Br(K)`*, below). Next time,
+  write the `@` form at once and do not search for an instance-free spelling.
 
 ### Lake / repository layout
 
@@ -8085,6 +8158,229 @@ re-review; the soft −2 was recorded at the revision. **Net delta vs `main@075d
 0 → 0, soft 20 → 20. **Frontier:** 10 → 7 (−3; InvariantMap.Basic 1 → 0, Reciprocity 7 → 5).
 `annotations.json`: unchanged, net 0 keys vs `main`.
 
+### 2026-10-31 — task lcft-92-local-reciprocity-unramified (review of `861c044`; verdict request_changes)
+
+**Scope.** One commit on `main@075d185`. It changes `Reciprocity.lean` (+226/−2), adds the
+`thm:local-reciprocity-unramified` proof and `\leanok` markers in `content.tex`, and updates
+`SUMMARY.md`, the baseline (10 → 9) and the task file (`status: complete`). It fills the single
+`sorry` of `LocalField.normResidueMulEquiv_unramified`, whose pinned signature is byte-unchanged.
+It adds three sorry-free helpers, all in the node's `\lean{}` list:
+- `Rep.intHomOfInvariant`: the `G`-map `ℤ → C`, `m ↦ m • a`, for `a ∈ Cᴳ`;
+- `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`: characters `H¹(G, ℚ/ℤ)` separate points of
+  `Gᵃᵇ`, via `CharacterModule.eq_zero_of_character_apply`;
+- `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv`: `χ(rec_G(a)) = I(f_a* δχ)` for any
+  additive `I` with `I([c]) = 1/#G`. This unwinds `finrec_nakayama_map_spec` through cup-product
+  functoriality (`tateCup_isTateCup.functorial`) and left unitality (`tateCup_left_unitor`).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. Census 9 ≤ baseline 9, the dashboard is
+fresh and agrees, the sweep covers 730 decls (16 reach `sorryAx`), anchoring and naming are OK, and
+there are 9 own-module notices, none in the new code. A scratch `#print axioms` gives
+`[propext, Classical.choice, Quot.sound]` for the theorem and the two lemma helpers, and
+`[propext, Quot.sound]` for `Rep.intHomOfInvariant`.
+
+**Checks.** Faithfulness: PASS. The pinned statement is unchanged, and the general helper is an
+honest, hypothesis-explicit restatement of the characterising identity. Stack: PASS (CFT_clean
+`finiteRec`/`rho`/`invTop`/`nakayamaCup`/`hOneQModZIsoHom`/`hTwoZIsoHOneQModZ` and the repo's
+`inv_eq_invUnramified`). Copying: PASS. Genuineness: PASS. The proof follows the blueprint route
+(`v_L ∘ f_x = v_K(x)•id` by `e = 1`, then `inv = invNr` and evaluation at Frobenius). The sign
+`+v_K(x)` comes out of the proof itself, which confirms `rem:sign-convention`. Quality: **FAIL
+(one item)**. In `hH2`, `simp [groupCohomology.H2TrivialIntAddEquiv, y]` is a flexible, non-terminal
+`simp` followed by `rfl`. **Reviewer-verified replacement** (scratch copy, no errors): the
+`simp only` list from `simp?`:
+`[groupCohomology.H2TrivialIntAddEquiv, AddEquiv.trans_apply, AddEquiv.coe_mk,
+Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
+LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+Function.comp_apply, Iso.inv_hom_id_apply, y]`, followed by `rfl`. A bare `rfl` does **not** close
+the goal (checked). Two info-level nits do not block:
+- in `hOneQModZIsoHom_finiteRec_H0Iso_inv`, the inner `have h1` inside `h3` shadows the outer `h1`.
+  Rename it, e.g. `hone`;
+- the terminal `simp [n]` in `hx` could be `simp only [Nat.cast_one, one_mul, n]`.
+
+The `let : Fintype G := Fintype.ofFinite G` is load-bearing (checked: removing it breaks instance
+synthesis at three sites), so it stays.
+
+**Field note (Part II candidate).** To prove `χ(rec(a)) = …` for a specific class module, first
+prove it once for an abstract normaliser `I : H²(G, C) →+ ℚ/ℤ` with `I([c]) = 1/#G`. CFT_clean's
+`invTop` then agrees with `I` by cyclicity (`isFundamentalClass_iff` + `zmultiples`), so the concrete
+`inv_{L/K}` plugs in without unfolding CFT_clean's `inv`.
+
+**Debt added:** none (no strict marker and no `change`/`convert`). **Removed:** none. **Net delta vs
+`main@075d185`:** strict 0 → 0, soft 20 → 20. **Frontier:** 10 → 9 (−1, Reciprocity 7 → 6).
+`annotations.json`: unchanged.
+
+### 2026-10-31 — task lcft-92-local-reciprocity-unramified (worker revision + merge of `main` through lcft-93)
+
+**Scope.** Revision commit `1fba185` applies the required fix and both optional nits from the
+`861c044` review. In `normResidueMulEquiv_unramified`/`hH2`, the unrestricted non-terminal
+`simp [groupCohomology.H2TrivialIntAddEquiv, y]` is replaced by the reviewer's `simp only [...]`
+list, still followed by `rfl`. In `hOneQModZIsoHom_finiteRec_H0Iso_inv`/`h3`, the inner `have h1`
+is renamed `hone`, so it no longer shadows the outer `h1`. In `hx`, `simp [n]` becomes
+`simp only [Nat.cast_one, one_mul, n]`. The `let : Fintype G` is kept. No statement changed; census
+and dashboard were unchanged before the merge (9), and the gate passed on `1fba185`. Then
+`main@0123037` (lcft-93, census 7) is merged. Textual conflicts were only in `TechDebt.md` (mirror
+header and ledger; both ledger sides kept, `main`'s entries first), the generated `SUMMARY.md` and
+the baseline. There was no Lean conflict: `Reciprocity.lean` and `content.tex` auto-merged, because
+lcft-92 (`normResidueMulEquiv_unramified` and its three helpers) and lcft-93 (the Brauer section
+below it) touch disjoint declarations, as lcft-93's coordination note predicted. Baseline
+9 / 7 → 6.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 7 → 6 (−1; Reciprocity 5 → 4). `annotations.json`: unchanged, net 0 keys vs
+`main`.
+
+### 2026-10-31 — task lcft-92-local-reciprocity-unramified (re-review of `c80a684`; verdict request_changes)
+
+**Scope.** Branch head `c80a684` is three commits on the reviewed `861c044`: the worker revision
+`1fba185`, the worker merge `f1d07a3` of `main@0123037` (lcft-93), and a task-notes commit.
+
+Against `main@0123037`, the branch changes:
+- `Reciprocity.lean` (+227/−2): the proof of `normResidueMulEquiv_unramified` and its three
+  helpers;
+- `content.tex` (+29/−1): `\leanok` on `thm:local-reciprocity-unramified` and its new proof
+  environment;
+- `SUMMARY.md`, the baseline (7 → 6), the task file and this ledger.
+
+The pinned signature is byte-identical to `main`. The revision applies the round-1 required fix and
+both nits verbatim:
+- the `simp only` list in `hH2`;
+- `h1` → `hone` inside `h3`;
+- `simp only [Nat.cast_one, one_mul, n]` in `hx`.
+
+The `let : Fintype G` is kept.
+
+**The merge is honest.** `git merge-tree --write-tree 1fba185 0123037` reproduces `f1d07a3`
+byte-for-byte for `Reciprocity.lean`, `InvariantMap/Basic.lean`, `content.tex`, the root
+aggregator, `annotations.json` and the lcft-93 task file. Only the three conflicted files
+(`TechDebt.md`, `SUMMARY.md`, the baseline) were resolved by hand. The Lean/blueprint change lines
+against `main` are identical to those of `075d185...1fba185`, so the diff is exactly lcft-92's
+change. The worker's resolution of this ledger is accurate and loses nothing from `main`: only the
+stale mirror stamp and sorry row were replaced, and the worker's log entry above is kept as
+written.
+
+**Gate.** The reviewer re-ran it on `c80a684`: `LOCAL-CFT GATE PASS`.
+- Census 6 ≤ baseline 6.
+- The dashboard is fresh and agrees with the census; `generate.py` leaves `SUMMARY.md`
+  byte-identical.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 757 project decls scanned, 13 use sorryAx`.
+- Anchoring and naming OK.
+- 6 own-module notices, all `declaration uses 'sorry'` (Reciprocity 4, Compatibility 2).
+
+A scratch `#print axioms`, importing the built tree, gives
+`[propext, Classical.choice, Quot.sound]` for `normResidueMulEquiv_unramified`,
+`hOneQModZIsoHom_finiteRec_H0Iso_inv` and `eq_of_hOneQModZIsoHom_apply_eq`, and
+`[propext, Quot.sound]` for `Rep.intHomOfInvariant`.
+
+**Checks.**
+- Faithfulness: PASS. It was re-checked against the node text and `rem:sign-convention`. The
+  statement is not satisfied through a degenerate definition:
+  - `frobenius` is Mathlib's `arithFrobAt`;
+  - `IsUnramified` is `Algebra.Unramified`;
+  - `fundamentalClass = inv⁻¹(1/n)`, and `inv` is the genuine inflation-to-`LKₙ` construction;
+  - `normResidueMulEquiv` is CFT_clean's `finiteRec` at a cocycle for `u_{L/K}`.
+
+  The three helpers are honest and listed in `\lean{}`. The general one makes its normalisation
+  hypothesis `I([c]) = 1/#G` explicit.
+- Stack: PASS. The finite layer goes through CFT_clean's `finiteRec`/`rho`/`invTop`/`nakayamaCup`.
+  The `tateCohomology` there is Mathlib's root-level one, on which CFT_clean's own
+  `TateCohomology/Tate.lean` is built. These are the objects `finrec_nakayama_map_spec` speaks
+  about, not a parallel stack.
+- Copying / Lubin–Tate: PASS. No hits in the diff. The code is written against CFT_clean-only API.
+- Genuineness: PASS. The sign `+v_K(x)` is derived in the proof, not assumed.
+- Quality: **FAIL. Two items, both new at this round; round 1 missed them.**
+  1. `hL`/`hAb` re-prove CFT_clean's `ClassFieldTheory.hOneQModZIsoHom_apply_of` (12 lines). The
+     verified one-line retirement is the unscanned item in the mirror section.
+  2. The new proof environment's `\uses{}` omits `thm:addVal-algebraMap` and
+     `thm:isUnramified-iff`. The Lean proof uses both directly (`addVal_algebraMap`,
+     `isUnramified_iff_ramificationIdx_eq_one`, in `hx`). `thm:units-split` and
+     `thm:inv-unramified-map` list them in the same situation.
+
+  Both are sent back. Everything else meets the bar: docstrings on all three new public decls,
+  no `set_option`/`erw`/flag/seam, and no `change`/`convert`.
+- Ledger: the worker's merge-time re-sync of the mirror table is correct. It was re-stamped by
+  the reviewer above.
+
+**Measured and dropped.** Folding `simp only […] at this; exact this` in
+`eq_of_hOneQModZIsoHom_apply_eq` into `simpa only […] using …` **fails**. After `simp`, the
+hypothesis mentions `(AddMonoidHom.toIntLinearMap c') σ` while the goal has `c' σ`. These are
+defeq, which `exact` accepts, but `simpa` compares them syntactically. So the current form stays.
+
+**Lessons (folded into Part II, *Reusing CFT_clean's abstract core*).** Two new bullets: evaluate
+CFT_clean's character isos with its `_apply_of` lemmas, and abstract the normaliser when
+evaluating `finiteRec` against characters. The second one also absorbs round 1's "Part II
+candidate" note.
+
+**Debt added:** no scanned debt. There is one unscanned duplicated-CFT_clean-content item (12
+lines, open, sent back). **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 7 → 6 (−1; Reciprocity 5 → 4). `annotations.json`: unchanged, net 0 keys vs
+`main`; the item is unscanned, so it has no key.
+
+### 2026-10-31 — task lcft-92-local-reciprocity-unramified (second re-review, of `c581eaf`; verdict approve)
+
+**Scope.** Branch head `c581eaf` is one worker commit on `cd3f536`, the reviewer's ledger commit
+from the `c80a684` re-review. `main` is still `0123037` and is the merge-base, so the branch
+fast-forwards onto it. `c581eaf` touches only three files:
+- `Reciprocity.lean` (+1/−13), inside the proof of `normResidueMulEquiv_unramified`;
+- the `\uses{}` line of the `thm:local-reciprocity-unramified` proof environment in `content.tex`;
+- the task file's `notes:`.
+
+Both required items from the `c80a684` review were applied verbatim:
+1. the 12-line `have hL` (with its inner `hAb`) is deleted, and the closing chain uses CFT_clean's
+   `hOneQModZIsoHom_apply_of`;
+2. the proof's `\uses{}` now also lists `thm:addVal-algebraMap` and `thm:isUnramified-iff`. Both
+   labels resolve exactly once, and their `\lean{}` lists contain the `addVal_algebraMap` and
+   `isUnramified_iff_ramificationIdx_eq_one` that `hx` calls.
+
+No statement changed: the diff touches no signature, and the pinned theorem is byte-identical to
+`main`. The `let : Fintype G` is kept. `TechDebt.md` and `annotations.json` were not touched by the
+worker, as instructed.
+
+**Gate.** The reviewer re-ran it on `c581eaf`: `LOCAL-CFT GATE PASS`.
+- Build green.
+- Census 6 ≤ baseline 6.
+- The dashboard is fresh and agrees with the census; `SUMMARY.md` is byte-identical and the
+  worktree is clean afterwards.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 757 project decls scanned, 13 use sorryAx`.
+- Anchoring and naming OK.
+- 6 own-module notices, all `declaration uses 'sorry'` (Reciprocity 47/59/640/645, Compatibility
+  217/232).
+
+No added line exceeds 100 characters (counted in characters, not bytes). An independent
+`#print axioms`, in a scratch file importing the built tree, gives
+`[propext, Classical.choice, Quot.sound]` for `normResidueMulEquiv_unramified`,
+`hOneQModZIsoHom_finiteRec_H0Iso_inv` and `eq_of_hOneQModZIsoHom_apply_eq`, and
+`[propext, Quot.sound]` for `Rep.intHomOfInvariant`.
+
+**Checks.**
+- Faithfulness: PASS. Nothing changed since the `c80a684` re-check against the node text and
+  `rem:sign-convention`.
+- Stack: PASS. The proof goes through CFT_clean's `finiteRec`/`rho`/`invTop`/`nakayamaCup`, plus
+  `hOneQModZIsoHom_apply_of`.
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. The sign is derived in the proof, not assumed.
+- Quality: PASS.
+
+**Measured and recorded, not requested.** Both `exact @one_smul _ _ _ <inst> _` closers in
+`hOneQModZIsoHom_finiteRec_H0Iso_inv` are load-bearing; earlier rounds had not examined them.
+Scratch copies show that `one_smul ℤ _` fails, with the synthesized
+`instMulActionIntOfSubtractionMonoid` not defeq to the carrier's `C.hV2.toMulAction` /
+`isModule.toMulAction`, and that `one_zsmul _` fails too. This is the ℤ-module diamond on
+`Rep ℤ G` / `ModuleCat ℤ` carriers, not debt; it is now a Part II note under *Reusing CFT_clean's
+abstract core*.
+
+**Ledger.**
+- The unscanned duplicated-CFT_clean-content item is **retired**. The mirror section records what
+  the worker changed and the verification.
+- The Part II `_apply_of` bullet is marked as applied.
+- The mirror table was re-stamped at `c581eaf`. Every row is unchanged and matches the regenerated
+  `SUMMARY.md`.
+
+**Debt added:** none, scanned or unscanned. **Removed:** one unscanned item (12 duplicated lines,
+the lcft-92 `hL`/`hAb`). **Net delta vs `main@0123037`:** strict 0 → 0, soft 20 → 20, unscanned
+open items on this branch 1 → 0. **Frontier:** 7 → 6 (−1; Reciprocity 5 → 4). Against the
+original base `075d185` it is 10 → 9. `annotations.json`: unchanged, net 0 keys vs `main`.
+
 ### 2026-10-31 — task lcft-72-layer-inv-squares (review of `5e7df33`; verdict request_changes)
 
 **Scope.** Diff `origin/main...5e7df33`: `Compatibility.lean` (new sorry-free `rfl` helper
@@ -8401,6 +8697,51 @@ back. The six non-lcft-72 sites already exist on `main`; this review only *recor
 **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft 20 → 20. **Frontier:** 7 → 5
 (−2, Compatibility 2 → 0). `annotations.json`: unchanged (net 0 keys vs `main`). A dead `have` is
 not a scanned marker, so it gets no key.
+
+### 2026-10-31 — task lcft-72-layer-inv-squares (revision 3 + worker merge of `main` through lcft-92)
+
+**Scope.** Revision 3 `c20a79c` applies the post-merge re-review's single item verbatim: the dead
+two-line `have : IsScalarTower K F_U F_V := .of_algebraMap_eq fun _ => rfl` in
+`LocalField.layerInv_res` is deleted, and nothing else (the `IsScalarTower F_U F_V F_W` `have`
+stays). Signatures, `content.tex` and `annotations.json` are unchanged. On the pre-merge tree the
+census stays 5 (baseline 5) and the regenerated `SUMMARY.md` is byte-identical. `#count_heartbeats`
+in a scratch copy (lakefile options, unmodified copy as control): `layerInv_res` 170,740 → 163,825;
+`layerInv_inf` 117,454, unchanged. Gate on `c20a79c`: `LOCAL-CFT GATE PASS` (751 decls swept, 5 use
+`sorryAx`).
+
+`main` had moved to `5686b7f` (lcft-92, census 6), so the worker merged it into the branch, as the
+re-review asks. Textual conflicts were only in `TechDebt.md` (mirror header, ledger), the generated
+`dashboard/SUMMARY.md` and `scripts/.sorry-baseline` (main 6, branch 5). Resolution:
+- the baseline is set to the merged census, 4;
+- `SUMMARY.md` is regenerated, not hand-merged; it is exactly the union of both sides' row changes;
+- both ledger sides are kept (lcft-92's entries first, then lcft-72's), and the mirror is re-synced
+  on the merged tree. A line-multiset check against both parents and the merge base shows that
+  of the lines either side added, only the two superseded mirror headers and frontier rows were
+  dropped; every base line missing from one parent is an edit made by the other side.
+
+There was no Lean or blueprint conflict. `Compatibility.lean` is `c20a79c`'s and `Reciprocity.lean`
+is `main`'s. `content.tex` auto-merged, because lcft-92's `thm:local-reciprocity-unramified` and
+lcft-72's `def:layer-inv`/`thm:layer-inv-inf`/`thm:layer-inv-res` are disjoint. `annotations.json`
+is the branch's: no commit in `0123037..main` touches it. The site↔key audit, re-run on the merged
+tree, finds 20 soft sites under 15 keys, no unannotated site, no orphan key, and 3
+`removable:false` keys covering 4 sites. **Line drift, for the reviewer:** the Part IV follow-up's
+`Reciprocity.lean` site (`brauerLayerInv_inflationMap`) is L487 on the merged tree (L274 before
+lcft-92's insertion above it).
+
+**Gate.** The worker ran it in full on the merged tree: `LOCAL-CFT GATE PASS`.
+- Build green; census 4 ≤ baseline 4; the dashboard is fresh and agrees (4); aggregator OK.
+- `AXIOM SWEEP PASS — 758 project decls scanned, 4 use sorryAx`, i.e. only the four sorried
+  `Reciprocity` declarations themselves.
+- Anchoring and naming OK. There are 4 own-module notices, all `declaration uses 'sorry'`
+  (`Reciprocity`); none in `Compatibility`.
+
+A scratch `#print axioms` on the merged tree gives `[propext, Classical.choice, Quot.sound]` for
+`LocalField.layerInv`, `coe_layerInv_apply`, `layerInv_inf`, `layerInv_res`, `inv_inf`, `inv_res`,
+`formationModule` and `isClassFormation`.
+
+**Debt added:** none. **Removed:** the unscanned lcft-72 dead-`have` item (2 lines), pending the
+reviewer's confirmation. **Net delta vs `main@5686b7f`:** strict 0 → 0, soft 20 → 20.
+**Frontier:** 6 → 4 (−2, Compatibility 2 → 0). `annotations.json`: net 0 keys vs `main`.
 
 ---
 
