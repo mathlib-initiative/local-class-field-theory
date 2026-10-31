@@ -6159,6 +6159,7 @@ auto-merged: lcft-53 touches only `InvariantMap/Order.lean` and `thm:herbrand-un
 re-synced, both Part III log sides kept, main's lcft-53 entries first), `dashboard/SUMMARY.md`
 (regenerated) and `scripts/.sorry-baseline` (31 vs 34; re-derived with
 `sorry_census.py --set-baseline` → 29).
+**Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 29 ≤ baseline 29; axiom sweep 618 decls, 38 reach `sorryAx`; 27 standard-linter notices, all `declaration uses 'sorry'`.
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main@f41b018`:** strict 0 → 0,
 soft 17 → 17. **Frontier:** 34 → 29 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
 
