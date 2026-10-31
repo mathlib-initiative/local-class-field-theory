@@ -103,6 +103,12 @@
       "cause": "soft-defeq-restatement",
       "note": "lcft-41 (e0f989f), 1 site: unfolds the abbrev `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so `Functor.map_zsmul` of the two additive functors fires. Measured change-free form: `have h : cochainsMap (MonoidHom.id G) (n • 𝟙 A) = n • 𝟙 _ := (Functor.map_zsmul (cochainsFunctor ℤ G)).trans (by rw [Functor.map_id]; rfl)`, likewise `h'` for `homologyFunctor _ _ i`, then `rw [groupCohomology.map, h, h']; rfl`. Longer and no clearer, so not requested. Root fix: a Mathlib `(groupCohomology.functor k G n).Additive` instance.",
       "date": "2026-10-31"
+    },
+    "LocalClassFieldTheory.Reciprocity::change::normResidueMulEquiv": {
+      "removable": true,
+      "cause": "soft-defeq-restatement",
+      "note": "lcft-91 (3f5934d): in the surjectivity half, `change (finiteRec _ _ _ hγ).hom ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) = _` only unfolds the `let`-bound composite `rec_L` so that `rw [hι, hw, ModuleCat.inv_hom_apply]` can fire. Reviewer-verified removable (scratch copy, lakefile options, no new warnings): state `hrec` directly in the unfolded form, `have hrec : (finiteRec _ _ (isClassModule_units K L) hγ).hom ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) = Additive.ofMul a := by rw [hι, hw, ModuleCat.inv_hom_apply]; exact hh`, and keep `exact congrArg Additive.toMul hrec` (the closing `exact` absorbs the `rec_L` unfolding). The `hC` argument must be named: `_` does not elaborate in the `have` type. `rw [AddMonoidHom.comp_apply, …]` on the `rec_L` form times out at whnf (measured).",
+      "date": "2026-10-31"
     }
   }
 }

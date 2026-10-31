@@ -36,17 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-59 branch head `7470aea` (worker
-commit on `main` = `364c35a`, through lcft-58, census 18). The dashboard was regenerated on the
-branch tree and is byte-identical to the committed `SUMMARY.md`. Census 14 = 18 on `main` − 4
-(lcft-59: `natCard_H2_units`, `isAddCyclic_H2_units`, `isClassModule_units`,
-`isFundamentalClass_fundamentalClass`; InvariantMap.Basic 5 → 1, the one left being
-`brauer_split_unramified`, owned by lcft-93). Baseline 14. Soft 20 = 20 on `main` (lcft-59 adds no
-scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-91 branch head `3f5934d` (worker
+commit on `main` = `475bf7a`, through lcft-59, census 14). The dashboard was regenerated on the
+branch tree and is byte-identical to the committed `SUMMARY.md`. Census 12 = 14 on `main` − 2
+(lcft-91: both sorries of `normResidueMulEquiv`; Reciprocity 9 → 7). Baseline 12. Soft 21 = 20 on
+`main` + 1 (lcft-91: `Reciprocity::change::normResidueMulEquiv`, annotated `removable:true`, sent
+back). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 14 | 3 | Reciprocity 9 · Compatibility 4 · InvariantMap.Basic 1 | n/a |
+| sorries (frontier) | 12 | 3 | Reciprocity 7 · Compatibility 4 · InvariantMap.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -55,10 +54,20 @@ scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 ca
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 21 | 9 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 · Reciprocity 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
-`dashboard/annotations.json` (lcft-54's former transient site is retired, see the item after the
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty-one sites, all annotated in
+`dashboard/annotations.json`. Newest (lcft-91, `3f5934d`; open, sent back):
+- `LocalClassFieldTheory.Reciprocity::change::normResidueMulEquiv` (1 site). In the surjectivity
+  half, `change (finiteRec _ _ _ hγ).hom ((groupCohomology.H0Iso _).inv.hom (ι …)) = _` only unfolds
+  the `let`-bound composite `rec_L`, so that `rw [hι, hw, ModuleCat.inv_hom_apply]` can fire.
+  **Reviewer-verified removable** (scratch copy, lakefile options, no new warnings): state `hrec`
+  directly in the unfolded form (`have hrec : (finiteRec _ _ (isClassModule_units K L) hγ).hom
+  ((groupCohomology.H0Iso _).inv.hom (ι (Additive.ofMul (Units.mk0 k hk0)))) = Additive.ofMul a`,
+  same `rw`/`exact hh`), and keep `exact congrArg Additive.toMul hrec`. The closing `exact`
+  absorbs the `rec_L` unfolding. Sent back (lcft-91 `request_changes`).
+
+Earlier history of the soft sites (lcft-54's former transient site is retired, see the item after the
 lcft-52 list). lcft-41's first submission (`e0f989f`) added five, all in `InvariantMap.Unramified`.
 Its revision retired four of them (the first two items below); one is left open:
 - *Retired (lcft-41 revision):* `…InvariantMap.Unramified::change::addVal_units_map_algebraMap_of_isUnramified` (3 sites:
@@ -7337,6 +7346,58 @@ reach `sorryAx`. Anchoring and naming are OK. A separate `#print axioms` on the 
 
 **Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@364c35a`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 18 → 14 (−4, InvariantMap.Basic 5 → 1). `annotations.json`: unchanged.
+
+### 2026-10-31 — task lcft-91-finite-local-reciprocity (review of `3f5934d`; verdict request_changes)
+
+**Scope.** One worker commit `3f5934d` on `main@475bf7a`: `Reciprocity.lean` (+103/−2), plus
+`content.tex` (`thm:finite-local-reciprocity` `\leanok` ×2, a new proof environment, two helpers in
+its `\lean{}`), `SUMMARY.md`, baseline 14 → 12, and the task file. It fills both sorries of
+`LocalField.normResidueMulEquiv` (norms lie in the kernel; bijectivity). It adds two sorry-free
+helpers just above it: `LocalField.ofAlgebraAutOnUnits_norm_apply` (the `Gal(L/K)`-module norm on
+`Lˣ` is `N_{L/K}` for any `Fintype` instance; a wrapper of Mathlib's
+`groupCohomology.norm_ofAlgebraAutOnUnits_eq`) and `LocalField.finiteRec_H0Iso_inv_eq_zero_iff`
+(`x ∈ Kˣ` is in `ker finiteRec` iff `x ∈ N_{L/K}(Lˣ)`).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The sweep covers 722 decls, 19 of which
+reach `sorryAx`. Anchoring and naming are OK, and there are 12 own-module notices, all
+`declaration uses 'sorry'`. `generate.py` leaves `SUMMARY.md` byte-identical. A scratch
+`#print axioms` on all three decls gives `[propext, Classical.choice, Quot.sound]`.
+
+**Checks.**
+- Faithfulness: PASS. The pinned signature `Kˣ ⧸ N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ` is byte-unchanged.
+  The map is still the explicit `finiteRec ∘ H0Iso.inv ∘ ι` lift, with no choice beyond the
+  existing cocycle representative `hc.choose`. The helpers state what their docstrings say.
+- Stack: PASS. The proof uses CFT_clean's `finiteRec`, `finiteRec_ker`, `finiteRec_surjective`,
+  `normSubmodule` and `TateCohomology.{tateH0Norm_eq_H0Iso_comp, normCoinvariantsToInvariants_coinvariantsMk}`,
+  plus Mathlib's `norm_ofAlgebraAutOnUnits_eq` and `IsGalois.mem_range_algebraMap_iff_fixed`.
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. The kernel is `finiteRec_ker` read through the coinvariants surjection, and
+  surjectivity is `finiteRec_surjective` plus `(Lˣ)^G = Kˣ`. Nothing is assumed.
+- Quality: FAIL (small).
+  (a) There is a new soft `change` (open item in the mirror above). It is reviewer-verified
+  removable.
+  (b) Namespacing. Both helpers `omit` every local-field instance: they are facts about any finite
+  Galois `L/K` (and CFT_clean's `finiteRec`), so the `LocalField.` prefix is wrong. Move them to a
+  Mathlib-appropriate namespace (for example `groupCohomology.ofAlgebraAutOnUnits_norm_apply`,
+  next to Mathlib's `norm_ofAlgebraAutOnUnits_eq`, and `ClassFieldTheory.…` for the `finiteRec`
+  one), as lcft-57/58 did with their `groupCohomology.*`/`IntermediateField.*` helpers, and update
+  the `\lean{}` list.
+  (c) Optional: replace `obtain ⟨w, hw⟩ : ∃ w, w = … := ⟨_, rfl⟩` with `set`/`generalize`.
+
+**Lessons (Part II candidates).**
+- A `let`-bound homomorphism (here `rec_L`) blocks `rw` on its applications. Do not `change`, and
+  do not `rw [AddMonoidHom.comp_apply]`: the latter times out at whnf (measured). State the `have`
+  directly in the unfolded form and let the closing `exact` absorb the `let`. A `_` for an argument
+  that `rec_L`'s body fixed (`hC`) does not elaborate in a `have` type, so name it.
+- To read `ker finiteRec` on `Kˣ`, use `finiteRec_ker` + `normSubmodule`, then lift `z : H₀` to a
+  coinvariant class through `(Rep.coinvariantsMk ℤ _).app` (an epi), and use
+  `tateH0Norm_eq_H0Iso_comp` to turn the Tate norm into `normCoinvariantsToInvariants`.
+- Mathlib's `norm_ofAlgebraAutOnUnits_eq` is stated for `AlgEquiv.fintype`. To use it under an
+  arbitrary `Fintype Gal(L/K)` instance, do `cases Subsingleton.elim ‹Fintype _› (AlgEquiv.fintype K L)`.
+
+**Debt added:** soft +1 (`Reciprocity::change::normResidueMulEquiv`, annotated `removable:true`).
+**Removed:** none. **Net delta vs `main@475bf7a`:** strict 0 → 0, soft 20 → 21.
+**Frontier:** 14 → 12 (−2, Reciprocity 9 → 7). `annotations.json`: +1 key.
 
 ---
 
