@@ -132,3 +132,22 @@ notes: |
   sorryAx, all in Reciprocity); #print axioms on layerInv, coe_layerInv_apply, layerInv_inf,
   layerInv_res (and inv_inf, inv_res, formationModule, isClassFormation): [propext,
   Classical.choice, Quot.sound].
+  Revision 4 (post-merge re-review of 19be492): in layerInv_res, replaced the seven lines
+  `have h : @ValuativeExtension F_U F_V _ _ _ (valuativeRelOfFinite F_U F_V) _ := ...`,
+  `rw [hRV] at h`, `exact h` with the reviewer's four lines
+  `have h := valuativeExtension_valuativeRelOfFinite F_U F_V` + `rwa [hRV] at h` (the lemma's
+  `letI` statement already carries valuativeRelOfFinite F_U F_V, so the positional `@` ascription
+  tied to Mathlib's 7-binder class is gone). The enclosing `have : ValuativeExtension F_U F_V`
+  and hRV are unchanged; nothing else changed (signatures, content.tex, annotations.json,
+  TechDebt.md untouched). Main has not moved (still 5686b7f, already merged), so no merge.
+  lake build green (Compatibility rebuilt, no warnings); census 4 = baseline 4; SUMMARY.md
+  byte-identical on regeneration. #print axioms on layerInv, coe_layerInv_apply, layerInv_inf,
+  layerInv_res, inv_inf, inv_res, layerCohH2UnitsIso_inf/_res, layerIndex_eq_finrank,
+  valuativeRel_eq_valuativeRelOfFinite, formationModule, isClassFormation: [propext,
+  Classical.choice, Quot.sound]; `#check coe_layerInv` still fails. #count_heartbeats in a
+  scratch copy (lakefile options; control = unmodified HEAD copy): layerInv_res
+  163,825 -> 160,596, layerInv_inf 117,454 unchanged. Negative controls fail at the patched
+  line: `rwa [← hRV] at h` (pattern not found) and a bare `exact h` (instance mismatch: h
+  carries valuativeRelOfFinite F_U F_V), so the rewrite is load-bearing. Full gate PASS (758
+  decls swept, 4 use sorryAx; 4 own-module notices, all `declaration uses 'sorry'` in
+  Reciprocity L47/L59/L640/L645, none in Compatibility).

@@ -324,13 +324,10 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W â
     isNonarchimedeanLocalField_of_finite K _
   have : ValuativeExtension (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
       (fixedField (V : Subgroup Gal(SeparableClosure K/K))) := by
-    have h : @ValuativeExtension (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-        (fixedField (V : Subgroup Gal(SeparableClosure K/K))) _ _ _
-        (valuativeRelOfFinite (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-          (fixedField (V : Subgroup Gal(SeparableClosure K/K)))) _ :=
-      valuativeExtension_valuativeRelOfFinite _ _
-    rw [hRV] at h
-    exact h
+    have h := valuativeExtension_valuativeRelOfFinite
+      (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+    rwa [hRV] at h
   apply Subtype.ext
   rw [coe_cyclicMul, coe_cyclicTarget_cast, coe_layerInv_apply K V W hWV,
     coe_layerInv_apply K U W (hWV.trans hVU),
