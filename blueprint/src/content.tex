@@ -1427,6 +1427,7 @@ $N=M=L$, $y=x$.
 \begin{corollary}[{$H^2$ is cyclic of order $[L:K]$}]
 \label{thm:h2-cyclic-order}
 \lean{LocalField.natCard_H2_units, LocalField.isAddCyclic_H2_units}
+\leanok
 \uses{def:inv}
 For $L/K$ finite Galois, $H^2(\Gal(L/K),L^\times)$ is cyclic of order $[L:K]$.
 \end{corollary}
@@ -1443,10 +1444,12 @@ of $\hat H^2(G,C)$. (CFT\_clean.)
 \begin{theorem}[$L^\times$ is a class module]
 \label{thm:units-isClassModule}
 \lean{LocalField.isClassModule_units}
+\leanok
 \uses{def:class-module, thm:h2-cyclic-order, thm:hilbert90}
 For $L/K$ finite Galois, $L^\times$ is a class module for $\Gal(L/K)$.
 \end{theorem}
 \begin{proof}
+\leanok
 Subgroups are $\Gal(L/K')$; apply Hilbert 90 and Corollary~\ref{thm:h2-cyclic-order} over $K'$
 (a local field by Theorem~\ref{thm:finite-ext-local-field}).
 \end{proof}
@@ -1454,6 +1457,7 @@ Subgroups are $\Gal(L/K')$; apply Hilbert 90 and Corollary~\ref{thm:h2-cyclic-or
 \begin{definition}[Fundamental class]
 \label{def:fundamental-class}
 \lean{LocalField.fundamentalClass, LocalField.isFundamentalClass_fundamentalClass}
+\leanok
 \uses{def:inv, def:class-module}
 $u_{L/K} = \inv_{L/K}^{-1}(1/[L:K])$, a fundamental class of the class module $L^\times$.
 \end{definition}

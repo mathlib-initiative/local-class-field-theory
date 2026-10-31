@@ -695,19 +695,43 @@ variable (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K 
 /-- `|H²(Gal(L/K), Lˣ)| = [L : K]` for `L / K` finite Galois. -/
 -- blueprint: thm:h2-cyclic-order
 theorem natCard_H2_units :
-    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) = finrank K L :=
-  sorry
+    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) = finrank K L := by
+  rw [Nat.card_congr (inv K L).toEquiv, cyclicTarget, Nat.card_zmultiples,
+    addOrderOf_cyclicGen finrank_pos.ne']
 
 /-- `H²(Gal(L/K), Lˣ)` is cyclic for `L / K` finite Galois. -/
 -- blueprint: thm:h2-cyclic-order
 theorem isAddCyclic_H2_units : IsAddCyclic (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :=
-  sorry
+  have : IsAddCyclic (cyclicTarget (finrank K L)) :=
+    AddSubgroup.isAddCyclic_zmultiples (cyclicGen (finrank K L))
+  isAddCyclic_of_surjective (inv K L).symm.toAddMonoidHom (inv K L).symm.surjective
 
 /-- For `L / K` finite Galois, `Lˣ` is a class module for `Gal(L/K)`: for every subgroup `H`,
 `Ĥ¹(H, Lˣ) = 0` and `Ĥ²(H, Lˣ)` is cyclic of order `|H|`. -/
 -- blueprint: thm:units-isClassModule
-theorem isClassModule_units : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits K L) :=
-  sorry
+theorem isClassModule_units : TateCohomology.IsClassModule (Rep.ofAlgebraAutOnUnits K L) := by
+  intro H
+  -- `H = Gal(L/F)` for `F = L^H`, a local field (finite over `K`)
+  let F := IntermediateField.fixedField H
+  let := valuativeRelOfFinite K F
+  let := ValuativeRel.topologicalSpace F
+  have := isNonarchimedeanLocalField_of_finite K F
+  have : IsGalois F L := IsGalois.tower_top_of_isGalois K F L
+  have : FiniteDimensional F L := FiniteDimensional.right K F L
+  -- `H•(H, Lˣ) ≅ H•(Gal(L/F), Lˣ)`
+  let e := groupCohomology.mapIso (IntermediateField.subgroupEquivAlgEquiv H)
+    (B := Rep.res H.subtype (Rep.ofAlgebraAutOnUnits K L)) (A := Rep.ofAlgebraAutOnUnits F L)
+    (LinearEquiv.refl ℤ _) (fun _ => rfl)
+  refine ⟨?_, ⟨?_⟩⟩
+  · -- Hilbert 90 for `L / F`
+    refine IsZero.of_iso ?_ (TateCohomology.tateCohomologyIsoGroupCohomology _ 1 ≪≫ e 1)
+    exact ModuleCat.isZero_iff_subsingleton.2
+      (inferInstanceAs (Subsingleton (groupCohomology.H1 _)))
+  · -- `H²(Gal(L/F), Lˣ)` is cyclic of order `[L : F] = |H|`
+    refine ((TateCohomology.tateCohomologyIsoGroupCohomology _ 2 ≪≫ e 2).toLinearEquiv.toAddEquiv
+      ).trans ?_
+    rw [← IntermediateField.finrank_fixedField_eq_card H, ← natCard_H2_units F L]
+    exact (zmodAddCyclicAddEquiv (isAddCyclic_H2_units F L)).symm
 
 /-- The **fundamental class** `u_{L/K} = inv_{L/K}⁻¹(1/[L:K]) ∈ H²(Gal(L/K), Lˣ)`. -/
 -- blueprint: def:fundamental-class
@@ -720,8 +744,17 @@ generator of `Ĥ²(Gal(L/K), Lˣ)`. -/
 theorem isFundamentalClass_fundamentalClass :
     TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits K L)
       ((TateCohomology.tateCohomologyIsoGroupCohomology (Rep.ofAlgebraAutOnUnits K L) 2).inv.hom
-        (fundamentalClass K L)) :=
-  sorry
+        (fundamentalClass K L)) := by
+  rw [TateCohomology.isFundamentalClass_iff, eq_top_iff]
+  intro y _
+  set i := TateCohomology.tateCohomologyIsoGroupCohomology (Rep.ofAlgebraAutOnUnits K L) 2
+  -- `i y = k • u_{L/K}`, read off from `inv_{L/K}(i y) ∈ (1/[L:K])ℤ/ℤ = ⟨1/[L:K]⟩`
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (inv K L (i.hom.hom y)).2
+  refine AddSubgroup.mem_zmultiples_iff.2 ⟨k, ?_⟩
+  have hx : k • fundamentalClass K L = i.hom.hom y := by
+    rw [fundamentalClass, ← map_zsmul, AddEquiv.symm_apply_eq]
+    exact Subtype.ext hk
+  rw [← map_zsmul, hx, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
 
 /-- **Brauer classes split over `Kⁿʳ`.** Every element of `Br(K) = Ĥ²(G_K, (Kˢᵉᵖ)ˣ)` (CFT_clean's
 `tateProfinite`, the colimit of the finite layers along inflation) lies in the image of the
