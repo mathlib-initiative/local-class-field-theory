@@ -97,4 +97,7 @@ notes: |
   generated SUMMARY.md and the baseline. Reciprocity.lean and content.tex auto-merged, because
   lcft-92 and lcft-93's Brauer section touch disjoint declarations; the diff against main is
   exactly lcft-92's change. On the merged tree: census 6 = 7 - 1 (Reciprocity 5 -> 4), baseline
-  6, dashboard regenerated, lake build green.
+  6, dashboard regenerated, lake build green, the four lcft-92 decls still axiom-clean as above.
+  Gate on the merge commit: LOCAL-CFT GATE PASS (census 6 <= baseline 6; dashboard fresh,
+  byte-identical; sweep 757 decls, 13 use sorryAx; anchoring and naming OK; 6 own-module notices,
+  all `declaration uses sorry`).
