@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-91-finite-local-reciprocity
 title: "Node 8: finite local reciprocity Kˣ/N(Lˣ) ≃ Gal(L/K)^ab"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-59-class-module
@@ -64,3 +64,12 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-91): both sorries of `LocalField.normResidueMulEquiv` proved, axiom-clean
+  (propext, Classical.choice, Quot.sound). Census 14 -> 12. New (sorry-free) helpers, placed just
+  above the def and listed in the node's \lean{}: `LocalField.ofAlgebraAutOnUnits_norm_apply`
+  (the G-module norm on Lˣ is N_{L/K}, for any Fintype instance on Gal(L/K)) and
+  `LocalField.finiteRec_H0Iso_inv_eq_zero_iff` (x ∈ Kˣ is in ker finiteRec iff x ∈ N_{L/K}(Lˣ),
+  via CFT_clean's finiteRec_ker + the coinvariants surjection). Bijectivity: injective from the
+  kernel lemma, surjective from finiteRec_surjective + (Lˣ)^G = Kˣ
+  (IsGalois.mem_range_algebraMap_iff_fixed). Node thm:finite-local-reciprocity marked \leanok
+  (statement + new proof environment). No new tracked debt.
