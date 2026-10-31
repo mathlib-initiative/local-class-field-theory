@@ -36,16 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the review of lcft-56 branch head `076cf73` (one worker
-commit on local `main` = `91ddc1e`, through lcft-41, census 23). The dashboard was regenerated on the
-branch tree and is byte-identical to the committed `SUMMARY.md`. Census 22 = 23 on `main` − 1
-(lcft-56: `galoisUnitsMap_unramifiedOfDegree_eq_zero`; InvariantMap.Basic 10 → 9). Baseline 22.
-Soft 20 = 20 on `main` (lcft-56 adds no marker). Modules scanned: 17 (root aggregator + 16
-content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-57 branch head `b490152` (one worker
+commit on `main` = `35360b1`, through lcft-56, census 22). The dashboard was regenerated on the
+branch tree and is byte-identical to the committed `SUMMARY.md`. Census 21 = 22 on `main` − 1
+(lcft-57: `range_inf_unramifiedOfDegree_eq`; InvariantMap.Basic 9 → 8). Baseline 21.
+Soft 21 = 20 on `main` + 1 (lcft-57: one `change` in `range_inf_unramifiedOfDegree_eq`,
+reviewer-verified removable, sent back). Modules scanned: 17 (root aggregator + 16 content
+modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 22 | 3 | InvariantMap.Basic 9 · Reciprocity 9 · Compatibility 4 | n/a |
+| sorries (frontier) | 21 | 3 | Reciprocity 9 · InvariantMap.Basic 8 · Compatibility 4 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -54,9 +55,9 @@ content modules; 3 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 21 | 9 | InvariantMap.Order 5 · InvariantMap.Basic 1 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty-one sites, all annotated in
 `dashboard/annotations.json` (lcft-54's former transient site is retired, see the item after the
 lcft-52 list). lcft-41's first submission (`e0f989f`) added five, all in `InvariantMap.Unramified`.
 Its revision retired four of them (the first two items below); one is left open:
@@ -83,6 +84,15 @@ Its revision retired four of them (the first two items below); one is left open:
   sites (`mem_cyclicTarget_of_nsmul_eq_zero`, `nsmul_eq_zero_of_mem_cyclicTarget`,
   `invUnramified`). They were retired with the reviewer-verified `rw` unfoldings and the
   `congrArg … |>.trans` term (see the lcft-40 log entries), and their annotation keys are gone.
+
+- `LocalClassFieldTheory.InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq` (lcft-57,
+  `b490152`; 1 site). In the closing order argument, `change Nat.card (LinearMap.range …) ≤ …`
+  restates the `AddSubgroup.eq_of_le_of_card_ge` goal, which is stated on
+  `Submodule.toAddSubgroup`, on the submodule carrier so that `rw [hcardL, hcardM]` fires.
+  **Reviewer-verified removable** (scratch copy, lakefile options, no new warnings, axiom-clean):
+  pass the term `((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq
+  hcardM.symm)` directly. `exact` unifies the two carriers at default transparency. Sent back
+  (lcft-57 `request_changes`).
 
 The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
 and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
@@ -7053,6 +7063,56 @@ scanner category, so not counted.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@91ddc1e`:** strict 0 → 0, soft 20 → 20.
 **Frontier:** 23 → 22 (−1, InvariantMap.Basic 10 → 9). `annotations.json` is unchanged: lcft-56
 adds no marker.
+
+### 2026-10-31 — task lcft-57-unramified-split (review of `b490152`; verdict request_changes)
+
+**Scope.** Diff `main@35360b1...b490152` (one commit). Lean: `InvariantMap/Basic.lean` only
+(+202/−2). It proves `LocalField.range_inf_unramifiedOfDegree_eq` and adds four proven helpers
+immediately above it: `groupCohomology.map_bijective_of_bijective`,
+`groupCohomology.galoisRestrictHom_self_apply`, `groupCohomology.galoisRestrictHom_eq_one_iff`, and
+`groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker` (degree-2 inflation–restriction
+for units over an abstract tower `k ⊆ F ⊆ E`). All four are anchored in `thm:unramified-split`'s
+`\lean{}`. The diff also touches `content.tex` (`\leanok` ×2), the baseline (22 → 21),
+`SUMMARY.md` and the task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (663 decls swept, 31 reach `sorryAx`;
+anchoring and naming OK; 20 own-module notices, all `declaration uses 'sorry'`; no linter warning
+on the new code). `generate.py` leaves `SUMMARY.md` byte-identical. A scratch `#print axioms` on the
+theorem, the inf–res helper and `map_bijective_of_bijective` gives `[propext, Classical.choice,
+Quot.sound]` for all three, so the `\leanok`s are justified.
+
+**Checks.** Statement faithfulness: PASS. The pinned signature is unchanged. Each helper says what
+its name and docstring claim. `galoisUnitsMap k k F E 2` is inflation `H²(F/k) → H²(E/k)`, and
+`galoisUnitsMap k F E E 2` is restriction `H²(E/k) → H²(E/F)`. The hypotheses (`Normal k F`, `E/k`
+finite Galois) are the minimal ones. Stack: PASS. The proof uses CFT_clean's
+`TateCohomology.infResComplexHigher_{mono,exact}`/`inf`/`res`, Mathlib Hilbert 90
+(`H1ofAutOnUnitsUnique` through `subgroupEquivAlgEquiv`), and the repo's `invUnramified` and
+`natCard_H2_units_dvd`. Copying / Lubin–Tate: PASS. Genuineness: PASS. This is the crux node, and
+the proof follows the blueprint sketch: inf ⊆ ker res = inf, then equality by orders. Nothing in it
+is assumed.
+
+**Quality: FAIL (small, both fixes reviewer-verified).**
+(a) A new soft `change` in `range_inf_unramifiedOfDegree_eq` (item above), with a verified
+term replacement.
+(b) The leading `classical` in `injective_galoisUnitsMap_two_and_range_eq_ker` is unused. Deleting
+it still compiles, with no new warnings and an axiom-clean result.
+(c) Recommended, not required: split the `∧`-conjunction lemma into `injective_…` and
+`range_…_eq_ker`, the split form `thm:inf-res-two` already uses
+(`TateCohomology.injective_tateInflation_two` / `range_tateInflation_two_eq_ker_res`).
+
+**Lessons (Part II candidates).**
+- `simpa only […] using hc` does **not** replace `simp only […] at hc; exact hc` in
+  `map_bijective_of_bijective`. simp also rewrites the `e'.toLinearMap ∘ₗ …` goal into a shape that
+  no longer matches `hc`.
+- `hex.moduleCat_range_eq_ker` does **not** close `range inf = ker res` directly, because
+  `infResComplexHigher`'s `f`/`g` are not syntactically `inf`/`res`. The worker's membership-level
+  `Subtype.ext_iff` bridge is needed.
+- To compare `Nat.card` of `toAddSubgroup` against `Nat.card` of a submodule, use
+  `trans_le`/`trans_eq` terms instead of `change` + `rw`. Same pattern as `FiniteField.tateTrivial_units`.
+
+**Debt added:** soft +1 (`InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq`,
+annotated `removable:true`). **Removed:** none. **Net delta vs `main@35360b1`:** strict 0 → 0,
+soft 20 → 21. **Frontier:** 22 → 21 (−1, InvariantMap.Basic 9 → 8).
 
 ---
 
