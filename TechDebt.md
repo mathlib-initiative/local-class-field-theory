@@ -36,16 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-58 branch head `02dbb72` (worker
-commit `3c4bcce` + revision `02dbb72` on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
-branch tree and is byte-identical to the committed `SUMMARY.md`. Census 18 = 21 on `main` − 3
-(lcft-58: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_eq_invUnramified`; InvariantMap.Basic
-8 → 5). Baseline 18. Soft 20 = 20 on `main` (lcft-58 adds no scanned marker). Modules scanned: 17
-(root aggregator + 16 content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-70 branch head `970d813` (worker
+commit `970d813` on `main` = `364c35a`, through lcft-58, census 18). The dashboard was regenerated
+on the branch tree and is byte-identical to the committed `SUMMARY.md`. Census 17 = 18 on `main` − 1
+(lcft-70: `inv_inf`; Compatibility 4 → 3). Baseline 17. Soft 20 = 20 on `main` (lcft-70 adds no
+scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 18 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 4 | n/a |
+| sorries (frontier) | 17 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 3 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -233,6 +232,23 @@ Existing callers are unaffected, because `IsSepClosure K Ω` still gives `IsSepC
 delete the four `_of_isAlgClosed` copies. This is a cross-node edit (it touches
 `thm:unramified-of-degree`'s decls), so it is a follow-up task and not an lcft-58 fix. The scanner
 does not count it, so it is tracked here.
+
+**Unscanned debt (duplicated proof block, lcft-70).** The ~40-line "common finite Galois
+overfield" wiring — `ι := IsAlgClosed.lift`, `E := f.fieldRange ⊔ g.fieldRange`, the two
+`codRestrict`s, four ad-hoc `Algebra … E` structures and seven `IsScalarTower … E` facts, then the
+`galoisUnitsMap_comp` triple — now appears **twice**, near-verbatim: in
+`LocalField.inv_eq_invUnramified_of_inf_eq` (`InvariantMap/Basic.lean`, lcft-58, with `N` as the
+first factor) and in `LocalField.inv_inf` (`Compatibility.lean`, lcft-70, with `L'` as the first
+factor). Both are honest and axiom-clean; the scanner counts no marker. **Retirement:** extract
+one helper above `inv_eq_invUnramified_of_inf_eq` that, for a finite Galois `N/K` over `L` and
+`y₀` with `infl_{Kₙ→LKₙ} y₀ = infl_{L→LKₙ} x`, delivers a finite Galois `E ⊇ N, Kₙ` with
+`infl_{N→E}(infl_{L→N} x) = infl_{Kₙ→E} y₀`. Because the conclusion needs instances on `E`, state
+it in continuation-passing form (`(h : ∀ (E : IntermediateField K (AlgebraicClosure N))
+[IsGalois K E] [FiniteDimensional K E] [Algebra N E] [IsScalarTower K N E] [Algebra Kₙ E]
+[IsScalarTower K Kₙ E], … → P) : P`), or as a `def` of `E` plus named (non-global) algebra
+structures. Both callers then shrink to ~10 lines. Cross-module (touches lcft-58's proved decl), so
+it is a follow-up task, not an lcft-70 fix. A third caller (e.g. `inv_res` / `layerInv` squares)
+should trigger the refactor rather than a third copy.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -7299,6 +7315,51 @@ needs a local `have`.
 `*_unramifiedOfDegree_of_isAlgClosed` lemmas) stays open with its retirement path (relax the
 `MaximalUnramified` originals to `[IsSepClosed Ω]`). **Net delta vs `main@190114f`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5). `annotations.json`: unchanged.
+
+
+### 2026-10-31 — task lcft-70-inv-inf (review of `970d813`; verdict approve)
+
+**Scope.** Diff `main@364c35a...970d813` (one commit). Lean: `Compatibility.lean` only (+63/−2):
+the body of `LocalField.inv_inf` (thm:inv-inf). Signature byte-unchanged. Blueprint: `\leanok` on
+the statement and the proof of `thm:inv-inf`, proof prose rewritten to the route actually used.
+Also `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` (18 → 17) and the task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (713 decls swept, 24 reach `sorryAx`;
+anchoring and naming OK). Rebuilding `Compatibility` shows only the three remaining
+`declaration uses 'sorry'` notices: no linter warning on the new proof. Scratch
+`#print axioms LocalField.inv_inf` = `[propext, Classical.choice, Quot.sound]`. `generate.py` leaves
+`SUMMARY.md` byte-identical.
+
+**Checks.**
+- Statement faithfulness: PASS. Unchanged from the scaffold, and it matches the node: `K ⊆ L ⊆ L'`,
+  both Galois over `K`, `inv_{L'/K}(infl x) = inv_{L/K}(x)` in `ℚ/ℤ` (the `incl` of the node is the
+  `QModZ` coercion).
+- Stack: PASS (`galoisUnitsMap`, `inv`, `invUnramified`, `unramifiedCompositum`).
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. Take `y₀` with `infl_{Kₙ→LKₙ} y₀ = infl_{L→LKₙ} x`
+  (`range_galoisUnitsMap_unramifiedCompositum`), so `inv_{L/K} x = inv_{Kₙ/K} y₀` by the
+  characterisation. Embed `LKₙ` over `L` into `AlgebraicClosure L'`, form `E = L' ⊔ LKₙ`, and get
+  `infl_{L'→E}(infl x) = infl_{Kₙ→E} y₀` by `galoisUnitsMap_comp` three times. Then apply the
+  characterisation over `L'` with `N := E`. Every used lemma is proved and axiom-clean.
+- Quality: PASS with one recorded item. The proof uses only `rw`/`exact`/`refine`: no `simp`, `erw`,
+  `change`, or `set_option`. It has step comments and lines are within 100 columns. The ~40-line
+  overfield-wiring block is a near-verbatim copy of the one in
+  `inv_eq_invUnramified_of_inf_eq`. Removing it means editing lcft-58's proved decl in another module,
+  so it is recorded as unscanned debt (see the dashboard mirror) with a concrete extraction plan and
+  not sent back. Info only: `thm:inv-inf`'s `\uses{}` could also list `def:inv`, because the proof
+  calls `range_galoisUnitsMap_unramifiedCompositum` directly. It is already reachable transitively
+  through `thm:inv-characterization`.
+
+**Lesson (Part II candidate).** To prove a compatibility of `inv` under a change of top field, do
+not compare two `invOfRangeEq` composites directly. Instead, reduce `inv_{L/K}` to one unramified
+class `y₀` (step 1 of the characterisation), then push both sides into one common overfield and
+apply `inv_eq_invUnramified_of_inf_eq` with `N := E`. Only the two-sided inflation identity has to
+be proved there.
+
+**Debt added:** strict 0, soft 0 (scanned). Unscanned: one duplicated proof block (recorded above,
+with a retirement path). **Removed:** none. **Net delta vs `main@364c35a`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 18 → 17 (−1, Compatibility 4 → 3). `annotations.json`: unchanged (no new
+scanned marker).
 
 ---
 
