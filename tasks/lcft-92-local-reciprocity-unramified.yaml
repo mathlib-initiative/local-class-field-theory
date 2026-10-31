@@ -68,3 +68,27 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Worker session (lcft-92): the sorry of `LocalField.normResidueMulEquiv_unramified` is proved,
+  axiom-clean (propext, Classical.choice, Quot.sound); the pinned signature is unchanged. Census
+  10 -> 9 (Reciprocity 7 -> 6). New sorry-free helpers, placed just above the theorem and listed in
+  the node's \lean{}: `Rep.intHomOfInvariant` (the G-map ℤ → C, m ↦ m • a, for a ∈ Cᴳ),
+  `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq` (characters H¹(G, ℚ/ℤ) separate the points of
+  Gᵃᵇ) and `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv` (χ(rec_G(a)) = I(f_a* δχ) for
+  any additive I : H²(G, C) → ℚ/ℤ with I([c]) = 1/#G, unwinding CFT_clean's
+  finrec_nakayama_map_spec through the functoriality and left unitality of the Tate cup product).
+  Route as in the blueprint: v_L ∘ f_x = v_K(x)·id because e(L/K) = 1, then inv = inv^nr
+  (inv_eq_invUnramified) and evaluation at Frobenius. The sign +v_K(x) comes out of the proof,
+  confirming rem:sign-convention. Node thm:local-reciprocity-unramified marked \leanok (statement
+  + new proof environment). No new tracked debt.
+  Revision (reviewer turn 2), Lean only, no change to statements, census or dashboard:
+  (1) in `hH2` (inside `normResidueMulEquiv_unramified`) the unrestricted, non-terminal
+  `simp [groupCohomology.H2TrivialIntAddEquiv, y]` is replaced by the reviewer's `simp only [...]`
+  list (from `simp?`), still followed by `rfl` (a bare `rfl` does not close the goal).
+  (2) In `hOneQModZIsoHom_finiteRec_H0Iso_inv`, the inner `have h1` inside `h3`, which shadowed
+  the outer `h1`, is renamed `hone`. (3) The terminal `simp [n]` in `hx` is now
+  `simp only [Nat.cast_one, one_mul, n]`. `let : Fintype G := Fintype.ofFinite G` is kept
+  (load-bearing). lake build is green with no linter notices in the edited lines; a scratch
+  `#print axioms` still gives [propext, Classical.choice, Quot.sound] for the theorem and both
+  lemma helpers and [propext, Quot.sound] for `Rep.intHomOfInvariant`. Gate re-run: LOCAL-CFT
+  GATE PASS (census 9 <= baseline 9; dashboard fresh, byte-identical; sweep 730 decls, 16 use
+  sorryAx; anchoring and naming OK; 9 own-module notices, all `declaration uses sorry`).

@@ -314,12 +314,12 @@ theorem hOneQModZIsoHom_finiteRec_H0Iso_inv {G : Type} [Group G] [Finite G]
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id, LinearMap.id_coe,
       id_eq, ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
       ModuleCat.MonoidalCategory.whiskerRight_apply] at hunit
-    have h1 : (oneHom (k := ℤ) (G := G)).hom 1 = tateFundamentalClass := by
+    have hone : (oneHom (k := ℤ) (G := G)).hom 1 = tateFundamentalClass := by
       rw [oneHom_apply]
       exact @one_smul _ _ _ (tateCohomology (𝟙_ (Rep ℤ G)) 0).isModule.toMulAction _
     have he : ∀ (X : Rep ℤ G) (h : tateCohomology X (0 + 2) = tateCohomology X 2) x,
         (eqToHom h).hom x = x := fun _ _ _ => rfl
-    rw [unitors_equal, he, h1] at hunit
+    rw [unitors_equal, he, hone] at hunit
     simp only [nakayamaCup, ModuleCat.hom_comp, LinearMap.comp_apply, he]
     refine key.trans ?_
     exact congrArg (fun y => ((tateCohomologyFunctor 2).map f).hom y) hunit
@@ -402,7 +402,7 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
           n • (1 : ℤ) := by
         rw [one_smul, addVal_algebraMap, (isUnramified_iff_ramificationIdx_eq_one K L).mp h,
           smul_eq_mul, mul_one]
-        simp [n]
+        simp only [Nat.cast_one, one_mul, n]
       exact hx
     have hz : ((groupCohomology.functor ℤ Gal(L/K) 2).map (unitsShortComplex K L).g).hom
         ((groupCohomology.map (MonoidHom.id _) (Rep.intHomOfInvariant _ a) 2).hom y) =
@@ -416,7 +416,10 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
     have hH2 : ∀ g, groupCohomology.H2TrivialIntAddEquiv Gal(L/K) y g =
         E ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom χ g) := by
       intro g
-      simp [groupCohomology.H2TrivialIntAddEquiv, y]
+      simp only [groupCohomology.H2TrivialIntAddEquiv, AddEquiv.trans_apply, AddEquiv.coe_mk,
+        Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
+        LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+        Function.comp_apply, Iso.inv_hom_id_apply, y]
       rfl
     have hL : ∀ g, (TateCohomology.hOneQModZIsoHom Gal(L/K)).hom.hom χ
         (Additive.ofMul (Abelianization.of g)) =
