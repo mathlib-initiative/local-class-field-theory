@@ -92,3 +92,9 @@ notes: |
   lemma helpers and [propext, Quot.sound] for `Rep.intHomOfInvariant`. Gate re-run: LOCAL-CFT
   GATE PASS (census 9 <= baseline 9; dashboard fresh, byte-identical; sweep 730 decls, 16 use
   sorryAx; anchoring and naming OK; 9 own-module notices, all `declaration uses sorry`).
+  Then merged main@0123037 (lcft-93, census 7). Conflicts were only in TechDebt.md (mirror header
+  and ledger; both ledger sides kept, main's entries first, plus a worker merge entry), the
+  generated SUMMARY.md and the baseline. Reciprocity.lean and content.tex auto-merged, because
+  lcft-92 and lcft-93's Brauer section touch disjoint declarations; the diff against main is
+  exactly lcft-92's change. On the merged tree: census 6 = 7 - 1 (Reciprocity 5 -> 4), baseline
+  6, dashboard regenerated, lake build green.

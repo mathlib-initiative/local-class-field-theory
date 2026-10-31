@@ -446,6 +446,162 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
   refine key _ ?_ _
   exact Exists.choose_spec (p := fun c => (groupCohomology.H2π _).hom c = fundamentalClass K L) _
 
+/-- The invariant map on the layer `H²(G_K/U, C_K^U)` of the colimit system defining `Br(K)`:
+`x ↦ inv_{F_U/K}(x)`, with `x` read in `H²(Gal(F_U/K), F_Uˣ)` through the layer bridge
+`SeparableClosure.quotientCohH2UnitsIso`. -/
+-- blueprint: thm:brauer-iso
+noncomputable def brauerLayerInv (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) :
+    groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2 →ₗ[ℤ] QModZ :=
+  haveI : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  haveI := SeparableClosure.isGalois_fixedField K U
+  letI f : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2 →+ QModZ :=
+    (AddSubgroup.subtype _).comp ((inv K (IntermediateField.fixedField
+      (U : Subgroup Gal(SeparableClosure K/K)))).toAddMonoidHom.comp
+        (SeparableClosure.quotientCohH2UnitsIso K U).hom.hom.toAddMonoidHom)
+  { f with
+    map_smul' := fun n x => (congrArg f (int_smul_eq_zsmul _ n x)).trans (map_zsmul f n x) }
+
+/-- Unfolding `LocalField.brauerLayerInv`. -/
+-- blueprint: thm:brauer-iso
+theorem brauerLayerInv_apply (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    haveI : FiniteDimensional K
+        (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+      SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+    haveI := SeparableClosure.isGalois_fixedField K U
+    brauerLayerInv K U x =
+      (inv K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom x) : QModZ) :=
+  rfl
+
+/-- The layer invariant maps are compatible with the inflations of the colimit system
+(`LocalField.inv_inf` transported along the layer bridge). -/
+-- blueprint: thm:brauer-iso
+theorem brauerLayerInv_inflationMap {U V : OpenNormalSubgroup Gal(SeparableClosure K/K)}
+    (h : (V : Subgroup Gal(SeparableClosure K/K)) ≤ U)
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    brauerLayerInv K V ((ContinuousCohomology.inflationMap h 2).hom x) = brauerLayerInv K U x := by
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K V.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  have := SeparableClosure.isGalois_fixedField K V
+  let := SeparableClosure.fixedFieldAlgebra K h
+  have : IsScalarTower K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    .of_algebraMap_eq fun _ => rfl
+  rw [brauerLayerInv_apply, brauerLayerInv_apply,
+    SeparableClosure.quotientCohH2UnitsIso_inflationMap]
+  exact inv_inf K _ _ _
+
+/-- The layer invariant maps as a cocone on CFT_clean's finite layer system, with vertex
+`ℚ/ℤ`. -/
+-- blueprint: thm:brauer-iso
+noncomputable def brauerInvCocone :
+    Cocone (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) where
+  pt := ModuleCat.of ℤ QModZ
+  ι :=
+    { app U := ModuleCat.ofHom (brauerLayerInv K U.unop)
+      naturality U V f := by
+        ext x
+        exact brauerLayerInv_inflationMap K _ x }
+
+/-- The invariant map `Br(K) → ℚ/ℤ`: the colimit of the layer invariant maps. -/
+-- blueprint: thm:brauer-iso
+noncomputable def brauerInv :
+    ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 ⟶ (brauerInvCocone K).pt :=
+  eqToHom (show ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 =
+      colimit (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) from
+    ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)) ≫
+    colimit.desc _ (brauerInvCocone K)
+
+/-- On the image of the layer `U`, `LocalField.brauerInv` is the layer invariant map. -/
+-- blueprint: thm:brauer-iso
+theorem brauerInv_apply_layer (U : OpenNormalSubgroup Gal(SeparableClosure K/K))
+    (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep K)
+      (U : Subgroup Gal(SeparableClosure K/K))) 2) :
+    (brauerInv K).hom
+        ((colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
+            (Opposite.op U) ≫
+          eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom x) =
+      ((brauerInvCocone K).ι.app (Opposite.op U)).hom x := by
+  have h : ∀ z, (eqToHom (show ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 =
+      colimit (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) from
+        ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide))).hom
+      ((eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom z) = z :=
+    fun z => by
+      rw [← ModuleCat.comp_apply, eqToHom_trans]
+      rfl
+  exact (congrArg (colimit.desc _ (brauerInvCocone K)).hom (h _)).trans
+    (colimit.ι_desc_apply (brauerInvCocone K) (Opposite.op U) x)
+
+/-- `Br(K) → ℚ/ℤ` is injective: each class comes from a layer, on which `inv` is injective. -/
+-- blueprint: thm:brauer-iso
+theorem brauerInv_injective : Function.Injective (brauerInv K).hom := by
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  have hD := ContinuousCohomology.tateProfinite_of_pos (SeparableClosure.unitsRep K) 2 (by decide)
+  obtain ⟨U, y, hy⟩ := Concrete.colimit_exists_rep
+    (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2) ((eqToHom hD).hom x)
+  induction U using Opposite.rec with | op U => ?_
+  have hx' : x = ((colimit.ι (ContinuousCohomology.finiteLayerSystem
+      (SeparableClosure.unitsRep K) 2) (Opposite.op U) ≫ eqToHom hD.symm).hom y) := by
+    rw [ModuleCat.comp_apply, hy, ← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
+      ModuleCat.id_apply]
+  rw [hx', brauerInv_apply_layer] at hx
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K U
+  replace hx := ZeroMemClass.coe_eq_zero.1 ((brauerLayerInv_apply K U y).symm.trans hx)
+  rw [map_eq_zero_iff _ (AddEquiv.injective _)] at hx
+  have hy0 : y = 0 := by
+    apply (ModuleCat.mono_iff_injective (SeparableClosure.quotientCohH2UnitsIso K U).hom).1
+      inferInstance
+    rw [hx, map_zero]
+  rw [hx', hy0, map_zero]
+
+/-- `Br(K) → ℚ/ℤ` is surjective: `r mod ℤ` is an invariant of the layer of `Kₙ`, `n = den r`. -/
+-- blueprint: thm:brauer-iso
+theorem brauerInv_surjective : Function.Surjective (brauerInv K).hom := by
+  intro q
+  obtain ⟨r, rfl⟩ := QuotientAddGroup.mk_surjective (show QModZ from q)
+  -- `r mod ℤ` lies in `(1/n)ℤ/ℤ`, `n = den r`, the invariants of the layer `Kₙ`
+  obtain ⟨V, hV⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K
+    (unramifiedOfDegree K (SeparableClosure K) r.den)
+  have hFV : IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K)) =
+      unramifiedOfDegree K (SeparableClosure K) r.den := by
+    rw [hV]
+    exact InfiniteGalois.fixedField_fixingSubgroup _
+  have : FiniteDimensional K
+      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    SeparableClosure.finiteDimensional_fixedField K V.toOpenSubgroup
+  have := SeparableClosure.isGalois_fixedField K V
+  have hq : (QuotientAddGroup.mk r : QModZ) ∈
+      cyclicTarget (finrank K (IntermediateField.fixedField
+        (V : Subgroup Gal(SeparableClosure K/K)))) := by
+    rw [hFV, finrank_unramifiedOfDegree K _ r.den_nz]
+    refine AddSubgroup.mem_zmultiples_iff.2 ⟨r.num, ?_⟩
+    rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_zsmul,
+      zsmul_eq_mul, mul_one_div, Rat.num_div_den]
+  refine ⟨(colimit.ι (ContinuousCohomology.finiteLayerSystem (SeparableClosure.unitsRep K) 2)
+      (Opposite.op V) ≫
+        eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom
+      ((SeparableClosure.quotientCohH2UnitsIso K V).inv.hom
+        ((inv K (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K)))).symm
+          ⟨_, hq⟩)), ?_⟩
+  refine (brauerInv_apply_layer K V _).trans ((brauerLayerInv_apply K V _).trans ?_)
+  rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]
+
 /-- The **local invariant map on the Brauer group**: an additive isomorphism
 `inv_K : Br(K) = Ĥ²(G_K, (Kˢᵉᵖ)ˣ) ≃+ ℚ/ℤ`, restricting to `inv_{L/K}` on the image of each layer
 `H²(Gal(L/K), Lˣ)` (`LocalField.brauerAddEquiv_apply_layer`; together with
@@ -453,7 +609,8 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
 -- blueprint: thm:brauer-iso
 noncomputable def brauerAddEquiv :
     ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2 ≃+ QModZ :=
-  sorry
+  AddEquiv.ofBijective (brauerInv K).hom.toAddMonoidHom
+    ⟨brauerInv_injective K, brauerInv_surjective K⟩
 
 /-- `inv_K` restricts to `inv_{L/K}` on each layer: for an open normal `U ⊴ G_K` with fixed field
 `L = F_U` and `x ∈ H²(G_K/U, C_K^U)`, the image of `x` in `Br(K)` (the colimit coprojection of
@@ -473,7 +630,7 @@ theorem brauerAddEquiv_apply_layer (U : OpenNormalSubgroup Gal(SeparableClosure 
           eqToHom (ContinuousCohomology.tateProfinite_of_pos _ 2 (by decide)).symm).hom x) =
       (inv K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
         ((SeparableClosure.quotientCohH2UnitsIso K U).hom.hom x) : QModZ) :=
-  sorry
+  brauerInv_apply_layer K U x
 
 /-- **Local Tate–Nakayama duality**: for a finitely generated `ℤ`-free discrete `G_K`-module `A`
 and `i ∈ ℤ`, the topological isomorphism

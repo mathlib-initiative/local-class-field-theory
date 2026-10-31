@@ -1464,11 +1464,27 @@ $u_{L/K} = \inv_{L/K}^{-1}(1/[L:K])$, a fundamental class of the class module $L
 
 \begin{theorem}[Brauer classes split over $\Knr$]
 \label{thm:brauer-split}
-\lean{LocalField.brauer_split_unramified}
+\lean{LocalField.brauer_split_unramified,
+  SeparableClosure.quotientCohH2UnitsIso_inflationMap,
+  SeparableClosure.exists_openNormalSubgroup_coe_eq, SeparableClosure.fixedField_inf,
+  LocalField.isUnramified_of_eq_unramifiedOfDegree,
+  LocalField.exists_galoisUnitsMap_fixedField_inf_eq, LocalField.exists_inflationMap_inf_eq}
+\leanok
 \uses{thm:unramified-split, def:brauer-group, thm:layer-coeff-iso}
 Every element of $\Br(K)=\hat H^2(\GK,C_K)$ lies in the image of the colimit coprojection from the
 layer $\Gal(K_n/K)$ for some $n\ge1$; that is, $\Br(K)=\Br(\Knr/K)$.
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:unramified-split, thm:layer-coeff-iso, def:galois-units-map}
+A class of the filtered colimit is represented on some layer $H^2(\GK/U,C_K^U)$; put $L=F_U$,
+$n=[L:K]$, and let $V\trianglelefteq\GK$ be the fixing group of $K_n\subseteq\Ksep$ (open normal,
+$F_V=K_n$). By the infinite Galois correspondence $F_{U\cap V}=F_UF_V=LK_n$. Through the layer
+bridge (which carries the colimit-system inflations to Galois-cohomology inflations,
+\texttt{quotientCohH2UnitsIso\_inflationMap}), Theorem~\ref{thm:unramified-split} for $L$, $K_n$ and
+$N=LK_n$ gives a class $z$ on the layer $V$ with the same inflation to the layer $U\cap V$ as the
+given class; so both have the same image in the colimit.
+\end{proof}
 
 % =====================================================================================
 \chapter{Hilbert 90}
@@ -1750,7 +1766,12 @@ $\rec(x) = \Frob_{L/K}^{+v_K(x)}$.
 
 \begin{theorem}[Local invariant map on the Brauer group]
 \label{thm:brauer-iso}
-\lean{LocalField.brauerAddEquiv, LocalField.brauerAddEquiv_apply_layer}
+\lean{LocalField.brauerAddEquiv, LocalField.brauerAddEquiv_apply_layer,
+  LocalField.brauerLayerInv, LocalField.brauerLayerInv_apply,
+  LocalField.brauerLayerInv_inflationMap, LocalField.brauerInvCocone, LocalField.brauerInv,
+  LocalField.brauerInv_apply_layer, LocalField.brauerInv_injective,
+  LocalField.brauerInv_surjective}
+\leanok
 \uses{thm:brauer-split, def:inv, thm:inv-inf, def:brauer-group, thm:layer-coeff-iso, thm:layer-coeff-iso-inf-res}
 There is an additive isomorphism $\inv_K\colon\Br(K)\cong\QZ$ restricting to $\inv_{L/K}$ on the
 image of each layer $H^2(\Gal(L/K),L^\times)$ (\texttt{brauerAddEquiv\_apply\_layer}: for $U\trianglelefteq\GK$
@@ -1758,6 +1779,17 @@ open with $L = F_U$, the colimit coprojection of $x\in H^2(\GK/U,C_K^U)$ has inv
 $\inv_{F_U/K}$ of the image of $x$ under the bridge \texttt{quotientCohH2UnitsIso}; with
 Theorem~\ref{thm:brauer-split} this determines $\inv_K$).
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:brauer-split, def:inv, thm:inv-inf, thm:layer-coeff-iso}
+On the layer $U$ put $\inv_U(x)=\inv_{F_U/K}(x)\in\QZ$, reading $x$ in $H^2(\Gal(F_U/K),F_U^\times)$
+through the bridge. By Theorem~\ref{thm:inv-inf} (transported along the bridge) the $\inv_U$ are
+compatible with the inflations, so they form a cocone and induce $\inv_K\colon\Br(K)\to\QZ$ on the
+colimit, restricting to $\inv_U$ on each layer by construction. It is injective because every
+class comes from a layer, on which $\inv_{F_U/K}$ is injective; it is surjective because
+$r\bmod\Z$ ($r\in\mathbb Q$, $n=\mathrm{den}(r)$) lies in $\cyc{n}$, the image of $\inv_{K_n/K}$ on
+the layer of $K_n$ (Definition~\ref{def:inv}, $[K_n:K]=n$).
+\end{proof}
 
 \begin{definition}[Local Tate--Nakayama duality]
 \label{def:tate-nakayama-duality}
