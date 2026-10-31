@@ -1679,15 +1679,29 @@ $\Nm_{F_U/K}(F_U^\times)$ through the bridge.
 
 \begin{theorem}[Finite local reciprocity]
 \label{thm:finite-local-reciprocity}
-\lean{LocalField.normResidueMulEquiv}
+\lean{LocalField.normResidueMulEquiv,
+  ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff,
+  groupCohomology.ofAlgebraAutOnUnits_norm_apply}
 \uses{thm:units-isClassModule, def:fundamental-class, def:finite-rec}
+\leanok
 For $L/K$ finite Galois,
 $K^\times/\Nm_{L/K}(L^\times)\cong\Gal(L/K)^{\ab}$ (the norm residue isomorphism), induced by
 CFT\_clean's reciprocity homomorphism \texttt{finiteRec} of the class module $L^\times$ at (a
 cocycle representing) the fundamental class $u_{L/K}$, precomposed with
-$K^\times = (L^\times)^{\Gal(L/K)} \cong H^0(\Gal(L/K),L^\times)$. (Lean: the map is explicit;
-that it kills the norms and is bijective is open.)
+$K^\times = (L^\times)^{\Gal(L/K)} \cong H^0(\Gal(L/K),L^\times)$.
 \end{theorem}
+\begin{proof}
+\leanok
+Write $G=\Gal(L/K)$ and $\rec_G=\rho^{-1}\circ\pi\colon (L^\times)^G\to G^{\ab}$ for CFT\_clean's
+\texttt{finiteRec}. It is surjective with kernel the image $\Nm_G L^\times$ of the norm
+$N_G\colon H_0(G,L^\times)=(L^\times)_G\to (L^\times)^G$ (\texttt{finiteRec\_surjective},
+\texttt{finiteRec\_ker}). On the class of $y\in L^\times$ the norm is
+$\prod_{\sigma\in G}\sigma(y)=\Nm_{L/K}(y)$ (\texttt{ofAlgebraAutOnUnits\_norm\_apply}), and every
+element of $(L^\times)_G$ is such a class; since $K\to L$ is injective, $x\in K^\times$ lies in
+$\ker\rec_G$ iff $x\in\Nm_{L/K}(L^\times)$ (\texttt{finiteRec\_H0Iso\_inv\_eq\_zero\_iff}). So
+$x\mapsto\rec_G(x)$ kills the norms and the induced map on $K^\times/\Nm_{L/K}(L^\times)$ is
+injective. It is surjective because $\rec_G$ is and $(L^\times)^G=K^\times$ ($L/K$ Galois).
+\end{proof}
 
 \begin{theorem}[Unramified normalisation]
 \label{thm:local-reciprocity-unramified}

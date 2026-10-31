@@ -89,3 +89,9 @@ notes: |
     K_n layer). brauerAddEquiv_apply_layer is brauerInv_apply_layer (colimit.ι_desc).
   - Blueprint: \leanok + proof environments added to thm:brauer-split and thm:brauer-iso.
   No new tracked debt.
+  Revision (review of 8a64d3c): replaced the two soft `change`s in brauerInv_injective /
+  brauerInv_surjective with the reviewer-verified `.trans` chains through brauerLayerInv_apply,
+  removed the stray double blank line in InvariantMap/Basic.lean, deleted the two annotation keys,
+  regenerated the dashboard (soft 22 -> 20). Kept the optional \uses{thm:brauer-split} edge on
+  thm:brauer-iso's proof as a mathematical reference. Merged main@075d185 (lcft-91): conflicts only
+  in TechDebt.md / SUMMARY.md / baseline; census 7, baseline 7.
