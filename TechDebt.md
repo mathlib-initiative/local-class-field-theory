@@ -36,12 +36,18 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-72 post-merge re-review of `acc1726` (the
-worker's merge of `main@075d185`, through lcft-91, census 10, into the approved lcft-72 branch
-`f7e15a8`/`d37cb1d`). The reviewer re-ran the full gate and regenerated the dashboard on the merged
-tree: byte-identical, worktree clean. Census 8 = 10 on `main` − 2 (lcft-72: `layerInv_inf`,
-`layerInv_res`; Compatibility 2 → 0). Baseline 8. Soft 20 = 20 on `main` + 0. Modules scanned: 17
-(root aggregator + 16 content modules; 2 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the lcft-72 revision-2 re-review of `b06a82d`. That
+branch is the worker's merge `acc1726` of `main@075d185` (through lcft-91), plus ledger `f5e1f71`,
+plus the revision. The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the
+dashboard: byte-identical, worktree clean. Census 8 = 10 on `main@075d185` − 2 (lcft-72:
+`layerInv_inf`, `layerInv_res`; Compatibility 2 → 0). Baseline 8. Soft 20 = 20 on `main` + 0.
+Every live soft site has a matching `annotations.json` key; the reviewer audited this at
+`b06a82d`, see the `InvariantMap.Order` re-key below. Modules scanned: 17 (root aggregator + 16
+content modules; 2 carry sorries).*
+*Stale against `main`:* `main` has since moved to `0123037` (lcft-93; census 7 = Reciprocity 5 ·
+Compatibility 2). Expected after the merge: census 5 (Reciprocity 5 only, since lcft-93 closed
+InvariantMap.Basic's sorry and lcft-72 closes Compatibility's two), baseline 5, soft 20, strict 0.
+Re-sync at the post-merge re-review.
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -56,8 +62,10 @@ tree: byte-identical, worktree clean. Census 8 = 10 on `main` − 2 (lcft-72: `l
 | **total (strict)** | **0** | **0** | — | 0 |
 | change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
-`dashboard/annotations.json`. The most recently retired items (lcft-72, lcft-91) are listed first:
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
+all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
+the live marker: no site is unannotated and no key is orphaned. The most recently retired items
+(lcft-72, lcft-91) are listed first:
 - *Retired (lcft-72 revision `d37cb1d`):* `LocalClassFieldTheory.Compatibility::change::layerInv_inf` (1 site). After `apply Subtype.ext`,
   `change (layerInv K U W _ _ : QModZ) = (layerInv K U V hVU x : QModZ)` only unfolds the
   `ℚ/ℤ`-coercion of `cyclicIncl` (= `AddSubgroup.inclusion`) on the right-hand side. CFT_clean has
@@ -212,10 +220,13 @@ keys) are all removable, each with a reviewer-verified replacement:
   Open as a worker follow-up (Part II "Soft debt"; Part III `43006c3` entry).
 
 The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
-- `…::change::NormalBasisLatticeBound.mul_sub_mem`, `…::inv_mem_normalBasisUnits`,
+- `…::convert::NormalBasisLatticeBound.mul_sub_mem`, `…::inv_mem_normalBasisUnits`,
   `…::exists_normalBasisUnits_limit` (two): four `convert … using 1` + `ring` /
   `linear_combination` closers. They are the idiomatic Mathlib form and are annotated
-  `removable:false, cause:idiomatic`.
+  `removable:false, cause:idiomatic`. *Re-keyed `::change::` → `::convert::` by the reviewer at
+  the lcft-72 revision-2 review.* The keys were written at the first lcft-52 review (`118e2a5`),
+  when these declarations still mixed `change` and `convert`. `1ec9460` retired the `change`s,
+  but the keys kept the `change` marker, so they matched no live site.
 - `LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` (one):
   `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` in the `Rep.mkIso` compatibility.
   The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
@@ -239,34 +250,40 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
-**Unscanned debt (a re-proved CFT_clean lemma and a non-standard name, lcft-72; open, sent back).**
-Found at the post-merge re-review of `acc1726`. The Lean there is byte-identical to the approved
-`d37cb1d`; both earlier lcft-72 reviews missed these two points.
-- `LocalClassFieldTheory.Compatibility` · `layerInv_res`: the local
+**Unscanned debt (a re-proved CFT_clean lemma and a non-standard name, lcft-72): retired in
+`b06a82d`.** Found at the post-merge re-review of `acc1726`; both earlier lcft-72 reviews missed
+these two points. The worker applied the reviewer-verified replacements verbatim in revision 2.
+The reviewer re-verified them at `b06a82d`: full gate PASS, no warnings, and scratch
+`#print axioms` on `layerInv`, `coe_layerInv_apply`, `layerInv_inf` and `layerInv_res` gives
+`[propext, Classical.choice, Quot.sound]`.
+- *Retired:* `LocalClassFieldTheory.Compatibility` · `layerInv_res`. The four-line local
   `have hcast : ∀ {m n : ℕ} (h : m = n) (y : cyclicTarget m), ((h ▸ y : cyclicTarget n) : QModZ) = y`
-  (4 lines, `rintro m n rfl y; rfl`) re-proves CFT_clean's public
-  `ClassFieldTheory.coe_cyclicTarget_cast` (`AxiomsSubstrate.lean`, next to `coe_cyclicMul`), which
-  has the same statement. **Reviewer-verified removable** (scratch copy of `Compatibility.lean`,
-  `lake env lean` with the lakefile options: no warnings; `#print axioms LocalField.layerInv_res` =
-  `[propext, Classical.choice, Quot.sound]`). Delete `hcast` and rewrite with
+  (`rintro m n rfl y; rfl`) re-proved CFT_clean's public `ClassFieldTheory.coe_cyclicTarget_cast`
+  (`AxiomsSubstrate.lean:548`, next to `coe_cyclicMul`), which has the same type. It is deleted,
+  and the chain is now
   ```lean
   apply Subtype.ext
-  rw [coe_cyclicMul, coe_cyclicTarget_cast, coe_layerInv K V W hWV,
-    coe_layerInv K U W (hWV.trans hVU), SeparableClosure.layerCohH2UnitsIso_res K U V W hWV hVU x]
+  rw [coe_cyclicMul, coe_cyclicTarget_cast, coe_layerInv_apply K V W hWV,
+    coe_layerInv_apply K U W (hWV.trans hVU),
+    SeparableClosure.layerCohH2UnitsIso_res K U V W hWV hVU x]
   ```
-  The closing `exact` is unchanged.
-- `LocalClassFieldTheory.Compatibility` · `coe_layerInv` states `(layerInv K U V hVU x : QModZ) = …`,
-  the value at `x` of an equivalence into a subtype. Mathlib names that shape `coe_<e>_apply`
-  (`LinearEquiv.coe_ofEq_apply`), and so does this repo (`coe_invUnramified_apply`,
-  `coe_invOfRangeEq_apply`, `coe_frobenius_unramifiedOfDegree_apply`). Rename it
-  `coe_layerInv_apply`, and update the `\lean{}` list of `def:layer-inv` and the four call sites
-  (reviewer-verified in the same scratch, axiom-clean; one `rw` line then needs reflowing to 100
-  columns).
-- *Not requested (design follow-up):* the fixed-field instance telescope (`fixedFieldAlgebra`,
+  with the closing `exact` unchanged. **Lesson:** CFT_clean already strips the `res_square` cast.
+  Grep `AxiomsSubstrate.lean` before writing any local cyclic-target lemma (Part II "Reusing
+  CFT_clean's abstract core").
+- *Retired:* `LocalClassFieldTheory.Compatibility` · `coe_layerInv` → `coe_layerInv_apply`. It
+  states `(layerInv K U V hVU x : QModZ) = …`, the value at `x` of an equivalence into a subtype,
+  which is Mathlib's `coe_<e>_apply` shape (`LinearEquiv.coe_ofEq_apply`; repo
+  `coe_invUnramified_apply`, `coe_invOfRangeEq_apply`, `coe_frobenius_unramifiedOfDegree_apply`).
+  The declaration, its four call sites and `def:layer-inv`'s `\lean{}` are renamed, and the
+  reflowed `rw` keeps the file within 100 columns (max 99). No `@[deprecated]` alias is owed: the
+  old name never reached `main` (absent from both `main@075d185` and `main@0123037`), and
+  `#check LocalField.coe_layerInv` now fails. **Lesson:** Part II "Mathlib naming & linters".
+- **Open (not requested; design follow-up):** the fixed-field instance telescope (`fixedFieldAlgebra`,
   `finiteDimensional_fixedField`, `valuativeRelOfFinite`, `ValuativeRel.topologicalSpace`,
-  `isNonarchimedeanLocalField_of_finite`, `isGalois_fixedField_of_normal`) is now spelled out four
-  times in `Compatibility.lean`: in the body of `layerInv`, the statement of `coe_layerInv`, and the
-  proofs of `layerInv_inf` and `layerInv_res` (the last two add `W` lines). This is not the lcft-70
+  `isNonarchimedeanLocalField_of_finite`, `isGalois_fixedField_of_normal`) is spelled out four
+  times in `Compatibility.lean`: in the body of `layerInv`, in the statement of
+  `coe_layerInv_apply`, and in the proofs of `layerInv_inf` and `layerInv_res` (the last two add
+  `W` lines). Still open at `b06a82d`. This is not the lcft-70
   overfield wiring below; it is a separate pattern. **Where the difficulty lies:** the relation on
   `F_U` is the *chosen* `valuativeRelOfFinite K F_U`. A global instance on `↥(fixedField ↑U)` would
   be non-canonical: it would form a diamond with any relation Mathlib later gives intermediate
@@ -1092,6 +1109,14 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   whose *short* name equals the last component of any `\lean{}` entry. Generic short names
   (`inv`, `sup`, `isCyclic`, `isGalois`, `frobenius`) therefore anchor *any* sorried decl of that
   short name anywhere; the reviewer's statement-faithfulness pass must check the namespace too.
+- **`coe_<e>_apply` for the coerced value of an equivalence at a point (lcft-72).** A lemma
+  stating `((e x : S) : α) = …` is named `coe_<e>_apply`, where `e` is an
+  `AddEquiv`/`LinearEquiv` into a subtype `S` (here `S = cyclicTarget n`, a subgroup of `ℚ/ℤ`).
+  Examples: Mathlib `LinearEquiv.coe_ofEq_apply`; repo
+  `coe_invUnramified_apply`, `coe_invOfRangeEq_apply`, `coe_layerInv_apply`. A bare `coe_<e>`
+  reads as a statement about `⇑e` itself. A lemma renamed before it reaches `main` needs no
+  `@[deprecated]` alias; one that is already on `main` does (Mathlib's deprecation policy). Check
+  with `git grep <old> origin/main`.
 
 ---
 
@@ -7866,6 +7891,90 @@ byte-identical, and the worktree is clean. A scratch `#print axioms` on the merg
 the name), sent back. **Removed:** none. **Net delta vs `main@075d185`:** strict 0 → 0, soft 20 → 20.
 **Frontier:** 10 → 8 (−2, Compatibility 2 → 0; the module is sorry-free). `annotations.json`:
 unchanged (net 0 keys vs `main`).
+
+### 2026-10-31 — task lcft-72-layer-inv-squares (re-review of revision 2 `b06a82d`; verdict approve)
+
+**Scope.** Revision `b06a82d` on top of the post-merge ledger commit `f5e1f71` (merge base
+`main@075d185`). It changes three files:
+- `Compatibility.lean` (+4/−7): `hcast` is deleted in favour of `coe_cyclicTarget_cast`;
+  `coe_layerInv` becomes `coe_layerInv_apply` at the declaration and its four call sites; one
+  `rw` is reflowed.
+- `content.tex`: `def:layer-inv`'s `\lean{}` is renamed.
+- The task notes: the `acc1726` merge and revision 2 are recorded, and `status: complete` is kept.
+
+The signatures of `layerInv_inf`/`layerInv_res` and the statement of the renamed lemma are
+byte-unchanged. The worker did not touch `SUMMARY.md`, the baseline or `annotations.json`.
+
+**Gate.** The reviewer re-ran it in full on `b06a82d`: `LOCAL-CFT GATE PASS`.
+- Census 8 ≤ baseline 8; the dashboard is fresh and agrees (8); the aggregator is OK.
+- `AXIOM SWEEP PASS — 724 project decls scanned, 8 use sorryAx`, the same count as at `acc1726`,
+  since `hcast` was a local `have`, not a declaration.
+- Anchoring and naming are OK. There are 8 own-module notices, all `declaration uses 'sorry'`
+  (InvariantMap.Basic 1, Reciprocity 7), none in `Compatibility`.
+- `generate.py` leaves `SUMMARY.md` byte-identical, and the worktree is clean.
+
+A scratch `#print axioms`, run from `/tmp` with the worktree untouched, gives `[propext,
+Classical.choice, Quot.sound]` for `LocalField.layerInv`, `coe_layerInv_apply`, `layerInv_inf` and
+`layerInv_res`. `#check LocalField.coe_layerInv` fails (unknown identifier), so this is a true
+rename with no stray alias.
+
+**Checks.**
+- Faithfulness: PASS. Re-checked against CFT_clean's `FormationModule` fields (`Axioms.lean`):
+  `layerInv_inf`/`layerInv_res` are `inf_square`/`res_square` verbatim, at `A := unitsRep K`,
+  `inv := layerInv K` and `index_ne_zero := layerIndex_ne_zero K`. The normality instances, the
+  domain of `x` and the `layerIndex_mul hWV hVU ▸` cast are all the same. `coe_layerInv_apply` is
+  the `rfl` unfolding of `def:layer-inv`. The three `\leanok` marks stand.
+- Stack and copying: PASS. Only CFT_clean's profinite layer stack is used, with no kbuzzard or
+  Lubin–Tate text.
+- Genuineness: PASS. Both proofs are transports along `layerCohH2UnitsIso_{inf,res}` combined
+  with `inv_{inf,res}`; nothing is assumed.
+- Quality: PASS. Both fixes were applied verbatim:
+  - `coe_cyclicTarget_cast` (CFT_clean `AxiomsSubstrate.lean:548`) has exactly `hcast`'s type;
+  - the new name follows `coe_<e>_apply`, and no stale `coe_layerInv` remains in Lean or the
+    blueprint (only in historical ledger text);
+  - the longest line is 99 characters, counted in codepoints (`awk` counts bytes and
+    over-reports on `≤`/`ℚ`);
+  - `Compatibility` has no `erw`, `set_option`, `change` or flag, and the docstring is present.
+
+**Ledger housekeeping (reviewer, no debt delta).** The reviewer audited every live soft site
+against `annotations.json`, using the generator's `RE_CHANGE` + `nearest_decl`. Three lcft-52 keys
+were stale: `InvariantMap.Order::change::NormalBasisLatticeBound.{mul_sub_mem,
+inv_mem_normalBasisUnits, exists_normalBasisUnits_limit}`. They were written at `118e2a5`, when
+those declarations still mixed `change` and `convert`. `1ec9460` then retired the `change`s, leaving
+four `convert … using 1` closers, so the keys matched no live site.
+- The three keys are re-keyed `::change::` → `::convert::`; the values are unchanged apart from a
+  re-key note.
+- After the re-key there are 20 sites under 15 keys, no unannotated site, no orphan key, and 4
+  `removable:false` sites. The mirror's "4 annotated not-removable" now holds at key level.
+- `SUMMARY.md` is unaffected, because `generate.py` reads annotations only for
+  `respectTransparency`.
+
+**Lesson:** when a revision retires a `change` but leaves a `convert` in the same declaration,
+re-key its annotation; the key must name the live marker. Re-run the site↔key audit whenever the
+mirror's not-removable count is copied forward.
+
+**Merge note.** `main` moved to `0123037` (lcft-93) after `acc1726`. A read-only
+`git merge-tree --write-tree` shows that `Compatibility.lean` and `content.tex` merge cleanly. The
+only conflicts are in this ledger, `SUMMARY.md` and `scripts/.sorry-baseline` (main 7, branch 8).
+The merge is semantically clean too:
+- lcft-93 only adds declarations and fills three sorries (`InvariantMap.Basic` 1, `Reciprocity`
+  2; census 10 → 7 on `main`), and it changes no existing signature;
+- nothing on `main` references `coe_layerInv*`;
+- `FormationModule.lean` uses `layerInv_inf`/`layerInv_res` by their unchanged names.
+
+Resolving the merge:
+- expect census 5 (Reciprocity 5) and set the baseline to 5;
+- regenerate `SUMMARY.md` rather than hand-merging it;
+- in this ledger, keep both sides' log entries (lcft-93's first, then lcft-72's) and re-sync the
+  mirror;
+- soft 20 and strict 0 hold on both sides; `annotations.json` merges cleanly, since `main` has not
+  touched it since `075d185`.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). **Removed:** the unscanned lcft-72 item (the
+`hcast` duplicate and the non-standard name). **Net delta vs `main@075d185`:** strict 0 → 0, soft
+20 → 20; the unscanned item was opened and closed within lcft-72, so net 0. **Frontier:** 10 → 8
+(−2, Compatibility 2 → 0). `annotations.json`: 3 keys re-keyed as housekeeping, net 0 keys vs
+`main`.
 
 ---
 

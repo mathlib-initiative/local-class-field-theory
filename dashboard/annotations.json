@@ -25,22 +25,22 @@
       ],
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.mul_sub_mem": {
+    "LocalClassFieldTheory.InvariantMap.Order::convert::NormalBasisLatticeBound.mul_sub_mem": {
       "removable": false,
       "cause": "idiomatic",
-      "note": "Soft (lcft-52). `convert this using 1; push_cast; ring` closes a lattice membership whose element differs from `this`'s only by a ring identity. This is the idiomatic Mathlib closer; the alternatives (`have := by ring; rw`) are longer and no more robust. Not sent back.",
+      "note": "Soft (lcft-52). `convert this using 1; push_cast; ring` closes a lattice membership whose element differs from `this`'s only by a ring identity. This is the idiomatic Mathlib closer; the alternatives (`have := by ring; rw`) are longer and no more robust. Not sent back. (Re-keyed `::change::` -> `::convert::` on 2026-10-31: the live marker is `convert`.)",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.inv_mem_normalBasisUnits": {
+    "LocalClassFieldTheory.InvariantMap.Order::convert::NormalBasisLatticeBound.inv_mem_normalBasisUnits": {
       "removable": false,
       "cause": "idiomatic",
-      "note": "Soft (lcft-52), 1 marker after revision. The `change` was retired by `rw [mem_normalBasisUnits]` and the inline `hu1` replaced by `integerUnit_mul_inv_val`. The remaining `convert this using 1; linear_combination …` closer is idiomatic and stays.",
+      "note": "Soft (lcft-52), 1 marker after revision. The `change` was retired by `rw [mem_normalBasisUnits]` and the inline `hu1` replaced by `integerUnit_mul_inv_val`. The remaining `convert this using 1; linear_combination …` closer is idiomatic and stays. (Re-keyed `::change::` -> `::convert::` on 2026-10-31: the live marker is `convert`.)",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.InvariantMap.Order::change::NormalBasisLatticeBound.exists_normalBasisUnits_limit": {
+    "LocalClassFieldTheory.InvariantMap.Order::convert::NormalBasisLatticeBound.exists_normalBasisUnits_limit": {
       "removable": false,
       "cause": "idiomatic",
-      "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay.",
+      "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay. (Re-keyed `::change::` -> `::convert::` on 2026-10-31: the live markers are `convert`.)",
       "date": "2026-10-30"
     },
     "LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup": {
