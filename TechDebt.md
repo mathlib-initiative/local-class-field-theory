@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 at the merge of lcft-70 (branch head `970d813`) with `main` through
-lcft-59 (`7470aea`, census 14). The dashboard was regenerated on the merged tree. Census 13 = 14 on
+*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-70 merge head `5cd1219`
+(branch head `970d813` merged with `main@475bf7a`, through lcft-59, census 14). The dashboard was
+regenerated on the merged tree and is byte-identical to the committed `SUMMARY.md`. Census 13 = 14 on
 `main` − 1 (lcft-70: `inv_inf`; Compatibility 4 → 3). Baseline 13. Soft 20 = 20 on `main` (lcft-70 adds no
 scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
@@ -285,7 +286,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge); on the lcft-36 branch 34 at `205563b`; 36 at `b7ba12e` on the lcft-25 branch, 34 at the lcft-25 × lcft-52 merge, 31 at the lcft-25 × lcft-35 merge, 29 at the lcft-25 × lcft-36 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge); on the lcft-36 branch 34 at `205563b`; 36 at `b7ba12e` on the lcft-25 branch, 34 at the lcft-25 × lcft-52 merge, 31 at the lcft-25 × lcft-35 merge, 29 at the lcft-25 × lcft-36 merge; 12 at `5cd1219`, the lcft-70 × lcft-59 merge) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -7395,6 +7396,30 @@ be proved there.
 with a retirement path). **Removed:** none. **Net delta vs `main@364c35a`:** strict 0 → 0, soft
 20 → 20. **Frontier:** 18 → 17 (−1, Compatibility 4 → 3). `annotations.json`: unchanged (no new
 scanned marker).
+
+### 2026-10-31 — task lcft-70-inv-inf (re-review of merge head `5cd1219`; verdict approve)
+
+**Scope.** The branch was re-reviewed after `5cd1219` merged `main@475bf7a` (lcft-59) into the
+approved `970d813`. Diff `origin/main...5cd1219`: the same `inv_inf` body in `Compatibility.lean`, `\leanok` on
+`thm:inv-inf` (statement and proof), the regenerated `SUMMARY.md`, baseline 14 → 13, the task file
+and this ledger. The merge resolved only the `TechDebt.md` mirror, the baseline and `SUMMARY.md`.
+`InvariantMap/Basic.lean` is byte-identical to `main` and no Lean conflict arose.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS`. The sweep covers 715 decls, 19 of
+which reach `sorryAx`. Census 13 ≤ baseline 13, anchoring and naming are OK, and there are 12 own-module
+linter notices, all `declaration uses 'sorry'`. Scratch `#print axioms LocalField.inv_inf` on the merged tree =
+`[propext, Classical.choice, Quot.sound]`. The two lemmas it uses, `range_galoisUnitsMap_unramifiedCompositum` and
+`inv_eq_invUnramified_of_inf_eq`, are lcft-58's proved decls and are unchanged by lcft-59.
+
+**Checks.** These are unchanged from the `970d813` review. Faithfulness, stack, copying and
+genuineness PASS. Quality PASS, with the unscanned duplicated-overfield block still open (see the
+dashboard-mirror section). One info-level nit: `unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)` is spelled out
+about a dozen times in `inv_inf`, as it is in `inv_eq_invUnramified_of_inf_eq`. The helper
+extraction recorded above should bind it once, as the helper's `Kₙ` parameter.
+
+**Debt added:** none (scanned or unscanned) beyond the `970d813` entry. **Removed:** none.
+**Net delta vs `main@475bf7a`:** strict 0 → 0, soft 20 → 20. **Frontier:** 14 → 13 (−1,
+Compatibility 4 → 3). `annotations.json`: unchanged.
 
 ---
 
