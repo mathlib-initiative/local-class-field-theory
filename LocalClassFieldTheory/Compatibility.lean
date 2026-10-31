@@ -43,12 +43,7 @@ theorem inv_inf (L L' : Type) [Field L] [Field L'] [Algebra K L] [Algebra K L'] 
   have hKn : IsUnramified K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)) :=
     isUnramified_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne'
   -- `x` and some `y₀ ∈ H²(Gal(Kₙ/K), Kₙˣ)` have the same inflation to `LKₙ`, `n = [L : K]`
-  obtain ⟨y₀, hy₀⟩ : (groupCohomology.galoisUnitsMap K K L (unramifiedCompositum K L) 2).hom x ∈
-      LinearMap.range (groupCohomology.galoisUnitsMap K K
-        (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
-        (unramifiedCompositum K L) 2).hom := by
-    rw [range_galoisUnitsMap_unramifiedCompositum]
-    exact ⟨x, rfl⟩
+  obtain ⟨y₀, hy₀⟩ := (range_galoisUnitsMap_unramifiedCompositum K L).ge ⟨x, rfl⟩
   rw [inv_eq_invUnramified_of_inf_eq (N := unramifiedCompositum K L) hKn x y₀ hy₀.symm]
   -- a common finite Galois extension `E ⊇ L', LKₙ` of `K`, compatibly over `L`
   have : FiniteDimensional L (unramifiedCompositum K L) :=
@@ -97,6 +92,73 @@ theorem inv_inf (L L' : Type) [Field L] [Field L'] [Algebra K L] [Algebra K L'] 
   rw [← h₁, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, h₃, ← h₂, ModuleCat.hom_comp,
     ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hy₀]
 
+variable {K} in
+/-- `inv_res` from a splitting datum: if `x ∈ H²(Gal(L/K), Lˣ)` and `y ∈ H²(Gal(M/K), Mˣ)`
+(`M / K` unramified) have the same inflation to a finite Galois `N ⊇ L, M`, then
+`inv_{L/K'}(res x) = [K' : K] · inv_{L/K}(x)`: over `K'`, `res x` and the image of `y` in the
+unramified compositum `K'M ⊆ N` have the same inflation to `N`. -/
+-- blueprint: thm:inv-res
+theorem inv_res_of_inf_eq (K' : Type) [Field K'] [ValuativeRel K'] [TopologicalSpace K']
+    [IsNonarchimedeanLocalField K'] [Algebra K K'] [ValuativeExtension K K']
+    [FiniteDimensional K K'] {L : Type} [Field L] [Algebra K L] [Algebra K' L]
+    [IsScalarTower K K' L] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K' L]
+    [IsGalois K' L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
+    [IsNonarchimedeanLocalField M] [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M]
+    [IsGalois K M] {N : Type} [Field N] [Algebra K N] [Algebra L N] [Algebra M N]
+    [IsScalarTower K L N] [IsScalarTower K M N] [FiniteDimensional K N] [IsGalois K N]
+    (hM : IsUnramified K M) (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2)
+    (y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2)
+    (hxy : (groupCohomology.galoisUnitsMap K K L N 2).hom x =
+      (groupCohomology.galoisUnitsMap K K M N 2).hom y) :
+    (inv K' L ((groupCohomology.galoisUnitsMap K K' L L 2).hom x) : QModZ) =
+      finrank K K' • (inv K L x : QModZ) := by
+  -- `N` as an extension of `K'` (through `L`)
+  let : Algebra K' N := ((algebraMap L N).comp (algebraMap K' L)).toAlgebra
+  have : IsScalarTower K' L N := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower K K' N := IsScalarTower.of_algebraMap_eq fun a => by
+    rw [IsScalarTower.algebraMap_apply K L N, IsScalarTower.algebraMap_apply K K' L]
+    rfl
+  have : FiniteDimensional K' N := Module.Finite.of_restrictScalars_finite K K' N
+  have : IsGalois K' N := IsGalois.tower_top_of_isGalois K K' N
+  -- the compositum `C = K'M ⊆ N`, with the local-field structure extended from `K'`
+  let f₁ := IsScalarTower.toAlgHom K K' N
+  let f₂ := IsScalarTower.toAlgHom K M N
+  let C : IntermediateField K N := f₁.fieldRange ⊔ f₂.fieldRange
+  let g₁ : K' →ₐ[K] C := f₁.codRestrict C.toSubalgebra fun z =>
+    le_sup_left (a := f₁.fieldRange) ⟨z, rfl⟩
+  let g₂ : M →ₐ[K] C := f₂.codRestrict C.toSubalgebra fun z =>
+    le_sup_right (b := f₂.fieldRange) ⟨z, rfl⟩
+  let : Algebra K' C := g₁.toAlgebra
+  let : Algebra M C := g₂.toAlgebra
+  have : IsScalarTower K K' C := IsScalarTower.of_algebraMap_eq fun z => (g₁.commutes z).symm
+  have : IsScalarTower K M C := IsScalarTower.of_algebraMap_eq fun z => (g₂.commutes z).symm
+  have : IsScalarTower K' C N := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower M C N := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : FiniteDimensional K' C := FiniteDimensional.right K K' C
+  let := valuativeRelOfFinite K' C
+  let := ValuativeRel.topologicalSpace C
+  have := isNonarchimedeanLocalField_of_finite K' C
+  have := valuativeExtension_valuativeRelOfFinite K' C
+  -- `C / K'` is unramified (base change of `M / K`)
+  have hsup : (IsScalarTower.toAlgHom K K' C).fieldRange ⊔
+      (IsScalarTower.toAlgHom K M C).fieldRange = ⊤ :=
+    IntermediateField.sup_fieldRange_eq_top C _ _ rfl
+  have hC : IsUnramified K' C := IsUnramified.sup M C hM hsup
+  have := hC.isGalois
+  -- over `K'`: `res x` and `map_{M/K → C/K'} y` have the same inflation to `N`
+  have h : (groupCohomology.galoisUnitsMap K' K' L N 2).hom
+      ((groupCohomology.galoisUnitsMap K K' L L 2).hom x) =
+      (groupCohomology.galoisUnitsMap K' K' C N 2).hom
+        ((groupCohomology.galoisUnitsMap K K' M C 2).hom y) := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, groupCohomology.galoisUnitsMap_comp,
+      ← LinearMap.comp_apply, ← ModuleCat.hom_comp, groupCohomology.galoisUnitsMap_comp,
+      ← groupCohomology.galoisUnitsMap_comp K K L N K' N,
+      ← groupCohomology.galoisUnitsMap_comp K K M N K' N, ModuleCat.hom_comp,
+      ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hxy]
+  rw [inv_eq_invUnramified_of_inf_eq hC _ _ h,
+    invUnramified_galoisUnitsMap (K := K) (L := K') M C hM hC y,
+    inv_eq_invUnramified_of_inf_eq hM x y hxy]
+
 /-- **Invariants and restriction.** For `K ⊆ K' ⊆ L` with `L / K` finite Galois and
 `x ∈ H²(Gal(L/K), Lˣ)`, `inv_{L/K'}(res x) = [K' : K] · inv_{L/K}(x)` in `ℚ/ℤ`. -/
 -- blueprint: thm:inv-res
@@ -106,8 +168,22 @@ theorem inv_res (K' : Type) [Field K'] [ValuativeRel K'] [TopologicalSpace K']
     [IsScalarTower K K' L] [FiniteDimensional K L] [IsGalois K L] [FiniteDimensional K' L]
     [IsGalois K' L] (x : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :
     (inv K' L ((groupCohomology.galoisUnitsMap K K' L L 2).hom x) : QModZ) =
-      finrank K K' • (inv K L x : QModZ) :=
-  sorry
+      finrank K K' • (inv K L x : QModZ) := by
+  -- split `x` by `Kₙ` (`n = [L : K]`) inside `N = LKₙ`, as in the construction of `inv_{L/K}`
+  let := valuativeRelOfFinite K (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  let := ValuativeRel.topologicalSpace (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  have := isNonarchimedeanLocalField_of_finite K
+    (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  have := valuativeExtension_valuativeRelOfFinite K
+    (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+  obtain ⟨y, hy⟩ : (groupCohomology.galoisUnitsMap K K L (unramifiedCompositum K L) 2).hom x ∈
+      LinearMap.range (groupCohomology.galoisUnitsMap K K
+        (unramifiedOfDegree K (AlgebraicClosure L) (finrank K L))
+        (unramifiedCompositum K L) 2).hom := by
+    rw [range_galoisUnitsMap_unramifiedCompositum]
+    exact ⟨x, rfl⟩
+  exact inv_res_of_inf_eq K' (N := unramifiedCompositum K L)
+    (isUnramified_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne') x y hy.symm
 
 /-- The **layer invariant map** `inv_{U/V} : Ĥ²(U/V, C_K^V) ≃+ (1/[U:V])ℤ/ℤ` for open
 `V ⊴ U ≤ G_K`: the transport of `inv_{F_V/F_U}` along the layer bridge

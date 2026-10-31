@@ -36,15 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-70 merge head `5cd1219`
-(branch head `970d813` merged with `main@475bf7a`, through lcft-59, census 14). The dashboard was
-regenerated on the merged tree and is byte-identical to the committed `SUMMARY.md`. Census 13 = 14 on
-`main` − 1 (lcft-70: `inv_inf`; Compatibility 4 → 3). Baseline 13. Soft 20 = 20 on `main` (lcft-70 adds no
+*Last synced: 2026-10-31 by the lcft-70 worker when merging `main` (through lcft-71, `inv_res`,
+census 13) into lcft-70 (`inv_inf`). Dashboard regenerated on the merged tree. Census 12 = 13 on
+`main` − 1 (lcft-70: `inv_inf`; Compatibility 3 → 2). Baseline 12. Soft 20 = 20 on `main` (lcft-70 adds no
 scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 13 | 3 | Reciprocity 9 · Compatibility 3 · InvariantMap.Basic 1 | n/a |
+| sorries (frontier) | 12 | 3 | Reciprocity 9 · Compatibility 2 · InvariantMap.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -249,6 +248,32 @@ it in continuation-passing form (`(h : ∀ (E : IntermediateField K (AlgebraicCl
 structures. Both callers then shrink to ~10 lines. Cross-module (touches lcft-58's proved decl), so
 it is a follow-up task, not an lcft-70 fix. A third caller (e.g. `inv_res` / `layerInv` squares)
 should trigger the refactor rather than a third copy.
+
+**Unscanned debt (duplicated proof boilerplate, lcft-58 → lcft-71).** Two in-proof blocks are now
+copied between `inv_eq_invUnramified_of_inf_eq` (`InvariantMap/Basic.lean`) and
+`inv_res_of_inf_eq` / `inv_res` (`Compatibility.lean`). `inv_inf` (lcft-70, merged alongside) carries
+its own copy of the overfield wiring (see the item above).
+- *The `Kₙ`-splitting `obtain`* (6 lines: a type-ascribed `obtain ⟨y, hy⟩ : … ∈ LinearMap.range …`,
+  then `rw [range_galoisUnitsMap_unramifiedCompositum]; exact ⟨x, rfl⟩`). **Reviewer-verified
+  one-liner** (scratch copy of `Compatibility.lean`, `lake env lean` with the lakefile options, no
+  new warnings): `obtain ⟨y, hy⟩ := (range_galoisUnitsMap_unramifiedCompositum K L).ge ⟨x, rfl⟩`.
+  The same replacement applies verbatim at the lcft-58 site. Not requested at lcft-71, because the
+  pattern copies the lcft-58 block that was approved. Apply it in the next task that touches either
+  decl (e.g. lcft-70 `inv_inf`).
+- *The compositum-of-two-subfields setup* (`f₁, f₂, C := f₁.fieldRange ⊔ f₂.fieldRange, g₁, g₂`,
+  two `Algebra` lets, four `IsScalarTower`s, `FiniteDimensional`, the four
+  `valuativeRelOfFinite`/`topologicalSpace`/`isNonarchimedeanLocalField_of_finite`/
+  `valuativeExtension_valuativeRelOfFinite` lines, and `hsup` via
+  `IntermediateField.sup_fieldRange_eq_top`). It is about 20 lines, in
+  `invUnramified_eq_of_galoisUnitsMap_eq` and `inv_res_of_inf_eq`. **Where the difficulty lies:**
+  the block installs *local* instances (`Algebra K' C`, `ValuativeRel C`, …) that later steps
+  consume, so it cannot just become a lemma. The retirement is a named
+  `LocalField.compositum (f₁ : A →ₐ[K] E) (f₂ : B →ₐ[K] E) : IntermediateField K E` with
+  `Algebra A`/`Algebra B` instances and the tower lemmas declared once, plus a
+  `theorem IsUnramified.compositum` packaging `IsUnramified.sup` + `sup_fieldRange_eq_top`. The
+  `ValuativeRel` on it stays a `let` (it is extended from a chosen base, and `valuativeRelOfFinite`
+  is not canonical), but that part is only four lines. This cross-node refactor is a follow-up
+  task, not an lcft-71 fix.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -7353,6 +7378,67 @@ reach `sorryAx`. Anchoring and naming are OK. A separate `#print axioms` on the 
 **Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@364c35a`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 18 → 14 (−4, InvariantMap.Basic 5 → 1). `annotations.json`: unchanged.
 
+### 2026-10-31 — task lcft-71-inv-res (review of `9573a7a`; verdict approve)
+
+**Scope.** Diff `main@364c35a...9573a7a` (one commit). Lean: `Compatibility.lean` only (+85/−2).
+- `LocalField.inv_res` (pinned; signature byte-unchanged) is proved. It splits `x` by `Kₙ` inside
+  `N = LKₙ` (`range_galoisUnitsMap_unramifiedCompositum`) and applies the new helper.
+- New helper `LocalField.inv_res_of_inf_eq`, anchored in `thm:inv-res`'s `\lean{}`. Given a
+  splitting datum `infl_{L→N} x = infl_{M→N} y` with `M / K` unramified, it builds the compositum
+  `C = K'M ⊆ N`. `C / K'` is unramified by `IsUnramified.sup`. Two passes of `galoisUnitsMap_comp`
+  give `infl_{L→N}(res x) = infl_{C→N}(map y)` over `K'`. The proof concludes with
+  `inv_eq_invUnramified_of_inf_eq` (over `K'`, then over `K`) and `invUnramified_galoisUnitsMap`.
+  This is exactly the blueprint sketch, with `N`, `M` general instead of `LKₙ`, `Kₙ`.
+- Blueprint: `thm:inv-res` gets `\leanok` (statement and proof), and its `\lean{}` list gains the
+  helper. `\uses{}` is unchanged and already covers every node used.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. Census 17 ≤ baseline 17. Anchoring and
+naming are OK. The own-module notices are all `declaration uses 'sorry'`, and there is no linter
+warning on the new code. `generate.py` leaves `SUMMARY.md` byte-identical. A scratch
+`#print axioms` on `inv_res`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq` and
+`invUnramified_galoisUnitsMap` gives `[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.** Statement faithfulness: PASS (`inv_res` is unchanged; `galoisUnitsMap K K' L L` is
+`res`; the helper's hypotheses are exactly the characterisation's splitting datum). Stack: PASS.
+Copying / Lubin–Tate: PASS. Genuineness: PASS (no sorried or over-strong dependency, and the
+unramified input `invUnramified_galoisUnitsMap` is the proved node-5 lemma). Quality: PASS. The
+proof has no `erw`, no `set_option` and no mid-proof `simp`, and every scalar tower is
+`IsScalarTower.of_algebraMap_eq`. The duplicated boilerplate is recorded as an unscanned item in the
+dashboard-mirror section, with a reviewer-verified one-liner for the `Kₙ`-splitting `obtain`.
+
+**Lesson (Part II candidate).** To pull an element out of a range equality
+`range f = range g` at `g x`, use `(h.ge ⟨x, rfl⟩ : ∃ y, f y = g x)`, i.e.
+`obtain ⟨y, hy⟩ := h.ge ⟨x, rfl⟩`. Don't restate the membership with a type ascription and
+`rw [h]`.
+
+**Debt added:** strict 0, soft 0 (scanned). Unscanned: the duplicated `Kₙ`-splitting and
+compositum blocks (see above). **Removed:** none. **Net delta vs `main@364c35a`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 18 → 17 (−1, Compatibility 4 → 3). `annotations.json`: unchanged (no
+new scanned marker).
+
+### 2026-10-31 — task lcft-71-inv-res (re-review after merging `main`; head `ed1bd6e`; verdict approve)
+
+**Scope.** The branch merged `main@475bf7a` (lcft-59) in `ed1bd6e`. The diff `main@475bf7a...ed1bd6e`
+is exactly the lcft-71 contribution reviewed above: `Compatibility.lean` (+85/−2), `\leanok` on
+`thm:inv-res`, `SUMMARY.md`, baseline 14 → 13, the task file and this ledger. The merge resolved
+only the generated/ratchet files (`SUMMARY.md`, `.sorry-baseline`, the mirror table). No Lean or
+blueprint hunk of lcft-59 was touched.
+
+**Gate.** Re-run by the reviewer on `ed1bd6e`: `LOCAL-CFT GATE PASS`. Census 13 ≤ baseline 13. The
+sweep covers 716 decls, 19 of which reach `sorryAx`. Anchoring and naming are OK. `generate.py`
+leaves `SUMMARY.md` byte-identical. A scratch `#print axioms` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for `inv_res`, `inv_res_of_inf_eq` and (from lcft-59)
+`isClassModule_units`.
+
+**Checks.** Every check is unchanged from the review above and passes: faithfulness, stack, copying,
+genuineness and quality. `inv_res`'s pinned signature is byte-identical to the scaffold. The
+mirror table was already synced to the merged state, and the re-check confirms it.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@475bf7a`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 14 → 13 (−1, Compatibility 4 → 3). The unscanned duplicated-boilerplate item
+(the `Kₙ`-splitting `obtain` and the compositum block) is still open and is carried to lcft-70
+(`inv_inf`). `annotations.json`: unchanged.
+
 ### 2026-10-31 — task lcft-70-inv-inf (review of `970d813`; verdict approve)
 
 **Scope.** Diff `main@364c35a...970d813` (one commit). Lean: `Compatibility.lean` only (+63/−2):
@@ -7553,3 +7639,14 @@ other Mathlib users, not a PR of one of our theorems.*
   candidates from the same diff: `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
   finiteDimensional_sup_fieldRange}` (`Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`).
 - **Status.** Not opened. Spotted in the lcft-58 review.
+
+### 2026-10-31 — task lcft-70-inv-inf (worker merge of `main` through lcft-71)
+
+**Scope.** Merged `main` (lcft-71 `inv_res`, census 13) into the approved lcft-70 branch. The only
+textual conflict was `TechDebt.md` (mirror header, the two unscanned-duplication items, and the
+ledger), resolved by keeping both sides. `Compatibility.lean` auto-merged. In `inv_inf`, the 6-line
+`Kₙ`-splitting `obtain` is replaced by the reviewer-verified one-liner
+`obtain ⟨y₀, hy₀⟩ := (range_galoisUnitsMap_unramifiedCompositum K L).ge ⟨x, rfl⟩`, as the lcft-71
+boilerplate item asks. Baseline 13 → 12, dashboard regenerated (Compatibility 3 → 2).
+
+**Debt added:** none. **Net delta vs `main`:** strict 0 → 0, soft 20 → 20. **Frontier:** 13 → 12.

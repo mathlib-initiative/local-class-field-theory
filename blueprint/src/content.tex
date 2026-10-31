@@ -1521,13 +1521,15 @@ $\inv_{L'/K}(\infl x)=\inv_{K_n/K}(y)$ by Theorem~\ref{thm:inv-characterization}
 
 \begin{theorem}[Invariants and restriction]
 \label{thm:inv-res}
-\lean{LocalField.inv_res}
+\lean{LocalField.inv_res, LocalField.inv_res_of_inf_eq}
+\leanok
 \uses{thm:inv-characterization, thm:inv-unramified-map, thm:galois-units-map-comp, thm:unramified-compositum, thm:finite-ext-local-field}
 For $K\subseteq K'\subseteq L$ with $L/K$ finite Galois and $x\in H^2(\Gal(L/K),L^\times)$,
 $\inv_{L/K'}(\res x) = [K':K]\cdot\inv_{L/K}(x)$, i.e.\
 $\inv_{L/K'}\circ\res = (\cdot[K':K])\circ\inv_{L/K}$ as maps to $\cyc{[L:K']}$.
 \end{theorem}
 \begin{proof}
+\leanok
 With $n=[L:K]$, $N=LK_n$ and $\infl_{L\to N}x = \infl_{K_n\to N}y$: restricting to $\Gal(N/K')$
 and using functoriality, $\infl_{L\to N}(\res x) = \infl_{K'K_n\to N}(\mathrm{map}_{K_n/K\to K'K_n/K'}\,y)$
 over the base $K'$; $K'K_n/K'$ is unramified and

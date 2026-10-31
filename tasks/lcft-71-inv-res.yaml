@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-71-inv-res
 title: "Node 6: inv is compatible with restriction (inv_{N/L} ∘ res = [L:K]·inv_{N/K})"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-11-extension-valuation
@@ -67,3 +67,10 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  Session (lcft-71 worker): proved `LocalField.inv_res` axiom-clean via the new helper
+  `LocalField.inv_res_of_inf_eq` (anchored in thm:inv-res): from a splitting datum
+  `infl_{L→N} x = infl_{M→N} y` over K, build the unramified compositum C = K'M ⊆ N
+  (`IsUnramified.sup`), show `infl_{L→N}(res x) = infl_{C→N}(map y)` over K' by
+  `galoisUnitsMap_comp`, and conclude by `inv_eq_invUnramified_of_inf_eq` (twice) and
+  `invUnramified_galoisUnitsMap`. The main theorem instantiates with N = LKₙ. Census 18 -> 17.
+  No new debt. Blueprint thm:inv-res marked \leanok (statement + proof).
