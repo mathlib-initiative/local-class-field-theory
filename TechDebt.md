@@ -36,19 +36,19 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-72 re-review of revision 4 `709d3a1` (on top
-of the reviewer ledger commit `a92fd5f` and the worker's merge `19be492` of `main@5686b7f`,
-through lcft-92, census 6; `main` has not moved since, so the merge is a fast-forward). The
-reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the dashboard:
-byte-identical, worktree clean. Census 4 = 6 on `main@5686b7f` − 2 (lcft-72: `layerInv_inf`,
-`layerInv_res`; Compatibility 2 → 0). Baseline 4. Soft 20 = 20 on `main` + 0; strict 0. The
-reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `709d3a1`: 20 soft sites under 15 keys, no unannotated site, no orphan
-key, and 3 `removable:false` keys covering 4 sites. Every row below was re-checked against the
-regenerated `SUMMARY.md`. Modules scanned: 17 (root aggregator + 16 content modules; 1 carries
-sorries). Unscanned: the lcft-72 `@ValuativeExtension`-ascription item is retired (revision 4
-`709d3a1`, reviewer-confirmed). Every unscanned item opened during lcft-72 is now retired; only
-the not-requested fixed-field-telescope design follow-up stays open (below).*
+*Last synced: 2026-10-31 by the reviewer at the lcft-80 review of `7b44d1c`. This is one worker
+commit directly on `main@f8fa7ff` (through lcft-72, census 4); `main` has not moved, so the merge
+is a fast-forward. The contribution changes no Lean file: it certifies node 7 and marks it
+`\leanok`. The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the
+dashboard: byte-identical, worktree clean. Census 4 = 4 on `main@f8fa7ff` + 0 (node 7 had no
+sorries). Baseline 4. Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran the site↔key
+audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on `7b44d1c`: 20 soft
+sites under 15 keys, no unannotated site, no orphan key, and 3 `removable:false` keys covering 4
+sites. Every row below was re-checked against the regenerated `SUMMARY.md`. Modules scanned: 17
+(root aggregator + 16 content modules; 1 carries sorries). Unscanned: this contribution retires
+the broken PDF blueprint build (`\Tr` undefined since lcft-52 `17a71f6`; reviewer-verified with
+`latexmk`). No unscanned item is open. Only the not-requested fixed-field-telescope design
+follow-up stays open (below).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -618,7 +618,13 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
 2. Prove in blueprint-dependency order; keep every intermediate green.
 3. **Before merge, the reviewer runs the gate** (build green · sorry census non-increasing ·
    axiom-clean on every sorry-free decl · blueprint-anchored · Mathlib-naming lint) and
-   **regenerates the dashboard** (`python3 dashboard/generate.py`).
+   **regenerates the dashboard** (`python3 dashboard/generate.py`). **If the diff touches
+   `blueprint/src/`, the reviewer also builds the PDF blueprint** from a `/tmp` copy
+   (`latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`). The final-pass `print.log`
+   must have no undefined control sequence and no undefined reference; `macros/print.tex` turns
+   every `\uses{}` label into an invisible `\ref`, so this also checks the DAG edges. The gate
+   does not compile the blueprint. An undefined `\Tr` from lcft-52 broke the PDF on `main` for
+   39 merges, until lcft-80 found it.
 4. The reviewer reads CFT_clean's `TechDebt.md` for the technique when a debt resembles one solved
    there, records any *new* debt this contribution introduces (with its reason, in
    `annotations.json` and — if it taught us something — Part II), and appends a dated Part III log
@@ -8996,6 +9002,128 @@ retired; the not-requested fixed-field-telescope design follow-up stays open. **
 
 ---
 
+### 2026-10-31 — task lcft-80-formation-module (review of `7b44d1c`; verdict approve)
+
+**Scope.** There is one worker commit, `7b44d1c`, directly on `main@f8fa7ff`; the merge base is
+`main`, and `main` has not moved. This is a certification task. Node 7 (`LocalField.formationModule`,
+`LocalField.isClassFormation`) had no sorries of its own at filing, and both of its dependencies
+(lcft-60, lcft-72) have landed and are `complete`.
+- `git diff origin/main...HEAD` touches three files:
+  - `blueprint/src/content.tex` (+6): `\leanok` on `def:local-formation-module`, and `\leanok` on
+    `thm:is-class-formation` plus a new one-line proof environment that also carries `\leanok`;
+  - `blueprint/src/macros/common.tex` (+1): `\newcommand{\Tr}{\operatorname{Tr}}`;
+  - the task file: `status: complete` and the notes.
+- No Lean file changes, and neither do `SUMMARY.md`, the baseline or `annotations.json`.
+  `FormationModule.lean` is unchanged since the lcft-01 scaffold `60ae535`.
+- The worker reports that the blueprint edits were already in the worktree, uncommitted, when its
+  session started. It checked and committed them, so they were reviewed like any other diff.
+
+**Gate.** Re-run in full on `7b44d1c`, detached because it outlasts the 600 s tool limit:
+`LOCAL-CFT GATE PASS`. The sweep alone took about 11 minutes, in line with the worker's 680 s.
+- Build green (5163 jobs); census 4 ≤ baseline 4; the dashboard is fresh and agrees (4);
+  aggregator OK.
+- `AXIOM SWEEP PASS — 758 project decls scanned, 4 use sorryAx`: the four sorried `Reciprocity`
+  declarations (node 8, lcft-90/94).
+- Anchoring and naming OK. 4 own-module notices, all `declaration uses 'sorry'` (`Reciprocity`
+  L47, L59, L640, L645).
+- `generate.py` leaves `SUMMARY.md` byte-identical and the worktree clean.
+
+**Independent axiom check.** A scratch file in `/tmp`, run with `lake env lean` from the
+worktree, applies `Lean.collectAxioms` to each constant (rc 0). Every constant below gets
+`[propext, Classical.choice, Quot.sound]`:
+- the two node-7 declarations, `formationModule` and `isClassFormation`;
+- the spine they assemble: `layerInv`, `layerInv_inf`, `layerInv_res`, `inv`, `inv_inf`, `inv_res`,
+  `invUnramified` and `SeparableClosure.{unitsRep, layerCohH2UnitsIso, layerIndex_ne_zero,
+  isZero_layerCohH1_unitsRep}`;
+- the two hard nodes: `range_inf_unramifiedOfDegree_eq` (every class is split by an unramified
+  extension) and `IsUnramified.tateTrivial_integerUnits` (units are cohomologically trivial).
+
+The same file shows that the instance on `Gal(SeparableClosure ℚ/ℚ)` is
+`krullTopology ℚ (SeparableClosure ℚ)`, by `rfl`. So `OpenSubgroup G_K` is the profinite notion
+that `FormationModule` quantifies over.
+
+Non-vacuity: Mathlib has `instance : IsNonarchimedeanLocalField ℚ_[p]`
+(`Mathlib/NumberTheory/Padics/LocalField.lean:25`). The reviewer did not compile the instantiation
+at `ℚ_[p]`. That module has no prebuilt `.olean` in the shared CFT_clean tree, and building it
+would write outside the worktree.
+
+**Blueprint build.** Copies of `blueprint/src` in `/tmp`, built with
+`latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`:
+- `main@f8fa7ff`: exit 12, `! Undefined control sequence.` at `l.1272 …$x\mapsto\Tr`, and no PDF.
+  That line is in lcft-52's proof of `thm:exists-tateTrivial-units-subgroup` (L1272–1274),
+  introduced in `17a71f6`; `main` has taken 39 merges since.
+- `7b44d1c`: exit 0, PDF written. The final-pass `print.log` has no undefined control sequence
+  and no undefined reference, only the cosmetic `OMS/cmtt` font-shape substitutions. Because
+  `macros/print.tex` turns every `\uses{}` label into an invisible `\ref`, this also validates
+  every DAG edge.
+- Nothing else defines `\Tr`: no package loaded by `print.tex` or `web.tex` provides it, so the
+  `\newcommand` cannot clash. `web.tex` inputs the same `macros/common.tex`. The web (plasTeX)
+  build was not run, because `plastex` and `leanblueprint` are not installed on this box.
+
+**Checks.**
+- Faithfulness: PASS. No Lean statement changed.
+  - `formationModule : FormationModule (SeparableClosure.unitsRep K)` fills the five fields of
+    CFT_clean's `FormationModule` (`Axioms.lean:113–147`). The fillers are exactly the `\uses{}`
+    of `def:local-formation-module`, over `unitsRep K` (`def:units-rep`):
+
+    | field | filled by | node |
+    |---|---|---|
+    | `inv` | `layerInv K` | `def:layer-inv` |
+    | `index_ne_zero` | `layerIndex_ne_zero K` | `thm:layer-index` |
+    | `h1_trivial` | `isZero_layerCohH1_unitsRep K` | `thm:layer-h1-zero` |
+    | `inf_square` | `layerInv_inf K` | `thm:layer-inv-inf` |
+    | `res_square` | `layerInv_res K` | `thm:layer-inv-res` |
+
+    Every used node is `\leanok`.
+  - `isClassFormation := ⟨formationModule K⟩` has type `IsClassFormation (unitsRep K)`, which
+    unfolds to `Nonempty (FormationModule …)`. That is the node's "`(G_K, (Kˢᵉᵖ)ˣ)` is a class
+    formation", and the new proof sentence says exactly that.
+- `\leanok` conventions: PASS.
+  - None of the 38 definitions in `content.tex` has a proof environment, so the statement-only
+    `\leanok` on `def:local-formation-module` is consistent.
+  - A theorem or corollary may carry `\leanok` on the statement alone (13 existing nodes do) or
+    on a proof as well. The worker's new proof environment is accurate either way.
+- Stack: PASS. The node uses CFT_clean's profinite `FormationModule`/`IsClassFormation` over
+  `layerCohH2`/`layerCohH1`/`layerInf`/`layerRes`/`cyclicIncl`/`cyclicMul`/`layerIndex`. Mathlib's
+  finite-`G` Tate cohomology does not appear.
+- Copying: PASS. The diff has no code, only a one-line blueprint proof and a macro.
+- Genuineness: PASS (see the axiom check above). The assembly adds no hypothesis: the fields are
+  the dependency theorems applied as they are, and the kernel checks their shapes.
+- Quality: PASS.
+  - `FormationModule.lean` is unchanged. It has a module docstring, docstrings on both public
+    declarations and the `-- blueprint:` comments. Its longest line is 98 characters, it has no
+    trailing whitespace and it carries no debt marker.
+  - `git diff --check` is clean. The `\Tr` macro follows the file's `\operatorname` style
+    (`\Nm`, `\Frob`, `\inv`).
+- Scope: the macro lies outside node 7. It is accepted: it is one line, it repairs a real build
+  break that the worker found while certifying, and the task notes record it.
+- Task file: valid YAML, `status: complete`. The notes match the diff and the reviewer's
+  measurements.
+
+**Annotation audit** (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`, on
+`7b44d1c`): 20 soft sites under 15 keys, no unannotated site, no orphan key, and 3
+`removable:false` keys covering 4 sites. There is no strict marker anywhere and no site in
+`FormationModule`. `annotations.json` needs no change.
+
+**Lesson.** No gate step compiles the blueprint: `blueprint_anchor.py` only matches `\lean{}`
+names against sorried declarations. An undefined macro therefore reached `main` in lcft-52 and
+survived 39 merges and every review in between. Two changes follow:
+- Part I §3 now asks the reviewer to build the PDF from a `/tmp` copy whenever `blueprint/src/`
+  changes (about a second here).
+- Part IV records the gate follow-up that would make the check mechanical.
+
+A certification task that changes no Lean is still worth a full review. The `\leanok` it adds is
+the dashboard-invisible claim, so check it against `#print axioms` on the whole spine, not only
+the two assembly declarations.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). **Removed:** one unscanned item, the broken
+PDF blueprint build (`\Tr` undefined since lcft-52). **Net delta vs `main@f8fa7ff`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 4 → 4. The change is 0 because this is a certification and node 7
+had no sorries. **Milestone:** node 7 is `\leanok`, and `(G_K, (Kˢᵉᵖ)ˣ)` is a class formation,
+axiom-clean. `annotations.json`: unchanged.
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -9151,3 +9279,21 @@ other Mathlib users, not a PR of one of our theorems.*
   candidates from the same diff: `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
   finiteDimensional_sup_fieldRange}` (`Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`).
 - **Status.** Not opened. Spotted in the lcft-58 review.
+
+### Repo-internal follow-up (not Mathlib): compile the PDF blueprint in the gate *(lcft-80 review)*
+
+- **Change.** Add a step to `scripts/local-cft-gate.sh` after step (4):
+  - copy `blueprint/src` to a `mktemp -d` directory, so the build output never touches the tree;
+  - run `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex` there;
+  - fail on a non-zero exit, or on any `undefined` line in the final `print.log` other than
+    `LaTeX Font Warning: Font shape …`;
+  - print a notice and skip the step when `latexmk` is not on `PATH`.
+
+  Both builds measured at the lcft-80 review took about a second together.
+- **Why.** No gate step reads the `.tex` as TeX. `blueprint_anchor.py` matches `\lean{}` names
+  textually, so an undefined macro, or a `\uses{}`/`\ref` to a missing label, passes the gate.
+  lcft-52's `\Tr_{L/K}` (`content.tex` L1272–1274, `17a71f6`) left `main`'s PDF build broken for
+  39 merges, until lcft-80 added the macro.
+- **Retires here.** The manual reviewer step added to Part I §3.
+- **Status.** Open. The gate script is outside the reviewer's write scope, so this needs an
+  infrastructure task.
