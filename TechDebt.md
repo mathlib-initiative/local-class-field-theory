@@ -36,9 +36,10 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-55 worker at the merge of local `main` = `0bdfa1e` (through
-lcft-40, census 25) into the approved lcft-55 branch `998d523` (census 26); dashboard regenerated on
-the merged tree. Census 24 = 25 on `main` − 1 (lcft-55: `natCard_H2_units_dvd`;
+*Last synced: 2026-10-31 by the reviewer at the post-merge re-review of lcft-55 branch head
+`1202d29` (worker merge of local `main` = `0bdfa1e`, through lcft-40, census 25, into the approved
+lcft-55 branch `998d523`); dashboard regenerated on the merged tree, byte-identical to the committed
+`SUMMARY.md`. Census 24 = 25 on `main` − 1 (lcft-55: `natCard_H2_units_dvd`;
 `InvariantMap.Order` 1 → 0, so the module is now sorry-free). Baseline 24. Soft 19 = 19 on `main` +
 0. Modules scanned: 17 (root aggregator + 16 content modules; 4 carry sorries).*
 
@@ -6855,6 +6856,28 @@ entries, then lcft-55's).
 
 **Debt added by the merge:** none. **Removed:** none. **Net delta vs `main@0bdfa1e`:** strict 0 → 0,
 soft 19 → 19. **Frontier:** 25 → 24 (−1, lcft-55, `InvariantMap.Order` 1 → 0).
+
+### 2026-10-31 — task lcft-55-h2-card-dvd, post-merge re-review (reviewer; verdict approve)
+
+**Scope.** Branch head `1202d29` = worker merge of `main@0bdfa1e` into the approved `998d523`.
+`origin/main` is an ancestor of the head. The Lean diff against `main` is unchanged from the approved
+`7223c7a`: `InvariantMap/Order.lean` only (proof of `natCard_H2_units_dvd`, the proved helper
+`natCard_H2_quotientToInvariants_units_of_isCyclic`, two imports, the `omit … in`). Merge conflicts
+were confined to `scripts/.sorry-baseline`, `dashboard/SUMMARY.md`, and this file; all three were
+re-derived, not hand-edited.
+
+**Gate.** Re-run on the merged tree: `LOCAL-CFT GATE PASS` (638 decls swept, 34 reach `sorryAx`;
+census 24 ≤ baseline 24; anchoring and naming OK; 23 standard-linter notices). `#print axioms` on
+the merged tree gives `[propext, Classical.choice, Quot.sound]` for both lcft-55 decls.
+`generate.py` leaves `SUMMARY.md` byte-identical. `sorry_census.py` total 24 matches the baseline.
+
+**Checks (all PASS, same as the pre-merge review).** The statement is the pinned node. The `omit`
+only drops `L`'s unused valuative instances, and `K` keeps its local-field hypotheses, which the
+cyclic case needs. There are still no callers outside `Order.lean`. The stack is unchanged. There is
+no copying. The proof is genuine. Quality is unchanged.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@0bdfa1e`:** strict 0 → 0, soft 19 → 19.
+**Frontier:** 25 → 24 (−1). `annotations.json` is unchanged: lcft-55 adds no marker.
 
 ---
 
