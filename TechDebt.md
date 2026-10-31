@@ -36,11 +36,11 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-25 worker at its third merge of local `main` (`f41b018`,
-through lcft-53, census 34) into the approved lcft-25 branch `d172d19`; dashboard regenerated on the
-merged tree. Census 29 = 34 on `main` − 5 (lcft-25, Unramified.MaximalUnramified 5 → 0). Baseline
-tightened to 29. Soft 17 = 17 on `main` + 0. Modules scanned: 17 (root aggregator + 16 content
-modules; 6 carry sorries).*
+*Last synced: 2026-10-30 by the lcft-25 reviewer at the re-review of `588a104` (the worker's third
+merge of local `main` = `f41b018`, through lcft-53, census 34, into the approved lcft-25 branch
+`d172d19`); dashboard regenerated on the merged tree, byte-identical. Census 29 = 34 on `main` − 5
+(lcft-25, Unramified.MaximalUnramified 5 → 0). Baseline 29. Soft 17 = 17 on `main` + 0. Modules
+scanned: 17 (root aggregator + 16 content modules; 6 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -6162,6 +6162,41 @@ re-synced, both Part III log sides kept, main's lcft-53 entries first), `dashboa
 **Gate.** `LOCAL-CFT GATE PASS` on the merged tree; census 29 ≤ baseline 29; axiom sweep 618 decls, 38 reach `sorryAx`; 27 standard-linter notices, all `declaration uses 'sorry'`.
 **Debt.** Added by the merge: none. Removed: none. **Net delta vs `main@f41b018`:** strict 0 → 0,
 soft 17 → 17. **Frontier:** 34 → 29 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
+
+
+### 2026-10-30 — task lcft-25-max-unramified, re-review after the merge of `main` = `f41b018` (verdict approve)
+
+**Scope.** Branch head `588a104`, the worker's third merge of local `main` (`f41b018`, lcft-53) into
+the approved lcft-25 branch `d172d19`. `origin/main` (`47e25eb`) is stale: it does not yet contain
+lcft-53. So `git diff origin/main...HEAD` also shows lcft-53's `InvariantMap/Order.lean` and its
+task file. The reviewed diff is `git diff main HEAD`, which contains exactly the lcft-25
+contribution plus its ledger. Checks:
+- `git diff 21695da HEAD -- LocalClassFieldTheory/Unramified/` is empty. The Lean is the approved
+  revision 2, untouched by every merge since.
+- `git diff f41b018 30a698b` touches only lcft-25's files: `MaximalUnramified.lean`, its two
+  blueprint nodes, the task file, the baseline, `SUMMARY.md` and `TechDebt.md`.
+- `annotations.json` is unchanged against `main` and parses.
+
+**Gate.** The reviewer re-ran the gate on `588a104` and got `LOCAL-CFT GATE PASS`. The axiom
+sweep covered 618 decls, of which 38 reach `sorryAx`. Census 29 ≤ baseline 29. Anchoring and naming
+are OK. There are 27 standard-linter notices, all `declaration uses 'sorry'`. Scratch
+`#print axioms` gives `[propext, Classical.choice, Quot.sound]` for
+`galMaximalUnramifiedEquivZHat_frobenius`, `frobeniusMaximalUnramified_apply`,
+`frobeniusMaximalUnramified_ne_one`, `isGalois_maximalUnramified` and `maximalUnramified`, so the
+`\leanok` on `def:max-unramified` and `thm:gal-max-unramified` still holds. `generate.py` leaves
+`SUMMARY.md` byte-identical, and the mirror above is re-synced to it.
+
+**Checks.** Statement faithfulness: PASS (unchanged; the `ofAdd (1 : ℤ)` pin was authorised at
+the lcft-25 review). Stack: n/a (node 1 has no cohomology). Copying: PASS. Genuineness: PASS.
+Quality: PASS. The optional follow-up still stands: factor the four-line local-field-structure
+block (`valuativeRelOfFinite` / `ValuativeRel.topologicalSpace` /
+`isNonarchimedeanLocalField_of_finite` / `valuativeExtension_valuativeRelOfFinite`). lcft-25's code
+in `Unramified/MaximalUnramified.lean` repeats it seven times, for `n` and for `m`. It could be
+replaced by a single helper that bundles the canonical structure on `Kₙ`, with no new
+`local instance` seam.
+
+**Debt.** Added: 0. Removed: 0. **Net delta vs `main@f41b018`:** strict 0 → 0, soft 17 → 17.
+**Frontier:** 34 → 29 (−5, all lcft-25, `Unramified.MaximalUnramified` 5 → 0).
 
 ---
 
