@@ -299,7 +299,8 @@ end Split
 
 /-- Valuative extensions compose in towers `A → B → C`. -/
 -- blueprint: thm:inv-characterization
-theorem _root_.ValuativeExtension.trans (A B C : Type*) [Field A] [Field B] [Field C]
+theorem _root_.ValuativeExtension.trans (A B C : Type*) [CommSemiring A] [CommSemiring B]
+    [Semiring C]
     [ValuativeRel A] [ValuativeRel B] [ValuativeRel C] [Algebra A B] [Algebra B C] [Algebra A C]
     [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
     ValuativeExtension A C :=
@@ -307,9 +308,9 @@ theorem _root_.ValuativeExtension.trans (A B C : Type*) [Field A] [Field B] [Fie
     rw [IsScalarTower.algebraMap_apply A B C, IsScalarTower.algebraMap_apply A B C b,
       ValuativeExtension.vle_iff_vle, ValuativeExtension.vle_iff_vle]⟩
 
-/-- A field with a valuative relation is a valuative extension of itself. -/
+/-- A ring with a valuative relation is a valuative extension of itself. -/
 -- blueprint: thm:inv-characterization
-theorem _root_.ValuativeExtension.refl (A : Type*) [Field A] [ValuativeRel A] :
+instance _root_.ValuativeExtension.refl (A : Type*) [CommSemiring A] [ValuativeRel A] :
     ValuativeExtension A A :=
   ⟨fun _ _ => Iff.rfl⟩
 
@@ -332,7 +333,7 @@ theorem _root_.IntermediateField.isGalois_sup_fieldRange {F A B E : Type*} [Fiel
     (f : A →ₐ[F] E) (g : B →ₐ[F] E) : IsGalois F ↥(f.fieldRange ⊔ g.fieldRange) := by
   have := IsGalois.of_algEquiv f.equivFieldRange
   have := IsGalois.of_algEquiv g.equivFieldRange
-  exact {}
+  infer_instance
 
 /-- The compositum of the images of two finite extensions is finite. -/
 -- blueprint: thm:inv-characterization
@@ -432,11 +433,7 @@ theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensi
       y := by
     rw [LinearEquiv.symm_apply_eq]
     exact Subtype.ext hxy
-  have : invOfRangeEq L N hM hdeg hrange x =
-      AddEquiv.addSubgroupCongr (congrArg cyclicTarget hdeg) (invUnramified K M hM y) := by
-    rw [← hy]
-    rfl
-  rw [this]
+  rw [← hy]
   rfl
 
 /-- The compositum `N = L Kₙ`, `n = [L : K]`, inside the algebraic closure of `L`: the auxiliary
@@ -479,7 +476,7 @@ instance finiteDimensional : FiniteDimensional K (unramifiedCompositum K L) := b
 instance isGalois [IsGalois K L] : IsGalois K (unramifiedCompositum K L) := by
   have := IsGalois.of_algEquiv (IsScalarTower.toAlgHom K L (AlgebraicClosure L)).equivFieldRange
   unfold unramifiedCompositum
-  exact {}
+  infer_instance
 
 end unramifiedCompositum
 
@@ -580,7 +577,6 @@ theorem invUnramified_eq_of_galoisUnitsMap_eq {M₁ M₂ : Type} [Field M₁] [V
   have := isNonarchimedeanLocalField_of_finite M₁ C
   have := valuativeExtension_valuativeRelOfFinite M₁ C
   have : ValuativeExtension K C := ValuativeExtension.trans K M₁ C
-  have : ValuativeExtension K K := ValuativeExtension.refl K
   -- `C / M₁` is unramified (base change of `M₂ / K`), hence so is `C / K`
   have hsup : (IsScalarTower.toAlgHom K M₁ C).fieldRange ⊔
       (IsScalarTower.toAlgHom K M₂ C).fieldRange = ⊤ :=
@@ -627,10 +623,9 @@ theorem inv_eq_invUnramified_of_inf_eq (hM : IsUnramified K M)
         (unramifiedCompositum K L) 2).hom := by
     rw [range_galoisUnitsMap_unramifiedCompositum]
     exact ⟨x, rfl⟩
-  refine ((coe_invOfRangeEq_apply L (unramifiedCompositum K L) hKn
+  refine (coe_invOfRangeEq_apply L (unramifiedCompositum K L) hKn
     (finrank_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne')
-    (range_galoisUnitsMap_unramifiedCompositum K L) x y₀ hy₀.symm :) :
-      (inv K L x : QModZ) = _).trans ?_
+    (range_galoisUnitsMap_unramifiedCompositum K L) x y₀ hy₀.symm).trans ?_
   -- a common finite Galois extension `E ⊇ N, LKₙ` of `K`, compatibly over `L`
   have : FiniteDimensional L (unramifiedCompositum K L) :=
     Module.Finite.of_restrictScalars_finite K L _
