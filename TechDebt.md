@@ -36,18 +36,19 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-72 post-merge re-review of `19be492` (the
-worker's merge of `main@5686b7f`, through lcft-92, census 6, into lcft-72 revision 3 `c20a79c`).
-The reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the dashboard:
+*Last synced: 2026-10-31 by the reviewer at the lcft-72 re-review of revision 4 `709d3a1` (on top
+of the reviewer ledger commit `a92fd5f` and the worker's merge `19be492` of `main@5686b7f`,
+through lcft-92, census 6; `main` has not moved since, so the merge is a fast-forward). The
+reviewer re-ran the full gate (`LOCAL-CFT GATE PASS`) and regenerated the dashboard:
 byte-identical, worktree clean. Census 4 = 6 on `main@5686b7f` − 2 (lcft-72: `layerInv_inf`,
 `layerInv_res`; Compatibility 2 → 0). Baseline 4. Soft 20 = 20 on `main` + 0; strict 0. The
-reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl`) on `19be492`:
-20 soft sites under 15 keys, no unannotated site, no orphan key, and 3 `removable:false` keys
-covering 4 sites. The worker's merge-time re-sync of this table was checked row by row against the
-regenerated `SUMMARY.md` and is correct. Modules scanned: 17 (root aggregator + 16 content
-modules; 1 carries sorries). Unscanned: the lcft-72 dead-`have` item is retired (revision 3
-`c20a79c`, reviewer-confirmed); one new lcft-72 item (a positional `@ValuativeExtension`
-ascription in `layerInv_res`) is open and sent back (below).*
+reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `709d3a1`: 20 soft sites under 15 keys, no unannotated site, no orphan
+key, and 3 `removable:false` keys covering 4 sites. Every row below was re-checked against the
+regenerated `SUMMARY.md`. Modules scanned: 17 (root aggregator + 16 content modules; 1 carries
+sorries). Unscanned: the lcft-72 `@ValuativeExtension`-ascription item is retired (revision 4
+`709d3a1`, reviewer-confirmed). Every unscanned item opened during lcft-72 is now retired; only
+the not-requested fixed-field-telescope design follow-up stays open (below).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -66,8 +67,8 @@ ascription in `layerInv_res`) is open and sent back (below).*
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
-independently on `19be492`. Both got the same result. The most recently retired items
-(lcft-93, lcft-72, lcft-91) are listed first:
+independently on `19be492` and again on `709d3a1`. All runs got the same result. The most
+recently retired items (lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -262,18 +263,31 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
-**Unscanned debt (a positional `@ValuativeExtension` ascription, lcft-72): open, sent back at the
-post-merge re-review of `19be492`.** All five earlier lcft-72 reviews missed it. The `acc1726`
-review measured only the `▸` alternative, and it recorded the `@` form as "the right shape".
-- *Open:* `LocalClassFieldTheory.Compatibility` · `layerInv_res`, lines 325–333, the block
-  proving `ValuativeExtension F_U F_V`. It states
+**Unscanned debt (a positional `@ValuativeExtension` ascription, lcft-72): retired in revision 4
+`709d3a1`; reviewer-confirmed at the re-review of `709d3a1`.** Found at the post-merge re-review
+of `19be492`. All five earlier lcft-72 reviews missed it. The `acc1726` review measured only the
+`▸` alternative, and it recorded the `@` form as "the right shape".
+- *Retired:* `LocalClassFieldTheory.Compatibility` · `layerInv_res`, then lines 325–333, the
+  block proving `ValuativeExtension F_U F_V`. It stated
   `h : @ValuativeExtension F_U F_V _ _ _ (valuativeRelOfFinite F_U F_V) _` with five positional
-  placeholders, then runs `rw [hRV] at h` and `exact h`. The `@` hard-codes the arity and order of
+  placeholders, then ran `rw [hRV] at h` and `exact h`. The `@` hard-coded the arity and order of
   Mathlib's 7-binder class (`A B [CommSemiring A] [Semiring B] [ValuativeRel A] [ValuativeRel B]
-  [Algebra A B]`), so any upstream generalisation of the class breaks it. It is also not needed:
-  `letI` *inlines* its value, so `valuativeExtension_valuativeRelOfFinite F_U F_V` already has
-  exactly that type.
-- **Reviewer-verified replacement** (scratch copy, lakefile options, rc 0, no warnings):
+  [Algebra A B]`), so any upstream generalisation of the class would have broken it. It was also
+  not needed: `letI` *inlines* its value, so `valuativeExtension_valuativeRelOfFinite F_U F_V`
+  already has exactly that type.
+- **Reviewer confirmation at `709d3a1`.** Revision 4 applied the replacement below verbatim (now
+  L325–330: the enclosing `have` plus the four lines); `git diff a92fd5f 709d3a1` touches only
+  this block and the task notes. In sequential scratch copies from `/tmp` with the lakefile
+  options, the HEAD copy compiles with rc 0 and no warnings, and `#print axioms` on `layerInv`,
+  `coe_layerInv_apply`, `layerInv_inf`, `layerInv_res`, `inv_inf` and `inv_res` (and, against
+  the built tree, `formationModule` and `isClassFormation`) is `[propext, Classical.choice,
+  Quot.sound]`. `#count_heartbeats` on `layerInv_res` is 160,422 at HEAD against 163,650 for a
+  same-session control copy of `a92fd5f` (−3,228). Besides the `← hRV` control recorded below,
+  a bare `exact h` in place of `rwa [hRV] at h` fails at L330 with the instance mismatch, because
+  `h` carries `valuativeRelOfFinite F_U F_V`. So the scratch elaborates the block, and the
+  rewrite is load-bearing. **Lesson:** Part II "Moving a Prop-valued class across an equality
+  of instances".
+- **Reviewer-verified replacement, as landed** (scratch copy, lakefile options, rc 0, no warnings):
   ```lean
     have h := valuativeExtension_valuativeRelOfFinite
       (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
@@ -287,8 +301,9 @@ review measured only the `▸` alternative, and it recorded the `@` form as "the
   (`rwa [← hRV] at h`) fails with "did not find an occurrence of the pattern", which shows the
   scratch elaborates the block. `rwa` alone, keeping the `@` ascription, also compiles. The
   ascription is the part that matters.
-- Sent back (lcft-72 `request_changes`). This is the only open lcft-72 item. The reviewer
-  re-audited the whole contribution at `19be492`, and nothing else is outstanding.
+- Sent back (lcft-72 `request_changes` at `19be492`) and applied verbatim in `709d3a1`. No
+  lcft-72 item is open any more, apart from the not-requested fixed-field-telescope design
+  follow-up recorded below.
 
 **Unscanned debt (a dead instance `have`, lcft-72): retired in revision 3 `c20a79c`;
 reviewer-confirmed at the post-merge re-review of `19be492`.** Found at the post-merge re-review
@@ -348,7 +363,7 @@ The reviewer re-verified them at `b06a82d`: full gate PASS, no warnings, and scr
   `isNonarchimedeanLocalField_of_finite`, `isGalois_fixedField_of_normal`) is spelled out four
   times in `Compatibility.lean`: in the body of `layerInv`, in the statement of
   `coe_layerInv_apply`, and in the proofs of `layerInv_inf` and `layerInv_res` (the last two add
-  `W` lines). Still open at `0a4130c`. This is not the lcft-70
+  `W` lines). Still open at `709d3a1`. This is not the lcft-70
   overfield wiring below; it is a separate pattern. **Where the difficulty lies:** the relation on
   `F_U` is the *chosen* `valuativeRelOfFinite K F_U`. A global instance on `↥(fixedField ↑U)` would
   be non-canonical: it would form a diamond with any relation Mathlib later gives intermediate
@@ -1339,9 +1354,11 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     verdict needs `rc=0`.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
-  setup before reaching for the option. Figures re-measured by the reviewer on `19be492`:
-  - `layerInv_res`: 163,650, about 82% of the budget. It was 171,119 before revision 3 deleted
-    the dead `have`, and it is 160,978 with the open `@ValuativeExtension` fix applied.
+  setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
+  a same-session control copy of `a92fd5f`:
+  - `layerInv_res`: 160,422, about 80% of the budget. It was 171,119 before revision 3 deleted
+    the dead `have`, and 163,650 before revision 4 dropped the `@ValuativeExtension` ascription
+    (the control reproduced the `19be492` figure of 163,650 exactly).
   - `layerInv_inf`: 117,305.
   - `coe_layerInv_apply`: 37,220.
   - Counts of the same code drift by a few hundred heartbeats between sessions. For the
@@ -1357,7 +1374,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   - When `foo`'s statement is `letI := R₁; C A L`, its type is already `@C … R₁ …`, because
     `letI` inlines its value. So `have h := foo args` followed by `rwa [hR] at h` is enough, and
     the explicit-argument call is what pins the structure.
-  - Measured in `layerInv_res`: 7 lines become 4 and the proof costs 2.7k fewer heartbeats.
+  - Measured in `layerInv_res` (landed in revision 4 `709d3a1`): 7 lines become 4, and the proof
+    costs about 3.2k fewer heartbeats (163,650 → 160,422 against a same-session control).
 
 ### respectTransparency & reducibility seams
 
@@ -8896,6 +8914,85 @@ ascription), sent back. **Removed:** the unscanned dead-`have` item, now reviewe
 **Net delta vs `main@5686b7f`:** strict 0 → 0, soft 20 → 20. **Frontier:** 6 → 4 (−2,
 Compatibility 2 → 0). `annotations.json`: unchanged (net 0 keys vs `main`; no scanned marker was
 touched).
+
+### 2026-10-31 — task lcft-72-layer-inv-squares (re-review of revision 4 `709d3a1`; verdict approve)
+
+**Scope.** The head `709d3a1` is revision 4, on top of the reviewer's ledger commit `a92fd5f` and
+the worker's merge `19be492` of `main@5686b7f`. `main` has not moved: `main@5686b7f` is an
+ancestor of the head, so the merge is a fast-forward. The `19be492` convergence note named one
+outstanding item. The reviewer checked that patch, re-ran the whole gate, and re-checked the
+contribution's statements against `main`.
+- `git diff a92fd5f 709d3a1` touches only `Compatibility.lean` (the 7 → 4-line block in
+  `layerInv_res`, now L325–330) and the task file (the Revision 4 note). The worker left the
+  signatures, `content.tex`, `annotations.json`, the baseline and this ledger untouched.
+- Against `main`, the branch still changes exactly `Compatibility.lean`, `content.tex` (the three
+  lcft-72 nodes), `SUMMARY.md`, the baseline (6 → 4), the task file, this ledger and
+  `annotations.json` (the earlier re-key of three keys; net 0 keys).
+
+**Gate.** Re-run in full on `709d3a1`, detached because it outlasts the 600 s tool limit:
+`LOCAL-CFT GATE PASS`, exit 0.
+- Build green (5163 jobs); census 4 ≤ baseline 4; the dashboard is fresh and agrees (4);
+  aggregator OK.
+- `AXIOM SWEEP PASS — 758 project decls scanned, 4 use sorryAx`: the four sorried `Reciprocity`
+  declarations.
+- Anchoring and naming OK. 4 own-module notices, all `declaration uses 'sorry'` (`Reciprocity`
+  L47, L59, L640, L645); none in `Compatibility`.
+- `generate.py` leaves `SUMMARY.md` byte-identical and the worktree clean.
+
+**Patch verification** (scratch copies in `/tmp`, lakefile options, run sequentially).
+- The HEAD copy of `Compatibility.lean` compiles with rc 0 and no warnings. `#print axioms` gives
+  `[propext, Classical.choice, Quot.sound]` for `layerInv`, `coe_layerInv_apply`,
+  `layerInv_inf`, `layerInv_res`, `inv_inf` and `inv_res`. Against the built tree it gives the
+  same for `formationModule` and `isClassFormation`.
+- Negative control: replacing `rwa [hRV] at h` by `exact h` fails at L330 with a type mismatch
+  (`h : @ValuativeExtension … (valuativeRelOfFinite F_U F_V) …` against the ambient
+  `valuativeRelOfFinite K F_V`). So the scratch elaborates the block, and the rewrite is
+  load-bearing.
+- `#count_heartbeats`, HEAD against a same-session control copy of `a92fd5f`: `layerInv_res`
+  160,422 against 163,650 (−3,228); `layerInv_inf` 117,305 and `coe_layerInv_apply` 37,220 in
+  both. The control reproduces the `19be492` entry's 163,650 exactly. The worker's own pair
+  (163,825 → 160,596) agrees within the drift noted in Part II.
+
+**Checks.**
+- Faithfulness: PASS. `layerInv_inf`/`layerInv_res` remain `FormationModule.inf_square`/
+  `res_square` verbatim (`Axioms.lean:113–147`) at `A := unitsRep K`, `inv := layerInv K` and
+  `index_ne_zero := layerIndex_ne_zero K`. `formationModule` uses them directly as those fields,
+  so the kernel checks the shape. `coe_layerInv_apply` is unchanged and `rfl`. The blueprint is
+  unchanged since the last review. The proof `\uses` of `thm:layer-inv-res` name the nodes that
+  anchor `valuativeRel_eq_valuativeRelOfFinite` (`thm:extension-valuation-unique`) and
+  `layerIndex_eq_finrank` (`thm:layer-index`).
+- Stack and copying: PASS. Only the profinite layer API is used; no kbuzzard text, no Lubin–Tate.
+- Genuineness: PASS. The proofs are transports along `layerCohH2UnitsIso_{inf,res}` combined with
+  `inv_{inf,res}`. `hRV` is the uniqueness theorem applied to `ValuativeExtension.trans`. Nothing
+  is assumed.
+- Quality: PASS. The ascription is gone. `Compatibility.lean` has no `erw`, `set_option`, flag,
+  seam, `change`, `convert` or `simp`. The longest line is 99 codepoints, there is no trailing
+  whitespace, and every public declaration has a docstring.
+- Task file: valid YAML, `status: complete`. The Revision 4 note matches the diff and the
+  measurements.
+
+**Annotation audit** (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`, on
+`709d3a1`): 20 soft sites under 15 keys, no unannotated site, no orphan key, 3 `removable:false`
+keys covering 4 sites, no site in `Compatibility`. `annotations.json` needs no change.
+
+**Harness notes.**
+- `#count_heartbeats in` must go *before* the declaration's docstring. Placed between the
+  docstring and `theorem`, it is a parse error, because a doc comment must be followed by the
+  declaration itself.
+- Here, scratch compiles started after the gate's axiom sweep had begun did not disturb it (the
+  sweep passed). Still run the scratch compiles one after another, never in parallel with each
+  other: concurrent `lake env` start-ups can collide (Part II, parallel `lake env` runs).
+
+**Lesson.** The convergence note worked. The `19be492` entry pinned the single outstanding item
+together with its verified replacement and a negative control, and this round closed it without
+new findings. Keep writing the replacement *and* its negative control into the open item, so the
+next review is a check, not a search.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). **Removed:** the unscanned
+`@ValuativeExtension`-ascription item (retired in `709d3a1`, reviewer-confirmed). **Net delta vs
+`main@5686b7f`:** strict 0 → 0, soft 20 → 20. Every unscanned item opened during lcft-72 is now
+retired; the not-requested fixed-field-telescope design follow-up stays open. **Frontier:** 6 → 4
+(−2, Compatibility 2 → 0). `annotations.json`: unchanged (net 0 keys vs `main`).
 
 ---
 
