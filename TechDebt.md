@@ -36,15 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30, at the reviewer review of `0737f65` (lcft-37, on top of the approved
-lcft-36 ledger commit `47e25eb`); dashboard regenerated on the branch head (byte-identical). Census
-35 = 36 − 1 (lcft-37); UnitsCohomology.Basic 1 → 0 (the module is now sorry-free). Baseline
-tightened to 35. Soft 19 = 17 + 2 (lcft-37, `UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`).
-Modules scanned: 17 (root aggregator + 16 content modules; 6 carry sorries).*
+*Last synced: 2026-10-30 by the lcft-37 worker at the merge of local `main` (lcft-53, `f41b018`,
+census 34) into the approved lcft-37 branch (`c4207d6`, census 35). The dashboard was regenerated on
+the merged tree. Census 33 = 34 on `main` − 1 (lcft-37, UnitsCohomology.Basic 1 → 0; the module is
+now sorry-free). Baseline tightened to 33. Soft 19 = 17 on `main` + 2 (lcft-37,
+`UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`). Modules scanned: 17 (root
+aggregator + 16 content modules; 6 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 35 | 6 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 3 | n/a |
+| sorries (frontier) | 33 | 6 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · InvariantMap.Order 2 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -164,6 +165,11 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
+
+The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerUnits` and
+`herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
+`refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
+keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -5732,6 +5738,129 @@ replacement terms (mirror open items). **Net delta of this re-review:** strict 0
 (d) — an anchored `unitsFiltration_antitone` plus the complete/separated clauses — should land
 with lcft-36, which consumes them.
 
+### 2026-10-30 — task lcft-53-herbrand-units (review; verdict request_changes)
+
+**Scope.** Worker commit `95b4ad2` on top of `main` `07406e9`. Files: `InvariantMap/Order.lean`
+(bodies of the pinned `herbrandG_integerUnits` and `herbrandG_units`, plus four new sorry-free
+helpers placed directly above them: `LocalField.herbrandGDefined_integerUnits`,
+`groupCohomology.herbrandGDefined_of_finite`,
+`groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial`,
+`groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card`). `content.tex`:
+`thm:herbrand-units` lists all six decls in `\lean{}` and gains `\leanok` on statement and proof.
+Also the baseline 41 → 39, `SUMMARY.md` and the task file. The two pinned signatures are unchanged.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 532 decls swept, 48 reach `sorryAx`.
+Census 39 ≤ baseline 39; anchoring and naming OK; 37 standard-linter notices, all
+`declaration uses 'sorry'`. A scratch `#print axioms` gives `[propext, Classical.choice, Quot.sound]`
+for both pinned theorems and the helpers. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.**
+- *Statement faithfulness.* PASS. The pinned `herbrandG (integerUnitsRep K L) = 1` and
+  `herbrandG (Rep.ofAlgebraAutOnUnits K L) = finrank K L` are the node's `h(𝒪_L^×) = 1` and
+  `h(L^×) = n`. CFT_clean's `herbrandG` is a ratio of `Nat.card`s in `ℚ`, so a value `≠ 0` already
+  forces both Tate groups finite; the statements are not vacuous. The helpers are true, general
+  facts: a finite module has `HerbrandGDefined`; a Tate-trivial module has `h = 1`; `h(ℤ) = |G|`.
+- *Stack.* PASS. CFT_clean's `herbrandG_mul` (with `chi0`/`span_chi0`), `herbrandG_eq_one_of_finite`,
+  `natCard_tateCohomology_{zero,negOne}_eq`, `tateCohomologyResTopIso`,
+  `cokernelTateH0NormTrivialIsoZMod`; lcft-30's `unitsShortComplex_shortExact`; lcft-52's
+  `exists_tateTrivial_unitsSubgroup`. No Mathlib finite-`G` detour.
+- *Copying.* PASS. No kbuzzard text, no Lubin–Tate. The route is the node's proof sketch.
+- *Genuineness.* PASS. Every dependency is sorry-free; the SES `0 → V → 𝒪[L]ˣ → 𝒪[L]ˣ/V → 0` is
+  built and proved short exact in place. `\leanok` is earned.
+- *Quality.* FAIL (cheap fixes): (a) three new soft `change`s, all removable with measured
+  replacements, while the task notes claim "No new debt"; (b) `herbrandGDefined_integerUnits` is
+  misnamed: it proves `HerbrandGDefined ∧ herbrandG = 1`, but its sibling helper in the same diff
+  uses the `…_and_…` convention. Non-blocking nits: `herbrandGDefined_of_finite` takes
+  `[Finite A]`, but CFT_clean's `herbrandG_eq_one_of_finite` takes `[Finite A.V]`; and
+  `herbrandGDefined_trivial_int_and_herbrandG_eq_card` takes a generator `σ`, although
+  `Ĥ⁰(G,ℤ) = ℤ/|G|` and `Ĥ⁻¹(G,ℤ) = 0` hold for every finite `G`. The proof needs `σ` only
+  through `natCard_tateCohomology_negOne_eq`.
+
+**Debt added:** soft +3: `InvariantMap.Order::change::herbrandGDefined_integerUnits` (1) and
+`InvariantMap.Order::change::herbrandG_units` (2). Both are annotated `removable:true` with
+reviewer-verified replacements (scratch `lake env lean`, no errors, axioms whitelist-only), and
+their retirement is requested. Strict +0. **Debt removed:** none. **Net delta:** strict 0 → 0,
+soft 14 → 17 (→ 14 once the requested fixes land). **Frontier:** 41 → 39 (−2,
+`InvariantMap.Order` 4 → 2).
+
+**Lessons (field notes).**
+- *`change` to re-spell a `ShortComplex` vertex.* When `h : f S.X₂ = f S.X₁ * f S.X₃` comes from
+  a lemma about a short complex `S`, and the goal is `f A = …` with `A ≡ S.X₂`, don't use
+  `change … S.X₂ …` before `rw [h]`. Use `refine h.trans ?_`: unification sees through the
+  projection at default transparency. For a structure `def` such as `unitsShortComplex`,
+  `rw [unitsShortComplex]` then makes the `.X₁`/`.X₃` projections reduce, so later `rw`s fire.
+
+
+### 2026-10-30 — task lcft-53-herbrand-units (re-review of `f877859`; verdict approve)
+
+**Scope.** Worker revision `f877859` on top of `95b4ad2` + reviewer ledger `a8d2ae9`. Files:
+`InvariantMap/Order.lean` (the three `change`s removed; helper renamed
+`LocalField.herbrandGDefined_integerUnits` →
+`LocalField.herbrandGDefined_and_herbrandG_eq_one_integerUnits`, its call sites updated;
+`groupCohomology.herbrandGDefined_of_finite` now takes `[Finite A.V]`, matching CFT_clean's
+`herbrandG_eq_one_of_finite`). `content.tex`: the `thm:herbrand-units` `\lean{}` list is updated
+for the rename. Also `SUMMARY.md` and the task file, whose notes now correct the earlier
+"No new debt" claim. The pinned signatures are unchanged.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. 533 decls swept, 48 reach `sorryAx`;
+anchoring and naming OK; 37 standard-linter notices, all `declaration uses 'sorry'`.
+`generate.py` leaves `SUMMARY.md` byte-identical. A source grep of `InvariantMap/Order.lean` finds
+exactly the five inherited lcft-52 soft markers (four `convert … using 1` and one `change`).
+
+**Checks.** Statement faithfulness, stack, copying and genuineness all PASS, as in the first
+review; the rename does not change any type. Quality: PASS. Both blocking items, (a) the
+removable `change`s and (b) the misnamed helper, are fixed, and so is the optional `[Finite A.V]`
+nit. The non-blocking generator `σ` in `herbrandGDefined_trivial_int_and_herbrandG_eq_card` is
+kept: it is harmless, because the only `Ĥ⁻¹` cardinality API (`natCard_tateCohomology_negOne_eq`)
+is stated for a cyclic generator.
+
+**Ledger housekeeping.** The two now-orphaned keys
+`InvariantMap.Order::change::herbrandGDefined_integerUnits` and `…::herbrandG_units` were deleted
+from `dashboard/annotations.json`, which is now identical to `main`'s.
+
+**Debt added:** none. **Debt removed:** soft −3, the lcft-53 `change`s from `95b4ad2`.
+**Net delta (task vs. `main`):** strict 0 → 0, soft 14 → 14. **Frontier:** 41 → 39 (−2,
+`InvariantMap.Order` 4 → 2).
+
+**Lessons learnt (debt removed).** The `refine h.trans ?_` lesson recorded in the first lcft-53
+entry worked as predicted. When a multiplicativity lemma is stated on a short complex `S`,
+`Eq.trans` unifies `S.X₂` with the concrete module at default transparency. For a named complex
+`def`, `rw [unitsShortComplex]` reduces the `.X₁`/`.X₃` projections so that the downstream `rw`s
+fire. This pattern can be reused in lcft-54 (`h2-card-cyclic`), which composes the same
+`herbrandG_mul` output.
+
+### 2026-10-30 — task lcft-53-herbrand-units, merge of `main` through lcft-35 (worker)
+
+**Scope.** Worker merge of local `main` (after `lcft-35-units-filtration-graded`, census 38) into
+the approved lcft-53 branch `ccef7e8`. Lean files, `content.tex` and `annotations.json`
+auto-merged: lcft-35 touches only `UnitsCohomology/Basic.lean` and its nodes; lcft-53 only
+`InvariantMap/Order.lean` and `thm:herbrand-units`. Conflicts resolved: `TechDebt.md` (both log
+sides kept, mirror re-synced), `dashboard/SUMMARY.md` (regenerated), `scripts/.sorry-baseline`
+(36, the merged census). **Debt.** Added by the merge: none. Removed: none. **Net delta vs
+`main`:** strict 0 → 0, soft 17 → 17. **Frontier:** 38 → 36 (−2, lcft-53, InvariantMap.Order
+4 → 2).
+
+### 2026-10-30 — task lcft-53-herbrand-units (post-merge re-review of `fd03243`; verdict approve)
+
+**Scope.** Re-review after the worker merged local `main` (through lcft-35, `8bd117f`) into the
+approved lcft-53 branch. The GitHub `origin/main` is stale (`07406e9`), so the reviewer diffed
+against local `main`. `git diff main...HEAD` touches only `InvariantMap/Order.lean` (the two pinned
+bodies and the four anchored helpers, identical to the approved `f877859`), `thm:herbrand-units`
+in `content.tex`, the baseline 38 → 36, `SUMMARY.md`, the task file and this ledger.
+`dashboard/annotations.json` is identical to `main`'s.
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS`. 569 decls swept, 45
+reach `sorryAx`. Census 36 ≤ baseline 36. Anchoring and naming are OK. There are 34
+standard-linter notices. `generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness and quality all PASS, unchanged from
+the `f877859` approval. No pinned type changed, and the merge did not touch any lcft-53 decl. A
+source grep of the new region finds no `change`, `erw`, `convert` or `set_option`. Its only
+`simp`s are terminal.
+
+**Debt added:** none. **Debt removed:** none. **Net delta (task vs. local `main`):** strict 0 → 0,
+soft 17 → 17. **Frontier:** 38 → 36 (−2, `InvariantMap.Order` 4 → 2).
+
 ### 2026-10-30 — task lcft-36-units-cohomologically-trivial (review; verdict approve)
 
 **Scope.** Worker commit `205563b` on top of the approved lcft-35 branch head `8bd117f` (`origin/main`
@@ -5790,6 +5919,43 @@ needs no new key. **Net delta of this contribution:** strict 0 → 0, soft 17 �
 **Frontier:** 38 → 36 (−2, lcft-36); 41 → 36 vs `main`. lcft-35 follow-up (d) (anchored
 antitone/complete/separated clauses) is discharged by this task.
 
+### 2026-10-30 — task lcft-53-herbrand-units, merge of `main` through lcft-36 (worker)
+
+**Scope.** Worker merge of local `main` (after `lcft-36-units-cohomologically-trivial`, `47e25eb`,
+census 36) into the approved lcft-53 branch `590001b`. Lean files, `content.tex` and
+`annotations.json` auto-merged. lcft-36 moved `groupCohomology.tateTrivial_of_isComplete_filtration`
+verbatim from `InvariantMap/Order.lean` into `UnitsCohomology/Basic.lean` (`_root_`-qualified, same
+name), which `Order` imports, so lcft-52's `exists_tateTrivial_unitsSubgroup` — the dependency of
+lcft-53's `herbrandGDefined_and_herbrandG_eq_one_integerUnits` — resolves unchanged. lcft-53 touches
+only the two pinned bodies and four helpers in `Order.lean` and `thm:herbrand-units`. Conflicts
+resolved: `TechDebt.md` (both log sides kept, mirror re-synced) and `dashboard/SUMMARY.md`
+(regenerated). `scripts/.sorry-baseline` tightened 36 → 34, the merged census. **Debt.** Added by
+the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft 17 → 17.
+**Frontier:** 36 → 34 (−2, lcft-53, InvariantMap.Order 4 → 2).
+
+### 2026-10-30 — task lcft-53-herbrand-units (post-merge re-review of `43ede3e`; verdict approve)
+
+**Scope.** Re-review after the worker merged `origin/main` (now `47e25eb`, through lcft-36) into the
+approved lcft-53 branch. `git diff origin/main...HEAD` touches only `InvariantMap/Order.lean` (the two
+pinned bodies and the four anchored helpers), `thm:herbrand-units` in `content.tex` (`\lean{}` list +
+`\leanok` ×2), the baseline 36 → 34, `SUMMARY.md`, the task file and this ledger.
+`git diff f877859 HEAD -- InvariantMap/Order.lean` is exactly lcft-36's verbatim removal of
+`groupCohomology.tateTrivial_of_isComplete_filtration` (moved to `UnitsCohomology/Basic.lean`, same
+name, imported by `Order`), so the lcft-53 code is byte-identical to the approved revision.
+`dashboard/annotations.json` is identical to `main`'s.
+
+**Gate.** Re-run by the reviewer on the merged tree: `LOCAL-CFT GATE PASS`. 576 decls swept, 43
+reach `sorryAx`. Census 34 ≤ baseline 34; anchoring and naming OK; 32 standard-linter notices.
+`generate.py` leaves `SUMMARY.md` byte-identical. Source grep of `Order.lean` shows only the five
+inherited lcft-52 soft markers (four `convert … using 1`, one `change`); none in the lcft-53 region.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness and quality all PASS, unchanged from
+the `f877859` approval (pinned types unchanged; helpers are true general facts; CFT_clean
+`herbrandG_mul`/`chi0` route; SES built and proved exact in place).
+
+**Debt added:** none. **Debt removed:** none. **Net delta (task vs. `origin/main`):** strict 0 → 0,
+soft 17 → 17. **Frontier:** 36 → 34 (−2, `InvariantMap.Order` 4 → 2).
+
 ---
 
 ### 2026-10-30 — task lcft-37-norm-units-surjective (review; verdict approve)
@@ -5827,6 +5993,17 @@ the `Additive` carrier with an explicit `f`, push the coercions there, and `tran
 `Rep`-carrier hypothesis: default-transparency unification crosses the carrier seam. **Net delta of
 this contribution:** strict 0 → 0, soft 17 → 19 (+2). **Frontier:** 36 → 35 (−1).
 `UnitsCohomology.Basic` is now sorry-free.
+
+
+### 2026-10-30 — task lcft-37-norm-units-surjective, merge of `main` through lcft-53 (worker)
+
+**Scope.** Worker merge of local `main` (after `lcft-53-herbrand-units`, `f41b018`, census 34) into
+the approved lcft-37 branch `c4207d6`. `InvariantMap/Order.lean`, `content.tex` and the lcft-53 task
+file auto-merged (lcft-53 touches only `Order.lean`; lcft-37 only `UnitsCohomology/Basic.lean`).
+Conflicts resolved: `TechDebt.md` (both log sides kept, mirror re-synced), `dashboard/SUMMARY.md`
+(regenerated) and `scripts/.sorry-baseline` (tightened to the merged census 33). **Debt.** Added by
+the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft 17 → 19 (+2, lcft-37's
+approved `change` sites). **Frontier:** 34 → 33 (−1, lcft-37, UnitsCohomology.Basic 1 → 0).
 
 ---
 
