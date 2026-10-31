@@ -36,9 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-37 worker at the merge of local `main` (lcft-53, `f41b018`,
-census 34) into the approved lcft-37 branch (`c4207d6`, census 35). The dashboard was regenerated on
-the merged tree. Census 33 = 34 on `main` − 1 (lcft-37, UnitsCohomology.Basic 1 → 0; the module is
+*Last synced: 2026-10-30 by the reviewer at the post-merge re-review of lcft-37 `8584d58` (merge of
+local `main` = lcft-53 `f41b018`, census 34, into the approved lcft-37 branch `c4207d6`, census 35);
+the worker's sync was checked against a fresh `generate.py` run and is exact. Census 33 = 34 on `main` − 1 (lcft-37, UnitsCohomology.Basic 1 → 0; the module is
 now sorry-free). Baseline tightened to 33. Soft 19 = 17 on `main` + 2 (lcft-37,
 `UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`). Modules scanned: 17 (root
 aggregator + 16 content modules; 6 carry sorries).*
@@ -77,7 +77,10 @@ keys) are all removable, each with a reviewer-verified replacement:
     (hs.symm.trans hw')`. The carrier defeq is absorbed by `trans` at default transparency. This is
     the same pattern as `FiniteField.tateTrivial_units`.
 
-  Open as a worker follow-up.
+  Re-verified by the reviewer on the merged tree `8584d58` (scratch copy, `lake env lean` with the
+  lakefile options: no errors, no warnings, `#print axioms` = `[propext, Classical.choice,
+  Quot.sound]`). In `hv` the whole `refine key _ _ ?_; change …; exact …` collapses to the single
+  line `exact key _ _ (σ.1.commutes ((u : 𝒪[K]) : K))`. Open as a worker follow-up.
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
   (lcft-35, `2ce2add`; 3 sites). They are the kernel, action and residue-action goals of
   `subquotientEquivOfSurjective`. Each `change` restates `unitsFiltrationGradedSuccHom … x` as
@@ -6004,6 +6007,32 @@ Conflicts resolved: `TechDebt.md` (both log sides kept, mirror re-synced), `dash
 (regenerated) and `scripts/.sorry-baseline` (tightened to the merged census 33). **Debt.** Added by
 the merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft 17 → 19 (+2, lcft-37's
 approved `change` sites). **Frontier:** 34 → 33 (−1, lcft-37, UnitsCohomology.Basic 1 → 0).
+
+### 2026-10-30 — task lcft-37-norm-units-surjective (post-merge re-review of `8584d58`; verdict approve)
+
+**Scope.** Re-review after the worker merged local `main` (`f41b018`, lcft-53, census 34) into the
+approved lcft-37 branch `c4207d6`. Note: `origin/main` (`47e25eb`) lags local `main`; the correct
+base is local `main`, and `git diff main...HEAD` touches only `UnitsCohomology/Basic.lean` (the
+proof of `IsUnramified.norm_units_surjective`), `thm:norm-units-surjective` in `content.tex`
+(`\leanok` + new proof env), the baseline 34 → 33, `SUMMARY.md`, `annotations.json` (the lcft-37
+soft key), the task file and this ledger. `git diff c4207d6 HEAD -- UnitsCohomology/Basic.lean` is
+empty: the lcft-37 code is byte-identical to the approved commit. The lcft-53 side of the merge is
+byte-identical to `main`.
+
+**Gate.** Re-run by the reviewer on `8584d58`: `LOCAL-CFT GATE PASS`. 576 decls swept, 42 reach
+`sorryAx`; census 33 ≤ baseline 33; anchoring and naming OK; 31 standard-linter notices.
+`generate.py` leaves `SUMMARY.md` byte-identical; the mirror above matches it.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness: PASS, unchanged from the `0737f65`
+approval (pinned signature unchanged; `⊇` half of `Nm(𝒪_Lˣ) = 𝒪_Kˣ`, the half the sole consumer
+`thm:universal-norms-trivial` needs; CFT_clean `tateCohomologyZeroIso`/`normSubmodule` route;
+axioms whitelist-only). Quality: PASS with the two soft follow-ups still open. The reviewer
+re-verified both replacements on the merged tree (see the mirror's open items). The task-file note
+"No new debt" is accurate for strict debt only; the contribution added 2 soft `change` sites.
+
+**Debt added by the merge:** none. **Removed:** none. **Net delta (task vs. local `main`):** strict
+0 → 0, soft 17 → 19 (+2, the approved `norm_units_surjective` sites, removable). **Frontier:**
+34 → 33 (−1, `UnitsCohomology.Basic` 1 → 0).
 
 ---
 
