@@ -36,17 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the post-merge re-review of lcft-40 branch head
-`dbea40f` (worker merge of local `main` = `94a749e`, through lcft-54, census 27, into the approved
-lcft-40 branch `dd2a07c`); dashboard regenerated on the merged tree, byte-identical to the committed
-`SUMMARY.md`. Census 25 = 27 on `main` − 2 (lcft-40: both `invUnramified` sorries;
-InvariantMap.Unramified 3 → 1, only `invUnramified_galoisUnitsMap`, thm:inv-unramified-map,
-remains). Baseline 25. Soft 19 = 19 on `main` + 0. Modules scanned: 17 (root aggregator + 16
-content modules; 5 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-41 branch head `e0f989f` (worker
+commit on `origin/main` = `0bdfa1e`); dashboard regenerated, byte-identical to the committed
+`SUMMARY.md`. Census 24 = 25 on `main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`;
+InvariantMap.Unramified 1 → 0, the module is sorry-free). Baseline 24. Soft 24 = 19 on `main` + 5
+(lcft-41, all `InvariantMap.Unramified`; four measured removable, sent back). Modules scanned: 17
+(root aggregator + 16 content modules; 4 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 25 | 5 | InvariantMap.Basic 10 · Reciprocity 9 · Compatibility 4 · InvariantMap.Order 1 · InvariantMap.Unramified 1 | n/a |
+| sorries (frontier) | 24 | 4 | InvariantMap.Basic 10 · Reciprocity 9 · Compatibility 4 · InvariantMap.Order 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -55,11 +54,30 @@ content modules; 5 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 19 | 7 | InvariantMap.Order 5 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 24 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 5 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: nineteen sites, all annotated in
+**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty-four sites, all annotated in
 `dashboard/annotations.json` (lcft-54's former transient site is retired, see the item after the
-lcft-52 list).
+lcft-52 list). The five newest are lcft-41's (`e0f989f`), all in `InvariantMap.Unramified`:
+- `…InvariantMap.Unramified::change::addVal_units_map_algebraMap_of_isUnramified` (3 sites:
+  `change Φ m = _` after `set Φ := (addVal N).comp …`, and `change addVal N _ = 0` /
+  `change addVal N _ = _` in `hu`/`hπ` to unfold `Φ` again). **Reviewer-verified removable**
+  (scratch, lakefile options, no warnings, axiom-clean): drop `Φ`, state `hu`/`hπ` directly about
+  `addVal N ((Units.map (algebraMap M N : M →* N)).toAdditive …)`, delete both inner `change`s,
+  and open the final chain with `rw [hm, map_add, map_add, map_zsmul, map_zsmul, ← hu', hu, hπ, …]`.
+  Sent back (lcft-41 `request_changes`).
+- `…InvariantMap.Unramified::change::invUnramified_galoisUnitsMap` (1 site): the five-line
+  `change` unfolds both `invUnramified` coercions to the composite. **Reviewer-verified removable**:
+  add the `rfl` lemma `LocalField.coe_invUnramified_apply` (carried lcft-40 follow-up (b)) and replace
+  the `change` with `rw [coe_invUnramified_apply, coe_invUnramified_apply]`; the rest of the `rw`
+  chain is unchanged. Sent back.
+- `…InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply` (1 site):
+  unfolds the `abbrev` `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so the
+  `Functor.map_zsmul` of two additive functors can fire. Removable, but the measured `change`-free
+  form (two `have`s built from `Functor.map_zsmul … |>.trans (by rw [Functor.map_id]; rfl)`, then
+  `rw [groupCohomology.map, h, h']; rfl`) is longer and no clearer. **Not requested**; the root fix
+  is a Mathlib `(groupCohomology.functor k G n).Additive` instance (then `Functor.map_zsmul` applies
+  directly to `functor_map`). Annotated `removable:true`.
 - *Retired (lcft-40, `e0140c8`):* the three `LocalClassFieldTheory.InvariantMap.Unramified::change::*`
   sites (`mem_cyclicTarget_of_nsmul_eq_zero`, `nsmul_eq_zero_of_mem_cyclicTarget`,
   `invUnramified`). They were retired with the reviewer-verified `rw` unfoldings and the
@@ -483,6 +501,18 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 
 ### Soft debt: `change` before a lemma application
 
+- **Unfolding a `codRestrict`/`ofBijective` equivalence in a *later* proof: write the `rfl`
+  `coe_…_apply` lemma, don't `change` (lcft-41).** `invUnramified_galoisUnitsMap` needs both sides
+  of `↑(invUnramified … x)` as the composite `H2TrivialIntAddEquiv (v_* x) (ofMul Frob)`. A
+  five-line `change` does it once; `theorem coe_invUnramified_apply … := rfl` (stated with
+  `(groupCohomology.functor ℤ G 2).map (unitsShortComplex K L).g`, so `groupCohomologyUnitsIso`'s
+  `asIso` is already unfolded) does it for every client, and `rw [coe_invUnramified_apply]` then
+  runs. Reviewer-verified. Next time a def is built as `AddEquiv.ofBijective (codRestrict …)`,
+  ship its `coe_apply` `rfl` lemma in the same commit.
+- **Don't `set Φ := f.comp g` and then `change` back and forth (lcft-41).** `set` cannot fold
+  `f (g m)` into `(f.comp g) m` (not syntactic), so the worker needed `change Φ m = _` and later
+  `change f _ = …` to unfold again. State the helper facts about `f (g …)` directly and use one more
+  `map_add`/`map_zsmul` in the final `rw`; three `change`s vanish.
 - **Pushing a coercion through `aeval` on a subring: `rw [aeval_def, ← Subring.coe_subtype,
   hom_eval₂]`, no `change` (lcft-23).** To show `aeval x f = 0` for `x : 𝒪[L]` from a fact in `L`,
   `apply Subtype.ext` leaves `↑(aeval x f) = ↑0`. `rw [aeval_def]` exposes `eval₂`, and
@@ -6789,6 +6819,53 @@ from CFT_clean). Copying / Lubin–Tate: PASS. Genuineness: PASS. Quality: PASS 
 **Debt added:** none. **Removed:** none (relative to the approved branch). **Net delta vs
 `main@94a749e`:** strict 0 → 0, soft 19 → 19 (0). **Frontier:** 27 → 25 (−2,
 InvariantMap.Unramified 3 → 1).
+
+### 2026-10-31 — task lcft-41-inv-unramified-map (review; verdict request_changes)
+
+**Scope.** Worker commit `e0f989f` on `origin/main` = `0bdfa1e`. Files: `InvariantMap/Unramified.lean`
+(+197: body of `LocalField.invUnramified_galoisUnitsMap` plus five new sorry-free helpers:
+`groupCohomology.cochainsMapShortComplexHom`, `groupCohomology.map_comp_δ`,
+`groupCohomology.H2TrivialIntAddEquiv_map`, `groupCohomology.map_id_zsmul_apply`,
+`LocalField.addVal_units_map_algebraMap_of_isUnramified`), `content.tex` (thm:inv-unramified-map
+`\leanok` ×2, helpers in its `\lean{}`, proof sketch expanded), baseline 25 → 24, `SUMMARY.md`,
+task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (650 decls swept, 34 reach `sorryAx`;
+census 24 ≤ 24; anchoring and naming OK; 23 standard-linter notices). `generate.py` leaves
+`SUMMARY.md` byte-identical. Scratch `#print axioms`: the main theorem,
+`H2TrivialIntAddEquiv_map`, `addVal_units_map_algebraMap_of_isUnramified` all
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s are justified.
+
+**Checks.** Statement faithfulness: PASS. The pinned signature is unchanged and is the node
+(`inv_{N/L}(map x) = [L:K]·inv_{M/K}(x)` in `ℚ/ℤ`, `M/K`, `N/L` unramified). The helpers state
+exactly the sketch's facts: `v_N|_{Mˣ} = e(L/K)·v_M`, change-of-group naturality of `δ` and of
+`H²(·,ℤ) ≅ Hom(·,ℚ/ℤ)` (= precomposition), `[n]_* = n·`. Stack: PASS (CFT_clean `QModZ`,
+`TateCohomology.hTwoZIsoHOneQModZ`/`qSES_shortExact`, the repo's `invUnramified`). Copying /
+Lubin–Tate: PASS. Genuineness: PASS. `Frob_{N/L}|_M = Frob_{M/K}^f` comes from the already-proved
+`frobenius_restrict`, and `e·f = [L:K]` from `ramificationIdx_mul_inertiaDeg`; nothing is assumed.
+**Quality: FAIL (cheap).** (i) Five new soft `change`s, while the task notes say "No new debt". This
+is the lcft-53/54/40 pattern again. Four are measured removable with shorter code (see the open
+items above). (ii) `have h0 : galoisUnitsMap … = map r φ 2 := rfl` in the main proof is dead (never
+used). (iii) In `H2TrivialIntAddEquiv_map`'s `key`, `simp [groupCohomology.H2TrivialIntAddEquiv]`
+is a non-terminal flexible `simp` followed by `rfl`. `simp?` gives a `simp only` list, which the
+reviewer verified keeps the proof green.
+
+**Reviewer measurement (scratch copy of `Unramified.lean`, lakefile options).** With
+`coe_invUnramified_apply` added, `Φ` dropped, the three `addVal` and the main `change`s removed and
+`h0` deleted, the file compiles with no warnings and stays axiom-clean. One `change` is left
+(`map_id_zsmul_apply`, not requested). Applying the `simp only` list too also compiles clean.
+
+**Non-blocking (info).** CFT_clean already has the `qSES` special case of the new
+`map_comp_δ`/`H2TrivialIntAddEquiv_map` chain: `TateCohomology.hTwoZIsoHOneQModZ_naturality` and
+`map_apply_H1IsoOfIsTrivial` (`HMinusTwoNaturality.lean`, via `trivialResHom`). The worker's version
+is for a general SES and makes a better Mathlib candidate (Mathlib's `groupCohomology.δ_naturality`
+only covers a fixed group), so keeping it is fine. Record it as an upstream candidate and don't
+duplicate it again.
+
+**Debt added:** soft +5 (`InvariantMap.Unramified`: 3 × `addVal_units_map_algebraMap_of_isUnramified`,
+1 × `invUnramified_galoisUnitsMap`, 1 × `_root_.groupCohomology.map_id_zsmul_apply`), all annotated.
+Strict +0. **Removed:** none. **Net delta:** strict 0 → 0, soft 19 → 24 (+5; → 20 once the requested
+fixes land). **Frontier:** 25 → 24 (−1, InvariantMap.Unramified 1 → 0).
 
 ---
 
