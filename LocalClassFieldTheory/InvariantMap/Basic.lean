@@ -115,19 +115,15 @@ theorem _root_.groupCohomology.galoisRestrictHom_eq_one_iff (k F E : Type) [Fiel
     apply (algebraMap F E).injective
     rw [key, h, AlgEquiv.one_apply]
 
-/-- **Degree-two inflation–restriction for units.** For `k ⊆ F ⊆ E` with `E / k` finite Galois and
-`F / k` normal, the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is injective with image the
-kernel of the restriction `H²(Gal(E/k), Eˣ) → H²(Gal(E/F), Eˣ)`: CFT_clean's
+/-- Core of degree-two inflation–restriction for units (both halves at once): CFT_clean's
 `TateCohomology.infResComplexHigher` for `H = ker(Gal(E/k) → Gal(F/k)) ≅ Gal(E/F)`, using
 Hilbert 90 for `E / F`, transported along `Gal(E/k)/H ≅ Gal(F/k)` and `(Eˣ)ᴴ = Fˣ`. -/
--- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
+private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
     [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
     [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
     Function.Injective (groupCohomology.galoisUnitsMap k k F E 2).hom ∧
       LinearMap.range (groupCohomology.galoisUnitsMap k k F E 2).hom =
         LinearMap.ker (groupCohomology.galoisUnitsMap k F E E 2).hom := by
-  classical
   have : IsGalois F E := IsGalois.tower_top_of_isGalois k F E
   have : FiniteDimensional F E := FiniteDimensional.right k F E
   set A := Rep.ofAlgebraAutOnUnits k E
@@ -239,6 +235,26 @@ theorem _root_.groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker (k 
       LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.2 hmapf.2),
       LinearMap.ker_comp_of_ker_eq_bot _ (LinearMap.ker_eq_bot.2 hmapj.1), hinfres]
 
+/-- **Degree-two inflation for units is injective.** For `k ⊆ F ⊆ E` with `E / k` finite Galois
+and `F / k` normal, the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is injective. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.injective_galoisUnitsMap_two (k F E : Type)
+    [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
+    [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
+    Function.Injective (groupCohomology.galoisUnitsMap k k F E 2).hom :=
+  (injective_galoisUnitsMap_two_and_range_eq_ker k F E).1
+
+/-- **Degree-two inflation–restriction for units.** For `k ⊆ F ⊆ E` with `E / k` finite Galois and
+`F / k` normal, the image of the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is the kernel of
+the restriction `H²(Gal(E/k), Eˣ) → H²(Gal(E/F), Eˣ)`. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.range_galoisUnitsMap_two_eq_ker (k F E : Type)
+    [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
+    [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
+    LinearMap.range (groupCohomology.galoisUnitsMap k k F E 2).hom =
+      LinearMap.ker (groupCohomology.galoisUnitsMap k F E E 2).hom :=
+  (injective_galoisUnitsMap_two_and_range_eq_ker k F E).2
+
 /-- **Every class is split by an unramified extension.** Let `n = [L : K]`, `M = Kₙ` unramified
 of degree `n` and `N = LM` (finite Galois over `K`). Inside `H²(Gal(N/K), Nˣ)` the images of the
 (injective) inflations from `H²(Gal(M/K), Mˣ)` and from `H²(Gal(L/K), Lˣ)` coincide. -/
@@ -249,8 +265,9 @@ theorem range_inf_unramifiedOfDegree_eq [FiniteDimensional K N] [IsGalois K N]
       ⊤) :
     LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom =
       LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom := by
-  obtain ⟨hMinj, -⟩ := groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker K M N
-  obtain ⟨hLinj, hLex⟩ := groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker K L N
+  have hMinj := groupCohomology.injective_galoisUnitsMap_two K M N
+  have hLinj := groupCohomology.injective_galoisUnitsMap_two K L N
+  have hLex := groupCohomology.range_galoisUnitsMap_two_eq_ker K L N
   -- `infl(H²(M/K)) ⊆ ker(res_{N/L}) = infl(H²(L/K))`
   have hle : LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom ≤
       LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom := by
@@ -273,11 +290,8 @@ theorem range_inf_unramifiedOfDegree_eq [FiniteDimensional K N] [IsGalois K N]
   have : Finite (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) :=
     Nat.finite_of_card_ne_zero (hcardL ▸ ne_zero_of_dvd_ne_zero hn hdvd)
   apply Submodule.toAddSubgroup_injective
-  exact AddSubgroup.eq_of_le_of_card_ge hle (by
-    change Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) ≤
-      Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom)
-    rw [hcardL, hcardM]
-    exact Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)
+  exact AddSubgroup.eq_of_le_of_card_ge hle
+    ((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq hcardM.symm)
 
 end Split
 

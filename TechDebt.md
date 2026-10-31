@@ -85,14 +85,13 @@ Its revision retired four of them (the first two items below); one is left open:
   `invUnramified`). They were retired with the reviewer-verified `rw` unfoldings and the
   `congrArg … |>.trans` term (see the lcft-40 log entries), and their annotation keys are gone.
 
-- `LocalClassFieldTheory.InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq` (lcft-57,
-  `b490152`; 1 site). In the closing order argument, `change Nat.card (LinearMap.range …) ≤ …`
-  restates the `AddSubgroup.eq_of_le_of_card_ge` goal, which is stated on
-  `Submodule.toAddSubgroup`, on the submodule carrier so that `rw [hcardL, hcardM]` fires.
-  **Reviewer-verified removable** (scratch copy, lakefile options, no new warnings, axiom-clean):
-  pass the term `((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq
-  hcardM.symm)` directly. `exact` unifies the two carriers at default transparency. Sent back
-  (lcft-57 `request_changes`).
+- *Retired (lcft-57 revision):* `LocalClassFieldTheory.InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq`
+  (lcft-57, `b490152`; 1 site). In the closing order argument, `change Nat.card (LinearMap.range …) ≤ …`
+  restated the `AddSubgroup.eq_of_le_of_card_ge` goal (stated on `Submodule.toAddSubgroup`) on the
+  submodule carrier so that `rw [hcardL, hcardM]` fired. **Reviewer-verified removable**; sent back
+  (lcft-57 `request_changes`) and applied verbatim in the revision: the term
+  `((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq hcardM.symm)` is passed
+  directly (`exact` unifies the two carriers at default transparency). Annotation key deleted.
 
 The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
 and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
@@ -7113,6 +7112,20 @@ it still compiles, with no new warnings and an axiom-clean result.
 **Debt added:** soft +1 (`InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq`,
 annotated `removable:true`). **Removed:** none. **Net delta vs `main@35360b1`:** strict 0 → 0,
 soft 20 → 21. **Frontier:** 22 → 21 (−1, InvariantMap.Basic 9 → 8).
+
+### 2026-10-31 — task lcft-57-unramified-split (worker revision after request_changes)
+
+Applied all three review fixes in `InvariantMap/Basic.lean`. (a) The soft `change` in
+`range_inf_unramifiedOfDegree_eq` is replaced by the reviewer-verified term
+`((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq hcardM.symm)`, and the
+annotation key `InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq` is deleted. (b) The
+unused `classical` is gone. (c) The `∧`-lemma is split into
+`groupCohomology.injective_galoisUnitsMap_two` / `groupCohomology.range_galoisUnitsMap_two_eq_ker`
+over a private core; `thm:unramified-split`'s `\lean{}` list is updated. `#print axioms` on the
+theorem and both new lemmas: `[propext, Classical.choice, Quot.sound]`.
+
+**Debt added:** none. **Removed:** soft −1. **Net delta vs `main@35360b1`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 22 → 21.
 
 ---
 

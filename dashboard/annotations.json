@@ -103,15 +103,6 @@
       "cause": "soft-defeq-restatement",
       "note": "lcft-41 (e0f989f), 1 site: unfolds the abbrev `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so `Functor.map_zsmul` of the two additive functors fires. Measured change-free form: `have h : cochainsMap (MonoidHom.id G) (n • 𝟙 A) = n • 𝟙 _ := (Functor.map_zsmul (cochainsFunctor ℤ G)).trans (by rw [Functor.map_id]; rfl)`, likewise `h'` for `homologyFunctor _ _ i`, then `rw [groupCohomology.map, h, h']; rfl`. Longer and no clearer, so not requested. Root fix: a Mathlib `(groupCohomology.functor k G n).Additive` instance.",
       "date": "2026-10-31"
-    },
-    "LocalClassFieldTheory.InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-57 (b490152), 1 site: in the closing order argument, `change Nat.card (LinearMap.range …L…) ≤ Nat.card (LinearMap.range …M…)` restates the `AddSubgroup.eq_of_le_of_card_ge` goal (stated on `Submodule.toAddSubgroup`) on the submodule carrier so `rw [hcardL, hcardM]` can fire. REVIEWER-VERIFIED REMOVABLE (scratch copy of InvariantMap/Basic.lean, lakefile options, no new warnings, #print axioms = [propext, Classical.choice, Quot.sound]): replace the whole `(by change …; rw [hcardL, hcardM]; exact …)` with the term `((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq hcardM.symm)`; `exact` unifies the carriers at default transparency.",
-      "needs": [
-        "worker: apply the verified term (lcft-57 request_changes)"
-      ],
-      "date": "2026-10-31"
     }
   }
 }

@@ -97,3 +97,11 @@ notes: |
   `galoisUnitsMap_comp` + lcft-56, and equality by orders (|H²(M/K)| = n via invUnramified and
   `addOrderOf_cyclicGen`, |H²(L/K)| ∣ n via `natCard_H2_units_dvd`). All helpers anchored in
   thm:unramified-split's \lean{} list; node marked \leanok (statement + proof). No new debt.
+
+  Revision (lcft-57, reviewer request_changes on b490152): (1) replaced the soft `change` in the
+  closing order argument of `range_inf_unramifiedOfDegree_eq` by the reviewer-verified term
+  `(hcardL.trans_le …).trans_eq hcardM.symm`; deleted its annotations.json key (soft 21 -> 20).
+  (2) dropped the unused `classical`. (3) split the ∧-lemma into
+  `groupCohomology.injective_galoisUnitsMap_two` and `groupCohomology.range_galoisUnitsMap_two_eq_ker`
+  over a private core `LocalField.injective_galoisUnitsMap_two_and_range_eq_ker`; \lean{} list of
+  thm:unramified-split updated. All axiom-clean; dashboard regenerated.
