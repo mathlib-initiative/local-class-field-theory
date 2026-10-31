@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-57-unramified-split
 title: "Node 4 (crux): every class in H²(Gal(L/K), Lˣ) is split by the unramified extension of degree [L:K]"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-15-galois-units-map-comp
@@ -85,3 +85,15 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+
+  Worker session (lcft-57): PROVED `LocalField.range_inf_unramifiedOfDegree_eq` (axiom-clean:
+  propext, Classical.choice, Quot.sound). Census 22 -> 21. Route = blueprint: new proven helper
+  `groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker` (degree-2 inflation-restriction
+  for units, for any k ⊆ F ⊆ E with E/k finite Galois, F/k normal): CFT_clean's
+  `TateCohomology.infResComplexHigher_{mono,exact}` for H = ker(Gal(E/k) → Gal(F/k)), Hilbert 90
+  via `subgroupEquivAlgEquiv`, transported along Gal(E/k)/H ≅ Gal(F/k), (Eˣ)ᴴ = Fˣ and
+  Gal(E/F) ≅ H (`groupCohomology.map_bijective_of_bijective`, `galoisRestrictHom_self_apply`,
+  `galoisRestrictHom_eq_one_iff`). Then inf(H²(M/K)) ⊆ ker res = inf(H²(L/K)) by
+  `galoisUnitsMap_comp` + lcft-56, and equality by orders (|H²(M/K)| = n via invUnramified and
+  `addOrderOf_cyclicGen`, |H²(L/K)| ∣ n via `natCard_H2_units_dvd`). All helpers anchored in
+  thm:unramified-split's \lean{} list; node marked \leanok (statement + proof). No new debt.

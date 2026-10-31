@@ -1359,14 +1359,23 @@ $\inv_{K_n/K}(y)\in\cyc{n}$; $\inv_{N/L}$ is injective.
 
 \begin{theorem}[Every class is split by an unramified extension]
 \label{thm:unramified-split}
-\lean{LocalField.range_inf_unramifiedOfDegree_eq}
+\lean{LocalField.range_inf_unramifiedOfDegree_eq,
+  groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker,
+  groupCohomology.map_bijective_of_bijective, groupCohomology.galoisRestrictHom_self_apply,
+  groupCohomology.galoisRestrictHom_eq_one_iff}
+\leanok
 \uses{thm:unramified-res-zero, thm:inf-res-two, thm:hilbert90, thm:h2-card-dvd, def:inv-unramified, thm:galois-units-map-comp, thm:units-invariants-iso}
 Let $n=[L:K]$ and $N=LK_n$. Inside $H^2(\Gal(N/K),N^\times)$, the images of the (injective)
 inflations from $H^2(\Gal(K_n/K),K_n^\times)$ and from $H^2(\Gal(L/K),L^\times)$ coincide.
 \end{theorem}
 \begin{proof}
+\leanok
 By Hilbert 90 and Theorem~\ref{thm:inf-res-two} both inflations are injective and
-$\infl(H^2(L/K)) = \ker(\res_{N/L})$. By Theorem~\ref{thm:unramified-res-zero} and functoriality,
+$\infl(H^2(L/K)) = \ker(\res_{N/L})$ (\texttt{injective\_galoisUnitsMap\_two\_and\_range\_eq\_ker}:
+for $K\subseteq F\subseteq N$ with $F/K$ normal, take $H=\ker(\Gal(N/K)\to\Gal(F/K))\cong\Gal(N/F)$;
+then $\Gal(N/K)/H\cong\Gal(F/K)$ and $(N^\times)^H=F^\times$ identify inflation with
+$\mathrm{map}_{F/K\to N/K}$, and restriction to $H$ with $\mathrm{map}_{N/K\to N/F}$).
+By Theorem~\ref{thm:unramified-res-zero} and functoriality,
 $\infl(H^2(K_n/K))\subseteq\ker(\res_{N/L})$. The former has order $n$ (Definition~\ref{def:inv-unramified}),
 the latter order dividing $n$ (Theorem~\ref{thm:h2-card-dvd}); so they are equal.
 \end{proof}

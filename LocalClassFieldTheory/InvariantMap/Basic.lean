@@ -67,6 +67,178 @@ theorem galoisUnitsMap_unramifiedOfDegree_eq_zero (hM : IsUnramified K M)
       finrank_pos.ne'), (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1),
     smul_zero]
 
+/-- `groupCohomology.map` along a bijective group homomorphism `f` and a bijective coefficient map
+`φ` is bijective: it is the `hom` of `groupCohomology.mapIso`. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.map_bijective_of_bijective {G H : Type} [Group G] [Group H]
+    {A : Rep ℤ H} {B : Rep ℤ G} (f : G →* H) (φ : Rep.res f A ⟶ B) (hf : Function.Bijective f)
+    (hφ : Function.Bijective φ.hom) (n : ℕ) :
+    Function.Bijective (groupCohomology.map f φ n).hom := by
+  let e : H ≃* G := (MulEquiv.ofBijective f hf).symm
+  let e' : A.V ≃ₗ[ℤ] B.V := LinearEquiv.ofBijective φ.hom.toLinearMap hφ
+  have he : ∀ h, e'.toLinearMap ∘ₗ A.ρ h = B.ρ (e h) ∘ₗ e'.toLinearMap := by
+    intro h
+    ext x
+    have hc := Rep.hom_comm_apply φ (e h) x
+    have hfe : f (e h) = h := (MulEquiv.ofBijective f hf).apply_symm_apply h
+    simp only [Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply, hfe] at hc
+    exact hc
+  have hmap : groupCohomology.map f φ n = (groupCohomology.mapIso e e' he n).hom :=
+    groupCohomology.map_congr (MonoidHom.ext fun _ => rfl) rfl n
+  rw [hmap]
+  exact (groupCohomology.mapIso e e' he n).toLinearEquiv.bijective
+
+/-- For `k ⊆ F ⊆ E` with `E / k` normal, the restriction `Gal(E/F) → Gal(E/k)` of
+`groupCohomology.galoisRestrictHom` is the inclusion: `σ|_E = σ`. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.galoisRestrictHom_self_apply (k F E : Type) [Field k] [Field F]
+    [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k E]
+    (σ : Gal(E/F)) (x : E) :
+    groupCohomology.galoisRestrictHom k F E E σ x = σ x :=
+  AlgEquiv.restrictNormal_commutes (σ.restrictScalars k) E x
+
+/-- For `k ⊆ F ⊆ E` with `F / k` normal, `σ ∈ Gal(E/k)` restricts to the identity of `F` iff it
+fixes `F` pointwise. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.galoisRestrictHom_eq_one_iff (k F E : Type) [Field k] [Field F]
+    [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k F]
+    (σ : Gal(E/k)) :
+    groupCohomology.galoisRestrictHom k k F E σ = 1 ↔
+      ∀ y : F, σ (algebraMap F E y) = algebraMap F E y := by
+  have key : ∀ y, algebraMap F E (groupCohomology.galoisRestrictHom k k F E σ y) =
+      σ (algebraMap F E y) := fun y => AlgEquiv.restrictNormal_commutes _ F y
+  constructor
+  · intro h y
+    rw [← key, h, AlgEquiv.one_apply]
+  · intro h
+    ext y
+    apply (algebraMap F E).injective
+    rw [key, h, AlgEquiv.one_apply]
+
+/-- **Degree-two inflation–restriction for units.** For `k ⊆ F ⊆ E` with `E / k` finite Galois and
+`F / k` normal, the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is injective with image the
+kernel of the restriction `H²(Gal(E/k), Eˣ) → H²(Gal(E/F), Eˣ)`: CFT_clean's
+`TateCohomology.infResComplexHigher` for `H = ker(Gal(E/k) → Gal(F/k)) ≅ Gal(E/F)`, using
+Hilbert 90 for `E / F`, transported along `Gal(E/k)/H ≅ Gal(F/k)` and `(Eˣ)ᴴ = Fˣ`. -/
+-- blueprint: thm:unramified-split
+theorem _root_.groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
+    [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
+    [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
+    Function.Injective (groupCohomology.galoisUnitsMap k k F E 2).hom ∧
+      LinearMap.range (groupCohomology.galoisUnitsMap k k F E 2).hom =
+        LinearMap.ker (groupCohomology.galoisUnitsMap k F E E 2).hom := by
+  classical
+  have : IsGalois F E := IsGalois.tower_top_of_isGalois k F E
+  have : FiniteDimensional F E := FiniteDimensional.right k F E
+  set A := Rep.ofAlgebraAutOnUnits k E
+  set r := groupCohomology.galoisRestrictHom k k F E
+  set H := r.ker
+  have hrs : Function.Surjective r := by
+    intro τ
+    obtain ⟨σ, hσ⟩ := AlgEquiv.restrictNormalHom_surjective (F := k) (K₁ := F) (E := E) τ
+    exact ⟨σ, by rw [← hσ]; rfl⟩
+  have hH : ∀ σ, σ ∈ H ↔ ∀ y : F, σ (algebraMap F E y) = algebraMap F E y := fun σ =>
+    (MonoidHom.mem_ker).trans (groupCohomology.galoisRestrictHom_eq_one_iff k F E σ)
+  -- Hilbert 90 for `H = Gal(E/F)`.
+  have hvanish : ∀ i, 1 ≤ i → i ≤ 2 - 1 →
+      IsZero (groupCohomology (Rep.res H.subtype A) i) := by
+    intro i hi1 hi2
+    obtain rfl : i = 1 := by omega
+    refine IsZero.of_iso ?_ (groupCohomology.mapIso (IntermediateField.subgroupEquivAlgEquiv H)
+      (B := Rep.res H.subtype A) (A := Rep.ofAlgebraAutOnUnits (IntermediateField.fixedField H) E)
+      (LinearEquiv.refl ℤ _) (fun _ => rfl) 1)
+    exact ModuleCat.isZero_iff_subsingleton.2
+      (inferInstanceAs (Subsingleton (groupCohomology.H1 _)))
+  have hmono := TateCohomology.infResComplexHigher_mono A H 2 (by norm_num) hvanish
+  have hex := TateCohomology.infResComplexHigher_exact A H 2 (by norm_num) hvanish
+  have hinf : Function.Injective (TateCohomology.inf A H 2).hom :=
+    (ModuleCat.mono_iff_injective _).mp hmono
+  have hinfres : LinearMap.range (TateCohomology.inf A H 2).hom =
+      LinearMap.ker (TateCohomology.res A H 2).hom := by
+    have := hex.moduleCat_range_eq_ker
+    ext x
+    have hx := congrArg (x ∈ ·) this
+    simp only [LinearMap.mem_range, LinearMap.mem_ker, eq_iff_iff] at hx ⊢
+    exact hx.trans Subtype.ext_iff
+  -- Inflation side: `map_{F/k → E/k} = map(Gal(E/k)/H ≅ Gal(F/k), Fˣ ≅ (Eˣ)ᴴ) ≫ inf`.
+  let f : Gal(E/k) ⧸ H →* Gal(F/k) := QuotientGroup.kerLift r
+  have hf : Function.Bijective f := ⟨QuotientGroup.kerLift_injective r, fun τ => by
+    obtain ⟨σ, rfl⟩ := hrs τ
+    exact ⟨QuotientGroup.mk σ, rfl⟩⟩
+  let φ : Rep.res f (Rep.ofAlgebraAutOnUnits k F) ⟶ Rep.quotientToInvariants A H :=
+    Rep.ofHom
+      { toLinearMap := LinearMap.codRestrict _
+          (Units.map (algebraMap F E : F →* E)).toAdditive.toIntLinearMap fun c h => by
+            apply Additive.toMul.injective
+            apply Units.ext
+            exact (hH h.1).1 h.2 _
+        isIntertwining' := fun q => by
+          induction q using QuotientGroup.induction_on with
+          | H σ =>
+            ext x
+            apply Additive.toMul.injective
+            apply Units.ext
+            exact AlgEquiv.restrictNormal_commutes (F := k) (σ.restrictScalars k) F _ }
+  have hφ : Function.Bijective φ.hom := by
+    refine ⟨fun x y hxy => ?_, fun z => ?_⟩
+    · have := congrArg (fun z : (Rep.quotientToInvariants A H).V =>
+        ((Additive.toMul (α := Eˣ) z.1 : Eˣ) : E)) hxy
+      exact Additive.toMul.injective (Units.ext ((algebraMap F E).injective this))
+    · obtain ⟨y, hy⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := F)
+          ((Additive.toMul (α := Eˣ) z.1 : Eˣ) : E)).2 fun g => by
+        have hg : g.restrictScalars k ∈ H := (hH _).2 fun y => g.commutes y
+        exact congrArg (fun w : Additive Eˣ => ((Additive.toMul w : Eˣ) : E)) (z.2 ⟨_, hg⟩)
+      have hy0 : y ≠ 0 := by
+        rintro rfl
+        exact (Additive.toMul (α := Eˣ) z.1).ne_zero (hy.symm.trans (map_zero _))
+      refine ⟨Additive.ofMul (Units.mk0 y hy0), ?_⟩
+      apply Subtype.ext
+      apply Additive.toMul.injective
+      apply Units.ext
+      exact hy
+  have hinfl : groupCohomology.galoisUnitsMap k k F E 2 =
+      groupCohomology.map f φ 2 ≫ TateCohomology.inf A H 2 := by
+    rw [TateCohomology.inf, ← groupCohomology.map_comp]
+    exact groupCohomology.map_congr (MonoidHom.ext fun _ => rfl) rfl 2
+  -- Restriction side: `map_{E/k → E/F} = res ≫ map(Gal(E/F) ≅ H, id)`.
+  let j : Gal(E/F) →* H := (groupCohomology.galoisRestrictHom k F E E).codRestrict H fun σ =>
+    (hH _).2 fun y => by
+      rw [groupCohomology.galoisRestrictHom_self_apply]
+      exact σ.commutes y
+  have hj : Function.Bijective j := by
+    refine ⟨fun σ τ h => ?_, fun τ => ?_⟩
+    · ext x
+      have := congrArg (fun ρ : H => (ρ : Gal(E/k)) x) h
+      simp only [j, MonoidHom.codRestrict_apply] at this
+      rwa [groupCohomology.galoisRestrictHom_self_apply,
+        groupCohomology.galoisRestrictHom_self_apply] at this
+    · refine ⟨AlgEquiv.ofRingEquiv (f := (τ : Gal(E/k)).toRingEquiv) fun y => (hH _).1 τ.2 y, ?_⟩
+      ext x
+      exact groupCohomology.galoisRestrictHom_self_apply k F E _ x
+  let ψ : Rep.res j (Rep.res H.subtype A) ⟶ Rep.ofAlgebraAutOnUnits F E :=
+    Rep.ofHom
+      { toLinearMap := (Units.map (algebraMap E E : E →* E)).toAdditive.toIntLinearMap
+        isIntertwining' := fun σ => by
+          ext x
+          exact AlgEquiv.restrictNormal_commutes _ _ _ }
+  have hψ : Function.Bijective ψ.hom := by
+    refine ⟨fun x y hxy => ?_, fun z => ⟨z, ?_⟩⟩
+    · exact Additive.toMul.injective (Units.ext
+        (congrArg (fun w : Additive Eˣ => ((Additive.toMul w : Eˣ) : E)) hxy))
+    · rfl
+  have hres : groupCohomology.galoisUnitsMap k F E E 2 =
+      TateCohomology.res A H 2 ≫ groupCohomology.map j ψ 2 := by
+    rw [TateCohomology.res, ← groupCohomology.map_comp]
+    exact groupCohomology.map_congr (MonoidHom.ext fun _ => rfl) rfl 2
+  have hmapf := groupCohomology.map_bijective_of_bijective f φ hf hφ 2
+  have hmapj := groupCohomology.map_bijective_of_bijective j ψ hj hψ 2
+  refine ⟨?_, ?_⟩
+  · rw [hinfl, ModuleCat.hom_comp]
+    exact hinf.comp hmapf.1
+  · rw [hinfl, hres, ModuleCat.hom_comp, ModuleCat.hom_comp,
+      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.2 hmapf.2),
+      LinearMap.ker_comp_of_ker_eq_bot _ (LinearMap.ker_eq_bot.2 hmapj.1), hinfres]
+
 /-- **Every class is split by an unramified extension.** Let `n = [L : K]`, `M = Kₙ` unramified
 of degree `n` and `N = LM` (finite Galois over `K`). Inside `H²(Gal(N/K), Nˣ)` the images of the
 (injective) inflations from `H²(Gal(M/K), Mˣ)` and from `H²(Gal(L/K), Lˣ)` coincide. -/
@@ -76,8 +248,36 @@ theorem range_inf_unramifiedOfDegree_eq [FiniteDimensional K N] [IsGalois K N]
     (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
       ⊤) :
     LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom =
-      LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom :=
-  sorry
+      LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom := by
+  obtain ⟨hMinj, -⟩ := groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker K M N
+  obtain ⟨hLinj, hLex⟩ := groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker K L N
+  -- `infl(H²(M/K)) ⊆ ker(res_{N/L}) = infl(H²(L/K))`
+  have hle : LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom ≤
+      LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom := by
+    rw [hLex]
+    rintro _ ⟨y, rfl⟩
+    rw [LinearMap.mem_ker, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+      groupCohomology.galoisUnitsMap_comp]
+    exact galoisUnitsMap_unramifiedOfDegree_eq_zero hM hdeg hN y
+  -- orders: `|infl(H²(M/K))| = [M : K] = [L : K]` and `|infl(H²(L/K))|` divides `[L : K]`
+  have hn : finrank K L ≠ 0 := finrank_pos.ne'
+  have hcardL : Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) =
+      Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :=
+    (Nat.card_congr (LinearEquiv.ofInjective _ hLinj).toEquiv).symm
+  have hcardM : Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom) =
+      finrank K L := by
+    rw [← Nat.card_congr (LinearEquiv.ofInjective _ hMinj).toEquiv,
+      Nat.card_congr (invUnramified K M hM).toEquiv, cyclicTarget, Nat.card_zmultiples,
+      addOrderOf_cyclicGen (finrank_pos.ne'), hdeg]
+  have hdvd := natCard_H2_units_dvd K L
+  have : Finite (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) :=
+    Nat.finite_of_card_ne_zero (hcardL ▸ ne_zero_of_dvd_ne_zero hn hdvd)
+  apply Submodule.toAddSubgroup_injective
+  exact AddSubgroup.eq_of_le_of_card_ge hle (by
+    change Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) ≤
+      Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K M N 2).hom)
+    rw [hcardL, hcardM]
+    exact Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)
 
 end Split
 
