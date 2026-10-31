@@ -36,15 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the lcft-92 re-review of `c80a684`. That head is the
-worker's merge `f1d07a3` of `main@0123037` (through lcft-93, census 7) into the lcft-92 revision
-`1fba185`, plus a task-notes commit. The reviewer re-ran the gate on `c80a684` (PASS) and
-regenerated the dashboard there: `SUMMARY.md` is byte-identical and the worktree is clean. Census
-6 = 7 on `main@0123037` − 1 (lcft-92: `normResidueMulEquiv_unramified`; Reciprocity 5 → 4).
-Baseline 6. Soft 20 = 20 on `main` + 0. Modules scanned: 17 (root aggregator + 16 content modules;
-2 carry sorries). The worker's merge-time re-sync of this table was checked row by row against the
-regenerated `SUMMARY.md` and is correct. One **unscanned** item is open on this branch
-(duplicated CFT_clean content, lcft-92, below); the scanner does not count it.*
+*Last synced: 2026-10-31 by the reviewer at the second lcft-92 re-review, of `c581eaf`. That head
+is the worker's revision 2 on `cd3f536`, the reviewer's previous ledger commit. `main` is still
+`0123037` (through lcft-93), so the branch fast-forwards onto it. The reviewer re-ran the gate on
+`c581eaf` (PASS) and regenerated the dashboard there: `SUMMARY.md` is byte-identical and the
+worktree is clean. Census 6 = 7 on `main@0123037` − 1 (lcft-92: `normResidueMulEquiv_unramified`;
+Reciprocity 5 → 4). Baseline 6. Soft 20 = 20 on `main` + 0. Modules scanned: 17 (root aggregator +
+16 content modules; 2 carry sorries). Every row below was checked against the regenerated
+`SUMMARY.md`. No **unscanned** item is open on this branch any more: the lcft-92
+duplicated-CFT_clean-content item was retired in `c581eaf` (below).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -336,26 +336,27 @@ copies, and both were approved in round 1. **Trigger:** a third caller (e.g. a
 restriction/corestriction law for `brauerAddEquiv`, or the local Tate–Nakayama duality in degree 2)
 should extract this lemma rather than copy the block again.
 
-**Unscanned debt (duplicated CFT_clean content, lcft-92; open, sent back at the `c80a684`
-re-review).** Inside `LocalField.normResidueMulEquiv_unramified` (`Reciprocity.lean`, lines 424–435
-at `c80a684`), the in-proof `have hL` re-proves CFT_clean's `ClassFieldTheory.hOneQModZIsoHom_apply_of`
-(`CFT/NumberTheory/ClassFieldTheory/FiniteReciprocity/Inflation.lean`). It is 12 lines, with an inner
-`have hAb` closed by `conv_rhs => rw [← (homAbelianizationAddEquiv …).symm_apply_apply ψ]; rfl`. The
-statement is the same:
+**Unscanned debt (duplicated CFT_clean content, lcft-92) — retired in `c581eaf`;
+reviewer-confirmed at the `c581eaf` re-review.** Inside `LocalField.normResidueMulEquiv_unramified`
+(`Reciprocity.lean`), the in-proof `have hL` (12 lines at `c80a684`) re-proved CFT_clean's
+`ClassFieldTheory.hOneQModZIsoHom_apply_of` (`…/FiniteReciprocity/Inflation.lean`), which states
 `(hOneQModZIsoHom G).hom.hom w (ofMul (Abelianization.of x)) = (H1IsoOfIsTrivial QZMod).hom w (ofMul x)`.
-The inner `hAb` is in turn `TateCohomology.homAbelianizationAddEquiv_apply_of`
-(`…/TateCohomology/Transfer.lean`), which is what CFT_clean's lemma is proved from. Both are in the
-import closure of `Reciprocity.lean`. `ClassFieldTheory` is also the namespace of the worker's own
-helper `hOneQModZIsoHom_finiteRec_H0Iso_inv`, so the short name resolves there.
-**Reviewer-verified retirement** (scratch copy of `Reciprocity.lean` at `c80a684`, `lake env lean`
-with the lakefile options): no errors, no new warnings (only the four pre-existing `declaration uses
-'sorry'`), and `#print axioms` gives `[propext, Classical.choice, Quot.sound]`. The fix: delete `hL`
-(all 12 lines) and use the library lemma in the closing chain,
-`rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]`. The
-following `exact congrArg (n • ·) (E.symm_apply_apply _)` is unchanged. Keeping `hL` with the
-body `:= hOneQModZIsoHom_apply_of χ` also builds. Sent back (lcft-92 re-review
-`request_changes`). The scanner does not count it, so it is tracked here. It has no
-`annotations.json` key.
+Its inner `have hAb`, closed by `conv_rhs => rw [← (homAbelianizationAddEquiv …).symm_apply_apply ψ]; rfl`,
+re-proved `TateCohomology.homAbelianizationAddEquiv_apply_of` (`…/TateCohomology/Transfer.lean`).
+Both lemmas were already in the import closure, and `ClassFieldTheory` is open in the file.
+- **What the worker changed (applied verbatim from the reviewer-verified fix).** All 12 lines of
+  `hL` are deleted. The closing chain names the library lemma where `hL` used to be:
+  `rw [hIapp, hinv, hH2, map_zsmul E.symm, hOneQModZIsoHom_apply_of, ofMul_zpow, map_zsmul]`. The
+  following `exact congrArg (n • ·) (E.symm_apply_apply _)` is unchanged.
+- **Verified.** The reviewer re-ran the gate on `c581eaf`: PASS, with the same 6 own-module
+  `declaration uses 'sorry'` notices and none in the edited proof. An independent
+  `#print axioms` still gives `[propext, Classical.choice, Quot.sound]` for the theorem.
+- **Lesson.** The library lemma `rw`s directly on the `.hom.hom` spelling this repo uses, so no
+  bridging `change` or `show` is needed. Before unfolding any CFT_clean iso by hand, grep for its
+  `_apply` / `_apply_of` lemmas (Part II, *Reusing CFT_clean's abstract core*).
+
+No open item is left on this branch, and the entry stays here as the record of the retirement. It
+never had an `annotations.json` key, because the scanner does not count duplicated content.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -562,7 +563,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   The first one `rw`s directly on the `.hom.hom` spelling this repo uses (measured at lcft-92). The
   `ConcreteCategory.hom` spelling on its right-hand side is absorbed by the following
   `ofMul_zpow`/`map_zsmul` and the closing `exact`. lcft-92 re-derived it inline with a
-  `conv_rhs => rw [← e.symm_apply_apply ψ]; rfl` trick, and that was sent back. Before unfolding
+  `conv_rhs => rw [← e.symm_apply_apply ψ]; rfl` trick. That was sent back, and revision
+  `c581eaf` retired it by naming the lemma in the closing `rw` chain (−12 lines). Before unfolding
   any CFT_clean iso by hand, run `grep -rn "<isoName>_apply" /tmp/reshape-proof/CFT`.
 - **Evaluating `finiteRec` against characters: abstract the normaliser (lcft-92).** Prove the
   characterising identity once, for an abstract additive `I : H²(G, C) →+ ℚ/ℤ` with
@@ -581,6 +583,26 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   CFT_clean states its finite-reciprocity API under `Fintype G`. A lemma that takes `[Finite G]`
   must install `let : Fintype G := Fintype.ofFinite G`. That `let` is load-bearing: removing it
   breaks instance synthesis at three sites (measured at lcft-92).
+- **`1 • x = x` on a `Rep ℤ G` / `ModuleCat ℤ` carrier: name the carrier's module instance
+  (lcft-92).** The scalar action of `ℤ` on the carrier of `C : Rep ℤ G` comes from `C.hV2`, and on
+  `X : ModuleCat ℤ` it comes from `X.isModule`. Both are opaque structure fields, so neither is
+  defeq to the canonical `zsmul` action that instance search picks
+  (`instMulActionIntOfSubtractionMonoid`, the action behind `AddCommGroup.toIntModule`); they are
+  only propositionally equal, because `Module ℤ` is a subsingleton. As a result the generic lemmas
+  fail. The two failures, measured at the `c581eaf` re-review in scratch copies of
+  `Reciprocity.lean`:
+  - `exact one_smul ℤ _` fails with *synthesized type class instance is not definitionally equal to
+    expression inferred by typing rules*: Lean synthesizes `instMulActionIntOfSubtractionMonoid`
+    but the goal carries `C.hV2.toMulAction`.
+  - `exact one_zsmul _` fails as well: the instance problem is stuck, or the type does not match at
+    the `DistribMulAction.toDistribSMul` instance.
+
+  What works is passing the instance: `exact @one_smul _ _ _ C.hV2.toMulAction _`, or for a
+  `ModuleCat` vertex `exact @one_smul _ _ _ (tateCohomology (𝟙_ (Rep ℤ G)) 0).isModule.toMulAction _`.
+  Both sites are in `hOneQModZIsoHom_finiteRec_H0Iso_inv`. The explicit `@` is **not debt**: it is
+  neither a seam nor a transparency flag, and the scanner rightly ignores it. It is the same root
+  cause as lcft-93's `AddMonoidHom.toIntLinearMap` trap (*Maps out of `Br(K)`*, below). Next time,
+  write the `@` form at once and do not search for an instance-free spelling.
 
 ### Lake / repository layout
 
@@ -8154,6 +8176,72 @@ candidate" note.
 lines, open, sent back). **Removed:** none. **Net delta vs `main@0123037`:** strict 0 → 0, soft
 20 → 20. **Frontier:** 7 → 6 (−1; Reciprocity 5 → 4). `annotations.json`: unchanged, net 0 keys vs
 `main`; the item is unscanned, so it has no key.
+
+### 2026-10-31 — task lcft-92-local-reciprocity-unramified (second re-review, of `c581eaf`; verdict approve)
+
+**Scope.** Branch head `c581eaf` is one worker commit on `cd3f536`, the reviewer's ledger commit
+from the `c80a684` re-review. `main` is still `0123037` and is the merge-base, so the branch
+fast-forwards onto it. `c581eaf` touches only three files:
+- `Reciprocity.lean` (+1/−13), inside the proof of `normResidueMulEquiv_unramified`;
+- the `\uses{}` line of the `thm:local-reciprocity-unramified` proof environment in `content.tex`;
+- the task file's `notes:`.
+
+Both required items from the `c80a684` review were applied verbatim:
+1. the 12-line `have hL` (with its inner `hAb`) is deleted, and the closing chain uses CFT_clean's
+   `hOneQModZIsoHom_apply_of`;
+2. the proof's `\uses{}` now also lists `thm:addVal-algebraMap` and `thm:isUnramified-iff`. Both
+   labels resolve exactly once, and their `\lean{}` lists contain the `addVal_algebraMap` and
+   `isUnramified_iff_ramificationIdx_eq_one` that `hx` calls.
+
+No statement changed: the diff touches no signature, and the pinned theorem is byte-identical to
+`main`. The `let : Fintype G` is kept. `TechDebt.md` and `annotations.json` were not touched by the
+worker, as instructed.
+
+**Gate.** The reviewer re-ran it on `c581eaf`: `LOCAL-CFT GATE PASS`.
+- Build green.
+- Census 6 ≤ baseline 6.
+- The dashboard is fresh and agrees with the census; `SUMMARY.md` is byte-identical and the
+  worktree is clean afterwards.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 757 project decls scanned, 13 use sorryAx`.
+- Anchoring and naming OK.
+- 6 own-module notices, all `declaration uses 'sorry'` (Reciprocity 47/59/640/645, Compatibility
+  217/232).
+
+No added line exceeds 100 characters (counted in characters, not bytes). An independent
+`#print axioms`, in a scratch file importing the built tree, gives
+`[propext, Classical.choice, Quot.sound]` for `normResidueMulEquiv_unramified`,
+`hOneQModZIsoHom_finiteRec_H0Iso_inv` and `eq_of_hOneQModZIsoHom_apply_eq`, and
+`[propext, Quot.sound]` for `Rep.intHomOfInvariant`.
+
+**Checks.**
+- Faithfulness: PASS. Nothing changed since the `c80a684` re-check against the node text and
+  `rem:sign-convention`.
+- Stack: PASS. The proof goes through CFT_clean's `finiteRec`/`rho`/`invTop`/`nakayamaCup`, plus
+  `hOneQModZIsoHom_apply_of`.
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. The sign is derived in the proof, not assumed.
+- Quality: PASS.
+
+**Measured and recorded, not requested.** Both `exact @one_smul _ _ _ <inst> _` closers in
+`hOneQModZIsoHom_finiteRec_H0Iso_inv` are load-bearing; earlier rounds had not examined them.
+Scratch copies show that `one_smul ℤ _` fails, with the synthesized
+`instMulActionIntOfSubtractionMonoid` not defeq to the carrier's `C.hV2.toMulAction` /
+`isModule.toMulAction`, and that `one_zsmul _` fails too. This is the ℤ-module diamond on
+`Rep ℤ G` / `ModuleCat ℤ` carriers, not debt; it is now a Part II note under *Reusing CFT_clean's
+abstract core*.
+
+**Ledger.**
+- The unscanned duplicated-CFT_clean-content item is **retired**. The mirror section records what
+  the worker changed and the verification.
+- The Part II `_apply_of` bullet is marked as applied.
+- The mirror table was re-stamped at `c581eaf`. Every row is unchanged and matches the regenerated
+  `SUMMARY.md`.
+
+**Debt added:** none, scanned or unscanned. **Removed:** one unscanned item (12 duplicated lines,
+the lcft-92 `hL`/`hAb`). **Net delta vs `main@0123037`:** strict 0 → 0, soft 20 → 20, unscanned
+open items on this branch 1 → 0. **Frontier:** 7 → 6 (−1; Reciprocity 5 → 4). Against the
+original base `075d185` it is 10 → 9. `annotations.json`: unchanged, net 0 keys vs `main`.
 
 ---
 
