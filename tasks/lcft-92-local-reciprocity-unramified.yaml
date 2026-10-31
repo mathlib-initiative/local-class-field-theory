@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-92-local-reciprocity-unramified
 title: "Node 8: in the unramified case the norm residue symbol is x ↦ Frob^{v_K(x)}"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-10-normalized-valuation
