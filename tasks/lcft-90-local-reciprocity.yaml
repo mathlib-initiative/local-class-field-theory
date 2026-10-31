@@ -133,3 +133,7 @@ notes: |
   project decls scanned, 2 use sorryAx, both lcft-94's); anchoring and naming OK. There are 2
   own-module linter notices, both `declaration uses 'sorry'` on lcft-94's decls. The gate takes
   about 14 min in total (the axiom sweep alone about 13 min), so it was run in the background.
+  Revision (2026-11-01, reviewer turn 2): mem_universalNormSubgroup_iff (⇐) now reuses
+  SeparableClosure.exists_openNormalSubgroup_coe_eq rather than rebuilding its witness inline;
+  the blueprint ker proof also cites thm:krull-galois. Signatures unchanged, still axiom-clean.
+  Gate re-run: LOCAL-CFT GATE PASS (census 2 <= baseline 2; sweep: 768 decls, 2 sorryAx, lcft-94).

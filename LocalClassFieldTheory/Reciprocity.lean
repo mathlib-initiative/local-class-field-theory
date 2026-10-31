@@ -83,11 +83,9 @@ theorem mem_universalNormSubgroup_iff (x : Kˣ) :
   · have := SeparableClosure.finiteDimensional_fixedField K U.toOpenSubgroup
     exact h _ this (SeparableClosure.isGalois_fixedField K U)
   · -- `L = F_U` for `U` the fixing subgroup of `L`, open and normal as `L / K` is finite Galois
-    let U : OpenNormalSubgroup Gal(SeparableClosure K/K) :=
-      { toSubgroup := L.fixingSubgroup
-        isOpen' := L.fixingSubgroup_isOpen
-        isNormal' := (InfiniteGalois.normal_iff_isGalois L).2 ‹_› }
-    exact InfiniteGalois.fixedField_fixingSubgroup L ▸ h U
+    obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K L
+    rw [← InfiniteGalois.fixedField_fixingSubgroup L, ← hU]
+    exact h U
 
 end LocalField
 
