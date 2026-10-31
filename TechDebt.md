@@ -36,16 +36,17 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-58 branch head `02dbb72` (worker
-commit `3c4bcce` + revision `02dbb72` on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
-branch tree and is byte-identical to the committed `SUMMARY.md`. Census 18 = 21 on `main` − 3
-(lcft-58: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_eq_invUnramified`; InvariantMap.Basic
-8 → 5). Baseline 18. Soft 20 = 20 on `main` (lcft-58 adds no scanned marker). Modules scanned: 17
-(root aggregator + 16 content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-59 branch head `7470aea` (worker
+commit on `main` = `364c35a`, through lcft-58, census 18). The dashboard was regenerated on the
+branch tree and is byte-identical to the committed `SUMMARY.md`. Census 14 = 18 on `main` − 4
+(lcft-59: `natCard_H2_units`, `isAddCyclic_H2_units`, `isClassModule_units`,
+`isFundamentalClass_fundamentalClass`; InvariantMap.Basic 5 → 1, the one left being
+`brauer_split_unramified`, owned by lcft-93). Baseline 14. Soft 20 = 20 on `main` (lcft-59 adds no
+scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 18 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 4 | n/a |
+| sorries (frontier) | 14 | 3 | Reciprocity 9 · Compatibility 4 · InvariantMap.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -7299,6 +7300,43 @@ needs a local `have`.
 `*_unramifiedOfDegree_of_isAlgClosed` lemmas) stays open with its retirement path (relax the
 `MaximalUnramified` originals to `[IsSepClosed Ω]`). **Net delta vs `main@190114f`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5). `annotations.json`: unchanged.
+
+### 2026-10-31 — task lcft-59-class-module (review of `7470aea`; verdict approve)
+
+**Scope.** One worker commit `7470aea` on `main@364c35a`: `InvariantMap/Basic.lean` (+41/−6),
+`\leanok` on `thm:h2-cyclic-order`, `thm:units-isClassModule` (statement + proof) and
+`def:fundamental-class`, `SUMMARY.md`, baseline 18 → 14, and the task file. It fills the four node-4
+class-module sorries. No pinned signature changed; `fundamentalClass` was already defined in lcft-58.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The sweep covers 715 decls, 20 of which
+reach `sorryAx`. Anchoring and naming are OK. A separate `#print axioms` on the four decls and
+`fundamentalClass` gives `[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.**
+- Faithfulness: PASS. `TateCohomology.IsClassModule` unfolds to "for all `H`, `IsZero Ĥ¹(res H)`
+  and `Ĥ²(res H) ≃+ ZMod |H|`", and `IsFundamentalClass γ` is `zmultiples γ = ⊤`. These match
+  `def:class-module` and `thm:units-isClassModule`. The card and cyclicity statements match
+  `thm:h2-cyclic-order`.
+- Stack: PASS. Both statements go through `inv K L : H² ≃+ cyclicTarget [L:K]` (CFT_clean's
+  `cyclicTarget`/`cyclicGen`) and `TateCohomology.tateCohomologyIsoGroupCohomology`.
+- Copying: PASS. Nothing is lifted from elsewhere and nothing uses Lubin–Tate.
+- Genuineness: PASS. Card and cyclicity come by transport through `inv`.
+  - `isClassModule_units` follows the blueprint route. It builds the fixed field `F = L^H` with
+    the extended local-field structure (`valuativeRelOfFinite`, `isNonarchimedeanLocalField_of_finite`).
+    `groupCohomology.mapIso` along `IntermediateField.subgroupEquivAlgEquiv H` (identity on
+    coefficients; compatibility by `rfl`) gives `H•(H, Lˣ) ≅ H•(Gal(L/F), Lˣ)`. Then come Mathlib
+    Hilbert 90 (`Subsingleton H1`) and the corollary over `F`, with `finrank_fixedField_eq_card`.
+  - `isFundamentalClass_fundamentalClass` reads `i y = k • u` off `inv(i y) ∈ zmultiples (cyclicGen n)`.
+- Quality: PASS. The proofs are short and use `rw` and terms. There is no `change`, `erw`, `set_option`
+  or mid-proof `simp`, and the docstrings are already present.
+
+**Lesson (Part II candidate).** To identify `H•(H, M)` for `H ≤ Gal(L/K)` with
+`H•(Gal(L/L^H), M)`, use `groupCohomology.mapIso (IntermediateField.subgroupEquivAlgEquiv H)
+(LinearEquiv.refl ℤ _) (fun _ => rfl)`. It needs no new lemma and puts no debt marker on the
+`Rep.res` / `Rep.ofAlgebraAutOnUnits` carrier.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@364c35a`:** strict 0 → 0,
+soft 20 → 20. **Frontier:** 18 → 14 (−4, InvariantMap.Basic 5 → 1). `annotations.json`: unchanged.
 
 ---
 
