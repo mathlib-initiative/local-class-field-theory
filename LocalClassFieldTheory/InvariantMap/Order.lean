@@ -802,17 +802,14 @@ theorem natCard_H2_units_of_isCyclic [IsGalois K L] [IsCyclic Gal(L/K)] :
   obtain ⟨e2⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ hχ A 0 1
   obtain ⟨e1⟩ := groupCohomology.tateCohomology_periodic_iso _ σ hσ hχ A (-1) 1
   -- In positive degrees Tate cohomology is group cohomology.
-  have hH2 : Nat.card (groupCohomology A 2) = Nat.card (tateCohomology A 0) := by
-    rw [← Nat.card_congr
-      (TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv,
-      ← Nat.card_congr e2.toLinearEquiv.toEquiv]
-    rfl
+  have hH2 : Nat.card (groupCohomology A 2) = Nat.card (tateCohomology A 0) :=
+    Nat.card_congr (e2.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv |>.symm
   -- Hilbert 90: `Ĥ⁻¹ ≅ Ĥ¹ = H¹ = 0`.
-  have hH1 : Nat.card (tateCohomology A (-1)) = 1 := by
-    rw [← Nat.card_congr e1.toLinearEquiv.toEquiv]
-    change Nat.card (tateCohomology A ((1 : ℕ) : ℤ)) = 1
-    rw [Nat.card_congr (TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv]
-    exact Nat.card_unique (α := groupCohomology.H1 A)
+  have hH1 : Nat.card (tateCohomology A (-1)) = 1 :=
+    (Nat.card_congr (e1.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv).trans
+      (Nat.card_unique (α := groupCohomology.H1 A))
   rw [groupCohomology.herbrandG, hH1, Nat.cast_one, div_one] at h
   rw [hH2]
   exact_mod_cast h

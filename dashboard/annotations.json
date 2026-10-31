@@ -88,15 +88,6 @@
         "worker follow-up: apply the verified rw (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.InvariantMap.Order::change::natCard_H2_units_of_isCyclic": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-54, 9e394be). In hH1, `change Nat.card (tateCohomology A ((1 : ℕ) : ℤ)) = 1` restates the degree `-1 + 2 * 1` from `tateCohomology_periodic_iso … (-1) 1` as `↑1` so `rw` can match `tateCohomologyIsoGroupCohomology A 1`. Reviewer-verified replacement (scratch copy, lakefile options, no new warnings): `have hH1 : Nat.card (tateCohomology A (-1)) = 1 := (Nat.card_congr (e1.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv).trans (Nat.card_unique (α := groupCohomology.H1 A))`; likewise hH2 := `Nat.card_congr (e2.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv |>.symm` (drops the `rw …; rfl`). `≪≫` checks the index defeq.",
-      "needs": [
-        "worker follow-up: apply the verified terms (lcft-54 request_changes)"
-      ],
-      "date": "2026-10-31"
     }
   }
 }

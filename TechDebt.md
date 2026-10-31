@@ -39,8 +39,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 *Last synced: 2026-10-31 by the reviewer at the lcft-54 review of `9e394be` (branch = approved
 lcft-53 `f41b018` + lcft-54 worker commit; merge base `origin/main` = `47e25eb`). Gate and generator
 re-run by the reviewer; `SUMMARY.md` byte-identical. Census 33 = 34 (lcft-53 branch) − 1 (lcft-54,
-InvariantMap.Order 2 → 1). Baseline 33. Soft 18 = 17 + 1 (lcft-54 adds one soft `change` in
-`natCard_H2_units_of_isCyclic`, sent back as removable). Modules scanned: 17 (root aggregator + 16
+InvariantMap.Order 2 → 1). Baseline 33. Soft 17 (lcft-54's one soft `change` in
+`natCard_H2_units_of_isCyclic` was retired by the worker revision; 18 → 17). Modules scanned: 17 (root aggregator + 16
 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -54,10 +54,10 @@ content modules; 7 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 18 | 7 | InvariantMap.Order 6 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 17 | 7 | InvariantMap.Order 5 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: eighteen sites, all annotated in
-`dashboard/annotations.json` (the eighteenth is lcft-54's, see the item after the lcft-52 list). The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
+**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
+`dashboard/annotations.json` (lcft-54's former eighteenth site is retired, see the item after the lcft-52 list). The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
 `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight keys) are all
 removable, each with a reviewer-verified replacement:
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
@@ -157,7 +157,8 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   `Nat.card_congr (e1.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv |>.trans (Nat.card_unique (α := groupCohomology.H1 A))`.
   The same move retires the `rw … ; rfl` in `hH2`:
   `(Nat.card_congr (e2.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv).symm`.
-  Sent back to the worker (lcft-54 `request_changes`).
+  Sent back to the worker (lcft-54 `request_changes`). **Retired** in the lcft-54 worker revision:
+  both `have`s replaced verbatim with the `≪≫` terms; annotation key deleted; soft 18 → 17.
 
 The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerUnits` and
 `herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
