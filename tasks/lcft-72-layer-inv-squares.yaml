@@ -89,3 +89,12 @@ notes: |
   Revision (reviewer feedback): removed that `change` by rewriting with
   `cyclicIncl, AddSubgroup.coe_inclusion` before coe_layerInv; annotation key deleted. Net debt now
   strict 0 -> 0, soft 20 -> 20. No warnings; axioms still [propext, Classical.choice, Quot.sound].
+  Merge (acc1726): merged main@075d185 (through lcft-91) into this branch; census 10 -> 8, baseline
+  lowered to 8 (the "Census 12 -> 10" above was against the original base main@8dc89ff).
+  TechDebt.md / dashboard/SUMMARY.md conflicts resolved; SUMMARY.md regenerated, not hand-edited.
+  Revision 2 (post-merge review): layerInv_res uses CFT_clean's
+  ClassFieldTheory.coe_cyclicTarget_cast instead of the local `hcast` duplicate; renamed
+  coe_layerInv -> coe_layerInv_apply (Mathlib's `coe_<e>_apply` shape), updating its uses in
+  layerInv_inf/layerInv_res and the \lean{} list of def:layer-inv. Signatures unchanged. Census
+  stays 8 (baseline 8), SUMMARY.md unchanged, no warnings; #print axioms on layerInv,
+  coe_layerInv_apply, layerInv_inf, layerInv_res: [propext, Classical.choice, Quot.sound].

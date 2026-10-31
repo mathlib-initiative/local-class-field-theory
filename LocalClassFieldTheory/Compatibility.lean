@@ -214,7 +214,7 @@ noncomputable def layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU :
 /-- The layer invariant map, as a value in `ℚ/ℤ`, is `inv_{F_V/F_U}` of the image of `x` under
 the layer bridge `SeparableClosure.layerCohH2UnitsIso`. -/
 -- blueprint: def:layer-inv
-theorem coe_layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
+theorem coe_layerInv_apply (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
       (U : Subgroup Gal(SeparableClosure K/K))).Normal]
     (x : layerCohH2 (SeparableClosure.unitsRep K) U V hVU) :
@@ -264,7 +264,7 @@ theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
   have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
   have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
   apply Subtype.ext
-  rw [cyclicIncl, AddSubgroup.coe_inclusion, coe_layerInv, coe_layerInv,
+  rw [cyclicIncl, AddSubgroup.coe_inclusion, coe_layerInv_apply, coe_layerInv_apply,
     SeparableClosure.layerCohH2UnitsIso_inf K U V W hWV hVU x]
   exact inv_inf _ _ _ _
 
@@ -333,12 +333,9 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
       valuativeExtension_valuativeRelOfFinite _ _
     rw [hRV] at h
     exact h
-  have hcast : ∀ {m n : ℕ} (h : m = n) (y : cyclicTarget m),
-      ((h ▸ y : cyclicTarget n) : QModZ) = y := by
-    rintro m n rfl y
-    rfl
   apply Subtype.ext
-  rw [coe_cyclicMul, hcast, coe_layerInv K V W hWV, coe_layerInv K U W (hWV.trans hVU),
+  rw [coe_cyclicMul, coe_cyclicTarget_cast, coe_layerInv_apply K V W hWV,
+    coe_layerInv_apply K U W (hWV.trans hVU),
     SeparableClosure.layerCohH2UnitsIso_res K U V W hWV hVU x]
   exact (inv_res _ _ _ _).trans
     (congrArg (· • _) (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm)
