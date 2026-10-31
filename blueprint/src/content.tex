@@ -1384,24 +1384,44 @@ the latter order dividing $n$ (Theorem~\ref{thm:h2-card-dvd}); so they are equal
 
 \begin{definition}[Local invariant map]
 \label{def:inv}
-\lean{LocalField.inv}
-\uses{thm:unramified-split, def:inv-unramified}
+\lean{LocalField.inv, LocalField.invOfRangeEq, LocalField.coe_invOfRangeEq_apply,
+  LocalField.unramifiedCompositum, LocalField.range_galoisUnitsMap_unramifiedCompositum,
+  LocalField.isSplittingField_unramifiedOfDegree_of_isAlgClosed,
+  LocalField.finrank_unramifiedOfDegree_of_isAlgClosed,
+  LocalField.isGalois_unramifiedOfDegree_of_isAlgClosed,
+  LocalField.isUnramified_unramifiedOfDegree_of_isAlgClosed,
+  IntermediateField.sup_fieldRange_eq_top}
+\leanok
+\uses{thm:unramified-split, def:inv-unramified, thm:finite-ext-local-field, thm:unramified-of-degree}
 For $L/K$ finite Galois of degree $n$, $\inv_{L/K}\colon H^2(\Gal(L/K),L^\times)\to\cyc{n}$ is
 $\inv_{K_n/K}\circ\infl_{K_n\to N}^{-1}\circ\infl_{L\to N}$ ($N=LK_n$), an additive isomorphism.
+In Lean, $K_n$ and $N=LK_n$ are taken inside an algebraic closure of $L$, with the local-field
+structures extended from $K$ (\texttt{unramifiedCompositum}); \texttt{invOfRangeEq} is the
+composite for any such splitting datum.
 \end{definition}
 
 \begin{theorem}[Characterisation of $\inv$]
 \label{thm:inv-characterization}
-\lean{LocalField.inv_eq_invUnramified_of_inf_eq, LocalField.inv_eq_invUnramified}
-\uses{def:inv, thm:inv-unramified-map, thm:galois-units-map-comp, thm:unramified-split}
+\lean{LocalField.inv_eq_invUnramified_of_inf_eq, LocalField.inv_eq_invUnramified,
+  LocalField.invUnramified_eq_of_galoisUnitsMap_eq, ValuativeExtension.trans,
+  ValuativeExtension.refl, IntermediateField.isGalois_sup_fieldRange,
+  IntermediateField.finiteDimensional_sup_fieldRange}
+\leanok
+\uses{def:inv, thm:inv-unramified-map, thm:galois-units-map-comp, thm:unramified-split, thm:unramified-compositum}
 Let $N/K$ be finite Galois containing $L$ and an unramified $M/K$. If
 $x\in H^2(\Gal(L/K),L^\times)$ and $y\in H^2(\Gal(M/K),M^\times)$ have the same inflation to
 $N$, then $\inv_{L/K}(x)=\inv_{M/K}(y)$ in $\QZ$. In particular $\inv_{L/K}=\inv_{L/K}^{\mathrm{nr}}$
 for unramified $L/K$, and $\inv$ does not depend on the auxiliary choices.
 \end{theorem}
 \begin{proof}
-Inflate everything to a common $N'\supseteq N K_{[L:K]}K_{[M:K]}$ and use the inflation case of
-Theorem~\ref{thm:inv-unramified-map} together with the injectivity of inflation.
+\leanok
+Inflate everything to a common finite Galois $N'\supseteq N K_{[L:K]}$ and use the inflation case of
+Theorem~\ref{thm:inv-unramified-map} together with the injectivity of inflation: if two
+unramified $M_1,M_2\subseteq N'$ carry classes with the same inflation to $N'$, both inflate to
+the unramified compositum $M_1M_2$ (Theorem~\ref{thm:unramified-compositum} and multiplicativity
+of $e$), where they agree since $\infl_{M_1M_2\to N'}$ is injective; $\inv$ is compatible with
+these inflations (\texttt{invUnramified\_eq\_of\_galoisUnitsMap\_eq}). For unramified $L/K$ take
+$N=M=L$, $y=x$.
 \end{proof}
 
 \begin{corollary}[{$H^2$ is cyclic of order $[L:K]$}]

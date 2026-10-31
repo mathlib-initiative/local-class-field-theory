@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-58-inv
 title: "Node 4: the general local invariant map inv_{L/K} and its characterisation"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-15-galois-units-map-comp
@@ -86,3 +86,18 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 3. No worker session yet.
+  Session 1 (2026-10-31): all 3 sorries filled, axiom-clean (census 21 -> 18).
+  - `LocalField.inv` is the blueprint composite inv_{Kₙ/K} ∘ infl_{Kₙ→N}⁻¹ ∘ infl_{L→N}:
+    `invOfRangeEq` (the composite for any splitting datum, built from `LinearEquiv.ofInjective`
+    of the two injective inflations and the range equality) instantiated at `Kₙ ⊆ N = LKₙ`
+    (`unramifiedCompositum`, inside `AlgebraicClosure L`; `Kₙ` with `valuativeRelOfFinite`).
+    As `AlgebraicClosure L` need not be a separable closure, the `Kₙ` facts (splitting field,
+    degree n, Galois, unramified) are reproved for algebraically closed Ω (`*_of_isAlgClosed`).
+  - `inv_eq_invUnramified_of_inf_eq`: inflate to a common finite Galois E ⊇ N, LKₙ (inside
+    `AlgebraicClosure N`, via `IsAlgClosed.lift` over L), then the new core lemma
+    `invUnramified_eq_of_galoisUnitsMap_eq` (two unramified classes with equal inflation have equal
+    invariants: pass to the unramified compositum M₁M₂, injectivity of inflation, and
+    `invUnramified_galoisUnitsMap` with L = K).
+  - `inv_eq_invUnramified`: the characterisation with N = M = L.
+  No new tracked debt (no set_option / erw / change). Blueprint def:inv and
+  thm:inv-characterization marked \leanok with the new helper decls in their \lean lists.
