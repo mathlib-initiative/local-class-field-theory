@@ -1316,11 +1316,13 @@ Hilbert 90.
 
 \begin{theorem}[The order of $H^2$ divides the degree]
 \label{thm:h2-card-dvd}
-\lean{LocalField.natCard_H2_units_dvd}
+\lean{LocalField.natCard_H2_units_dvd, LocalField.natCard_H2_quotientToInvariants_units_of_isCyclic}
+\leanok
 \uses{thm:card-h2-dvd-abstract, thm:h2-card-cyclic, thm:hilbert90, thm:units-invariants-iso, thm:finite-ext-local-field}
 For $L/K$ finite Galois, $|H^2(\Gal(L/K),L^\times)|$ divides $[L:K]$.
 \end{theorem}
 \begin{proof}
+\leanok
 Apply Theorem~\ref{thm:card-h2-dvd-abstract} to $A=L^\times$: for $N\trianglelefteq H$,
 $H^1(N,L^\times)=0$ by Hilbert 90. Also $H^2(H/N,(L^\times)^N)=H^2(\Gal(L^N/L^H),(L^N)^\times)$.
 When $H/N$ is cyclic, this has order $[H:N]$ by Theorem~\ref{thm:h2-card-cyclic} over the base

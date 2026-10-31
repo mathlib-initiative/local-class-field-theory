@@ -6,6 +6,8 @@ Authors: Local Class Field Theory contributors
 module
 
 public import LocalClassFieldTheory.UnitsCohomology.Basic
+public import LocalClassFieldTheory.GroupCohomology.Galois
+public import LocalClassFieldTheory.GroupCohomology.OrderBound
 public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.HerbrandG
 public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
 public import Mathlib.GroupTheory.ArchimedeanDensely
@@ -814,10 +816,83 @@ theorem natCard_H2_units_of_isCyclic [IsGalois K L] [IsCyclic Gal(L/K)] :
   rw [hH2]
   exact_mod_cast h
 
+/-- The cyclic layers of `Lˣ`: for `M / F` finite Galois over a local field `F` and `N ⊴ Gal(M/F)`
+with cyclic quotient, `|H²(Gal(M/F) ⧸ N, (Mˣ)ᴺ)| = [Gal(M/F) : N]`. Along
+`IsGalois.unitsRepInvariantsIso` this is `LocalField.natCard_H2_units_of_isCyclic` for the cyclic
+extension `Mᴺ / F`, with `Mᴺ` carrying its local-field structure
+`LocalField.valuativeRelOfFinite`. -/
+-- blueprint: thm:h2-card-dvd
+theorem natCard_H2_quotientToInvariants_units_of_isCyclic (F : Type) [Field F] [ValuativeRel F]
+    [TopologicalSpace F] [IsNonarchimedeanLocalField F] (M : Type) [Field M] [Algebra F M]
+    [FiniteDimensional F M] [IsGalois F M] (N : Subgroup Gal(M/F)) [N.Normal]
+    [IsCyclic (Gal(M/F) ⧸ N)] :
+    Nat.card (groupCohomology (Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits F M) N) 2) =
+      N.index := by
+  set E := IntermediateField.fixedField N
+  let e := IsGalois.normalAutEquivQuotient N
+  have : IsCyclic Gal(E/F) := isCyclic_of_surjective e.toMonoidHom e.surjective
+  let := valuativeRelOfFinite F E
+  let := ValuativeRel.topologicalSpace E
+  have := isNonarchimedeanLocalField_of_finite F E
+  have := valuativeExtension_valuativeRelOfFinite F E
+  let i : groupCohomology (Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits F M) N) 2 ≅
+      groupCohomology (Rep.res e.toMonoidHom (Rep.ofAlgebraAutOnUnits F E)) 2 :=
+    (groupCohomology.functor ℤ _ 2).mapIso (IsGalois.unitsRepInvariantsIso F M N)
+  rw [Nat.card_congr (i ≪≫ groupCohomology.mapIso e (LinearEquiv.refl ℤ _) (fun _ => rfl)
+    2).toLinearEquiv.toEquiv, natCard_H2_units_of_isCyclic F E, ← IsGalois.card_aut_eq_finrank,
+    Subgroup.index, Nat.card_congr e.toEquiv]
+
+omit [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
+    [ValuativeExtension K L] in
 /-- For `L / K` finite Galois, `|H²(Gal(L/K), Lˣ)|` divides `[L : K]`. -/
 -- blueprint: thm:h2-card-dvd
 theorem natCard_H2_units_dvd [IsGalois K L] :
-    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) ∣ finrank K L :=
-  sorry
+    Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) ∣ finrank K L := by
+  open IntermediateField in
+  rw [← IsGalois.card_aut_eq_finrank]
+  refine groupCohomology.natCard_H2_dvd_of_cyclic_layers _ (fun N => ?_) fun H N hNH _ hcyc => ?_
+  · -- Hilbert 90 for `L / Lᴺ`, along `N ≃* Gal(L/Lᴺ)`.
+    refine Limits.IsZero.of_iso ?_ (groupCohomology.mapIso (subgroupEquivAlgEquiv N)
+      (B := Rep.res N.subtype (Rep.ofAlgebraAutOnUnits K L))
+      (A := Rep.ofAlgebraAutOnUnits (fixedField N) L) (LinearEquiv.refl ℤ _) (fun _ => rfl) 1)
+    exact ModuleCat.isZero_iff_subsingleton.2
+      (inferInstanceAs (Subsingleton (groupCohomology.H1 _)))
+  · -- Rebase the layer `N ≤ H` over `F = Lᴴ`, along `H ≃* Gal(L/F)`, where `F` is a local field.
+    set F := fixedField H
+    let eH := subgroupEquivAlgEquiv H
+    set N' := N.subgroupOf H
+    set N'' := N'.map (eH : H →* Gal(L/F))
+    have : N''.Normal := Subgroup.Normal.map inferInstance _ eH.surjective
+    let eQ : H ⧸ N' ≃* Gal(L/F) ⧸ N'' := QuotientGroup.congr N' N'' eH rfl
+    have : IsCyclic (Gal(L/F) ⧸ N'') := isCyclic_of_surjective eQ.toMonoidHom eQ.surjective
+    let := valuativeRelOfFinite K F
+    let := ValuativeRel.topologicalSpace F
+    have := isNonarchimedeanLocalField_of_finite K F
+    -- `(Lˣ)^{N'}` and `(Lˣ)^{N''}` are the same subgroup of `Lˣ`.
+    have hinv : Representation.invariants
+          ((Rep.res H.subtype (Rep.ofAlgebraAutOnUnits K L)).ρ.comp N'.subtype) =
+        Representation.invariants ((Rep.ofAlgebraAutOnUnits F L).ρ.comp N''.subtype) := by
+      ext x
+      simp only [Representation.mem_invariants]
+      constructor
+      · rintro hx ⟨τ, hτ⟩
+        obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hτ
+        exact hx ⟨h, hh⟩
+      · exact fun hx g => hx ⟨eH g.1, Subgroup.mem_map_of_mem _ g.2⟩
+    let e' : (Rep.quotientToInvariants (Rep.res H.subtype (Rep.ofAlgebraAutOnUnits K L)) N').V ≃ₗ[ℤ]
+        (Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits F L) N'').V :=
+      LinearEquiv.ofEq _ _ hinv
+    have he : ∀ g, e'.toLinearMap ∘ₗ
+        (Rep.quotientToInvariants (Rep.res H.subtype (Rep.ofAlgebraAutOnUnits K L)) N').ρ g =
+        (Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits F L) N'').ρ (eQ g) ∘ₗ
+          e'.toLinearMap := by
+      intro g
+      induction g using QuotientGroup.induction_on with
+      | H g =>
+        ext x
+        rfl
+    rw [Nat.card_congr (groupCohomology.mapIso eQ e' he 2).toLinearEquiv.toEquiv,
+      natCard_H2_quotientToInvariants_units_of_isCyclic F L N'', Subgroup.relIndex,
+      Subgroup.index, Subgroup.index, Nat.card_congr eQ.toEquiv]
 
 end LocalField
