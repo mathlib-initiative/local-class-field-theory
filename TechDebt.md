@@ -36,8 +36,8 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 at the merge of lcft-71 (branch head `9573a7a`) with `main@475bf7a`
-(through lcft-59, census 14). Census 13 = 14 on `main` − 1 (lcft-71: `inv_res`; Compatibility
+*Last synced: 2026-10-31 at the re-review of lcft-71 merge head `ed1bd6e` (branch `9573a7a` + `main@475bf7a`
+through lcft-59, census 14). Census 13 = 14 on `main` − 1 (lcft-71: `inv_res`; Compatibility
 4 → 3). Baseline 13. Soft 20 = 20 on `main` (lcft-71 adds no
 scanned marker). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
 
@@ -7398,6 +7398,29 @@ dashboard-mirror section, with a reviewer-verified one-liner for the `Kₙ`-spli
 compositum blocks (see above). **Removed:** none. **Net delta vs `main@364c35a`:** strict 0 → 0,
 soft 20 → 20. **Frontier:** 18 → 17 (−1, Compatibility 4 → 3). `annotations.json`: unchanged (no
 new scanned marker).
+
+### 2026-10-31 — task lcft-71-inv-res (re-review after merging `main`; head `ed1bd6e`; verdict approve)
+
+**Scope.** The branch merged `main@475bf7a` (lcft-59) in `ed1bd6e`. The diff `main@475bf7a...ed1bd6e`
+is exactly the lcft-71 contribution reviewed above: `Compatibility.lean` (+85/−2), `\leanok` on
+`thm:inv-res`, `SUMMARY.md`, baseline 14 → 13, the task file and this ledger. The merge resolved
+only the generated/ratchet files (`SUMMARY.md`, `.sorry-baseline`, the mirror table). No Lean or
+blueprint hunk of lcft-59 was touched.
+
+**Gate.** Re-run by the reviewer on `ed1bd6e`: `LOCAL-CFT GATE PASS`. Census 13 ≤ baseline 13. The
+sweep covers 716 decls, 19 of which reach `sorryAx`. Anchoring and naming are OK. `generate.py`
+leaves `SUMMARY.md` byte-identical. A scratch `#print axioms` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for `inv_res`, `inv_res_of_inf_eq` and (from lcft-59)
+`isClassModule_units`.
+
+**Checks.** Every check is unchanged from the review above and passes: faithfulness, stack, copying,
+genuineness and quality. `inv_res`'s pinned signature is byte-identical to the scaffold. The
+mirror table was already synced to the merged state, and the re-check confirms it.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@475bf7a`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 14 → 13 (−1, Compatibility 4 → 3). The unscanned duplicated-boilerplate item
+(the `Kₙ`-splitting `obtain` and the compositum block) is still open and is carried to lcft-70
+(`inv_inf`). `annotations.json`: unchanged.
 
 ---
 
