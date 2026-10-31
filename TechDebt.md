@@ -36,8 +36,9 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-91 worker at the merge of `main` (through lcft-70, census 12)
-into the approved lcft-91 branch (`c8c57f9`). Dashboard regenerated on the merged tree. Census 10 =
+*Last synced: 2026-10-31 by the reviewer at the lcft-91 post-merge re-review of `574d8a8` (merge of
+`main@8dc89ff`, through lcft-70, census 12, into the approved lcft-91 branch `c8c57f9`). Dashboard
+regenerated on the merged tree by the reviewer: byte-identical. Census 10 =
 12 on `main` − 2 (lcft-91: both sorries of `normResidueMulEquiv`; Reciprocity 9 → 7). Baseline 10.
 Soft 20 = 20 on `main` + 0. Modules scanned: 17 (root aggregator + 16 content modules; 3 carry
 sorries).*
@@ -7659,6 +7660,33 @@ branch. Textual conflicts only in `TechDebt.md` (mirror header and ledger; both 
 dashboard regenerated (Reciprocity 7 · Compatibility 2 · InvariantMap.Basic 1).
 
 **Debt added:** none. **Net delta vs `main`:** strict 0 → 0, soft 20 → 20. **Frontier:** 12 → 10.
+
+### 2026-10-31 — task lcft-91-finite-local-reciprocity (post-merge re-review of `574d8a8`; verdict approve)
+
+**Scope.** `origin/main` in this worktree is stale (`475bf7a`), so the review diff is
+`main@8dc89ff...574d8a8`. The merge brings in no Lean change of its own: `Reciprocity.lean` is
+byte-identical to the approved `c8c57f9`/`9b95ebd` (`git diff 9b95ebd 574d8a8 -- Reciprocity.lean`
+is empty), and `Compatibility.lean` equals `main`. Against `main`, the branch changes
+`Reciprocity.lean`, `thm:finite-local-reciprocity` in `content.tex`, `SUMMARY.md`, baseline
+12 → 10, the task file and this ledger. The `normResidueMulEquiv` signature is byte-unchanged.
+
+**Gate.** Re-run in full by the reviewer: `LOCAL-CFT GATE PASS`. Census 10 ≤ baseline 10, the
+dashboard is fresh and agrees, the sweep covers 723 decls (17 reach `sorryAx`), anchoring and naming
+are OK, and there are 10 own-module notices. `generate.py` leaves `SUMMARY.md` byte-identical, and the
+worktree is clean. A scratch `#print axioms` on `LocalField.normResidueMulEquiv`,
+`ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff` and
+`groupCohomology.ofAlgebraAutOnUnits_norm_apply` on the merged tree gives
+`[propext, Classical.choice, Quot.sound]` for each, so the merged-in upstream (`isClassModule_units`,
+`fundamentalClass`) is clean too.
+
+**Checks.** Faithfulness, stack, copying, genuineness and quality: PASS, unchanged from the
+`c8c57f9` approval. The two info-level nits from that approval are still open and carried forward:
+(i) the blueprint proof prose cites the old short helper name `finiteRec\_H0Iso\_inv\_eq\_zero\_iff`;
+(ii) the `ClassFieldTheory` helper takes `K` explicit although `c` determines it.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@8dc89ff`:** strict 0 → 0, soft
+20 → 20. **Frontier:** 12 → 10 (−2, Reciprocity 9 → 7). `annotations.json`: unchanged (net 0 keys
+vs `main`).
 
 ---
 
