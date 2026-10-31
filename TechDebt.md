@@ -36,15 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-30 by the lcft-53 worker at the merge of local `main` (lcft-36, `47e25eb`,
-census 36) into the approved lcft-53 branch (`590001b`). The dashboard was regenerated on the merged
-tree; the reviewer re-ran the gate and the generator on `43ede3e` (byte-identical, verified). Census 34 = 36 on `main` − 2 (lcft-53, InvariantMap.Order 4 → 2). Baseline 34. Soft 17 = 17
-on `main` + 0 (lcft-53 adds no soft debt; the three lcft-35 `change`s in UnitsCohomology.Basic
-remain). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the lcft-54 review of `9e394be` (branch = approved
+lcft-53 `f41b018` + lcft-54 worker commit; merge base `origin/main` = `47e25eb`). Gate and generator
+re-run by the reviewer; `SUMMARY.md` byte-identical. Census 33 = 34 (lcft-53 branch) − 1 (lcft-54,
+InvariantMap.Order 2 → 1). Baseline 33. Soft 18 = 17 + 1 (lcft-54 adds one soft `change` in
+`natCard_H2_units_of_isCyclic`, sent back as removable). Modules scanned: 17 (root aggregator + 16
+content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 34 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 2 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 1 | n/a |
+| sorries (frontier) | 33 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Unramified 3 · InvariantMap.Order 1 · UnitsCohomology.Basic 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -53,10 +54,10 @@ remain). Modules scanned: 17 (root aggregator + 16 content modules; 7 carry sorr
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 17 | 7 | InvariantMap.Order 5 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 18 | 7 | InvariantMap.Order 6 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
-`dashboard/annotations.json`. The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eighteen sites, all annotated in
+`dashboard/annotations.json` (the eighteenth is lcft-54's, see the item after the lcft-52 list). The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
 `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight keys) are all
 removable, each with a reviewer-verified replacement:
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
@@ -146,6 +147,17 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
   `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
   and in Part II.
+
+- `LocalClassFieldTheory.InvariantMap.Order::change::natCard_H2_units_of_isCyclic` (lcft-54,
+  `9e394be`; one site). In `hH1`, `change Nat.card (tateCohomology A ((1 : ℕ) : ℤ)) = 1` restates
+  the degree `-1 + 2 * 1` produced by `tateCohomology_periodic_iso … (-1) 1` as `↑1` so that
+  `rw` can match `tateCohomologyIsoGroupCohomology A 1`. **Reviewer-verified removable** (scratch
+  copy, `lake env lean` with the lakefile options, only the pre-existing `thm:h2-card-dvd` sorry
+  warning): compose the isos instead, and let `≪≫` check the degree defeq:
+  `Nat.card_congr (e1.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv |>.trans (Nat.card_unique (α := groupCohomology.H1 A))`.
+  The same move retires the `rw … ; rfl` in `hH2`:
+  `(Nat.card_congr (e2.symm ≪≫ TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv).symm`.
+  Sent back to the worker (lcft-54 `request_changes`).
 
 The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerUnits` and
 `herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
@@ -718,6 +730,16 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   (`Analysis.Normed.Unbundled.SpectralNorm`, `RingTheory.Norm.Transitivity`,
   `Topology.Algebra.Valued.NormedValued`, `Analysis.Normed.Module.FiniteDimension`) needed 14
   Mathlib modules that were not prebuilt (one-off, about 15 s; worker's measurement).
+
+- **Degree mismatch after periodicity: compose the isos, don't `change` the index (lcft-54).**
+  `groupCohomology.tateCohomology_periodic_iso … A j i` lands in `tateCohomology A (j + 2 * i)`,
+  while `TateCohomology.tateCohomologyIsoGroupCohomology A n` starts at `tateCohomology A (n : ℤ)`.
+  The two indices are defeq (closed `Int` arithmetic) but not syntactically equal, so `rw` will
+  not chain them and the tempting fix is `change … ((1 : ℕ) : ℤ) …` or a trailing `rfl`. Instead
+  build the composite `e.symm ≪≫ tateCohomologyIsoGroupCohomology A n`: `≪≫` unifies the middle
+  object up to defeq, and `Nat.card_congr (…).toLinearEquiv.toEquiv` gives the cardinality
+  equation in one term. CFT_clean's own `cyclic_low_degree_*` corollaries use the explicit
+  alternative `eqToIso (by congr 1; ring) ≪≫ e`, which is also fine.
 
 ### Soft debt: `change` that does nothing, and `change` that unfolds an instance (lcft-11)
 
@@ -4512,7 +4534,53 @@ Galois 2).
 
 **Ledger housekeeping.** The worker's merge entry had been appended *after* Part IV. The reviewer
 moved it into Part III, where it belongs (Part III is append-only, newest last, and comes before
-Part IV). **Next time:** insert new log entries directly above the `# Part IV` heading.
+Part IV). **Next time:** insert new log entries directly above the `### 2026-10-31 — task lcft-54-h2-card-cyclic (review; verdict request_changes)
+
+**Scope.** Worker commit `9e394be` on top of the approved, not-yet-merged lcft-53 branch head
+`f41b018` (`origin/main` = `47e25eb` is the merge base, so `git diff origin/main...HEAD` also shows
+the already-approved lcft-53 work; the lcft-54 contribution is `git show 9e394be`). Files:
+`InvariantMap/Order.lean` (body of `LocalField.natCard_H2_units_of_isCyclic`, +27), `content.tex`
+(`thm:h2-card-cyclic` `\leanok` ×2), baseline 34 → 33, `SUMMARY.md`, the task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (576 decls swept, 42 reach `sorryAx`;
+census 33 ≤ 33; anchoring and naming OK; 31 standard-linter notices, all
+`declaration uses 'sorry'`). `#print axioms` by the reviewer: `natCard_H2_units_of_isCyclic` and
+`herbrandG_units` both `[propext, Classical.choice, Quot.sound]`. `generate.py` leaves
+`SUMMARY.md` byte-identical.
+
+**Checks.** Statement: the pinned scaffold type `Nat.card (groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) = finrank K L`
+is unchanged and is exactly `thm:h2-card-cyclic` (`[IsGalois K L] [IsCyclic Gal(L/K)]`, `Group`
+structure only, `IsCyclic.commGroup` used inside the proof per `rem:lean-conventions`). Route is the
+node's proof verbatim: periodicity (CFT_clean `tateCohomology_periodic_iso`, `χ = chi0`),
+`tateCohomologyIsoGroupCohomology` in degrees 1, 2, Hilbert 90 (Mathlib's
+`H1ofAutOnUnitsUnique` instance), `herbrandG_units`. Genuinely proved; no smuggled hypotheses.
+Stack, copying: PASS. Faithfulness, genuineness: PASS.
+
+**Quality: FAIL (one soft marker, misreported).** The task notes say "No new debt", but the
+dashboard soft count went 17 → 18: `change Nat.card (tateCohomology A ((1 : ℕ) : ℤ)) = 1` in
+`hH1`. Same pattern as lcft-53's first submission. Reviewer-verified replacement (scratch copy,
+lakefile options, only the pre-existing `thm:h2-card-dvd` sorry warning) for both `hH2` and
+`hH1`:
+```lean
+  have hH2 : Nat.card (groupCohomology A 2) = Nat.card (tateCohomology A 0) :=
+    Nat.card_congr (e2.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 2).toLinearEquiv.toEquiv |>.symm
+  -- Hilbert 90: `Ĥ⁻¹ ≅ Ĥ¹ = H¹ = 0`.
+  have hH1 : Nat.card (tateCohomology A (-1)) = 1 :=
+    (Nat.card_congr (e1.symm ≪≫
+      TateCohomology.tateCohomologyIsoGroupCohomology A 1).toLinearEquiv.toEquiv).trans
+      (Nat.card_unique (α := groupCohomology.H1 A))
+```
+This also retires the `rw …; rfl` defeq closer in `hH2` (not scanner-tracked). Lesson filed in
+Part II "Soft debt: `change` before a lemma application".
+
+**Debt added:** `InvariantMap.Order::change::natCard_H2_units_of_isCyclic` (soft, 1 site, annotated
+`removable:true` with the replacement). **Debt removed:** none. **Net delta (task):** strict 0 → 0,
+soft 17 → 18 (+1). **Frontier:** 34 → 33 (−1, `InvariantMap.Order` 2 → 1); 36 → 33 vs `main`.
+
+---
+
+# Part IV` heading.
 
 **Debt.** Added: 0. Removed: 0. `annotations.json` is unchanged by this review.
 **Net delta of this re-review: strict 0 → 0, soft 11 → 11.** For the whole task against
