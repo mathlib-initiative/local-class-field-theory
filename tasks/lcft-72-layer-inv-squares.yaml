@@ -109,3 +109,13 @@ notes: |
   none unannotated, no orphan key). Full gate PASS on the merged tree; #print axioms on layerInv,
   coe_layerInv_apply, layerInv_inf, layerInv_res (and inv_inf, inv_res): [propext,
   Classical.choice, Quot.sound].
+  Revision 3 (post-merge re-review of 0a4130c): deleted the dead two-line
+  `have : IsScalarTower K F_U F_V := .of_algebraMap_eq fun _ => rfl` in layerInv_res (Mathlib's
+  IsScalarTower.of_algHom instance already supplies it: fixedFieldAlgebra is an abbrev for the
+  inclusion's toAlgebra). Nothing else deleted: the IsScalarTower F_U F_V F_W `have` stays.
+  Signatures, blueprint and annotations.json unchanged; census 5 = baseline 5; SUMMARY.md
+  unchanged on regeneration; Compatibility builds with no warnings. #print axioms on layerInv,
+  coe_layerInv_apply, layerInv_inf, layerInv_res (and inv_inf, inv_res): [propext,
+  Classical.choice, Quot.sound]. #count_heartbeats in a scratch copy (lakefile options):
+  layerInv_res 170,740 -> 163,825 (control = unmodified copy), layerInv_inf 117,454 unchanged.
+  Full gate PASS (751 decls swept, 5 use sorryAx, all in Reciprocity).

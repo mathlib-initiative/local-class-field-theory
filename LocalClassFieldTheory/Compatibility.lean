@@ -294,8 +294,6 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W â
   have : IsScalarTower (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
       (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
       (fixedField (W : Subgroup Gal(SeparableClosure K/K))) := .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-      (fixedField (V : Subgroup Gal(SeparableClosure K/K))) := .of_algebraMap_eq fun _ => rfl
   have := SeparableClosure.finiteDimensional_fixedField K U
   have := SeparableClosure.finiteDimensional_fixedField K V
   have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
