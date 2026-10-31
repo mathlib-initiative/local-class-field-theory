@@ -84,5 +84,13 @@ notes: |
   Four small private helpers above the def (`-- blueprint: def:inv-unramified`). `#print axioms`
   (scratch): `invUnramified`, `apply_frobenius_mem_cyclicTarget`, `H2TrivialIntAddEquiv` all
   propext/Classical.choice/Quot.sound only; `\leanok` added to def:inv-unramified and to
-  thm:h2-int-hom (statement + proof). No new tracked debt. The other decl of the file,
+  thm:h2-int-hom (statement + proof). No new strict debt, but the first submission did add 3 soft
+  `change` markers (in mem_cyclicTarget_of_nsmul_eq_zero, nsmul_eq_zero_of_mem_cyclicTarget and the
+  surjectivity half of invUnramified). The other decl of the file,
   `invUnramified_galoisUnitsMap` (thm:inv-unramified-map), is not part of this task and stays sorried.
+  Revision (post-merge review of 81a9796): retired all 3 soft `change`s with the reviewer-verified
+  replacements (unfold cyclicTarget/cyclicGen/qmod/qmodHom by rw; congrArg/.trans term through the
+  codRestrict coercion). Soft count for InvariantMap.Unramified 3 → 0 (soft total 20 → 17); the three
+  orphaned `InvariantMap.Unramified::change::*` keys were deleted from dashboard/annotations.json.
+  Census unchanged at 32; gate passes. Optional `coe_invUnramified_apply` simp lemma left for
+  thm:inv-unramified-map.

@@ -38,9 +38,9 @@ private theorem mem_cyclicTarget_of_nsmul_eq_zero {n : ℕ} (hn : n ≠ 0) {x : 
   rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff,
     AddSubgroup.mem_zmultiples_iff] at hx
   obtain ⟨k, hk⟩ := hx
+  rw [cyclicTarget, AddSubgroup.mem_zmultiples_iff]
   refine ⟨k, ?_⟩
-  change k • (QuotientAddGroup.mk (1 / (n : ℚ)) : QModZ) = q
-  rw [← QuotientAddGroup.mk_zsmul]
+  rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_zsmul]
   congr 1
   rw [zsmul_eq_mul, mul_one, nsmul_eq_mul] at hk
   rw [zsmul_eq_mul, hk]
@@ -51,12 +51,10 @@ private theorem mem_cyclicTarget_of_nsmul_eq_zero {n : ℕ} (hn : n ≠ 0) {x : 
 private theorem nsmul_eq_zero_of_mem_cyclicTarget {n : ℕ} {x : QModZ} (hx : x ∈ cyclicTarget n) :
     n • x = 0 := by
   obtain ⟨k, rfl⟩ := hx
-  rw [smul_comm]
-  change k • (n • (QuotientAddGroup.mk (1 / (n : ℚ)) : QModZ)) = 0
-  rw [← QuotientAddGroup.mk_nsmul]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
-  · rw [nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hn),
+  · rw [smul_comm, cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply,
+      ← QuotientAddGroup.mk_nsmul, nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hn),
       (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1), smul_zero]
 
 /-- A homomorphism out of a cyclic group is determined by its value on a generator. -/
@@ -125,11 +123,10 @@ noncomputable def invUnramified (h : IsUnramified K L) :
         (IsGalois.card_aut_eq_finrank K L) (nsmul_eq_zero_of_mem_cyclicTarget hy)
       refine ⟨(IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv.symm
         ((groupCohomology.H2TrivialIntAddEquiv Gal(L/K)).symm χ), Subtype.ext ?_⟩
-      change groupCohomology.H2TrivialIntAddEquiv Gal(L/K)
-        ((IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv
-          ((IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv.symm
-            ((groupCohomology.H2TrivialIntAddEquiv Gal(L/K)).symm χ))) _ = y
-      rw [LinearEquiv.apply_symm_apply, AddEquiv.apply_symm_apply, hχ]⟩
+      exact (congrArg (fun z => groupCohomology.H2TrivialIntAddEquiv Gal(L/K) z
+          (Additive.ofMul (frobenius K L)))
+        ((IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv.apply_symm_apply
+          _)).trans (by rw [AddEquiv.apply_symm_apply, hχ])⟩
 
 variable {K L}
 variable (M : Type) [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]
