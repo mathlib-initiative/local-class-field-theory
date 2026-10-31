@@ -36,13 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-40 worker at the merge of local `main` = `94a749e` (through
-lcft-54, census 27) into the approved lcft-40 branch `dd2a07c` (census 26); dashboard regenerated on
-the merged tree. Census 25 = 27 on `main` − 2 (lcft-40: both `invUnramified` sorries;
+*Last synced: 2026-10-31 by the reviewer at the post-merge re-review of lcft-40 branch head
+`dbea40f` (worker merge of local `main` = `94a749e`, through lcft-54, census 27, into the approved
+lcft-40 branch `dd2a07c`); dashboard regenerated on the merged tree, byte-identical to the committed
+`SUMMARY.md`. Census 25 = 27 on `main` − 2 (lcft-40: both `invUnramified` sorries;
 InvariantMap.Unramified 3 → 1, only `invUnramified_galoisUnitsMap`, thm:inv-unramified-map,
-remains); equivalently 26 on the branch − 1 (lcft-54, InvariantMap.Order 2 → 1). Baseline 25.
-Soft 19 = 19 on `main` + 0 (lcft-40's three `change`s are retired). Modules scanned: 17 (root
-aggregator + 16 content modules; 5 carry sorries). To be re-synced by the reviewer.*
+remains). Baseline 25. Soft 19 = 19 on `main` + 0. Modules scanned: 17 (root aggregator + 16
+content modules; 5 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -6757,6 +6757,38 @@ re-synced; both log sections kept (lcft-54's entries, then lcft-40's).
 
 **Debt added by the merge:** none. **Removed:** none. **Net delta vs `main@94a749e`:** strict 0 → 0,
 soft 19 → 19. **Frontier:** 27 → 25 (−2, InvariantMap.Unramified 3 → 1).
+
+### 2026-10-31 — task lcft-40-inv-unramified (post-merge re-review of `dbea40f`; verdict approve)
+
+**Scope.** The worker's merge commit `dbea40f` (local `main` = `94a749e`, through lcft-54, into the
+approved branch `dd2a07c`). `origin/main` is stale (`ff186e6`, before lcft-54), so
+`git diff origin/main...HEAD` also shows lcft-54's already-reviewed `natCard_H2_units_of_isCyclic`
+proof. The honest task diff is `git diff main HEAD`: `InvariantMap/Unramified.lean` (Lean text
+identical to the approved `e0140c8`/`dd2a07c`; `git diff dd2a07c HEAD` touches only lcft-54's
+files plus bookkeeping), `content.tex` (the `\leanok`s on def:inv-unramified and thm:h2-int-hom
+and the `apply_frobenius_mem_cyclicTarget` anchor), `SUMMARY.md`, `.sorry-baseline` (27 → 25),
+the lcft-40 task file and this ledger. `InvariantMap/Order.lean` and `annotations.json` are
+identical to `main`'s. No lcft-54 ledger text was lost: all six lcft-54 log headings survive, and
+the only `-` lines vs `main` are the superseded mirror header, the frontier row and one re-wrapped
+line.
+
+**Gate.** Re-run by the reviewer on `dbea40f`: `LOCAL-CFT GATE PASS` (635 decls swept, 35 reach
+`sorryAx`; census 25 ≤ 25; dashboard fresh and agreeing; anchoring OK; naming OK; 24
+standard-linter notices, all `declaration uses 'sorry'`). Scratch `#print axioms` on the merged
+tree: `LocalField.invUnramified`, `LocalField.IsUnramified.apply_frobenius_mem_cyclicTarget` and
+`groupCohomology.H2TrivialIntAddEquiv` all `[propext, Classical.choice, Quot.sound]`, so the three
+`\leanok`s still hold after lcft-54 landed. Worktree clean after the gate.
+
+**Checks.** Statement faithfulness: PASS (signature unchanged; data is the node's composite
+`eval_{Frob} ∘ H2TrivialIntAddEquiv ∘ v_L` co-restricted to `cyclicTarget (finrank K L)`; the new
+public lemma is exactly "χ(Frob) ∈ (1/n)ℤ/ℤ" from the node). Stack: PASS (`cyclicTarget`/`QModZ`
+from CFT_clean). Copying / Lubin–Tate: PASS. Genuineness: PASS. Quality: PASS (unchanged since the
+`e0140c8` approval; carried-forward non-blocking polish: bind
+`groupCohomologyUnitsIso K L h 2 two_pos` once, add `coe_invUnramified_apply`). Merge hygiene: PASS.
+
+**Debt added:** none. **Removed:** none (relative to the approved branch). **Net delta vs
+`main@94a749e`:** strict 0 → 0, soft 19 → 19 (0). **Frontier:** 27 → 25 (−2,
+InvariantMap.Unramified 3 → 1).
 
 ---
 
