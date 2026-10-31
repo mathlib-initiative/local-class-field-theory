@@ -36,17 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-41 branch head `c97da07`
-(worker revision + merge of local `main` = `c5b6665`, through lcft-55, census 24). The dashboard was
-regenerated on the branch tree and is byte-identical to the committed `SUMMARY.md`. Census 23 = 24 on
-`main` − 1 (lcft-41: `invUnramified_galoisUnitsMap`; InvariantMap.Unramified 1 → 0, so the module
-is sorry-free). Baseline 23. Soft 20 = 19 on `main` + 1 (lcft-41: `map_id_zsmul_apply`, annotated,
-not requested; the other four lcft-41 sites are retired). Modules scanned: 17 (root aggregator + 16
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-56 branch head `076cf73` (one worker
+commit on local `main` = `91ddc1e`, through lcft-41, census 23). The dashboard was regenerated on the
+branch tree and is byte-identical to the committed `SUMMARY.md`. Census 22 = 23 on `main` − 1
+(lcft-56: `galoisUnitsMap_unramifiedOfDegree_eq_zero`; InvariantMap.Basic 10 → 9). Baseline 22.
+Soft 20 = 20 on `main` (lcft-56 adds no marker). Modules scanned: 17 (root aggregator + 16
 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 23 | 3 | InvariantMap.Basic 10 · Reciprocity 9 · Compatibility 4 | n/a |
+| sorries (frontier) | 22 | 3 | InvariantMap.Basic 9 · Reciprocity 9 · Compatibility 4 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -7013,6 +7012,47 @@ Genuineness: PASS. Quality: PASS. Debt ledger: updated (this entry and the mirro
 **Debt added:** none beyond the first submission's annotated `map_id_zsmul_apply`. **Removed vs
 first submission:** soft −4. **Net delta vs `main@c5b6665`:** strict 0 → 0, soft 19 → 20 (+1).
 **Frontier:** 24 → 23 (−1).
+
+### 2026-10-31 — task lcft-56-unramified-res-zero (review of `076cf73`; verdict approve)
+
+**Scope.** Diff `main@91ddc1e...076cf73` (the stale `origin/main` predates lcft-41; local `main`
+contains it, so the real diff is one commit). Lean: `InvariantMap/Basic.lean` only (+12/−2: body of
+`LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` and `omit [IsGalois K L] in`). Also
+`content.tex` (`thm:unramified-res-zero` `\leanok` ×2), baseline 23 → 22, `SUMMARY.md`, task file.
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS` (654 decls swept, 32 reach `sorryAx`;
+anchoring and naming OK; 21 standard-linter notices, down from 22, all `declaration uses 'sorry'`).
+`generate.py` leaves `SUMMARY.md` byte-identical. Scratch `#print axioms` on the theorem gives
+`[propext, Classical.choice, Quot.sound]`, so the `\leanok`s are justified.
+
+**Checks.** Statement faithfulness: PASS. The pinned signature is unchanged: `M/K` unramified with
+`[M:K] = [L:K]`, and `N = LM` (scalar towers plus `fieldRange ⊔ fieldRange = ⊤`) is the node's
+`N = LKₙ`. The conclusion `map_{M/K→N/L}(y) = 0` holds for every `y ∈ H²(Gal(M/K), Mˣ)`. The
+`omit [IsGalois K L]` drops an unused section instance, so the theorem gets more general (the
+argument never uses that `L/K` is Galois). There are no callers yet. Stack: PASS (the repo's
+`invUnramified`/`galoisUnitsMap`, CFT_clean `cyclicTarget`/`cyclicGen`/`QModZ`). Copying /
+Lubin–Tate: PASS. Genuineness: PASS. The proof is the blueprint sketch line by line:
+`IsUnramified.sup` (thm:unramified-compositum, sorry-free), injectivity of `invUnramified L N`,
+`invUnramified_galoisUnitsMap` (thm:inv-unramified-map, sorry-free), and `n • (k • 1/n) = 0`.
+Quality: PASS. It uses `rw` only, with no `erw`, `set_option` or `change`, and the docstring and
+blueprint comment are kept.
+
+**Non-blocking (info).** The closing `rw` chain unfolds CFT_clean's `cyclicGen`, `qmod` and
+`qmodHom` to reach the raw quotient. The API route is shorter and survives upstream refactors of
+those wrappers. **Reviewer-verified** (scratch copy of `Basic.lean`, lakefile options, no new
+warnings, axiom-clean):
+`have h := addOrderOf_nsmul_eq_zero (cyclicGen (finrank K M))`,
+`rw [addOrderOf_cyclicGen finrank_pos.ne'] at h`, `rw [← hk, smul_comm, h, smul_zero]`.
+Lesson: rewriting `← addOrderOf_cyclicGen` directly in the goal **fails**, because it rewrites every
+`finrank K M`, including the one inside `cyclicGen`. Rewrite the `have` instead. A lemma
+`nsmul_eq_zero_of_mem_cyclicTarget` (n • x = 0 for x ∈ (1/n)ℤ/ℤ) already exists, but it is
+`private` in `InvariantMap/Unramified.lean`. Making it public, or moving it upstream next to
+`cyclicTarget` in CFT_clean, would turn this closer into a one-liner. Not a
+scanner category, so not counted.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@91ddc1e`:** strict 0 → 0, soft 20 → 20.
+**Frontier:** 23 → 22 (−1, InvariantMap.Basic 10 → 9). `annotations.json` is unchanged: lcft-56
+adds no marker.
 
 ---
 
