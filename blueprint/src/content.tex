@@ -1539,7 +1539,8 @@ Conclude by Theorem~\ref{thm:inv-characterization} over $K'$.
 
 \begin{definition}[Layer invariant map]
 \label{def:layer-inv}
-\lean{LocalField.layerInv}
+\lean{LocalField.layerInv, LocalField.coe_layerInv}
+\leanok
 \uses{thm:layer-coeff-iso, thm:layer-index, def:inv, thm:finite-ext-local-field, thm:open-subgroup-fixed-field}
 For open $V\trianglelefteq U\le\GK$,
 $\inv_{U/V}\colon\hat H^2(U/V,C_K^V)\cong\cyc{[U:V]}$ is the transport of $\inv_{F_V/F_U}$ along
@@ -1549,20 +1550,38 @@ the layer bridge and $[U:V]=[F_V:F_U]$.
 \begin{theorem}[Inflation square on the layers]
 \label{thm:layer-inv-inf}
 \lean{LocalField.layerInv_inf}
+\leanok
 \uses{def:layer-inv, thm:inv-inf, thm:layer-coeff-iso-inf-res}
 For open $W\le V\le U$ normal in $U$ and $x\in\hat H^2(U/V,C_K^V)$:
 $\inv_{U/W}(\texttt{layerInf}\,x) = \texttt{cyclicIncl}(\inv_{U/V}\,x)$ (the exact shape of
 \texttt{FormationModule.inf\_square}).
 \end{theorem}
+\begin{proof}
+\leanok
+In $\mathbb Q/\mathbb Z$ both sides are values of $\inv$ (Definition~\ref{def:layer-inv}). The
+layer bridge carries \texttt{layerInf} to $\infl_{F_V\to F_W}$ over $F_U$
+(Theorem~\ref{thm:layer-coeff-iso-inf-res}), and $\inv_{F_W/F_U}\circ\infl=\inv_{F_V/F_U}$
+(Theorem~\ref{thm:inv-inf}).
+\end{proof}
 
 \begin{theorem}[Restriction square on the layers]
 \label{thm:layer-inv-res}
 \lean{LocalField.layerInv_res}
+\leanok
 \uses{def:layer-inv, thm:inv-res, thm:layer-coeff-iso-inf-res}
 For open $W\le V\le U$ with $V,W\trianglelefteq U$, $W\trianglelefteq V$ and
 $x\in\hat H^2(U/W,C_K^W)$: $\inv_{V/W}(\texttt{layerRes}\,x)=\texttt{cyclicMul}\,[U:V]\,[V:W]\,(\inv_{U/W}\,x)$
 (the exact shape of \texttt{FormationModule.res\_square}).
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:extension-valuation-unique, thm:layer-index}
+The extended valuative relation on $F_V$ (from $K$) also extends that of $F_U$, by uniqueness of
+extensions (Theorem~\ref{thm:extension-valuation-unique}). The layer bridge carries
+\texttt{layerRes} to $\res_{F_W/F_U\to F_W/F_V}$ (Theorem~\ref{thm:layer-coeff-iso-inf-res}), and
+$\inv_{F_W/F_V}\circ\res=[F_V:F_U]\cdot\inv_{F_W/F_U}$ (Theorem~\ref{thm:inv-res}) with
+$[F_V:F_U]=[U:V]$ (Theorem~\ref{thm:layer-index}).
+\end{proof}
 
 % =====================================================================================
 \chapter{The local formation module}

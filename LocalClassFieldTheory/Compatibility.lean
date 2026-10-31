@@ -211,6 +211,28 @@ noncomputable def layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU :
       (AddEquiv.addSubgroupCongr
         (congrArg cyclicTarget (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm)))
 
+/-- The layer invariant map, as a value in `ℚ/ℤ`, is `inv_{F_V/F_U}` of the image of `x` under
+the layer bridge `SeparableClosure.layerCohH2UnitsIso`. -/
+-- blueprint: def:layer-inv
+theorem coe_layerInv (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
+    [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf
+      (U : Subgroup Gal(SeparableClosure K/K))).Normal]
+    (x : layerCohH2 (SeparableClosure.unitsRep K) U V hVU) :
+    letI := SeparableClosure.fixedFieldAlgebra K
+      (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+    haveI := SeparableClosure.finiteDimensional_fixedField K U
+    letI := valuativeRelOfFinite K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+    letI := ValuativeRel.topologicalSpace (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+    haveI : IsNonarchimedeanLocalField (fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+      isNonarchimedeanLocalField_of_finite K _
+    haveI := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+    haveI := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).2
+    (layerInv K U V hVU x : QModZ) =
+      inv (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+        ((SeparableClosure.layerCohH2UnitsIso K U V hVU).hom.hom x) :=
+  rfl
+
 /-- **Inflation square on the layers**: `inv_{U/W} ∘ layerInf = cyclicIncl ∘ inv_{U/V}` for open
 `W ≤ V ≤ U` normal in `U` (the exact shape of `ClassFieldTheory.FormationModule.inf_square`). -/
 -- blueprint: thm:layer-inv-inf
@@ -222,8 +244,29 @@ theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
     (x : layerCohH2 (SeparableClosure.unitsRep K) U V hVU) :
     layerInv K U W (hWV.trans hVU) ((layerInf (SeparableClosure.unitsRep K) U V W hWV hVU).hom x) =
       cyclicIncl (layerIndex_dvd_inf hWV hVU)
-        (SeparableClosure.layerIndex_ne_zero K U W (hWV.trans hVU)) (layerInv K U V hVU x) :=
-  sorry
+        (SeparableClosure.layerIndex_ne_zero K U W (hWV.trans hVU)) (layerInv K U V hVU x) := by
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ U from hWV.trans hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ V from hWV)
+  have : IsScalarTower (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (W : Subgroup Gal(SeparableClosure K/K))) := .of_algebraMap_eq fun _ => rfl
+  have := SeparableClosure.finiteDimensional_fixedField K U
+  let := valuativeRelOfFinite K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  let := ValuativeRel.topologicalSpace (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  have : IsNonarchimedeanLocalField (fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    isNonarchimedeanLocalField_of_finite K _
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).2
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
+  apply Subtype.ext
+  change (layerInv K U W (hWV.trans hVU) _ : QModZ) = (layerInv K U V hVU x : QModZ)
+  rw [coe_layerInv, coe_layerInv, SeparableClosure.layerCohH2UnitsIso_inf K U V W hWV hVU x]
+  exact inv_inf _ _ _ _
 
 /-- **Restriction square on the layers**: `inv_{V/W} ∘ layerRes = (·[U:V]) ∘ inv_{U/W}` for open
 `W ≤ V ≤ U` with `V, W` normal in `U` and `W` normal in `V` (the exact shape of
@@ -241,7 +284,63 @@ theorem layerInv_res (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
       cyclicMul (layerIndex U V) (layerIndex V W)
         (SeparableClosure.layerIndex_ne_zero K U V hVU)
         (SeparableClosure.layerIndex_ne_zero K V W hWV)
-        (layerIndex_mul hWV hVU ▸ layerInv K U W (hWV.trans hVU) x) :=
-  sorry
+        (layerIndex_mul hWV hVU ▸ layerInv K U W (hWV.trans hVU) x) := by
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (V : Subgroup Gal(SeparableClosure K/K)) ≤ U from hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ U from hWV.trans hVU)
+  let := SeparableClosure.fixedFieldAlgebra K
+    (show (W : Subgroup Gal(SeparableClosure K/K)) ≤ V from hWV)
+  have : IsScalarTower (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (W : Subgroup Gal(SeparableClosure K/K))) := .of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K))) := .of_algebraMap_eq fun _ => rfl
+  have := SeparableClosure.finiteDimensional_fixedField K U
+  have := SeparableClosure.finiteDimensional_fixedField K V
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U V hVU).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K V W hWV).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K V W hWV).2
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
+  have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
+  let := valuativeRelOfFinite K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  let := ValuativeRel.topologicalSpace (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  have : IsNonarchimedeanLocalField (fixedField (U : Subgroup Gal(SeparableClosure K/K))) :=
+    isNonarchimedeanLocalField_of_finite K _
+  have := valuativeExtension_valuativeRelOfFinite K
+    (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+  -- `F_V` carries the relation extended from `K`, which also extends that of `F_U`
+  have hRV := valuativeRel_eq_valuativeRelOfFinite K
+    (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+    (valuativeRelOfFinite (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K))))
+    (letI := valuativeRelOfFinite (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+     haveI := valuativeExtension_valuativeRelOfFinite
+      (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+     ValuativeExtension.trans K (fixedField (U : Subgroup Gal(SeparableClosure K/K))) _)
+  let := valuativeRelOfFinite K (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+  let := ValuativeRel.topologicalSpace (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
+  have : IsNonarchimedeanLocalField (fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
+    isNonarchimedeanLocalField_of_finite K _
+  have : ValuativeExtension (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+      (fixedField (V : Subgroup Gal(SeparableClosure K/K))) := by
+    have h : @ValuativeExtension (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+        (fixedField (V : Subgroup Gal(SeparableClosure K/K))) _ _ _
+        (valuativeRelOfFinite (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
+          (fixedField (V : Subgroup Gal(SeparableClosure K/K)))) _ :=
+      valuativeExtension_valuativeRelOfFinite _ _
+    rw [hRV] at h
+    exact h
+  have hcast : ∀ {m n : ℕ} (h : m = n) (y : cyclicTarget m),
+      ((h ▸ y : cyclicTarget n) : QModZ) = y := by
+    rintro m n rfl y
+    rfl
+  apply Subtype.ext
+  rw [coe_cyclicMul, hcast, coe_layerInv K V W hWV, coe_layerInv K U W (hWV.trans hVU),
+    SeparableClosure.layerCohH2UnitsIso_res K U V W hWV hVU x]
+  exact (inv_res _ _ _ _).trans
+    (congrArg (· • _) (SeparableClosure.layerIndex_eq_finrank K U V hVU).symm)
 
 end LocalField

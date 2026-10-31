@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-72-layer-inv-squares
 title: "Node 6: layerInv satisfies CFT_clean's inf_square and res_square"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-17-layer-coeff-iso-inf-res
@@ -77,3 +77,11 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (lcft-72): proved LocalField.layerInv_inf (coe to QModZ, coe_layerInv,
+  layerCohH2UnitsIso_inf, inv_inf) and LocalField.layerInv_res (coe_cyclicMul + cast-coe,
+  coe_layerInv, layerCohH2UnitsIso_res, inv_res, layerIndex_eq_finrank; the needed
+  ValuativeExtension F_U F_V comes from valuativeRel_eq_valuativeRelOfFinite + ValuativeExtension.trans).
+  Added sorry-free helper LocalField.coe_layerInv (rfl), anchored in def:layer-inv. #print axioms on
+  layerInv, coe_layerInv, layerInv_inf, layerInv_res: [propext, Classical.choice, Quot.sound].
+  Marked def:layer-inv, thm:layer-inv-inf, thm:layer-inv-res \leanok (with proof environments).
+  Census 12 -> 10. No new debt.
