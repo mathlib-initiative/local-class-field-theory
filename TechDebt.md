@@ -36,13 +36,15 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31, at the reviewer post-merge re-review of `81a9796` (lcft-40 `f71057c` +
-local `main` through lcft-53, `f41b018`); the reviewer re-ran the gate and the generator on the
-merged tree (`SUMMARY.md` byte-identical). Census 32 = 34 on `main` − 2 (lcft-40: both
-`invUnramified` sorries; InvariantMap.Unramified 3 → 1, only `invUnramified_galoisUnitsMap`,
-thm:inv-unramified-map, remains). Baseline 32. Soft 20 = 17 on `main` + 3 (lcft-40,
-InvariantMap.Unramified; all three now reviewer-verified removable, retirement requested). Modules
-scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-31, at the reviewer re-review of `e0140c8` (lcft-40 soft-debt retirement on
+top of `81a9796`; merge-base with `main` = `f41b018`). The reviewer re-ran the gate and the
+generator on `e0140c8` (`SUMMARY.md` byte-identical). Census 32 = 34 at the merge-base − 2
+(lcft-40: both `invUnramified` sorries; InvariantMap.Unramified 3 → 1, only
+`invUnramified_galoisUnitsMap`, thm:inv-unramified-map, remains). Baseline 32. Soft 17 = 17 at the
+merge-base + 0 (lcft-40's three `change`s are retired). Modules scanned: 17 (root aggregator + 16
+content modules; 7 carry sorries). **Note:** `main` has since advanced to `65aa64e` (lcft-25,
+census 29). Merging this branch will conflict on the baseline, `SUMMARY.md` and this file. The
+merged census should be 27 (= 29 − 2), and the mirror has to be re-synced at that merge.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -55,27 +57,14 @@ scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · Foundations.Layers 3 · InvariantMap.Unramified 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 17 | 7 | InvariantMap.Order 5 · Foundations.Layers 3 · UnitsCohomology.Basic 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 (idiomatic `convert` closers, InvariantMap.Order) |
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites, all annotated in
-`dashboard/annotations.json` (lcft-40's three `InvariantMap.Unramified` sites are listed first
-below; the paragraph after them describes the seventeen inherited ones).
-- `LocalClassFieldTheory.InvariantMap.Unramified::change::mem_cyclicTarget_of_nsmul_eq_zero` and
-  `…::change::nsmul_eq_zero_of_mem_cyclicTarget` (lcft-40, `1a60a3d`; 1 site each). Each `change`
-  only unfolds CFT_clean's transparent wrappers `cyclicTarget`/`cyclicGen`/`qmod`/`qmodHom` down to
-  `QuotientAddGroup.mk (1 / n)`. **Reviewer-verified removable** (scratch copy, no new warnings):
-  `rw [cyclicTarget, AddSubgroup.mem_zmultiples_iff]` (the CFT_clean idiom), then
-  `rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_zsmul]`. In the
-  second lemma, case-split on `n = 0` first and fold the unfolding into the existing `rw` chain.
-  Exact text in `annotations.json`. Open as a worker follow-up.
-- `LocalClassFieldTheory.InvariantMap.Unramified::change::invUnramified` (lcft-40, 1 site,
-  surjectivity half). The `change` strips the `codRestrict`/`comp`/`eval` wrapper. `simp`, `rw
-  [AddMonoidHom.codRestrict_apply]`, and an `inv.hom` preimage all failed in the first review.
-  **Reviewer-verified removable at the `81a9796` re-review** (scratch copy, `lake env lean`, no
-  new warnings, `#print axioms invUnramified` whitelist-only): replace `change … ; rw […]` by
-  `exact (congrArg (fun z => H2TrivialIntAddEquiv Gal(L/K) z (ofMul (frobenius K L)))
-  (iso.toLinearEquiv.apply_symm_apply _)).trans (by rw [AddEquiv.apply_symm_apply, hχ])`. Exact
-  text in `annotations.json`. Retirement requested.
+**Open debt items (`module::marker::decl`):** strict: none. Soft: seventeen sites, all annotated in
+`dashboard/annotations.json` (described below).
+- *Retired (lcft-40, `e0140c8`):* the three `LocalClassFieldTheory.InvariantMap.Unramified::change::*`
+  sites (`mem_cyclicTarget_of_nsmul_eq_zero`, `nsmul_eq_zero_of_mem_cyclicTarget`,
+  `invUnramified`). They were retired with the reviewer-verified `rw` unfoldings and the
+  `congrArg … |>.trans` term (see the lcft-40 log entries), and their annotation keys are gone.
 
 The seventeen inherited sites: The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
 `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight keys) are all
@@ -6055,6 +6044,46 @@ Strict +0. **Removed:** none yet. **Net delta:** strict 0 → 0, soft 17 → 20 
 requested fixes land). **Frontier:** 34 → 32 (−2, InvariantMap.Unramified 3 → 1).
 **Ledger repair:** restored the lost `1a60a3d` review entry and removed the orphaned stale sync
 block (it listed InvariantMap.Order 4, which was already wrong).
+
+### 2026-10-31 — task lcft-40-inv-unramified (re-review of `e0140c8`; verdict approve)
+
+**Scope.** The worker's revision commit `e0140c8` on top of `81a9796` (merge-base with `main` =
+`f41b018`). Lean delta vs `81a9796`: only the three soft `change` sites in
+`InvariantMap/Unramified.lean` changed. No signature or data changed, and no other decl moved.
+`annotations.json` drops the three orphaned `InvariantMap.Unramified::change::*` keys, so it is
+identical to `main`'s. `SUMMARY.md` was regenerated, and the task notes record the retirement.
+
+**Gate.** Re-run by the reviewer on `e0140c8`: `LOCAL-CFT GATE PASS` (593 decls swept, 42 reach
+`sorryAx`; census 32 ≤ 32; anchoring and naming OK; 31 standard-linter notices). `generate.py`
+leaves `SUMMARY.md` byte-identical. The reviewer ran `#print axioms` (scratch) on
+`LocalField.invUnramified`, `LocalField.IsUnramified.apply_frobenius_mem_cyclicTarget` and
+`groupCohomology.H2TrivialIntAddEquiv`. All three give `[propext, Classical.choice, Quot.sound]`,
+so the `\leanok` on def:inv-unramified and thm:h2-int-hom (statement + proof) is justified.
+
+**Checks.** Statement faithfulness: PASS. The `invUnramified` type is the scaffold's. Its data is
+the node's composite `eval_{Frob} ∘ H2TrivialIntAddEquiv ∘ groupCohomologyUnitsIso.hom`,
+codomain-restricted to `cyclicTarget (finrank K L)`. The new public anchor
+`apply_frobenius_mem_cyclicTarget` is exactly the node's clause "lands in (1/n)ℤ/ℤ". Stack (CFT_clean
+`cyclicTarget`/`QModZ`): PASS. Copying / Lubin–Tate: PASS (none). Genuineness: PASS. Bijectivity is
+proved from `zpowers_frobenius`, `orderOf_frobenius` and `card_aut_eq_finrank`, with no hidden
+assumption. Quality: PASS. All three requested soft retirements were applied verbatim, every
+helper has a docstring, and terminal `simp` is used only as a closer.
+
+**Lesson (confirmed in tree).** The two techniques from the `81a9796` re-review both hold in
+committed code:
+(1) Unfold CFT_clean's `implicit_reducible` wrappers with plain `rw [cyclicTarget, …]`, and do it
+*before* `refine ⟨k, ?_⟩` so the goal is not a beta-redex.
+(2) To see through a `codRestrict`/`ofBijective` coercion, state a `congrArg` term about the bare
+composite and let unification do the unfolding; `change` is not needed.
+
+**Non-blocking follow-ups (carried).** Add a `coe_invUnramified_apply` `rfl` simp lemma; it is
+useful for thm:inv-unramified-map. Upstream candidates: `mem_cyclicTarget_iff_nsmul_eq_zero` for
+CFT_clean, and the two cyclic-group helpers for Mathlib (`GroupTheory/SpecificGroups/Cyclic`).
+
+**Debt added:** none. **Removed:** soft 3 (InvariantMap.Unramified:
+`mem_cyclicTarget_of_nsmul_eq_zero`, `nsmul_eq_zero_of_mem_cyclicTarget`, `invUnramified`).
+**Net delta (branch vs merge-base `f41b018`):** strict 0 → 0, soft 17 → 17 (0). Relative to the
+previous review, soft 20 → 17 (−3). **Frontier:** 34 → 32 (−2, InvariantMap.Unramified 3 → 1).
 
 ---
 
