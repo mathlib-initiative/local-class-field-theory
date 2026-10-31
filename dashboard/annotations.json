@@ -110,9 +110,9 @@
     "LocalClassFieldTheory.InvariantMap.Unramified::change::invUnramified": {
       "removable": true,
       "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-40, 1a60a3d). In the surjectivity half, `change H2TrivialIntAddEquiv (iso.toLinearEquiv (iso.toLinearEquiv.symm (H2.symm χ))) _ = y` strips the `AddMonoidHom.codRestrict`/`comp`/`eval` wrapper so `LinearEquiv.apply_symm_apply` fires. NOT yet retired by the reviewer: `simp [hχ]`, `simp [Iso.toLinearEquiv, hχ]`, using `iso.inv.hom` as the preimage + `simp`, and `rw [AddMonoidHom.codRestrict_apply, …]` all fail — simp does not reduce the coerced `codRestrict … x` (the `rw` pattern `(AddMonoidHom.codRestrict ?f ?s ?h) ?n` is not found in the goal, so the coercion is not syntactically the one the lemma states). Removable in principle: add a `@[simp]` `invUnramified_apply`-style lemma `((invUnramified K L h x : QModZ)) = H2TrivialIntAddEquiv _ (iso.hom.hom x) (ofMul Frob)` proved by `rfl`, and reuse it here and in thm:inv-unramified-map.",
+      "note": "Soft (lcft-40, 1a60a3d). In the surjectivity half, `change H2TrivialIntAddEquiv (iso.toLinearEquiv (iso.toLinearEquiv.symm (H2.symm χ))) _ = y` strips the `AddMonoidHom.codRestrict`/`comp`/`eval` wrapper so `LinearEquiv.apply_symm_apply` fires. simp/rw cannot see through the coerced codRestrict. Reviewer-verified removable at the 81a9796 re-review (scratch copy, lake env lean, no new warnings, axioms whitelist-only): replace the `change` + `rw` with `exact (congrArg (fun z => groupCohomology.H2TrivialIntAddEquiv Gal(L/K) z (Additive.ofMul (frobenius K L))) ((IsUnramified.groupCohomologyUnitsIso K L h 2 two_pos).toLinearEquiv.apply_symm_apply _)).trans (by rw [AddEquiv.apply_symm_apply, hχ])`. (A `rfl` `coe_invUnramified_apply` simp lemma is still a good addition for thm:inv-unramified-map.)",
       "needs": [
-        "a rfl `coe_invUnramified_apply` simp lemma (also useful for invUnramified_galoisUnitsMap)"
+        "worker follow-up: apply the verified term (not applied in review: reviewer write scope excludes Lean)"
       ],
       "date": "2026-10-31"
     }

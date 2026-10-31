@@ -36,12 +36,13 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the lcft-40 worker at the merge of local `main` (lcft-53, `f41b018`,
-census 34) into the approved lcft-40 branch (`f71057c`, census 34); dashboard regenerated on the merged
-tree. Census 32 = 34 on `main` − 2 (lcft-40: both `invUnramified` sorries; InvariantMap.Unramified
-3 → 1, only `invUnramified_galoisUnitsMap`, thm:inv-unramified-map, remains). Baseline tightened to 32.
-Soft 20 = 17 on `main` + 3 (lcft-40, InvariantMap.Unramified). Modules scanned: 17 (root aggregator +
-16 content modules; 7 carry sorries).*
+*Last synced: 2026-10-31, at the reviewer post-merge re-review of `81a9796` (lcft-40 `f71057c` +
+local `main` through lcft-53, `f41b018`); the reviewer re-ran the gate and the generator on the
+merged tree (`SUMMARY.md` byte-identical). Census 32 = 34 on `main` − 2 (lcft-40: both
+`invUnramified` sorries; InvariantMap.Unramified 3 → 1, only `invUnramified_galoisUnitsMap`,
+thm:inv-unramified-map, remains). Baseline 32. Soft 20 = 17 on `main` + 3 (lcft-40,
+InvariantMap.Unramified; all three now reviewer-verified removable, retirement requested). Modules
+scanned: 17 (root aggregator + 16 content modules; 7 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -69,9 +70,12 @@ below; the paragraph after them describes the seventeen inherited ones).
   Exact text in `annotations.json`. Open as a worker follow-up.
 - `LocalClassFieldTheory.InvariantMap.Unramified::change::invUnramified` (lcft-40, 1 site,
   surjectivity half). The `change` strips the `codRestrict`/`comp`/`eval` wrapper. `simp`, `rw
-  [AddMonoidHom.codRestrict_apply]`, and an `inv.hom` preimage all failed in review. The fix is a
-  `rfl` simp lemma for the coerced value of `invUnramified`, which thm:inv-unramified-map will want
-  anyway. Open, `removable:true`.
+  [AddMonoidHom.codRestrict_apply]`, and an `inv.hom` preimage all failed in the first review.
+  **Reviewer-verified removable at the `81a9796` re-review** (scratch copy, `lake env lean`, no
+  new warnings, `#print axioms invUnramified` whitelist-only): replace `change … ; rw […]` by
+  `exact (congrArg (fun z => H2TrivialIntAddEquiv Gal(L/K) z (ofMul (frobenius K L)))
+  (iso.toLinearEquiv.apply_symm_apply _)).trans (by rw [AddEquiv.apply_symm_apply, hχ])`. Exact
+  text in `annotations.json`. Retirement requested.
 
 The seventeen inherited sites: The twelve outside `InvariantMap.Order` (nine keys: lcft-35's three
 `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight keys) are all
@@ -5945,16 +5949,62 @@ the `f877859` approval (pinned types unchanged; helpers are true general facts; 
 **Debt added:** none. **Debt removed:** none. **Net delta (task vs. `origin/main`):** strict 0 → 0,
 soft 17 → 17. **Frontier:** 36 → 34 (−2, `InvariantMap.Order` 4 → 2).
 
-*Last synced: 2026-10-31, at the reviewer review of `1a60a3d` (lcft-40, on top of `47e25eb` =
-the approved lcft-36 head = `origin/main`); dashboard regenerated on the branch head (byte-identical).
-Census 34 = 36 − 2 (lcft-40: both `invUnramified` sorries), InvariantMap.Unramified 3 → 1 (only
-`invUnramified_galoisUnitsMap`, thm:inv-unramified-map, remains). Baseline tightened to 34. Soft
-20 = 17 + 3 (lcft-40, InvariantMap.Unramified). Modules scanned: 17 (root aggregator + 16 content
-modules; 7 carry sorries).*
+### 2026-10-31 — task lcft-40-inv-unramified (review; verdict approve)
 
-| class | open | files | per-module breakdown | annotated not-removable |
-|---|---:|---:|---|---:|
-| sorries (frontier) | 34 | 7 | InvariantMap.Basic 10 · Reciprocity 9 · Unramified.MaximalUnramified 5 · Compatibility 4 · InvariantMap.Order 4 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 1 | n/a |
+**Scope.** Worker commit `1a60a3d` on `origin/main` = `47e25eb`. Files: `InvariantMap/Unramified.lean`
+(+92: the two `invUnramified` sorries filled; one public lemma
+`IsUnramified.apply_frobenius_mem_cyclicTarget` plus four private helpers), `content.tex`
+(`def:inv-unramified` gets `\leanok` and a second `\lean{}` anchor; `thm:h2-int-hom` gets
+`\leanok` on the statement and proof), baseline 36 → 34, `SUMMARY.md`, the task file.
+
+**Gate.** Re-run by the reviewer on `1a60a3d`: `LOCAL-CFT GATE PASS` (census 34 ≤ 34; dashboard
+fresh; axiom sweep 587 decls, 44 reach `sorryAx`; anchoring and naming OK; 33 standard-linter
+notices). `#print axioms` by the reviewer: `LocalField.invUnramified`,
+`LocalField.IsUnramified.apply_frobenius_mem_cyclicTarget`, `groupCohomology.H2TrivialIntAddEquiv`:
+all `[propext, Classical.choice, Quot.sound]`, so both `\leanok` certifications are justified.
+
+**Checks.** The `invUnramified` signature and data are the scaffold's, unchanged: `AddEquiv.ofBijective`
+of `codRestrict (eval_{Frob} ∘ H2TrivialIntAddEquiv ∘ groupCohomologyUnitsIso.hom)`. This is the
+node's composite `H²(G,Lˣ) → H²(G,ℤ) ≅ Hom(G,ℚ/ℤ) → (1/n)ℤ/ℤ`, not a `Classical.choice` iso. Range
+proof: `χ(Frob)` is killed by `n = orderOf Frob = [L:K]` (`h.orderOf_frobenius`). Injectivity: a
+character is determined on the generator `Frob` (`h.zpowers_frobenius`). Surjectivity: `ZMod.lift`
+∘ `zmodAddEquivOfGenerator`. This is the node's parenthetical "bijective because Frob generates the
+cyclic group G of order n". The new public lemma states exactly the "lands in (1/n)ℤ/ℤ" clause. CFT_clean
+`cyclicTarget`/`QModZ` stack throughout; no copying; no Lubin–Tate. Statement faithfulness, stack,
+copying, genuineness, quality: PASS.
+
+**Reviewer measurements (scratch copies of `Unramified.lean`, `lake env lean`).**
+- `mem_cyclicTarget_of_nsmul_eq_zero` / `nsmul_eq_zero_of_mem_cyclicTarget`: both `change`s are
+  retired by `rw [cyclicTarget, AddSubgroup.mem_zmultiples_iff]` followed by
+  `rw [cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply, …]`, which compiles with no new
+  warnings. **Lesson:** CFT_clean's wrappers are `implicit_reducible` defs, so plain
+  `rw [cyclicGen, qmod, qmodHom]` unfolds them. Rewrite `mem_zmultiples_iff` *before* `refine ⟨k, ?_⟩`,
+  otherwise the goal is a beta-redex `(fun x => x • cyclicGen n) k = q` and `rw` misses.
+- `invUnramified` surjectivity `change`: **not** retired. Tried `simp [hχ]`,
+  `simp [Iso.toLinearEquiv, hχ]`, an `iso.inv.hom` preimage + `simp`,
+  `rw [AddMonoidHom.codRestrict_apply, …]` (pattern not found), and a `congrArg … |>.trans hχ`
+  term (fails to elaborate). **Where the difficulty lies:** the coerced
+  `AddMonoidHom.codRestrict … x` is not in the syntactic form simp/rw lemmas expect, and nothing
+  reduces it short of `change`. The fix is a `rfl` `@[simp]` lemma for
+  `(invUnramified K L h x : QModZ)`. thm:inv-unramified-map (the remaining sorry of this file)
+  will need it anyway.
+
+**Non-blocking follow-ups.**
+(a) Apply the two verified `rw` replacements (annotations.json has the exact text).
+(b) Add a `coe_invUnramified_apply` `rfl` simp lemma and use it to retire the third `change`.
+(c) `mem_cyclicTarget_of_nsmul_eq_zero` + `nsmul_eq_zero_of_mem_cyclicTarget` together are
+`x ∈ cyclicTarget n ↔ n • x = 0` (`n ≠ 0`), a natural CFT_clean `AxiomsSubstrate` lemma
+(`mem_cyclicTarget_iff_nsmul_eq_zero`). `eq_of_apply_generator` / `exists_apply_generator_eq` are
+generic cyclic-group facts that belong in Mathlib's `GroupTheory/SpecificGroups/Cyclic`. All four
+are private for now, so nothing leaks.
+
+**Debt.** Added: 3 soft `change` (InvariantMap.Unramified: `mem_cyclicTarget_of_nsmul_eq_zero`,
+`nsmul_eq_zero_of_mem_cyclicTarget`, `invUnramified`), all annotated `removable:true`. Strict:
+none. Removed: none. **Net delta:** strict 0 → 0, soft 17 → 20 (+3).
+**Frontier:** 36 → 34 (−2).
+
+*(Entry restored by the `81a9796` re-review: the worker's merge of `main` dropped this log
+section and left an orphaned copy of its mirror-sync paragraph in the log.)*
 
 ### 2026-10-31 — task lcft-40-inv-unramified, merge of `main` through lcft-53 (worker)
 
@@ -5966,6 +6016,45 @@ Conflicts resolved: `TechDebt.md` (both log sides kept, mirror re-synced) and `d
 (regenerated). `scripts/.sorry-baseline` tightened 34 → 32, the merged census. **Debt.** Added by the
 merge: none. Removed: none. **Net delta vs `main`:** strict 0 → 0, soft 17 → 20 (+3, lcft-40).
 **Frontier:** 34 → 32 (−2, lcft-40, InvariantMap.Unramified 3 → 1).
+
+### 2026-10-31 — task lcft-40-inv-unramified (post-merge re-review of `81a9796`; verdict request_changes)
+
+**Scope.** Re-review after the worker merged local `main` (`f41b018`, through lcft-53) into the
+approved lcft-40 branch. Note `origin/main` is stale (`47e25eb`); the honest task diff is
+`main...HEAD` = `InvariantMap/Unramified.lean` (+92), `def:inv-unramified`/`thm:h2-int-hom`
+(`\leanok`, anchor), baseline 34 → 32, `SUMMARY.md`, task file, ledger, `annotations.json`.
+`git diff 1a60a3d HEAD -- InvariantMap/Unramified.lean` is empty, so the lcft-40 Lean code is the
+code approved at `f71057c`; `Order.lean` equals `main`'s.
+
+**Gate.** Re-run by the reviewer on `81a9796`: `LOCAL-CFT GATE PASS` (593 decls swept, 42 reach
+`sorryAx`; census 32 ≤ 32; anchoring and naming OK; 31 standard-linter notices).
+`generate.py` leaves `SUMMARY.md` byte-identical.
+
+**Checks.** Statement faithfulness, stack, copying, genuineness: PASS (unchanged from the `1a60a3d`
+review; the composite is `eval_{Frob} ∘ H2TrivialIntAddEquiv ∘ groupCohomologyUnitsIso.hom`,
+exactly the node's, and bijectivity uses `zpowers_frobenius` and `orderOf_frobenius`). Quality:
+FAIL (cheap). The branch adds three soft `change`s, and all three are now measured removable. This
+matches the lcft-53 precedent (`95b4ad2`, request_changes for three removable soft `change`s). The
+task notes also say "No new tracked debt" but do not mention the three soft additions.
+
+**Reviewer measurement (scratch copy of `Unramified.lean`, `lake env lean`).** With all three
+replacements applied together, the file compiles, the only warning is the pre-existing `sorry` in
+`invUnramified_galoisUnitsMap`, and `#print axioms LocalField.invUnramified` gives
+`[propext, Classical.choice, Quot.sound]`.
+
+**Lesson (field note).** *Seeing through a `codRestrict`/`ofBijective` coercion without
+`change`.* `simp` and `rw` cannot rewrite inside the coerced `AddMonoidHom.codRestrict … x`. But a
+`congrArg (fun z => F z) (e.apply_symm_apply _)` term whose *type* is stated about the bare
+composite unifies with the `Subtype.val` goal at default transparency. Close the remaining
+equation with `.trans (by rw […])`. The idea is the same as lcft-53's `h.trans ?_` lesson: make
+unification do the unfolding, not `change`.
+
+**Debt added (branch vs `main`):** soft +3 (InvariantMap.Unramified:
+`mem_cyclicTarget_of_nsmul_eq_zero`, `nsmul_eq_zero_of_mem_cyclicTarget`, `invUnramified`).
+Strict +0. **Removed:** none yet. **Net delta:** strict 0 → 0, soft 17 → 20 (→ 17 once the
+requested fixes land). **Frontier:** 34 → 32 (−2, InvariantMap.Unramified 3 → 1).
+**Ledger repair:** restored the lost `1a60a3d` review entry and removed the orphaned stale sync
+block (it listed InvariantMap.Order 4, which was already wrong).
 
 ---
 
