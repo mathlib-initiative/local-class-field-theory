@@ -264,8 +264,8 @@ theorem layerInv_inf (U V W : OpenSubgroup Gal(SeparableClosure K/K)) (hWV : W �
   have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).1
   have := (SeparableClosure.isGalois_fixedField_of_normal K U W (hWV.trans hVU)).2
   apply Subtype.ext
-  change (layerInv K U W (hWV.trans hVU) _ : QModZ) = (layerInv K U V hVU x : QModZ)
-  rw [coe_layerInv, coe_layerInv, SeparableClosure.layerCohH2UnitsIso_inf K U V W hWV hVU x]
+  rw [cyclicIncl, AddSubgroup.coe_inclusion, coe_layerInv, coe_layerInv,
+    SeparableClosure.layerCohH2UnitsIso_inf K U V W hWV hVU x]
   exact inv_inf _ _ _ _
 
 /-- **Restriction square on the layers**: `inv_{V/W} ∘ layerRes = (·[U:V]) ∘ inv_{U/W}` for open

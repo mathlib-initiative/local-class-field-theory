@@ -103,15 +103,6 @@
       "cause": "soft-defeq-restatement",
       "note": "lcft-41 (e0f989f), 1 site: unfolds the abbrev `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so `Functor.map_zsmul` of the two additive functors fires. Measured change-free form: `have h : cochainsMap (MonoidHom.id G) (n • 𝟙 A) = n • 𝟙 _ := (Functor.map_zsmul (cochainsFunctor ℤ G)).trans (by rw [Functor.map_id]; rfl)`, likewise `h'` for `homologyFunctor _ _ i`, then `rw [groupCohomology.map, h, h']; rfl`. Longer and no clearer, so not requested. Root fix: a Mathlib `(groupCohomology.functor k G n).Additive` instance.",
       "date": "2026-10-31"
-    },
-    "LocalClassFieldTheory.Compatibility::change::layerInv_inf": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-72, 5e7df33). After `apply Subtype.ext`, `change (layerInv … : QModZ) = (layerInv K U V hVU x : QModZ)` only unfolds the ℚ/ℤ-coercion of `cyclicIncl` (= AddSubgroup.inclusion). Reviewer-verified removable (scratch copy, no warnings, axiom-clean): delete the `change` and use `rw [cyclicIncl, AddSubgroup.coe_inclusion, coe_layerInv, coe_layerInv, SeparableClosure.layerCohH2UnitsIso_inf K U V W hWV hVU x]`; `exact inv_inf _ _ _ _` unchanged. A CFT_clean `coe_cyclicIncl` rfl lemma (beside `coe_cyclicMul`) would make it one rewrite.",
-      "needs": [
-        "worker follow-up: apply the verified rw (sent back in lcft-72 request_changes)"
-      ],
-      "date": "2026-10-31"
     }
   }
 }

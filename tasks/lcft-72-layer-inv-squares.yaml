@@ -84,4 +84,8 @@ notes: |
   Added sorry-free helper LocalField.coe_layerInv (rfl), anchored in def:layer-inv. #print axioms on
   layerInv, coe_layerInv, layerInv_inf, layerInv_res: [propext, Classical.choice, Quot.sound].
   Marked def:layer-inv, thm:layer-inv-inf, thm:layer-inv-res \leanok (with proof environments).
-  Census 12 -> 10. No new debt.
+  Census 12 -> 10. Correction: the first submission was not debt-free; it added one soft `change`
+  in layerInv_inf (annotated Compatibility::change::layerInv_inf, removable).
+  Revision (reviewer feedback): removed that `change` by rewriting with
+  `cyclicIncl, AddSubgroup.coe_inclusion` before coe_layerInv; annotation key deleted. Net debt now
+  strict 0 -> 0, soft 20 -> 20. No warnings; axioms still [propext, Classical.choice, Quot.sound].
