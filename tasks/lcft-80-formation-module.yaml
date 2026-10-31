@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-80-formation-module
 title: "Node 7: certify the local FormationModule and IsClassFormation axiom-clean"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-60-layer-h1-zero
@@ -73,3 +73,36 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 0. No worker session yet.
+  Worker session (2026-10-31, on main f8fa7ff; both dependencies lcft-60 and lcft-72 have landed):
+  CERTIFIED, no Lean change needed (FormationModule.lean has no sorries and is untouched).
+  1. Scratch `lake env lean` file (deleted, not committed): `#print axioms` gives
+     [propext, Classical.choice, Quot.sound] for both LocalField.formationModule and
+     LocalField.isClassFormation. A recursive scan in the same scratch file (Lean.collectAxioms over
+     every constant defined in a LocalClassFieldTheory.* module, 758 decls) finds sorryAx in exactly
+     4 decls, all in LocalClassFieldTheory.Reciprocity: localReciprocityMap_injective,
+     denseRange_localReciprocityMap, universalNormSubgroup_eq_bot, localReciprocityMap_eq_one_iff
+     (node 8, owned by the open tasks lcft-90 / lcft-94). Node 7 depends on none of them.
+  2. Checked against the cft API (ClassFormations/Axioms.lean): the five FormationModule fields are
+     filled by layerInv (the transport of LocalField.inv along layerCohH2UnitsIso, an explicit
+     construction rather than a chosen iso), SeparableClosure.layerIndex_ne_zero,
+     SeparableClosure.isZero_layerCohH1_unitsRep, layerInv_inf and layerInv_res, which matches the
+     \uses{} of def:local-formation-module.
+  3. Blueprint (content.tex): \leanok on the statement of def:local-formation-module. No proof
+     environment was added there, since no definition in this blueprint has one. On
+     thm:is-class-formation, \leanok on the statement plus a new one-line proof environment carrying
+     \leanok; it had no proof environment before.
+     Blueprint build fix, outside node 7 (macros/common.tex): added the missing
+     `\newcommand{\Tr}{\operatorname{Tr}}`. The proof of thm:exists-tateTrivial-units-subgroup
+     (content.tex l.1272-1274, written in lcft-52) uses `\Tr_{L/K}`, but nothing defined `\Tr`, so
+     `latexmk -pdf print.tex` stopped with "Undefined control sequence" at l.1272. With the macro
+     the PDF builds with no errors and no undefined references. I checked both cases (build output
+     is git-ignored and was deleted).
+  4. Census unchanged at 4 (node 7 had no sorries); baseline stays 4; regenerating
+     dashboard/SUMMARY.md gives an identical file. No new debt.
+  5. Gate: LOCAL-CFT GATE PASS, exit 0. Build green; census 4 <= baseline 4; dashboard fresh and
+     the census agrees (4); aggregator OK; AXIOM SWEEP PASS (758 project decls scanned, 4 use
+     sorryAx, all in Reciprocity); anchoring and naming OK. There are 4 standard-linter notices on
+     our own modules, all `declaration uses 'sorry'` in Reciprocity (L47/L59/L640/L645).
+     Note for later workers: the kernel axiom sweep (step 3) takes about 11 minutes here (680 s run
+     alone, 685 s for the whole gate). That is longer than a 600 s tool timeout, so run the gate in
+     the background and poll it.

@@ -1617,6 +1617,7 @@ squares. (CFT\_clean.)
 \begin{definition}[The local formation module]
 \label{def:local-formation-module}
 \lean{LocalField.formationModule}
+\leanok
 \uses{def:formation-module, def:layer-inv, thm:layer-index, thm:layer-h1-zero, thm:layer-inv-inf, thm:layer-inv-res, def:units-rep}
 For a local field $K$, $C_K=(\Ksep)^\times$ is a formation module for $\GK$ with
 $\inv_{U/V}$ the layer invariant maps (Definition~\ref{def:layer-inv}).
@@ -1625,9 +1626,14 @@ $\inv_{U/V}$ the layer invariant maps (Definition~\ref{def:layer-inv}).
 \begin{corollary}[Local class formation]
 \label{thm:is-class-formation}
 \lean{LocalField.isClassFormation}
+\leanok
 \uses{def:local-formation-module}
 $(\GK,(\Ksep)^\times)$ is a class formation.
 \end{corollary}
+\begin{proof}
+\leanok
+The formation module of Definition~\ref{def:local-formation-module} witnesses it.
+\end{proof}
 
 % =====================================================================================
 \chapter{Deliverables: local reciprocity and Tate--Nakayama duality}
