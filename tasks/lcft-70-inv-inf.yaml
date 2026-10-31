@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-70-inv-inf
 title: "Node 6: inv is compatible with inflation (inv_{N/K} ∘ inf = inv_{L/K})"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-15-galois-units-map-comp
@@ -65,3 +65,10 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 1. No worker session yet.
+  2026 worker session: proved `LocalField.inv_inf` (axiom-clean: propext, Classical.choice,
+  Quot.sound). Route: take y₀ ∈ H²(Kₙ/K) with infl_{L→LKₙ} x = infl_{Kₙ→LKₙ} y₀ (from
+  `range_galoisUnitsMap_unramifiedCompositum`), so inv_{L/K} x = inv_{Kₙ/K} y₀ by
+  `inv_eq_invUnramified_of_inf_eq`; build E = L' ⊔ ι(LKₙ) inside AlgebraicClosure L' (ι an
+  L-embedding), get infl_{L'→E}(infl x) = infl_{Kₙ→E} y₀ via `galoisUnitsMap_comp`, and apply
+  `inv_eq_invUnramified_of_inf_eq` over L'. Census 18 -> 17. No new debt. Blueprint node
+  thm:inv-inf marked \leanok (statement + proof; proof prose updated to the route used).
