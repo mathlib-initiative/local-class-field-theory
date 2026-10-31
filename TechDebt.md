@@ -36,16 +36,16 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-10-31 by the reviewer at the re-review of lcft-57 branch head `b748467` (worker
-commits `b490152` + revision `b748467` on `main` = `35360b1`, through lcft-56, census 22). The
-dashboard was regenerated on the branch tree and is byte-identical to the committed `SUMMARY.md`.
-Census 21 = 22 on `main` − 1 (lcft-57: `range_inf_unramifiedOfDegree_eq`; InvariantMap.Basic
-9 → 8). Baseline 21. Soft 20 = 20 on `main` (lcft-57's transient `change` was retired in the
-revision). Modules scanned: 17 (root aggregator + 16 content modules; 3 carry sorries).*
+*Last synced: 2026-10-31 by the reviewer at the review of lcft-58 branch head `3c4bcce` (one worker
+commit on `main` = `190114f`, through lcft-57, census 21). The dashboard was regenerated on the
+branch tree and is byte-identical to the committed `SUMMARY.md`. Census 18 = 21 on `main` − 3
+(lcft-58: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_eq_invUnramified`; InvariantMap.Basic
+8 → 5). Baseline 18. Soft 20 = 20 on `main` (lcft-58 adds no scanned marker). Modules scanned: 17
+(root aggregator + 16 content modules; 3 carry sorries).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 21 | 3 | Reciprocity 9 · InvariantMap.Basic 8 · Compatibility 4 | n/a |
+| sorries (frontier) | 18 | 3 | Reciprocity 9 · InvariantMap.Basic 5 · Compatibility 4 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -220,6 +220,19 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
+
+**Unscanned debt (duplicated repo content, lcft-58).** The four `LocalField.*_unramifiedOfDegree_of_isAlgClosed`
+lemmas (`isSplittingField_`, `finrank_`, `isGalois_`, `isUnramified_`; `InvariantMap/Basic.lean`)
+copy their `Unramified/MaximalUnramified.lean` namesakes without the suffix. The last three are
+near-verbatim; the splitting-field one replaces `IsSepClosed.splits_codomain` by `IsAlgClosed.splits`. The originals ask for
+`[IsSepClosure K Ω]`, but they only use `IsSepClosed Ω` (through `IsSepClosure.sep_closed`), and
+`AlgebraicClosure L` (where `inv` builds `Kₙ`) is sep-closed but not a separable closure of `K`
+in characteristic `p`. **Retirement:** relax the four `MaximalUnramified` lemmas to
+`[IsSepClosed Ω]`. Mathlib's `IsSepClosed.of_isAlgClosed` instance then covers `AlgebraicClosure L`.
+Existing callers are unaffected, because `IsSepClosure K Ω` still gives `IsSepClosed Ω`. After that,
+delete the four `_of_isAlgClosed` copies. This is a cross-node edit (it touches
+`thm:unramified-of-degree`'s decls), so it is a follow-up task and not an lcft-58 fix. The scanner
+does not count it, so it is tracked here.
 
 **Unscanned debt (duplicated Mathlib content, lcft-21).** `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`
 and `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Unramified/Basic.lean`) re-prove
@@ -7187,6 +7200,74 @@ the task file's `notes:` instead.
 introduced in `b490152`). **Net delta vs `main@35360b1`:** strict 0 → 0, soft 20 → 20.
 **Frontier:** 22 → 21 (−1, InvariantMap.Basic 9 → 8).
 
+### 2026-10-31 — task lcft-58-inv (review of `3c4bcce`; verdict request_changes)
+
+**Scope.** Diff `main@190114f...3c4bcce` (one commit). Lean: `InvariantMap/Basic.lean` only
+(+364/−4). It fills the three node-4 `inv` sorries:
+- `LocalField.inv` is now data built from the blueprint composite
+  `inv_{Kₙ/K} ∘ infl_{Kₙ→N}⁻¹ ∘ infl_{L→N}`. The composite is `invOfRangeEq`, built from
+  `LinearEquiv.ofInjective` of the two injective inflations plus `LinearEquiv.ofEq` of the range
+  equality. It is evaluated at `Kₙ ⊆ N = LKₙ ⊆ AlgebraicClosure L` (`unramifiedCompositum`).
+- `inv_eq_invUnramified_of_inf_eq` and `inv_eq_invUnramified` are proved.
+- New anchored helpers: `ValuativeExtension.trans`/`refl`, three `IntermediateField.*_sup_fieldRange`
+  lemmas, the four `*_unramifiedOfDegree_of_isAlgClosed` lemmas, `coe_invOfRangeEq_apply`,
+  `range_galoisUnitsMap_unramifiedCompositum` and `invUnramified_eq_of_galoisUnitsMap_eq`.
+- Blueprint: `def:inv` and `thm:inv-characterization` get `\leanok` and extended `\lean{}`/`\uses{}`
+  (every added label exists).
+
+**Gate.** Re-run by the reviewer: `LOCAL-CFT GATE PASS`. The sweep covers 713 decls, 25 of which
+reach `sorryAx`. Anchoring and naming are OK. The 17 own-module notices are all `declaration uses
+'sorry'`, with no linter warning on the new code. `generate.py` leaves `SUMMARY.md` byte-identical.
+A scratch `#print axioms` on `inv`, both characterisation theorems, `invUnramified_eq_of_galoisUnitsMap_eq`,
+`coe_invOfRangeEq_apply` and `range_galoisUnitsMap_unramifiedCompositum` gives
+`[propext, Classical.choice, Quot.sound]` for each.
+
+**Checks.**
+- Statement faithfulness: PASS. All three pinned signatures are byte-unchanged.
+- Data honesty: PASS. `inv` is the blueprint composite, not an arbitrary iso: the only choices are
+  the algebraic closure and the `valuativeRelOfFinite` structure on `Kₙ`. The proved
+  `inv_eq_invUnramified_of_inf_eq` pins it against every unramified splitting datum.
+- Stack: PASS (`galoisUnitsMap`, `cyclicTarget`, `invUnramified`, `range_inf_unramifiedOfDegree_eq`).
+- Copying / Lubin–Tate: PASS.
+- Genuineness: PASS. The independence proof follows the blueprint. It inflates to a common finite
+  Galois `E ⊇ N, LKₙ`, then compares the two unramified classes in their compositum `M₁M₂`
+  (unramified by `IsUnramified.sup` and the tower formula for `e`), using injectivity of
+  inflation and `invUnramified_galoisUnitsMap` with `L = K`. Nothing is assumed.
+
+**Quality: FAIL** (small fixes; every one compiled by the reviewer on a scratch copy with no new
+warnings).
+(a) `ValuativeExtension.trans` asks for `[Field A] [Field B] [Field C]`, but it holds for
+    `[CommSemiring A] [CommSemiring B] [Semiring C]`. `ValuativeExtension.refl` should be an
+    `instance` over `[CommSemiring A]`, which makes the `have : ValuativeExtension K K := …` line in
+    `invUnramified_eq_of_galoisUnitsMap_eq` unnecessary. These are `_root_` lemmas in a Mathlib
+    namespace, so they must carry Mathlib generality.
+(b) `coe_invOfRangeEq_apply`: the intermediate `have this … ; rw [this]; rfl` collapses to
+    `rw [← hy]; rfl`.
+(c) `inv_eq_invUnramified_of_inf_eq`: the `((coe_invOfRangeEq_apply … :) : (inv K L x : QModZ) = _).trans ?_`
+    ascription is unnecessary; `refine (coe_invOfRangeEq_apply …).trans ?_` elaborates.
+(d) `IntermediateField.isGalois_sup_fieldRange` and `unramifiedCompositum.isGalois` close with
+    `exact {}`. `infer_instance` (verified on the former) says what is happening.
+- Not requested: the `let := valuativeRelOfFinite …` right after `obtain rfl := …` in
+  `isUnramified_unramifiedOfDegree_of_isAlgClosed` **is load-bearing**. After `subst`, the term is no
+  longer a local instance, and deleting the line fails with `synthInstanceFailed` (measured). The
+  same pattern is in `MaximalUnramified`.
+
+**Lessons (Part II candidates).**
+- To build `inv` from a range equality, use `LinearEquiv.ofInjective`, then `LinearEquiv.ofEq`, then
+  `(ofInjective …).symm`. That gives the honest "infl⁻¹" without choice, and its spec lemma follows
+  from `LinearEquiv.symm_apply_eq` plus `Subtype.ext`.
+- `AlgebraicClosure L` is not an `IsSepClosure K` in characteristic `p`. Lemmas about `Kₙ ⊆ Ω`
+  should assume only `[IsSepClosed Ω]`, so that an algebraic closure can be used directly (see the
+  unscanned-duplication item above).
+- A common finite Galois overfield of two finite Galois `N, N'` is built as
+  `f.fieldRange ⊔ g.fieldRange` inside `AlgebraicClosure N`, with `g` from
+  `IsAlgClosed.lift` over `L`. The scalar towers are then all `IsScalarTower.of_algebraMap_eq`.
+
+**Debt added:** strict 0, soft 0 (scanned). Unscanned: the four duplicated `_of_isAlgClosed`
+lemmas, recorded above with their retirement path. **Removed:** none. **Net delta vs
+`main@190114f`:** strict 0 → 0, soft 20 → 20. **Frontier:** 21 → 18 (−3, InvariantMap.Basic 8 → 5).
+`annotations.json`: unchanged (no new scanned marker).
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -7306,3 +7387,16 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean`),
   and it simplifies `LocalField.separable_X_pow_card_pow_sub_X`.
 - **Status.** Not opened. Spotted in the lcft-23 review.
+
+### M8 — `ValuativeExtension.trans` / `ValuativeExtension.refl` (instance) *(proposed; lcft-58)*
+
+- **Change.** In `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean` (`namespace
+  ValuativeExtension`), add `instance refl : ValuativeExtension A A` and
+  `theorem trans [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
+  ValuativeExtension A C`. Each proof is a short `IsScalarTower.algebraMap_apply` + `vle_iff_vle`
+  rewrite. State them at the class's own generality (`CommSemiring A`, `CommSemiring B`,
+  `Semiring C`), not for fields.
+- **Retires here.** `_root_.ValuativeExtension.{trans,refl}` (`InvariantMap/Basic.lean`). Smaller
+  candidates from the same diff: `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
+  finiteDimensional_sup_fieldRange}` (`Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`).
+- **Status.** Not opened. Spotted in the lcft-58 review.
