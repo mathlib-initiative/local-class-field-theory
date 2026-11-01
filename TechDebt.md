@@ -36,26 +36,36 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-96 review, of `43f5195`. The branch is
-`main@4552344` (through lcft-95, census 1) plus three lcft-96 worker commits: `38094fe` (Lean),
-`1f6c881` (blueprint, certification, census) and `43f5195` (task notes). `main` has not moved, so
-the merge would be a fast-forward. The reviewer re-ran the full gate on `43f5195`
-(`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; `AXIOM SWEEP PASS — 914 project decls scanned, 0 use
-sorryAx`) and regenerated the dashboard: byte-identical, worktree clean. **Census 0 = 1 on
-`main@4552344` − 1.** lcft-96 proves the last hole, `containsNormSubgroup_of_index_eq_charP`
-(node `thm:artin-schreier-norm-subgroup`), from a 12-node sub-graph that was never sorried, so the
-repository is sorry-free; baseline 0. Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran
-the site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on
-`43f5195`: 20 soft sites under 15 keys, no unannotated site, no orphan key, and 3
-`removable:false` keys covering 4 sites. The new modules `Existence.ArtinSchreier`,
-`Existence.ArtinSchreierCounting` and `Existence.ArtinSchreierSymbol` carry no marker. Every row
-below was re-checked against the regenerated `SUMMARY.md`. Modules scanned: 22 (the root
-aggregator and 21 content modules; none carries a sorry). **Unscanned: one new lcft-96 item, sent
-back** (a duplicated Mathlib lemma with two in-file re-proofs of it, and two `ring_nf`-then-`rw`
-normalisations); it comes first among the unscanned items below. The lcft-95 `ψ`/`ρ` watch item
-stays open: lcft-96 adds two *pointwise* unit-part steps, not a third copy of the block, so its
-trigger does not fire. The `IsAdicComplete` Part IV follow-up now has its sixth copy. The older
-unscanned items are unchanged.*
+*Last synced: 2026-11-01 by the reviewer at the lcft-96 re-review (revision 1), of `c8e4ca8`.
+The branch is `main@4552344` (through lcft-95, census 1) plus the first round's three worker
+commits (`38094fe` Lean, `1f6c881` blueprint/certification/census, `43f5195` task notes), the
+first review's ledger commit `8c615b4`, and two revision commits: `743b67c` (Lean and blueprint)
+and `c8e4ca8` (task notes). `main` has not moved, so the merge is still a fast-forward. The
+reviewer re-ran the full gate on `c8e4ca8` (`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; `AXIOM
+SWEEP PASS — 924 project decls scanned, 0 use sorryAx`) and regenerated the dashboard:
+byte-identical, worktree clean. The sweep counts every constant, auxiliaries included, and the
+rise from 914 at `43f5195` closes exactly, measured by diffing the local constants of old and new
+scratch copies of the three modules: `KillsLayerNorms` and its 9 `_proof_i` (+10), the two
+deleted helpers (−2), and one new private `_proof_1_1` each in
+`relIndex_poleSubgroup_succ_ne_zero` and `containsNormSubgroup_of_index_eq_charP_of_denseRange`,
+from the two `show … = 1 by omega` rewrites (+2). The worker's notes give only the first two
+terms. **Census 0, baseline 0: the repository is sorry-free** (lcft-96
+proved the last hole, `containsNormSubgroup_of_index_eq_charP`, node
+`thm:artin-schreier-norm-subgroup`, from a 12-node sub-graph that was never sorried). Soft 20 = 20
+on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl` + `load_annotations`) on `c8e4ca8`: 20 soft sites under 15 keys, no unannotated
+site, no orphan key, 3 `removable:false` keys covering 4 sites, and no strict site anywhere. The
+three `Existence.ArtinSchreier*` modules carry no marker of either kind. Every row below was
+re-checked against the regenerated `SUMMARY.md`. Modules scanned: 22 (the root aggregator and 21
+content modules; none carries a sorry). **Unscanned:** the lcft-96 item sent back at `43f5195`
+is **retired** by `743b67c` (first among the unscanned items below). This re-review adds two
+*info* items, both measured and neither requested: an inline `OpenNormalSubgroup` literal that is
+*not* a re-built witness, and a `classical` that is not load-bearing. It also splits the
+pre-existing `Reciprocity` re-derivation of `map_one_add_of_lt` (lcft-94) out as its own open,
+not-requested item with a reviewer-verified fix. Part IV gains a `\uses` repair follow-up from a
+whole-blueprint walk (23 pre-existing unreachable node pairs, none in lcft-96's sub-graph). The
+lcft-95 `ψ`/`ρ` watch item stays open (trigger not fired), and the older unscanned items are
+unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -76,7 +86,7 @@ the live marker: no site is unannotated and no key is orphaned. The lcft-72 work
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
 (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95), and
-`43f5195` (lcft-96). All
+`43f5195` and `c8e4ca8` (lcft-96). All
 runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
 first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
@@ -274,9 +284,34 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
 **Unscanned debt (a duplicated Mathlib lemma, two in-file re-proofs of it, and two fragile
-normalisations, lcft-96): sent back at the review of `43f5195`.** The scanner counts none of
-these, so the item has no `annotations.json` key.
-- *Duplicated Mathlib content.* `LocalField.valuation_one_add_eq_one`
+normalisations, lcft-96): retired in revision `743b67c`; reviewer-confirmed at the re-review of
+`c8e4ca8`.** Found and sent back at the first review (`43f5195`). The scanner counts none of
+these, so the item never had an `annotations.json` key.
+- *Retired (measured on `c8e4ca8`).* `git diff 8c615b4..743b67c` applies the four
+  reviewer-verified fixes below verbatim. Its other proof changes are the optional items (a) and
+  (b) (next paragraph, and Part II, *The Artin–Schreier step*):
+  - `valuation_one_add_eq_one` and its `\lean{}` entry are gone; its two callers call
+    `(valuation K).map_one_add_of_lt` (`one_add_ne_zero_of_valuation_lt_one` L110, `hxv` in
+    `relIndex_higherUnitGroup_sup_le` L455);
+  - `mem_higherUnitGroup_iff` ends with `simpa using (valuation K).map_one_add_of_lt hlt` (L146),
+    and `higherUnitGroup_sup_le_succ` takes `hwv`/`hw0` from `map_one_add_of_lt` and
+    `one_add_ne_zero_of_valuation_lt_one` (L548–549);
+  - both `push_cast; ring_nf; rw [zpow_one]` are the single `rw [← zpow_natCast, ← zpow_add₀ …,
+    show … = 1 by omega, zpow_one]` (`ArtinSchreierCounting` L243–244, `ArtinSchreierSymbol`
+    L258–259).
+
+  The worker also took the first review's optional item (a): `valuation_uniformizerUnit_pow_mul`
+  (a restatement of `map_mul`/`map_pow`) is deleted with its `\lean{}` entry, and its five uses
+  rewrite with `map_mul, map_pow`. Confirmation: the full gate passes on `c8e4ca8`; a plain probe
+  importing the root (lakefile options) finds both deleted helpers absent from the environment and
+  `[propext, Classical.choice, Quot.sound]` on `one_add_ne_zero_of_valuation_lt_one`,
+  `mem_higherUnitGroup_iff`, `valuation_pow_mul_le_of_mem_poleSubgroup`,
+  `relIndex_poleSubgroup_succ_ne_zero`, `relIndex_higherUnitGroup_sup_le`,
+  `higherUnitGroup_sup_le_succ`, `index_higherUnitGroup_sup_le` and
+  `containsNormSubgroup_of_index_eq_charP_of_denseRange`; its sorried negative control gives
+  `[sorryAx]`. No `ring_nf` is left in the three modules. Lessons: Part II, *The Artin–Schreier
+  step*, revision-1 bullets.
+- *Duplicated Mathlib content (as found at `43f5195`).* `LocalField.valuation_one_add_eq_one`
   (`Existence/ArtinSchreierCounting.lean` L115, listed in `def:artin-schreier-filtrations`) is
   `valuation K z < 1 → valuation K (1 + z) = 1`, i.e. Mathlib's `Valuation.map_one_add_of_lt`
   (`Mathlib/RingTheory/Valuation/Basic.lean` L354), already in the import closure. The same file
@@ -284,7 +319,8 @@ these, so the item has no `annotations.json` key.
   (L159–160) and `higherUnitGroup_sup_le_succ` (`hwv`/`hw0`, L566–571; `hw0` also re-proves the
   file's own `one_add_ne_zero_of_valuation_lt_one`). A fourth, pre-existing copy sits in
   `Reciprocity.lean` L783 (`exists_subgroup_isOpen_finiteIndex_notMem`, lcft-94); it is outside
-  this diff and not requested.
+  this diff and not requested. It is now its own open item, with a reviewer-verified fix (next
+  item).
 - *Fragile normalisation.* `push_cast; ring_nf; rw [zpow_one]` closes an exponent identity in
   `relIndex_poleSubgroup_succ_ne_zero` (`ArtinSchreierCounting` L258–261) and in the `hkill` calc
   of `containsNormSubgroup_of_index_eq_charP_of_denseRange` (`ArtinSchreierSymbol` L261–264). The
@@ -313,6 +349,62 @@ these, so the item has no `annotations.json` key.
   `Mathlib/RingTheory/Valuation/Basic.lean` (`map_one_add_of_lt`, `map_one_sub_of_lt`,
   `map_add_eq_of_lt_left`). Once a file has a helper, later proofs in it should call the helper,
   not re-derive it inline.
+
+**Unscanned debt (an inline re-derivation of `Valuation.map_one_add_of_lt`, lcft-94): open, not
+requested; reviewer-verified fix measured at the lcft-96 re-review (`c8e4ca8`).** Split out of
+the lcft-96 item above, where the first review noted it as outside that diff. The scanner counts
+no duplicated content, so it has no `annotations.json` key.
+- *Site:* `LocalClassFieldTheory/Reciprocity.lean` L782–785, `hv` inside `hball` in
+  `LocalField.exists_subgroup_isOpen_finiteIndex_notMem` (lcft-94). It derives
+  `valuation K (y : K) = 1` from `v(y − 1) < 1` through `map_add_eq_of_lt_left` and
+  `rwa [add_sub_cancel, map_one]`, which is `Valuation.map_one_add_of_lt` up to the `simp` lemma
+  `add_sub_cancel`.
+- **Reviewer-verified fix** (scratch copy of `Reciprocity.lean` at `c8e4ca8`, `lake env lean`
+  with the lakefile options, rc 0 in 22 s, no warning): replace the four lines of the `have` by
+  ```lean
+      have hv : valuation K (y : K) = 1 := by
+        simpa using (valuation K).map_one_add_of_lt hy
+  ```
+  the form that landed in `mem_higherUnitGroup_iff` (lcft-96 `743b67c`). `#print axioms` on
+  `exists_subgroup_isOpen_finiteIndex_notMem` and `universalNormSubgroup_eq_bot` in the copy is
+  `[propext, Classical.choice, Quot.sound]`. Negative control: the same copy with the argument
+  replaced by `le_refl (1 : ValueGroupWithZero K)` fails at L783 (application type mismatch), so
+  the copy elaborates the block.
+- **Not requested**: it is a proved lcft-94 declaration outside every open task's diff. Fold it
+  into the next task that touches `exists_subgroup_isOpen_finiteIndex_notMem` (for instance the
+  Part IV base-field unit API follow-up, whose `ψ`/`ρ` and Krull sites are in the same proof).
+
+**Unscanned (info, lcft-96): an inline `OpenNormalSubgroup` literal for `L.fixingSubgroup` in
+`artinSchreierSymbol_apply_eq_one_of_mem_range_norm`. It is not a re-built witness: measured at
+the re-review of `c8e4ca8`, not requested.** `Existence/ArtinSchreierSymbol.lean` L145–149 builds
+`{ toSubgroup := L.fixingSubgroup, isOpen' := L.fixingSubgroup_isOpen, isNormal' :=
+(InfiniteGalois.normal_iff_isGalois L).2 ‹_› }`, field for field the witness of the repo lemma
+`SeparableClosure.exists_openNormalSubgroup_coe_eq` (`InvariantMap/Basic.lean` L806). At lcft-90
+the same literal was sent back (the item further below), but there the lemma was in reach. Here
+it is not, for two reasons:
+- `LocalClassFieldTheory.InvariantMap.Basic` is **not in the import closure** of
+  `Existence.ArtinSchreierSymbol`. That closure is `ArtinSchreier`, `ArtinSchreierCounting`,
+  `Kummer`, `NormSubgroup`, `Foundations.Basic`, `Foundations.GaloisUnitsMap`,
+  `GroupCohomology.{Filtration, Galois}`, `UnitsCohomology.Basic` and `Unramified.Basic`.
+  `InvariantMap.Basic` is imported only by `Compatibility`, and importing it here would pull the
+  invariant-map stack into a pure field-theory module that sits before `Reciprocity`.
+- The lemma is stated for `(F : Type)`, while the `Symbol` section is universe-polymorphic
+  (`{K : Type*}`), so it would not apply even if imported.
+
+So the literal is the debt-free route at this generality. Its retirement is the Part IV follow-up
+*one home for the Galois-correspondence and bridge helpers*, whose site list now includes it.
+
+**Unscanned (info, lcft-96): a `classical` that is not load-bearing. Measured at the re-review of
+`c8e4ca8`, not requested.** `Existence/ArtinSchreierSymbol.lean` L234, the first tactic of
+`containsNormSubgroup_of_index_eq_charP_of_denseRange`. A scratch copy of the module without
+that line (lakefile options) compiles with rc 0 and no warning, and `#print axioms` on the
+theorem is unchanged (`[propext, Classical.choice, Quot.sound]`). The copy re-declares the
+theorem without importing the original, so the `#print` shows that it elaborated. Harmless in a
+`theorem` (no data can pick up `Classical.propDecidable`), and no linter flags it. **Fix:** delete
+the line in the upstream move (M11/M12), or in the next task that touches the file. The other
+`classical` in the three modules (`ArtinSchreier.lean` L99, `splits_X_pow_sub_X_sub_C`) is
+load-bearing, measured the same way: without it, `DecidableEq E` (for `Finset.image`) fails to
+synthesize at L105 and L107.
 
 **Unscanned debt (an unneeded `public import Mathlib.RingTheory.Henselian`, lcft-95): retired in
 revision `9c255be`; reviewer-confirmed at the re-review of `4c7a877`.** Found and sent back at the
@@ -1675,6 +1767,21 @@ source:
   has to move to the earlier node. Anchor a helper at the earliest node whose Lean declarations
   use it. For the owner mapping, strip `_private.<module>.0.` and internal suffixes: at
   `43f5195` every `_private` hit was the walked declaration's own auxiliary.
+- **Aux-cache artifacts (lcft-96 re-review).** Lean shares a `_proof_i` auxiliary between the
+  declarations of one module when they need a proof of the same proposition. So a walk can report
+  `Y uses X._proof_3` when `Y` does not depend on `X` at all (at `c8e4ca8`:
+  `tateNakayamaDuality`, `universalNormSubgroup` and `brauerAddEquiv` all "use"
+  `localReciprocityMap._proof_1`). An unreachable edge that only `_proof_i` auxiliaries of
+  another declaration carry is an artifact, not a missing `\uses`. Classify it before you send it
+  back. An edge carried by a *declaration* (an instance, a lemma) is real.
+- **The whole blueprint in one probe (lcft-96 re-review).** A plain probe that imports the root,
+  holds the walk above, and loops over every `\lean{}` name (432 at `c8e4ca8`) runs in about 5 s
+  with `lake env lean` and the lakefile options. Parse `content.tex` into `label → (\lean{},
+  statement \uses, proof \uses)` and classify each edge as same-node, direct, reachable-only or
+  unreachable. For each unreachable pair, also test whether the reverse path exists (the source
+  node is in the closure of the target's node): if it does, the edge would close a cycle, the
+  anchor is inverted, and the helper must move instead. The triage of the 23 pre-existing pairs
+  is the Part IV follow-up *repair the pre-existing `\uses` edges*.
 
 The probe as run at lcft-94 (appended after the module text of a `/tmp` copy, compiled with
 `lake env lean` and the lakefile options, about 22 s for `Reciprocity.lean`):
@@ -1984,6 +2091,34 @@ axiom-clean, with no tracked marker.
 - **Hensel for `℘` is M9 again.** `b = y d` turns `bᵖ − b = y` into `d = −1 + y^{p−1} dᵖ`, solved by
   `IsAdicComplete.exists_eq_add_mul_eval`. It needs the uniform-space idiom (Part IV follow-up,
   sixth copy, load-bearing). It holds for every prime `p`, with no characteristic hypothesis.
+- **Name a repeated hypothesis binder as a `def … : Prop` (revision 1, `743b67c`).** The
+  five-line "`r` kills the layer norms" binder appeared in four signatures. It is now
+  `LocalField.KillsLayerNorms r`, whose body is the old binder verbatim. Three facts were
+  measured at the re-review:
+  - *Variables.* A `def` picks up only the section variables its body mentions, so the section's
+    `(p) [Fact p.Prime] [CharP K p]` do not enter: `#check @LocalField.KillsLayerNorms` is
+    `{K : Type u_1} → [Field K] → (Kˣ →* profiniteAbelianization Gal(Kˢᵉᵖ/K)) → Prop`. Check
+    this with `#check @` whenever a predicate is carved out of a section with extra variables.
+  - *Consumers need no change.* `hr U x hx` and the hole's
+    `fun U x hx => (abelianizedProj_localReciprocityMap_eq_one_iff K U x).2 hx` elaborate
+    against the predicate as is: the elaborator unfolds a `def` to the Π-type it needs.
+    `Reciprocity.lean` was untouched.
+  - *The `\uses` walk sees it.* The def's proof auxiliaries (`KillsLayerNorms._proof_1` … `_9`)
+    appear in the binder types of every consumer, including the hole's lambda. So the predicate's
+    node (`def:artin-schreier-symbol`) must be in each consumer's proof `\uses`, and the revision
+    added it to `thm:artin-schreier-norm-subgroup`.
+- **Rewrite with `map_mul, map_pow`, not a restating lemma (revision 1).** A lemma
+  `v(πⁿ a) = v(π)ⁿ v(a)` is only `map_mul` and `map_pow`, and Mathlib would not take it. A
+  right-to-left use is the trap. `rw [← valuation_uniformizerUnit_pow_mul]` in
+  `relIndex_poleSubgroup_succ_ne_zero` cannot become `rw [← map_pow]`, because `← map_pow` also
+  rewrites the goal's second `v(π)^(k+1)` factor. The revision states the hypothesis in the form
+  that rewrites *forwards* (`h1 : v(π^(k+1) a) ≤ v(π)`), runs `rw [map_mul, map_pow] at h1`, and
+  cancels with `mul_le_mul_iff_right₀` (L236–244 at `c8e4ca8`).
+- **Exponent identities in `zpow` without `ring_nf` (revision 1).**
+  `rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', show ((k + 1 : ℕ) : ℤ) + -(k : ℤ) = 1 by omega,
+  zpow_one]`. The `show … by omega` pins the exact exponent that `zpow_add₀` produces, so the
+  step cannot break on a change in `ring_nf`'s normal form. Side effect: each `show … by omega`
+  term becomes a private `_proof_1_1` auxiliary, one more constant for the axiom sweep's count.
 
 ### respectTransparency & reducibility seams
 
@@ -10671,6 +10806,145 @@ idiom's sixth copy (load-bearing) and two pointwise sites for the base-field uni
 (to be retired by the revision). **Frontier:** 1 → 0 with no scaffold: the repository is
 sorry-free. `annotations.json`: unchanged.
 
+### 2026-11-01 — task lcft-96-artin-schreier, revision 1 (re-review of `c8e4ca8`; verdict approve)
+
+**Scope.** Two revision commits on `8c615b4` (the first review's ledger commit), on
+`main@4552344`. `main` has not moved, so the merge is a fast-forward.
+- `743b67c` (Lean and blueprint): the four required fixes, verbatim, and the feedback's optional
+  items (a)–(c). The feedback letters them (a) `valuation_uniformizerUnit_pow_mul`, (b) a named
+  layer-norm predicate, (c) six direct `\uses` edges, (d) split the conjunctions, (e) the
+  namespace. The first-review log entry above letters its optional list differently: its (c) and
+  (d) are the feedback's (d) and (e). (d) and (e) were not taken: both rename API that the
+  blueprint cites, and they fit the upstream move (M11).
+- `c8e4ca8`: the task notes' "Revision 1" block. `depends_on` gains lcft-13 and lcft-80 (both
+  `complete`), the owners of the new direct edges of `thm:local-reciprocity-layer`'s proof.
+  `status` stays `complete`.
+
+`git diff --stat 8c615b4..HEAD`: 5 files, +142/−92. Against `origin/main...HEAD`: 13 files,
++2277/−69. Lean: two declarations deleted (`valuation_one_add_eq_one`,
+`valuation_uniformizerUnit_pow_mul`), one added (`KillsLayerNorms`), and four signatures
+shortened to `(hr : KillsLayerNorms r)`. `Reciprocity.lean` is untouched since `43f5195`.
+
+**Gate.** Re-run in full on `c8e4ca8`: `LOCAL-CFT GATE PASS`, exit 0 (12:36–12:49).
+- Build green, 5168 jobs. Every build warning is in the `cft` dependency; there are 0 in project
+  modules.
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees (0), and the aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. The 914 → 924 rise is
+  accounted for exactly in the mirror paragraph.
+- Anchoring and naming OK; 0 own-module notices. `generate.py` leaves `SUMMARY.md`
+  byte-identical and the worktree clean. `tend-task verify tasks`: valid.
+
+**Independent checks.** A plain probe importing the root, compiled with `lake env lean` and the
+lakefile options, 3 s. Its sorried negative control gives `[sorryAx]`, and its closing
+`example : (1 : ℕ) = 2 := rfl` fails, the probe's only error.
+- *Axioms.* `[propext, Classical.choice, Quot.sound]` on the hole,
+  `containsNormSubgroup_of_index_eq_charP_of_denseRange`, `KillsLayerNorms`, the four symbol
+  lemmas that take it (and `artinSchreierSymbol_eq_one_iff`), and the counting theorem. Also on
+  every changed Counting declaration (`one_add_ne_zero_of_valuation_lt_one`,
+  `mem_higherUnitGroup_iff`, `valuation_pow_mul_le_of_mem_poleSubgroup`,
+  `relIndex_poleSubgroup_succ_ne_zero`, `relIndex_higherUnitGroup_sup_le`,
+  `higherUnitGroup_sup_le_succ`) and on Hensel for `℘`. Also on the re-anchored
+  `artinSchreierChar_apply_eq_one_iff`, `fixingSubgroup_le_ker_artinSchreierChar`,
+  `artinSchreierCharAb`, `irreducible_X_pow_sub_X_sub_C`, the `Hom` count, the layer lemma,
+  `denseRange_localReciprocityMap`, and the four consumers certified at lcft-94/95.
+- *The predicate.* `#check @LocalField.KillsLayerNorms` is `{K : Type u_1} → [Field K] →
+  (Kˣ →* profiniteAbelianization Gal(Kˢᵉᵖ/K)) → Prop`. `#print` shows the old binder
+  verbatim: `∀ U, ∀ x ∈ (Units.map (Algebra.norm K)).range, abelianizedProj _ U (r x) = 1`, with
+  the norm from `fixedField U`.
+- *Deletions.* Both deleted helpers are absent from the environment. Outside the review records
+  and the task notes, no reference to either remains in the tree.
+- *The hole.* An `example` with `main`'s full binder list typechecks against the constant.
+- *`\uses` walk over the 64 declarations of the 13 nodes:* 179 direct and 95 same-node edges,
+  0 reachable-only, 0 unreachable, nothing unmapped. The worker's "94 + 1 unmapped `_private
+  …match_1_1`" is the same 95 once the `_private` prefix is stripped. There is no undefined
+  label and no cycle, and the inverted anchor is gone.
+- *Whole-blueprint walk:* all 432 `\lean{}` names resolve, and all 132 nodes are `\leanok`. The
+  23 pre-existing unreachable pairs, none in the lcft-96 sub-graph, are triaged in the new Part IV
+  follow-up.
+- *PDF.* `git archive HEAD blueprint/src`, unpacked as `$T/src`, then `latexmk -pdf
+  -interaction=nonstopmode -halt-on-error print.tex`: rc 0, 32 pages, no undefined reference or
+  pending rerun.
+- *Code.* 62 declarations in the three modules (24 · 27 · 11), plus one new and one changed
+  declaration in `Reciprocity`. Every one has a docstring and a `-- blueprint:` comment, all
+  lines are ≤ 100 codepoints, and `git diff --check` is clean. There is no `change`, `convert`,
+  `erw`, `set_option`, seam, `instance`, `@[simp]`, `attribute` or `ring_nf`, and every bare
+  `simp`/`simpa` closes its own sub-block.
+- *Scratch measurements* (copies in `/tmp`, lakefile options, one at a time):
+  - the `Reciprocity` L782–785 fix compiles, and its negative control fails at L783;
+  - the `classical` in the parametric step is not load-bearing;
+  - the `classical` in `splits_X_pow_sub_X_sub_C` is load-bearing (`DecidableEq E` fails at
+    L105 and L107);
+  - old/new local-constant diffs of the three modules give the sweep accounting.
+
+  All of these are recorded in the mirror's unscanned items.
+- *Shared tree.* This review wrote nothing under `/tmp/reshape-proof` outside `.git`. The `.git`
+  hits in the 10 packages are the remote-URL rewrite of every lake call. One seamcache JSON
+  (`.lake/seamcache/CFT…Duality.HomRepPrimeToPTorsion.…json`) is newer than the gate start, but
+  it was written at 13:02:22, two minutes after this review's last Lean process exited
+  (13:00:29). No project module imports that CFT module, and the box runs other agents, so it is
+  not this review's.
+
+**Checks.**
+- Gate: PASS.
+- Faithfulness: PASS. The 64 statements were re-read against the 13 nodes, re-confirming the
+  first round. The revision's changes:
+  - `KillsLayerNorms` is the node's new "kills the layer norms" clause
+    (`def:artin-schreier-symbol`), verbatim the old binder, so the four shortened signatures state
+    the same thing;
+  - the re-anchored lemma matches the def's new sentence "χ_a(σ) = 0 iff σ fixes α_a";
+  - the rewritten statements of `thm:artin-schreier-symbol` and
+    `thm:artin-schreier-norm-subgroup-of-reciprocity` cite the definition and restate it
+    correctly;
+  - the hole's signature is unchanged.
+- Stack: PASS, unchanged: `profiniteAbelianization`, `abelianizedProj`, and `rec` through
+  CFT_clean's finite-layer lemmas.
+- Copying: PASS.
+- Genuineness: PASS. Sweep 924/0. The two hypotheses of the parametric step are discharged by
+  proved theorems, and the counting argument has its indexing right: pole order `k` ↔
+  `U^{(k+1)}`, and both sides jump exactly when `p ∤ k + 1`.
+- Quality: PASS. The four required fixes landed verbatim. Optional (a)–(c) were taken cleanly,
+  and (a)'s one awkward use (a right-to-left `← map_pow`) was restated forwards rather than
+  forced. Two info items, measured and not requested: the inline `OpenNormalSubgroup` literal
+  (justified: the repo lemma is out of the import closure and universe-monomorphic) and one
+  removable `classical`.
+- Blueprint DAG: PASS. The walk is clean, the PDF builds, there are no cycles.
+- Task files: lcft-96 `complete` is right. lcft-94 and lcft-95 `complete` are unchanged since the
+  first round and remain right.
+
+**Annotation audit** (on `c8e4ca8`): 20 soft sites under 15 keys, no unannotated site, no
+orphan key, 3 `removable:false` keys covering 4 sites, and no strict site. `annotations.json` is
+unchanged, and consistent with this ledger, because no item recorded here has a scanned marker.
+CFT_clean's ledger (`/tmp/reshape-proof/TechDebt.md`, last commit `9e25e90e9`, mtime
+2026-10-30 09:37) is unchanged since the last sync, and its marker classes are the ones mirrored
+above.
+
+**Lessons** (folded into Part II).
+- Name a repeated hypothesis binder as a `def … : Prop`. Check its variables with `#check @`,
+  expect no consumer edits, and expect the predicate's node in each consumer's proof `\uses`
+  (*The Artin–Schreier step*).
+- When `← map_pow` would hit a second factor, state the hypothesis so that it rewrites forwards.
+  Pin `zpow` exponents with `show … by omega`, not `ring_nf` (*The Artin–Schreier step*).
+- In a `\uses` walk, an edge carried only by another declaration's `_proof_i` is an aux-cache
+  artifact. The whole blueprint walks in one probe, and every unreachable pair should be tested
+  for a reverse path (inverted anchor) before it is reported (*Auditing a node's `\uses{}`*).
+- Reviewer discipline. Measure a suggested repair before writing it down. Two of this review's
+  own draft notes failed that test and were corrected before commit:
+  - a `classical` assumed redundant is load-bearing;
+  - a proposed one-move re-anchoring of `integerMulSemiringAction` would have been a design
+    change: its 12 users' only cycle-free common ancestor is `thm:finite-ext-local-field`.
+
+  So were an unmeasured owning-task list and a sweep-count reconciliation that did not add up.
+
+**Debt added:** strict 0; soft 0. Unscanned: two info items from this task (not requested).
+Two pre-existing items now recorded: lcft-94's `map_one_add_of_lt` re-derivation, split out with
+a reviewer-verified fix, and the Part IV `\uses` repair follow-up (23 pairs on `main`).
+**Removed:** the lcft-96 unscanned item (a duplicated `Valuation.map_one_add_of_lt`, its two
+in-file re-proofs, and two `ring_nf`-then-`rw` normalisations), plus the optional
+`valuation_uniformizerUnit_pow_mul` restatement. **Net delta vs `main@4552344`:** strict 0 → 0,
+soft 20 → 20. Unscanned: the lcft-96 item was added and retired within the task (net 0), and
+there are 2 info items (+2, not requested). **Frontier:** 1 → 0 with no scaffold: the repository
+is sorry-free. `annotations.json`: unchanged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -10782,7 +11056,8 @@ other Mathlib users, not a PR of one of our theorems.*
   L273–274 (the revision's docstring moved them down two lines).
   The lcft-96 copy (L280–281 at `43f5195`) is load-bearing as well: a scratch copy without the two
   lines fails to synthesize `IsAdicComplete 𝓂[K] ↥𝒪[K]` at the `exists_eq_add_mul_eval` call
-  (L289).
+  (L289). At `c8e4ca8` the two lines are L262–263: the revision's deletions moved them up 18
+  lines, and the proof is otherwise unchanged.
 - **Upstream angle.** Mathlib could ship this for `IsNonarchimedeanLocalField` directly (the
   uniform structure is canonical), so that it becomes an instance.
 
@@ -10946,6 +11221,26 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Status.** Open, not requested (re-confirmed at the lcft-90 re-review of `ff2b416`). It is
   cross-node (it moves proved declarations of lcft-93 and lcft-90), and the task protocol puts a
   helper directly above its first user, so it needs its own task.
+- *Added at the lcft-96 re-review (`c8e4ca8`).*
+  - **New site:** `Existence/ArtinSchreierSymbol.lean` L145–149, in
+    `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`. It is an inline copy of the lemma's
+    witness, written because the lemma is out of reach there (the mirror's info item).
+  - **Two constraints on the move.** Generalise the lemma to `(F : Type*)`, because the Symbol
+    section is universe-polymorphic. And put it in a module inside the closure of
+    `Existence.ArtinSchreierSymbol`. `Foundations/Layers.lean`, the destination proposed above, is
+    *not* in that closure: it imports CFT_clean's `ClassFormations`, and no `Existence.*` module
+    imports it. A home that works for both is a small new Krull-correspondence module that imports
+    only `Mathlib.FieldTheory.Galois.Infinite` (prebuilt: `Existence/ArtinSchreier.lean` already
+    imports it) and is imported by both `Foundations/Layers.lean` and `Existence/ArtinSchreier.lean`.
+    Upstream, it belongs in `Mathlib/FieldTheory/Galois/Infinite.lean` beside
+    `InfiniteGalois.normal_iff_isGalois`: Mathlib's `FieldTheory/` has no `OpenNormalSubgroup`
+    constructor at all at this pin.
+  - **It also repairs a `\uses` pair.** Re-anchoring the lemma at `thm:open-subgroup-fixed-field`,
+    as proposed above, fixes the pre-existing unreachable pair
+    `thm:local-reciprocity-ker → thm:brauer-split`. That pair is carried by this lemma, which
+    `mem_universalNormSubgroup_iff` has called since lcft-90 `ff2b416`, and
+    `thm:local-reciprocity-ker` already reaches `thm:open-subgroup-fixed-field` (see the `\uses`
+    repair follow-up).
 
 ### Repo-internal follow-up (not Mathlib): a base-field unit API for `Kˣ` *(lcft-94 review)*
 
@@ -10976,7 +11271,8 @@ other Mathlib users, not a PR of one of our theorems.*
     copy; a third must extract `unitPart` (see the dashboard mirror's watch item).
   - *Added at the lcft-96 review (`43f5195`):* two pointwise unit-part steps in
     `Existence/ArtinSchreierCounting.lean`, `valuation_eq_zpow_addVal` (L92–96) and
-    `index_higherUnitGroup_one_sup_le` (L651–656). They need `x π^{-m} ∈ 𝒪[K]ˣ` for one `x`, not
+    `index_higherUnitGroup_one_sup_le` (L651–656; L628–633 at `c8e4ca8`, after revision 1's
+    deletions). They need `x π^{-m} ∈ 𝒪[K]ˣ` for one `x`, not
     the hom `ρ`, so a `units_map_unitPart`-style lemma retires them. `valuation_eq_zpow_addVal`
     (`v(x) = v(π)^{v_K(x)}`) belongs in the API itself, beside `ker_addVal`.
 - **Where the difficulty lies.** `IsUnramified.unitsRetraction` cannot be instantiated at
@@ -10996,3 +11292,79 @@ other Mathlib users, not a PR of one of our theorems.*
   code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
   (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
   lcft-94, so it needs its own task.
+
+### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review)*
+
+- **Finding.** The lcft-96 revision's notes reported, "for triage", about two dozen pre-existing
+  node pairs where a declaration uses a constant anchored at a node outside its node's `\uses`
+  closure. The reviewer re-ran the walk over all 432 `\lean{}` names at `c8e4ca8` (Part II,
+  *Auditing a node's `\uses{}`*, *The whole blueprint in one probe*). Edge counts: 582 same-node,
+  717 direct, 508 reachable-only, 55 unreachable, and 69 hits on constants that no node anchors.
+  The 55 unreachable edges fall into **23 node pairs**. None involves a lcft-96 node (the 13
+  Artin–Schreier nodes walk clean: 179 direct, 95 same-node, 0 reachable-only, 0 unreachable).
+  The walk finds no cycle and no undefined label, and all 132 nodes are `\leanok`.
+- **Six pairs are aux-cache artifacts. No action.** In each, the only carriers are another
+  declaration's `_proof_i`, which Lean shares within a module (Part II):
+  `def:layer-galois-equiv → thm:units-invariants` and
+  `thm:open-subgroup-fixed-field → thm:units-invariants` (`unitsRepInvariantsEquiv._proof_4/5`,
+  `unitsRepInvariantsEquivFixedField._proof_7`);
+  `def:tate-nakayama-duality`, `def:universal-norm-subgroup` and `thm:brauer-iso` →
+  `def:local-reciprocity` (`localReciprocityMap._proof_1/2/5/6`);
+  `thm:brauer-iso → def:universal-norm-subgroup` (`universalNormSubgroup._proof_4/8/9`).
+- **Three pairs are inverted anchors.** The missing edge would close a cycle, so the helper must
+  move:
+  - `LocalField.finite_integer_quotient_maximalIdeal` (instance, `Unramified/Basic.lean` L96;
+    anchored at `def:frobenius`), used by `thm:gal-residue-bijective`
+    (`natCard_residueGal_eq_inertiaDeg`) and `thm:unramified-splitting-field`
+    (`IsUnramified.isSplittingField`), both upstream of `def:frobenius`. It is also used, through
+    addable edges, by `thm:units-cohomologically-trivial` (`IsUnramified.tateTrivial_integerUnits`)
+    and `thm:unramified-of-degree` (`exists_isSplittingField_finrank_eq`). **Re-anchor** at a
+    common ancestor of all five users. The latest is `thm:isUnramified-iff`. That one move
+    retires all four of its pairs.
+  - `SeparableClosure.exists_units_fixedField_eq` (`Foundations/Layers.lean` L105; anchored at
+    `thm:layer-coeff-iso`), used by `thm:units-invariants` (`unitsRepInvariantsEquivFixedField`),
+    which `thm:layer-coeff-iso` reaches. **Re-anchor** at `def:units-rep` or `thm:krull-galois`
+    (the latest common ancestors).
+- **Fourteen pairs are addable missing edges.** Two of them,
+  `thm:units-cohomologically-trivial → def:frobenius` and
+  `thm:unramified-of-degree → def:frobenius`, are carried by
+  `finite_integer_quotient_maximalIdeal` and go away with its re-anchoring above. For the other
+  12, add the target to the source's statement `\uses` when the carrier occurs in a
+  statement-level declaration, and to its proof `\uses` otherwise:
+
+  | source node | target node | carrier (used by) |
+  |---|---|---|
+  | `def:integer-units-rep` | `thm:integer-isInvariant` | `integerMulSemiringAction` (`integerUnitsRep`) |
+  | `def:units-filtration` | `thm:integer-isInvariant` | `integerMulSemiringAction` (`unitsFiltration`, `smul_mem_maximalIdeal_pow`) |
+  | `thm:herbrand-units` | `thm:integer-isInvariant` | `integerMulSemiringAction` (`herbrandG_units`, `herbrandGDefined_and_herbrandG_eq_one_integerUnits`) |
+  | `thm:valuation-ses` | `thm:integer-isInvariant` | `integerMulSemiringAction` (`unitsShortComplex`, `addVal_algEquiv`, `dvrAddVal_smul`) |
+  | `def:inv` | `thm:gal-max-unramified` | `unramifiedOfDegree_zero` (`isGalois_unramifiedOfDegree_of_isAlgClosed`) |
+  | `thm:brauer-iso` | `thm:gal-max-unramified` | `isGalois_unramifiedOfDegree` (`brauerInv_surjective`) |
+  | `thm:brauer-split` | `thm:gal-max-unramified` | `isGalois_unramifiedOfDegree` (`brauer_split_unramified`) |
+  | `thm:brauer-split` | `def:inv` | `IntermediateField.sup_fieldRange_eq_top` (`exists_galoisUnitsMap_fixedField_inf_eq`) |
+  | `thm:brauer-split` | `thm:layer-coeff-iso-inf-res` | `ModuleCat.hom_apply_eq_of_inv_comp_eq` (`quotientCohH2UnitsIso_inflationMap`) |
+  | `thm:local-reciprocity-ker` | `thm:brauer-split` | `SeparableClosure.exists_openNormalSubgroup_coe_eq` (`mem_universalNormSubgroup_iff`) |
+  | `thm:units-cohomologically-trivial` | `thm:exists-tateTrivial-units-subgroup` | `groupCohomology.tateTrivial_of_isComplete_filtration` (`IsUnramified.tateTrivial_integerUnits`) |
+  | `thm:units-filtration-graded` | `thm:complete-filtration` | `Subrepresentation.subquotient`, `…subquotientRep` (`unitsFiltrationGradedSuccIso`, `…ZeroIso`) |
+
+  Accounting: 17 declaration-level pairs = 3 inverted + 14 addable. The two re-anchorings retire
+  the 3 inverted pairs and 2 addable ones, which leaves these 12 rows. Two shortcuts:
+  - the `exists_openNormalSubgroup_coe_eq` row is also retired by the re-anchoring in the *one
+    home for the Galois-correspondence helpers* follow-up;
+  - `integerMulSemiringAction` (`Unramified/Basic.lean` L48, the action of `Gal(L/K)` on
+    `𝒪[L]`, anchored at `thm:integer-isInvariant`) is used by declarations of 12 nodes, and only
+    the four rows above lack the edge. Its own body uses only `algEquiv_vle_iff`, so its anchor is
+    sound, and the minimal repair is to add those four edges. The only cycle-free re-anchoring,
+    at `thm:finite-ext-local-field`, the latest common ancestor of its 12 users, would be a design
+    change, not a repair (measured, not recommended).
+- **Where the difficulty lies.** Nothing is hard: each fix is a `\uses` edit or a one-name move
+  between `\lean{}` lists, followed by a re-run of the probe. But the source nodes belong to 11
+  closed tasks (measured from the task descriptions: lcft-13, 21, 22, 23, 30, 35, 36, 53, 58, 90,
+  93, all `complete`; no description names `def:integer-units-rep`). The task protocol keeps edits
+  local to a task's own declarations. So it needs one infrastructure task that owns
+  `content.tex` for the repair and re-runs the whole-blueprint walk as its acceptance check.
+  How the misses got through: before lcft-94 no review walked proof terms. The lcft-90 revision
+  added a call to `exists_openNormalSubgroup_coe_eq` and judged the step by its mathematics
+  (Krull), not by the lemma's anchor (`thm:brauer-split`).
+- **Status.** Open, not requested. Filed in this ledger at the lcft-96 re-review. The reviewer
+  cannot create tasks, so the orchestrator should file the infrastructure task.
