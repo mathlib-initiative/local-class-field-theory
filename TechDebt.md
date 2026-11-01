@@ -36,25 +36,24 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-u0-upstream-prep revision 1 re-review, of
-`8ccb064`. The branch is `main@c37a384` plus three commits: `cabbed4` (22 new task files
-`tasks/lcft-u10..u44-*.yaml`, the lcft-u0 notes), `fd6b48e` (the ledger commit of the first
-review) and `8ccb064` (revision 1: 17 task files, the lcft-u0 notes and 16 generated tasks). The
-revision changes no Lean, blueprint, dashboard, baseline, script or ledger file. The reviewer
-re-ran the full gate on `8ccb064` (`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build
-warnings in `CFT/`; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; 0 own-module
-notices) and regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free
-since lcft-96). Soft 20 = 20; strict 0. The site↔key audit (the generator's `RE_CHANGE` +
-`nearest_decl` + `load_annotations`) on `8ccb064`: 20 soft sites under 15 keys, no unannotated
-site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
-was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. This review appends
-to the note of each of the 12 removable keys its measured minimised seam row (taken by the
-lcft-u0 revision 1 worker; the reviewer reproduced seven of the eleven Prop-typed rows), corrects
-the crossing named for `FiniteField.tateTrivial_units` (the paragraph after the table), syncs the
-Part II oracle bullet with the Track A tasks, records a first measured seam on one of this repo's
-own definitions (Part I §1, Part II; not counted by the scanner), and updates the Part IV
-base-field unit API follow-up (anchoring constraint; filed as lcft-u35). Unscanned items are
-unchanged.*
+*Last synced: 2026-11-01 by the reviewer at the lcft-u11-soft-foundations-layers review, of
+`0a06af7`. The branch is `main@3be5401` plus two worker commits: `bdfa889` (the proof edits in
+`Foundations/Layers.lean`, two `annotations.json` keys deleted and one note extended,
+`SUMMARY.md` regenerated) and `0a06af7` (the task notes, `status: complete`). No statement,
+blueprint, baseline or script change. The reviewer re-ran the full gate on `0a06af7`
+(`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build warnings in `CFT/`; `AXIOM SWEEP PASS —
+924 project decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard:
+byte-identical to the committed one. **Census 0, baseline 0** (sorry-free since lcft-96). Soft
+20 → 18; strict 0. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `0a06af7`: 18 soft sites under 13 keys, no unannotated site, no orphan
+key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below was re-checked
+against the regenerated `SUMMARY.md`; modules scanned: 22. This review records the two lcft-u11
+retirements with their reviewer-reproduced seam rows (the paragraph after the re-classification
+lists, the open-items list, Part II), the measured obstruction of the kept
+`isDiscrete_unitsRep` site (Part II, *`Additive`/`Rep` carriers*), and corrects the Part IV
+`MulAction.stabilizer_units_eq` bullet, whose "one-line `rw`" claim lcft-u11 measured false.
+CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30
+09:37); its marker classes are the ones mirrored here. Unscanned items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -67,7 +66,7 @@ unchanged.*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 18 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 1 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
 
 **Re-classified at the lcft-u0 review (`cabbed4`).** The Track A tasks (lcft-u10..u17) retire a
 soft site only through a named lemma, and treat a term that typechecks only because unification
@@ -111,15 +110,53 @@ note now carries its row. Two readings change:
   constant of the rows belongs to those steps. So the rows show no default-transparency crossing
   at either `change`, and their retirements need only an after-row that gains no constant.
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
-all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
-the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
+**Settled at the lcft-u11 review (`0a06af7`).** This settles the three `Foundations.Layers` keys
+of the lists above. The reviewer took every row with `seamprobe.probe()` (minimised, `captured:
+true`, `default-ok`): the before-rows on a `/tmp` export of `main@3be5401` (never measured by a
+reviewer before), the after-rows on the branch. All reproduce the worker's rows exactly.
+- `layerIndex_eq_finrank`: genuine, as classified. `rw [layerIndex]` (the equation lemma of
+  CFT_clean's `implicit_reducible` `layerIndex`) replaces the `change`. Row before = after:
+  `Subalgebra.inclusion`, `IntermediateField.inclusion`, which the worker attributes to the
+  untouched lcft-u33 scalar-tower `rfl`. **Retired.**
+- `isGalois_fixedField_of_normal`: the relocation verdict also held for the named lemma it
+  pointed to. Swapping the `change` for `rw [coe_fixingSubgroupEquiv_symm_apply, …]` compiles,
+  but its row is identical to the before-row (15 needs, reviewer-reproduced). The worker
+  restructured the step through the *forward* lemma `coe_fixingSubgroupEquiv_apply`, and the row
+  went from 15 needs to 8: `IntermediateField.fixingSubgroupEquiv`, `MulEquiv.symm` and
+  `AlgEquiv.restrictScalars` are gone, and only `Function.Surjective` is new. **Retired.** Lesson
+  in Part II (*Soft debt*, the named-lemma bullet).
+- `isDiscrete_unitsRep`: the "genuine" classification is withdrawn. Every measured route,
+  `MulAction.stabilizer_units_eq` included, still crosses the `Rep.ofAlgebraAutOnUnits` carrier
+  (Part II, *`Additive`/`Rep` carriers*). **Kept**, `removable:true`; no owning task.
+
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eighteen sites under thirteen
+keys (twenty under fifteen until lcft-u11), all annotated in `dashboard/annotations.json`. At
+`b06a82d` the reviewer checked every key against the live marker: no site is unannotated and no
+key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
 (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
-`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0) and `8ccb064` (lcft-u0 revision 1).
-All runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
-first:
+`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1) and
+`0a06af7` (lcft-u11). All runs got the same result. The most recently retired items (lcft-u11,
+lcft-93, lcft-72, lcft-91) are listed first:
+- *Retired (lcft-u11 `bdfa889`; reviewer-confirmed at `0a06af7`):*
+  `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank` and
+  `…::isGalois_fixedField_of_normal` (1 site each). Both annotation keys are deleted; soft 20 → 18.
+  - `layerIndex_eq_finrank`: `change (V : Subgroup G_K).relIndex U = _` became `rw [layerIndex]`;
+    the rest of the proof is unchanged.
+  - `isGalois_fixedField_of_normal`, the `IsGalois F_U L` step: `obtain ⟨σ, rfl⟩ :=
+    (fixingSubgroupEquiv F_U).surjective σ` (the same for `τ`); `rw [← map_inv, ← map_mul,
+    ← map_mul]`; `rw [IntermediateField.mem_fixingSubgroup_iff, coe_fixingSubgroupEquiv_apply] at
+    hσ ⊢`; then normality of `V` in `U` closes it, as before. The two `let`s, `hτU`, `hfix`, `h`,
+    `hinv` and the `AlgEquiv.mul_apply` simp are gone (the declaration is 8 lines shorter).
+  - Rows (above): the constants the `change` unfolded are gone from the after-row. The only
+    constant gained is `Function.Surjective`, a NOT-A-PI from applying `….surjective` in the
+    `obtain`s. It is the same kind as the `Function.Injective` of `apply τ'.1.injective` that it
+    replaces, and it sits on a Mathlib definition, which this repo does not count. Optional cure,
+    measured: Part II, *Soft debt*.
+  - `#print axioms` (reviewer, on the built branch) of both, of `isDiscrete_unitsRep`, and of the
+    users `layerIndex_ne_zero`, `layerMulEquiv` and `layerCoeffUnitsHom`: `[propext,
+    Classical.choice, Quot.sound]`. The probe's negative control fails.
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -184,7 +221,9 @@ Its revision retired four of them (the first two items below); one is left open:
 
 The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
 and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
-keys) are all removable, each with a reviewer-verified replacement:
+keys) are all removable, each with a reviewer-verified replacement. *Since lcft-u11 (`0a06af7`)
+they are twelve under eight keys: the two retired `Foundations.Layers` items are marked below.
+The lcft-u0 re-classification above says which replacements are relocations:*
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`
   (lcft-37, `0737f65`; 2 sites). **Reviewer-verified removable** (scratch copy, `lake env lean`
   with the lakefile options, no warnings, proof still axiom-clean):
@@ -256,10 +295,12 @@ keys) are all removable, each with a reviewer-verified replacement:
   `↑(r * ⟨c * b.repr x i, _⟩)`. Reviewer-verified (scratch copy of `Basic.lean`, no warnings with
   the lakefile's linter options): delete the `change` and add `MulMemClass.coe_mul` (or
   `Subring.coe_mul`) to the preceding `simp only` list; the closing `ring` is unchanged.
-- `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
+- *Retired (lcft-u11 `bdfa889`, by a restructure, not by the replacement recorded here):*
+  `LocalClassFieldTheory.Foundations.Layers::change::isGalois_fixedField_of_normal`. In the `hinv`
   step, `change x = τ (τ⁻¹ x)` only unfolds `τ'.1` back to `τ`. Replace it and the following
-  `rw` with `exact (τ.apply_symm_apply x).symm`.
-- `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank`. Here
+  `rw` with `exact (τ.apply_symm_apply x).symm`. (A relocation; see the retired list above.)
+- *Retired (lcft-u11 `bdfa889`, as recorded here):*
+  `LocalClassFieldTheory.Foundations.Layers::change::layerIndex_eq_finrank`. Here
   `change (V : Subgroup G_K).relIndex U = _` only unfolds `layerIndex`. Use `rw [layerIndex]`.
 - `Foundations.Layers::convert::isDiscrete_unitsRep`: `convert stabilizer_isOpen_of_isIntegral …
   using 1` followed by `ext σ`. This identifies the stabiliser set `{g | (unitsRep K).ρ g a = a}`
@@ -273,6 +314,9 @@ keys) are all removable, each with a reviewer-verified replacement:
   retirement needs a new Mathlib lemma is withdrawn. A Mathlib lemma
   `MulAction.stabilizer_units_eq` (unit vs. value stabiliser under `MulDistribMulAction`) would still
   make it a one-liner. Annotated `removable:true` in `annotations.json`.
+  *Update (lcft-u11, measured; reviewer-confirmed at `0a06af7`):* kept. The one-liner does not
+  exist, and the `e`-form above is a relocation: its row has the same 14 needs as the `convert`.
+  **Where the difficulty lies:** Part II, *`Additive`/`Rep` carriers*, the lcft-u11 bullet.
 - `LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units` (2 sites,
   one per parity). Each `change` restates the last goal of the cyclic-complex step on the
   `Additive ℓˣ` carrier: `N (ofMul y) = ofMul x0` in the even case, `(σ - 1)(ofMul y) = ofMul x0`
@@ -1243,6 +1287,42 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   it has `Rep.norm`, `Representation.norm` and `Rep.applyAsHom`, the maps the `change`s restate.
   A root-cause lemma aimed at the wrapper would have missed. Read the row first, then look for the
   `_apply` lemma of the constant it names.
+- **A named lemma at the site is necessary, not sufficient: the row must lose the constant
+  (lcft-u11; the reviewer reproduced every row below).** In `isGalois_fixedField_of_normal`,
+  `change x = τ (τ⁻¹ x)` unfolded `τ'.1 = ((fixingSubgroupEquiv F_U).symm τ).1` back to `τ`.
+  - *The local swap was a relocation.* Replacing it with Mathlib's
+    `rw [coe_fixingSubgroupEquiv_symm_apply, ← AlgEquiv.mul_apply, mul_inv_cancel,
+    AlgEquiv.one_apply]` compiles and removes the scanned marker, but the minimised row stays
+    identical to the before-row: 15 needs, with all of `IntermediateField.fixingSubgroupEquiv`,
+    `MulEquiv.symm` and `AlgEquiv.restrictScalars`. The same unfolding is also crossed by
+    sibling steps (`hσV` reads `σ'.1 y = y` off `σ y = y`, and the final `exact h`), so fixing
+    one step moved nothing.
+  - *What worked: one forward identification for hypothesis and goal.* Write the group elements as
+    images of the *forward* equivalence (`obtain ⟨σ, rfl⟩ := e.surjective σ`, the same for `τ`).
+    Fold the conjugate into one image with `rw [← map_inv, ← map_mul, ← map_mul]`. Then
+    `rw [mem_fixingSubgroup_iff, coe_fixingSubgroupEquiv_apply] at hσ ⊢` does the
+    identification by an `rfl` lemma, and no `symm` is left. The row went from 15 to 8 needs.
+  - *The equation lemma of an `implicit_reducible` def.* `layerIndex_eq_finrank`'s `change`
+    unfolded only `layerIndex`. That is not a seam (the row is the same before and after, and
+    `layerIndex` is in neither), and `rw [layerIndex]` retires the marker.
+  - *A NOT-A-PI gained by `obtain ⟨x, rfl⟩ := e.surjective y`, and its cure (optional).*
+    Applying a `Function.Surjective` proof to an argument unfolds the plain def
+    `Function.Surjective` at default transparency (CFT_clean Part II §8, the membership-as-function
+    bullet). The reviewer measured CFT_clean's cure here, on a `/tmp` copy (not committed):
+    `have he := (fixingSubgroupEquiv F_U).surjective`, then
+    ```lean
+    refine (InfiniteGalois.normal_iff_isGalois L).1
+      ⟨he.forall.2 fun σ hσ => he.forall.2 fun τ => ?_⟩
+    beta_reduce at hσ ⊢
+    ```
+    with the rest unchanged. It compiles, and the row drops `Function.Surjective` (7 needs, all
+    already in the before-row). Not requested: the crossing is of a Mathlib def, of the same kind
+    as the `Function.Injective` it replaced; the `obtain` form is the Mathlib idiom; and this repo
+    counts no Mathlib-def seams. The probe did not check whether `beta_reduce` is needed. Use
+    the cure where an `ours` seam is at stake.
+  - Next time: if the proof keeps unfolding `e.symm x`, write the elements as `e`-images and use
+    the forward `coe_…_apply` lemma. Compare the full row before and after; a missing marker is
+    not evidence.
 - **Seams on this repo's own definitions are measured, not counted (lcft-u0 revision 1 re-review,
   `8ccb064`).** The scanner counts seam *markers* (Part I §1), and seamcheck counts a constant as
   "ours" only when it is declared under `CFT`. A proof term that crosses one of our own plain `def`s
@@ -1651,6 +1731,38 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   toMul_ofMul] at hs; push_cast at hs`, and close with `….trans (hs.symm.trans hw')`. Default-
   transparency unification in `trans` crosses the carrier seam. This is the same mechanism as the
   `FiniteField.tateTrivial_units` replacement (`exact (LinearMap.sum_apply …).trans …`).
+- **Why `isDiscrete_unitsRep` keeps its `convert`: the `Rep.ofAlgebraAutOnUnits` carrier
+  (lcft-u11, measured; reviewer-confirmed at `0a06af7`).** The `convert … using 1; ext σ`
+  identifies `{g | (unitsRep K).ρ g a = a}` with `MulAction.stabilizer G_K ↑(toMul a)`. Its row
+  (14 needs) holds the ρ chain of `Representation.ofMulDistribMulAction`, `Units.map`,
+  `Function.Injective`, `MonoidHom.mk'` and the carrier constants (`Rep.ofAlgebraAutOnUnits`,
+  `Rep.ofMulDistribMulAction`, `Additive`). The worker measured three alternatives, and none clears
+  the carrier: (a) the set-equality `have e …; rw [e]` form keeps the same 14 needs; (b) going
+  through `MulAction.stabilizer_units_eq` in hypothesis form leaves 11; (c) adding to (b) an `rfl`
+  apply lemma for `ρ` leaves `Additive`, `Rep.ofMulDistribMulAction` and
+  `Rep.ofAlgebraAutOnUnits`, at the cost of two new declarations and a longer proof. The
+  obstruction:
+  - `Rep.ofAlgebraAutOnUnits` (a `@[simp] def`) and `Rep.ofMulDistribMulAction` (a plain `def`,
+    `Rep.of …`) are not reducibly `Additive Sˣ`. So `Additive.toMul a` for `a : unitsRep K`
+    crosses the carrier on every route, the `convert`'s own term included.
+  - Mathlib's `Rep.ofMulDistribMulAction_ρ_apply_apply` is stated for `a : Additive G`, so it
+    cannot fire on this goal: `simp only [Rep.ofAlgebraAutOnUnits,
+    Rep.ofMulDistribMulAction_ρ_apply_apply]` after `intro a` reports "`simp` made no progress"
+    (reproduced by the reviewer).
+  - `MulAction.stabilizer_units_eq` in its `MulDistribMulAction` form is stated for
+    `Units.mulDistribMulActionRight` (`Mathlib/Algebra/Group/Action/Units.lean` L150, an `abbrev`
+    and not an instance). The `AlgEquiv` action on `Aˣ` is a separate instance with
+    `smul := fun f => Units.map f` (`Mathlib/Algebra/Algebra/Equiv.lean` L730). So `rw` finds no
+    occurrence.
+  - Mathlib's own `stabilizer_isOpen_of_isIntegral` (`Mathlib/FieldTheory/KrullTopology.lean`
+    L261) ends with the same `convert …; ext g` idiom.
+
+  **The fix, not filed:** a carrier-typed equivalence `unitsRep K ≃+ Additive (Kˢᵉᵖ)ˣ`, which
+  is what Mathlib's `Rep.toAdditive` is for `ofMulDistribMulAction`, together with its `ρ` lemma.
+  It would have to be used file-wide, because the `Additive.toMul (show Additive (Kˢᵉᵖ)ˣ from z.1)`
+  crossings in `Layers.lean` are of the same kind. Upstream candidate (not measured): Mathlib states
+  the `Rep.ofAlgebraAutOnUnits` API through `Rep.toAdditive`. Until one of these lands, the
+  `convert` is the honest form.
 - **Units out of fixed points.** To lift a fixed unit `v` of `Kˢᵉᵖ` to `Kˣ` (or `F_Uˣ`), prove `v`
   and `v⁻¹` fixed (`Units.val_inv_eq_inv_val, map_inv₀`), lift both
   (`InfiniteGalois.mem_range_algebraMap_iff_fixed`, or `mem_fixedField_iff`), and build the unit
@@ -11314,6 +11426,124 @@ or ledger change, and every added line has at most 100 characters.
 
 ---
 
+### 2026-11-01 — task lcft-u11-soft-foundations-layers (review of `0a06af7`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `3be5401..0a06af7`, two worker commits:
+- `bdfa889` changes three files:
+  - `Foundations/Layers.lean` (+14/−22), proof bodies only: the `IsGalois F_U L` step of
+    `isGalois_fixedField_of_normal` (L175–198 → L175–190) and L306 of
+    `layerIndex_eq_finrank` (now L298);
+  - `annotations.json` (+1/−14): two keys deleted, and the `isDiscrete_unitsRep` note extended
+    append-only, with `removable`/`cause` untouched;
+  - `SUMMARY.md`, regenerated: soft 20 → 18, Layers 3 → 1.
+- `0a06af7`: the task notes, `status: complete`.
+
+No signature, blueprint, baseline or script change; no new declaration (the sweep count stays
+924). The `IsScalarTower` lines that lcft-u33 owns are untouched. Every line of `Layers.lean` is
+at most 100 characters long.
+
+**Gate.** Re-run in full on `0a06af7`: `LOCAL-CFT GATE PASS`, exit 0.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the other two `warning:` lines
+  are lake's known "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees; `SUMMARY.md` is byte-identical after
+  regeneration. The aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.** Rows were taken with `seamprobe.probe()`, minimised, printing
+`captured`/`default`. The probes ran one at a time, alongside the gate's axiom sweep; the sweep
+had started first, so no two `lake` start-ups raced. The before-rows come from a `git archive`
+export of `main@3be5401` to `/tmp/u11rev-main`, with the shared packages symlinked, two project
+modules built and no git metadata touched.
+- *Before* (`main@3be5401`; no reviewer had measured these rows before), all `FAIL`, `captured`,
+  `default-ok`, identical to the rows recorded at lcft-u0 revision 1:
+  - `isDiscrete_unitsRep`: 14 needs;
+  - `layerIndex_eq_finrank`: `Subalgebra.inclusion`, `IntermediateField.inclusion`;
+  - `isGalois_fixedField_of_normal`: 15 needs, with `IntermediateField.fixingSubgroupEquiv`,
+    `MulEquiv.symm` and `AlgEquiv.restrictScalars`.
+- *After* (`0a06af7`, 102 s for the three), identical to the worker's:
+  - `isDiscrete_unitsRep`: unchanged;
+  - `layerIndex_eq_finrank`: unchanged (`layerIndex` is in neither row);
+  - `isGalois_fixedField_of_normal`: 8 needs (`Subsemiring.subtype`,
+    `IntermediateField.extendScalars`, `Subalgebra.inclusion`, `Antitone`,
+    `Subfield.extendScalars`, `IntermediateField.inclusion`, `Subfield.toIntermediateField`,
+    `Function.Surjective`). The three constants of the `change` are gone.
+- *The local swap is a relocation (worker claim, reproduced).* On the `/tmp` copy, the `change` and
+  its `rw` were replaced by `rw [coe_fixingSubgroupEquiv_symm_apply, ← AlgEquiv.mul_apply,
+  mul_inv_cancel, AlgEquiv.one_apply]`, the `let`s kept. It builds, and its row is the
+  before-row: 15 needs, the three constants included. The restructure was necessary.
+- *The gained `Function.Surjective` has a cure* (optional; Part II, *Soft debt*). A
+  `he.forall.2` variant on the `/tmp` copy builds, and its row is 7 needs, all from the
+  before-row.
+- `#print axioms` (plain probe importing the built `Layers`, lakefile options) of
+  `isDiscrete_unitsRep`, `isGalois_fixedField_of_normal`, `layerIndex_eq_finrank`,
+  `layerIndex_ne_zero`, `layerMulEquiv` and `layerCoeffUnitsHom`: `[propext, Classical.choice,
+  Quot.sound]`. The same file reproduces the worker's site-3 claim (`simp only
+  [Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction_ρ_apply_apply]` after `intro a`: "`simp`
+  made no progress"), and its negative control (`(1 : ℕ) = 2 := rfl`) fails.
+- The Mathlib facts behind the kept site were checked at the pin:
+  - `Algebra/Algebra/Equiv.lean` L730: `smul := fun f => Units.map f`;
+  - `Algebra/Group/Action/Units.lean` L150: `mulDistribMulActionRight`, an `abbrev`;
+  - `FieldTheory/KrullTopology.lean` L261: `stabilizer_isOpen_of_isIntegral` ends with
+    `convert …; ext g`;
+  - `FieldTheory/Galois/Basic.lean` L272/L277: `coe_fixingSubgroupEquiv_apply` and
+    `_symm_apply`, both `rfl`;
+  - CFT_clean `Axioms.lean` L75: `attribute [implicit_reducible] layerIndex`.
+- The worker's superset overview `/tmp/lcft-u11-seam.json` has `completed: true, checked: 14,
+  ok 5, fail 9, not_captured 0, timed_out 0, partial 0`, as its notes say.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement changed. The three touched declarations still match
+  their nodes (`thm:open-subgroup-fixed-field`, `thm:layer-index`, `thm:units-rep-discrete`,
+  re-read). The new proofs use no project constant they did not use before, so no `\uses` edge
+  is owed.
+- Stack: PASS (n/a; `layerIndex` is CFT_clean's).
+- Copying: PASS. Mathlib API only.
+- Genuineness: PASS. The retirements meet the Track A bar: no constant of the site is in the
+  minimised after-row, and the one gained constant is explained. Both retirements are measured,
+  and the minimal swap was rightly rejected as a relocation. The kept site's note is accurate
+  where reproduced.
+- Quality: PASS. The new proof is 8 lines shorter, has no `let`s and no inverse bookkeeping, and
+  its two comments say what the steps do. Two nits, not sent back: the optional
+  `Function.Surjective` cure, and that `rw [IntermediateField.mem_fixingSubgroup_iff,
+  coe_fixingSubgroupEquiv_apply]` qualifies one name and not the other under
+  `open IntermediateField`. That mix was in the file already.
+- Task protocol: PASS. The edits stay inside the two named proofs. `MulAction.stabilizer_units_eq`
+  was not added, because it would have no user, and lcft-u41's text allows either outcome. The
+  kept key stays `removable:true`, with no re-classification by the worker. `status: complete` is
+  right: the deliverable allows a kept site with a measured note.
+- Debt ledger: updated and committed (this entry, the mirror, the open-items list, Part II ×2,
+  Part IV, annotations).
+
+**Annotation audit** (on `0a06af7`, before and after this commit's `annotations.json` edit):
+18 soft sites under 13 keys, no unannotated site, no orphan key, 3 `removable:false` keys
+covering 4 sites, no strict site. The edit appends the reviewer's confirmation to the
+`isDiscrete_unitsRep` note and gives the key a `needs` entry for the unfiled carrier fix. No key
+is added, deleted or re-classified. `SUMMARY.md` is byte-identical after regeneration (notes and
+`needs` do not feed it).
+
+**Lessons** (folded into Part II).
+- A named lemma at the site is necessary, not sufficient. The local swap to
+  `coe_fixingSubgroupEquiv_symm_apply` removed the marker and left the row identical, because
+  sibling steps crossed the same unfolding. Write the elements as images of the forward map and
+  identify them once.
+- Use a definition's equation lemma for a `change` that unfolds an `implicit_reducible` def: it
+  is not a seam, and the row does not move.
+- When a ledger says a lemma "would make it a one-liner", check that the goal contains the
+  lemma's left-hand side. Here it did not: the claim stood in Part IV and two notes since lcft-13,
+  and the first measurement refuted it.
+
+**Debt added:** none. **Removed:** 2 soft sites under 2 keys
+(`Foundations.Layers::change::layerIndex_eq_finrank`, `…::isGalois_fixedField_of_normal`).
+**Net delta vs `main@3be5401`:** strict 0 → 0, soft 20 → 18 (Layers 3 → 1); keys 15 → 13.
+Unscanned: one Mathlib-def NOT-A-PI (`Function.Surjective`) replaces one of the same kind
+(`Function.Injective`) in `isGalois_fixedField_of_normal`; neither is counted. **Frontier:**
+0 → 0 (sorry-free). `annotations.json`: 2 keys deleted (worker), 1 note extended (worker and
+reviewer), 1 `needs` added (reviewer).
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -11376,8 +11606,17 @@ other Mathlib users, not a PR of one of our theorems.*
 - **`MulAction.stabilizer_units_eq`** (lcft-13). The statement: for a `MulDistribMulAction G M`,
   the stabiliser of `u : Mˣ` equals the stabiliser of `(u : M)`. It belongs in
   `Mathlib/Algebra/Group/Units/Action.lean` (or next to `Units.mulDistribMulActionRight`).
-  *Retires here:* the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
-  a one-line `rw`. Status: not yet proposed.
+  *Retires here:* ~~the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
+  a one-line `rw`~~ **nothing by itself** (corrected at the lcft-u11 review, `0a06af7`). lcft-u11
+  measured that the goal contains no `MulAction.stabilizer`, so there is no one-line `rw`. The
+  `MulDistribMulAction` form (through `Units.mulDistribMulActionRight`) does not match the
+  `AlgEquiv` action on `Aˣ` (`smul := Units.map f`). A hypothesis form `[MulAction G M]
+  [MulAction G Mˣ] (h : ∀ g u, ((g • u : Mˣ) : M) = g • (u : M))` is the general statement
+  (its own row OK), but it leaves the `convert`'s carrier crossing (Part II, *`Additive`/`Rep`
+  carriers*). File facts for lcft-u41 (M14): `Mathlib/Algebra/Group/Units/Action.lean` does not
+  exist at the pin; `Units.mulDistribMulActionRight` is in `Mathlib/Algebra/Group/Action/Units.lean`
+  (L150). The lemma was not added to this repository, because it would have no user. Status: not
+  yet proposed.
 
 ### M5 — `exists_pow_mul_le_one` *(proposed; lcft-52; renumbered from a duplicate "M4" at the `868f841` review)*
 
