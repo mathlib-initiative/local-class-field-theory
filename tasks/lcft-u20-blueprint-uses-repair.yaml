@@ -193,8 +193,11 @@ notes: |
   Worker session 1 (2026-11-01) on main 3be5401 (Lean and blueprint as on c37a384). Status
   complete: acceptance 1-4 hold on the final commit. Commits: 6f15582 (the walk script),
   223f407 (the repair as filed: 3 re-anchorings, 11 edges, 4 comment lines), bb758f5 (five
-  more edges that only the deep walk sees; separable, see "Beyond the filed repair"), and this
-  file.
+  more edges that only the deep walk sees; separable, see "Beyond the filed repair"), 88004cf
+  (this file), 936953b (script hardening: exit 2 on a parse or probe error, an incomplete dump
+  is rejected, \lean{} names that are not constants are reported; controls: a bogus \lean{}
+  name and a cycle each fail with exit 1, the main 3be5401 blueprint reproduces the baseline and
+  fails, the repaired one passes; all 432 \lean{} names are constants of the environment).
 
   The walk. Committed as scripts/blueprint_uses_walk.py (stdlib only, not a `module`, under
   scripts/, NOT wired into the gate). It parses content.tex into label -> (\lean{}, statement
