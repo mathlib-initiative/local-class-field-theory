@@ -48,8 +48,9 @@ declaration (an instance, a lemma, a def) is real. For every unreachable pair th
 the reverse path: if the target node already reaches the source node, the missing edge would close
 a cycle (an *inverted anchor*): the carrier must move to an earlier node instead.
 
-Exit status: 0 iff every `\uses` label is defined, the graph is acyclic, and no non-artifact
-unreachable pair remains (in the walks that ran); 1 otherwise; 2 on a probe or usage error.
+Exit status: 0 iff every `\uses` label is defined, the graph is acyclic, every `\lean{}` name is
+a constant of the environment and is listed by one node only, and no non-artifact unreachable
+pair remains (in the walks that ran); 1 otherwise; 2 on a parse, probe or usage error.
 
 Usage (from anywhere; the script finds the repository root itself):
   python3 scripts/blueprint_uses_walk.py              # reviewer walk
@@ -85,6 +86,12 @@ RE_ENV = re.compile(
 RE_LABEL = re.compile(r"\\label\{([^}]*)\}")
 RE_AUX_COMPONENT = re.compile(r"^(_.*|match_\d+(_\d+)*)$")
 RE_PRIVATE = re.compile(r"^_private\.(.*?)\.0\.(.*)$")
+
+
+def die(msg: str) -> None:
+    """Report a parse or probe error and exit with status 2."""
+    sys.stderr.write(f"blueprint_uses_walk: {msg}\n")
+    raise SystemExit(2)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -143,16 +150,16 @@ def parse_blueprint(path: str = CONTENT):
         if kind == "proof":
             target = (tex_list(body, "proves") or [last])[0]
             if target is None or target not in nodes:
-                raise SystemExit(f"content.tex:{line}: proof environment without a statement")
+                die(f"content.tex:{line}: proof environment without a statement")
             nodes[target].proof_uses += tex_list(body, "uses")
             nodes[target].has_proof = True
             continue
         labels = tex_list(body, "label")
         if len(labels) != 1:
-            raise SystemExit(f"content.tex:{line}: {kind} environment with {len(labels)} labels")
+            die(f"content.tex:{line}: {kind} environment with {len(labels)} labels")
         last = labels[0]
         if last in nodes:
-            raise SystemExit(f"content.tex:{line}: duplicate label {last}")
+            die(f"content.tex:{line}: duplicate label {last}")
         nodes[last] = Node(last, kind, line, body)
     defined = set(RE_LABEL.findall(text))
     return nodes, defined
@@ -307,6 +314,8 @@ __ANCHORS__
       seen := seen.insert u
       if (projMod? u).isSome then IO.println s!"__MARK__\tU\t{u}"
       else if anchors.contains u then IO.println s!"__MARK__\tA\t{u}"
+  for a in blueprintWalkAnchors do
+    if (kenv.find? a.toName).isNone then IO.println s!"__MARK__\tMISSING\t{a}"
   IO.println s!"__MARK__\tEND\t{count}"
 '''
 
@@ -347,12 +356,15 @@ def run_probe(anchors: list[str], keep: str | None) -> str:
             fh.write(out)
     if proc.returncode != 0 or f"{MARK}\tEND\t" not in out:
         sys.stderr.write(out[-4000:] + proc.stderr[-4000:])
-        raise SystemExit(f"probe failed (exit {proc.returncode}); is the project built?")
+        die(f"probe failed (exit {proc.returncode}); is the project built?")
     return out
 
 
 class Dump:
     def __init__(self, text: str):
+        if f"{MARK}\tEND\t" not in text:
+            die("the probe output has no END marker (incomplete or not a probe dump)")
+        self.missing: list[str] = []
         self.kind: dict[str, str] = {}
         self.module: dict[str, str] = {}
         self.uses: dict[str, list[str]] = {}
@@ -374,6 +386,10 @@ class Dump:
                 self.upstream[cur].append(f[2])
             elif tag == "T":
                 self.type_uses[cur].add(f[2])
+            elif tag == "MISSING":
+                self.missing.append(f[2])
+        if not self.uses:
+            die("the probe output lists no project constant")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -574,6 +590,10 @@ def main(argv: list[str] | None = None) -> int:
         text = run_probe(names, args.dump)
     dump = Dump(text)
     print(f"probe: {len(dump.uses)} project constants")
+    if dump.missing:
+        bad += 1
+        print("\\lean{} names that are not constants of the environment: "
+              + ", ".join(dump.missing))
     w = Walker(g, dump)
 
     for decl in args.decl:
