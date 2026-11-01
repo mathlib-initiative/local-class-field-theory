@@ -1935,32 +1935,38 @@ finite separable, and $\Nm_{L/K}(x)=\Nm_{K'/K}(\Nm_{L/K'}(x))\in H$ for $x\in L^
 
 \begin{theorem}[The norm is continuous]
 \label{thm:norm-continuous}
-\lean{LocalField.continuous_units_map_norm}
+\lean{LocalField.continuous_units_map_norm, LocalField.exists_norm_one_add_mul_eq}
+\leanok
 \uses{thm:finite-ext-local-field}
 For a finite extension $L/K$ of local fields, $\Nm_{L/K}\colon L^\times\to K^\times$ is
 continuous.
 \end{theorem}
 \begin{proof}
-\uses{def:extension-valuation, thm:extension-valuation-unique, def:units-filtration}
-It is a group homomorphism, so it suffices to check continuity at $1$. If
-$v_L(z-1)\le v_L(\pi^m)$ ($\pi$ a uniformiser of $K$) then $z=1+\pi^m u$ with $u\in\OO_L$, and
-$\Nm_{L/K}(1+\pi^m u)\equiv1\bmod\pi^m$: in an $\OO_K$-basis of $\OO_L$ (which is finite free over
-$\OO_K$) multiplication by $1+\pi^m u$ has matrix $1+\pi^m A$ with $A$ integral, whose
-determinant is $\equiv1\bmod\pi^m$. Equivalently, the coefficients of the minimal polynomial of
-$u$ are integral, and $\Nm(1+\pi^m u)$ is a polynomial in them with constant term $1$ and all
-other terms divisible by $\pi^m$. Since the subgroups $1+\mm_K^m$ form a basis of neighbourhoods
-of $1$ in $K^\times$, this is continuity at $1$.
+\leanok
+\uses{def:extension-valuation, thm:extension-valuation-unique}
+It is a group homomorphism between topological groups, and $K^\times\to K$, $L^\times\to L$ are
+embeddings, so it suffices that $\Nm_{L/K}\colon L\to K$ is continuous at $1$. Let $u\in L$ with
+$v_L(u)\le1$. The coefficients of the minimal polynomial of $u$ over $K$ are integral (the
+spectral norm of $u$ is $\le1$, Theorem~\ref{thm:extension-valuation-unique}). In the power basis
+of $K(u)$, multiplication by $1+cu$ ($c\in\OO_K$) has matrix $1+cC$, with $C$ the companion matrix
+of that minimal polynomial; so $\Nm_{K(u)/K}(1+cu)=\det(1+cC)\equiv1\bmod c$ (reduce mod $c$),
+and $\Nm_{L/K}(1+cu)=\Nm_{K(u)/K}(1+cu)^{[L:K(u)]}\equiv1\bmod c$
+(\texttt{exists\_norm\_one\_add\_mul\_eq}). Now let $\pi$ be a uniformiser and $\gamma\ne0$; choose
+$M$ with $v_K(\pi)^M<\gamma$. If $v_L(z-1)<v_L(\pi^M)$ then $z=1+\pi^Mu$ with $v_L(u)\le1$, so
+$v_K(\Nm_{L/K}(z)-1)\le v_K(\pi^M)<\gamma$.
 \end{proof}
 
 \begin{theorem}[Reduction to prime index]
 \label{thm:local-existence-prime-reduction}
 \lean{LocalField.containsNormSubgroup_of_forall_index_prime}
+\leanok
 \uses{def:contains-norm-subgroup, def:local-field}
 Suppose that for every local field $F$, every open subgroup of prime index of $F^\times$ contains
 a norm subgroup. Then for every local field $K$, every open subgroup of finite index of $K^\times$
 contains a norm subgroup.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:contains-norm-subgroup-base-change, thm:norm-continuous, thm:finite-ext-local-field}
 Induction on $n=[K^\times:H]$. If $n=1$, $H=K^\times$. If $n>1$, Cauchy's theorem in the finite
 abelian group $K^\times/H$ gives $g$ of prime order $\ell$; its preimage $H_1$ satisfies $H<H_1$
@@ -1976,29 +1982,33 @@ contains a norm subgroup of $L$, and base change
 
 \begin{theorem}[Hensel's lemma for $n$-th roots]
 \label{thm:units-pow-hensel}
-\lean{LocalField.exists_forall_exists_pow_eq}
+\lean{LocalField.exists_forall_exists_pow_eq, IsAdicComplete.exists_eq_add_mul_eval}
+\leanok
 \uses{def:local-field}
 Let $n\ge1$ with $n\ne0$ in $K$. There is $m$ such that every $u\in\OO_K$ with $u\equiv1\bmod
 \mm_K^m$ is an $n$-th power in $\OO_K$.
 \end{theorem}
 \begin{proof}
-Let $\pi$ be a uniformiser and $m=v_K(n^2\pi)$, so $u=1+n^2\pi t$ with $t\in\OO_K$. Write
-$(1+n\pi Y)^n-u=n^2\pi\,g(Y)$ with
-$g(Y)=Y-t+\sum_{k\ge2}\binom nk n^{k-2}\pi^{k-1}Y^k\in\OO_K[Y]$. Then $g(t)\in\mm_K$ and
-$g'(t)\in1+\mm_K$ is a unit, so Hensel's lemma (the Newton iteration in the $\mm_K$-adically
-complete ring $\OO_K$; $g$ need not be monic) gives $y\in\OO_K$ with $g(y)=0$, and
-$x=1+n\pi y$ satisfies $x^n=u$. (If $p\nmid n$, $m=1$ and this is the simple-root Hensel lemma
-for $X^n-u$.)
+\leanok
+Let $\pi$ be a uniformiser and $m=v_K(n^2\pi)$, so $u=1+n^2\pi s$ with $s\in\OO_K$. Put $c=n\pi$.
+By the binomial theorem $(1+cY)^n=1+ncY+c^2h(Y)$ with
+$h(Y)=Y^2\sum_{i\ge0}\binom n{i+2}c^iY^i\in\OO_K[Y]$. In the $\mm_K$-adically complete ring
+$\OO_K$ the equation $y=s-\pi h(y)$ has a solution: the iteration $y_{k+1}=s-\pi h(y_k)$
+converges, as $\pi(h(a)-h(b))\in\pi(a-b)\OO_K$ (\texttt{IsAdicComplete.exists\_eq\_add\_mul\_eval}, a
+form of Hensel's lemma that needs no monic polynomial). Then $c^2h(y)=n^2\pi\cdot\pi h(y)=
+nc(s-y)$, so $x=1+cy$ satisfies $x^n=1+ncs=u$.
 \end{proof}
 
 \begin{theorem}[$K^{\times n}$ has finite index]
 \label{thm:pow-subgroup-finite-index}
 \lean{LocalField.finiteIndex_range_powMonoidHom}
+\leanok
 \uses{def:local-field}
 For $n\ge1$ with $n\ne0$ in $K$, the subgroup $K^{\times n}$ of $n$-th powers has finite index in
 $K^\times$.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:units-pow-hensel, def:normalized-valuation, thm:units-split, def:units-filtration}
 Let $m$ be as in Theorem~\ref{thm:units-pow-hensel} and $\pi$ a uniformiser. The homomorphism
 $K^\times\to\Z/n\times(\OO_K/\mm_K^m)^\times$, $y\mapsto(v_K(y)\bmod n,\ y\pi^{-v_K(y)}\bmod
@@ -2010,10 +2020,12 @@ subgroup of finite index.
 \begin{theorem}[Kummer extensions]
 \label{thm:kummer-extension}
 \lean{exists_isGalois_forall_exists_pow_eq}
+\leanok
 Let $K$ be a field and $n\ge1$ with $n\ne0$ in $K$, such that $K^\times/K^{\times n}$ is finite.
 There is a finite Galois extension $L/K$ in which every element of $K$ has an $n$-th root.
 \end{theorem}
 \begin{proof}
+\leanok
 Let $a_1,\dots,a_r$ represent $K^\times/K^{\times n}$ and let $L$ be the splitting field of
 $P=\prod_i(X^n-a_i)$. The factors are separable ($n\ne0$, $a_i\ne0$) and pairwise coprime
 (their differences are nonzero constants), so $P$ is separable and $L/K$ is finite Galois. Every
@@ -2024,11 +2036,13 @@ where $\beta\in L$ is a root of $X^n-a_i$; and $0$ is the $n$-th root of $0$.
 \begin{theorem}[Kummer theory, counting form]
 \label{thm:kummer-counting}
 \lean{IsGalois.ker_le_range_powMonoidHom}
+\leanok
 Let $K$ be a field containing a primitive $n$-th root of unity, and $L/K$ finite Galois such that
 every element of $K$ has an $n$-th root in $L$. Then every surjective homomorphism
 $r\colon K^\times\to\Gal(L/K)^{\ab}$ has $\ker r\le K^{\times n}$.
 \end{theorem}
 \begin{proof}
+\leanok
 For $a\in K^\times$ choose $\alpha_a\in L$ with $\alpha_a^n=a$. Since $\mu_n(L)=\mu_n(K)$, the
 Kummer character $\kappa_a(\sigma)=\sigma(\alpha_a)/\alpha_a$ is a homomorphism
 $\Gal(L/K)\to\mu_n(K)$, so it factors through $\Gal(L/K)^{\ab}$; and $\kappa_a=\kappa_b$ forces
@@ -2046,10 +2060,12 @@ $\ker r\le S=K^{\times n}$.
 \begin{theorem}[The Kummer step]
 \label{thm:kummer-norm-subgroup}
 \lean{LocalField.containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity}
+\leanok
 \uses{def:contains-norm-subgroup, def:local-field}
 If $K$ contains a primitive $n$-th root of unity, then $K^{\times n}$ contains a norm subgroup.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:pow-subgroup-finite-index, thm:kummer-extension, thm:kummer-counting,
   thm:finite-local-reciprocity}
 Then $n\ne0$ in $K$, so $K^\times/K^{\times n}$ is finite (Theorem~\ref{thm:pow-subgroup-finite-index})
@@ -2064,10 +2080,12 @@ Theorem~\ref{thm:kummer-counting}.
 \begin{theorem}[$K^{\times n}$ contains a norm subgroup]
 \label{thm:pow-contains-norm-subgroup}
 \lean{LocalField.containsNormSubgroup_range_powMonoidHom}
+\leanok
 \uses{def:contains-norm-subgroup, def:local-field}
 For $n\ge1$ with $n\ne0$ in $K$, the subgroup $K^{\times n}$ contains a norm subgroup.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:kummer-norm-subgroup, thm:contains-norm-subgroup-base-change,
   thm:finite-ext-local-field}
 $K'=K(\mu_n)$ is finite Galois over $K$, a local field, and contains a primitive $n$-th root of
@@ -2133,6 +2151,25 @@ index contains a norm subgroup. By the reduction to prime index
 (Theorem~\ref{thm:local-existence-prime-reduction}), so does every open subgroup of finite index
 $H\le K^\times$, and by Theorem~\ref{thm:contains-norm-subgroup-galois} the extension may be taken
 finite Galois inside $\Ksep$.
+\end{proof}
+
+\begin{theorem}[Local existence theorem in characteristic zero]
+\label{thm:local-existence-char-zero}
+\lean{LocalField.exists_range_units_map_norm_le_of_charZero}
+\leanok
+\uses{def:local-field, def:galois-group}
+If $K$ has characteristic $0$, every subgroup of finite index $H\le K^\times$ contains the norm group
+$\Nm_{L/K}(L^\times)$ of some finite Galois extension $L/K$ inside $\Ksep$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:pow-contains-norm-subgroup, thm:contains-norm-subgroup-galois}
+With $n=[K^\times:H]$, $K^{\times n}\le H$, and $n\ne0$ in $K$. So $H$ contains a norm subgroup
+(Theorem~\ref{thm:pow-contains-norm-subgroup}), and the extension may be taken finite Galois inside
+$\Ksep$ (Theorem~\ref{thm:contains-norm-subgroup-galois}). This needs neither the reduction to
+prime index nor the Artin--Schreier step, so it holds unconditionally in the Lean development,
+while the general Theorem~\ref{thm:local-existence} waits on
+Theorem~\ref{thm:artin-schreier-norm-subgroup}.
 \end{proof}
 
 \begin{theorem}[Universal norms are trivial]

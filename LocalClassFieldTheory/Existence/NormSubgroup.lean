@@ -9,8 +9,9 @@ public import LocalClassFieldTheory.Foundations.Basic
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.SeparableClosure
+public import Mathlib.GroupTheory.ArchimedeanDensely
 public import Mathlib.GroupTheory.Index
-public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Algebra.Group.Units
 
 /-!
 # Subgroups containing a norm subgroup
@@ -35,7 +36,7 @@ A subgroup `H ≤ Kˣ` *contains a norm subgroup* (`LocalField.ContainsNormSubgr
 
 @[expose] public section
 
-open ValuativeRel Module
+open ValuativeRel Module IntermediateField Filter Topology
 
 namespace LocalField
 
@@ -105,15 +106,108 @@ theorem exists_intermediateField {H : Subgroup Kˣ} (h : ContainsNormSubgroup H)
 
 end ContainsNormSubgroup
 
-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+variable (K : Type) [Field K] [ValuativeRel K]
+
+/-- If the minimal polynomial of `u ∈ L` has integral coefficients, then
+`N_{L/K}(1 + c u) ≡ 1 mod c` for every `c ∈ 𝒪[K]`: in the power basis of `K⟮u⟯`, multiplication by
+`1 + c u` has matrix `1 + c C` with `C` the (integral) companion matrix, and
+`N_{L/K}(1 + c u) = det(1 + c C) ^ [L : K⟮u⟯]`. -/
+-- blueprint: thm:norm-continuous
+theorem exists_norm_one_add_mul_eq (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+    (c : 𝒪[K]) (u : L) (hu : ∀ i, (minpoly K u).coeff i ∈ 𝒪[K]) :
+    ∃ d : 𝒪[K], Algebra.norm K (1 + algebraMap K L c * u) = 1 + c * d := by
+  have hint : IsIntegral K u := .of_finite K u
+  let pb := adjoin.powerBasis hint
+  set y : K⟮u⟯ := 1 + algebraMap K K⟮u⟯ c * AdjoinSimple.gen K u
+  have hyL : algebraMap K⟮u⟯ L y = 1 + algebraMap K L c * u := by
+    simp [y]
+  -- `N_{L/K}(y) = N_{K⟮u⟯/K}(y) ^ [L : K⟮u⟯]`
+  rw [← hyL, ← Algebra.norm_norm (S := K⟮u⟯),
+    Algebra.norm_algebraMap_of_basis (Module.Free.chooseBasis K⟮u⟯ L) y, map_pow]
+  -- `N_{K⟮u⟯/K}(y) = det (1 + c C)`, `C` the companion matrix of the minimal polynomial of `u`
+  have hC (i j : Fin pb.dim) : Algebra.leftMulMatrix pb.basis pb.gen i j ∈ 𝒪[K] := by
+    rw [PowerBasis.leftMulMatrix, Matrix.of_apply, pb.minpolyGen_eq, adjoin.powerBasis_gen,
+      minpoly_gen]
+    split_ifs
+    · exact neg_mem (hu _)
+    · exact one_mem _
+    · exact zero_mem _
+  let A : Matrix (Fin pb.dim) (Fin pb.dim) 𝒪[K] := Matrix.of fun i j => ⟨_, hC i j⟩
+  let B : Matrix (Fin pb.dim) (Fin pb.dim) 𝒪[K] := 1 + algebraMap 𝒪[K] _ c * A
+  have hdet : Algebra.norm K y = (B.det : K) := by
+    rw [Algebra.norm_eq_matrix_det pb.basis, ← Subring.coe_subtype, RingHom.map_det]
+    congr 1
+    have hpb : pb.gen = AdjoinSimple.gen K u := adjoin.powerBasis_gen hint
+    simp only [y, B, map_add, map_one, map_mul, AlgHom.commutes, ← hpb]
+    ext i j
+    simp [A, Matrix.algebraMap_matrix_apply, Matrix.add_apply, Matrix.one_apply, Matrix.mul_apply,
+      apply_ite Subtype.val, ite_mul]
+  -- `det B ≡ 1 mod c`
+  have hB : Ideal.Quotient.mk (Ideal.span {c}) (B.det ^ finrank K⟮u⟯ L) = 1 := by
+    rw [map_pow, RingHom.map_det]
+    have hc0 : Ideal.Quotient.mk (Ideal.span {c}) c = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self c)
+    have : (Ideal.Quotient.mk (Ideal.span {c})).mapMatrix B = 1 := by
+      ext i j
+      simp [B, Matrix.add_apply, Matrix.one_apply, Matrix.mul_apply, Matrix.algebraMap_matrix_apply,
+        apply_ite (Ideal.Quotient.mk (Ideal.span {c})), ite_mul, hc0]
+    rw [this, Matrix.det_one, one_pow]
+  rw [← map_one (Ideal.Quotient.mk _), Ideal.Quotient.eq, Ideal.mem_span_singleton'] at hB
+  obtain ⟨d, hd⟩ := hB
+  refine ⟨d, ?_⟩
+  rw [hdet, ← Module.finrank_eq_card_chooseBasisIndex]
+  have := congrArg Subtype.val hd
+  push_cast at this
+  linear_combination -this
+
+
+variable [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- The norm `N_{L/K} : Lˣ → Kˣ` of a finite extension of local fields is continuous. -/
 -- blueprint: thm:norm-continuous
 theorem continuous_units_map_norm (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]
     [FiniteDimensional K L] :
-    Continuous (Units.map (Algebra.norm K : L →* K)) :=
-  sorry
+    Continuous (Units.map (Algebra.norm K : L →* K)) := by
+  -- the minimal polynomial of an integer of `L` has integral coefficients
+  have hcoeff (u : L) (hu : u ≤ᵥ 1) (i : ℕ) : (minpoly K u).coeff i ∈ 𝒪[K] := by
+    obtain ⟨f, -, -, hf1, -, -, hf, -, hc, -⟩ := exists_spectralNorm_of_finite K L
+    have h := valuativeRel_eq_valuativeRelOfFinite K L ‹ValuativeRel L› ‹ValuativeExtension K L›
+    subst h
+    rw [vle_valuativeRelOfFinite_iff, hf, hf1] at hu
+    rw [Valuation.mem_integer_iff, ← Valuation.vle_one_iff]
+    exact hc u hu i
+  -- `N : L → K` is continuous at `1`: `N(1 + ϖᴹ u) ≡ 1 mod ϖᴹ` for `u ≤ᵥ 1`
+  have hN : ContinuousAt (Algebra.norm K : L → K) 1 := by
+    rw [ContinuousAt, map_one, (IsValuativeTopology.hasBasis_nhds' (1 : L)).tendsto_iff
+      (IsValuativeTopology.hasBasis_nhds' (1 : K))]
+    intro γ hγ
+    obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+    have hϖ0 : (ϖ : K) ≠ 0 := by simpa using hϖ.ne_zero
+    obtain ⟨M, hM⟩ := exists_pow_lt₀ (Valuation.integer.v_irreducible_lt_one hϖ) (Units.mk0 γ hγ)
+    refine ⟨valuation L (algebraMap K L ((ϖ : K) ^ M)), by simp [hϖ0], fun x hx => ?_⟩
+    rw [Set.mem_ofPred_eq] at hx ⊢
+    have hπ : algebraMap K L ((ϖ : K) ^ M) ≠ 0 := by simp [hϖ0]
+    -- `x = 1 + ϖᴹ u` with `u ≤ᵥ 1`
+    set u := (x - 1) / algebraMap K L ((ϖ : K) ^ M)
+    have hu : u ≤ᵥ 1 := by
+      rw [(valuation L).vle_one_iff, map_div₀, div_le_one₀ ((valuation L).pos_iff.2 hπ)]
+      exact hx.le
+    have hxu : x = 1 + algebraMap K L ((ϖ ^ M : 𝒪[K]) : K) * u := by
+      simp only [SubmonoidClass.coe_pow, u]
+      field_simp
+      ring
+    obtain ⟨d, hd⟩ := exists_norm_one_add_mul_eq K L (ϖ ^ M) u (hcoeff u hu)
+    rw [hxu, hd, add_sub_cancel_left, map_mul]
+    calc valuation K ((ϖ ^ M : 𝒪[K]) : K) * valuation K (d : K)
+        ≤ valuation K ((ϖ ^ M : 𝒪[K]) : K) := mul_le_of_le_one_right' d.2
+      _ < γ := by simpa using hM
+  -- hence `Units.map N` is continuous at `1`, and so continuous
+  refine continuous_of_continuousAt_one _ ?_
+  rw [ContinuousAt, Units.isEmbedding_val₀.isInducing.tendsto_nhds_iff]
+  have := hN.tendsto.comp (Units.continuous_val.tendsto (1 : Lˣ))
+  simpa [Function.comp_def] using this
+
 
 /-- **Reduction to prime index.** If, over every local field `F`, every open subgroup of prime
 index of `Fˣ` contains a norm subgroup, then every open subgroup of finite index of `Kˣ` contains

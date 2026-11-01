@@ -934,6 +934,20 @@ theorem exists_range_units_map_norm_le (H : Subgroup Kˣ) (hH : IsOpen (H : Set 
     (fun F _ _ _ _ H hH hp => containsNormSubgroup_of_index_prime F H hH hp) H
     hH).exists_intermediateField
 
+/-- **Local existence theorem in characteristic zero.** If `K` has characteristic zero, every
+subgroup of finite index `H ≤ Kˣ` contains the norm group `N_{L/K}(Lˣ)` of a finite Galois extension
+`L / K` inside `Kˢᵉᵖ`. No Artin–Schreier step is needed: `H` contains `Kˣⁿ`, `n = [Kˣ : H]`, and
+`n ≠ 0` in `K`. -/
+-- blueprint: thm:local-existence-char-zero
+theorem exists_range_units_map_norm_le_of_charZero [CharZero K] (H : Subgroup Kˣ)
+    [H.FiniteIndex] :
+    ∃ L : IntermediateField K (SeparableClosure K), FiniteDimensional K L ∧ IsGalois K L ∧
+      (Units.map (Algebra.norm K : L →* K)).range ≤ H := by
+  refine ((containsNormSubgroup_range_powMonoidHom K H.index
+    (Nat.cast_ne_zero.2 Subgroup.FiniteIndex.index_ne_zero)).mono ?_).exists_intermediateField
+  rintro _ ⟨x, rfl⟩
+  exact H.pow_index_mem x
+
 /-- The universal norms of a local field are trivial. -/
 -- blueprint: thm:universal-norms-trivial
 theorem universalNormSubgroup_eq_bot : universalNormSubgroup K = ⊥ := by
