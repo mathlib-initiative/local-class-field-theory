@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u0-upstream-prep
 title: "Upstream-prep phase: generate the upstream-readiness task DAG"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -76,3 +76,84 @@ notes: |
   Quot.sound; reviewer gate AXIOM SWEEP PASS, 924 decls, 0 sorryAx). This meta-task mirrors
   lcft-02-nodetasks: it emits the upstream-prep task DAG and does no math itself. Scope and the
   no-outward-PR / no-publish constraint are set by the project's post-merge directive.
+
+  Worker session (2026-11-01, on main c37a384). DONE. Generated the upstream-prep task DAG: 22 new
+  task files under tasks/, all `status: open`, in the house style (schema_version/id/title/status/
+  priority/depends_on/summary/description/notes), each with a binding Protocol block adapted from
+  lcft-80's and the Ratchet-and-gate block. This task changed nothing else: no Lean, blueprint,
+  dashboard, baseline or TechDebt.md edit (census 0 = baseline 0; soft 20; strict 0).
+
+  Generated task ids per track:
+  - Track A (soft-debt reduction, one task per file; 16 removable sites under 12 keys; the 4
+    idiomatic `convert` closers of InvariantMap.Order, 3 keys, are excluded and stay counted, so
+    the floor is soft 4):
+    lcft-u10-soft-foundations-basic (1 site), lcft-u11-soft-foundations-layers (3),
+    lcft-u12-soft-galois-cohomology (2), lcft-u13-soft-invariant-map-order (1, via the Part IV
+    follow-up `Subrepresentation.subquotient_apply_mk`), lcft-u14-soft-invariant-map-unramified (1),
+    lcft-u15-soft-units-cohomology (5), lcft-u16-soft-unramified-basic (2),
+    lcft-u17-soft-max-unramified (1).
+  - Track B (blueprint `\uses` repair): lcft-u20-blueprint-uses-repair (the 23 pairs of the Part IV
+    triage: 6 aux-cache artifacts, 3 inverted pairs via 2 re-anchorings, 12 addable edges; walk +
+    latexmk + diff-hygiene acceptance; may commit the walk as scripts/blueprint_uses_walk.py, not
+    wired into the gate).
+  - Track C (Mathlib layout/naming): lcft-u30-mathlib-audit (writes UPSTREAM.md with L/R/O-classified
+    proposals; may file lcft-u38+ for uncovered L items), and the fix tasks lcft-u31-unused-arguments,
+    lcft-u32-adic-complete-lemma, lcft-u33-redundant-scalar-tower, lcft-u34-galois-helpers-home,
+    lcft-u35-base-field-unit-api, lcft-u36-module-docstrings, lcft-u37-namespace-hygiene. u31 comes
+    from a measurement made here; u32-u35 are the measured Part IV repo-internal follow-ups (apart
+    from the `\uses` repair, which is Track B); u36 and u37 apply the audit's lists. Headline renames
+    stay with the reviewer (R class), authorship/layout policy with the operator (O class).
+  - Track D (Part IV proposals, written only; no PR, no push, no publication):
+    lcft-u40-proposals-valuation (M1, M2, M3, M8; new M16 extracted from M8, new M17),
+    lcft-u41-proposals-group-cohomology (M4; new M13; M14 and M15 from M4's two un-numbered bullets),
+    lcft-u42-proposals-algebra (M5, M6, M7, M9), lcft-u43-proposals-field-theory (M10, M11, M12),
+    lcft-u44-proposals-index (index table, M18+, headings/order, statuses of the repo-internal
+    follow-ups). New numbers are pre-assigned and entry ownership is disjoint, so u40-u43 can run
+    concurrently; u44 consolidates.
+
+  DAG. Roots: u10-u17, u20, u30, u31, u40-u43. Edges: u32 <- u20; u33 <- u11; u34 <- u11, u20,
+  u30, u33; u35 <- u13, u15, u20, u30, u32, u34; u36 <- u30; u37 <- u10-u17, u20, u30, u34;
+  u44 <- u30, u40-u43. Reasons: tasks that edit `\lean{}` lists in content.tex wait for u20;
+  tasks that edit the same declarations or keyed `_root_` sites wait for the Track A task of that
+  file. Longest chain: 4 (u11 -> u33 -> u34 -> u35 or u37). Priority high on the tasks others wait
+  on (u11, u13, u15, u20, u30, u32, u33, u34), default elsewhere.
+
+  Honesty design for Track A (from the operator's respectTransparency warning). Several replacements
+  recorded in annotations.json as "reviewer-verified" are relocations of the same defeq: they say so
+  themselves ("unification at default transparency unfolds the ConcreteCategory.hom
+  (ModuleCat.ofHom …) wrapper", "the carrier defeq moves into trans", "this one only moves the
+  defeq into exact"), and `frobenius_restrict`'s `Eq.subst (motive := …)` is `convert` written by
+  hand. The tasks mark these, forbid applying them as they stand, point at the root-cause fix (the
+  missing rfl/_apply lemma at the definition, or an instance-path-correct _apply lemma), and allow
+  keeping a site with a measured note; `removable:false` re-classification is left to the reviewer.
+  Measurement aid given to the workers: CFT_clean's dashboard/tools/seamcheck.py runs on this repo
+  (measured here: GroupCohomology.Galois, 5 theorems, 11 s with --upstream superset, about 6.5 min
+  minimised).
+
+  Measured here for scoping (scratch files under /tmp, not committed):
+  - `#lint in LocalClassFieldTheory` (plain file, lake env lean, ~7 s): "Found 3 errors in 434
+    declarations (plus 490 automatically generated ones) … with 15 linters", all unusedArguments
+    (groupCohomology.isZero_of_isComplete_filtration [Finite G]; LocalField.invOfRangeEq and
+    LocalField.unramifiedCompositum [FiniteDimensional K L]) -> lcft-u31. With the two off-by-default
+    linters (`#lint docBlameThm explicitVarsOfIff in …`): 35 = 3 + 4 docBlameThm + 28
+    explicitVarsOfIff (informational, for u30).
+  - Soft sites: 20 under 15 keys, every site annotated and no orphan key (generator RE_CHANGE +
+    nearest_decl + load_annotations); line numbers per site are in the Track A tasks.
+  - Namespaces: 35 `_root_.`-prefixed declarations in 8 files; 12 declarations at the namespace root
+    (4 with no object prefix).
+  - Module docstrings: none of the 21 content modules has Main definitions / Main statements /
+    References sections. Mathlib standard linter set: no notice on our modules in the build log.
+  - Part IV M4's recorded target for MulAction.stabilizer_units_eq,
+    Mathlib/Algebra/Group/Units/Action.lean, does not exist at the Mathlib pin b5d0cc06 (noted in
+    lcft-u41); the other recorded target files exist.
+
+  Not filed (outside Tracks A-D, operator decision): the Part IV follow-up "compile the PDF blueprint
+  in the gate" changes the shared gate script (u20 runs latexmk by hand as its acceptance and may
+  propose the walk as a gate step; u44 records the follow-up as not filed). The reviewer's mirror
+  table and Part III stay the reviewer's: no generated task edits them, and only Track D edits
+  Part IV.
+  Checks: `tend-task verify tasks` -> "task set is valid"; YAML of all 22 files parses
+  (python yaml.safe_load). Gate on the tree that adds them: LOCAL-CFT GATE PASS, exit 0 (build
+  green, cached; census 0 <= baseline 0; dashboard fresh, SUMMARY.md byte-identical, 0 sorries,
+  strict 0; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx; anchoring
+  OK; naming lint OK; 0 standard-linter notices on our modules).

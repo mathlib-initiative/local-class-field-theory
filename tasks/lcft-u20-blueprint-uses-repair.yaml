@@ -1,0 +1,152 @@
+schema_version: "1"
+id: lcft-u20-blueprint-uses-repair
+title: "Blueprint (Track B): repair the 23 pre-existing unreachable uses-edge pairs in content.tex"
+status: open
+priority: high
+depends_on: []
+summary: >
+  Track B of the upstream-prep phase. The reviewer's whole-blueprint walk at c8e4ca8 found 55
+  unreachable edges in 23 node pairs: a declaration uses a constant anchored at a node outside its
+  own node's uses-closure. Repair the DAG in blueprint/src/content.tex (two re-anchorings plus the
+  missing uses-edges) without changing any node statement or any leanok mark, and re-run the walk
+  as the acceptance check. Blueprint-only; no Lean change.
+description: |
+  Track B (blueprint `\uses` repair) task, filed by lcft-u0-upstream-prep. Source of truth:
+  TechDebt.md Part IV, *Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges
+  (lcft-96 re-review)*. Read it in full first: its triage is the plan. Recipe for the walk: TechDebt
+  Part II, *Auditing a node's `\uses{}` against its Lean proof*, in particular *The whole blueprint
+  in one probe* (plain probe importing the root, not a `module`; `env.checked`; `value?
+  (allowOpaque := true)`; recurse into internal auxiliaries; `withoutExporting`).
+
+  ## Baseline (measured by the reviewer at c8e4ca8; Lean and blueprint are identical on main c37a384)
+  432 `\lean{}` names in 132 nodes, all `\leanok`. Edge classes: 582 same-node, 717 direct, 508
+  reachable-only, 55 unreachable, and 69 hits on constants that no node anchors. The 55 unreachable
+  edges form 23 node pairs. There is no cycle and no undefined label.
+
+  ## The repair (from the Part IV triage)
+  1. **Six aux-cache artifacts: no action.** Each is carried only by another declaration's
+     `_proof_i` auxiliary, which Lean shares within a module: `def:layer-galois-equiv →
+     thm:units-invariants`, `thm:open-subgroup-fixed-field → thm:units-invariants`
+     (`unitsRepInvariantsEquiv._proof_4/5`, `unitsRepInvariantsEquivFixedField._proof_7`);
+     `def:tate-nakayama-duality`, `def:universal-norm-subgroup` and `thm:brauer-iso` →
+     `def:local-reciprocity` (`localReciprocityMap._proof_1/2/5/6`); `thm:brauer-iso →
+     def:universal-norm-subgroup` (`universalNormSubgroup._proof_4/8/9`). Re-confirm that each is
+     still artifact-only and list them in `notes:`.
+  2. **Three inverted pairs, two helpers: move each helper's `\lean{}` entry** (adding the edge
+     would close a cycle):
+     - `LocalField.finite_integer_quotient_maximalIdeal` (an instance in `Unramified/Basic.lean`; now
+       in the `\lean{}` list of `def:frobenius`) moves to `thm:isUnramified-iff`, the latest common
+       ancestor of its five users. That retires four pairs: the two inverted ones and the two addable
+       `thm:units-cohomologically-trivial → def:frobenius` and `thm:unramified-of-degree →
+       def:frobenius`.
+     - `SeparableClosure.exists_units_fixedField_eq` (`Foundations/Layers.lean`; now in
+       `thm:layer-coeff-iso`, but used by `thm:units-invariants`, which `thm:layer-coeff-iso`
+       reaches) moves to `def:units-rep` or `thm:krull-galois`, the latest common ancestors of its
+       users; let the walk decide.
+  3. **Twelve addable edges.** Add the target to the source node's statement `\uses{}` when the
+     carrier occurs in a statement-level declaration of the source node, and to its proof `\uses{}`
+     otherwise:
+
+     - `def:integer-units-rep` → `thm:integer-isInvariant`: carrier `integerMulSemiringAction`
+       (used by `integerUnitsRep`);
+     - `def:units-filtration` → `thm:integer-isInvariant`: `integerMulSemiringAction`
+       (`unitsFiltration`, `smul_mem_maximalIdeal_pow`);
+     - `thm:herbrand-units` → `thm:integer-isInvariant`: `integerMulSemiringAction`
+       (`herbrandG_units`, `herbrandGDefined_and_herbrandG_eq_one_integerUnits`);
+     - `thm:valuation-ses` → `thm:integer-isInvariant`: `integerMulSemiringAction`
+       (`unitsShortComplex`, `addVal_algEquiv`, `dvrAddVal_smul`);
+     - `def:inv` → `thm:gal-max-unramified`: `unramifiedOfDegree_zero`
+       (`isGalois_unramifiedOfDegree_of_isAlgClosed`);
+     - `thm:brauer-iso` → `thm:gal-max-unramified`: `isGalois_unramifiedOfDegree`
+       (`brauerInv_surjective`);
+     - `thm:brauer-split` → `thm:gal-max-unramified`: `isGalois_unramifiedOfDegree`
+       (`brauer_split_unramified`);
+     - `thm:brauer-split` → `def:inv`: `IntermediateField.sup_fieldRange_eq_top`
+       (`exists_galoisUnitsMap_fixedField_inf_eq`);
+     - `thm:brauer-split` → `thm:layer-coeff-iso-inf-res`: `ModuleCat.hom_apply_eq_of_inv_comp_eq`
+       (`quotientCohH2UnitsIso_inflationMap`);
+     - `thm:local-reciprocity-ker` → `thm:brauer-split`:
+       `SeparableClosure.exists_openNormalSubgroup_coe_eq` (`mem_universalNormSubgroup_iff`);
+     - `thm:units-cohomologically-trivial` → `thm:exists-tateTrivial-units-subgroup`:
+       `groupCohomology.tateTrivial_of_isComplete_filtration` (`IsUnramified.tateTrivial_integerUnits`);
+     - `thm:units-filtration-graded` → `thm:complete-filtration`: `Subrepresentation.subquotient`,
+       `…subquotientRep` (`unitsFiltrationGradedSuccIso`, `…ZeroIso`).
+
+     For the `thm:local-reciprocity-ker → thm:brauer-split` row, prefer re-anchoring
+     `SeparableClosure.exists_openNormalSubgroup_coe_eq` (together with
+     `SeparableClosure.fixedField_inf`) at `thm:open-subgroup-fixed-field`, as the Part IV *one
+     home for the Galois-correspondence and bridge helpers* follow-up proposes (lcft-u34 moves the
+     Lean code later; the blueprint anchor is this task's), provided the walk shows that the move
+     creates no new unreachable pair and no cycle. Otherwise add the edge.
+
+  Accounting to reproduce: 17 declaration-level pairs = 3 inverted + 14 addable; the two
+  re-anchorings of item 2 retire the 3 inverted pairs and 2 addable ones, which leaves the 12 rows
+  above (11 if the `exists_openNormalSubgroup_coe_eq` re-anchoring replaces its row). For
+  `integerMulSemiringAction` (used by declarations of 12 nodes, 4 of which lack the edge) the Part IV
+  entry measured that the only cycle-free re-anchoring would be a design change: add the four edges.
+
+  ## Constraints
+  - Edit only `\uses{…}` and `\lean{…}` lists in `blueprint/src/content.tex`. Do not change any
+    node's statement or proof prose, any `\label`, or any `\leanok`: count `\leanok` before and
+    after (unchanged). No Lean change at all.
+  - After every re-anchoring, re-run the walk: a moved name must be used only by declarations of
+    nodes that reach its new node, and its own body may use only constants anchored at nodes that its
+    new node reaches.
+
+  ## Acceptance (record each result in `notes:`)
+  1. **The walk:** 0 unreachable node pairs apart from the six documented aux-cache artifacts; no
+     cycle; no undefined label. Record the new edge-class counts beside the baseline above.
+  2. **PDF build:** copy `blueprint/src` as a subdirectory of a fresh `mktemp -d` directory `$T`
+     (`cp -r blueprint/src "$T"`) and run `latexmk -pdf -interaction=nonstopmode -halt-on-error
+     print.tex` in `$T/src`. The final `$T/print/print.log` (`latexmkrc` writes to `../print`) must
+     have no undefined control sequence and no undefined reference (`macros/print.tex` `\ref`-checks
+     every `\uses` label). Delete the copy afterwards; build output is git-ignored but must not land
+     in the tree.
+  3. **Diff hygiene:** every changed line of `git diff main -- blueprint/src/content.tex` is a
+     `\uses{…}`/`\lean{…}` list line or a continuation line of such a list.
+  4. Gate PASS.
+
+  ## Recommended (not required): commit the walk
+  The walk is described in Part II but has never been committed, so every task that needs it
+  re-implements it. You may commit it as `scripts/blueprint_uses_walk.py`: a driver that parses
+  `content.tex` into `label → (\lean{}, statement \uses, proof \uses)`, writes the Lean probe to a
+  temporary directory, runs it with `lake env lean` from the repository root, classifies every edge
+  (same-node, direct, reachable-only, unreachable, unanchored), marks the aux-cache artifacts, tests
+  each unreachable pair for an inverted anchor (reverse path), prints the pairs, and exits 1 if a
+  non-artifact pair remains. Keep it stdlib-only, like the other scripts. Do NOT wire it into
+  `scripts/local-cft-gate.sh`: changing the gate is an operator decision (write it up as a proposal
+  in `notes:`). If you commit it, the later tasks (lcft-u32, u34, u35, u37, and the Track A tasks
+  that add an edge) use it as their `\uses` check.
+
+  ## Dependencies
+  None (blueprint-only). The tasks that edit `content.tex` later (lcft-u32, u34, u35, u37) depend on
+  this one, so that their `\lean{}` edits land on the repaired graph.
+
+  ## Protocol (binding — read before starting)
+  - **The repository is sorry-free and axiom-clean; keep it so.** No Lean change in this task; if
+    you commit the walk script, it lives under `scripts/` (outside the lakefile globs and the
+    dashboard's scan) and is not a `module`.
+  - **Blueprint statements and status are pinned.** Only the `\uses`/`\lean` lists change. Every
+    definition/theorem node stays `\leanok`.
+  - **Ledger.** `TechDebt.md` is maintained by the reviewer; do not edit it (the reviewer retires
+    the Part IV follow-up when this lands). Record what you did and measured in this file's
+    `notes:`.
+  - **No outward actions.** No Mathlib PR, no push, do not publish this repository. Never edit
+    `lakefile.toml`, `lean-toolchain` or `lake-manifest.json`, never `lake update`, never modify
+    anything under `.lake/packages`.
+  - **Gate.**
+    ```bash
+    lake build                     # "Build completed successfully" (cached: no Lean change)
+    python3 dashboard/generate.py  # dashboard/SUMMARY.md must stay byte-identical
+    bash scripts/local-cft-gate.sh # must print LOCAL-CFT GATE PASS
+    ```
+    Run the gate in the background (`nohup bash scripts/local-cft-gate.sh >
+    /tmp/lcft-u20-gate.log 2>&1 &`) and poll the log: its axiom sweep takes about 11 minutes. Commit
+    `blueprint/src/content.tex`, the optional script, and this task file.
+  - **Completion.** Set `status: complete` when acceptance 1–4 hold on your final commit. Otherwise
+    leave `status: open` and record in `notes:` exactly which pairs remain and why.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

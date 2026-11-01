@@ -1,0 +1,145 @@
+schema_version: "1"
+id: lcft-u30-mathlib-audit
+title: "Upstream readiness (Track C): audit the tree against Mathlib conventions and write UPSTREAM.md"
+status: open
+priority: high
+depends_on: []
+summary: >
+  Track C audit. Check the 21 content modules and the root module against Mathlib's conventions
+  (module layout, file headers, declaration naming, namespace hygiene, docstrings, section
+  structure, environment linters) and write the findings as concrete, classified proposals in a
+  new UPSTREAM.md. No Lean change here: the low-risk proposals are applied by the follow-up fix
+  tasks (lcft-u31..u37, plus any this audit files); headline renames go to the reviewer;
+  authorship and repository-layout policy go to the operator.
+description: |
+  Track C (Mathlib layout/naming upstream-readiness) audit, filed by lcft-u0-upstream-prep. The
+  project's goal is code that could be PR'd into Mathlib by moving files (README, TechDebt Part I
+  §2.2). This task measures how far the tree is from that and writes the plan; it changes no Lean.
+
+  ## Deliverable: `UPSTREAM.md` (new, repository root)
+  Sections, each with what was measured, how, and at which commit:
+  1. **Method.** Commit audited, commands run, scratch probes used (described, not committed;
+     scratch files live under `/tmp`).
+  2. **Module layout map.** For every module: the proposed Mathlib destination (directory and file
+     name), and its declarations split by what they depend on: (a) Mathlib only (an upstream
+     candidate: cross-reference its Part IV entry `M<n>`, or say "no entry yet"); (b) CFT_clean's
+     profinite/Tate stack (it lands with CFT_clean); (c) local-CFT-specific. Measure the split with a
+     plain scratch probe (no `module` header) that imports the root and, for every constant declared
+     in a `LocalClassFieldTheory.*` module, collects the `LocalClassFieldTheory.*` and `CFT.*`
+     constants in its type and value (recipe: TechDebt Part II, *Auditing a node's `\uses{}`*:
+     `env.checked`, `value? (allowOpaque := true)`, recurse into internal auxiliaries,
+     `withoutExporting`). Then propose a target layout, e.g. mirroring Mathlib's tree as CFT_clean
+     does under `CFT/` (`…/RingTheory/…`, `…/FieldTheory/…`, `…/NumberTheory/LocalField/…`,
+     `…/RepresentationTheory/Homological/GroupCohomology/…`), with the move list. Module moves churn
+     imports, annotation keys and ledger references: classify them R or O (below), not L.
+     lcft-u34 needs one concrete decision from this section: the path of the new small
+     Krull-correspondence module (imports only `Mathlib.FieldTheory.Galois.Infinite`; upstream it
+     belongs in `Mathlib/FieldTheory/Galois/Infinite.lean`).
+  3. **File headers and module docstrings.** The copyright/`Authors:` block (`Authors: Local Class
+     Field Theory contributors` in all 22 files; Mathlib requires named authors: class O); the
+     `module` / `public import` / docstring order (`linter.style.header` is on and silent); and the
+     module docstring's shape against Mathlib's (title; summary; `## Main definitions`; `## Main
+     statements`; `## Implementation notes`; `## References`; `## Tags`). Measured by lcft-u0 at
+     c37a384: none of the 21 content modules has `## Main definitions`, `## Main statements` or
+     `## References`. Per module, list the main definitions and statements its docstring should name
+     (input for lcft-u36), and propose a policy for project-specific text (`Blueprint chapter …`
+     lines, `-- blueprint:` comments): keep it in-repo, since it is the anchoring discipline, and
+     strip it mechanically at PR time; or move it to `## Implementation notes`.
+  4. **Declaration naming.** Check every declaration name against the Mathlib naming conventions
+     (https://leanprover-community.github.io/contribute/naming.html): snake_case for theorems,
+     lowerCamelCase for defs and terms, UpperCamelCase for types and Prop-valued
+     structures/classes; the name describes the statement (`_of_`, `_iff`, `_eq_`, `_le_`,
+     `ne_zero`, `natCard`, `finrank`); dot-notation namespaces for hypotheses (`IsUnramified.foo`
+     for `h : IsUnramified K L`); instance names. List every proposed rename with its call-site count
+     and a class: **L** (non-headline, few call sites, no statement change), **R** (headline or
+     public API, e.g. `localReciprocityMap`, `formationModule`, `isClassFormation`, `inv`,
+     `invUnramified`, `layerInv`, `brauerAddEquiv`, `tateNakayamaDuality`, `normResidueMulEquiv`,
+     `universalNormSubgroup`, and every name in a chapter-8 `\lean{}` list: the reviewer must
+     approve), or **O** (operator decision). No deprecated aliases are needed (nothing downstream
+     depends on this repository); say so.
+  5. **Namespace hygiene.** No umbrella namespace (gate-enforced, holds). Measured by lcft-u0 at
+     c37a384: 35 declarations are written with a `_root_.` prefix inside another namespace (in
+     `groupCohomology`, `IsLocalRing`, `Ideal`, `IntermediateField`, `ValuativeExtension`,
+     `SeparableClosure`, `Subrepresentation`, `ModuleCat`, `Polynomial`), and 12 declarations sit at
+     the root of the namespace tree: `map_zmodCastHom`, `CharP.exists_castHom_eq_sub_of_pow_sub_eq`,
+     `CommGroup.card_monoidHom_multiplicative_zmod_le`, `exists_isGalois_forall_exists_pow_eq`,
+     `IsAdicComplete.exists_eq_add_mul_eval`, `ValuativeExtension.hasExtension_valuation`,
+     `spectralNorm_pow_finrank`, `ValuativeRel.vle_one_of_eval_eq_zero`,
+     `FiniteField.tateTrivial_units`, `exists_pow_mul_le_one`, `Rep.intHomOfInvariant`,
+     `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`. Most carry a dotted object name already; the
+     un-namespaced ones are `map_zmodCastHom`, `exists_isGalois_forall_exists_pow_eq`,
+     `spectralNorm_pow_finrank` and `exists_pow_mul_le_one`. For each item propose: keep (Mathlib
+     does the same, e.g. `spectralNorm_*` and `exists_pow_lt₀` live at the root), wrap in a
+     `namespace X … end X` block (name unchanged), or rename into the object's namespace (a rename:
+     class L or R as in §4). Also: duplicated `local notation` (e.g. `G_K`), file-level `open` vs.
+     `open … in`, and namespaces re-opened within a file.
+  6. **Docstrings.** `docBlame` (clean at c37a384, see §8), docstrings on the main theorems,
+     `linter.style.docString` (on, silent), and docstring text that only makes sense in this
+     repository (task ids, ledger references).
+  7. **Section structure and generality.** `variable` blocks and `include`/`omit … in` usage;
+     `@[expose] public section` and `noncomputable section` placement; `section`/`namespace`
+     balance; file length (`linter.style.longFile` is silent; the largest modules are about 1000
+     lines); the longest proofs, as informational candidates for splitting; universe generality
+     (`(K : Type)` where `Type*` would do: Mathlib reviewers ask; note where CFT_clean's `Rep ℤ G`
+     stack forces `Type`).
+  8. **Environment linters.** A plain scratch file
+     ```lean
+     import LocalClassFieldTheory
+     import Batteries.Tactic.Lint
+     #lint in LocalClassFieldTheory
+     ```
+     run with `lake env lean` (about 7 s). Measured by lcft-u0 at c37a384: "Found 3 errors in 434
+     declarations (plus 490 automatically generated ones) in LocalClassFieldTheory with 15 linters",
+     all `unusedArguments` (`groupCohomology.isZero_of_isComplete_filtration` `[Finite G]`;
+     `LocalField.invOfRangeEq` and `LocalField.unramifiedCompositum` `[FiniteDimensional K L]`),
+     filed as lcft-u31. Re-run it, and also the two linters that are off by default, `#lint
+     docBlameThm explicitVarsOfIff in LocalClassFieldTheory` (theorem docstrings; explicit
+     variables in `iff` lemmas). Measured by lcft-u0: "Found 35 errors … with 17 linters", that is
+     the 3 above, 4 `docBlameThm` and 28 `explicitVarsOfIff`. Mathlib does not enforce these two,
+     so classify their findings yourself (informational unless a name or binder is clearly wrong).
+  9. **Proposals table.** One row per proposal: id, what, class (L/R/O), files, owning task.
+  Add a one-line pointer to `UPSTREAM.md` in `README.md` (its *Method* list), and nothing else
+  there.
+
+  ## Follow-up tasks
+  Pre-filed by lcft-u0 (they read this audit; refine their `notes:` only if a list changes):
+  lcft-u31 (unused arguments; independent of this audit), lcft-u32 (`isAdicComplete_maximalIdeal`),
+  lcft-u33 (redundant `IsScalarTower`), lcft-u34 (one home for the Galois helpers; needs §2's module
+  path), lcft-u35 (base-field unit API; check its new names in §4), lcft-u36 (module docstrings;
+  reads §3 and §6), lcft-u37 (namespace hygiene; reads §5 and those L-renames of §4 that move a
+  declaration into its object's namespace). For L-class findings none of these covers, file new
+  small tasks `lcft-u38-<slug>`, `lcft-u39-<slug>`, … in the house style (copy the Protocol and
+  Ratchet-and-gate blocks from lcft-u31), each with `depends_on` on the Track A task (lcft-u10..u17)
+  of every file it edits and on lcft-u20 if it edits `content.tex`; list them in `tasks_created`.
+  R-class and O-class items get a row in §9 and no task.
+
+  ## Dependencies
+  None: the audit reads the tree as it is. Track A/B tasks may land meanwhile; re-run the
+  measurements on your final `main` merge before committing, so the numbers in `UPSTREAM.md` match
+  the commit that adds it.
+
+  ## Protocol (binding — read before starting)
+  - **No Lean change, no blueprint change, no dashboard change.** The audit writes `UPSTREAM.md`,
+    the one-line README pointer, this task file and any new task files. Scratch probes live under
+    `/tmp` and are never committed.
+  - **Measure, don't guess.** Every count in `UPSTREAM.md` comes from a command recorded in §1.
+  - **Classify, don't apply.** Renames of headline declarations, statement changes and module
+    moves are proposals for the reviewer (R) or the operator (O). The repository stays sorry-free
+    and axiom-clean; statements are blueprint-pinned.
+  - **Ledger.** `TechDebt.md` is maintained by the reviewer (Track D edits Part IV); do not edit
+    it. Cross-reference Part IV entries by number instead.
+  - **No outward actions.** No Mathlib PR, no push, do not publish this repository. Never edit
+    `lakefile.toml`, `lean-toolchain` or `lake-manifest.json`, never `lake update`, never modify
+    anything under `.lake/packages`.
+  - **Gate.** No Lean change, so the build is cached; still run `bash scripts/local-cft-gate.sh`
+    (in the background: `nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u30-gate.log 2>&1 &`,
+    then poll; about 12 minutes) and require `LOCAL-CFT GATE PASS`; check `tend-task verify tasks`
+    (`/tmp/local-cft/root/code/.venv/bin/tend-task`) if you filed tasks. Commit `UPSTREAM.md`,
+    `README.md`, any new task files and this task file.
+  - **Completion.** Set `status: complete` when `UPSTREAM.md` covers §1–§9 with measured numbers and
+    every L-class item has an owning task, and the gate passes.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

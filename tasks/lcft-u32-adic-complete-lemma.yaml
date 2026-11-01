@@ -1,0 +1,110 @@
+schema_version: "1"
+id: lcft-u32-adic-complete-lemma
+title: "Upstream readiness (Track C): one IsAdicComplete 𝓂[K] 𝒪[K] lemma for the in-proof copies"
+status: open
+priority: high
+depends_on:
+  - lcft-u20-blueprint-uses-repair
+summary: >
+  Six proofs re-derive IsAdicComplete 𝓂[K] 𝒪[K] in place with the two-line uniform-space idiom
+  (let := IsTopologicalAddGroup.rightUniformSpace K; have := isUniformAddGroup_of_addCommGroup).
+  Add one lemma, LocalField.isAdicComplete_maximalIdeal (or an instance, if it neither loops nor
+  slows elaboration), and use it at every copy. Proof-only; statements unchanged.
+description: |
+  Track C fix task, filed by lcft-u0-upstream-prep. Source: TechDebt Part IV, *Repo-internal
+  follow-up (not Mathlib): one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* (lcft-36 review, with the
+  lcft-95 and lcft-96 additions). Read it first.
+
+  ## Sites
+  Part IV lists six in-proof copies: `Foundations.Basic`, `InvariantMap.Order`, `Unramified.Basic`,
+  `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
+  `Existence.Kummer::exists_forall_exists_pow_eq` and
+  `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one`. On main c37a384,
+  `grep -n 'IsTopologicalAddGroup.rightUniformSpace' -r LocalClassFieldTheory` finds 8 lines:
+  `Foundations/Basic.lean` L261, L386, L493; `InvariantMap/Order.lean` L249;
+  `Unramified/Basic.lean` L241; `UnitsCohomology/Basic.lean` L514; `Existence/Kummer.lean` L273;
+  `Existence/ArtinSchreierCounting.lean` L262. Classify each line: retire it when it only serves an
+  `IsAdicComplete 𝓂[·] 𝒪[·]` instance (or `IsPrecomplete`/`IsHausdorff`); keep it, and say why in
+  `notes:`, when it feeds something else (e.g. a `CompleteSpace` or spectral-norm argument). The
+  reviewer measured three copies as load-bearing: without it, lcft-36's `IsPrecomplete 𝓂[L] ↥𝒪[L]`
+  fails, and lcft-95's and lcft-96's `IsAdicComplete 𝓂[K] ↥𝒪[K]` fail to synthesize.
+
+  ## What to do
+  1. In `Foundations/Basic.lean`, beside the other facts about `𝒪[K]`, add
+     `theorem LocalField.isAdicComplete_maximalIdeal … : IsAdicComplete 𝓂[K] 𝒪[K]` with the two-line
+     proof, for an arbitrary nonarchimedean local field (so that it applies at `L` as well as at
+     `K`). Measure whether it can be an `instance` (global, or `scoped` in `LocalField`) without a
+     loop or a measurable slowdown (compare `lake build` times of the affected modules). If yes,
+     prefer the instance, and the sites need no line at all; if no, keep the theorem and write
+     `have := isAdicComplete_maximalIdeal K` at the sites. Record the measurement.
+  2. Replace each retired copy. Statements are unchanged; proofs only.
+  3. Anchoring is optional (the lemma is sorry-free). If you anchor it, use a node that every user's
+     node reaches (lcft-u20's repaired graph; re-run its walk).
+  4. Upstream angle, for Track D: Mathlib could make this an instance for
+     `IsNonarchimedeanLocalField` (lcft-u40 writes it up as M17). Put your instance measurement in
+     `notes:` for it.
+
+  ## Deliverable
+  One lemma (or instance); every copy that only served `IsAdicComplete`/`IsPrecomplete` retired, the
+  others listed with the reason; no new marker; every touched declaration axiom-clean; gate PASS.
+
+  ## Dependencies
+  lcft-u20 (so that any `\lean{}`/`\uses` edit lands on the repaired graph). The sites are in
+  declarations that no Track A task edits; lcft-u35 depends on this task (it edits nearby
+  declarations of `UnitsCohomology.Basic`, `Existence.Kummer` and
+  `Existence.ArtinSchreierCounting`).
+
+  ## Protocol (binding — read before starting)
+  - **The repository is sorry-free and axiom-clean; keep it so.** Census 0, baseline 0. Add no
+    `sorry` (not even transiently in a commit), no `sorryAx`, no `admit`. Every declaration you
+    touch stays axiom-clean: `#print axioms` shows only `propext`, `Classical.choice`,
+    `Quot.sound`. Banned: `native_decide`, `admit`, raw `axiom`, `unsafe`, `@[implemented_by]`.
+  - **The statements are blueprint-pinned. Do not edit a signature** to make a step easier (no
+    weakening, no extra hypotheses, no vacuous or type-degenerate restatement, no rename of a
+    headline declaration). If a statement is genuinely WRONG, stop, record the
+    counterexample/obstruction in `notes:`, and leave the task open for review.
+    This task is proof-only, apart from the one new lemma (or instance).
+  - **No new tracked debt.** No new `set_option` (`maxHeartbeats`, `maxRecDepth`,
+    `backward.isDefEq.respectTransparency`, …), no `erw`, no reducibility seam
+    (`@[implicit_reducible]`, `attribute [local instance]`, `local irreducible`). The soft
+    `change`/`convert` count may only fall. A genuinely unavoidable marker is recorded in
+    `dashboard/annotations.json` (`module::marker::decl` → `{removable, cause, note}`) with its
+    measured cause.
+  - **A green build is not proof that a debt is gone, or that a refactor is honest** (TechDebt
+    Part I §2.4). Verify before claiming, in a scratch copy under `/tmp` (never committed):
+    rebuild, `#print axioms` every declaration you touched, and measure what you claim.
+  - **Shared files.** Other upstream-prep tasks edit other declarations of the same files
+    concurrently. Keep edits local to the declarations this task names; put a new helper
+    immediately above its first user (or beside the definition it is API for); do not reorder,
+    rename or reformat unrelated declarations. If merging `main` conflicts in
+    `dashboard/SUMMARY.md` or `dashboard/annotations.json`, keep both sides' edits and regenerate
+    the dashboard.
+  - **Blueprint.** Every definition/theorem node is `\leanok`; keep it so, and do not change any
+    node's statement prose. If your change makes a declaration use a project constant it did not
+    use before, check (TechDebt Part II, *Auditing a node's `\uses{}`*; or lcft-u20's committed
+    walk, if it has landed) that the constant's anchor node is in the `\uses` closure of the
+    declaration's node, and add the edge if it is not. A new sorry-free helper needs no anchor.
+  - **Ledger.** `TechDebt.md` is maintained by the reviewer; do not edit it. Record what you did
+    and measured in this file's `notes:`; the reviewer writes the ledger entry.
+  - **No outward actions.** No Mathlib PR, no push to any fork, do not publish this repository.
+    Never edit `lakefile.toml`, `lean-toolchain` or `lake-manifest.json`, never `lake update`, and
+    never modify anything under `.lake/packages` (shared with other worktrees).
+  - **Ratchet and gate.**
+    ```bash
+    lake build                                   # "Build completed successfully"
+    python3 dashboard/generate.py                # refresh dashboard/SUMMARY.md
+    python3 scripts/sorry_census.py --set-baseline   # stays 0 (the repository is sorry-free)
+    bash scripts/local-cft-gate.sh               # must print LOCAL-CFT GATE PASS
+    ```
+    The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
+    in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u32-gate.log 2>&1 &`)
+    and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
+    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+  - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
+    your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
+    and why.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

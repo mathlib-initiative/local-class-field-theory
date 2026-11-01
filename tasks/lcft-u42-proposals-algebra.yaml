@@ -1,0 +1,105 @@
+schema_version: "1"
+id: lcft-u42-proposals-algebra
+title: "Mathlib proposals (Track D, written only): M5, M6, M7 and M9"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Track D, algebra entries of TechDebt Part IV: M5 (exists_pow_mul_le_one), M6 (Teichmüller
+  lifts for X ^ N - X over an adically complete local ring), M7
+  (Polynomial.separable_X_pow_sub_X_of_isUnit), M9 (IsAdicComplete.exists_eq_add_mul_eval). Make
+  each submission-ready, with the M9 -> M6 PR order made explicit. Written proposals only: no PR,
+  no push, no Lean change.
+description: |
+  Track D (Part IV Mathlib proposals, WRITTEN ONLY) task, filed by lcft-u0-upstream-prep. Refine
+  the TechDebt.md Part IV entries this task owns into precise, submission-ready proposals: the exact
+  change, the exact Mathlib file it goes in, the statement, and what it retires here. This is
+  documentation work in TechDebt.md Part IV; it changes no Lean and opens no PR.
+
+  ## Owned entries (current state on main c37a384)
+  - **M5 — `exists_pow_mul_le_one`** (`InvariantMap/Order.lean`, root namespace): in a
+    `MulArchimedean` `LinearOrderedCommGroupWithZero`, `r < 1 → ∃ k, ∀ m ≥ k, γ * r ^ m ≤ 1`. The
+    recorded target is vague (`Mathlib/Algebra/Order/GroupWithZero/…` or
+    `Mathlib/GroupTheory/ArchimedeanDensely.lean`, next to `exists_pow_lt₀`): find where
+    `exists_pow_lt₀` lives at the pin and pin the file down. Check for an existing lemma (e.g. a
+    `Filter.Tendsto`/`eventually` form) that would make it a one-liner instead.
+  - **M6 — Teichmüller lifts for `X ^ N - X`** (`Unramified/Basic.lean`: the five `_root_`
+    helpers `IsLocalRing.isUnit_add_of_mem_maximalIdeal`, `isUnit_natCast_mul_pow_sub_one`,
+    `eq_of_pow_eq_self_of_sub_mem`, `pow_sub_pow_mem_pow_succ`,
+    `exists_pow_eq_self_sub_mem_of_isAdicComplete`, and `Ideal.smodEq_pow_smul_top_iff`) into
+    `Mathlib/RingTheory/Henselian.lean` or a new `Mathlib/RingTheory/Teichmuller.lean`;
+    `Ideal.smodEq_pow_smul_top_iff` next to `SModEq.sub_mem`. Decide the target (check what
+    `Mathlib/RingTheory/Henselian.lean` and Mathlib's Witt-vector Teichmüller API already provide at
+    the pin) and give each statement. Note the measured fact that the first three collapse onto
+    Mathlib once `Henselian.olean` is imported, and the side effect recorded in Part II (importing it
+    re-routes `IsLocalRing` of fields downstream).
+  - **M7 — `Polynomial.separable_X_pow_sub_X_of_isUnit`** (`Unramified/MaximalUnramified.lean`,
+    `_root_`) into `Mathlib/FieldTheory/Finite/Basic.lean` next to `galois_poly_separable`, which
+    becomes a corollary: give the exact statement, and the corollary proof of `galois_poly_separable`
+    in one or two lines.
+  - **M9 — `IsAdicComplete.exists_eq_add_mul_eval`** (`Existence/Kummer.lean`, root namespace) into
+    `Mathlib/RingTheory/AdicCompletion/Basic.lean` or beside `IsAdicComplete.henselianRing` in
+    `Mathlib/RingTheory/Henselian.lean`, with the uniqueness half (`IsHausdorff` plus the Lipschitz
+    bound). Make the relation to M6 explicit: M6's Teichmüller iteration is M9 for one specific `h`,
+    so the PR order is M9 first and M6 on top. List the repository uses (Kummer,
+    ArtinSchreierCounting).
+
+  Rewrite each block in place (M5 and M6 are adjacent; M7 and M9 are separate blocks). Do not touch
+  the repo-internal follow-up entries between M6 and M7.
+
+  ## Deliverable
+  Every owned entry rewritten in the template shape below, new entries inserted where stated, and,
+  in `notes:`, per entry: the scratch verification (imports, result, commit) and the Mathlib search
+  that shows it is not already upstream; gate PASS.
+
+  ## Dependencies
+  None (documentation). The four entry tasks lcft-u40..u43 run concurrently on disjoint Part IV
+  entries; lcft-u44 depends on all four and consolidates.
+
+  ## Protocol (binding — documentation only)
+  - **Written proposals only.** Do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork
+    (or anywhere else), do NOT make this repository public. Opening upstream PRs is an outward
+    action held for explicit operator approval; every entry's Status stays "Not opened".
+  - **Scope.** Edit only the Part IV (`# Part IV — Mathlib TODOs`) entries this task owns, and
+    insert the new entries it owns immediately after them, keeping one blank line before the next
+    entry. Do not touch the dashboard mirror table, Parts I–III, or other tasks' entries
+    (lcft-u40..u43 run concurrently on disjoint entries; lcft-u44 consolidates afterwards). No Lean
+    change, no blueprint change, no dashboard change.
+  - **Measure, don't guess.** Check every claim about Mathlib against the pinned Mathlib
+    (`b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`, read-only under `.lake/packages/mathlib`, which is
+    shared with other worktrees: never edit it). Scratch Lean files live under `/tmp`, are compiled
+    with `lake env lean` from the repository root (the lakefile options apply), and are never
+    committed. A scratch file may contain `sorry`; the repository may not.
+  - **The entry template** — every entry you own ends up in this shape:
+    ```
+    ### M<n> — <title> *(proposed; <origin task>)*
+    - **Target.** `Mathlib/<path>.lean` (exists at the pin), beside `<neighbour declaration>`;
+      extra imports needed, if any.
+    - **Statement.** The exact Lean declaration(s) as they would be PR'd: Mathlib name, Mathlib
+      generality (the weakest typeclass assumptions the proof needs; `Type*`), docstring.
+    - **Not already in Mathlib.** How it was checked (grep of the target directory; `exact?`/
+      `apply?` on the statement in a scratch file importing the target) and the nearest existing
+      declarations.
+    - **Verified.** A scratch file importing only the target module (plus the listed extra
+      imports) elaborates the statement with the repository's proof adapted to Mathlib generality;
+      commit and result recorded. For a multi-declaration proposal, each statement elaborates
+      (scratch proofs may be `sorry`) and a dependency probe shows the repository's proofs use only
+      Mathlib.
+    - **Retires here.** The exact repository declarations (`module` / declaration name, not line
+      numbers) that would be deleted or shortened, and what else simplifies.
+    - **Depends on / blocks.** Other entries (PR order).
+    - **Status.** Not opened.
+    ```
+    Keep entries concise: Part IV is curated, not a log. History ("renumbered from …") belongs in
+    Part III; lcft-u44 normalises headings.
+  - **Gate.** No Lean change, so the build is cached, but still run the gate in the background
+    (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u42-gate.log 2>&1 &`, then poll; about 12
+    minutes) and require `LOCAL-CFT GATE PASS`. Commit `TechDebt.md` and this task file.
+  - **Completion.** Set `status: complete` when every owned entry is in the template shape, with
+    **Verified** filled in (or an explicit, measured reason why it cannot be), and the gate passes.
+    Otherwise leave `status: open` and record in `notes:` what remains.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

@@ -1,0 +1,107 @@
+schema_version: "1"
+id: lcft-u43-proposals-field-theory
+title: "Mathlib proposals (Track D, written only): M10, M11 (Artin–Schreier) and M12 (Hom-count)"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Track D, field-theory entries of TechDebt Part IV: M10 (multi-generator Kummer theory), M11
+  (Artin–Schreier theory, a new Mathlib/FieldTheory/ArtinSchreier.lean, from lcft-96) and M12
+  (CommGroup.card_monoidHom_multiplicative_zmod_le). Split each into PR-sized pieces with exact
+  statements and targets, and separate the Mathlib-only parts from the parts that use CFT_clean.
+  Written proposals only: no PR, no push, no Lean change.
+description: |
+  Track D (Part IV Mathlib proposals, WRITTEN ONLY) task, filed by lcft-u0-upstream-prep. Refine
+  the TechDebt.md Part IV entries this task owns into precise, submission-ready proposals: the exact
+  change, the exact Mathlib file it goes in, the statement, and what it retires here. This is
+  documentation work in TechDebt.md Part IV; it changes no Lean and opens no PR.
+
+  ## Owned entries (current state on main c37a384)
+  - **M10 — multi-generator Kummer theory** (`Mathlib/FieldTheory/KummerExtension.lean` covers only
+    `K(ⁿ√a)`). Proposes existence (the splitting field of `∏ₐ (Xⁿ − a)` is Galois and contains every
+    `ⁿ√a`) and the Kummer pairing `(Kˣ ⊓ Lˣⁿ) / Kˣⁿ ≅ Hom(Gal(L/K), μₙ)`; this repository's
+    counting form would be a corollary. Retires (or shrinks to corollaries)
+    `exists_isGalois_forall_exists_pow_eq` (root namespace) and `IsGalois.ker_le_range_powMonoidHom`
+    (`Existence/Kummer.lean`). Give exact
+    statements under `HasEnoughRootsOfUnity K n`; split into PR-sized pieces (existence first, pairing
+    second); say which repository proofs port as they are.
+  - **M11 — Artin–Schreier theory** (lcft-96). A new `Mathlib/FieldTheory/ArtinSchreier.lean`:
+    `X ^ p - X - C a` separable, monic of degree `p`, split once it has a root, irreducible when
+    `a ∉ ℘(K)`; `K⟮β⟯` its splitting field (finite Galois) with `N_{K⟮β⟯/K}(β) = a`; the
+    Artin–Schreier character, additive in `a` and trivial iff `a ∈ ℘(K)`; the cyclic Galois group
+    `≅ ℤ/p` to complete it. Inventory `Existence/ArtinSchreier.lean` declaration by declaration
+    (the `Polynomial.*_X_pow_sub_X_sub_C` lemmas, `IntermediateField.*_adjoin_simple_of_pow_sub_eq`,
+    `CharP.exists_castHom_eq_sub_of_pow_sub_eq`, `map_zmodCastHom`, the
+    `SeparableClosure.artinSchreier*` API) and measure which depend only on Mathlib: the module
+    imports CFT_clean's `ContCohomology.Abelianization`, and `artinSchreierCharAb` factors through
+    CFT_clean's `profiniteAbelianization`, so that part is not a Mathlib proposal (say where it would
+    go instead). Propose Mathlib names for the root-namespace `map_zmodCastHom` and check
+    `CharP.exists_castHom_eq_sub_of_pow_sub_eq`'s name against Mathlib's `CharP`/`ZMod.castHom` API.
+    Split into PR-sized pieces (polynomial facts; the extension; the character) with a PR order.
+  - **M12 — `CommGroup.card_monoidHom_multiplicative_zmod_le`** (`Existence/ArtinSchreierSymbol.lean`,
+    root namespace) into `Mathlib/GroupTheory/FiniteAbelian/Duality.lean`, beside
+    `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`: `Nat.card (G →* Multiplicative (ZMod n)) ≤
+    Nat.card G` for finite commutative `G` and `n ≠ 0`, with equality when `Monoid.exponent G ∣ n`.
+    Decide whether to propose the equality too (and verify it, at least as a statement), and check
+    whether Mathlib already has the `ZMod`-valued dual (`AddChar`, `Module.Dual (ZMod n)`) in some
+    form.
+
+  Rewrite M10, M11 and M12 in place (they are adjacent). Do not touch the repo-internal follow-up
+  entries after M12.
+
+  ## Deliverable
+  Every owned entry rewritten in the template shape below, new entries inserted where stated, and,
+  in `notes:`, per entry: the scratch verification (imports, result, commit) and the Mathlib search
+  that shows it is not already upstream; gate PASS.
+
+  ## Dependencies
+  None (documentation). The four entry tasks lcft-u40..u43 run concurrently on disjoint Part IV
+  entries; lcft-u44 depends on all four and consolidates.
+
+  ## Protocol (binding — documentation only)
+  - **Written proposals only.** Do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork
+    (or anywhere else), do NOT make this repository public. Opening upstream PRs is an outward
+    action held for explicit operator approval; every entry's Status stays "Not opened".
+  - **Scope.** Edit only the Part IV (`# Part IV — Mathlib TODOs`) entries this task owns, and
+    insert the new entries it owns immediately after them, keeping one blank line before the next
+    entry. Do not touch the dashboard mirror table, Parts I–III, or other tasks' entries
+    (lcft-u40..u43 run concurrently on disjoint entries; lcft-u44 consolidates afterwards). No Lean
+    change, no blueprint change, no dashboard change.
+  - **Measure, don't guess.** Check every claim about Mathlib against the pinned Mathlib
+    (`b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`, read-only under `.lake/packages/mathlib`, which is
+    shared with other worktrees: never edit it). Scratch Lean files live under `/tmp`, are compiled
+    with `lake env lean` from the repository root (the lakefile options apply), and are never
+    committed. A scratch file may contain `sorry`; the repository may not.
+  - **The entry template** — every entry you own ends up in this shape:
+    ```
+    ### M<n> — <title> *(proposed; <origin task>)*
+    - **Target.** `Mathlib/<path>.lean` (exists at the pin), beside `<neighbour declaration>`;
+      extra imports needed, if any.
+    - **Statement.** The exact Lean declaration(s) as they would be PR'd: Mathlib name, Mathlib
+      generality (the weakest typeclass assumptions the proof needs; `Type*`), docstring.
+    - **Not already in Mathlib.** How it was checked (grep of the target directory; `exact?`/
+      `apply?` on the statement in a scratch file importing the target) and the nearest existing
+      declarations.
+    - **Verified.** A scratch file importing only the target module (plus the listed extra
+      imports) elaborates the statement with the repository's proof adapted to Mathlib generality;
+      commit and result recorded. For a multi-declaration proposal, each statement elaborates
+      (scratch proofs may be `sorry`) and a dependency probe shows the repository's proofs use only
+      Mathlib.
+    - **Retires here.** The exact repository declarations (`module` / declaration name, not line
+      numbers) that would be deleted or shortened, and what else simplifies.
+    - **Depends on / blocks.** Other entries (PR order).
+    - **Status.** Not opened.
+    ```
+    Keep entries concise: Part IV is curated, not a log. History ("renumbered from …") belongs in
+    Part III; lcft-u44 normalises headings.
+  - **Gate.** No Lean change, so the build is cached, but still run the gate in the background
+    (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u43-gate.log 2>&1 &`, then poll; about 12
+    minutes) and require `LOCAL-CFT GATE PASS`. Commit `TechDebt.md` and this task file.
+  - **Completion.** Set `status: complete` when every owned entry is in the template shape, with
+    **Verified** filled in (or an explicit, measured reason why it cannot be), and the gate passes.
+    Otherwise leave `status: open` and record in `notes:` what remains.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

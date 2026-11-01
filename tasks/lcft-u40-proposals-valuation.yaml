@@ -1,0 +1,110 @@
+schema_version: "1"
+id: lcft-u40-proposals-valuation
+title: "Mathlib proposals (Track D, written only): M1, M2, M3 and M8, plus new entries M16 and M17"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Track D, valuation and normed-structure entries of TechDebt Part IV: M1 (a named rank-one /
+  normed structure for IsNonarchimedeanLocalField), M2 (spectralNorm_pow_finrank), M3
+  (ValuativeRel.vle_one_of_eval_eq_zero), M8 (ValuativeExtension.trans/refl); extract M8's
+  'smaller candidates' into M16 (IntermediateField sup_fieldRange lemmas) and add M17 (IsAdicComplete
+  𝓂[K] 𝒪[K] as an instance). Written proposals only: no PR, no push, no Lean change.
+description: |
+  Track D (Part IV Mathlib proposals, WRITTEN ONLY) task, filed by lcft-u0-upstream-prep. Refine
+  the TechDebt.md Part IV entries this task owns into precise, submission-ready proposals: the exact
+  change, the exact Mathlib file it goes in, the statement, and what it retires here. This is
+  documentation work in TechDebt.md Part IV; it changes no Lean and opens no PR.
+
+  ## Owned entries (current state on main c37a384)
+  - **M1 — a named rank-one / normed structure for `IsNonarchimedeanLocalField`.** Proposes
+    `IsNonarchimedeanLocalField.rankOne` (or a reducible `toNontriviallyNormedField`) and
+    `norm_le_norm_iff_vle` in `Mathlib/NumberTheory/LocalField/Basic.lean`, and says Mathlib's file
+    writes the `letI` block three times: verify at the pin (count and quote the sites). Pin down one
+    design (def vs. reducible def vs. instance; universe; which `letI` block it replaces) and the
+    exact statements. Its "Retires here" names `exists_spectralNorm_of_finite`,
+    `isNonarchimedeanLocalField_of_finite` and `exists_mul_repr_mem_integer`
+    (`Foundations/Basic.lean`) plus a candidate from lcft-95 (continuity of the norm,
+    `Existence/NormSubgroup.lean`): re-check each.
+  - **M2 — `spectralNorm_pow_finrank`** (`Foundations/Basic.lean`, root namespace) into
+    `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`, next to
+    `spectralNorm_eq_norm_coeff_zero_rpow`. Give the exact statement and its assumptions.
+  - **M3 — `ValuativeRel.vle_one_of_eval_eq_zero`** (`Foundations/Basic.lean`) into
+    `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean`; the entry suggests an
+    `IsIntegrallyClosedIn 𝒪[L] L`-style form as an alternative. Decide which to propose and why.
+  - **M8 — `ValuativeExtension.trans` / `ValuativeExtension.refl` (instance)**
+    (`InvariantMap/Basic.lean`, `_root_`) into `namespace ValuativeExtension` of
+    `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean` (check that `ValuativeExtension` is
+    defined in that file at the pin, or name the right one), at the class's own generality.
+  - **M16 (new; extract from M8's "smaller candidates" paragraph) —
+    `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
+    finiteDimensional_sup_fieldRange}`** (`InvariantMap/Basic.lean`, `_root_`) into
+    `Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean` (check; the Galois one may belong in
+    `Mathlib/FieldTheory/Galois/…`). Replace the paragraph in M8 by a pointer to M16.
+  - **M17 (new) — `IsAdicComplete 𝓂[K] 𝒪[K]` for an `IsNonarchimedeanLocalField`, as an
+    instance.** From the Part IV repo-internal follow-up *one lemma for `IsAdicComplete 𝓂[K]
+    𝒪[K]`*, section "Upstream angle". Check what Mathlib already provides at the pin (completeness,
+    compactness of `𝒪[K]`, `IsAdicComplete` instances for `Valued.integer` or DVRs) and whether the
+    instance can be global there. Retires: the in-proof copies of the uniform-space idiom, or the
+    repository lemma lcft-u32 introduces (read lcft-u32's notes if it has landed). Leave the
+    repo-internal entry in place (lcft-u44 cross-links it).
+
+  Insert M16 and M17 directly after M8's block (before `### M9`), keeping one blank line before
+  `### M9`.
+
+  ## Deliverable
+  Every owned entry rewritten in the template shape below, new entries inserted where stated, and,
+  in `notes:`, per entry: the scratch verification (imports, result, commit) and the Mathlib search
+  that shows it is not already upstream; gate PASS.
+
+  ## Dependencies
+  None (documentation). The four entry tasks lcft-u40..u43 run concurrently on disjoint Part IV
+  entries; lcft-u44 depends on all four and consolidates.
+
+  ## Protocol (binding — documentation only)
+  - **Written proposals only.** Do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork
+    (or anywhere else), do NOT make this repository public. Opening upstream PRs is an outward
+    action held for explicit operator approval; every entry's Status stays "Not opened".
+  - **Scope.** Edit only the Part IV (`# Part IV — Mathlib TODOs`) entries this task owns, and
+    insert the new entries it owns immediately after them, keeping one blank line before the next
+    entry. Do not touch the dashboard mirror table, Parts I–III, or other tasks' entries
+    (lcft-u40..u43 run concurrently on disjoint entries; lcft-u44 consolidates afterwards). No Lean
+    change, no blueprint change, no dashboard change.
+  - **Measure, don't guess.** Check every claim about Mathlib against the pinned Mathlib
+    (`b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`, read-only under `.lake/packages/mathlib`, which is
+    shared with other worktrees: never edit it). Scratch Lean files live under `/tmp`, are compiled
+    with `lake env lean` from the repository root (the lakefile options apply), and are never
+    committed. A scratch file may contain `sorry`; the repository may not.
+  - **The entry template** — every entry you own ends up in this shape:
+    ```
+    ### M<n> — <title> *(proposed; <origin task>)*
+    - **Target.** `Mathlib/<path>.lean` (exists at the pin), beside `<neighbour declaration>`;
+      extra imports needed, if any.
+    - **Statement.** The exact Lean declaration(s) as they would be PR'd: Mathlib name, Mathlib
+      generality (the weakest typeclass assumptions the proof needs; `Type*`), docstring.
+    - **Not already in Mathlib.** How it was checked (grep of the target directory; `exact?`/
+      `apply?` on the statement in a scratch file importing the target) and the nearest existing
+      declarations.
+    - **Verified.** A scratch file importing only the target module (plus the listed extra
+      imports) elaborates the statement with the repository's proof adapted to Mathlib generality;
+      commit and result recorded. For a multi-declaration proposal, each statement elaborates
+      (scratch proofs may be `sorry`) and a dependency probe shows the repository's proofs use only
+      Mathlib.
+    - **Retires here.** The exact repository declarations (`module` / declaration name, not line
+      numbers) that would be deleted or shortened, and what else simplifies.
+    - **Depends on / blocks.** Other entries (PR order).
+    - **Status.** Not opened.
+    ```
+    Keep entries concise: Part IV is curated, not a log. History ("renumbered from …") belongs in
+    Part III; lcft-u44 normalises headings.
+  - **Gate.** No Lean change, so the build is cached, but still run the gate in the background
+    (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u40-gate.log 2>&1 &`, then poll; about 12
+    minutes) and require `LOCAL-CFT GATE PASS`. Commit `TechDebt.md` and this task file.
+  - **Completion.** Set `status: complete` when every owned entry is in the template shape, with
+    **Verified** filled in (or an explicit, measured reason why it cannot be), and the gate passes.
+    Otherwise leave `status: open` and record in `notes:` what remains.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

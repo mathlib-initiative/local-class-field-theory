@@ -1,0 +1,102 @@
+schema_version: "1"
+id: lcft-u44-proposals-index
+title: "Mathlib proposals (Track D, written only): Part IV index, numbering and statuses"
+status: open
+priority: default
+depends_on:
+  - lcft-u30-mathlib-audit
+  - lcft-u40-proposals-valuation
+  - lcft-u41-proposals-group-cohomology
+  - lcft-u42-proposals-algebra
+  - lcft-u43-proposals-field-theory
+summary: >
+  Track D consolidation, after lcft-u40..u43 and the audit lcft-u30. Give TechDebt Part IV an
+  index table, number the remaining candidates (from the audit's Mathlib-only declarations and the
+  Track D candidate lists) as M18 onwards, normalise headings and order, and point every
+  repo-internal follow-up at the upstream-prep task that owns it. Written proposals only: no PR,
+  no push, no Lean change.
+description: |
+  Track D (Part IV Mathlib proposals, WRITTEN ONLY) consolidation task, filed by
+  lcft-u0-upstream-prep. Once lcft-u40..u43 have refined their entries and lcft-u30 has listed the
+  Mathlib-only declarations, make Part IV one coherent, indexed, submission-ready list. This is
+  documentation work in TechDebt.md Part IV; it changes no Lean and opens no PR.
+
+  ## What to do
+  1. **Index.** Directly after the Part IV introduction, add a table: `M<n>` | title | target
+     Mathlib file | repository declarations it retires (count) | depends on | status. One row per
+     numbered entry. Every status reads "Not opened".
+  2. **New candidates.** Take the Mathlib-only declarations of `UPSTREAM.md` §2 (lcft-u30) that have
+     no entry, and the "Candidates (unnumbered)" lists of lcft-u40..u43 (e.g. after M15). Give each
+     that is worth a PR an entry in the template shape, numbered from M18 in Part IV order; group
+     small related lemmas into one entry. List the rest in one closing paragraph, "Not proposed",
+     each with a one-line reason (too specific, depends on CFT_clean, …).
+  3. **Headings and order.** Drop the history parentheticals from headings ("renumbered from a
+     duplicate …"; the history stays in Part III), and order the Mathlib entries by number, followed
+     by the repo-internal follow-ups. Move whole blocks only; do not reword other tasks' entries
+     beyond the heading.
+  4. **Repo-internal follow-ups (not Mathlib).** Set each one's Status to the upstream-prep task that
+     owns it: `\uses` repair → lcft-u20; `IsAdicComplete 𝓂[K] 𝒪[K]` lemma → lcft-u32 (and M17
+     upstream); redundant `IsScalarTower` → lcft-u33; one home for the Galois helpers → lcft-u34;
+     base-field unit API → lcft-u35; `Subrepresentation.subquotient_apply_mk` → lcft-u13; compile the
+     PDF blueprint in the gate → "not filed: changing the gate is an operator decision". If a task has
+     already merged, write "Retired by <task> (<commit>)" instead; check `git log` on `main`.
+  5. **Consistency check.** Every "Retires here" names declarations that exist on your merged `main`
+     (a plain probe importing the root, or `grep`), with their current module; fix stale module paths
+     left by Track C moves (lcft-u34) and say so in `notes:`.
+
+  ## Deliverable
+  Part IV with an index table, every candidate numbered or listed as not proposed, normalised
+  headings and order, every repo-internal follow-up pointing at its owning task, and every "Retires
+  here" checked against the merged `main`; gate PASS.
+
+  ## Dependencies
+  lcft-u30 (its Mathlib-only declaration list) and lcft-u40..u43 (the refined entries). This task
+  runs last in Track D, so it may move whole blocks.
+
+  ## Protocol (binding — documentation only)
+  - **Written proposals only.** Do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork
+    (or anywhere else), do NOT make this repository public. Opening upstream PRs is an outward
+    action held for explicit operator approval; every entry's Status stays "Not opened".
+  - **Scope.** All of Part IV (`# Part IV — Mathlib TODOs`), after lcft-u40..u43 have landed: you
+    may move whole entry blocks and edit headings and Status lines, but keep each entry's content
+    as its task left it, apart from the consistency fixes of step 5. Do not touch the dashboard
+    mirror table or Parts I–III (the reviewer's). No Lean change, no blueprint change, no dashboard
+    change.
+  - **Measure, don't guess.** Check every claim about Mathlib against the pinned Mathlib
+    (`b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`, read-only under `.lake/packages/mathlib`, which is
+    shared with other worktrees: never edit it). Scratch Lean files live under `/tmp`, are compiled
+    with `lake env lean` from the repository root (the lakefile options apply), and are never
+    committed. A scratch file may contain `sorry`; the repository may not.
+  - **The entry template** — every entry you own ends up in this shape:
+    ```
+    ### M<n> — <title> *(proposed; <origin task>)*
+    - **Target.** `Mathlib/<path>.lean` (exists at the pin), beside `<neighbour declaration>`;
+      extra imports needed, if any.
+    - **Statement.** The exact Lean declaration(s) as they would be PR'd: Mathlib name, Mathlib
+      generality (the weakest typeclass assumptions the proof needs; `Type*`), docstring.
+    - **Not already in Mathlib.** How it was checked (grep of the target directory; `exact?`/
+      `apply?` on the statement in a scratch file importing the target) and the nearest existing
+      declarations.
+    - **Verified.** A scratch file importing only the target module (plus the listed extra
+      imports) elaborates the statement with the repository's proof adapted to Mathlib generality;
+      commit and result recorded. For a multi-declaration proposal, each statement elaborates
+      (scratch proofs may be `sorry`) and a dependency probe shows the repository's proofs use only
+      Mathlib.
+    - **Retires here.** The exact repository declarations (`module` / declaration name, not line
+      numbers) that would be deleted or shortened, and what else simplifies.
+    - **Depends on / blocks.** Other entries (PR order).
+    - **Status.** Not opened.
+    ```
+    Keep entries concise: Part IV is curated, not a log. History ("renumbered from …") belongs in
+    Part III; lcft-u44 normalises headings.
+  - **Gate.** No Lean change, so the build is cached, but still run the gate in the background
+    (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u44-gate.log 2>&1 &`, then poll; about 12
+    minutes) and require `LOCAL-CFT GATE PASS`. Commit `TechDebt.md` and this task file.
+  - **Completion.** Set `status: complete` when every owned entry is in the template shape, with
+    **Verified** filled in (or an explicit, measured reason why it cannot be), and the gate passes.
+    Otherwise leave `status: open` and record in `notes:` what remains.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.

@@ -1,0 +1,110 @@
+schema_version: "1"
+id: lcft-u41-proposals-group-cohomology
+title: "Mathlib proposals (Track D, written only): M4, plus new entries M13, M14 and M15"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Track D, group-cohomology entries of TechDebt Part IV: M4 (isIso_map_of_mulEquiv / mapIso for a
+  bijective Rep hom); turn M4's two un-numbered bullets into M14 (MulAction.stabilizer_units_eq) and
+  M15 (IsGalois.normalBasis_equivFun_smul); add M13 (an Additive instance for
+  groupCohomology.functor); and list the other Mathlib-only groupCohomology helpers as candidates.
+  Written proposals only: no PR, no push, no Lean change.
+description: |
+  Track D (Part IV Mathlib proposals, WRITTEN ONLY) task, filed by lcft-u0-upstream-prep. Refine
+  the TechDebt.md Part IV entries this task owns into precise, submission-ready proposals: the exact
+  change, the exact Mathlib file it goes in, the statement, and what it retires here. This is
+  documentation work in TechDebt.md Part IV; it changes no Lean and opens no PR.
+
+  ## Owned entries (current state on main c37a384)
+  - **M4 — `groupCohomology.isIso_map_of_mulEquiv` / `mapIso` for a bijective `Rep` hom** into
+    `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`, next to
+    `groupCohomology.mapIso`. Retires the local `_root_.groupCohomology.isIso_map_of_mulEquiv`
+    (`Foundations/Layers.lean`, lcft-16). Pin down the exact statement(s), including the proposed
+    `mapIso` variant whose `.hom` is syntactically `map e.toMonoidHom φ n`.
+  - **M14 (new; from M4's un-numbered bullet) — `MulAction.stabilizer_units_eq`**: for a
+    `MulDistribMulAction G M` and `u : Mˣ`, the stabiliser of `u` equals the stabiliser of
+    `(u : M)`. The recorded target `Mathlib/Algebra/Group/Units/Action.lean` does NOT exist at the
+    pin (measured by lcft-u0): find the right file (where `Units.mulDistribMulActionRight` or the
+    `MulAction.stabilizer` API for units lives). Retires the soft `convert` in
+    `Foundations.Layers::isDiscrete_unitsRep`, or the local copy of the lemma if lcft-u11 added one
+    (read lcft-u11's notes if it has landed).
+  - **M15 (new; from M4's un-numbered bullet) — `IsGalois.normalBasis_equivFun_smul`**
+    (`GroupCohomology/Galois.lean`): `(normalBasis K L).equivFun (σ • x) τ = (normalBasis K
+    L).equivFun x (σ⁻¹ * τ)`, into `Mathlib/FieldTheory/Galois/NormalBasis.lean` next to
+    `IsGalois.normalBasis_apply`; "the missing step to `L` is coinduced as a `Gal(L/K)`-module".
+  - **M13 (new) — `(groupCohomology.functor k G n).Additive`.** The root fix recorded for the soft
+    `change` in `InvariantMap.Unramified::groupCohomology.map_id_zsmul_apply` (annotation note).
+    Check that Mathlib has no such instance at the pin, find the target file
+    (`…/GroupCohomology/Basic.lean` or `Functoriality.lean`), and state it at Mathlib generality.
+    Retires that `change` (lcft-u14), and possibly `map_id_zsmul_apply` itself.
+  - **Sweep (unnumbered candidates for lcft-u44).** The repository's other `groupCohomology.*`
+    helpers (`InvariantMap/Unramified.lean`: `cochainsMapShortComplexHom`, `map_comp_δ`,
+    `H2TrivialIntAddEquiv_map`, `map_id_zsmul_apply`; `InvariantMap/Basic.lean`:
+    `map_bijective_of_bijective`, `galoisRestrictHom_*`, `injective_galoisUnitsMap_two`,
+    `range_galoisUnitsMap_two_eq_ker`; `InvariantMap/Order.lean`: the `herbrandG*` lemmas;
+    `UnitsCohomology/Basic.lean`: `tateTrivial_of_isComplete_filtration`, `TateTrivial.*`): for each,
+    measure whether it depends only on Mathlib (a dependency probe, as in lcft-u30 §2) or on
+    CFT_clean (`TateTrivial`, `herbrandG`, … are CFT_clean's: such helpers would go to CFT_clean, not
+    Mathlib). List the Mathlib-only ones under a short "Candidates (unnumbered; lcft-u44 numbers
+    them)" paragraph at the end of M15, each with a proposed target file and one line.
+
+  Rewrite M4's block in place, then insert M13, M14 and M15 directly after it (before `### M5`),
+  keeping one blank line before `### M5`.
+
+  ## Deliverable
+  Every owned entry rewritten in the template shape below, new entries inserted where stated, and,
+  in `notes:`, per entry: the scratch verification (imports, result, commit) and the Mathlib search
+  that shows it is not already upstream; gate PASS.
+
+  ## Dependencies
+  None (documentation). The four entry tasks lcft-u40..u43 run concurrently on disjoint Part IV
+  entries; lcft-u44 depends on all four and consolidates.
+
+  ## Protocol (binding — documentation only)
+  - **Written proposals only.** Do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork
+    (or anywhere else), do NOT make this repository public. Opening upstream PRs is an outward
+    action held for explicit operator approval; every entry's Status stays "Not opened".
+  - **Scope.** Edit only the Part IV (`# Part IV — Mathlib TODOs`) entries this task owns, and
+    insert the new entries it owns immediately after them, keeping one blank line before the next
+    entry. Do not touch the dashboard mirror table, Parts I–III, or other tasks' entries
+    (lcft-u40..u43 run concurrently on disjoint entries; lcft-u44 consolidates afterwards). No Lean
+    change, no blueprint change, no dashboard change.
+  - **Measure, don't guess.** Check every claim about Mathlib against the pinned Mathlib
+    (`b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`, read-only under `.lake/packages/mathlib`, which is
+    shared with other worktrees: never edit it). Scratch Lean files live under `/tmp`, are compiled
+    with `lake env lean` from the repository root (the lakefile options apply), and are never
+    committed. A scratch file may contain `sorry`; the repository may not.
+  - **The entry template** — every entry you own ends up in this shape:
+    ```
+    ### M<n> — <title> *(proposed; <origin task>)*
+    - **Target.** `Mathlib/<path>.lean` (exists at the pin), beside `<neighbour declaration>`;
+      extra imports needed, if any.
+    - **Statement.** The exact Lean declaration(s) as they would be PR'd: Mathlib name, Mathlib
+      generality (the weakest typeclass assumptions the proof needs; `Type*`), docstring.
+    - **Not already in Mathlib.** How it was checked (grep of the target directory; `exact?`/
+      `apply?` on the statement in a scratch file importing the target) and the nearest existing
+      declarations.
+    - **Verified.** A scratch file importing only the target module (plus the listed extra
+      imports) elaborates the statement with the repository's proof adapted to Mathlib generality;
+      commit and result recorded. For a multi-declaration proposal, each statement elaborates
+      (scratch proofs may be `sorry`) and a dependency probe shows the repository's proofs use only
+      Mathlib.
+    - **Retires here.** The exact repository declarations (`module` / declaration name, not line
+      numbers) that would be deleted or shortened, and what else simplifies.
+    - **Depends on / blocks.** Other entries (PR order).
+    - **Status.** Not opened.
+    ```
+    Keep entries concise: Part IV is curated, not a log. History ("renumbered from …") belongs in
+    Part III; lcft-u44 normalises headings.
+  - **Gate.** No Lean change, so the build is cached, but still run the gate in the background
+    (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u41-gate.log 2>&1 &`, then poll; about 12
+    minutes) and require `LOCAL-CFT GATE PASS`. Commit `TechDebt.md` and this task file.
+  - **Completion.** Set `status: complete` when every owned entry is in the template shape, with
+    **Verified** filled in (or an explicit, measured reason why it cannot be), and the gate passes.
+    Otherwise leave `status: open` and record in `notes:` what remains.
+notes: |
+  Filed by lcft-u0-upstream-prep (2026-11-01) on main c37a384: repository sorry-free and
+  axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
+  under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
+  session yet.
