@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u14-soft-invariant-map-unramified
 title: "Soft debt (Track A): InvariantMap.Unramified, the change in groupCohomology.map_id_zsmul_apply"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -224,3 +224,114 @@ notes: |
   The Route now names `groupCohomology.functor_map` and warns against copying Mathlib's
   `respectTransparency` flag, pointing at the reviewer's flag-free `Additive` instance (review
   info (a)).
+
+  Worker session (lcft-u14, 2026-11-01), on main 3be5401; work commit bfb68e0, then main
+  (lcft-u11, cd61bea) merged in at c6af4d1 (only `dashboard/SUMMARY.md` conflicted; resolved by
+  regenerating it). Result: the site is RETIRED, its key deleted. Soft 20 -> 19 on bfb68e0
+  (InvariantMap.Unramified 1 -> 0; 19 sites under 14 keys), 17 under 12 keys after the merge with
+  lcft-u11 (18); strict 0; census 0 = baseline 0. No new marker of any kind, no new declaration,
+  no signature or blueprint change. Evidence: CFT_clean `seamprobe.probe` called as in the
+  description (whole `needs` lists, minimised rows), one Lean job at a time, every row
+  `captured: true`.
+
+  No new instance: CFT_clean already has it. Mathlib at the pin has no
+  `(groupCohomology.functor k G n).Additive` (only `PreservesZeroMorphisms`, Functoriality.lean
+  L542-544, under Mathlib's flag). CFT_clean declares exactly this instance, at Mathlib generality
+  and with no flag: `TateCohomology.groupCohomologyFunctor_additive {G' : Type u} [Group G']
+  (n : ℕ) : (groupCohomology.functor k G' n).Additive` (`{k : Type u} [CommRing k]`;
+  CFT/RepresentationTheory/Homological/TateCohomology/ChangeOfGroup.lean L68-73, docstring "Single
+  home for this instance; downstream modules ... consume it rather than redeclaring it"). It is in
+  scope in InvariantMap.Unramified through the module's existing imports: `#synth
+  (groupCohomology.functor ℤ _ 2).Additive` gives `TateCohomology.groupCohomologyFunctor_additive
+  2`, and the new proof's `Functor.map_zsmul` uses it. A second instance of the same class in a
+  `namespace groupCohomology` block would only duplicate CFT_clean API (reuse, do not redefine), so
+  I did not take the description's "add one" step. The instance's seam row (read-only probe of
+  `CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup`, 4 s): FAIL, captured,
+  needs = groupCohomology, groupCohomology.functor, groupCohomology.cochainsFunctor. So the
+  instance's own proof carries that defeq, at the definition, in CFT_clean (not counted here).
+  Axioms: [propext, Classical.choice, Quot.sound]. For lcft-u41 (Part IV M13): the instance to
+  upstream already exists as this CFT_clean declaration. `map_id_zsmul_apply` now depends on
+  CFT_clean through this instance only (its old proof was Mathlib-only), so it is Mathlib-ready
+  once M13 lands.
+
+  `groupCohomology.map_id_zsmul_apply` (L239): RETIRED, key deleted.
+  (i) `change ((HomologicalComplex.homologyFunctor _ _ i).map ((groupCohomology.cochainsFunctor ℤ
+  G).map (n • 𝟙 _))).hom z = _` unfolds the abbrev `groupCohomology.map` (= `homologyMap
+  (cochainsMap (MonoidHom.id G) _) i`) through the two additive functors, and so reads
+  `z : groupCohomology A i` in `(homologyFunctor _ _ i).obj ((cochainsFunctor ℤ G).obj A)`. The
+  constants are HomologicalComplex.homologyFunctor, groupCohomology.cochainsFunctor and
+  groupCohomology (the abbrev `groupCohomology.map` never shows in `needs`).
+  (ii) `rw [← groupCohomology.functor_map, Functor.map_zsmul, CategoryTheory.Functor.map_id]`, then
+  the same closing `rfl` as before (`(n • 𝟙 _).hom z = n • z`): 2 lines instead of 5, with no
+  restated type. Three named lemmas carry the step: Mathlib's `@[simps]` lemma
+  `groupCohomology.functor_map` (`(functor k G n).map φ = map (MonoidHom.id G) φ n`),
+  `CategoryTheory.Functor.map_zsmul` for the additive `groupCohomology.functor ℤ G i` (the CFT_clean
+  instance above), and `CategoryTheory.Functor.map_id`. That last name must stay qualified: under
+  `open CategoryTheory`, `Functor.map_id` is the root monad law (`id <$> x = x`) and the rewrite
+  fails. So the lemma is now a two-line corollary of the functor's additivity. It stays a named
+  lemma, because it is a `\lean{}` anchor of thm:inv-unramified-map and is used by
+  `invUnramified_galoisUnitsMap`.
+  (iii) Before (3be5401; re-taken on this tree, identical to revision 1's): FAIL, 4 s, needs =
+  HomologicalComplex.homologyFunctor, groupCohomology, groupCohomology.cochainsFunctor; error
+  `ARG z : ↑(groupCohomology A i) ≠ ↑((HomologicalComplex.homologyFunctor (ModuleCat ℤ)
+  (ComplexShape.up ℕ) i).obj ((groupCohomology.cochainsFunctor ℤ G).obj A))`. After (bfb68e0;
+  re-taken on c6af4d1): FAIL, 4 s, needs = [groupCohomology.functor]; error `ARG
+  (groupCohomology.functor ℤ G i).map (n • 𝟙 A) : (groupCohomology.functor ℤ G i).obj A ⟶
+  (groupCohomology.functor ℤ G i).obj A ≠ (groupCohomology A i).Hom (groupCohomology A i)`. No
+  constant of (i) is left. The gained constant is the `obj` field of Mathlib's
+  `groupCohomology.functor` (`functor_obj`, rfl by `@[simps]`). The motive of
+  `rw [← groupCohomology.functor_map]` crosses it, because Mathlib states that lemma at type
+  `(functor k G n).obj A ⟶ (functor k G n).obj B` while the pinned statement's `ModuleCat.Hom.hom`
+  sits at `groupCohomology A i`, the type of `z`. Any use of `functor_map`, or of
+  `Functor.map_zsmul` for this functor, at an elementwise goal about `z : groupCohomology A i`
+  crosses it, since no `rw` can retype `z`.
+  seamcheck's `strict` walk re-checks application arguments only, not the top-level judgement
+  `value : type`, so I checked that separately with a plain probe: `isDefEq (inferType value)
+  type` at `.implicit` is true for the new proof, because the `rw` proof's `Eq.mpr` carries the
+  goal. Nothing is hidden at the top level.
+  Whole-module overview (`seamcheck.py --repo . --jobs 1 --cache none --upstream superset
+  LocalClassFieldTheory.InvariantMap.Unramified`), before (3be5401, 115 s) and after (bfb68e0,
+  114 s): both completed true, checked 11, ok 2, fail 9, not_captured 0, timed_out false, partial
+  false. Only the map_id_zsmul_apply row changed (a superset row, 25 -> 22 constants: removed
+  HomologicalComplex.homologyFunctor, groupCohomology.cochainsFunctor, ComplexShape.up,
+  LinearMap.compLeft; added groupCohomology.functor). The other 8 FAIL rows have identical
+  `needs`.
+  Measured alternatives, none applied:
+  (a) The new proof with the closing `rfl` replaced by `rw [ModuleCat.hom_zsmul, ModuleCat.hom_id,
+  LinearMap.smul_apply, LinearMap.id_apply]` fails. After `rw [← functor_map]` the goal is not
+  type-correct at `.implicit` (Lean says so), so `hom_zsmul`'s pattern is not found.
+  `simp [← groupCohomology.functor_map]` stops at the same goal. So the closing `rfl` stays, as
+  in the old proof.
+  (b) A morphism-level helper `groupCohomology.map_id_zsmul : map (MonoidHom.id G) (m • φ) n =
+  m • map (MonoidHom.id G) φ n := (groupCohomology.functor ℤ G n).map_zsmul`, with
+  `map_id_zsmul_apply := by simp [groupCohomology.map_id_zsmul]` (built in place, probed,
+  reverted). Both rows came back OK, but the helper's OK is a blind spot of the checker. Its term
+  typechecks against its statement only by unfolding `groupCohomology.functor` at the top-level
+  `value : type` judgement (`isDefEq` at `.implicit`: false; at `.default`: true, unfolding
+  groupCohomology.functor, groupCohomology, HomologicalComplex.homologyMap, ...), which
+  seamcheck does not check. That is a relocation onto a construct the checker cannot see. Proving
+  the helper by `rw` instead would expose the same `functor` crossing in its own row: the
+  crossing kept here, moved into a new declaration, with more code.
+  (c) The reviewer's two-`have` form: not tried (the description calls it a relocation and says
+  not to apply it).
+  The `with_reducible` pre-filter (not evidence): the three rewrites pass under `with_reducible`;
+  the closing `with_reducible rfl` fails (the `functor.obj` identification); the old line under
+  `with_reducible change …` does not elaborate.
+
+  `#print axioms` (plain probe importing the root) of groupCohomology.map_id_zsmul_apply, of its
+  user LocalField.invUnramified_galoisUnitsMap, and of
+  TateCohomology.groupCohomologyFunctor_additive: [propext, Classical.choice, Quot.sound]. Walk of
+  the proof term of map_id_zsmul_apply: 57 constants, none declared under LocalClassFieldTheory,
+  and one CFT_clean constant (the instance, which has no blueprint anchor). So no `\uses` edge is
+  needed, and content.tex is unchanged. Only InvariantMap.Unramified rebuilt (the change is
+  proof-only); no build warning on our modules; the new line is under 100 characters. Site↔key
+  audit (generator RE_CHANGE + nearest_decl + load_annotations): no unannotated site and no orphan
+  key, both on bfb68e0 and on c6af4d1. For lcft-u37: this key is gone, so nothing is left to
+  re-spell for `_root_.groupCohomology.map_id_zsmul_apply`.
+
+  Gate on c6af4d1 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS
+  (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP
+  PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK; 0
+  standard-linter notices on our modules). The commit after it adds only this task file, which the
+  gate does not read. Status: complete (the site is retired through the `Additive` instance of
+  `groupCohomology.functor`, CFT_clean's, which was already in scope; no new instance).
