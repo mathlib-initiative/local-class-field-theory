@@ -1,11 +1,12 @@
 schema_version: "1"
 id: lcft-96-artin-schreier
 title: "Node 8 (off spine): the Artin–Schreier step of the local existence theorem (open subgroups of index p in characteristic p)"
-status: open
+status: complete
 priority: default
 depends_on:
-  - lcft-91-finite-local-reciprocity
-  - lcft-37-norm-units-surjective
+  - lcft-90-local-reciprocity
+  - lcft-10-normalized-valuation
+  - lcft-31-units-split
 summary: >
   Expand thm:artin-schreier-norm-subgroup (in characteristic p, every open subgroup of index p of
   Kˣ contains a norm subgroup) into its own blueprint sub-graph, then ratchet down its sorry. It is
@@ -104,3 +105,96 @@ description: |
 notes: |
   Filed by lcft-95 (2026-11-01) when it reduced thm:local-existence to this node. Census 1, and
   this node's `sorry` is the only one left in the repository. No worker session yet.
+  Worker session (2026-11-01, on main 4552344). DONE. LocalField.containsNormSubgroup_of_index_eq_charP
+  is proved with its signature untouched; #print axioms = [propext, Classical.choice, Quot.sound].
+  Census 1 -> 0, baseline 0: the repository is sorry-free, and every blueprint node and proof now
+  carries \leanok. Every sub-node was proved in this session, so no sorried scaffold was committed
+  and no follow-up task was filed.
+  Route: the counting variant of the blueprint sketch. No Schmid formula, no residues, no
+  K ≅ k((t)), no Lubin–Tate. The reciprocity input is the profinite rec_K, through two facts:
+  dense image, and rec_K(N_{F_U/K}(F_Uˣ)) ↦ 1 in (G_K/U)ᵃᵇ for every open normal U.
+  1. Artin–Schreier theory (Existence/ArtinSchreier.lean, pure field theory, K : Type*).
+     Polynomial.irreducible_X_pow_sub_X_sub_C (a ∉ ℘K): the roots of the minimal polynomial g of a
+     root α are among the α + i, i ∈ 𝔽_p, so their sum deg(g)·α + (elt of 𝔽_p) lies in K; if
+     deg g < p then α ∈ K. Also separable / monic / natDegree / splits_X_pow_sub_X_sub_C.
+     IntermediateField.{isSplittingField,isGalois,finiteDimensional}_adjoin_simple_of_pow_sub_eq:
+     K⟮β⟯ is the splitting field of X^p - X - a. norm_adjoin_simple_gen_of_pow_sub_eq:
+     N(β) = (-1)^p·(-a) = a (neg_one_pow_char). SeparableClosure.artinSchreierChar a :
+     G_K →* Multiplicative (ZMod p), σ ↦ σα - α (via ZMod.castHom and
+     Subfield.mem_bot_iff_pow_eq_self). It is additive in a, trivial iff a ∈ ℘K, and its kernel
+     is open (it contains K⟮α⟯.fixingSubgroup). artinSchreierCharAb factors it through
+     profiniteAbelianization by QuotientGroup.lift, the closed kernel containing the commutator
+     closure; no topology on ZMod p is needed. Mathlib.Topology.Instances.ZMod has no prebuilt
+     .olean in the shared tree, so it is not imported.
+  2. Counting (Existence/ArtinSchreierCounting.lean). New defs: higherUnitGroup K n
+     (U^{(n)} = {x | v x = 1, v(x - 1) ≤ v(π)ⁿ}), poleSubgroup K k (Mathlib's
+     (valuation K).leAddSubgroup (v(π)^{-k})), artinSchreierRange K p (℘(K)). Main theorem
+     index_higherUnitGroup_sup_le: [Kˣ : U^{(k+1)}Kˣᵖ] is finite and ≤ [V_k : V_k ∩ ℘K],
+     V_k = 𝓂^{-k}. The proof is an induction on k with relIndex algebra:
+     - base: U^{(1)}Kˣᵖ ⊇ ker(v_K mod p), using a perfect residue field, so the index is ≤ p.
+       A residue outside ℘(𝓀) gives an element of order p in V_0/(V_0 ∩ ℘K), and that quotient
+       is finite because 𝓂 ⊆ ℘K.
+     - [V_{k+1} : V_k] is finite: a ↦ π^{k+1}a mod 𝓂 embeds the quotient into 𝓀.
+     - a ↦ 1 + π^{2k+2}a induces a surjection of functions V_{k+1}/V_k → B_k/B_{k+1}. This uses
+       Subgroup.relIndex_ker and Quotient.lift, so no hom property is needed.
+     - p | k+1: B_k = B_{k+1}, because (1 + π^j d)^p = 1 + π^{pj}d^p.
+     - p ∤ k+1: V_{k+1} ∩ ℘K ≤ V_k, because v(℘b) = v(π)^{pm} when v(b) > 1. This uses
+       valuation_eq_zpow_addVal.
+     Hensel for ℘ (exists_pow_sub_eq_of_valuation_lt_one): b = yd with d = -1 + y^{p-1}d^p,
+     solved by the repo's IsAdicComplete.exists_eq_add_mul_eval. exists_higherUnitGroup_le shows
+     that an open H contains some U^{(n+1)}.
+  3. Symbol and assembly (Existence/ArtinSchreierSymbol.lean).
+     LocalField.artinSchreierSymbol p r a := (artinSchreierCharAb K p a).comp r, for any
+     r : Kˣ →* G_Kᵃᵇ. Its properties:
+     - additive in a, and = 1 iff a ∈ ℘K when r has dense image (the kernel is open, hence
+       closed);
+     - it kills N(L) for a finite Galois L ∋ α, if r kills layer norms (χ_a factors through
+       abelianizedProj U);
+     - [a, a) = 1, by step 1;
+     - conductor bound: [a, x) = 1 when v(a(x-1)) < 1. Hensel gives -a(x-1) = ℘b, then
+       [a,·) = [ax,·) and [a,x) = [ax,ax)·[a,a)⁻¹.
+     CommGroup.card_monoidHom_multiplicative_zmod_le shows |Hom(Q, ℤ/n)| ≤ |Q| (embed into
+     characters to ℚˢᵉᵖ ˣ, then CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity).
+     containsNormSubgroup_of_index_eq_charP_of_denseRange takes H ⊇ B = U^{(k+1)}Kˣᵖ and
+     Ψ : V_k →+ Hom(Kˣ/B, ℤ/p), whose kernel lies in ℘K. From
+     |V̄| ≤ |range Ψ| ≤ |Hom| ≤ |Kˣ/B| ≤ |V̄|, Ψ is onto. So Kˣ/B → Kˣ/H ≃ ℤ/p
+     (mulEquivOfPrimeCardEq) is some [a,·), and N(K⟮α_a⟯) ≤ ker [a,·) = H.
+  4. Reciprocity.lean: LocalField.abelianizedProj_localReciprocityMap_eq_one_iff
+     (thm:local-reciprocity-layer). It is a 4-line rw through CFT_clean's toAbelianizedLimit_recMul,
+     recToLimit_apply_val and recLayerHom_eq_zero_iff, plus the repo's
+     mem_normImage_unitsRep_iff. The hole is then a 3-line application of step 3 to
+     localReciprocityMap K, with denseRange_localReciprocityMap.
+  Blueprint (sec:local-existence, before thm:artin-schreier-norm-subgroup): 12 new nodes, all with
+  \leanok on statement and proof: thm:artin-schreier-irreducible, thm:artin-schreier-extension,
+  def:artin-schreier-character, thm:artin-schreier-character, def:artin-schreier-filtrations,
+  thm:artin-schreier-hensel, thm:artin-schreier-counting, thm:card-monoidHom-zmod,
+  def:artin-schreier-symbol, thm:artin-schreier-symbol,
+  thm:artin-schreier-norm-subgroup-of-reciprocity, thm:local-reciprocity-layer. The proof env of
+  thm:artin-schreier-norm-subgroup is rewritten, with \uses{thm:artin-schreier-norm-subgroup-of-
+  reciprocity, thm:local-reciprocity-dense, thm:local-reciprocity-layer}. That replaces the old
+  sketch edges thm:finite-local-reciprocity and thm:norm-units-surjective, which the formal proof
+  does not use. depends_on now mirrors the sub-graph's edges into other tasks:
+  - lcft-90: def:local-reciprocity, thm:local-reciprocity-dense, thm:local-reciprocity-ker.
+  - lcft-10: def:normalized-valuation, thm:addVal-surjective-ker.
+  - lcft-31: thm:units-split.
+  It drops lcft-91 and lcft-37, which were edges of the old sketch. def:contains-norm-subgroup and
+  thm:units-pow-hensel belong to lcft-95, which depends on this task, so they stay unlisted to
+  avoid a cycle, as at filing. The PDF builds (latexmk on a /tmp copy, 3 runs, 32 pages) with 0
+  undefined references.
+  Certified (#print axioms = [propext, Classical.choice, Quot.sound], \leanok added):
+  thm:local-existence-prime (containsNormSubgroup_of_index_prime), thm:local-existence
+  (exists_range_units_map_norm_le), thm:universal-norms-trivial (universalNormSubgroup_eq_bot,
+  localReciprocityMap_injective). lcft-95 and lcft-94 are set complete. README "Status" is updated
+  (sorry-free).
+  No new debt: no set_option, erw, change/convert or respectTransparency, and no new linter
+  warning in project files. Dashboard strict 0, soft 20 (unchanged). Imports: only Mathlib
+  modules with a prebuilt .olean in the shared tree, each checked with ls before importing:
+  Algebra.CharP.IntermediateField, FieldTheory.{Finite.Basic, Galois.Infinite,
+  IsAlgClosed.AlgebraicClosure, IsSepClosed, SplittingField.Construction, Perfect},
+  RingTheory.{Norm.Basic, RootsOfUnity.AlgebraicallyClosed}. Plus CFT's
+  ContCohomology.Abelianization. No .olean was written into /tmp/reshape-proof: `find -newer`
+  there shows only the packages' .git/config, the remote-URL rewrite that every lake call does.
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (on 1f6c881). Build green (5168
+  jobs); census 0 <= baseline 0; dashboard fresh, census agrees (0); aggregator OK; AXIOM SWEEP
+  PASS (914 project decls, 0 use sorryAx); anchoring OK; naming lint OK; 0 own-module linter
+  notices. `tend-task verify tasks` -> valid.

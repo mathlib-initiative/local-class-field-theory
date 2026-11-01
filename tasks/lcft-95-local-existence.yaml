@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-95-local-existence
 title: "Node 8 (off spine): the local existence theorem — open finite-index subgroups contain norm groups"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-91-finite-local-reciprocity
@@ -201,3 +201,9 @@ notes: |
     containsNormSubgroup_of_index_prime, exists_range_units_map_norm_le and lcft-94's two
     consumers); anchoring and naming OK; 1 own-module notice (that sorry, Reciprocity.lean:904).
     `tend-task verify tasks` -> valid.
+  Closed by lcft-96 (2026-11-01). That session proved the Artin–Schreier step
+  LocalField.containsNormSubgroup_of_index_eq_charP, the last hole. #print axioms is
+  [propext, Classical.choice, Quot.sound] on containsNormSubgroup_of_index_prime and on
+  exists_range_units_map_norm_le (signature untouched). \leanok is now on the statement and proof
+  of thm:local-existence-prime and thm:local-existence. Census 0. The gate result is in
+  lcft-96's notes.

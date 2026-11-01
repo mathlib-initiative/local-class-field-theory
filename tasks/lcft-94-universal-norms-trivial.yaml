@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-94-universal-norms-trivial
 title: "Node 8 (off spine): universal norms are trivial; the local reciprocity map is injective"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-90-local-reciprocity
@@ -141,3 +141,7 @@ notes: |
     OK; AXIOM SWEEP PASS (772 decls, 3 use sorryAx: the hole exists_range_units_map_norm_le and its
     two consumers); anchoring and naming OK; 1 own-module notice (that sorry, now at L854).
     `tend-task verify tasks` -> valid.
+  Closed by lcft-96 (2026-11-01), once lcft-95's existence theorem became axiom-clean. #print
+  axioms is [propext, Classical.choice, Quot.sound] on universalNormSubgroup_eq_bot and on
+  localReciprocityMap_injective (signatures untouched). \leanok is now on the statement and proof
+  of thm:universal-norms-trivial. Census 0. The gate result is in lcft-96's notes.
