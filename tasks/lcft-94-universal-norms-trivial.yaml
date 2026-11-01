@@ -136,3 +136,8 @@ notes: |
     the `hu ▸` cast and hu1's `rw [← hu]; rfl`, and `rwa [ker_addVal] at h` replaces rw + exact.
     #print axioms exists_subgroup_isOpen_finiteIndex_notMem: [propext, Classical.choice,
     Quot.sound]. Census 1 = baseline 1; SUMMARY.md byte-identical.
+  - Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 4a19807, 700 s).
+    Build green (5163 jobs); census 1 <= baseline 1; dashboard fresh, census agrees (1); aggregator
+    OK; AXIOM SWEEP PASS (772 decls, 3 use sorryAx: the hole exists_range_units_map_norm_le and its
+    two consumers); anchoring and naming OK; 1 own-module notice (that sorry, now at L854).
+    `tend-task verify tasks` -> valid.
