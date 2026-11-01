@@ -36,19 +36,21 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-90 review of `c2983f1`. This is one worker
-commit directly on `main@8ff8568` (through lcft-80, census 4); `main` has not moved, so the merge
-would be a fast-forward. The reviewer re-ran the full gate on `c2983f1` (`LOCAL-CFT GATE PASS`)
-and regenerated the dashboard: byte-identical, worktree clean. Census 2 = 4 on `main@8ff8568` − 2
+*Last synced: 2026-11-01 by the reviewer at the lcft-90 re-review of `ff2b416`. The branch is
+`main@8ff8568` (through lcft-80, census 4) + the worker's `c2983f1` + the reviewer's ledger commit
+`b2de659` + the worker's revision `ff2b416`; `main` has not moved, so the merge would be a
+fast-forward. The reviewer re-ran the full gate on `ff2b416` (`LOCAL-CFT GATE PASS`) and
+regenerated the dashboard: byte-identical, worktree clean. Census 2 = 4 on `main@8ff8568` − 2
 (lcft-90 proved `denseRange_localReciprocityMap` and `localReciprocityMap_eq_one_iff`). Baseline
 2. Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `c2983f1`: 20 soft sites under 15 keys, no
+`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `ff2b416`: 20 soft sites under 15 keys, no
 unannotated site, no orphan key, and 3 `removable:false` keys covering 4 sites. `Reciprocity` has
 no soft site. Every row below was re-checked against the regenerated `SUMMARY.md`. Modules
-scanned: 17 (root aggregator + 16 content modules; 1 carries sorries). Unscanned: one new item,
-opened and sent back at this review (lcft-90 re-builds the witness of
-`SeparableClosure.exists_openNormalSubgroup_coe_eq` inline, below). The older unscanned items
-below are unchanged, and so is the not-requested fixed-field-telescope design follow-up.*
+scanned: 17 (root aggregator + 16 content modules; 1 carries sorries). Unscanned: the lcft-90
+item opened at the `c2983f1` review (the re-built witness of
+`SeparableClosure.exists_openNormalSubgroup_coe_eq`) is retired in `ff2b416` and
+reviewer-confirmed (below). The older unscanned items below are unchanged, and so is the
+not-requested fixed-field-telescope design follow-up.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -67,9 +69,9 @@ below are unchanged, and so is the not-requested fixed-field-telescope design fo
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
-independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80) and `c2983f1` (lcft-90). All runs got
-the same result. The most
-recently retired items (lcft-93, lcft-72, lcft-91) are listed first:
+independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), and `c2983f1` and `ff2b416`
+(lcft-90). All runs got the same result. The most recently retired items (lcft-93, lcft-72,
+lcft-91) are listed first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -264,35 +266,42 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
 
-**Unscanned debt (a re-built repo-lemma witness, lcft-90): open; sent back at the `c2983f1`
-review.** The scanner does not count duplicated content, so this item has no `annotations.json`
-key.
-- *Site:* `LocalClassFieldTheory.Reciprocity` · `LocalField.mem_universalNormSubgroup_iff`, the
-  `⇐` branch (L85–90 at `c2983f1`). It builds the open normal subgroup that fixes a finite Galois
+**Unscanned debt (a re-built repo-lemma witness, lcft-90): retired in revision `ff2b416`;
+reviewer-confirmed at the re-review of `ff2b416`.** Found at the first lcft-90 review
+(`c2983f1`). The scanner does not count duplicated content, so this item never had an
+`annotations.json` key.
+- *Retired:* `LocalClassFieldTheory.Reciprocity` · `LocalField.mem_universalNormSubgroup_iff`, the
+  `⇐` branch (L85–90 at `c2983f1`). It built the open normal subgroup that fixes a finite Galois
   `L ⊆ Kˢᵉᵖ` as an inline `let U : OpenNormalSubgroup … := { toSubgroup := L.fixingSubgroup,
   isOpen' := L.fixingSubgroup_isOpen, isNormal' := (InfiniteGalois.normal_iff_isGalois L).2 ‹_› }`,
-  then closes with `InfiniteGalois.fixedField_fixingSubgroup L ▸ h U`. That literal is, field for
+  then closed with `InfiniteGalois.fixedField_fixingSubgroup L ▸ h U`. That literal is, field for
   field, the witness of the repo lemma `SeparableClosure.exists_openNormalSubgroup_coe_eq`
   (`InvariantMap/Basic.lean` L806, lcft-93 `8a64d3c`, anchored in `thm:brauer-split`). The lemma
-  is in the import closure, and the same file already calls it in `brauerInv_surjective` (L692).
+  was in the import closure, and the same file already called it in `brauerInv_surjective`.
 - *Why it slipped through.* Part II (*Maps out of `Br(K)`*) recorded the literal itself as the
-  technique and never named the lemma that packages it. The note is corrected at this review.
-- **Reviewer-verified replacement** (scratch copy of `Reciprocity.lean` at `c2983f1`, lakefile
-  options, rc 0, no warnings beyond the two lcft-94 `declaration uses 'sorry'`; `#print axioms` on
-  `mem_universalNormSubgroup_iff` and `localReciprocityMap_eq_one_iff` gives `[propext,
-  Classical.choice, Quot.sound]`):
+  technique and never named the lemma that packages it. The note was corrected at the `c2983f1`
+  review.
+- **What the worker changed (applied verbatim from the reviewer-verified fix).** `ff2b416`
+  replaces the six lines with these four (now L85–88):
   ```lean
     · -- `L = F_U` for `U` the fixing subgroup of `L`, open and normal as `L / K` is finite Galois
       obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K L
       rw [← InfiniteGalois.fixedField_fixingSubgroup L, ← hU]
       exact h U
   ```
-  This replaces L85–90 (6 lines become 4), and the term-mode `▸` cast goes away. Negative
-  control: with `← hU` dropped from the `rw`, `exact h U` fails with a type mismatch
-  (`fixedField ↑U.toOpenSubgroup` against `fixedField L.fixingSubgroup`). So the scratch
-  elaborates the branch, and the rewrite is load-bearing. No `\uses{}` change is needed: the step
-  is Krull's correspondence (`thm:krull-galois`), which the proof already uses.
-- Sent back (lcft-90 `request_changes`, item 1).
+  The term-mode `▸` cast is gone. No signature changed, and no `\uses{}` change was needed (the
+  step is Krull's correspondence, `thm:krull-galois`, already in the proof's `\uses`).
+- **Reviewer confirmation at `ff2b416`.** The full gate passes. A scratch copy of the HEAD
+  `Reciprocity.lean` (lakefile options) compiles with rc 0 in 21 s, with only the two lcft-94
+  `declaration uses 'sorry'` notices. `#print axioms` on `mem_universalNormSubgroup_iff`,
+  `localReciprocityMap_eq_one_iff` and the reused lemma gives `[propext, Classical.choice,
+  Quot.sound]`. Negative control at HEAD: with `← hU` dropped from the `rw`, `exact h U` fails at
+  L88 with a type mismatch (`fixedField ↑U.toOpenSubgroup` against `fixedField L.fixingSubgroup`),
+  the failure the `c2983f1` review recorded for the proposed patch. So the scratch elaborates the
+  branch, and the rewrite is load-bearing.
+- **Lesson.** Part II (*Maps out of `Br(K)`*): call the lemma, then move the goal with
+  `rw [← InfiniteGalois.fixedField_fixingSubgroup L, ← hU]`. `mem_universalNormSubgroup_iff` is
+  now the reference use of that form.
 
 **Unscanned debt (a positional `@ValuativeExtension` ascription, lcft-72): retired in revision 4
 `709d3a1`; reviewer-confirmed at the re-review of `709d3a1`.** Found at the post-merge re-review
@@ -556,7 +565,7 @@ only `declaration uses 'sorry'` lines remain.
 The two soft `change`s in `LocalClassFieldTheory.Foundations.GaloisUnitsMap::change::galoisUnitsMap_comp`
 (introduced by `58e7547`) were retired by `3b6ee2a`; see the lcft-15 re-review log entry.
 
-Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge); on the lcft-36 branch 34 at `205563b`; 36 at `b7ba12e` on the lcft-25 branch, 34 at the lcft-25 × lcft-52 merge, 31 at the lcft-25 × lcft-35 merge, 29 at the lcft-25 × lcft-36 merge; 12 at `5cd1219`, the lcft-70 × lcft-59 merge; 4 at `7b44d1c` (lcft-80); 2 at `c2983f1` on the lcft-90 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
+Not debt, though it looks like a seam: `@[instance_reducible]` on `LocalField.valuativeRelOfFinite` is Mathlib's standard tag for a `def` of class type used through `letI` (e.g. `UniformSpace.ofFun`). The scanner does not count it, and that is correct. The gate's "standard-linter notices" (95 at `a4f39be`, 94 at `3b6ee2a` and `69f0a77`, 89 at `f532524` and `92fc565`, 88 at `87b56ea`, 90 at `5d9571b`/`8285f7a`, 84 at `bd13775`, 85 at `2bdd2c6`, 87 at `1347c05`, 82 at the lcft-50 × lcft-11 merge, 81 at `68f3fa8`, 83 at `b7f7f9a` on the lcft-34 branch, 81 at `b6ba42b`, 80 at `8db428b`, 78 at `8c95b25` on the lcft-13 branch, 77 at `e6faafd`, 88 at `db02880`, 83 at `fc9bba6` on the lcft-32 branch, 80 at the lcft-32 × lcft-34 merge, 76 at `7dcbdf4` (lcft-32 × lcft-13 merge), 76 at `79466a9` on the lcft-10 branch, 73 at `4b17706` after the seventh lcft-10 merge, 72 at `dd8eb1a` (lcft-32 × lcft-10 merge), 71 at `c1464cc` on the lcft-30 branch, 70 at the lcft-30 × lcft-32 merge; on the lcft-51 branch 89 at `92fc565`/`cd1deda`, 88 at `fb7bcba`, 83 at `993fcec`, 81 at `80f350d`, 80 at `e15d210`, 79 at `4370aec`, 76 at the lcft-13 merge, 71 at `9b15ec8` (lcft-51 × lcft-32 merge), 69 at the lcft-51 × lcft-30 merge; on the lcft-20 branch 80 at `8db428b`, `25baa20` and `5de9f8b`, 79 at `e97044c`, 78 at `f870708`, 75 at `e75d673`, 71 at `be0aa4d`, 70 at `b3e6382`, 68 at the lcft-20 × lcft-30 merge, 67 at `28ba111` (lcft-20 × lcft-51 merge); 64 at `ad20ec5` on the lcft-16 branch; 63 at `471022f` on the lcft-60 branch; 54 at `2c0c98f` on the lcft-21 branch, 53 at `d65f57b` (lcft-21 × lcft-31 merge), 51 at `03bd7fb` (lcft-21 × lcft-17 merge); 46 at `6b88aff` on the lcft-22 branch, 44 at `a16597c` on the lcft-24 branch; on the lcft-52 branch 80 at `17a71f6`, 71 at the lcft-52 × lcft-32 merge, 69 at the lcft-52 × lcft-30 merge, 68 at the lcft-52 × lcft-51 merge, 66 at `fcd3c6b` (lcft-52 × lcft-20 merge), 63 at `a22d948` (lcft-52 × lcft-16 merge); 62 at the lcft-52 × lcft-60 merge, 56 at the lcft-52 × lcft-12 merge, 53 at `868f841` (lcft-52 × lcft-17 merge), 45 at the lcft-52 × lcft-22 merge, 41 at `270dbc8` (lcft-52 × lcft-23 merge), 39 at the lcft-52 × lcft-24 merge; on the lcft-35 branch 43 at `2ce2add`, 39 at `22eb3aa`, 37 at `ee7995e` (lcft-35 × lcft-24 merge), 36 at `a3dda6e` (lcft-35 × lcft-52 merge); on the lcft-36 branch 34 at `205563b`; 36 at `b7ba12e` on the lcft-25 branch, 34 at the lcft-25 × lcft-52 merge, 31 at the lcft-25 × lcft-35 merge, 29 at the lcft-25 × lcft-36 merge; 12 at `5cd1219`, the lcft-70 × lcft-59 merge; 4 at `7b44d1c` (lcft-80); 2 at `c2983f1` and `ff2b416` on the lcft-90 branch) are all `declaration uses 'sorry'`, the frontier's echo. They are not linter debt.
 At `30c09a5` (lcft-13) the own-module `warning:` lines were likewise all `declaration uses 'sorry'`.
 
 **What earns a place here.** Only things that would change what someone does next time: a rule, a
@@ -1385,7 +1394,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   - Do not re-build its witness (`{ toSubgroup := E.fixingSubgroup, isOpen' := …, isNormal' :=
     (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }`) inline. An earlier version of this note gave
     only that literal, and lcft-90 re-built it in `mem_universalNormSubgroup_iff` (sent back at the
-    `c2983f1` review).
+    `c2983f1` review). The revision `ff2b416` replaced it with the `rw` form above, so that
+    lemma's `⇐` branch (`Reciprocity.lean`) is now the reference use. The other callers are
+    `brauer_split_unramified` (`InvariantMap/Basic.lean`) and `brauerInv_surjective`
+    (`Reciprocity.lean`).
 
   Likewise, `F_{U ⊓ V} = F_U ⊔ F_V` for open `U, V` is `SeparableClosure.fixedField_inf` (same
   file). Its proof rewrites `InfiniteGalois.fixedField_fixingSubgroup (F_U ⊔ F_V)` by
@@ -9315,6 +9327,102 @@ key, and 3 `removable:false` keys covering 4 sites. No site is in `Reciprocity`.
 unscanned +1 (open). **Frontier:** 4 → 2 (−2, both lcft-90 sorries; the two left are
 lcft-94's). `annotations.json`: unchanged.
 
+### 2026-11-01 — task lcft-90-local-reciprocity (re-review of `ff2b416`; verdict approve)
+
+**Scope.** The head `ff2b416` is the worker's revision. It sits on the reviewer's ledger commit
+`b2de659`, which sits on the worker's `c2983f1`, on `main@8ff8568`. `main` has not moved, so the
+merge is a fast-forward. The `c2983f1` review sent back two items, each with a verified fix.
+- `git diff b2de659 ff2b416` touches exactly three files (+8/−6). They are `Reciprocity.lean`
+  (the `⇐` branch of `mem_universalNormSubgroup_iff`, 6 → 4 lines, now L85–88), `content.tex`
+  (the Krull citation in the proof of `thm:local-reciprocity-ker`, L1717) and the task file (a
+  4-line revision note). The worker left the signatures, `annotations.json`, `SUMMARY.md`, the
+  baseline and this ledger untouched.
+- Against `main`, the branch changes exactly `Reciprocity.lean` (+127/−4), `content.tex`
+  (+28/−5), `SUMMARY.md`, the baseline (4 → 2), the task file and this ledger.
+
+**Gate.** Re-run in full on `ff2b416`, detached because it outlasts the tool limit:
+`LOCAL-CFT GATE PASS`, exit 0, in 11 min 38 s (log start 01:08:02, last write 01:19:40).
+- Build green (5163 jobs). `Reciprocity` was replayed with only the two lcft-94 notices, now at
+  L763 and L768 (L765/L770 at `c2983f1`; the file is two lines shorter). Census 2 ≤ baseline 2;
+  the dashboard is fresh and agrees (2); aggregator OK.
+- `AXIOM SWEEP PASS — 768 project decls scanned, 2 use sorryAx`: `universalNormSubgroup_eq_bot`
+  and `localReciprocityMap_injective`, both lcft-94's. Anchoring and naming OK; 2 own-module
+  notices.
+- `generate.py` leaves `SUMMARY.md` byte-identical and the worktree clean (`index.html` is
+  git-ignored).
+
+**Patch verification** (scratch copies in `/tmp`, lakefile options, run one after another and
+after the sweep had started).
+- The HEAD copy of `Reciprocity.lean` compiles with rc 0 in 21 s, with only the two lcft-94
+  notices. `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for:
+  - all nine lcft-90 declarations (`localReciprocityMap`, `localReciprocityMap_apply`,
+    `denseRange_localReciprocityMap`, `universalNormSubgroup`, `mem_universalNormSubgroup_iff`,
+    `coe_layerNorm_quotientUnitsHom`, `mem_normImage_unitsRep_iff`,
+    `localReciprocityMap_eq_one_iff` and `tateNakayamaDuality`);
+  - `formationModule`, `isClassFormation` and the newly reused
+    `exists_openNormalSubgroup_coe_eq`.
+
+  `#check` shows the six theorem signatures unchanged from `c2983f1`.
+- Negative control at HEAD: with `← hU` dropped from the `rw`, the copy fails (rc 1) at L88
+  (`exact h U`) with a type mismatch, `fixedField ↑U.toOpenSubgroup` against
+  `fixedField L.fixingSubgroup`. So the scratch elaborates the branch, and the rewrite is
+  load-bearing.
+
+**Blueprint build** (Part I §3). Copies of `blueprint/src` at `ff2b416` and at `main@8ff8568`,
+each in its own parent directory, built with
+`latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`:
+- both exit 0 with 27 pages;
+- neither final `print.log` has an undefined control sequence, reference or citation, so the new
+  `\ref{thm:krull-galois}` resolves;
+- both have 13 warning lines (`grep -ci warning`), identical up to input-line numbers: the
+  cosmetic `OMS/cmtt` substitutions and hyperref PDF-string tokens.
+
+**Checks.**
+- Faithfulness: PASS. The revision changes no statement (`#check` above). The new citation is
+  right. `thm:krull-galois` (closed subgroups ↔ intermediate fields, normal ↔ Galois, open ↔
+  finite) gives the converse step, `L = F_{Fix(L)}` with `Fix(L)` open and normal.
+  `thm:open-subgroup-fixed-field` gives the forward step (`F_U` finite, and Galois for normal
+  `U`). The whole branch was re-read against its nodes, not just the delta. The two proved
+  statements and the four helpers are as recorded at `c2983f1`, and all five `\leanok`s stay
+  earned (axioms above).
+- Stack, copying: PASS, unchanged. The proofs specialise CFT_clean's `rec_denseRange`
+  (`Dense (range (recMul fm))`) and `rec_ker` (`rec fm x = 0 ↔ ↑x ∈ universalNorms A`, with
+  `mem_universalNorms` as `∀ U, ↑x ∈ normImage A U`). Neither carries extra hypotheses. A
+  grep of the Lean tree and `content.tex` for Lubin–Tate, formal groups and kbuzzard finds only
+  the blueprint's own disclaimer (`content.tex` L44, "We never use Lubin--Tate theory").
+- Genuineness: PASS. The branch now *uses* `exists_openNormalSubgroup_coe_eq` (axiom-clean)
+  instead of re-building it.
+- Quality: PASS. Both items were applied verbatim, and the `▸` is gone. `git diff --check` is
+  clean, and the longest line is 100 codepoints (L36, pre-existing scaffold). The branch adds no
+  `change`, `convert`, `erw`, `set_option` or seam.
+- **Correction to the `c2983f1` entry.** It says every `simp` is a `simp only` with an explicit
+  list. That is not quite true. `mem_normImage_unitsRep_iff` has one bare `by simp` (L156). It
+  closes the side goal `(unitsRepInvariantsEquiv K).symm (ofMul (toMul (unitsRepInvariantsEquiv
+  K v))) = v` of the opening `obtain`. It is terminal, so it is within the bar and not requested.
+- Task file: valid YAML, `status: complete`; the revision note matches the diff.
+
+**Annotation audit** (on `ff2b416`): 20 soft sites under 15 keys, no unannotated site, no orphan
+key, and 3 `removable:false` keys covering 4 sites. No site is in `Reciprocity`.
+`annotations.json` needs no change. CFT_clean's ledger (`/tmp/reshape-proof/TechDebt.md`, last
+commit `9e25e90e9`) is unchanged since the last sync, and its marker classes are the ones
+mirrored above.
+
+**Harness note.** `blueprint/src/latexmkrc` sets `$out_dir = '../print'`, so `print.log` is
+written to `../print/`, not beside `print.tex`. If two copies share a parent directory, they also
+share one output directory. The first attempt at this review read a non-existent
+`print.log`. Build each copy as `<dir>/src` and read `<dir>/print/print.log`. The Part IV
+"compile the PDF blueprint in the gate" recipe now says so.
+
+**Lesson.** The convergence note worked again, as it did at lcft-72 revision 4. The `c2983f1`
+entry pinned the replacement, the citation fix and the negative control, and this round closed
+both items with no new findings.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). **Removed:** the unscanned
+re-built-witness item (retired in `ff2b416`, reviewer-confirmed). **Net delta vs
+`main@8ff8568`:** strict 0 → 0, soft 20 → 20, unscanned 0 (+1 opened at `c2983f1`, −1 retired at
+`ff2b416`). **Frontier:** 4 → 2 (−2, both lcft-90 sorries; the two left are lcft-94's).
+`annotations.json`: unchanged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -9476,10 +9584,15 @@ other Mathlib users, not a PR of one of our theorems.*
 ### Repo-internal follow-up (not Mathlib): compile the PDF blueprint in the gate *(lcft-80 review)*
 
 - **Change.** Add a step to `scripts/local-cft-gate.sh` after step (4):
-  - copy `blueprint/src` to a `mktemp -d` directory, so the build output never touches the tree;
-  - run `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex` there;
-  - fail on a non-zero exit, or on any `undefined` line in the final `print.log` other than
-    `LaTeX Font Warning: Font shape …`;
+  - copy `blueprint/src` *as a subdirectory* of a `mktemp -d` directory `$T`
+    (`cp -r blueprint/src "$T"`, giving `$T/src`), so the build output never touches the tree;
+  - run `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex` in `$T/src`;
+  - fail on a non-zero exit, or on any `undefined` line in the final `$T/print/print.log` other
+    than `LaTeX Font Warning: Font shape …`. The log is **not** beside `print.tex`:
+    `blueprint/src/latexmkrc` sets `$out_dir = '../print'`. A copy whose files sit directly in
+    `$T` therefore writes to `$(dirname "$T")/print`, which every such run shares. (At the
+    lcft-90 re-review of `ff2b416`, a copy at `/tmp/lcft90r3/bp-head` wrote
+    `/tmp/lcft90r3/print/print.pdf`.)
   - print a notice and skip the step when `latexmk` is not on `PATH`.
 
   Both builds measured at the lcft-80 review took about a second together.
@@ -9508,9 +9621,12 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Why.** All four are facts about `Gal(Kˢᵉᵖ/K)` and the layer bridge for an arbitrary field,
   not about the Brauer group or reciprocity. An upstream PR would put them with the Krull
   correspondence and the bridge. In their current homes they are hard to find: lcft-90 re-built
-  the witness of `exists_openNormalSubgroup_coe_eq` inline.
+  the witness of `exists_openNormalSubgroup_coe_eq` inline (sent back at `c2983f1`, fixed in
+  `ff2b416`). The lemma now has three callers, and only one of them (`brauer_split_unramified`)
+  is in its own module. The other two, `brauerInv_surjective` and
+  `mem_universalNormSubgroup_iff`, are in `Reciprocity.lean`.
 - **Retires here.** The two `_root_.` prefixes, and the second `namespace SeparableClosure` block
   in `Reciprocity.lean` together with its duplicate `G_K` local notation.
-- **Status.** Open, not requested. It is cross-node (it moves proved declarations of lcft-93 and
-  lcft-90), and the task protocol puts a helper directly above its first user, so it needs its
-  own task.
+- **Status.** Open, not requested (re-confirmed at the lcft-90 re-review of `ff2b416`). It is
+  cross-node (it moves proved declarations of lcft-93 and lcft-90), and the task protocol puts a
+  helper directly above its first user, so it needs its own task.
