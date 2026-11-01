@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u15-soft-units-cohomology
 title: "Soft debt (Track A): UnitsCohomology.Basic, the five change sites"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -403,3 +403,30 @@ notes: |
   `norm_units_surjective` (superset 58 -> 43 constants, 15 removed, none added) and the five
   new theorems; every other row identical. Probe costs: 7-8 s (seamprobe), 20-30 s (the
   auxiliary-row wrapper), 55-90 s per superset run.
+
+  Measured alternatives for (a)/(c), not taken (scratch files under /tmp): (1) the natural
+  `_apply` lemma (`h.unitsFiltrationGradedSuccHom K L i hi x = h.unitsFiltrationGradedSuccFun K
+  L i x`, instance search's path): `rw` does not find the pattern in the obligation (the
+  lcft-u0 measurement, reproduced). (2) The same lemma stated at the obligation's
+  `Submodule.module` path but heterogeneous (RHS in `𝒪[L] ⧸ 𝓂[L]`): `rw` fires, and the next
+  `Ideal.Quotient.eq_zero_iff_mem` then fails ("did not find … `Ideal.Quotient.mk ?I ?a = 0`"),
+  because the `Eq` and the `0` stay at the carrier `↑(Rep.ofAlgebraAut …)`; hence the carrier
+  equivalence. (3) Re-typing the hom for `subquotientEquivOfSurjective` by
+  `(h.unitsFiltrationGradedSuccHom K L i hi).restrictScalars ℤ`: does not elaborate ("failed to
+  synthesize `LinearMap.CompatibleSMul ↥(unitsFiltration K L i).toSubmodule ↑(Rep.ofAlgebraAut
+  …) ℤ ℤ`"); a hand-written `LinearMap.mk` with a `map_smul'` proof would change how the iso is
+  built for no gain.
+
+  For dependents: lcft-u37 (namespace hygiene) finds three new `_root_` declarations in
+  `UnitsCohomology/Basic.lean` (`Rep.ofAlgebraAutAddEquiv`,
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`, `Subrepresentation.coe_toRepresentation_apply`;
+  the file's existing `_root_` style). lcft-u35 is unaffected (its declaration was not touched).
+  Mathlib candidates for lcft-u41/u44: `Subrepresentation.coe_toRepresentation_apply`, and a
+  carrier equivalence for `Rep.ofDistribMulAction`/`Rep.ofAlgebraAut` next to Mathlib's
+  `Rep.toAdditive`.
+
+  Validation on 49e4e38 (Lean, dashboard and annotations as in the final commit, which edits
+  only this file): `lake build` green (5168 jobs, no warning from the project's modules);
+  `python3 dashboard/generate.py` (sorries 0, strict 0, soft 15); `python3
+  scripts/sorry_census.py --set-baseline` (stays 0); `bash scripts/local-cft-gate.sh`: LOCAL-CFT
+  GATE PASS (axiom sweep: 933 project decls, 0 sorryAx). Status complete.
