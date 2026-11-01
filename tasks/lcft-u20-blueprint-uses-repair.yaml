@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u20-blueprint-uses-repair
 title: "Blueprint (Track B): repair the 23 pre-existing unreachable uses-edge pairs in content.tex"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -189,3 +189,153 @@ notes: |
   `InvariantMap/Basic.lean` L805 and L815 (`exists_openNormalSubgroup_coe_eq`, `fixedField_inf`,
   thm:brauer-split). `Unramified/Basic.lean` L96 (`finite_integer_quotient_maximalIdeal`) has
   none. A comment edit rebuilds the module and its dependents, so the build is no longer cached.
+
+  Worker session 1 (2026-11-01) on main 3be5401 (Lean and blueprint as on c37a384). Status
+  complete: acceptance 1-4 hold on the final commit. Commits: 6f15582 (the walk script),
+  223f407 (the repair as filed: 3 re-anchorings, 11 edges, 4 comment lines), bb758f5 (five
+  more edges that only the deep walk sees; separable, see "Beyond the filed repair"), and this
+  file.
+
+  The walk. Committed as scripts/blueprint_uses_walk.py (stdlib only, not a `module`, under
+  scripts/, NOT wired into the gate). It parses content.tex into label -> (\lean{}, statement
+  \uses, proof \uses), checks labels, acyclicity and doubly anchored names, writes a plain probe
+  importing the root to a temp dir and runs it with `lake env lean` and the lakefile
+  [leanOptions] (about 6 s on the built tree). The probe dumps, under withoutExporting and from
+  env.checked with value? (allowOpaque := true), the constants that each of the 924 project
+  constants' type and value mention; the walks are Python over that dump. Default = the
+  reviewer's Part II whole-blueprint walk: for each \lean{} name, recurse only into names that
+  extend it; owner = strip `_private.<module>.0.`, cut at the first `_` component, then the
+  longest anchored dotted prefix (this prefix rule is what makes `X.eq_1`, `X.congr_simp`,
+  `X.instFoo` count for X's node; without it the counts come out 551/705/495/55/125). It
+  reproduces the baseline exactly. It marks aux-cache artifacts (every carrier a foreign
+  `_proof_i`/`_simp_i`/`match_i`), tests each pair for an inverted anchor (reverse path),
+  prints the carriers with their level (type / def-body / proof) and a placement suggestion,
+  and exits 1 if a non-artifact pair remains. `--deep` adds the deep walk (below), `--decl N`
+  prints one name's hits, `--dump`/`--from-dump` keep or reuse the probe output (reuse only
+  while the Lean side is unchanged). Usage for later tasks (lcft-u32, u34, u35, u37, Track A):
+  `lake build && python3 scripts/blueprint_uses_walk.py --deep` must print BLUEPRINT USES WALK
+  PASS.
+
+  Acceptance 1 (the walk; fresh probe on the rebuilt tree at 223f407 and bb758f5; the probe
+  dump is identical to the baseline dump, as the Lean edits are comments). Reviewer walk, edge
+  classes baseline -> final: same-node 582 -> 576, direct 717 -> 738, reachable-only
+  508 -> 518, unreachable 55 -> 30, unanchored 69 -> 69 (1931 edges both). Unreachable node
+  pairs 23 -> 6, exactly the six documented aux-cache artifacts (the 30 remaining unreachable
+  edges are theirs); no cycle; no undefined label; 135 nodes, 132 with \lean{}, 432 names
+  (unchanged); no name anchored twice. bb758f5 leaves these counts unchanged.
+  Accounting reproduced: 17 declaration-level pairs = 3 inverted + 14 addable. Walk re-run after
+  each re-anchoring alone (from the baseline graph, no edges added): (a) alone: 23 -> 19 pairs,
+  (b) alone: 23 -> 22, (c) alone: 23 -> 22; none adds a pair. (a) and (b) retire the 3 inverted
+  pairs and 2 addable ones (12 rows left); (c) replaces the local-reciprocity-ker row, so 11
+  edges were added.
+
+  Re-anchorings (each moved \lean{} entry's `-- blueprint:` comment names the new node; checked
+  with grep -n -B2):
+  (a) LocalField.finite_integer_quotient_maximalIdeal: def:frobenius -> thm:isUnramified-iff.
+      Users (deep walk): def:frobenius, thm:frobenius-generator, thm:gal-residue-bijective,
+      thm:unramified-splitting-field, thm:unramified-of-degree, thm:unramified-compositum,
+      thm:units-cohomologically-trivial; all reach the new node. Body: only
+      IsNonarchimedeanLocalField (def:local-field, reached). Comment line added (the optional
+      one): Unramified/Basic.lean L96, so the file's later lines move down by one.
+  (b) SeparableClosure.exists_units_fixedField_eq: thm:layer-coeff-iso -> def:units-rep
+      (Layers.lean L104). Users: thm:layer-coeff-iso, thm:units-invariants. Its body mentions
+      no anchored constant, project or upstream, so the walk does not decide: def:units-rep and
+      thm:krull-galois give the same pair list (they differ only by 2 edges, direct 738 vs 736).
+      Tie-break for def:units-rep: it is the project node of the lemma's own module (beside
+      `unitsRep`, whose carrier the lemma is about), while thm:krull-galois lists only Mathlib's
+      `InfiniteGalois.isOpen_iff_finite`, and no node mixes project and upstream names. (The
+      earliest user node thm:units-invariants, which Part II's "earliest node whose declarations
+      use it" rule would pick, also walks clean; not taken, as the task names the two LCAs.)
+  (c) SeparableClosure.exists_openNormalSubgroup_coe_eq and SeparableClosure.fixedField_inf:
+      thm:brauer-split -> thm:open-subgroup-fixed-field (InvariantMap/Basic.lean L805, L815).
+      Users: thm:brauer-split, thm:brauer-iso, thm:local-reciprocity-ker (all reach it). Bodies:
+      only krullTopology (def:galois-group, reached). No new pair, no cycle.
+
+  Edges added in 223f407 (statement \uses when a carrier occurs in a declaration's type or a
+  def body, proof \uses otherwise; the script's suggestion agrees with every row):
+  - statement: def:integer-units-rep, def:units-filtration and thm:valuation-ses ->
+    thm:integer-isInvariant; thm:units-filtration-graded -> thm:complete-filtration
+    (`subquotientRep` in the types of the two graded isos); def:inv -> thm:gal-max-unramified
+    (the carrier is in a theorem's proof, but def:inv has no proof environment, and adding one
+    would change non-list lines);
+  - proof: thm:herbrand-units -> thm:integer-isInvariant (a new `\uses{}` line in its existing
+    proof, which had none); thm:brauer-iso -> thm:gal-max-unramified; thm:brauer-split ->
+    thm:gal-max-unramified, def:inv, thm:layer-coeff-iso-inf-res;
+    thm:units-cohomologically-trivial -> thm:exists-tateTrivial-units-subgroup.
+
+  The six aux-cache artifacts, re-confirmed artifact-only (every carrier is another
+  declaration's `_proof_i`, and each is a generic instance proof):
+  def:layer-galois-equiv -> thm:units-invariants (layerMulEquiv: unitsRepInvariantsEquiv._proof_4
+  `SubsemiringClass (IntermediateField K (AlgebraicClosure K)) _`, ._proof_5
+  `IsScalarTower K K (AlgebraicClosure K)`, unitsRepInvariantsEquivFixedField._proof_7
+  `SubsemiringClass (IntermediateField K Kˢᵉᵖ) Kˢᵉᵖ`); thm:open-subgroup-fixed-field ->
+  thm:units-invariants (fixedFieldAlgebra: the same three and unitsRepInvariantsEquivFixedField
+  ._proof_8 `IsScalarTower K K Kˢᵉᵖ`); def:tate-nakayama-duality -> def:local-reciprocity
+  (localReciprocityMap._proof_1/5/6/8/9: SubsemiringClass, IsScalarTower K K K̄,
+  IsTopologicalGroup / CompactSpace / TotallyDisconnectedSpace of Gal(Kˢᵉᵖ/K));
+  def:universal-norm-subgroup -> def:local-reciprocity (._proof_1/2/5; _2 is IsScalarTower
+  K K K); thm:brauer-iso -> def:local-reciprocity (brauerAddEquiv, brauerLayerInv,
+  brauerInvCocone, brauerInv: ._proof_1/5/6/8); thm:brauer-iso -> def:universal-norm-subgroup
+  (brauerLayerInv: universalNormSubgroup._proof_4/8/9, IsScalarTower K K _). The Part IV entry's
+  `localReciprocityMap._proof_1/2/5/6` is this list without _8/_9.
+
+  Beyond the filed repair (bb758f5; revert that commit alone if the repair should stay exactly
+  as filed: it changes 4 \uses lines and adds 1). The reviewer walk does not look inside
+  unanchored helpers or `_private` auxiliaries (in an importing probe the Part II recursion
+  into "same-file internal names" never fires) and ignores the upstream (Mathlib / CFT_clean)
+  names that the blueprint anchors. The deep walk (`--deep`) walks every node-owned constant
+  (4137 edges), through unanchored helpers and their auxiliaries and, flagged as artifacts,
+  through foreign auxiliaries, and classifies upstream anchors too. On the repaired graph it
+  found five more real pairs, none inverted; each edge was added:
+  - thm:exists-tateTrivial-units-subgroup (proof) -> thm:additive-trivial:
+    exists_tateTrivial_unitsSubgroup uses IsGalois.normalBasis_equivFun_smul through the
+    unanchored helpers normalBasisLatticeCoord_algEquiv and algEquiv_mem_normalBasisLattice
+    (the project-constant pair the reviewer walk cannot see);
+  - def:units-rep (statement) -> def:galois-units-rep: `unitsRep := Rep.ofAlgebraAutOnUnits`;
+  - def:tate-nakayama-duality (statement) -> def:brauer-group: ContinuousCohomology.tateProfinite
+    in the type of tateNakayamaDuality;
+  - thm:gal-max-unramified (statement) -> def:galois-group: krullTopology in the types of
+    galMaximalUnramifiedEquivZHat, zHatToGalMaximalUnramified and 5 more;
+  - thm:h2-int-hom (statement; a new `\uses{}` line, the node had none) -> def:cyclic-target:
+    ClassFieldTheory.QModZ in the type of H2TrivialIntAddEquiv.
+  Deep walk, baseline -> 223f407 -> bb758f5: pairs 30 (22 real) -> 13 (5 real) -> 8 (0 real).
+  The 8 are the six above plus two deep-only artifacts into def:units-rep (from
+  def:layer-galois-equiv and thm:open-subgroup-fixed-field, carried by
+  unitsRepInvariantsEquiv._proof_5 -> unitsRep._proof_1 `IsScalarTower K K K`). Final deep edge
+  classes: same-node 565, direct 979, reachable-only 1230, unreachable 0, unanchored 106;
+  through auxiliaries: same-node 870, direct 207, reachable-only 80, unreachable 100 (all in
+  the 8 artifact pairs).
+
+  Acceptance 2 (PDF): blueprint/src copied into a fresh `mktemp -d`, `latexmk -pdf
+  -interaction=nonstopmode -halt-on-error print.tex` in $T/src: exit 0, 32 pages; the final
+  $T/print/print.log has 0 "Undefined control sequence" and no undefined reference. Positive
+  control on a copy: a bogus label in one \uses gives "There were undefined references". The
+  copies were deleted; nothing landed in the tree.
+  Acceptance 3 (diff hygiene, B = merge-base main HEAD = 3be5401): every changed line of
+  `git diff $B -- blueprint/src/content.tex` is a \uses{}/\lean{} line or a continuation line of
+  one (two continuation lines: the deleted brauer-split \lean line, the exists-tateTrivial proof
+  \uses line); no statement, prose, \label or \leanok changed; \leanok count 209 before and
+  after. `git diff $B -- '*.lean'`: the three re-anchored comment lines (Layers.lean L104
+  -> def:units-rep; InvariantMap/Basic.lean L805, L815 -> thm:open-subgroup-fixed-field) and the
+  added `-- blueprint: thm:isUnramified-iff` (Unramified/Basic.lean L96); nothing else.
+  Acceptance 4: lake build "Build completed successfully (5168 jobs)" (Lake rebuilt only the
+  three edited modules, not their dependents: a comment edit does not change the imported
+  interface); dashboard/generate.py leaves SUMMARY.md byte-identical (0 sorries, strict 0);
+  `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (axiom sweep 924 project decls,
+  0 sorryAx; census 0 <= 0; 0 own-module linter notices).
+
+  Proposal (operator decision; the gate is unchanged): add `python3
+  scripts/blueprint_uses_walk.py --deep` to scripts/local-cft-gate.sh after the build step. It
+  takes about 6 s on the built tree and fails on a real unreachable pair, a cycle, an undefined
+  \uses label or a doubly anchored name, so a cross-node use would have to bring its \uses edge
+  in the same change. Caveat: the artifact rule relies on Lean's auxiliary naming (`_proof_i`,
+  `_simp_i`, `match_i`); a new artifact shape would show up as a real pair with its carrier
+  printed, to be triaged by hand.
+
+  Observation (pre-existing, out of scope, nothing changed): 16 of the 371 `-- blueprint:`
+  comments (at bb758f5) sit above helpers that no \lean{} list names: InvariantMap/Unramified.lean
+  L33, L50, L61, L72, L133 (def:inv-unramified) and Unramified/Basic.lean L114, L124, L134,
+  L150, L172, L182, L228, L239, L248, L278 (thm:unramified-splitting-field), L258
+  (thm:unramified-isGalois). Every other comment names the node whose \lean{} list holds its
+  declaration. The deep walk treats those helpers as unanchored and checks their dependencies
+  against every user; anchoring them, or dropping the comments, is a separate decision.
