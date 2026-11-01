@@ -244,8 +244,8 @@ theorem containsNormSubgroup_of_forall_index_prime
     exact hℓ.one_lt.ne hrel
   have := Subgroup.finiteIndex_of_le hHH₁.le
   -- by induction, `N_{L/K}(Lˣ) ≤ H₁` for some finite separable `L / K`
-  obtain ⟨L, _, _, hfin, hsep, hle⟩ := ih H₁.index (hn ▸ Subgroup.index_strictAnti hHH₁) H₁
-    (Subgroup.isOpen_mono hHH₁.le hH) this rfl
+  obtain ⟨L, _, _, hfin, hsep, hle⟩ := ih H₁.index ((Subgroup.index_strictAnti hHH₁).trans_eq hn)
+    H₁ (Subgroup.isOpen_mono hHH₁.le hH) this rfl
   let := valuativeRelOfFinite K L
   let := ValuativeRel.topologicalSpace L
   have := isNonarchimedeanLocalField_of_finite K L
@@ -265,8 +265,7 @@ theorem containsNormSubgroup_of_forall_index_prime
   · -- `H' = Lˣ`, i.e. `N_{L/K}(Lˣ) ≤ H`
     refine ⟨L, _, _, hfin, hsep, ?_⟩
     rintro _ ⟨x, rfl⟩
-    have hx : x ∈ H' := (Subgroup.index_eq_one.1 h1).symm ▸ Subgroup.mem_top x
-    exact hx
+    exact eq_top_iff.1 (Subgroup.index_eq_one.1 h1) (Subgroup.mem_top x)
   · -- `H'` has prime index: it contains a norm subgroup of `L`; base change to `K`
     exact ContainsNormSubgroup.of_comap_norm (h L H' hH' (hp ▸ hℓ))
 

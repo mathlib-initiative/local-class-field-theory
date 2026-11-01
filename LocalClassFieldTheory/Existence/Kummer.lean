@@ -9,26 +9,28 @@ public import LocalClassFieldTheory.Existence.NormSubgroup
 public import LocalClassFieldTheory.UnitsCohomology.Basic
 public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.GroupTheory.FiniteAbelian.Duality
-public import Mathlib.RingTheory.Henselian
 
 /-!
 # Kummer theory for the local existence theorem
 
 Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the Kummer step).
 
-For `n` invertible in a local field `K`:
+* `IsAdicComplete.exists_eq_add_mul_eval`: if `R` is `I`-adically complete and `c ∈ I`, then
+  `y = t + c h(y)` has a solution for every `h ∈ R[X]` (a Hensel lemma with no monic polynomial).
+
+For `n ≠ 0` in a local field `K`:
 
 * `LocalField.exists_forall_exists_pow_eq`: Hensel's lemma makes the units close to `1` into
   `n`-th powers;
 * `LocalField.finiteIndex_range_powMonoidHom`: hence `Kˣⁿ` has finite index in `Kˣ`.
 
-For a field `K` containing the `n`-th roots of unity:
+For `n ≠ 0` in a field `K`:
 
 * `exists_isGalois_forall_exists_pow_eq`: if `Kˣ / Kˣⁿ` is finite, some finite Galois `L / K`
   contains an `n`-th root of every element of `K`;
-* `IsGalois.ker_le_range_powMonoidHom`: Kummer theory in counting form — for such `L`, every
-  surjection `Kˣ → Gal(L/K)ᵃᵇ` has kernel inside `Kˣⁿ`. With the norm residue isomorphism this
-  gives `N_{L/K}(Lˣ) ≤ Kˣⁿ`.
+* `IsGalois.ker_le_range_powMonoidHom`: Kummer theory in counting form — if moreover `K` contains
+  the `n`-th roots of unity, then for such `L` every surjection `Kˣ → Gal(L/K)ᵃᵇ` has kernel
+  inside `Kˣⁿ`. With the norm residue isomorphism this gives `N_{L/K}(Lˣ) ≤ Kˣⁿ`.
 -/
 
 @[expose] public section
@@ -145,7 +147,7 @@ theorem ker_le_range_powMonoidHom {K L : Type*} [Field K] [Field L] [Algebra K L
     (Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero)
       (Subgroup.index_dvd_of_le le_sup_right))
   have hPS : P = S := Subgroup.eq_of_index_dvd_index le_sup_right hindex.dvd
-  exact hPS ▸ le_sup_left
+  exact le_sup_left.trans hPS.ge
 
 end IsGalois
 
