@@ -7,6 +7,7 @@ depends_on:
   - lcft-37-norm-units-surjective
   - lcft-90-local-reciprocity
   - lcft-91-finite-local-reciprocity
+  - lcft-95-local-existence
 summary: >
   Ratchet down the universal-norms sorries (off the critical path).
 description: |
@@ -68,3 +69,52 @@ description: |
 notes: |
   Filed by lcft-02-nodetasks (2026-10-30) from the committed blueprint DAG + scaffold. Sorry count
   at filing: 2. No worker session yet.
+  Worker session (2026-11-01, on main f8d1138; dependencies lcft-37, lcft-90 and lcft-91 landed):
+  BOTH LISTED TEXTUAL SORRIES REMOVED, statements untouched. Census 2 -> 1; baseline 1. The two decls
+  are NOT yet axiom-clean: they rest on one new anchored hole, the local existence theorem. So the
+  status stays open, now waiting on lcft-95-local-existence (split out; added to depends_on).
+  Route (the blueprint proof of thm:universal-norms-trivial, rewritten to match):
+  1. localReciprocityMap_injective: injective_iff_map_eq_one + localReciprocityMap_eq_one_iff
+     (kernel = universal norms) + universalNormSubgroup_eq_bot.
+  2. universalNormSubgroup_eq_bot: let x ∈ N(K), x ≠ 1. The new lemma (proved) gives an open
+     finite-index H ≤ Kˣ with x ∉ H. The new existence-theorem node (sorried) gives H ⊇ N_{L/K}(Lˣ)
+     for some finite Galois L ⊆ Kˢᵉᵖ. That norm group contains x by definition of N(K). Contradiction.
+  New decls, each placed just above universalNormSubgroup_eq_bot:
+  - LocalField.exists_subgroup_isOpen_finiteIndex_notMem (new node thm:open-finite-index-separate,
+    \leanok on statement and proof). #print axioms: [propext, Classical.choice, Quot.sound].
+    A subgroup containing a ball {y | v(y - 1) < γ}, γ ≠ 0, is open (IsValuativeTopology.hasBasis_nhds'
+    + Units.continuous_val + Subgroup.isOpen_of_mem_nhds). If v_K(x) ≠ 0, H = ker(Kˣ → ℤ/(|v_K x|+1)).
+    If v_K(x) = 0, H = ker(Kˣ → 𝒪ˣ → (𝒪/𝓂ᵐ)ˣ), y ↦ y·π^{-v_K y} (π = uniformizerUnit K). m comes
+    from Krull (Ideal.iInf_pow_eq_bot_of_isLocalRing). Finite index from Mathlib's instance
+    Finite (𝒪 ⧸ 𝓂 ^ m) + Subgroup.finiteIndex_ker. The ball v(y - 1) < v(ϖ)ᵐ lies in H by
+    Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow.
+  - LocalField.exists_range_units_map_norm_le (new node thm:local-existence, SORRIED, the only hole
+    left in the repository): every open subgroup of finite index H ≤ Kˣ ([H.FiniteIndex]) contains
+    (Units.map (Algebra.norm K : L →* K)).range for some finite Galois L : IntermediateField K
+    (SeparableClosure K). This is the containment half of the classical existence theorem, true in
+    every characteristic. Obstruction: it needs Kummer theory over K(μ_ℓ), with Hensel-finiteness of
+    K'ˣ/K'ˣ^ℓ and multi-generator Kummer duality; base change of norm groups along towers; reduction
+    to prime index; and, in characteristic p, Artin–Schreier theory with Schmid's residue formula.
+    None of these is in Mathlib or CFT_clean: Mathlib's FieldTheory/KummerExtension has only cyclic
+    K(ⁿ√a), and its docstring lists Artin–Schreier as a TODO. The blueprint proof env gives the
+    4-step sketch. lcft-95 owns expanding it into a sub-graph and proving it.
+  Why not the old sketch's ⋂ₘ (Kˣ)ᵐ = 1: in characteristic p, (Kˣ)^p is closed of infinite index,
+  not open, so the existence theorem does not apply to it. The separation lemma works in every
+  characteristic.
+  Blueprint: new nodes thm:open-finite-index-separate (\leanok) and thm:local-existence (sketch, no
+  \leanok), placed just before thm:universal-norms-trivial. thm:universal-norms-trivial gets a real
+  proof env but no \leanok, as its decls are not axiom-clean yet. Its statement \uses is now only what
+  the statement needs: def:universal-norm-subgroup, def:local-reciprocity. The proof \uses is
+  thm:local-existence, thm:open-finite-index-separate, thm:local-reciprocity-ker.
+  thm:finite-local-reciprocity moves to thm:local-existence's proof (the index count in the Kummer
+  step). thm:norm-units-surjective is no longer on this route. The blueprint PDF (latexmk on a scratch
+  copy, deleted) builds with no undefined references.
+  No new debt: no set_option, erw, change/convert or respectTransparency; dashboard strict 0, soft 20.
+  To finish this task once lcft-95 lands: check #print axioms on both decls, then add \leanok to
+  the statement and proof of thm:universal-norms-trivial.
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 1431ee3). Build green;
+  census 1 <= baseline 1; dashboard fresh and the census agrees (1); aggregator OK; AXIOM SWEEP
+  PASS (772 project decls scanned, 3 use sorryAx: exists_range_units_map_norm_le and its two
+  consumers universalNormSubgroup_eq_bot, localReciprocityMap_injective); anchoring and naming
+  OK. One own-module linter notice: `declaration uses 'sorry'` on exists_range_units_map_norm_le.
+  `tend-task verify tasks` -> valid (with the new lcft-95 file).
