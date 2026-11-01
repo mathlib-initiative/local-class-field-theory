@@ -332,6 +332,12 @@ notes: |
   Gate on c6af4d1 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS
   (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP
   PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK; 0
-  standard-linter notices on our modules). The commit after it adds only this task file, which the
-  gate does not read. Status: complete (the site is retired through the `Additive` instance of
+  standard-linter notices on our modules). The commits after it change only this task file, which
+  the gate does not read. Status: complete (the site is retired through the `Additive` instance of
   `groupCohomology.functor`, CFT_clean's, which was already in scope; no new instance).
+
+  After the gate, main moved to b3b2dbf (lcft-u20: anchor comments, content.tex and a new script;
+  no file in common with this branch since cd61bea). `git merge-tree --write-tree` of this branch
+  with b3b2dbf is conflict-free. On that merged tree (a scratch copy under /tmp), the generator
+  leaves dashboard/SUMMARY.md unchanged (soft 17 in 7 files; 12 keys, no unannotated site, no
+  orphan key).
