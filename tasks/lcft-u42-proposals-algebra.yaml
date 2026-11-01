@@ -103,3 +103,92 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (2026-11-01, on 3be5401, the task's base; local main has since moved to b65f9a6
+  with lcft-u11, u14 and u20, which touch none of the four blocks and none of the declarations
+  measured here). DONE. Rewrote M5, M6, M7 and M9 in place in the template shape. Only
+  TechDebt.md Part IV changed: no Lean, blueprint or dashboard change, the repo-internal follow-ups
+  between M6 and M7 untouched, no new numbered entry, every new body line at most 100 characters.
+  Headings drop the "renumbered from ..." history, which Part III already records (L6575, L6599,
+  L7032).
+
+  Scratch setup (never committed; /tmp/lcft-u42). Each file was compiled with `lake env lean` from
+  the repository root, with the lakefile options plus Mathlib's autoImplicit=false, through a
+  runner that reports lean's exit code. Mathlib pin b5d0cc06: the checkout's local changes are
+  deleted non-Mathlib files only (docs, CI), and every cited Mathlib source is pristine
+  (`git diff --quiet HEAD`). Only 3774 of 8630 Mathlib modules are prebuilt in the shared tree, so
+  `exact?` covers the closure of each scratch's imports and a source grep covers the rest.
+  Private oleans (M6): the target Mathlib.RingTheory.Teichmuller and the four other modules missing
+  from its closure (Mathlib.Algebra.CharP.Pi, Mathlib.Algebra.CharP.Subring,
+  Mathlib.RingTheory.Perfection, Mathlib.LinearAlgebra.SModEq.Pow) were compiled from the pinned
+  sources with Mathlib's own leanOptions (`lean -R <mathlib> -o ...`, 1-5 s each) into
+  /tmp/lcft-u42/olean, a `cp -rs` symlink overlay of the shared build. (Lean resolves `Mathlib.*`
+  from the first search-path entry that has a `Mathlib/` directory, so a partial tree shadows
+  everything.) The build script refuses to write through a symlink, and afterwards the shared tree
+  still lacked all five oleans (checked).
+
+  Per entry (all scratches on 3be5401):
+  - M5, target Mathlib/GroupTheory/ArchimedeanDensely.lean, after exists_pow_lt₀ (L33). Search:
+    exact? fails in M5_exact.lean (imports only the target) on the repository form, the ∀ᶠ form,
+    and both forms of "a ^ n < b for large n". A grep of Mathlib/ for pow_mul_le_one,
+    mul_pow_le_one, exists_pow_mul_le and eventually_pow_lt finds only the unrelated
+    Nat.eventually_pow_lt_factorial_sub. Verified: M5_final.lean (imports only the target, with
+    its `open`s) exit 0, no warning, axioms propext/Classical.choice/Quot.sound. Call site:
+    M5_callsite.lean copies exists_normalBasisLatticeBound with Filter.eventually_atTop.1 at both
+    uses: exit 0, statement equal (rfl).
+  - M6, target Mathlib/RingTheory/Teichmuller.lean; companions in AdicCompletion/Basic.lean and
+    LocalRing/MaximalIdeal/Basic.lean. Findings: Teichmuller.lean already exists at the pin (the
+    task text said "new"); Mathlib's SModEq.pow_add_one (SModEq/Pow.lean) is
+    pow_sub_pow_mem_pow_succ for any ideal; IsLocalRing.maximalIdeal is not in Teichmuller's
+    closure (M6_exact.lean: unknown identifier). Search: exact? fails on all six repository
+    statements in M6_exact_union.lean (imports Teichmuller and Henselian), on
+    Ideal.smodEq_smul_top_iff importing only AdicCompletion.Basic (M6_smodeq_target.lean) or
+    SModEq.Basic with Ideal.Operations (M6_smodeq_ops.lean), and on the unit lemma importing only
+    LocalRing.MaximalIdeal.Basic (M6_unit.lean). A grep of Mathlib/RingTheory/ and
+    Mathlib/LinearAlgebra/SModEq/ for pow_eq_self shapes finds nothing. Ideal.mul_top is an unknown
+    constant importing only SModEq.Basic (M6_smodeq_closure.lean). Verified: M6.lean (imports only
+    Mathlib.RingTheory.Teichmuller, private olean) exit 0, no warning, axioms standard; the
+    companions compile in M9.lean and M6_unit.lean. Collapse claim: M6_collapse.lean (imports only
+    Mathlib.RingTheory.Henselian) proves helper (3) from eq_of_eval_eq_zero_of_not_isUnit_sub
+    without IsDomain, and (5) from HenselianRing.is_henselian for 1 < N, both through (2); (1)
+    has a 2-line proof from notMem_maximalIdeal, with no Henselian content; SModEq.pow_add_one is
+    an unknown constant there. So "the first three collapse" (task text and the old entry) is
+    corrected to the third and fifth. Retirement: M6_callsite.lean (repository plus private
+    Teichmuller) re-proves exists_pow_eq_self_sub_mem and frobenius_apply_of_pow_eq_self with
+    rfl-equal statements; M6_unitsCoh.lean, a non-module copy of all of UnitsCohomology/Basic.lean,
+    compiles with the general companion at its three rewrites. Import cost:
+    `CharP 𝒪[K] p` fails to synthesize in M6_charp_without.lean (root import) and succeeds in
+    M6_charp_with.lean (root plus Teichmuller, through CharP.subring). The local-semiring
+    counterexample (ℕ: 1 + 2 is not a unit) is checked in M6_nat.lean.
+  - M7, target Mathlib/FieldTheory/Separable.lean (section CommRing, beside
+    separable_C_mul_X_pow_add_C_mul_X_add_C). Finding: galois_poly_separable is in
+    Mathlib/FieldTheory/Finite/GaloisField.lean (L57), not in Finite/Basic.lean (task text).
+    Search: exact? fails with and without 1 < N in M7_exact.lean (imports GaloisField, whose
+    closure contains the target); a grep finds only galois_poly_separable. Verified: M7.lean
+    (imports only Separable) and M7_context.lean (inside namespace Polynomial / section CommRing)
+    exit 0, no warning, axioms standard; the 1 < N hypothesis is dropped (cases 0, 1 and m + 2).
+    M7_corollary.lean (imports only GaloisField): the one-line galois_poly_separable has Mathlib's
+    type (rfl). M7_callsite.lean: separable_X_pow_card_pow_sub_X without hq compiles.
+  - M9, target Mathlib/RingTheory/AdicCompletion/Basic.lean, after
+    IsAdicComplete.le_jacobson_bot. Findings: sub_dvd_eval_sub is an unknown constant in both
+    AdicCompletion.Basic's and Henselian's closures (M9_closure.lean, M9_exact.lean), and
+    SModEq.eval replaces it. The Newton proof of IsAdicComplete.henselianRing never uses Monic:
+    M9_nonmonic.lean copies the instance body verbatim into a theorem without that hypothesis
+    (exit 0), and derives M9's existence from it in 3 lines. Search: exact? fails on existence,
+    uniqueness and monic-free Hensel in M9_exact.lean (imports Henselian, whose closure contains
+    the target's); a grep of AdicCompletion/, Henselian.lean and Topology/Algebra/Nonarchimedean/
+    finds no fixed-point lemma. Verified: M9.lean (imports only AdicCompletion.Basic) exit 0, no
+    warning, axioms standard. Call sites: M9_callsite.lean re-proves exists_forall_exists_pow_eq
+    and exists_pow_sub_eq_of_valuation_lt_one with rfl-equal statements (the Artin-Schreier site
+    keeps `(c := y₀ ^ (p - 1))`: without it omega sees an unassigned exponent).
+    M9 -> M6: M6_from_M9.lean (imports Teichmuller) derives Hensel for any f from M9 by the
+    Newton rescaling (20 lines) and M6's existence from that (9 lines). The task's "M6's
+    Teichmüller iteration is M9 for one h" is not literally true (X ^ N = t + c h needs 1 ∈ I);
+    M9's Depends-on line records the measured relation, and keeps M9 -> M6 as a review order
+    (M6's direct proof is shorter, 14 lines).
+  Dependency probe (depprobe_mod.lean, a module with `import all` of the four owning modules; it
+  walks the kernel bodies of each declaration and its _private auxiliaries via
+  `setExporting false`): exists_pow_mul_le_one, Polynomial.separable_X_pow_sub_X_of_isUnit,
+  IsAdicComplete.exists_eq_add_mul_eval, IsLocalRing.isUnit_add_of_mem_maximalIdeal,
+  IsLocalRing.pow_sub_pow_mem_pow_succ and Ideal.smodEq_pow_smul_top_iff reference only library
+  constants; the other three M6 helpers reference only M6 helpers; no CFT_clean constant anywhere.
