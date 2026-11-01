@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u12-soft-galois-cohomology
 title: "Soft debt (Track A): GroupCohomology.Galois, the two change sites of FiniteField.tateTrivial_units"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -212,3 +212,157 @@ notes: |
     Rep.ofAlgebraAutOnUnits, IntermediateField.fixingSubgroupEquiv, Multiset.sum, Finset.sum and
     Finset.prod. `CategoryTheory.ConcreteCategory.hom` is in the superset row (87 constants) but not
     in this minimised one: measure the wrapper the `change`s cross before naming it.
+  2026-11-01, lcft-u12 worker session (worktree on 3be5401; its Lean is identical to main c37a384).
+  OUTCOME: both sites retired through named elementwise lemmas; key deleted; soft 20 -> 18 (files
+  8 -> 7); no new marker of any kind; census 0 = baseline 0; FiniteField.tateTrivial_units and the
+  five new helpers axiom-clean ([propext, Classical.choice, Quot.sound]; the action lemma
+  [propext, Quot.sound]). Lean commit e019656.
+
+  ROOT CAUSE (scratch copies under /tmp, `set_option pp.explicit true`).
+  - After `ShortComplex.moduleCat_exact_iff` the goals are `ConcreteCategory.hom S.f x₁ = x₂`,
+    S = `Rep.FiniteCyclicGroup.normHomCompSub A σ` / `subCompNormHom A σ`, A = `Rep.res H.subtype
+    (Rep.ofAlgebraAutOnUnits k ℓ)`; `S.f` reduces reducibly (abbrev + projection) to
+    `ModuleCat.ofHom A.norm.asHom.hom.toLinearMap` / `ModuleCat.ofHom (applyAsHom A σ -
+    𝟙 A).hom.toLinearMap`. The wrapper is not the crossing (`ConcreteCategory.hom`, `ModuleCat.ofHom`,
+    `ModuleCat.Hom.hom` are reducible/instances and none is in the minimised row).
+  - `rw [ModuleCat.hom_ofHom]` cannot fire anywhere: its LHS is written with the abbrev
+    `ModuleCat.Hom.hom`, and `kabstract` keys on the head constant, while the goal's head is
+    `ConcreteCategory.hom`. Measured on a well-typed goal (`x : A`): `rw [ModuleCat.hom_ofHom]`
+    fails ("did not find"), `rw [ConcreteCategory.hom_ofHom]` and `rw [ModuleCat.ofHom_apply]` fire.
+    `simp only [ModuleCat.hom_ofHom]` fires (the discrimination tree unfolds reducible heads), but
+    it is an rfl lemma, so simp applies it definitionally.
+  - On the real goal `rw` also stalls because the goal is not type-correct at `implicit`: the
+    witness of `refine ⟨Additive.ofMul y, ?_⟩` elaborates as `@Additive.ofMul (ModuleCat.carrier
+    S.X₁) y` (α unified through `def Additive α := α` against the expected carrier), so `y : ℓˣ` is
+    fed at `↑S.X₁`; rw's error note names exactly this argument. Likewise `obtain ⟨x0, rfl⟩ : ∃ x0 :
+    ℓˣ, Additive.ofMul x0 = x` feeds `Additive ℓˣ` at `↑S.X₂`. The carrier `↑S.X₂ = (Rep.res …).V`
+    is reducibly `(Rep.ofAlgebraAutOnUnits k ℓ).V`, which is `Additive ℓˣ` only by unfolding
+    `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction`.
+  - No elementwise lemma for the maps of `normHomCompSub`/`subCompNormHom` exists in Mathlib or
+    CFT_clean (their only uses are Mathlib's two FiniteCyclic files).
+
+  HOW (i) WAS MEASURED. A harness under /tmp copies seamcheck's SeamCheck namespace verbatim from
+  the generated `.lake/seamprobe-…lean` and runs its own `run`/`minimise` (same budgets) on scratch
+  theorems; on the unmodified proof it reproduces the official before-row exactly (same 37
+  constants in the same order, |s0| = 87). Each site is turned into a theorem whose value is the
+  term the tactic builds: `change T` -> `fun h : T => @id G h` (G the goal; `replaceTargetDefEq`),
+  `have hx' : T := hx` -> `fun h : typeof(hx) => @id T h`; and `fun h : G => h` measures what the goal
+  G itself already crosses.
+
+  PER SITE (all rows FAIL, captured, minimised):
+  - Even `change` (old L84). (i) = Additive, Subgroup.subtype, Rep.norm, Representation.norm,
+    Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits. Of these, the goal before the `change`
+    already needs Additive, Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits (the witness above);
+    the restated goal is well-formed (OK). (ii) Replacement: `rw [Rep.FiniteCyclicGroup.
+    normHomCompSub_f_apply, hN, hy]` with the witness `(Rep.toAdditive (M := Gal(ℓ/k)) (G :=
+    ℓˣ)).symm (.ofMul y)`; `hN` (local, proved by `rw [Representation.norm, LinearMap.sum_apply,
+    ofMul_prod, map_sum]` and `Finset.sum_congr rfl fun h _ => hρ h y`) computes the norm of the
+    H-module on `toAdditive.symm (ofMul y)` as `toAdditive.symm (ofMul (∏ h, ↑h • y))`.
+  - Odd `change` (old L112). (i) = Additive, Subgroup.subtype, Rep.applyAsHom,
+    Representation.IntertwiningMap.id, Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits,
+    Representation.ofMulDistribMulAction, addMonoidEndRingEquivInt, MulDistribMulAction.toMonoidEnd,
+    MulEquiv.monoidEnd, MonoidHom.toAdditive, addMonoidHomLequivInt, AddMonoidHom.toIntLinearMap,
+    MulDistribMulAction.toMonoidHom (14; the goal alone: the same three carrier constants; restated
+    goal OK). (ii) Replacement: `rw [Rep.FiniteCyclicGroup.subCompNormHom_f_apply, hρ, ← map_sub,
+    ← ofMul_div, hy]`; `hρ (h : H) (y : ℓˣ)` (local, `rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply,
+    Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm]`) is the action of `h` on
+    `toAdditive.symm (ofMul y)`.
+  - The two uncounted `have hx' : … := hx` (old L63, L92) are retired too, by `rw [… at hx]` with the
+    same lemmas: even `rw [normHomCompSub_g_apply, hρ, sub_eq_zero] at hx` (its crossing was 13
+    constants: the odd list minus Additive), odd `rw [subCompNormHom_g_apply, hN,
+    AddEquiv.map_eq_zero_iff, ofMul_eq_zero] at hx` (crossing was Subgroup.subtype, Rep.norm,
+    Representation.norm, Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits). `hx''` and its
+    `simpa only [… ← ofMul_prod …]` are gone.
+  - The carrier is entered by name: `rw [Rep.ofAlgebraAutOnUnits]` (equation lemma) turns the goal
+    into the `Rep.ofMulDistribMulAction Gal(ℓ/k) ℓˣ` form, and elements go through Mathlib's bridge
+    `Rep.toAdditive : … ≃+ Additive ℓˣ`: `hsurj x : ∃ x0, toAdditive.symm (ofMul x0) = x` (proved by
+    `rw [ofMul_toMul, AddEquiv.symm_apply_apply]`), `obtain ⟨x0, rfl⟩ := hsurj x`. The named arguments
+    `(M := Gal(ℓ/k)) (G := ℓˣ)` are needed for elaboration only: against an expected type
+    `↑(Rep.res …)`, `Rep.toAdditive.symm` otherwise unifies its codomain with that carrier and infers
+    `M := ↥H` or `G := ↑(Rep.res …)` (measured: instance failures). No type ascription is used.
+  - Incidental, same lines: `σ ∈ MulAction.stabilizer` and the `rwa … at this` closing `h • x0 = x0`
+    now go through `MulAction.mem_stabilizer_iff` (both were membership-by-defeq).
+
+  NEW API (sorry-free, immediately above FiniteField.tateTrivial_units; no anchor needed).
+  `Rep.FiniteCyclicGroup.normHomCompSub_f_apply` / `_g_apply`, `subCompNormHom_f_apply` / `_g_apply`
+  (`S.f x = A.ρ.norm x`, `S.g x = A.ρ g x - x`, and the reverse pair), and
+  `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` (`ρ g (toAdditive.symm (ofMul a)) =
+  toAdditive.symm (ofMul (g • a))`), all `rfl`. Their seam rows are OK, but note: the checker never
+  compares a theorem's top-level value with its stated type (measured: `theorem … := h` across a
+  default-transparency defeq is OK), so an rfl lemma always shows OK. Restated as `id rfl` (so the
+  defeq is an application argument) they carry: f/norm lemmas [Rep.norm]; g/sub lemmas
+  [Rep.applyAsHom, Representation.IntertwiningMap.id]; the action lemma [Rep.toAdditive,
+  AddEquiv.refl, AddEquiv.symm, Equiv.refl, Rep.ofMulDistribMulAction,
+  Representation.ofMulDistribMulAction, addMonoidEndRingEquivInt, MulDistribMulAction.toMonoidEnd,
+  MulEquiv.monoidEnd, MonoidHom.toAdditive, addMonoidHomLequivInt, AddMonoidHom.toIntLinearMap,
+  MulDistribMulAction.toMonoidHom]. For comparison, Mathlib's own `Rep.norm_apply` carries
+  [Rep.norm] and `Rep.applyAsHom_apply` [Rep.applyAsHom], measured the same way. So the defeq the
+  `change`s stated now sits in rfl-proved `_apply` lemmas beside the proof (the sanctioned place)
+  and nowhere in the declaration.
+
+  (iii) EVIDENCE: the seam row of FiniteField.tateTrivial_units (CFT_clean seamprobe.probe, built
+  tree, the description's command):
+  - BEFORE (3be5401, re-taken this session): FAIL, captured, 46 s, |s0| = 87, 37 needs: Multiset.sum,
+    MonoidHom.mk', Subsemiring.subtype, Equiv.trans, Additive, Subgroup.subtype, Multiset.prod,
+    MulEquiv.trans, Rep.norm, addMonoidEndRingEquivInt, Equiv.subtypeEquiv, MulEquiv.subgroupCongr,
+    IntermediateField.fixingSubgroupEquiv, MulDistribMulAction.toMonoidEnd, Rep.ofMulDistribMulAction,
+    MulEquiv.monoidEnd, MonoidHom.toAdditive, Finset.prod, Units.mk0, Rep.applyAsHom,
+    Representation.ofMulDistribMulAction, Equiv.subtypeEquivProp,
+    IntermediateField.subgroupEquivAlgEquiv, addMonoidHomLequivInt, Rep.ofAlgebraAutOnUnits,
+    Function.Injective, Representation.norm, MulAction.stabilizer, AddMonoidHom.toIntLinearMap,
+    Equiv.refl, Representation.IntertwiningMap.id, Function.Surjective, Finset.sum,
+    MulDistribMulAction.toMonoidHom, Units.map, Set.equivOfEq, MulAction.stabilizerSubmonoid.
+  - AFTER (e019656): FAIL, captured, 45 s, |s0| = 80, 15 needs: MonoidHom.mk', Subsemiring.subtype,
+    Equiv.trans, MulEquiv.trans, Equiv.subtypeEquiv, MulEquiv.subgroupCongr,
+    IntermediateField.fixingSubgroupEquiv, Units.mk0, Equiv.subtypeEquivProp,
+    IntermediateField.subgroupEquivAlgEquiv, Function.Injective, Equiv.refl, Function.Surjective,
+    Units.map, Set.equivOfEq.
+  - No constant of (i) of either site (16 in all) is in the after-row, and the after-row gained
+    nothing (all 15 are in the before-row). 22 left the row: the 16 of (i); Finset.sum, Finset.prod,
+    Multiset.sum, Multiset.prod (measured: cutting the old `simp only`/`simpa only [… ← ofMul_prod
+    …]` steps from the old proof drops exactly these four; `ofMul_prod` is rfl, so simp used it
+    definitionally; now `rw [ofMul_prod]`); MulAction.stabilizer and MulAction.stabilizerSubmonoid
+    (measured: cutting the two old membership-by-defeq steps drops exactly these two).
+  - Where the 15 remaining come from (sorry-cut scratch variants of the new proof): untouched steps,
+    none of them a `change` site. Cutting `hprod`'s `fun _ => rfl`, the closing `rfl` of the Hilbert
+    90 step and `hfix`'s `congrArg Units.val` together drops the nine constants of the
+    `IntermediateField.subgroupEquivAlgEquiv` chain (subgroupEquivAlgEquiv, fixingSubgroupEquiv,
+    MulEquiv.trans, MulEquiv.subgroupCongr, Set.equivOfEq, Equiv.subtypeEquiv,
+    Equiv.subtypeEquivProp, Equiv.trans, Equiv.refl; any one of the three alone drops nothing). Cutting
+    the norm-surjectivity block (`refine ⟨y, Units.ext ?_⟩ … simpa using this`) drops
+    Subsemiring.subtype and Units.mk0; with the `unitsMap_norm_surjective … Units.mk0 …` call also
+    Function.Surjective. Function.Injective is the application of `.injective` proofs (row error
+    `NOT-A-PI Function.Injective ⇑Additive.ofMul`, as before the edit). MonoidHom.mk' and Units.map
+    are left after all these cuts. Not in this task's scope; a follow-up could name them (e.g. an
+    `_apply` lemma for `IntermediateField.subgroupEquivAlgEquiv`, which the Mathlib pin lacks).
+  - Module overview (seamcheck.py --jobs 1 --cache none --upstream superset, e019656): completed:
+    true, checked: 10, 5 OK (the five new helpers), 5 FAIL (superset rows, captured). The superset row
+    of FiniteField.tateTrivial_units has 80 constants (87 before) and no longer contains
+    CategoryTheory.ConcreteCategory.hom, Rep.norm, Rep.applyAsHom, Representation.IntertwiningMap.id
+    or Rep.ofAlgebraAutOnUnits; the carrier constants it still lists are over-report (absent from the
+    minimised row).
+
+  CHECKER LESSON for the other Track A tasks: to seamcheck, `simp only [foo]` with an rfl-proved
+  `foo` is itself a crossing of whatever `foo` unfolds (simp drops the proof of an rfl lemma:
+  `implicitDefEqProofs`), while `rw [foo]` is not. Measured on a 2-line test: `simp only
+  [Rep.applyAsHom_apply]` -> FAIL [Rep.applyAsHom]; `rw [Rep.applyAsHom_apply]` -> OK; `simp
+  (config := { implicitDefEqProofs := false }) only [...]` -> OK.
+
+  BLUEPRINT: unchanged. The only project constants the declaration newly uses are the five
+  sorry-free helpers (no anchor needed); everything else is Mathlib. lcft-u37: the helpers sit in a
+  `namespace Rep.FiniteCyclicGroup` block and as `theorem Rep.ofMulDistribMulAction_ρ_apply_…` at
+  the root (no `_root_`).
+
+  FOR lcft-u41 (Track D candidates, written only): (1) the four `_apply` lemmas (rfl, simp) beside
+  `Rep.FiniteCyclicGroup.normHomCompSub`/`subCompNormHom` in
+  Mathlib/RepresentationTheory/Homological/FiniteCyclic.lean; (2) the action lemma beside
+  `Rep.toAdditive` in Mathlib/RepresentationTheory/Rep/Basic.lean. Mathlib's
+  `Rep.ofMulDistribMulAction_ρ_apply_apply (g) (a : Additive G)` and the `@[simps!]` lemmas
+  `Rep.toAdditive_apply`/`toAdditive_symm_apply` are stated across the carrier (`a : Additive G` used
+  as an element of `↑(ofMulDistribMulAction M G)`, and vice versa); their statements typecheck only by
+  unfolding `Rep.ofMulDistribMulAction`, so rewriting with them brings that crossing back.
+
+  GATE: `bash scripts/local-cft-gate.sh` on e019656 -> LOCAL-CFT GATE PASS (build green, every
+  downstream module rebuilt; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK;
+  axiom sweep 927 project decls, 0 use sorryAx; anchors OK; naming OK; 0 standard-linter notices).
+  The commit after e019656 changes only this task file. Status set to complete: deliverable met.
