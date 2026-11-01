@@ -2096,39 +2096,303 @@ As $\Nm_{K'/K}(y^n)=\Nm_{K'/K}(y)^n$, $K'^{\times n}\le\Nm_{K'/K}^{-1}(K^{\times
 change (Theorem~\ref{thm:contains-norm-subgroup-base-change}) concludes.
 \end{proof}
 
+\begin{theorem}[Artin--Schreier polynomials]
+\label{thm:artin-schreier-irreducible}
+\lean{Polynomial.irreducible_X_pow_sub_X_sub_C, Polynomial.separable_X_pow_sub_X_sub_C,
+  Polynomial.monic_X_pow_sub_X_sub_C, Polynomial.natDegree_X_pow_sub_X_sub_C,
+  Polynomial.splits_X_pow_sub_X_sub_C, CharP.exists_castHom_eq_sub_of_pow_sub_eq,
+  map_zmodCastHom}
+\leanok
+Let $K$ be a field of characteristic $p$ and $\wp(x)=x^p-x$. The polynomial $X^p-X-a$ ($a\in K$)
+is separable, it splits over every extension containing one of its roots, and if
+$a\notin\wp(K)$ it is irreducible.
+\end{theorem}
+\begin{proof}
+\leanok
+The derivative of $X^p-X-a$ is $-1$. In characteristic $p$, $x^p-x=y^p-y$ means $(x-y)^p=x-y$, so
+$x-y$ lies in the prime field $\mathbb F_p$; hence the roots of $X^p-X-a$ are the $p$ distinct
+elements $\beta+i$, $i\in\mathbb F_p$, for any root $\beta$. Let $\alpha$ be a root in a splitting field,
+$g$ its minimal polynomial over $K$ and $d=\deg g\le p$. The roots of $g$ are among the $\alpha+i$,
+so their sum, which lies in $K$ (it is minus the coefficient of $X^{d-1}$), is $d\alpha$ plus an
+element of $\mathbb F_p\subseteq K$. If $d<p$, then $d\ne0$ in $K$, so $\alpha\in K$ and
+$a=\wp(\alpha)\in\wp(K)$. Hence $d=p$ and $X^p-X-a=g$ is irreducible.
+\end{proof}
+
+\begin{theorem}[Artin--Schreier extensions]
+\label{thm:artin-schreier-extension}
+\lean{IntermediateField.isGalois_adjoin_simple_of_pow_sub_eq,
+  IntermediateField.finiteDimensional_adjoin_simple_of_pow_sub_eq,
+  IntermediateField.isSplittingField_adjoin_simple_of_pow_sub_eq,
+  IntermediateField.norm_adjoin_simple_gen_of_pow_sub_eq}
+\leanok
+Let $\beta$ in an extension of $K$ satisfy $\beta^p-\beta=a\in K$. Then $K(\beta)/K$ is finite Galois,
+and if $a\notin\wp(K)$, then $\Nm_{K(\beta)/K}(\beta)=a$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-schreier-irreducible}
+The roots $\beta+i$ of $X^p-X-a$ all lie in $K(\beta)$, so $K(\beta)$ is a splitting field of this
+separable polynomial (Theorem~\ref{thm:artin-schreier-irreducible}). If $a\notin\wp(K)$, it is the
+minimal polynomial of $\beta$; its constant coefficient is $-a$, so
+$\Nm_{K(\beta)/K}(\beta)=(-1)^p(-a)=a$, as $(-1)^p=-1$ in characteristic $p$.
+\end{proof}
+
+\begin{definition}[Artin--Schreier characters]
+\label{def:artin-schreier-character}
+\lean{SeparableClosure.artinSchreierRoot, SeparableClosure.exists_pow_sub_eq,
+  SeparableClosure.artinSchreierRoot_pow_sub,
+  SeparableClosure.exists_castHom_eq_apply_artinSchreierRoot_sub,
+  SeparableClosure.artinSchreierChar, SeparableClosure.castHom_artinSchreierChar,
+  SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar,
+  SeparableClosure.isOpen_ker_artinSchreierChar, SeparableClosure.artinSchreierCharAb,
+  SeparableClosure.artinSchreierCharAb_mk}
+\leanok
+\uses{def:galois-group, thm:artin-schreier-irreducible, thm:artin-schreier-extension,
+  thm:krull-galois}
+For $a\in K$ fix a root $\alpha_a\in\Ksep$ of the separable polynomial $X^p-X-a$. The
+\emph{Artin--Schreier character} is $\chi_a\colon\GK\to\mathbb F_p$,
+$\chi_a(\sigma)=\sigma(\alpha_a)-\alpha_a$ (an element of $\mathbb F_p$, as $\sigma(\alpha_a)$ is again a root);
+it is a homomorphism because $\GK$ fixes $\mathbb F_p$. Its kernel contains the fixing subgroup of
+every intermediate field containing $\alpha_a$; in particular it contains that of the finite
+extension $K(\alpha_a)$, so it is open, hence closed, and $\chi_a$ factors through the profinite
+abelianization $\GK^{\ab}=\GK/\overline{[\GK,\GK]}$.
+\end{definition}
+
+\begin{theorem}[Properties of the Artin--Schreier characters]
+\label{thm:artin-schreier-character}
+\lean{SeparableClosure.artinSchreierChar_add, SeparableClosure.artinSchreierChar_eq_one_iff,
+  SeparableClosure.artinSchreierChar_apply_eq_one_iff}
+\leanok
+\uses{def:artin-schreier-character}
+$\chi_{a+b}=\chi_a+\chi_b$, and $\chi_a=0$ iff $a\in\wp(K)$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-schreier-irreducible, thm:krull-galois}
+$\wp(\alpha_{a+b}-\alpha_a-\alpha_b)=0$, so $\alpha_{a+b}-\alpha_a-\alpha_b\in\mathbb F_p$ is fixed by $\GK$, which
+gives additivity. If $\chi_a=0$, then $\alpha_a$ is fixed by $\GK$, so $\alpha_a\in K$ (the fixed field of
+$\GK$ is $K$) and $a=\wp(\alpha_a)$. Conversely, if $a=\wp(b)$ then $\alpha_a-b\in\mathbb F_p$, so $\alpha_a\in K$
+is fixed by $\GK$.
+\end{proof}
+
+\begin{definition}[Higher unit groups and pole subgroups]
+\label{def:artin-schreier-filtrations}
+\lean{LocalField.higherUnitGroup, LocalField.mem_higherUnitGroup_iff,
+  LocalField.higherUnitGroup_succ_le, LocalField.exists_higherUnitGroup_le,
+  LocalField.poleSubgroup, LocalField.mem_poleSubgroup,
+  LocalField.valuation_pow_mul_le_of_mem_poleSubgroup, LocalField.artinSchreierRange,
+  LocalField.mem_artinSchreierRange, LocalField.valuation_uniformizerUnit_lt_one,
+  LocalField.valuation_uniformizerUnit_pos,
+  LocalField.valuation_lt_one_iff_le_valuation_uniformizerUnit,
+  LocalField.valuation_eq_zpow_addVal, LocalField.valuation_uniformizerUnit_pow_mul,
+  LocalField.valuation_one_add_eq_one, LocalField.one_add_ne_zero_of_valuation_lt_one}
+\leanok
+\uses{def:local-field, thm:units-split, def:normalized-valuation, thm:addVal-surjective-ker}
+Let $K$ be a local field and $\pi$ the chosen uniformiser (Theorem~\ref{thm:units-split}). For
+$n\ge0$ the \emph{higher unit group} is
+$U_K^{(n)}=\{x\in K^\times : v(x)=1,\ v(x-1)\le v(\pi)^n\}$; for $n\ge1$ it is $1+\mm_K^n$, the
+$U_K^{(n)}$ decrease, and every open subgroup of $K^\times$ contains some $U_K^{(n+1)}$ (it contains a
+ball $v(x-1)<\delta$ around $1$). For $k\ge0$ the \emph{pole subgroup} is the additive group
+$\mm_K^{-k}=\{a\in K : v(a)\le v(\pi)^{-k}\}$. In characteristic $p$, $\wp(K)$ is an additive
+subgroup of $K$. The valuation is discrete: $v(x)=v(\pi)^{v_K(x)}$ for $x\in K^\times$, and
+$v(y)<1$ iff $v(y)\le v(\pi)$.
+\end{definition}
+
+\begin{theorem}[Hensel's lemma for $\wp$]
+\label{thm:artin-schreier-hensel}
+\lean{LocalField.exists_pow_sub_eq_of_valuation_lt_one}
+\leanok
+\uses{def:local-field}
+Every $y\in\mm_K$ is $\wp(b)$ for some $b\in\mm_K$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:units-pow-hensel}
+Write $b=yd$: the equation $\wp(b)=y$ becomes $d=-1+y^{p-1}d^p$, a fixed-point equation
+$d=t+c\,h(d)$ with $c=y^{p-1}\in\mm_K$, which has a solution $d\in\OO_K$ in the complete ring $\OO_K$
+(\texttt{IsAdicComplete.exists\_eq\_add\_mul\_eval}, Theorem~\ref{thm:units-pow-hensel}).
+\end{proof}
+
+\begin{theorem}[Counting for the Artin--Schreier pairing]
+\label{thm:artin-schreier-counting}
+\lean{LocalField.index_higherUnitGroup_sup_le, LocalField.index_higherUnitGroup_one_sup_le,
+  LocalField.units_map_mem_higherUnitGroup_one_sup, LocalField.higherUnitGroup_sup_le_succ,
+  LocalField.relIndex_higherUnitGroup_sup_le, LocalField.higherUnitGroup_sup_succ_le,
+  LocalField.artinSchreierRange_inf_poleSubgroup_succ_le,
+  LocalField.le_relIndex_artinSchreierRange_poleSubgroup_zero,
+  LocalField.relIndex_poleSubgroup_succ_ne_zero, LocalField.poleSubgroup_le_succ,
+  LocalField.exists_sub_pow_mem_maximalIdeal, LocalField.charP_residueField}
+\leanok
+\uses{def:artin-schreier-filtrations}
+Let $K$ be a local field of characteristic $p$ and $k\ge0$. Then $K^\times/U_K^{(k+1)}K^{\times p}$
+is finite, and
+\[ [K^\times : U_K^{(k+1)}K^{\times p}] \le [\mm_K^{-k} : \mm_K^{-k}\cap\wp(K)]. \]
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-schreier-hensel, def:normalized-valuation, thm:addVal-surjective-ker,
+  thm:units-split}
+Induction on $k$; write $B_k=U_K^{(k+1)}K^{\times p}$ and $V_k=\mm_K^{-k}$. The residue field $\kappa$
+is finite of characteristic $p$, hence perfect.
+\begin{itemize}
+  \item $k=0$. Every unit is a $p$-th power modulo $\mm_K$, so $\OO_K^\times\le B_0$, and $B_0$
+    contains the kernel of $x\mapsto v_K(x)\bmod p$: $[K^\times:B_0]\le p$. On the other side,
+    $\mm_K\subseteq\wp(K)$ (Theorem~\ref{thm:artin-schreier-hensel}), so
+    $[V_0:V_0\cap\wp(K)]\le|\kappa|$ is finite. As $\wp$ is not injective on $\kappa$, it is not
+    surjective; an element of $\OO_K$ whose residue is not in $\wp(\kappa)$ is not in $\wp(K)$ (if
+    $v(b)>1$ then $v(\wp(b))=v(b)^p>1$), and its class in $V_0/(V_0\cap\wp(K))$ has order $p$. So
+    $[V_0:V_0\cap\wp(K)]\ge p$.
+  \item $[V_{k+1}:V_k]$ is finite: $a\mapsto\pi^{k+1}a\bmod\mm_K$ embeds $V_{k+1}/V_k$ into $\kappa$.
+  \item $a\mapsto 1+\pi^{2k+2}a$ induces a surjection $V_{k+1}/V_k\to B_k/B_{k+1}$ (the image of
+    $U_K^{(k+1)}$), so $[B_k:B_{k+1}]\le[V_{k+1}:V_k]$.
+  \item If $p\mid k+1=pj$, then $B_k=B_{k+1}$: $1+\pi^{k+1}c\equiv(1+\pi^jd)^p\bmod\mm_K^{k+2}$ for
+    $c\equiv d^p\bmod\mm_K$.
+  \item If $p\nmid k+1$, then $V_{k+1}\cap\wp(K)\le V_k$: if $v(b)>1$ then
+    $v(\wp(b))=v(\pi)^{pm}$ with $pm\ne-(k+1)$. So
+    $[V_{k+1}:V_{k+1}\cap\wp(K)]=[V_k:V_k\cap\wp(K)]\,[V_{k+1}:V_k]$.
+\end{itemize}
+In both cases of the induction step the inequality is preserved.
+\end{proof}
+
+\begin{theorem}[Characters to $\Z/n$]
+\label{thm:card-monoidHom-zmod}
+\lean{CommGroup.card_monoidHom_multiplicative_zmod_le}
+\leanok
+A finite commutative group $A$ has at most $|A|$ homomorphisms $A\to\Z/n$.
+\end{theorem}
+\begin{proof}
+\leanok
+Through a primitive $n$-th root of unity, $\Hom(A,\Z/n)$ embeds into the group of characters
+$A\to M^\times$ of $M=\Q^{\mathrm{sep}}$, which has exactly $|A|$ elements (Mathlib's
+\texttt{CommGroup.card\_monoidHom\_of\_hasEnoughRootsOfUnity}).
+\end{proof}
+
+\begin{definition}[Artin--Schreier symbol]
+\label{def:artin-schreier-symbol}
+\lean{LocalField.artinSchreierSymbol, LocalField.artinSchreierSymbol_apply}
+\leanok
+\uses{def:artin-schreier-character}
+Let $K$ be a field of characteristic $p$ and $r\colon K^\times\to\GK^{\ab}$ a homomorphism. The
+\emph{Artin--Schreier symbol} is $[a,x)=\chi_a(r(x))\in\mathbb F_p$ for $a\in K$, $x\in K^\times$; it is a
+homomorphism in $x$.
+\end{definition}
+
+\begin{theorem}[Properties of the Artin--Schreier symbol]
+\label{thm:artin-schreier-symbol}
+\lean{LocalField.artinSchreierSymbol_add, LocalField.artinSchreierSymbol_eq_one_of_pow_sub_eq,
+  LocalField.artinSchreierSymbol_eq_one_iff,
+  LocalField.artinSchreierSymbol_apply_eq_one_of_mem_range_norm,
+  LocalField.artinSchreierSymbol_apply_self,
+  LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one}
+\leanok
+\uses{def:artin-schreier-symbol, def:local-field}
+The symbol is additive in $a$, and $[\wp(b),\cdot)=0$. Suppose that $r$ has dense image and that for
+every open normal $U\trianglelefteq\GK$ the composite $K^\times\xrightarrow{r}\GK^{\ab}\to(\GK/U)^{\ab}$
+kills $\Nm_{F_U/K}(F_U^\times)$. Then:
+\begin{enumerate}
+  \item $[a,\cdot)=0$ iff $a\in\wp(K)$;
+  \item $[a,\cdot)$ kills $\Nm_{L/K}(L^\times)$ for every finite Galois $L\subseteq\Ksep$ containing
+    $\alpha_a$;
+  \item $[a,a)=0$ for $a\ne0$;
+  \item if $K$ is a local field and $v(a(x-1))<1$, then $[a,x)=0$ (the conductor bound: $[a,\cdot)$
+    kills $U_K^{(k+1)}$ for $a\in\mm_K^{-k}$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-schreier-character, def:artin-schreier-character, thm:artin-schreier-extension,
+  thm:artin-schreier-hensel, thm:krull-galois}
+Additivity and $[\wp(b),\cdot)=0$ come from Theorem~\ref{thm:artin-schreier-character}.
+(1) The kernel of $\chi_a$ on $\GK^{\ab}$ is open, hence closed, and contains the dense image of $r$;
+so $\chi_a=0$, i.e.\ $a\in\wp(K)$. (2) For $U=\Gal(\Ksep/L)$, open and normal with fixed field $L$
+(Theorem~\ref{thm:krull-galois}), $U\le\ker\chi_a$, so $\chi_a$ factors through
+$\GK^{\ab}\to(\GK/U)^{\ab}$, which kills $r(\Nm_{L/K}(L^\times))$. (3) If $a\notin\wp(K)$, then
+$a=\Nm_{L/K}(\alpha_a)$ for $L=K(\alpha_a)$, finite Galois (Theorem~\ref{thm:artin-schreier-extension});
+apply (2). (4) By Theorem~\ref{thm:artin-schreier-hensel}, $-a(x-1)=\wp(b)$, so
+$ax=a-\wp(b)$ and $[ax,\cdot)=[a,\cdot)$. If $a\ne0$, then by (3)
+$[a,x)=[a,ax)-[a,a)=[ax,ax)-[a,a)=0$.
+\end{proof}
+
+\begin{theorem}[The Artin--Schreier step, from a reciprocity map]
+\label{thm:artin-schreier-norm-subgroup-of-reciprocity}
+\lean{LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange}
+\leanok
+\uses{def:contains-norm-subgroup, def:local-field, def:galois-group}
+Let $K$ be a local field of characteristic $p$, and let $r\colon K^\times\to\GK^{\ab}$ be a homomorphism
+with dense image such that for every open normal $U\trianglelefteq\GK$ the composite
+$K^\times\to\GK^{\ab}\to(\GK/U)^{\ab}$ kills $\Nm_{F_U/K}(F_U^\times)$. Then every open subgroup
+$H\le K^\times$ of index $p$ contains a norm subgroup.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:artin-schreier-symbol, def:artin-schreier-symbol, thm:artin-schreier-counting,
+  thm:card-monoidHom-zmod, def:artin-schreier-filtrations, thm:artin-schreier-extension}
+$H$ is open, so $H\ge U_K^{(k+1)}$ for some $k$ (Definition~\ref{def:artin-schreier-filtrations}); it
+has index $p$, so $H\ge K^{\times p}$; thus $H\ge B=U_K^{(k+1)}K^{\times p}$. For $a\in\mm_K^{-k}$
+the symbol $[a,\cdot)$ kills $B$ (conductor bound, Theorem~\ref{thm:artin-schreier-symbol}(4), and
+$\mathbb F_p$ has exponent $p$), and $a\mapsto[a,\cdot)$ is an additive map
+$\Psi\colon\mm_K^{-k}\to\Hom(K^\times/B,\Z/p)$ whose kernel lies in $\wp(K)$
+(Theorem~\ref{thm:artin-schreier-symbol}(1)). By Theorems~\ref{thm:card-monoidHom-zmod}
+and~\ref{thm:artin-schreier-counting},
+\[ |\Hom(K^\times/B,\Z/p)|\le|K^\times/B|\le[\mm_K^{-k}:\mm_K^{-k}\cap\wp(K)]\le|\operatorname{im}\Psi|, \]
+so $\Psi$ is onto. In particular the character $K^\times/B\to K^\times/H\cong\Z/p$ is some $[a,\cdot)$,
+and $H=\ker[a,\cdot)$ contains $\Nm_{L/K}(L^\times)$ for the finite Galois extension $L=K(\alpha_a)$
+(Theorem~\ref{thm:artin-schreier-symbol}(2), Theorem~\ref{thm:artin-schreier-extension}).
+\end{proof}
+
+\begin{theorem}[Local reciprocity on the finite layers]
+\label{thm:local-reciprocity-layer}
+\lean{LocalField.abelianizedProj_localReciprocityMap_eq_one_iff}
+\leanok
+\uses{def:local-reciprocity}
+For an open normal $U\trianglelefteq\GK$ and $x\in K^\times$, the image of $\rec_K(x)$ in
+$(\GK/U)^{\ab}$ is trivial iff $x\in\Nm_{F_U/K}(F_U^\times)$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:rec-abstract, thm:local-reciprocity-ker}
+By construction of CFT\_clean's $\rec$ as a limit of the finite-layer maps, the image of
+$\rec_K(x)$ in $(\GK/U)^{\ab}$ is the finite-layer reciprocity map $\rec_{\GK/U}(x)$
+(\texttt{toAbelianizedLimit\_recMul}, \texttt{recToLimit\_apply\_val}), whose kernel is the layer
+norm group $\Nm_{\GK/U}C_K^U$ (\texttt{recLayerHom\_eq\_zero\_iff}); on $K^\times$ this is
+$\Nm_{F_U/K}(F_U^\times)$ (\texttt{mem\_normImage\_unitsRep\_iff},
+Theorem~\ref{thm:local-reciprocity-ker}).
+\end{proof}
+
 \begin{theorem}[The Artin--Schreier step]
 \label{thm:artin-schreier-norm-subgroup}
 \lean{LocalField.containsNormSubgroup_of_index_eq_charP}
+\leanok
 \uses{def:contains-norm-subgroup, def:local-field}
 If $K$ has characteristic $p>0$, every open subgroup $H\le K^\times$ of index $p$ contains a norm
 subgroup.
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-local-reciprocity, thm:norm-units-surjective}
-Not formalised; to be expanded into its own sub-graph. If $\OO_K^\times\le H$, then
-$H=\{x: p\mid v_K(x)\}$ is the norm group of the unramified extension of degree $p$
-(Theorem~\ref{thm:norm-units-surjective} and $\Nm(\pi)=\pi^p$). In general (Serre, \emph{Local
-Fields}, XIV~\S5): the Artin--Schreier extensions $K(\wp^{-1}a)$, $\wp(x)=x^p-x$, $a\in
-K\setminus\wp(K)$, are cyclic of degree $p$, and $a\mapsto(b\mapsto[a,b))$, with
-$[a,b)=\chi_a(\rec(b))$ for the Artin--Schreier character $\chi_a(\sigma)=\sigma(\alpha)-\alpha$
-($\wp(\alpha)=a$), is an injective homomorphism from $K/\wp(K)$ into the characters
-$K^\times\to\Z/p$ with open kernel (finite local reciprocity,
-Theorem~\ref{thm:finite-local-reciprocity}). Schmid's formula
-$[a,b)=\Tr_{k/\mathbb F_p}\mathrm{Res}(a\,db/b)$ shows that every continuous character
-$K^\times\to\Z/p$ is of this form (the residue pairing is nondegenerate). So
-$H=\ker[a,\cdot)$ for some $a$, and $H$ is the norm group of $K(\wp^{-1}a)$. (A counting variant
-avoids Schmid's formula: compare the number of Artin--Schreier extensions of conductor
-$\le m+1$ with the number of open subgroups of index $p$ containing $U_K^{(m+1)}$, using the
-conductor bound $\Nm_{K(\wp^{-1}a)/K}\supseteq U_K^{(m+1)}$ for $v_K(a)\ge-m$.)
+\leanok
+\uses{thm:artin-schreier-norm-subgroup-of-reciprocity, thm:local-reciprocity-dense,
+  thm:local-reciprocity-layer}
+The local reciprocity map $\rec_K\colon K^\times\to\GK^{\ab}$ has dense image
+(Theorem~\ref{thm:local-reciprocity-dense}), and on each finite layer $(\GK/U)^{\ab}$ it kills the
+norms from $F_U$ (Theorem~\ref{thm:local-reciprocity-layer}). So
+Theorem~\ref{thm:artin-schreier-norm-subgroup-of-reciprocity} applies: $H$ is the kernel of an
+Artin--Schreier symbol $[a,\cdot)=\chi_a\circ\rec_K$ and contains the norm group of the
+Artin--Schreier extension $K(\wp^{-1}a)$. This is the counting route (Serre, \emph{Local
+Fields}, XIV~\S5, without Schmid's formula $[a,b)=\Tr_{\kappa/\mathbb F_p}\mathrm{Res}(a\,db/b)$): the
+conductor bound ($[a,\cdot)$ kills $U_K^{(k+1)}$ for $v_K(a)\ge-k$) comes from $[a,a)=0$, i.e.\
+$a=\Nm_{K(\alpha_a)/K}(\alpha_a)$, and Hensel's lemma for $\wp$, and the two sides of the pairing
+$\mm_K^{-k}/(\mm_K^{-k}\cap\wp(K))\times K^\times/U_K^{(k+1)}K^{\times p}\to\mathbb F_p$ are compared by
+filtering both by $k$.
 \end{proof}
 
 \begin{theorem}[Prime index]
 \label{thm:local-existence-prime}
 \lean{LocalField.containsNormSubgroup_of_index_prime}
+\leanok
 \uses{def:contains-norm-subgroup, def:local-field}
 Every open subgroup of prime index of $K^\times$ contains a norm subgroup.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:pow-contains-norm-subgroup, thm:artin-schreier-norm-subgroup}
 Let $\ell=[K^\times:H]$. If $\ell=0$ in $K$, then $K$ has characteristic $\ell$ and
 Theorem~\ref{thm:artin-schreier-norm-subgroup} applies. Otherwise $K^{\times\ell}\le H$ (the
@@ -2139,6 +2403,7 @@ quotient $K^\times/H$ has order $\ell$), and $K^{\times\ell}$ contains a norm su
 \begin{theorem}[Local existence theorem]
 \label{thm:local-existence}
 \lean{LocalField.exists_range_units_map_norm_le}
+\leanok
 \uses{def:local-field, def:galois-group}
 Every open subgroup of finite index $H\le K^\times$ contains the norm group
 $\Nm_{L/K}(L^\times)$ of some finite Galois extension $L/K$ inside $\Ksep$. (In its full form the
@@ -2146,6 +2411,7 @@ existence theorem says that $H$ \emph{is} the norm group of a unique finite abel
 containment is stated here.)
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:local-existence-prime-reduction, thm:local-existence-prime,
   thm:contains-norm-subgroup-galois}
 By Theorem~\ref{thm:local-existence-prime}, over every local field every open subgroup of prime
@@ -2170,18 +2436,18 @@ $\Nm_{L/K}(L^\times)$ of some finite Galois extension $L/K$ inside $\Ksep$.
 With $n=[K^\times:H]$, $K^{\times n}\le H$, and $n\ne0$ in $K$. So $H$ contains a norm subgroup
 (Theorem~\ref{thm:pow-contains-norm-subgroup}), and the extension may be taken finite Galois inside
 $\Ksep$ (Theorem~\ref{thm:contains-norm-subgroup-galois}). This needs neither the reduction to
-prime index nor the Artin--Schreier step, so it holds unconditionally in the Lean development,
-while the general Theorem~\ref{thm:local-existence} waits on
-Theorem~\ref{thm:artin-schreier-norm-subgroup}.
+prime index nor the Artin--Schreier step, and no openness hypothesis.
 \end{proof}
 
 \begin{theorem}[Universal norms are trivial]
 \label{thm:universal-norms-trivial}
 \lean{LocalField.universalNormSubgroup_eq_bot, LocalField.localReciprocityMap_injective}
+\leanok
 \uses{def:universal-norm-subgroup, def:local-reciprocity}
 $\Nm(K)=1$; hence $\rec_K$ is injective.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{thm:local-existence, thm:open-finite-index-separate, thm:local-reciprocity-ker}
 Let $x\in\Nm(K)$ with $x\ne1$. By Lemma~\ref{thm:open-finite-index-separate} some open subgroup
 of finite index $H\le K^\times$ misses $x$. By the existence theorem

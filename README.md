@@ -41,8 +41,11 @@ lake build
 
 ## Status
 
-Scaffolded. The blueprint DAG of the NSW route (`blueprint/src/content.tex`) fixes the Lean
-declaration names, and the Lean scaffold under `LocalClassFieldTheory/` realises every one of them
-with a blueprint-faithful statement; the remaining proofs are anchored `sorry`s. The live proof
-frontier (sorry census) is in [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); it is filled in
-blueprint-dependency order and only ever falls.
+Sorry-free. Every node of the blueprint DAG of the NSW route (`blueprint/src/content.tex`) is
+formalized and marked `\leanok`, and the sorry census in
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md) is 0. The deliverables include the local reciprocity
+map (dense image, kernel the universal norms, injective), finite local reciprocity
+`Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`, the local existence theorem (every open subgroup of finite index
+contains a norm group, in every characteristic, with the Artin–Schreier step done by counting),
+`Br(K) ≃ ℚ/ℤ` and local Tate–Nakayama duality. Every declaration depends only on the axioms
+`propext`, `Classical.choice` and `Quot.sound` (the gate's axiom sweep checks this).

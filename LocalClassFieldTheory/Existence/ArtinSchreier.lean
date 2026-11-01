@@ -324,14 +324,14 @@ theorem castHom_artinSchreierChar (a : K) (σ : Gal(SeparableClosure K/K)) :
   (exists_castHom_eq_apply_artinSchreierRoot_sub K p a σ).choose_spec
 
 /-- `χ_a(σ) = 0` iff `σ` fixes the Artin–Schreier root `α`. -/
--- blueprint: def:artin-schreier-character
+-- blueprint: thm:artin-schreier-character
 theorem artinSchreierChar_apply_eq_one_iff (a : K) (σ : Gal(SeparableClosure K/K)) :
     artinSchreierChar K p a σ = 1 ↔ σ (artinSchreierRoot K p a) = artinSchreierRoot K p a := by
   rw [← toAdd_eq_zero, ← map_eq_zero_iff _ (ZMod.castHom_injective (SeparableClosure K)),
     castHom_artinSchreierChar, sub_eq_zero]
 
 /-- `χ_{a + b} = χ_a + χ_b`: `α_{a+b} - α_a - α_b ∈ 𝔽_p` is fixed by `G_K`. -/
--- blueprint: def:artin-schreier-character
+-- blueprint: thm:artin-schreier-character
 theorem artinSchreierChar_add (a b : K) :
     artinSchreierChar K p (a + b) = artinSchreierChar K p a * artinSchreierChar K p b := by
   ext σ
@@ -349,7 +349,7 @@ theorem artinSchreierChar_add (a b : K) :
   linear_combination h
 
 /-- `χ_a` is trivial iff `a ∈ ℘(K)`, i.e. iff the Artin–Schreier root lies in `K`. -/
--- blueprint: def:artin-schreier-character
+-- blueprint: thm:artin-schreier-character
 theorem artinSchreierChar_eq_one_iff (a : K) :
     artinSchreierChar K p a = 1 ↔ ∃ b : K, b ^ p - b = a := by
   constructor

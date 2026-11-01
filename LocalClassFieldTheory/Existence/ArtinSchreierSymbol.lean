@@ -74,7 +74,7 @@ theorem artinSchreierSymbol_apply (a : K) (x : Kˣ) :
   rfl
 
 /-- The symbol is additive in `a`: `[a + b, ·) = [a, ·) + [b, ·)`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_add (a b : K) :
     artinSchreierSymbol p r (a + b) = artinSchreierSymbol p r a * artinSchreierSymbol p r b := by
   refine MonoidHom.ext fun x => ?_
@@ -87,7 +87,7 @@ theorem artinSchreierSymbol_add (a b : K) :
       MonoidHom.mul_apply]
 
 /-- `[℘(b), ·) = 0`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_eq_one_of_pow_sub_eq {a b : K} (h : b ^ p - b = a) :
     artinSchreierSymbol p r a = 1 := by
   refine MonoidHom.ext fun x => ?_
@@ -99,7 +99,7 @@ theorem artinSchreierSymbol_eq_one_of_pow_sub_eq {a b : K} (h : b ^ p - b = a) :
 
 /-- If `r` has dense image, then `[a, ·) = 0` iff `a ∈ ℘(K)`: the kernel of `χ_a` on `G_Kᵃᵇ` is
 open, hence closed, so it contains the closure of the image of `r`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_eq_one_iff (hr : DenseRange r) (a : K) :
     artinSchreierSymbol p r a = 1 ↔ ∃ b : K, b ^ p - b = a := by
   refine ⟨fun h => ?_, fun ⟨b, hb⟩ => artinSchreierSymbol_eq_one_of_pow_sub_eq p r hb⟩
@@ -123,7 +123,7 @@ theorem artinSchreierSymbol_eq_one_iff (hr : DenseRange r) (a : K) :
 /-- If `r` kills the norms of the finite layers, then `[a, ·)` kills `N_{L/K}(Lˣ)` for every finite
 Galois `L ⊆ Kˢᵉᵖ` containing the Artin–Schreier root of `a`: `χ_a` factors through
 `G_Kᵃᵇ → Gal(L/K)ᵃᵇ`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm
     (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
       x ∈ (Units.map (Algebra.norm K :
@@ -159,7 +159,7 @@ theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm
 
 /-- If `r` kills the norms of the finite layers, then `[a, a) = 0` for `a ≠ 0`: if `a ∉ ℘(K)`,
 then `a = N_{L/K}(α)` for `L = K⟮α⟯`, `α` the Artin–Schreier root of `a`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_apply_self
     (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
       x ∈ (Units.map (Algebra.norm K :
@@ -190,7 +190,7 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 /-- **Conductor bound.** If `r` kills the norms of the finite layers and `v(a (x - 1)) < 1`, then
 `[a, x) = 0`: with `-a(x - 1) = ℘(b)` (Hensel), `[a, ·) = [a x, ·)`, and
 `[a x, a x) = [a, a) = 0`. -/
--- blueprint: def:artin-schreier-symbol
+-- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_apply_eq_one_of_valuation_lt_one
     (r : Kˣ →* profiniteAbelianization Gal(SeparableClosure K/K))
     (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
