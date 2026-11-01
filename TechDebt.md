@@ -36,7 +36,7 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the lcft-u13 worker at the merge of `main@4ecc80b` (through
+*Last synced: 2026-11-02 by the lcft-u13 worker at the merge of `main@4ecc80b` (through
 lcft-u31) into the lcft-u13 branch `6b8b237` (the reviewer's ledger commit on `45ccece`), to be
 re-verified by the reviewer. It replaces two reviewer syncs; what each review records is kept
 below: the lcft-u14 review of `f18cfc0`, on `main` (the lcft-u11 and lcft-u14 retirements with

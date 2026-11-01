@@ -343,3 +343,58 @@ notes: |
       and Submodule.subtype. That is the separate `by ext x; exact (hker x).symm` step, a
       membership crossing of its own.
     - With plain `simp only`: 31 needs, `subquotient` still in (definitional, as above).
+  Revision 1: merge race (2026-11-02; orchestrator feedback, discussion turn 3). Merging
+  6b8b237 into main conflicted in TechDebt.md and dashboard/SUMMARY.md. The task work was not
+  redone: `git merge main` (main@4ecc80b, i.e. lcft-u11, lcft-u20, lcft-u14 and lcft-u31 since
+  3be5401) into 6b8b237, committed as merge 4a05e90, then this notes commit (it also corrects the
+  date of the TechDebt mirror header written at the merge: 2026-11-02, not 2026-11-01).
+  - Lean: no conflict. GroupCohomology/Filtration.lean auto-merged; lcft-u31's edit there (it
+    drops `[Finite G]` from isZero_of_isComplete_filtration) is disjoint from
+    subquotient_apply_mk. Main touched no other file of this task. The merged tree's
+    Lean + annotations delta vs main is exactly this branch's delta vs 3be5401 (checked by diff).
+  - dashboard/annotations.json auto-merged, both sides' edits kept: main deleted the two
+    Foundations.Layers keys and the InvariantMap.Unramified key and extended the
+    isDiscrete_unitsRep note; this branch deleted the Order key, and the lcft-u13 reviewer
+    extended the unitsFiltrationGradedSuccIso note. Valid JSON.
+  - dashboard/SUMMARY.md: regenerated, not hand-merged. Soft 16 = main's 17 − 1
+    (InvariantMap.Order 5 -> 4), 7 files; strict 0; sorries 0; 22 modules scanned.
+  - TechDebt.md is the reviewer's. I only resolved its conflicts and wrote no ledger entry.
+    Five regions:
+    (1) the mirror header, re-synced on the merged tree and marked "to be re-verified by the
+    reviewer", as the lcft-72 worker did at its merge 19be492;
+    (2) the soft row of the mirror table: 16, 7 files, the regenerated per-module breakdown;
+    (3) the open-items list: main's two "Settled at" paragraphs; the open-items paragraph with
+    both sides' counts and audit runs merged; then the retired items newest first (lcft-u13,
+    lcft-u14, lcft-u11). The lcft-u13 item gains "(17 -> 16 on the merge of main@4ecc80b)";
+    (4) Part II *Soft debt*: both sides' bullets, lcft-u13's two first, because its retired item
+    cites "the first two bullets after the oracle", then lcft-u11's and lcft-u14's;
+    (5) Part III: both logs, main's four entries first, then the lcft-u13 review entry,
+    unchanged.
+    Every other line that either side added since 3be5401 is in the merged file (line check).
+    The reviewer may prefer another order or wording.
+  Checks on the merged tree (4a05e90; one Lean job at a time):
+  - lake build: green, 5168 jobs, 0 errors, all 103 warnings in CFT/.
+  - Census 0 = baseline 0 (`--set-baseline`: scripts/.sorry-baseline unchanged).
+  - Site↔key audit (RE_CHANGE + nearest_decl + load_annotations): 16 soft sites under 11 keys,
+    no site unannotated, no key orphaned, 3 removable:false keys over 4 sites (the idiomatic
+    `convert` closers), no strict key.
+  - Blueprint: lcft-u20's walk landed with this merge. `scripts/blueprint_uses_walk.py --deep`
+    passes (acyclic, 0 undefined labels, 0 real unreachable pairs).
+    - Reviewer walk: lcft-u20's final counts plus one unanchored edge (69 -> 70, 1931 -> 1932
+      edges). That edge is exists_tateTrivial_unitsSubgroup -> subquotient_apply_mk, a sorry-free
+      helper that needs no anchor. The 6 node pairs are the documented aux-cache artifacts.
+    - Deep walk: 8 pairs, 0 real, as at lcft-u20; 4137 -> 4138 edges.
+    - `Subrepresentation.subquotient` -> thm:complete-filtration is a `direct` edge of
+      thm:exists-tateTrivial-units-subgroup. No \uses edge is needed; content.tex is unchanged.
+  - Seam rows re-taken on the merged tree (seamprobe.probe, minimised, whole `needs` printed):
+    - LocalField.exists_tateTrivial_unitsSubgroup: FAIL, `captured: true`, `default-ok`, 92 s,
+      s0 119, 28 needs, the same err head. The list is identical to the bae8064 after-row, in
+      the same order, and `Subrepresentation.subquotient` is absent. The retirement stands.
+    - Subrepresentation.subquotient_apply_mk: OK, 3 s.
+  - `#print axioms` (plain probe under /tmp importing the root) of both declarations:
+    [propext, Classical.choice, Quot.sound].
+  - `bash scripts/local-cft-gate.sh` on 4a05e90: LOCAL-CFT GATE PASS (exit 0). Build green; census
+    0 <= baseline 0; dashboard fresh and agreeing; aggregator OK; `AXIOM SWEEP PASS — 925 project
+    decls scanned, 0 use sorryAx` (main's 924 + subquotient_apply_mk); anchoring OK; naming OK;
+    0 own-module notices. The notes commit on top changes only this file and TechDebt.md, which
+    the gate does not read.
