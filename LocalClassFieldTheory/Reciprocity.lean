@@ -7,6 +7,7 @@ module
 
 public import LocalClassFieldTheory.FormationModule
 public import LocalClassFieldTheory.Existence.Kummer
+public import LocalClassFieldTheory.Existence.ArtinSchreierSymbol
 public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
 
 /-!
@@ -896,14 +897,34 @@ theorem containsNormSubgroup_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
   rintro _ ⟨y, rfl⟩
   exact ⟨Units.map (Algebra.norm K : K' →* K) y, by simp⟩
 
+/-- **The local reciprocity map on a finite layer.** For an open normal `U ≤ G_K`, `rec_K(x)`
+maps to `1` in `(G_K/U)ᵃᵇ` iff `x ∈ N_{F_U/K}(F_Uˣ)`: the image of `rec_K(x)` in `(G_K/U)ᵃᵇ` is
+CFT_clean's finite-layer reciprocity map `recLayerHom` at `x`, whose kernel is the layer norm
+group (`recLayerHom_eq_zero_iff`), read on `F_U` through the layer bridge. -/
+-- blueprint: thm:local-reciprocity-layer
+theorem abelianizedProj_localReciprocityMap_eq_one_iff
+    (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ) :
+    ContinuousCohomology.profiniteAbelianization.abelianizedProj _ U (localReciprocityMap K x) =
+        1 ↔
+      x ∈ (Units.map (Algebra.norm K : IntermediateField.fixedField
+        (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range := by
+  rw [localReciprocityMap_apply,
+    ← ContinuousCohomology.profiniteAbelianization.toAbelianizedLimit_val_apply,
+    toAbelianizedLimit_recMul, recToLimit_apply_val, toMul_eq_one, recLayerHom_eq_zero_iff,
+    SeparableClosure.mem_normImage_unitsRep_iff, AddEquiv.apply_symm_apply, toMul_ofMul]
+
 /-- **Artin–Schreier step.** If `K` has characteristic `p`, every open subgroup `H ≤ Kˣ` of
-index `p` contains a norm subgroup: `H` is the kernel of a continuous character `Kˣ → ℤ/p`,
-which by Schmid's formula is `b ↦ [a, b)` for some `a ∈ K`, and then `H` is the norm group of the
-Artin–Schreier extension `K(℘⁻¹(a))`. -/
+index `p` contains a norm subgroup. The local reciprocity map has dense image and kills the
+norms of each finite layer, so the Artin–Schreier symbols `[a, b) = χ_a(rec_K(b))` give, by
+counting, every character of `Kˣ / H`; hence `H` is the kernel of some `[a, ·)` and contains the
+norm group of the Artin–Schreier extension `K(℘⁻¹(a))`
+(`LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange`). -/
 -- blueprint: thm:artin-schreier-norm-subgroup
 theorem containsNormSubgroup_of_index_eq_charP (p : ℕ) [Fact p.Prime] [CharP K p]
     (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ)) (hp : H.index = p) : ContainsNormSubgroup H :=
-  sorry
+  containsNormSubgroup_of_index_eq_charP_of_denseRange K p (localReciprocityMap K)
+    (denseRange_localReciprocityMap K)
+    (fun U x hx => (abelianizedProj_localReciprocityMap_eq_one_iff K U x).2 hx) H hH hp
 
 /-- Every open subgroup of prime index `ℓ` of `Kˣ` contains a norm subgroup: it contains `Kˣ^ℓ`,
 which contains a norm subgroup if `ℓ ≠ char K`; if `ℓ = char K`, this is the Artin–Schreier
