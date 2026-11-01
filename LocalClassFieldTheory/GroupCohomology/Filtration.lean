@@ -126,14 +126,12 @@ theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type} [CommRing k] [Group 
     exact sub_eq_zero.2 h1
   exact (Submodule.Quotient.mk_eq_zero N).1 key
 
-/-- **Vanishing for complete filtrations.** Let `G` be a finite group, `M` a `k`-linear
-`G`-module and
+/-- **Vanishing for complete filtrations.** Let `G` be a group, `M` a `k`-linear `G`-module and
 `F : ℕ → Subrepresentation M.ρ` a decreasing filtration with `F 0 = ⊤` which is separated
 (`⋂ᵢ Fᵢ = 0`) and complete (every sequence that is Cauchy for the filtration converges). If
 `n ≥ 1` and `Hⁿ(G, Fᵢ / Fᵢ₊₁) = 0` for every `i`, then `Hⁿ(G, M) = 0`. -/
 -- blueprint: thm:complete-filtration
-theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] [Finite G]
-    (M : Rep k G)
+theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] (M : Rep k G)
     (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
     (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
     (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
