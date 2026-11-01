@@ -1882,6 +1882,240 @@ and $x\notin H$. It contains the ball $v(y-1)<v(\pi)^m$: for such $y$,
 $\rho(y)=y$ and $y-1\in\mm_K^m$.
 \end{proof}
 
+\section{The local existence theorem}
+\label{sec:local-existence}
+
+The existence theorem is proved by the classical route of Serre (\emph{Local Fields}, Ch.~XIV;
+no Lubin--Tate theory): pass to the Galois closure, reduce to open subgroups of prime index by
+base change along norms, and treat prime index $\ell$ by Kummer theory ($\ell\ne\mathrm{char}\,K$)
+or by Artin--Schreier theory ($\ell=\mathrm{char}\,K$). Throughout, a finite extension of a local
+field is again a local field (Theorem~\ref{thm:finite-ext-local-field}), so the reduction steps may
+change the base field.
+
+\begin{definition}[Subgroups containing a norm subgroup]
+\label{def:contains-norm-subgroup}
+\lean{LocalField.ContainsNormSubgroup, LocalField.ContainsNormSubgroup.mono,
+  LocalField.ContainsNormSubgroup.top}
+\leanok
+A subgroup $H\le K^\times$ of a field $K$ \emph{contains a norm subgroup} if
+$\Nm_{L/K}(L^\times)\le H$ for some finite separable extension $L/K$. This is inherited by every
+subgroup containing $H$, and $K^\times$ contains a norm subgroup (take $L=K$).
+\end{definition}
+
+\begin{theorem}[Galois closure]
+\label{thm:contains-norm-subgroup-galois}
+\lean{LocalField.ContainsNormSubgroup.exists_intermediateField}
+\leanok
+\uses{def:contains-norm-subgroup, def:galois-group}
+If $H\le K^\times$ contains a norm subgroup, then $H$ contains the norm group
+$\Nm_{L/K}(L^\times)$ of a finite Galois extension $L/K$ inside $\Ksep$.
+\end{theorem}
+\begin{proof}
+\leanok
+Let $\Nm_{E/K}(E^\times)\le H$ with $E/K$ finite separable. Embed $E$ into $\Ksep$ over $K$ and let
+$L$ be the normal closure of its image, finite Galois over $K$ ($E/K$ is separable). For $x\in L$,
+$\Nm_{L/K}(x)=\Nm_{E/K}(\Nm_{L/E}(x))$ (transitivity of the norm in the tower $K\subseteq
+E\subseteq L$), so $\Nm_{L/K}(L^\times)\le\Nm_{E/K}(E^\times)\le H$.
+\end{proof}
+
+\begin{theorem}[Base change]
+\label{thm:contains-norm-subgroup-base-change}
+\lean{LocalField.ContainsNormSubgroup.of_comap_norm}
+\leanok
+\uses{def:contains-norm-subgroup}
+Let $K'/K$ be finite separable and $H\le K^\times$. If $\Nm_{K'/K}^{-1}(H)\le K'^\times$ contains a
+norm subgroup of $K'$, then $H$ contains a norm subgroup of $K$.
+\end{theorem}
+\begin{proof}
+\leanok
+Let $\Nm_{L/K'}(L^\times)\le\Nm_{K'/K}^{-1}(H)$ with $L/K'$ finite separable. Then $L/K$ is
+finite separable, and $\Nm_{L/K}(x)=\Nm_{K'/K}(\Nm_{L/K'}(x))\in H$ for $x\in L^\times$
+(transitivity of the norm).
+\end{proof}
+
+\begin{theorem}[The norm is continuous]
+\label{thm:norm-continuous}
+\lean{LocalField.continuous_units_map_norm}
+\uses{thm:finite-ext-local-field}
+For a finite extension $L/K$ of local fields, $\Nm_{L/K}\colon L^\times\to K^\times$ is
+continuous.
+\end{theorem}
+\begin{proof}
+\uses{def:extension-valuation, thm:extension-valuation-unique, def:units-filtration}
+It is a group homomorphism, so it suffices to check continuity at $1$. If
+$v_L(z-1)\le v_L(\pi^m)$ ($\pi$ a uniformiser of $K$) then $z=1+\pi^m u$ with $u\in\OO_L$, and
+$\Nm_{L/K}(1+\pi^m u)\equiv1\bmod\pi^m$: in an $\OO_K$-basis of $\OO_L$ (which is finite free over
+$\OO_K$) multiplication by $1+\pi^m u$ has matrix $1+\pi^m A$ with $A$ integral, whose
+determinant is $\equiv1\bmod\pi^m$. Equivalently, the coefficients of the minimal polynomial of
+$u$ are integral, and $\Nm(1+\pi^m u)$ is a polynomial in them with constant term $1$ and all
+other terms divisible by $\pi^m$. Since the subgroups $1+\mm_K^m$ form a basis of neighbourhoods
+of $1$ in $K^\times$, this is continuity at $1$.
+\end{proof}
+
+\begin{theorem}[Reduction to prime index]
+\label{thm:local-existence-prime-reduction}
+\lean{LocalField.containsNormSubgroup_of_forall_index_prime}
+\uses{def:contains-norm-subgroup, def:local-field}
+Suppose that for every local field $F$, every open subgroup of prime index of $F^\times$ contains
+a norm subgroup. Then for every local field $K$, every open subgroup of finite index of $K^\times$
+contains a norm subgroup.
+\end{theorem}
+\begin{proof}
+\uses{thm:contains-norm-subgroup-base-change, thm:norm-continuous, thm:finite-ext-local-field}
+Induction on $n=[K^\times:H]$. If $n=1$, $H=K^\times$. If $n>1$, Cauchy's theorem in the finite
+abelian group $K^\times/H$ gives $g$ of prime order $\ell$; its preimage $H_1$ satisfies $H<H_1$
+and $[H_1:H]=\ell$, so $[K^\times:H_1]<n$, and $H_1$ is open. By induction
+$\Nm_{L/K}(L^\times)\le H_1$ for some finite separable $L/K$; $L$ is a local field
+(Theorem~\ref{thm:finite-ext-local-field}). The subgroup $H'=\Nm_{L/K}^{-1}(H)\le L^\times$ is open
+(Theorem~\ref{thm:norm-continuous}), and it is the kernel of
+$L^\times\xrightarrow{\Nm_{L/K}}H_1\to H_1/H$, so $[L^\times:H']$ divides $\ell$. If it is $1$,
+then $\Nm_{L/K}(L^\times)\le H$. If it is $\ell$, the hypothesis applied to $F=L$ shows that $H'$
+contains a norm subgroup of $L$, and base change
+(Theorem~\ref{thm:contains-norm-subgroup-base-change}) shows that $H$ contains one of $K$.
+\end{proof}
+
+\begin{theorem}[Hensel's lemma for $n$-th roots]
+\label{thm:units-pow-hensel}
+\lean{LocalField.exists_forall_exists_pow_eq}
+\uses{def:local-field}
+Let $n\ge1$ with $n\ne0$ in $K$. There is $m$ such that every $u\in\OO_K$ with $u\equiv1\bmod
+\mm_K^m$ is an $n$-th power in $\OO_K$.
+\end{theorem}
+\begin{proof}
+Let $\pi$ be a uniformiser and $m=v_K(n^2\pi)$, so $u=1+n^2\pi t$ with $t\in\OO_K$. Write
+$(1+n\pi Y)^n-u=n^2\pi\,g(Y)$ with
+$g(Y)=Y-t+\sum_{k\ge2}\binom nk n^{k-2}\pi^{k-1}Y^k\in\OO_K[Y]$. Then $g(t)\in\mm_K$ and
+$g'(t)\in1+\mm_K$ is a unit, so Hensel's lemma (the Newton iteration in the $\mm_K$-adically
+complete ring $\OO_K$; $g$ need not be monic) gives $y\in\OO_K$ with $g(y)=0$, and
+$x=1+n\pi y$ satisfies $x^n=u$. (If $p\nmid n$, $m=1$ and this is the simple-root Hensel lemma
+for $X^n-u$.)
+\end{proof}
+
+\begin{theorem}[$K^{\times n}$ has finite index]
+\label{thm:pow-subgroup-finite-index}
+\lean{LocalField.finiteIndex_range_powMonoidHom}
+\uses{def:local-field}
+For $n\ge1$ with $n\ne0$ in $K$, the subgroup $K^{\times n}$ of $n$-th powers has finite index in
+$K^\times$.
+\end{theorem}
+\begin{proof}
+\uses{thm:units-pow-hensel, def:normalized-valuation, thm:units-split, def:units-filtration}
+Let $m$ be as in Theorem~\ref{thm:units-pow-hensel} and $\pi$ a uniformiser. The homomorphism
+$K^\times\to\Z/n\times(\OO_K/\mm_K^m)^\times$, $y\mapsto(v_K(y)\bmod n,\ y\pi^{-v_K(y)}\bmod
+\mm_K^m)$ has finite target. Its kernel lies in $K^{\times n}$: if $v_K(y)=nk$ and
+$u=y\pi^{-nk}\equiv1\bmod\mm_K^m$, then $u=x^n$ and $y=(\pi^kx)^n$. So $K^{\times n}$ contains a
+subgroup of finite index.
+\end{proof}
+
+\begin{theorem}[Kummer extensions]
+\label{thm:kummer-extension}
+\lean{exists_isGalois_forall_exists_pow_eq}
+Let $K$ be a field and $n\ge1$ with $n\ne0$ in $K$, such that $K^\times/K^{\times n}$ is finite.
+There is a finite Galois extension $L/K$ in which every element of $K$ has an $n$-th root.
+\end{theorem}
+\begin{proof}
+Let $a_1,\dots,a_r$ represent $K^\times/K^{\times n}$ and let $L$ be the splitting field of
+$P=\prod_i(X^n-a_i)$. The factors are separable ($n\ne0$, $a_i\ne0$) and pairwise coprime
+(their differences are nonzero constants), so $P$ is separable and $L/K$ is finite Galois. Every
+$a\in K^\times$ is $a_ib^n$ for some $i$ and $b\in K^\times$, so $\beta b$ is an $n$-th root of $a$,
+where $\beta\in L$ is a root of $X^n-a_i$; and $0$ is the $n$-th root of $0$.
+\end{proof}
+
+\begin{theorem}[Kummer theory, counting form]
+\label{thm:kummer-counting}
+\lean{IsGalois.ker_le_range_powMonoidHom}
+Let $K$ be a field containing a primitive $n$-th root of unity, and $L/K$ finite Galois such that
+every element of $K$ has an $n$-th root in $L$. Then every surjective homomorphism
+$r\colon K^\times\to\Gal(L/K)^{\ab}$ has $\ker r\le K^{\times n}$.
+\end{theorem}
+\begin{proof}
+For $a\in K^\times$ choose $\alpha_a\in L$ with $\alpha_a^n=a$. Since $\mu_n(L)=\mu_n(K)$, the
+Kummer character $\kappa_a(\sigma)=\sigma(\alpha_a)/\alpha_a$ is a homomorphism
+$\Gal(L/K)\to\mu_n(K)$, so it factors through $\Gal(L/K)^{\ab}$; and $\kappa_a=\kappa_b$ forces
+$\alpha_a/\alpha_b\in L^{\Gal(L/K)}=K$, i.e.\ $a/b\in K^{\times n}$. Put
+$S=\ker r\cdot K^{\times n}$. The character $x\mapsto\kappa_a(r(x))$ of $K^\times$ kills $S$
+(its values are $n$-th roots of unity), and $a\mapsto\kappa_a\circ r$ is injective on
+$K^\times/K^{\times n}$ because $r$ is surjective. So $K^\times/K^{\times n}$ injects into the
+characters $K^\times/S\to\mu_n$. The group $K^\times/S$ is finite ($\ker r$ has finite index) of
+exponent dividing $n$, so it has exactly $|K^\times/S|$ such characters (duality for finite abelian
+groups, \texttt{CommGroup.card\_monoidHom\_of\_hasEnoughRootsOfUnity}). Hence
+$[K^\times:K^{\times n}]\le[K^\times:S]$, and as $K^{\times n}\le S$ the two are equal:
+$\ker r\le S=K^{\times n}$.
+\end{proof}
+
+\begin{theorem}[The Kummer step]
+\label{thm:kummer-norm-subgroup}
+\lean{LocalField.containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity}
+\uses{def:contains-norm-subgroup, def:local-field}
+If $K$ contains a primitive $n$-th root of unity, then $K^{\times n}$ contains a norm subgroup.
+\end{theorem}
+\begin{proof}
+\uses{thm:pow-subgroup-finite-index, thm:kummer-extension, thm:kummer-counting,
+  thm:finite-local-reciprocity}
+Then $n\ne0$ in $K$, so $K^\times/K^{\times n}$ is finite (Theorem~\ref{thm:pow-subgroup-finite-index})
+and there is a finite Galois $L/K$ containing an $n$-th root of every element of $K$
+(Theorem~\ref{thm:kummer-extension}). The composite
+$r\colon K^\times\to K^\times/\Nm_{L/K}(L^\times)\cong\Gal(L/K)^{\ab}$ with the norm residue
+isomorphism (Theorem~\ref{thm:finite-local-reciprocity}) is surjective with kernel
+$\Nm_{L/K}(L^\times)$, so $\Nm_{L/K}(L^\times)\le K^{\times n}$ by
+Theorem~\ref{thm:kummer-counting}.
+\end{proof}
+
+\begin{theorem}[$K^{\times n}$ contains a norm subgroup]
+\label{thm:pow-contains-norm-subgroup}
+\lean{LocalField.containsNormSubgroup_range_powMonoidHom}
+\uses{def:contains-norm-subgroup, def:local-field}
+For $n\ge1$ with $n\ne0$ in $K$, the subgroup $K^{\times n}$ contains a norm subgroup.
+\end{theorem}
+\begin{proof}
+\uses{thm:kummer-norm-subgroup, thm:contains-norm-subgroup-base-change,
+  thm:finite-ext-local-field}
+$K'=K(\mu_n)$ is finite Galois over $K$, a local field, and contains a primitive $n$-th root of
+unity, so $K'^{\times n}$ contains a norm subgroup of $K'$ (Theorem~\ref{thm:kummer-norm-subgroup}).
+As $\Nm_{K'/K}(y^n)=\Nm_{K'/K}(y)^n$, $K'^{\times n}\le\Nm_{K'/K}^{-1}(K^{\times n})$, and base
+change (Theorem~\ref{thm:contains-norm-subgroup-base-change}) concludes.
+\end{proof}
+
+\begin{theorem}[The Artin--Schreier step]
+\label{thm:artin-schreier-norm-subgroup}
+\lean{LocalField.containsNormSubgroup_of_index_eq_charP}
+\uses{def:contains-norm-subgroup, def:local-field}
+If $K$ has characteristic $p>0$, every open subgroup $H\le K^\times$ of index $p$ contains a norm
+subgroup.
+\end{theorem}
+\begin{proof}
+\uses{thm:finite-local-reciprocity, thm:norm-units-surjective}
+Not formalised; to be expanded into its own sub-graph. If $\OO_K^\times\le H$, then
+$H=\{x: p\mid v_K(x)\}$ is the norm group of the unramified extension of degree $p$
+(Theorem~\ref{thm:norm-units-surjective} and $\Nm(\pi)=\pi^p$). In general (Serre, \emph{Local
+Fields}, XIV~\S5): the Artin--Schreier extensions $K(\wp^{-1}a)$, $\wp(x)=x^p-x$, $a\in
+K\setminus\wp(K)$, are cyclic of degree $p$, and $a\mapsto(b\mapsto[a,b))$, with
+$[a,b)=\chi_a(\rec(b))$ for the Artin--Schreier character $\chi_a(\sigma)=\sigma(\alpha)-\alpha$
+($\wp(\alpha)=a$), is an injective homomorphism from $K/\wp(K)$ into the characters
+$K^\times\to\Z/p$ with open kernel (finite local reciprocity,
+Theorem~\ref{thm:finite-local-reciprocity}). Schmid's formula
+$[a,b)=\Tr_{k/\mathbb F_p}\mathrm{Res}(a\,db/b)$ shows that every continuous character
+$K^\times\to\Z/p$ is of this form (the residue pairing is nondegenerate). So
+$H=\ker[a,\cdot)$ for some $a$, and $H$ is the norm group of $K(\wp^{-1}a)$. (A counting variant
+avoids Schmid's formula: compare the number of Artin--Schreier extensions of conductor
+$\le m+1$ with the number of open subgroups of index $p$ containing $U_K^{(m+1)}$, using the
+conductor bound $\Nm_{K(\wp^{-1}a)/K}\supseteq U_K^{(m+1)}$ for $v_K(a)\ge-m$.)
+\end{proof}
+
+\begin{theorem}[Prime index]
+\label{thm:local-existence-prime}
+\lean{LocalField.containsNormSubgroup_of_index_prime}
+\uses{def:contains-norm-subgroup, def:local-field}
+Every open subgroup of prime index of $K^\times$ contains a norm subgroup.
+\end{theorem}
+\begin{proof}
+\uses{thm:pow-contains-norm-subgroup, thm:artin-schreier-norm-subgroup}
+Let $\ell=[K^\times:H]$. If $\ell=0$ in $K$, then $K$ has characteristic $\ell$ and
+Theorem~\ref{thm:artin-schreier-norm-subgroup} applies. Otherwise $K^{\times\ell}\le H$ (the
+quotient $K^\times/H$ has order $\ell$), and $K^{\times\ell}$ contains a norm subgroup
+(Theorem~\ref{thm:pow-contains-norm-subgroup}).
+\end{proof}
+
 \begin{theorem}[Local existence theorem]
 \label{thm:local-existence}
 \lean{LocalField.exists_range_units_map_norm_le}
@@ -1892,35 +2126,13 @@ existence theorem says that $H$ \emph{is} the norm group of a unique finite abel
 containment is stated here.)
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-local-reciprocity}
-Not formalised. Off the critical path; this node is to be expanded into its own sub-graph before
-any proof attempt. The classical proof (Serre, \emph{Local Fields}, Ch.~XIV; no Lubin--Tate
-theory) runs as follows.
-\begin{enumerate}
-  \item \emph{Base change.} For $K'/K$ finite and $M\supseteq K'$ finite Galois over $K$,
-    $\Nm_{M/K}(M^\times)=\Nm_{K'/K}(\Nm_{M/K'}(M^\times))$. Hence if the open subgroup of finite
-    index $\Nm_{K'/K}^{-1}(H)\le K'^\times$ contains a norm group of $K'$, then $H$ contains a norm
-    group of $K$.
-  \item \emph{Reduction to prime index.} $K^\times/H$ is a finite abelian group, so there is a
-    chain $H=H_0<H_1<\dots<H_r=K^\times$ with every $[H_{i+1}:H_i]$ prime. Suppose
-    $\Nm_{L/K}(L^\times)\le H_{i+1}$ with $L/K$ finite Galois. Then $\Nm_{L/K}^{-1}(H_i)$ is open
-    of index $1$ or $[H_{i+1}:H_i]$ in $L^\times$, and step~1 applies. Descending the chain, it
-    suffices to treat open subgroups of prime index $\ell$, over every finite extension of $K$.
-  \item \emph{$\ell\ne\mathrm{char}\,K$: Kummer theory.} Put $K'=K(\mu_\ell)$. Hensel's lemma gives
-    $U_{K'}^{(j)}\subseteq K'^{\times\ell}$ for $j$ large, so $K'^\times/K'^{\times\ell}$ is finite.
-    Then $L'=K'(\sqrt[\ell]{K'^\times})$ is finite abelian of exponent $\ell$, and Kummer duality
-    gives $[L':K']=[K'^\times:K'^{\times\ell}]$. As $\Gal(L'/K')$ has exponent $\ell$,
-    $K'^{\times\ell}\le\Nm_{L'/K'}(L'^\times)$, and the two subgroups have the same index by finite
-    local reciprocity (Theorem~\ref{thm:finite-local-reciprocity}). So
-    $\Nm_{L'/K'}(L'^\times)=K'^{\times\ell}\le\Nm_{K'/K}^{-1}(H)$, as $K^{\times\ell}\le H$, and
-    step~1 concludes.
-  \item \emph{$\ell=p=\mathrm{char}\,K$: Artin--Schreier theory.} An open subgroup of index $p$ is
-    the kernel of a continuous character $\chi\colon K^\times\to\Z/p$. The pairing
-    $[a,b)=\Tr_{k/\mathbb F_p}\mathrm{Res}(a\,db/b)$ ($a\in K$, $b\in K^\times$; Schmid's formula
-    for the norm residue symbol of $K(\wp^{-1}a)/K$) identifies $K/\wp(K)$ with the group of
-    continuous characters $K^\times\to\Z/p$. So $\chi=[a,\cdot)$ for some $a\in K$, and $\ker\chi$
-    is the norm group of the Artin--Schreier extension $K(\wp^{-1}a)/K$.
-\end{enumerate}
+\uses{thm:local-existence-prime-reduction, thm:local-existence-prime,
+  thm:contains-norm-subgroup-galois}
+By Theorem~\ref{thm:local-existence-prime}, over every local field every open subgroup of prime
+index contains a norm subgroup. By the reduction to prime index
+(Theorem~\ref{thm:local-existence-prime-reduction}), so does every open subgroup of finite index
+$H\le K^\times$, and by Theorem~\ref{thm:contains-norm-subgroup-galois} the extension may be taken
+finite Galois inside $\Ksep$.
 \end{proof}
 
 \begin{theorem}[Universal norms are trivial]

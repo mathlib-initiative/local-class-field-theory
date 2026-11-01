@@ -25,6 +25,8 @@ public import LocalClassFieldTheory.InvariantMap.Basic
 public import LocalClassFieldTheory.Hilbert90
 public import LocalClassFieldTheory.Compatibility
 public import LocalClassFieldTheory.FormationModule
+public import LocalClassFieldTheory.Existence.NormSubgroup
+public import LocalClassFieldTheory.Existence.Kummer
 public import LocalClassFieldTheory.Reciprocity
 
 /-!
@@ -55,5 +57,6 @@ so that the gate's honesty sweep sees the whole development. The spine follows t
 * 5 Hilbert 90: `Hilbert90`;
 * 6 Compatibility squares: `Compatibility`;
 * 7 The local formation module: `FormationModule`;
-* 8 Deliverables: `Reciprocity`.
+* 8 Deliverables: `Reciprocity` (with the reduction and Kummer steps of the local existence
+  theorem in `Existence.NormSubgroup`, `Existence.Kummer`).
 -/

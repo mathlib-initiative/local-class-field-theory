@@ -6,6 +6,7 @@ Authors: Local Class Field Theory contributors
 module
 
 public import LocalClassFieldTheory.FormationModule
+public import LocalClassFieldTheory.Existence.Kummer
 public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
 
 /-!
@@ -847,6 +848,79 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
       Ideal.Quotient.units_map_mk_eq_one_iff]
     exact hmem
 
+/-- **Kummer step.** If `K` contains the `n`-th roots of unity, then `Kˣⁿ` contains a norm
+subgroup: for the Kummer extension `L = K(ⁿ√Kˣ)` (finite, as `Kˣ / Kˣⁿ` is finite), the norm
+residue isomorphism `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ` and Kummer theory give
+`N_{L/K}(Lˣ) ≤ Kˣⁿ`. -/
+-- blueprint: thm:kummer-norm-subgroup
+theorem containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity (n : ℕ) [NeZero n]
+    [HasEnoughRootsOfUnity K n] : ContainsNormSubgroup (powMonoidHom n : Kˣ →* Kˣ).range := by
+  -- `n ≠ 0` in `K`, which has a primitive `n`-th root of unity; so `Kˣ / Kˣⁿ` is finite
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot K n
+  have hn : (n : K) ≠ 0 := hζ.neZero'.out
+  have := finiteIndex_range_powMonoidHom K n hn
+  -- the Kummer extension `L = K(ⁿ√Kˣ)`
+  obtain ⟨L, _, _, hfin, hgal, hL⟩ := exists_isGalois_forall_exists_pow_eq n hn
+  -- the norm residue map `Kˣ → Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`: surjective, with kernel the norms
+  let r : Kˣ →* Abelianization Gal(L/K) :=
+    (normResidueMulEquiv K L).toMonoidHom.comp (QuotientGroup.mk' _)
+  have hr : Function.Surjective r :=
+    (normResidueMulEquiv K L).surjective.comp (QuotientGroup.mk'_surjective _)
+  have hker : r.ker = (Units.map (Algebra.norm K : L →* K)).range := by
+    ext x
+    simp [r]
+  refine ⟨L, _, _, hfin, inferInstance, ?_⟩
+  rw [← hker]
+  exact IsGalois.ker_le_range_powMonoidHom n hL r hr
+
+/-- For `n ≠ 0` in `K`, the subgroup `Kˣⁿ` of `n`-th powers contains a norm subgroup: over
+`K' = K(μₙ)` it does (the Kummer step), and `N_{K'/K}(K'ˣⁿ) ≤ Kˣⁿ`, so base change applies. -/
+-- blueprint: thm:pow-contains-norm-subgroup
+theorem containsNormSubgroup_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
+    ContainsNormSubgroup (powMonoidHom n : Kˣ →* Kˣ).range := by
+  have : NeZero (n : K) := ⟨hn⟩
+  have : NeZero n := .of_neZero_natCast K
+  -- `K' = K(μₙ)`: a finite Galois extension, a local field with enough `n`-th roots of unity
+  let K' := CyclotomicField n K
+  have : FiniteDimensional K K' := IsCyclotomicExtension.finiteDimensional {n} K K'
+  have : IsGalois K K' := IsCyclotomicExtension.isGalois {n} K K'
+  let := valuativeRelOfFinite K K'
+  let := ValuativeRel.topologicalSpace K'
+  have := isNonarchimedeanLocalField_of_finite K K'
+  have : HasEnoughRootsOfUnity K' n :=
+    ⟨IsCyclotomicExtension.exists_isPrimitiveRoot K K' (Set.mem_singleton n) (NeZero.ne n),
+      rootsOfUnity.isCyclic K' n⟩
+  -- `N_{K'/K}(K'ˣⁿ) ≤ Kˣⁿ`, so the norm subgroup of `K'` inside `K'ˣⁿ` descends to `K`
+  refine ContainsNormSubgroup.of_comap_norm (K' := K')
+    ((containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity K' n).mono ?_)
+  rintro _ ⟨y, rfl⟩
+  exact ⟨Units.map (Algebra.norm K : K' →* K) y, by simp⟩
+
+/-- **Artin–Schreier step.** If `K` has characteristic `p`, every open subgroup `H ≤ Kˣ` of
+index `p` contains a norm subgroup: `H` is the kernel of a continuous character `Kˣ → ℤ/p`,
+which by Schmid's formula is `b ↦ [a, b)` for some `a ∈ K`, and then `H` is the norm group of the
+Artin–Schreier extension `K(℘⁻¹(a))`. -/
+-- blueprint: thm:artin-schreier-norm-subgroup
+theorem containsNormSubgroup_of_index_eq_charP (p : ℕ) [Fact p.Prime] [CharP K p]
+    (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ)) (hp : H.index = p) : ContainsNormSubgroup H :=
+  sorry
+
+/-- Every open subgroup of prime index `ℓ` of `Kˣ` contains a norm subgroup: it contains `Kˣ^ℓ`,
+which contains a norm subgroup if `ℓ ≠ char K`; if `ℓ = char K`, this is the Artin–Schreier
+step. -/
+-- blueprint: thm:local-existence-prime
+theorem containsNormSubgroup_of_index_prime (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ))
+    (hp : H.index.Prime) : ContainsNormSubgroup H := by
+  by_cases hℓ : (H.index : K) = 0
+  · -- `ℓ = char K`: the Artin–Schreier step
+    have := Fact.mk hp
+    have := (CharP.charP_iff_prime_eq_zero hp).2 hℓ
+    exact containsNormSubgroup_of_index_eq_charP K H.index H hH rfl
+  · -- `ℓ ≠ char K`: `Kˣ^ℓ ≤ H` (`Kˣ / H` has order `ℓ`), and `Kˣ^ℓ` contains a norm subgroup
+    refine (containsNormSubgroup_range_powMonoidHom K H.index hℓ).mono ?_
+    rintro _ ⟨x, rfl⟩
+    exact H.pow_index_mem x
+
 /-- **Local existence theorem** (the half used here): every open subgroup of finite index
 `H ≤ Kˣ` contains the norm group `N_{L/K}(Lˣ)` of a finite Galois extension `L / K` inside
 `Kˢᵉᵖ`. (In full: `H` *is* the norm group of a unique finite abelian `L / K`.) -/
@@ -855,7 +929,10 @@ theorem exists_range_units_map_norm_le (H : Subgroup Kˣ) (hH : IsOpen (H : Set 
     [H.FiniteIndex] :
     ∃ L : IntermediateField K (SeparableClosure K), FiniteDimensional K L ∧ IsGalois K L ∧
       (Units.map (Algebra.norm K : L →* K)).range ≤ H :=
-  sorry
+  -- reduce to prime index (over all local fields), then pass to the Galois closure in `Kˢᵉᵖ`
+  (containsNormSubgroup_of_forall_index_prime K
+    (fun F _ _ _ _ H hH hp => containsNormSubgroup_of_index_prime F H hH hp) H
+    hH).exists_intermediateField
 
 /-- The universal norms of a local field are trivial. -/
 -- blueprint: thm:universal-norms-trivial
