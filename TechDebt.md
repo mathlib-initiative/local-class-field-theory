@@ -36,23 +36,24 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-94 review of `bc942a0`. The branch is
-`main@f8d1138` (through lcft-90, census 2) + the worker's `1431ee3` (proofs and two new nodes) +
-`bc942a0` (task notes and the new `lcft-95` task file); `main` has not moved, so the merge would be
-a fast-forward. The reviewer re-ran the full gate on `bc942a0` (`LOCAL-CFT GATE PASS`) and
-regenerated the dashboard: byte-identical, worktree clean. Census 1 = 2 on `main@f8d1138` − 2
-(lcft-94 removed the textual sorries of `universalNormSubgroup_eq_bot` and
-`localReciprocityMap_injective`) + 1 (the anchored hole `exists_range_units_map_norm_le`, node
-`thm:local-existence`, owned by lcft-95; it is now the only sorry in the repository). Baseline 1.
-Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `bc942a0`: 20 soft sites under 15 keys, no
-unannotated site, no orphan key, and 3 `removable:false` keys covering 4 sites. `Reciprocity` has
-no soft site. Every row below was re-checked against the regenerated `SUMMARY.md`. Modules
-scanned: 17 (root aggregator + 16 content modules; 1 carries sorries). Unscanned: lcft-94 adds no
-item that is sent back. Its in-proof base-field unit-part map and open-ball criterion are recorded
-as a not-requested design follow-up (Part IV, *a base-field unit API for `Kˣ`*), with the measured
-reason the `L / K` API cannot be reused at `L = K`. The older unscanned items below are unchanged,
-and so is the not-requested fixed-field-telescope design follow-up.*
+*Last synced: 2026-11-01 by the reviewer at the lcft-94 re-review of `814fbcc`. The branch is
+`main@f8d1138` (through lcft-90, census 2), then the worker's first round (`1431ee3`, proofs and
+two new nodes; `bc942a0`, task notes and the new `lcft-95` task file), the reviewer's ledger
+commit `b77aada`, and the worker's revision (`4a19807`, blueprint edges, `depends_on` and golf;
+`814fbcc`, task notes). `main` has not moved, so the merge would be a fast-forward. The reviewer
+re-ran the full gate on `814fbcc` (`LOCAL-CFT GATE PASS`) and regenerated the dashboard:
+byte-identical, worktree clean. Census 1 = 2 on `main@f8d1138` − 2 + 1. The −2 is lcft-94
+removing the textual sorries of `universalNormSubgroup_eq_bot` and `localReciprocityMap_injective`.
+The +1 is the anchored hole `exists_range_units_map_norm_le` (node `thm:local-existence`, owned by
+lcft-95), the only sorry in the repository. Baseline 1. The revision changed no count. Soft 20 =
+20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl` + `load_annotations`) on `814fbcc`: 20 soft sites under 15 keys, no unannotated
+site, no orphan key, and 3 `removable:false` keys covering 4 sites. `Reciprocity` has no soft site.
+Every row below was re-checked against the regenerated `SUMMARY.md`. Modules scanned: 17 (root
+aggregator + 16 content modules; 1 carries sorries). Unscanned: none added. The revision removed
+the `hu ▸` cast that the Part IV follow-up *a base-field unit API for `Kˣ`* listed. That
+follow-up's other sites remain, and it is still open and not requested. The older unscanned items
+below are unchanged, and so is the not-requested fixed-field-telescope design follow-up.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -72,8 +73,8 @@ all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
-(lcft-90), and `bc942a0` (lcft-94). All runs got the same result. The most recently retired
-items (lcft-93, lcft-72, lcft-91) are listed first:
+(lcft-90), and `bc942a0` and `814fbcc` (lcft-94). All runs got the same result. The most
+recently retired items (lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -1474,8 +1475,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 The PDF build (Part I §3) checks that every `\uses{}` label *exists*. Nothing checks that the edges
 are the *right* ones: the README rule is that a proof's `\uses{}` lists what the proof needs, and
 the scheduler reads these edges. Two reviews have now found a `\leanok` proof whose `\uses{}` omits
-nodes its Lean proof calls directly (lcft-92 at `c80a684`, lcft-94 at `bc942a0`; both sent back).
-Read the edges off the proof term, not the source:
+nodes its Lean proof calls directly (lcft-92 at `c80a684`, lcft-94 at `bc942a0`; both sent back,
+both fixed in the next round; for lcft-94 the walk was re-run on the revision `814fbcc` and every
+project constant now maps to a direct proof edge). Read the edges off the proof term, not the
+source:
 
 - **Walk a scratch copy, not an import.** Under the module system an importing file sees only the
   exported interface, where a theorem has no body. A walk from an importing file reports only the
@@ -1536,6 +1539,25 @@ The same scratch is the right place to re-prove a consumer with the sorried hole
 hypothesis. If that version is axiom-clean, `sorryAx` enters only through the anchored hole, and
 the reduction is genuine (lcft-94: both consumers).
 
+**Walking several declarations at once** (lcft-94 re-review). To check every new or changed
+declaration in one compile, loop over the names. A bare `#eval do` with a `for d in [...]` loop
+elaborates in `IO`, so `← reviewerProjectUses d` (a `CoreM` action) fails with "Type mismatch
+… `Lean.CoreM (Array (Lean.Name × String))` … expected to have type `IO ?m`". The single-name
+form above escapes this only because Lean infers the monad from the one call. Pin the monad
+explicitly:
+```lean
+#eval show Lean.CoreM Unit from do
+  for d in [`LocalField.exists_subgroup_isOpen_finiteIndex_notMem,
+      `LocalField.universalNormSubgroup_eq_bot, `LocalField.localReciprocityMap_injective] do
+    IO.println s!"== {d}"
+    for (u, m) in ← reviewerProjectUses d do
+      IO.println s!"   {u} [{m}]"
+```
+A sorried hole's walk lists only the project constants of its *type*, because its body is
+`sorryAx`. `exists_range_units_map_norm_le` is stated in Mathlib terms only, so its walk is empty.
+A consumer's walk lists the hole by name. That is the quickest way to confirm that the consumer's
+proof `\uses{}` names the hole's node.
+
 ### Reusing the `L / K` units API at `L = K` (lcft-94)
 
 The units API in `UnitsCohomology/Basic.lean` is stated for an extension `L / K`. This covers
@@ -1564,6 +1586,27 @@ So lcft-94 built `ρ : Kˣ →* 𝒪[K]ˣ` inline (`codRestrict` + `MonoidHom.of
 the pattern of `unitsRetraction`), which is the only debt-free route today. It also kept the direct
 four-line Krull call, a defensible choice that was not sent back. The clean fix for both is a
 base-field API that the relative one specialises (Part IV, *a base-field unit API for `Kˣ`*).
+
+**Removed in the revision `4a19807`: the `hu ▸` cast. Substitute, don't transport.** The ball
+lemma `hball` gives `∃ u : 𝒪[K]ˣ, Units.map 𝒪[K].subtype u = y`. The first round destructured it
+as `⟨u, hu⟩` and then needed three bridges back to `y`:
+- the cast `hu ▸ hval u`, to get `v_K(y) = 0` for `hψ0 y`;
+- `hρy : ρ y = u`, i.e. `hι ((hρ y).trans ((hψ0 y (hu ▸ hval u)).trans hu.symm))`;
+- `hu1 : ((u - 1 : 𝒪[K]) : K) = (y : K) - 1`, proved by `rw [← hu]; rfl`, plus
+  `Set.mem_ofPred_eq, hu1` in the closing `rw`.
+
+Since `y` is a bound variable of the goal, `obtain ⟨u, rfl⟩` substitutes `y := Units.map … u`
+everywhere instead. `hval u` then applies as is, `hρy` inlines to `hι ((hρ _).trans (hψ0 _
+(hval u)))`, and after `rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow …]` the goal
+`↑u - 1 ∈ {z : 𝒪[K] | v z ≤ v ϖ ^ m}` closes by `exact hy.le`. `exact` sees through
+`Set.mem_setOf` and the `Units.map`/`Subring` coercions (`Units.coe_map`, `Subring.coe_subtype`, the
+coercion of `-`, all `rfl`), which is the same `rfl` that `hu1` proved by hand. That saved 5 lines,
+with no new marker and the proof still axiom-clean. The lcft-94 first-round review verified the
+fix in scratch, and the gate re-verified it on `814fbcc`.
+
+Use `rfl` patterns whenever the equation's other side is a local variable (a `fun`/`∀` binder or an
+`obtain`ed witness). They do not apply when it is a `let`-bound name or a compound term. Then
+`subst` fails, and the bridge lemma (or a `▸`) is the honest form.
 
 ### respectTransparency & reducibility seams
 
@@ -9699,6 +9742,145 @@ unscanned 0. **Frontier:** 2 → 1. That is −2 (the lcft-94 sorries) and +1 (t
 `thm:local-existence`, owned by lcft-95), which is now the only sorry in the repository.
 `annotations.json`: unchanged.
 
+### 2026-11-01 — task lcft-94-universal-norms-trivial (re-review of `814fbcc`; verdict approve)
+
+**Scope.** The commits stack as follows, oldest first:
+- `main@f8d1138`, the merge base;
+- `bc942a0`, the first-round head;
+- `b77aada`, the reviewer's ledger commit;
+- `4a19807`, the worker's revision;
+- `814fbcc`, the head, which records the worker's gate run in the task notes.
+
+`main` has not moved, so the merge is a fast-forward. The `bc942a0` review sent back one required
+item, the `\uses{}` edges of `thm:open-finite-index-separate`. It also recommended a `depends_on`
+fix and offered an optional golf, each with a verified fix.
+- `git diff b77aada 814fbcc` touches exactly three files:
+  - `Reciprocity.lean` (+5/−10): the golf, applied verbatim (`rwa [ker_addVal] at h`, and
+    `obtain ⟨u, rfl⟩` in the `v(x) = 0` branch);
+  - `content.tex` (+10/−8): the node's statement and proof `\uses{}`, and two citations in its
+    proof text;
+  - the lcft-94 task file (+25/−2): `depends_on` and the revision notes.
+
+  The revision changes no signature. It leaves `annotations.json`, `SUMMARY.md`, the baseline and
+  this ledger untouched.
+- Against `main`, the branch changes:
+  - `Reciprocity.lean` (+113/−5) and `content.tex` (+78/−5);
+  - `SUMMARY.md` and the baseline (2 → 1);
+  - the lcft-94 task file (+75/−2) and the new lcft-95 task file (+95);
+  - this ledger.
+
+**Gate.** Re-run in full on `814fbcc`, detached because it outlasts the tool limit:
+`LOCAL-CFT GATE PASS`, in 11 min 40 s (log 03:54:49 to 04:06:29).
+- Build green (5163 jobs). `Reciprocity` was replayed with one notice, `declaration uses 'sorry'`
+  at L854 (the anchored hole; L859 at `bc942a0`, as the golf removed five lines above it). Census
+  1 ≤ baseline 1. The dashboard is fresh and agrees (1). Aggregator OK.
+- `AXIOM SWEEP PASS — 772 project decls scanned, 3 use sorryAx`, the same as at `bc942a0`: the
+  hole and its two consumers.
+- Anchoring and naming OK, with 1 own-module notice. `generate.py` leaves `SUMMARY.md`
+  byte-identical and the worktree clean. `tend-task verify tasks` reports the set valid.
+
+**Independent checks.** A byte-identical scratch copy of the HEAD `Reciprocity.lean` with probes
+appended, compiled with `lake env lean` and the lakefile options, gives rc 0 in 22 s. Its only
+diagnostic is the L854 notice.
+- `#check`: the four statements are as reviewed at `bc942a0`. The two pinned ones are unchanged
+  from `main`.
+- `#print axioms`:
+  - `exists_subgroup_isOpen_finiteIndex_notMem` and the reused `localReciprocityMap_eq_one_iff`:
+    `[propext, Classical.choice, Quot.sound]`;
+  - the hole and both consumers: `[propext, sorryAx, Classical.choice, Quot.sound]`.
+- Conditional reduction, re-run on the golfed tree. Both consumers, re-stated with the existence
+  theorem as an explicit hypothesis and the proof text otherwise verbatim, give
+  `[propext, Classical.choice, Quot.sound]`.
+- Non-vacuity of the hole, compiled. `L = ⊥` satisfies the conclusion only for `H = ⊤`: the norm
+  from `⊥` is the identity, by `Algebra.norm_algebraMap` and `IntermediateField.finrank_bot`. The
+  hypotheses are satisfiable, since `⊤` is open and of finite index.
+- Dependency walk over all four declarations in one pass (Part II, *Walking several declarations
+  at once*):
+  - the separation lemma reaches exactly the six project constants recorded at `bc942a0`. They
+    sit in `def:normalized-valuation`, `thm:addVal-surjective-ker`, `thm:units-split` and
+    `def:units-filtration`, now all direct proof edges;
+  - `universalNormSubgroup_eq_bot` reaches `universalNormSubgroup`, the separation lemma and the
+    hole;
+  - `localReciprocityMap_injective` reaches `localReciprocityMap`, `universalNormSubgroup` and
+    `localReciprocityMap_eq_one_iff`, plus `universalNormSubgroup_eq_bot` from its own node;
+  - the hole reaches none.
+
+  Every edge matches the nodes' statement and proof `\uses{}`.
+
+**Blueprint build** (Part I §3). Copies of `blueprint/src` at `814fbcc` and at `main@f8d1138`,
+each built as `<dir>/src` with `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`:
+- both exit 0, with 28 and 27 pages;
+- neither final `print.log` has an undefined reference, citation or control sequence, a
+  multiply-defined label, or a pending rerun;
+- the new `\ref`s to `thm:units-split` and `def:units-filtration` resolve, as do labels 10.14
+  to 10.16;
+- both have 13 warning lines, identical up to line numbers (the cosmetic `OMS/cmtt`
+  substitutions and hyperref tokens).
+
+A script over `content.tex` finds no `\uses{}` or `\ref` to a missing label (the only hit is the
+template `\uses{<labels>}` in the L7 comment). `thm:norm-units-surjective` is now a leaf: no node
+uses it since the first round re-routed `thm:universal-norms-trivial`. It is proved and `\leanok`,
+and a leaf is legitimate. It would be used again if lcft-95's sub-graph computes the norm group of
+an unramified extension (`π^{fℤ} × 𝒪_Kˣ`); the current four-step sketch does not.
+
+**Checks.**
+- Faithfulness: PASS. No Lean statement changed. The whole branch was re-read against its nodes:
+  - `thm:open-finite-index-separate`'s statement `\uses{def:local-field}` is what the statement
+    needs;
+  - its proof text is still a correct proof;
+  - the new citations are accurate. `addVal_uniformizerUnit` (`v_K(π) = 1`) is in
+    `thm:units-split`'s `\lean{}` list. `Ideal.Quotient.units_map_mk_eq_one_iff`, the kernel of
+    `𝒪ˣ → (𝒪/𝓂ᵐ)ˣ`, is in `def:units-filtration`'s.
+
+  The worker cited `def:units-filtration` where `H` is defined, not at the `y − 1 ∈ 𝓂ᵐ` step
+  the review suggested. That is the better place, because the same kernel fact serves both
+  `x ∉ H` and the ball. `thm:universal-norms-trivial` correctly still has no `\leanok`.
+- Stack, copying: PASS, unchanged. The kernel step is CFT_clean's profinite `rec_ker` via
+  lcft-90. A grep for Lubin–Tate, formal groups and kbuzzard finds only the two disclaimers
+  (`content.tex` L44 and L1897).
+- Genuineness: PASS (axioms and conditional reduction above). The golf replaces a hand-proved
+  `rfl` bridge with the same `rfl` inside `exact`; no assumption moved.
+- Quality: PASS. All three items were applied, the golf verbatim:
+  - `git diff --check` is clean, and the longest new line is 96 codepoints;
+  - the branch adds no `change`, `convert`, `erw`, `set_option` or seam;
+  - the new code follows the repo's `fun … =>` house style (421 `=>` to 4 `↦` across the tree).
+
+  One cosmetic point, not requested: `by_cases hv : … = 0` followed by `swap` could be
+  `rcases ne_or_eq (addVal K (Additive.ofMul x)) 0 with hv | hv`. That takes the `≠ 0` branch
+  first without a `swap`.
+- Task files: valid YAML. lcft-94 stays `status: open`, correctly: both listed decls rest on the
+  hole owned by lcft-95, and the task's Completion rule needs them axiom-clean. `depends_on` is now
+  `[lcft-90, lcft-95]` and mirrors the edges. lcft-95's `depends_on` (`[lcft-91]`) mirrors
+  `thm:local-existence`'s proof edge. The revision notes match the diff, and their gate line,
+  sweep count and L854 notice were reproduced.
+
+**Annotation audit** (on `814fbcc`): 20 soft sites under 15 keys, no unannotated site, no orphan
+key, 3 `removable:false` keys covering 4 sites, and no strict marker anywhere. No site is in
+`Reciprocity`, so `annotations.json` needs no change. CFT_clean's ledger
+(`/tmp/reshape-proof/TechDebt.md`, last commit `9e25e90e9`) is unchanged since the last sync, and
+its marker classes are the ones mirrored above.
+
+**Ledger corrections.** The Part IV follow-up *a base-field unit API for `Kˣ`* cited the
+`InvariantMap/Order.lean` `hopen` at L556. The `have` is at L555 (L556 is its `refine`). It also
+listed the `hu ▸` cast as something the follow-up would retire, but the revision has already
+removed it. Both are fixed in place, and the entry's site lines are re-based to `814fbcc`.
+
+**Lessons** (folded into Part II).
+- Substitute, don't transport. When an existential's equation ends in a local variable,
+  `obtain ⟨u, rfl⟩` removes every bridge back to that variable: a `▸` cast, a restated
+  hypothesis, an `rfl` lemma. `exact` then sees the `Subring`/`Units.map` coercion defeqs.
+- A multi-declaration dependency walk needs `#eval show Lean.CoreM Unit from do`. Without it the
+  loop elaborates in `IO` and fails to typecheck. This cost one probe run.
+- The convergence note worked a third time, after lcft-72 revision 4 and lcft-90. The `bc942a0`
+  entry pinned the exact edge sets, the citation sites and the golf text. This round closed all
+  three items with no new findings.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). **Removed:** the `hu ▸` cast (not a
+dashboard marker; listed in the Part IV follow-up). **Net delta vs `main@f8d1138`:** strict 0 → 0,
+soft 20 → 20, unscanned 0. **Frontier:** 2 → 1 for the branch (−2 for the lcft-94 sorries, +1 for
+the anchored hole of `thm:local-existence`, owned by lcft-95). The revision itself changes no
+count. `annotations.json`: unchanged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -9919,10 +10101,12 @@ other Mathlib users, not a PR of one of our theorems.*
   - `Subgroup.isOpen_of_forall_valuation_sub_one_lt` for `Kˣ`: a subgroup containing
     `{y | v(y − 1) < γ}` for some `γ ≠ 0` is open.
 - **Sites.**
-  - `Reciprocity.lean`, in `exists_subgroup_isOpen_finiteIndex_notMem`: `ψ`/`ρ` (L812–829), the
-    Krull step (L831–836) and `hopen` (L769–776), at `bc942a0`;
-  - `InvariantMap/Order.lean` L556, the `hopen` for `𝒪[L]ˣ`, which is the same argument for the
-    units of the integers;
+  - `Reciprocity.lean`, in `exists_subgroup_isOpen_finiteIndex_notMem`: `ψ`/`ρ` (L812–828), the
+    Krull step (L830–835) and `hopen` (L769–776), at `814fbcc`. They were L812–829, L831–836 and
+    L769–776 at `bc942a0`; the revision's golf shortened the branch.
+  - `InvariantMap/Order.lean` L555, the `hopen` for `𝒪[L]ˣ`, which is the same argument for the
+    units of the integers. The `bc942a0` entry said L556, which is the `refine` line; the `have`
+    is at L555. The file is not touched by lcft-94.
   - `UnitsCohomology/Basic.lean`, `eq_zero_of_forall_mem_unitsFiltration`, the same Krull step
     for `𝒪[L]`.
 - **Where the difficulty lies.** `IsUnramified.unitsRetraction` cannot be instantiated at
@@ -9933,8 +10117,11 @@ other Mathlib users, not a PR of one of our theorems.*
   `unitsRetraction` is `unitPart` at `π := algebraMap K L (uniformizerUnit K)`, and `IsUnramified`
   is needed only to prove `v_L(π) = 1`. The relative map must keep `π ∈ K`, because that is what
   makes it `Gal(L/K)`-equivariant.
-- **Retires here.** The inline constructions at the sites above, and the `hu ▸` cast in lcft-94's
-  `v(x) = 0` branch.
-- **Status.** Open, not requested. It moves code across proved declarations of lcft-31
-  (`unitsRetraction`), lcft-36's node (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52
-  (`exists_tateTrivial_unitsSubgroup`) and lcft-94, so it needs its own task.
+- **Retires here.** The inline constructions at the sites above. The `bc942a0` entry also listed
+  the `hu ▸` cast in lcft-94's `v(x) = 0` branch. That cast is already gone: the revision
+  `4a19807` substituted `y` with `obtain ⟨u, rfl⟩` (Part II, *Reusing the `L / K` units API at
+  `L = K`*).
+- **Status.** Open, not requested (re-confirmed at the lcft-94 re-review of `814fbcc`). It moves
+  code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
+  (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
+  lcft-94, so it needs its own task.
