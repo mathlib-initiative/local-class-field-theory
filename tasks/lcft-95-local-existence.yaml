@@ -164,3 +164,40 @@ notes: |
   containsNormSubgroup_of_index_prime, exists_range_units_map_norm_le and lcft-94's two consumers);
   anchoring and naming OK; 1 own-module notice (that sorry, Reciprocity.lean:904).
   `tend-task verify tasks` -> valid (with the new lcft-96 file).
+  Revision 1 (2026-11-01, reviewer send-back of dfa57af; no Lean signature changed, status stays
+  open until lcft-96 lands):
+  - Import removal (9c255be). Deleted `public import Mathlib.RingTheory.Henselian` from
+    Existence/Kummer.lean; no declaration needs it. Through the public re-export (Reciprocity, the
+    root), instance search for `IsLocalRing F` (F a field) went through
+    `HenselianLocalRing.toIsLocalRing (Field.henselian F)`. That changed the proof terms of 19
+    decls: 2 in Kummer and 17 in Reciprocity, 16 of them pre-existing (lcft-90/91/93).
+    `#min_imports` listed the module as needed only because of that detour; deleting the line and
+    recompiling is the real test. After the deletion: lake build green (5165 jobs, one fewer), and
+    the only own-module notice is the L904 sorry. A /tmp probe importing the root finds
+    Mathlib.RingTheory.Henselian outside the import closure, Field.henselian absent from the
+    environment, and no project decl whose type or value mentions Field.henselian or
+    HenselianLocalRing.toIsLocalRing. #print axioms is unchanged: [propext, Classical.choice,
+    Quot.sound] on all 16 sorry-free new decls (ContainsNormSubgroup and its API, norm continuity,
+    prime reduction, the Kummer and Hensel chain, the char-0 theorem) and on brauerInv_injective,
+    normResidueMulEquiv; sorryAx only on the hole containsNormSubgroup_of_index_eq_charP and
+    through it on containsNormSubgroup_of_index_prime, exists_range_units_map_norm_le and lcft-94's
+    two consumers. The Henselian.olean that the first session's build wrote into the shared
+    /tmp/reshape-proof Mathlib (04:49:30) is left in place: it is outside this worktree, and
+    TechDebt.md Part II records it.
+  - Kummer module docstring: now lists IsAdicComplete.exists_eq_add_mul_eval, and
+    exists_isGalois_forall_exists_pow_eq sits under "n ≠ 0 in a field K". It needs only n ≠ 0 in K
+    and finite Kˣ/Kˣⁿ; roots of unity are a hypothesis of ker_le_range_powMonoidHom only.
+  - Golf (reviewer's optional items): three `▸` casts removed. In
+    containsNormSubgroup_of_forall_index_prime: `(Subgroup.index_strictAnti hHH₁).trans_eq hn` and
+    `eq_top_iff.1 (Subgroup.index_eq_one.1 h1) (Subgroup.mem_top x)`. In ker_le_range_powMonoidHom:
+    `le_sup_left.trans hPS.ge`. Lines ≤ 100; no new debt; SUMMARY.md byte-identical (census 1,
+    strict 0).
+  - Blueprint: thm:norm-continuous's statement \uses is now def:local-field (README rule). It was
+    thm:finite-ext-local-field, which neither the Lean statement nor the proof uses. The PDF builds
+    (latexmk -g, 30 pages) with no undefined reference.
+  - Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 9c255be, 731 s).
+    Build green (5165 jobs); census 1 <= baseline 1; dashboard fresh, census agrees (1);
+    aggregator OK; AXIOM SWEEP PASS (804 decls, 5 use sorryAx: the AS hole,
+    containsNormSubgroup_of_index_prime, exists_range_units_map_norm_le and lcft-94's two
+    consumers); anchoring and naming OK; 1 own-module notice (that sorry, Reciprocity.lean:904).
+    `tend-task verify tasks` -> valid.
