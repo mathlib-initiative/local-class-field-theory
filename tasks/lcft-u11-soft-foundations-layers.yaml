@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u11-soft-foundations-layers
 title: "Soft debt (Track A): Foundations.Layers, the three change/convert sites"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -221,3 +221,104 @@ notes: |
     IntermediateField.inclusion. `layerIndex` is absent (CFT_clean declares `attribute
     [implicit_reducible] layerIndex`), so this `change` is not a seam, and `rw [layerIndex]` needs
     only an after-row that gains no constant.
+
+  Worker session (lcft-u11, 2026-11-01), on main 3be5401; work commit bdfa889. Result: 2 of the 3
+  sites retired by named-lemma steps, 1 kept with a measured note. Soft 20 -> 18 (Layers 3 -> 1),
+  strict 0, census 0 = baseline 0; no new marker of any kind, no new declaration, no signature or
+  blueprint change. Evidence: CFT_clean `seamprobe.probe` called as in the description (whole
+  `needs` lists, minimised rows), one Lean job at a time, every row `captured: true`; the
+  before-rows were re-taken on this tree and are identical to revision 1's. Alternatives were
+  measured as theorems of a scratch module `LocalClassFieldTheory/Foundations/LayersScratchU11.lean`
+  that was built, probed and deleted with its build outputs (never committed).
+
+  1. `layerIndex_eq_finrank` (was L306, now L298): RETIRED, key deleted.
+     (i) `change (V : Subgroup G_K).relIndex U = _` unfolds CFT_clean's `layerIndex` only.
+     (ii) `rw [layerIndex]`: the equation lemma `layerIndex.eq_1` carries the step; the rest of the
+     proof is unchanged (the reviewer-recorded replacement).
+     (iii) before: FAIL, needs = Subalgebra.inclusion, IntermediateField.inclusion; after: FAIL, the
+     same two. `layerIndex` is in neither (`implicit_reducible`), and the after-row gained no
+     constant. The two `inclusion` constants belong to the `IsScalarTower … := .of_algebraMap_eq fun
+     _ => rfl` line (the row's head error is that `rfl` argument), which is lcft-u33's and was not
+     touched.
+  2. `isGalois_fixedField_of_normal` (L195, the `hinv` step): RETIRED, key deleted.
+     (i) `change x = τ (τ⁻¹ x)` unfolds `τ'.1 = ((fixingSubgroupEquiv F_U).symm τ).1` back to `τ`:
+     IntermediateField.fixingSubgroupEquiv, MulEquiv.symm, AlgEquiv.restrictScalars (its `invFun`).
+     The same unfolding is also crossed by `hσV` (`σ'.1 y = y` from `σ y = y`) and by the final
+     `exact h`, so replacing the `change` alone cannot clear it. Measured: the minimal edit (keep
+     the `let`s; `change` + `rw` replaced by `rw [coe_fixingSubgroupEquiv_symm_apply, ←
+     AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]`, the named lemma the old note pointed
+     to) has a row identical to the before-row, 15 needs with all three constants of (i): a
+     relocation, not applied.
+     (ii) Restructured the `IsGalois F_U L` step so that Mathlib's
+     `IntermediateField.coe_fixingSubgroupEquiv_apply` (`⇑(K.fixingSubgroupEquiv σ) = ⇑σ.1`, rfl at
+     its definition) carries the identification, by `rw`, once for the hypothesis and once for the
+     goal: `σ, τ` are written as images (`obtain ⟨σ, rfl⟩ := (fixingSubgroupEquiv F_U).surjective
+     σ`, the same for `τ`), the conjugate is folded into one image by `rw [← map_inv, ← map_mul, ←
+     map_mul]`, then `rw [IntermediateField.mem_fixingSubgroup_iff, coe_fixingSubgroupEquiv_apply]
+     at hσ ⊢`; normality of `V` in `U` closes it as before. The `let`s `σ' τ'`, `hτU`, `hfix`, `h`,
+     `hinv` and the `AlgEquiv.mul_apply` simp are gone: 24 lines -> 16. No `symm` is left, so
+     `coe_fixingSubgroupEquiv_symm_apply` is not needed. The `IsScalarTower` line (lcft-u33) is
+     untouched.
+     (iii) before: FAIL, 15 needs (Subsemiring.subtype, Equiv.trans, MulEquiv.trans,
+     IntermediateField.fixingSubgroupEquiv, IntermediateField.extendScalars, Subalgebra.inclusion,
+     AlgEquiv.restrictScalars, Antitone, AlgEquiv.trans, Subfield.extendScalars, RingEquiv.trans,
+     Function.Injective, IntermediateField.inclusion, Subfield.toIntermediateField, MulEquiv.symm).
+     After: FAIL, 8 needs (Subsemiring.subtype, IntermediateField.extendScalars,
+     Subalgebra.inclusion, Antitone, Subfield.extendScalars, IntermediateField.inclusion,
+     Subfield.toIntermediateField, Function.Surjective). All three constants of (i) are gone, and so
+     are the four `*.trans` (they came with the old rfl simp lemma `AlgEquiv.mul_apply` and the
+     final `exact h`) and Function.Injective (`apply τ'.1.injective`). Gained: Function.Surjective.
+     It comes from applying `(fixingSubgroupEquiv _).surjective` to an argument in the two `obtain`s
+     (NOT-A-PI on the semireducible `Function.Surjective`). Measured alone, a scratch theorem that
+     is just this `obtain` has the row FAIL, needs = [Function.Surjective]. It is the same kind as
+     the Function.Injective it replaces. The other seven were all in the before-row (from the `L` vs
+     `F_V` membership, i.e. extendScalars, from `fixedField_antitone h`, i.e. Antitone, from the
+     scalar-tower `rfl` of lcft-u33 and from the `IsGalois.of_algEquiv` structure).
+  3. `isDiscrete_unitsRep` (L58): KEPT. The key stays, with the measured alternatives appended to
+     its note in dashboard/annotations.json; `removable` left `true`.
+     (i) The `convert` identifies `{g | (unitsRep K).ρ g a = a}` with `MulAction.stabilizer G_K
+     ↑(toMul a)`. The defeq is carried by the two-direction terms and the `toMul a` of the convert's
+     own term: the ρ chain of `Representation.ofMulDistribMulAction`, Units.map, Function.Injective
+     and the carrier (Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction, Additive). Row before =
+     after (the declaration is unchanged): FAIL, the same 14 needs.
+     Measured alternatives (rows in the key's note): (a) the recorded `have e …; rw [e]; exact …`
+     form: the identical 14 needs, a relocation, two lines longer. (b) Through
+     `MulAction.stabilizer_units_eq` in hypothesis form (`[MulAction G M] [MulAction G Mˣ]`, `h : ∀
+     g u, ((g • u : Mˣ) : M) = g • (u : M)`; its own row OK): 11 needs, only Units.map,
+     Function.Injective and MonoidHom.mk' leave, the ρ chain and the carrier stay. (c) (b) plus an
+     rfl apply lemma `toMul ((Rep.ofAlgebraAutOnUnits R S).ρ g a) = g • toMul a` used by `rw`: needs
+     = Additive, Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits (the carrier crossing of `toMul
+     a` stays; the apply lemma's own row: FAIL, needs = [Additive]), with two new declarations and a
+     longer proof. The lemma's `MulDistribMulAction` form (via `Units.mulDistribMulActionRight`)
+     does not apply to the `AlgEquiv` action on `Lˣ` (`smul := Units.map f`): `rw` finds no
+     occurrence. The "one-liner" of the earlier notes does not exist (the goal contains no
+     `MulAction.stabilizer`). Mathlib's `Rep.ofMulDistribMulAction_ρ_apply_apply` cannot fire on
+     elements of the `unitsRep` carrier: `simp only [Rep.ofAlgebraAutOnUnits,
+     Rep.ofMulDistribMulAction_ρ_apply_apply]` makes no progress and `rw` finds no occurrence (Lean
+     reports the target is not type-correct at implicit transparency), and after `rw [unitsRep,
+     Rep.ofAlgebraAutOnUnits]` before `intro a` the `simp only` still makes no progress. None is
+     shorter or clearer and none clears (i), so the site is kept. `MulAction.stabilizer_units_eq`
+     was not added, since it would be unused.
+     For lcft-u41 (M14): the lemma does not by itself retire this `convert`. The load-bearing
+     crossing is the carrier of `Rep.ofAlgebraAutOnUnits`/`Rep.ofMulDistribMulAction` (semireducible
+     Mathlib defs, not reducibly `Additive Sˣ`) and its ρ. The fix would be a carrier-typed
+     equivalence for `unitsRep` (what `Rep.toAdditive` is for `ofMulDistribMulAction`) with its ρ
+     lemma, a file-wide API change.
+
+  Overview: `seamcheck.py --repo . --jobs 1 --cache none --upstream superset` on
+  LocalClassFieldTheory.Foundations.Layers after the edit gave completed true, checked 14, ok 5,
+  fail 9, not_captured 0, timed_out false, partial false. Its superset rows over-report: the
+  superset row of isGalois_fixedField_of_normal still lists fixingSubgroupEquiv, which the minimised
+  row shows is not load-bearing. Dashboard: 18 soft sites under 13 keys. Site↔key audit (generator
+  RE_CHANGE + nearest_decl + load_annotations): no unannotated site, no orphan key. `#print axioms`
+  of isDiscrete_unitsRep, isGalois_fixedField_of_normal and layerIndex_eq_finrank (and of their
+  users layerIndex_ne_zero and layerMulEquiv): [propext, Classical.choice, Quot.sound]. No build
+  warning on our modules; all lines ≤ 100 characters. Blueprint unchanged: the new proofs use no
+  project constant they did not use before (only Mathlib lemmas and the equation lemma of
+  CFT_clean's `layerIndex`).
+
+  Gate on bdfa889 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS
+  (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP
+  PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK; 0
+  standard-linter notices on our modules). The commit after it adds only this task file, which the
+  gate does not read. Status: complete (two sites retired, one kept with its measured note).
