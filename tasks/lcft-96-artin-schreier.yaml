@@ -7,6 +7,8 @@ depends_on:
   - lcft-90-local-reciprocity
   - lcft-10-normalized-valuation
   - lcft-31-units-split
+  - lcft-13-units-rep
+  - lcft-80-formation-module
 summary: >
   Expand thm:artin-schreier-norm-subgroup (in characteristic p, every open subgroup of index p of
   Kˣ contains a norm subgroup) into its own blueprint sub-graph, then ratchet down its sorry. It is
@@ -198,3 +200,73 @@ notes: |
   jobs); census 0 <= baseline 0; dashboard fresh, census agrees (0); aggregator OK; AXIOM SWEEP
   PASS (914 project decls, 0 use sorryAx); anchoring OK; naming lint OK; 0 own-module linter
   notices. `tend-task verify tasks` -> valid.
+  Revision 1 (2026-11-01, on 8c615b4; the review of 43f5195 sent it back). The four required fixes,
+  as the reviewer verified them, plus optional items (a)-(c). Status stays complete.
+  1. Inverted anchor: SeparableClosure.artinSchreierChar_apply_eq_one_iff moves from the \lean{}
+     list of thm:artin-schreier-character to that of def:artin-schreier-character, with its
+     `-- blueprint:` comment. The def's text now says "χ_a(σ) = 0 iff σ fixes α_a".
+  2. LocalField.valuation_one_add_eq_one is deleted with its \lean{} entry. It was Mathlib's
+     Valuation.map_one_add_of_lt, which one_add_ne_zero_of_valuation_lt_one and hxv in
+     relIndex_higherUnitGroup_sup_le now call directly.
+  3. The two inline re-proofs are gone. mem_higherUnitGroup_iff ends with
+     `simpa using (valuation K).map_one_add_of_lt hlt`; higherUnitGroup_sup_le_succ takes hwv and
+     hw0 from map_one_add_of_lt and one_add_ne_zero_of_valuation_lt_one.
+  4. Both `push_cast; ring_nf; rw [zpow_one]` are one rewrite,
+     `rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', show … = 1 by omega, zpow_one]`.
+  Optional items taken:
+  (a) LocalField.valuation_uniformizerUnit_pow_mul (map_mul then map_pow) is deleted with its
+      \lean{} entry. Four uses rewrite with `map_mul, map_pow`. The fifth was right-to-left (hker in
+      relIndex_poleSubgroup_succ_ne_zero), where `← map_pow` would also hit the other v(π)^(k+1)
+      factor; h1 is now stated as v(π^(k+1) a) ≤ v(π), rewritten forwards, and the goal closes by
+      mul_le_mul_iff_right₀.
+  (b) New LocalField.KillsLayerNorms r : Prop (def:artin-schreier-symbol) names the layer-norm
+      hypothesis. Its body is the old five-line binder verbatim, and it takes only {K} [Field K] r
+      (checked with #print). It replaces the binder in
+      artinSchreierSymbol_apply_eq_one_of_mem_range_norm, artinSchreierSymbol_apply_self,
+      artinSchreierSymbol_apply_eq_one_of_valuation_lt_one and
+      containsNormSubgroup_of_index_eq_charP_of_denseRange. Reciprocity.lean is untouched: the
+      hole's lambda elaborates against the predicate. Blueprint: def:artin-schreier-symbol defines
+      "kills the layer norms"; thm:artin-schreier-symbol and
+      thm:artin-schreier-norm-subgroup-of-reciprocity cite it, and the latter's statement \uses it.
+  (c) The six reachable-only edges are direct: thm:artin-schreier-norm-subgroup (proof) +=
+      def:local-reciprocity; thm:artin-schreier-norm-subgroup-of-reciprocity (proof) +=
+      thm:units-split, def:artin-schreier-character; thm:local-reciprocity-layer (proof) +=
+      def:local-formation-module, def:units-rep, thm:units-invariants. Two edges come with (b):
+      def:galois-group on def:artin-schreier-symbol, and def:artin-schreier-symbol on the proof of
+      thm:artin-schreier-norm-subgroup, whose proof term now carries the KillsLayerNorms._proof_i
+      auxiliaries (the lambda's binder types unfold the predicate). depends_on adds lcft-13
+      (def:units-rep, thm:units-invariants) and lcft-80 (def:local-formation-module), both
+      complete, so it still mirrors the sub-graph's edges into other tasks.
+  Not taken: (d) splitting the `index ≠ 0 ∧ index ≤ …` conjunctions, and (e) moving
+  artinSchreierRange, artinSchreierSymbol and KillsLayerNorms out of LocalField. Both rename API
+  that the blueprint and these notes cite, and they fit better with the upstream move (TechDebt
+  M11).
+  Checks (on 743b67c, the revision's Lean and blueprint commit):
+  - \uses walk by the ledger's recipe: a plain probe importing the root, env.checked,
+    `value? (allowOpaque := true)`, recursing into internal names. All 432 \lean{} names resolve
+    (433 - 2 deleted + 1 new). In the 13 Artin–Schreier nodes: 179 direct and 94 same-node edges,
+    0 reachable-only, 0 unreachable. The one unmapped hit is the walked declaration's own
+    _private …artinSchreierSymbol_eq_one_iff.match_1_1. No cycle, no undefined label, and all
+    132 nodes are \leanok.
+  - Out of scope, for triage (nothing was changed there): the same walk over the whole blueprint,
+    with a rougher owner map, finds 24 pre-existing (node -> node) pairs that are not reachable.
+    Most go through `X._proof_i` auxiliaries, which Lean's aux-lemma cache shares between
+    declarations of one module (e.g. LocalField.localReciprocityMap._proof_1 in
+    def:universal-norm-subgroup). The rest are instances anchored at a later node, e.g.
+    LocalField.finite_integer_quotient_maximalIdeal (def:frobenius), used in
+    thm:unramified-splitting-field. None involves this task's declarations.
+  - #print axioms = [propext, Classical.choice, Quot.sound] on the hole, the parametric step,
+    KillsLayerNorms, the three symbol lemmas, index_higherUnitGroup_sup_le and every changed
+    Counting declaration, artinSchreierChar_apply_eq_one_iff,
+    fixingSubgroup_le_ker_artinSchreierChar, the layer lemma and the four certified consumers. A
+    sorried negative control gives [sorryAx]. Both deleted helpers are absent from the
+    environment, and an example with the hole's full binder list typechecks.
+  - PDF (latexmk on a /tmp copy, 3 runs): rc 0, 32 pages, no undefined references.
+  - Lines ≤ 100 codepoints, git diff --check clean. The dashboard regenerates SUMMARY.md
+    byte-identical (census 0, strict 0, soft 20). Nothing written under /tmp/reshape-proof
+    outside .git.
+  - Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 743b67c, 786 s).
+    Build green (5168 jobs); census 0 <= baseline 0; dashboard fresh, census agrees (0);
+    aggregator OK; AXIOM SWEEP PASS (924 project decls, 0 use sorryAx; the sweep counts every
+    constant, and KillsLayerNorms brings 9 `_proof_i` auxiliaries); anchoring OK; naming lint OK;
+    0 own-module linter notices. `tend-task verify tasks` -> valid.
