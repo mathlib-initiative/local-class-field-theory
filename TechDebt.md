@@ -36,24 +36,25 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-94 re-review of `814fbcc`. The branch is
-`main@f8d1138` (through lcft-90, census 2), then the worker's first round (`1431ee3`, proofs and
-two new nodes; `bc942a0`, task notes and the new `lcft-95` task file), the reviewer's ledger
-commit `b77aada`, and the worker's revision (`4a19807`, blueprint edges, `depends_on` and golf;
-`814fbcc`, task notes). `main` has not moved, so the merge would be a fast-forward. The reviewer
-re-ran the full gate on `814fbcc` (`LOCAL-CFT GATE PASS`) and regenerated the dashboard:
-byte-identical, worktree clean. Census 1 = 2 on `main@f8d1138` − 2 + 1. The −2 is lcft-94
-removing the textual sorries of `universalNormSubgroup_eq_bot` and `localReciprocityMap_injective`.
-The +1 is the anchored hole `exists_range_units_map_norm_le` (node `thm:local-existence`, owned by
-lcft-95), the only sorry in the repository. Baseline 1. The revision changed no count. Soft 20 =
-20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's `RE_CHANGE` +
-`nearest_decl` + `load_annotations`) on `814fbcc`: 20 soft sites under 15 keys, no unannotated
-site, no orphan key, and 3 `removable:false` keys covering 4 sites. `Reciprocity` has no soft site.
-Every row below was re-checked against the regenerated `SUMMARY.md`. Modules scanned: 17 (root
-aggregator + 16 content modules; 1 carries sorries). Unscanned: none added. The revision removed
-the `hu ▸` cast that the Part IV follow-up *a base-field unit API for `Kˣ`* listed. That
-follow-up's other sites remain, and it is still open and not requested. The older unscanned items
-below are unchanged, and so is the not-requested fixed-field-telescope design follow-up.*
+*Last synced: 2026-11-01 by the reviewer at the first lcft-95 review, of `dfa57af`. The branch is
+`main@60a46f4` (through lcft-94, census 1), then seven lcft-95 worker commits (`24748c3` …
+`dfa57af`). `main` has not moved, so the merge would be a fast-forward. The reviewer re-ran the
+full gate on `dfa57af` (`LOCAL-CFT GATE PASS`) and regenerated the dashboard: byte-identical,
+worktree clean. Census 1 = 1 on `main@60a46f4` − 1 + 1. The −1 is lcft-95 proving the old hole
+`exists_range_units_map_norm_le` from a new sub-graph. The +1 is the much narrower anchored hole
+`containsNormSubgroup_of_index_eq_charP` (node `thm:artin-schreier-norm-subgroup`, owned by
+lcft-96), again the only sorry in the repository and again in `Reciprocity`. Baseline 1 (raised
+to 6 by the anchored scaffold `24748c3`, lowered back at `8ea5818`). Soft 20 = 20 on `main` + 0
+(one soft `convert` was added and retired inside the branch); strict 0. The reviewer re-ran the
+site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on `dfa57af`:
+20 soft sites under 15 keys, no unannotated site, no orphan key, and 3 `removable:false` keys
+covering 4 sites. The new modules `Existence.NormSubgroup` and `Existence.Kummer` carry no marker.
+Every row below was re-checked against the regenerated `SUMMARY.md`. Modules scanned: 19 (root
+aggregator + 18 content modules; 1 carries sorries). **Unscanned: two added** (an unneeded
+`public import Mathlib.RingTheory.Henselian`, sent back; a second line-for-line copy of lcft-94's
+unit-part block, a watch item), and one Part IV follow-up gained a fifth copy. The two lcft-95
+items come first among the unscanned items below. The older unscanned items are unchanged, except
+that the lcft-21 item's precondition now holds (see its update).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -73,7 +74,8 @@ all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
-(lcft-90), and `bc942a0` and `814fbcc` (lcft-94). All runs got the same result. The most
+(lcft-90), `bc942a0` and `814fbcc` (lcft-94), and `dfa57af` (lcft-95). All runs got the same
+result. The most
 recently retired items (lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
@@ -268,6 +270,59 @@ The lcft-53 items (`95b4ad2`: three soft `change`s in `herbrandGDefined_integerU
 `herbrandG_units`) were **retired** in the `f877859` revision with the reviewer-verified
 `refine … h.trans ?_` + `rw [unitsShortComplex, …]` replacements; their two `annotations.json`
 keys were deleted by the reviewer at the re-review. No lcft-53 debt remains open.
+
+**Unscanned debt (an unneeded `public import Mathlib.RingTheory.Henselian`, lcft-95): open; sent
+back at the first lcft-95 review (`dfa57af`).** The scanner counts no import, so this item has
+no `annotations.json` key.
+- *Site:* `LocalClassFieldTheory/Existence/Kummer.lean` L12. No declaration in the file needs
+  the module: a scratch copy without the line compiles (lakefile options, rc 0, no warnings) with
+  every `#print axioms` unchanged, and a negative control in the same copy (`(1 : ℕ) = 2 := rfl`)
+  fails, so the copy is elaborated. In that copy `#check @HenselianLocalRing` is an unknown
+  identifier: nothing else in the import closure brings the module in.
+- *What it does anyway* (measured on `dfa57af`):
+  - it is a `public import`, so `Reciprocity` and the root re-export it;
+  - instance search for `IsLocalRing F`, `F` a field, then resolves through
+    `HenselianLocalRing.toIsLocalRing (Field.henselian F)` instead of the standard path. The
+    elaborated terms of 19 declarations change: `ker_le_range_powMonoidHom` and
+    `exists_isGalois_forall_exists_pow_eq` in `Kummer`, and 17 in `Reciprocity`, of which 16 are
+    **pre-existing** (lcft-90/91/93): `brauerInv`, `brauerInv_injective`,
+    `brauerInv_surjective`, `brauerInv_apply_layer`, `brauerAddEquiv`, `brauerAddEquiv_apply_layer`,
+    `tateNakayamaDuality`, `finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff`,
+    `localReciprocityMap_apply`, `localReciprocityMap_eq_one_iff`, `denseRange_localReciprocityMap`,
+    `mem_universalNormSubgroup_iff`, `coe_layerNorm_quotientUnitsHom`, `mem_normImage_unitsRep_iff`,
+    and the defs `localReciprocityMap` and `normResidueMulEquiv` through their `_proof_`
+    auxiliaries (22 constants in all, counting auxiliaries). Control: `main`'s `Reciprocity.lean`,
+    compiled in the same environment, does not have the module in its closure. Harmless for
+    correctness (`IsLocalRing` is a `Prop`, and only proof terms change), but an unrequested change
+    to proved declarations outside the task;
+  - building it wrote `Mathlib/RingTheory/Henselian.{olean,ilean,ir,c,trace,…}` (16 files,
+    2026-11-01 04:49:30) into the **shared** prebuilt Mathlib at `/tmp/reshape-proof`, which
+    Part II (*Hensel without `Mathlib.RingTheory.Henselian`*) warned against. Nothing else was
+    rebuilt there. The worker reported this side effect in the session summary.
+- *Why `#min_imports` did not catch it:* it lists the module as needed, because the elaborated
+  terms reference `Field.henselian`. An import used only through an incidental instance path
+  looks used to `#min_imports` (and to `shake`). Deleting it and recompiling is the oracle (Part
+  II, *Import hygiene*).
+- **Reviewer-verified fix:** delete the line. In a full copy of the tree at `dfa57af` with only
+  that deletion, `lake build` is green (5165 jobs, one fewer, rc 0, 28 s), the only notice is the
+  L904 `sorry`, `Mathlib.RingTheory.Henselian` is out of the root's import closure, and
+  `#print axioms` is unchanged on the char-0 theorem, the Kummer and Hensel chain,
+  `exists_range_units_map_norm_le` and `brauerInv_injective`. Sent back (lcft-95
+  `request_changes`), bundled with a module-docstring fix (see the log entry).
+
+**Unscanned debt (a second line-for-line copy of lcft-94's unit-part block, lcft-95; watch
+item).** `LocalField.finiteIndex_range_powMonoidHom` (`Existence/Kummer.lean` L317–331) re-builds,
+line for line, the 13-line `ψ`/`hψapp`/`hψ`/`hι`/`ρ`/`hρ` block of
+`exists_subgroup_isOpen_finiteIndex_notMem` (`Reciprocity.lean` L813–828, which also has a
+two-line `hψ0` that the copy does not need). The block builds `ρ : Kˣ →* 𝒪[K]ˣ`,
+`y ↦ y π^{-v(y)}`, from `MonoidHom.mk'`, `ker_addVal`, `codRestrict` and `MonoidHom.ofInjective`.
+No lemma packages it, so this is the duplicated-block class (lcft-58/70/71/93), not the
+re-built-lemma class (lcft-90). The lcft-94 review measured the
+inline form as the only debt-free route at `L = K` (Part II, *Reusing the `L / K` units API at
+`L = K`*). **Not requested** at lcft-95. Two inline copies are now on the branch, and the
+retirement is the Part IV follow-up *a base-field unit API for `Kˣ`* (`LocalField.unitPart`),
+whose site list now includes this one. **Trigger:** a third inline copy must extract `unitPart`
+instead.
 
 **Unscanned debt (a re-built repo-lemma witness, lcft-90): retired in revision `ff2b416`;
 reviewer-confirmed at the re-review of `ff2b416`.** Found at the first lcft-90 review
@@ -541,6 +596,13 @@ shared prebuilt Mathlib at `/tmp/reshape-proof` has **no `Henselian.olean`** (re
 importing it would compile into the shared build tree. Not a scanner category; tracked here.
 Retire once `Mathlib.RingTheory.Henselian` is in the prebuilt set (Part II "Hensel without
 `Mathlib.RingTheory.Henselian`").
+*Update (lcft-95 review, `dfa57af`):* the precondition now holds by accident. The lcft-95
+worker's build wrote `Henselian.olean` into the shared tree (2026-11-01 04:49:30), through an
+import the review sent back as unneeded (item above). Retiring this item is still a decision for
+its own task, for a measured reason: a `public import` of the module re-routes every downstream
+`IsLocalRing F` (`F` a field) through `Field.henselian`, and `Unramified/Basic.lean` sits low in
+the import graph, so the import would change the elaborated terms of most of the repository.
+That is harmless (`IsLocalRing` is a `Prop`), but it should be chosen, not inherited.
 
 (The lcft-16 soft `convert` `Foundations.Layers::convert::_root_.groupCohomology.isIso_map_of_mulEquiv`
 was retired by the lcft-17 worker revision (`78f9ab5`): the reviewer-measured
@@ -1317,12 +1379,33 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 
 ### Hensel without `Mathlib.RingTheory.Henselian` (Teichmüller lifts, lcft-21)
 
-- **The prebuilt Mathlib lacks `Henselian.olean`.** `Mathlib/RingTheory/Henselian.lean` (with
-  `IsAdicComplete.henselianRing` and `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`) is in the
-  source tree but was never built in the shared `/tmp/reshape-proof` Mathlib, and importing it would
-  write into that shared build. Check with
+- **The prebuilt Mathlib lacked `Henselian.olean` until 2026-11-01.**
+  `Mathlib/RingTheory/Henselian.lean` (with `IsAdicComplete.henselianRing` and
+  `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`) is in the source tree but was never built in
+  the shared `/tmp/reshape-proof` Mathlib, and importing it would write into that shared build.
+  Check with
   `ls /tmp/reshape-proof/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/RingTheory/Henselian.olean`
-  before reaching for it.
+  before reaching for it. *Since lcft-95 the file exists* (written 2026-11-01 04:49:30 by that
+  worker's build, through an import the review measured as unneeded and sent back). The `ls` no
+  longer tells you whether importing is wise. What decides is the next point.
+- **Importing `Mathlib.RingTheory.Henselian` changes instance paths downstream (lcft-95,
+  measured).** `Field.henselian` makes every field a `HenselianLocalRing`, so after the import
+  `IsLocalRing F` for a field `F` resolves through `HenselianLocalRing.toIsLocalRing
+  (Field.henselian F)`. At `dfa57af` that changed the elaborated terms of 16 pre-existing
+  `Reciprocity` declarations (counting two defs whose `_proof_` auxiliaries changed). It is
+  harmless (`IsLocalRing` is a `Prop`), but import the module only where a declaration needs it,
+  and never "just in case".
+- **`xⁿ = u` when the residue characteristic divides `n` (lcft-95).** Simple Hensel fails here:
+  `Xⁿ − u` has derivative `n`, which is not a unit if `p ∣ n`. Rescale instead. With `c = nπ`
+  and `u = 1 + n²πs` (so `m = v(n²π)`), the binomial theorem gives `(1 + cY)ⁿ = 1 + ncY + c²h(Y)`
+  with `h = Y² ∑ᵢ C(n, i + 2) cⁱ Yⁱ` (`add_pow` + two `Finset.sum_range_succ'`). So `x = 1 + cy`
+  is an `n`-th root of `u` as soon as `y = s − π h(y)`. That fixed point exists in any
+  `I`-adically complete ring with `c ∈ I`, for any `h ∈ R[X]`, no monic polynomial needed
+  (`IsAdicComplete.exists_eq_add_mul_eval`, `Existence/Kummer.lean`). Iterate
+  `yₖ₊₁ = t + c h(yₖ)` with `Nat.rec`, so that `y (k + 1) = …` is `rfl`. The Lipschitz step is
+  `sub_dvd_eval_sub` (`h(a) − h(b) = (a − b) d`), then `IsPrecomplete.prec'` and
+  `IsHausdorff.haus'`. This is the lcft-21 Teichmüller argument with a general `h`; Part IV M9
+  proposes it for Mathlib.
 - **For `X ^ N - X` with `N ∈ 𝔪` you don't need general Hensel.** The derivative `N x^(N-1) - 1`
   is a unit, so roots are simple mod `𝔪` (`Polynomial.binomExpansion` + `linear_combination`).
   `lim a^(N^k)` is a root lifting `a`, and `x ≡ y (mod 𝔪^j) ⇒ x^N ≡ y^N (mod 𝔪^(j+1))` makes it
@@ -1607,6 +1690,94 @@ fix in scratch, and the gate re-verified it on `814fbcc`.
 Use `rfl` patterns whenever the equation's other side is a local variable (a `fun`/`∀` binder or an
 `obtain`ed witness). They do not apply when it is a `let`-bound name or a compound term. Then
 `subst` fails, and the bridge lemma (or a `▸`) is the honest form.
+
+### Import hygiene: deleting the import is the only unused-import oracle (lcft-95)
+
+- **`#min_imports` and `shake` read the constants of elaborated terms.** An import that only
+  supplies an instance on a path that the rest of the closure also reaches looks used to them. At
+  lcft-95, `#min_imports` on `Existence/Kummer.lean` (add `public import Mathlib.Tactic.MinImports`
+  to a scratch copy, then `#min_imports` after `end`) listed `Mathlib.RingTheory.Henselian` as
+  needed. The file compiles without it, with identical axioms: the referenced constants were
+  `HenselianLocalRing.toIsLocalRing` and `Field.henselian`, an `IsLocalRing K` detour.
+- **The oracle.** Delete the import in a scratch copy and compile it with the lakefile options.
+  Add a negative control (`example : (1 : ℕ) = 2 := rfl` must fail) so that you know the copy was
+  elaborated, and `#check` a constant of the deleted module (it must be unknown) so that you know
+  nothing else brings it in.
+- **A `public import` also changes downstream modules.** Probe a copy of each importer for
+  constants of the module. Iterate over *all* of `env.constants.map₂`: skipping internal names
+  misses defs whose `_proof_` auxiliaries changed (15 roots without them, 17 with them, in
+  `Reciprocity` at `dfa57af`).
+  ```lean
+  open Lean in
+  #eval show CoreM Unit from do
+    let env ← getEnv
+    let some hidx := env.header.moduleNames.findIdx? (· == `Mathlib.RingTheory.Henselian)
+      | IO.println "not imported"
+    for (c, info) in env.constants.map₂.toList do
+      let used := info.type.getUsedConstants ++
+        (((info.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[])
+      if used.any (fun u => (env.getModuleIdxFor? u).map (·.toNat) == some hidx) then
+        IO.println s!"{c}"
+  ```
+- **Verify the deletion in the whole tree, not one file.** A scratch copy cannot be imported, so
+  check the importers in a throwaway copy of the tree: `git archive HEAD | tar -x -C $T`, copy
+  `.lake/build` (62 MB here) and `.lake/config`, symlink `.lake/packages` to the shared packages,
+  apply the edit, and run `lake build`. Only the edited module and its importers rebuild (28 s at
+  lcft-95), and nothing is built into the shared tree (Lake still rewrites the package remotes in
+  their `.git/config`, as every `lake` call here does; see *Fixed-field scalar towers, and how to
+  ablate an instance telescope* above).
+
+### The local existence sub-graph (lcft-95)
+
+Techniques from `Existence/NormSubgroup.lean`, `Existence/Kummer.lean` and the Kummer step in
+`Reciprocity.lean`. All are axiom-clean, with no tracked marker.
+- **"Contains a norm subgroup" as an existential over `L : Type`** (`ContainsNormSubgroup`) makes
+  base change and the prime-index induction field-agnostic. Pass to `IntermediateField K Kˢᵉᵖ`
+  only at the end (`exists_intermediateField`): `IsSepClosed.lift` gives `L →ₐ[K] Kˢᵉᵖ`, install
+  it with `.toAlgebra` plus `IsScalarTower.of_algHom`, and `IntermediateField.normalClosure K L
+  (SeparableClosure K)` is Galois by instance. The norm inequality is `Algebra.norm_norm` after
+  `ext; simp`.
+- **Continuity of the norm without a normed structure** (`exists_norm_one_add_mul_eq`). In the
+  power basis of `K⟮u⟯`, `leftMulMatrix` of `1 + c u` is `1 + c C` with `C` the companion matrix
+  (`PowerBasis.leftMulMatrix`, `minpoly_gen`). Lift it to a matrix `B` over `𝒪[K]`, map `B.det`
+  through `RingHom.map_det`, and reduce mod `(c)` with `Ideal.Quotient.mk`'s `mapMatrix` (it is
+  `1`). The `[L : K⟮u⟯]`-th power comes from `Algebra.norm_norm` +
+  `Algebra.norm_algebraMap_of_basis`. Continuity at `1` then follows from
+  `IsValuativeTopology.hasBasis_nhds'`, and on units from `Units.isEmbedding_val₀` +
+  `continuous_of_continuousAt_one`. Integrality of the minimal polynomial comes from
+  `exists_spectralNorm_of_finite` after `subst`ing `valuativeRel_eq_valuativeRelOfFinite`. With a
+  normed structure (Part IV M1) this would be determinant continuity; not measured.
+- **Prime-index reduction.** Strong induction on `H.index` (`Nat.strong_induction_on` after a
+  `suffices ∀ n, ∀ H, … → H.index = n → …`). For Cauchy in `Kˣ ⧸ H`, use
+  `exists_prime_orderOf_dvd_card'`, then `Subgroup.relIndex_ker` on the preimage of `zpowers g`
+  and `Nat.card_zpowers`. To bound `[Lˣ : N⁻¹(H)]`, write it as `Subgroup.index_ker` of
+  `Lˣ → H₁ ⧸ H.subgroupOf H₁` (`codRestrict` of the norm), then `Subgroup.card_subgroup_dvd_card`.
+  The local-field structure on `L` is the usual four `let`/`have` lines (`valuativeRelOfFinite`,
+  `ValuativeRel.topologicalSpace`, `isNonarchimedeanLocalField_of_finite`,
+  `valuativeExtension_valuativeRelOfFinite`).
+- **Multi-generator Kummer, counting form** (`IsGalois.ker_le_range_powMonoidHom`). Do not build
+  the duality `Kˣ/Kˣⁿ ≅ Hom(Gal, μₙ)` in full. Inject `Kˣ ⧸ Kˣⁿ` into `Kˣ ⧸ S →* Lˣ`
+  (`S = ker r ⊔ Kˣⁿ`) by `q ↦ QuotientGroup.lift S (κ q.out ∘ r)`, and count with
+  `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity` (exponent of `Kˣ ⧸ S` divides `n`, via
+  `Monoid.exponent_dvd_of_forall_pow_eq_one` and `HasEnoughRootsOfUnity.of_dvd`). Then
+  `Subgroup.eq_of_index_dvd_index`. Injectivity is `IsGalois.mem_range_algebraMap_iff_fixed` on
+  `α_b / α_a`. The extension itself (`exists_isGalois_forall_exists_pow_eq`) is the splitting
+  field of `∏ (Xⁿ − a)` over representatives: `separable_prod'`, with pairwise coprimality from
+  the explicit Bezout pair `C (b − a)⁻¹, −C (b − a)⁻¹`.
+- **Getting `μₙ` into an extension.** `CyclotomicField n K` with `NeZero (n : K)`: finite by
+  `IsCyclotomicExtension.finiteDimensional {n}`, Galois by `IsCyclotomicExtension.isGalois {n}`,
+  and `HasEnoughRootsOfUnity` from `exists_isPrimitiveRoot` + `rootsOfUnity.isCyclic`.
+- **Characteristic `0` needs no reduction.** `n = [Kˣ : H] ≠ 0` in `K`, and
+  `Subgroup.pow_index_mem` gives `Kˣⁿ ≤ H`, so openness is not even assumed
+  (`exists_range_units_map_norm_le_of_charZero`). In characteristic `p` openness is essential:
+  `Kˣᵖ` is closed of infinite index.
+- **Soft debt retired inside the branch: state the bridge, then `rw`.** The first draft of
+  `of_comap_norm` (the scaffold commit `24748c3`) ended
+  `have hx : Units.map N_{L/K'} x ∈ _ := hHL ⟨x, rfl⟩; rw [Subgroup.mem_comap] at hx;
+  convert hx using 1; ext; simp [Algebra.norm_norm]`. `1776f97` states the transitivity equation
+  `heq : Units.map N_{L/K} x = Units.map N_{K'/K} (Units.map N_{L/K'} x)` (proved by `ext; simp
+  [Algebra.norm_norm]`), then `rw [heq]; exact hHL ⟨x, rfl⟩`. One line longer, no marker. When
+  `convert … using 1` leaves exactly one equation, prove that equation as a `have` and rewrite.
 
 ### respectTransparency & reducibility seams
 
@@ -9881,6 +10052,171 @@ soft 20 → 20, unscanned 0. **Frontier:** 2 → 1 for the branch (−2 for the 
 the anchored hole of `thm:local-existence`, owned by lcft-95). The revision itself changes no
 count. `annotations.json`: unchanged.
 
+### 2026-11-01 — task lcft-95-local-existence (review of `dfa57af`; verdict request_changes)
+
+**Scope.** Seven worker commits sit on `main@60a46f4`, the merge base. `main` has not moved, so the
+merge is a fast-forward.
+- `24748c3`: the blueprint sub-graph (new section `sec:local-existence`, 14 new nodes) and the Lean
+  scaffold, two new modules with 6 anchored sorries (census and baseline 1 → 6). It also proves
+  `exists_range_units_map_norm_le` from the sub-nodes.
+- `f1acbc2`, `21adfd3`, `8ea5818`: the sub-nodes, proved in dependency order (census 6 → 3 → 2 → 1;
+  baseline back to 1 at `8ea5818`).
+- `1776f97`: retires the soft `convert` that `24748c3` put in `of_comap_norm`; task notes; files
+  `lcft-96-artin-schreier`.
+- `e5350b5`: proof `\uses{}` completed from a walk of the proof terms. `dfa57af`: task notes.
+
+`git diff --numstat origin/main...HEAD` touches eight files: the root aggregator (+4/−1, the two
+new imports); `Existence/NormSubgroup.lean` (+273, new); `Existence/Kummer.lean` (+359, new);
+`Reciprocity.lean` (+92/−1); `content.tex` (+281/−29); `SUMMARY.md` (+1/−1, 17 → 19 modules); the
+lcft-95 task file (+71); the new lcft-96 task file (+106). The baseline, `annotations.json` and this
+ledger are unchanged on net. The Lean diff has 18 new declarations and one changed body:
+- `NormSubgroup`: `ContainsNormSubgroup` (a `Prop`-valued def) with `.mono`, `.top`,
+  `.of_comap_norm`, `.exists_intermediateField`; `exists_norm_one_add_mul_eq`;
+  `continuous_units_map_norm`; `containsNormSubgroup_of_forall_index_prime`;
+- `Kummer`: `IsGalois.ker_le_range_powMonoidHom`, `exists_isGalois_forall_exists_pow_eq`,
+  `IsAdicComplete.exists_eq_add_mul_eval`, `LocalField.exists_forall_exists_pow_eq`,
+  `LocalField.finiteIndex_range_powMonoidHom`;
+- `Reciprocity`: `containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity`,
+  `containsNormSubgroup_range_powMonoidHom`, the new hole `containsNormSubgroup_of_index_eq_charP`,
+  `containsNormSubgroup_of_index_prime`, `exists_range_units_map_norm_le_of_charZero`;
+- the pinned `exists_range_units_map_norm_le` loses its `sorry`; its signature is byte-identical
+  to `main`.
+
+**Gate.** Re-run in full on `dfa57af`, detached: `LOCAL-CFT GATE PASS`, exit 0, in about 12 min
+(log 06:20:57 to 06:33:06).
+- Build green (5166 jobs). The two new modules build with no warning. `Reciprocity` is replayed
+  with one notice, `declaration uses 'sorry'` at L904 (the new hole). Census 1 ≤ baseline 1; the
+  dashboard is fresh and agrees (1); aggregator OK.
+- `AXIOM SWEEP PASS — 804 project decls scanned, 5 use sorryAx` (772 at `814fbcc`). The five are
+  the hole and its consumer chain, `containsNormSubgroup_of_index_prime` →
+  `exists_range_units_map_norm_le` → `universalNormSubgroup_eq_bot` →
+  `localReciprocityMap_injective`. A grep finds no other consumer.
+- Anchoring and naming OK, 1 own-module notice. `generate.py` leaves `SUMMARY.md` byte-identical
+  and the worktree clean. `tend-task verify tasks` reports the set valid; both task files parse.
+
+**Independent checks.** Byte-identical scratch copies of the three modules, with probes after `end`,
+compiled with `lake env lean` and the lakefile options: `NormSubgroup` rc 0 (5 s), `Kummer` rc 0
+(3 s), `Reciprocity` rc 0 (22 s). The only diagnostic is the L904 notice.
+- `#print axioms`: 17 of the 18 new declarations have no textual `sorry`, and 16 of those give
+  `[propext, Classical.choice, Quot.sound]` (all but `containsNormSubgroup_of_index_prime`), as
+  does the reused `normResidueMulEquiv`. The hole, `containsNormSubgroup_of_index_prime`,
+  `exists_range_units_map_norm_le` and lcft-94's two consumers give
+  `[propext, sorryAx, Classical.choice, Quot.sound]`.
+- **Conditional reduction.** `containsNormSubgroup_of_index_prime` and
+  `exists_range_units_map_norm_le`, re-proved with the Artin–Schreier step as an explicit hypothesis
+  (`∀ F` local field, `p` prime, `[CharP F p]`, `H` open of index `p`, `ContainsNormSubgroup H`) and
+  the proof text otherwise verbatim, both give `[propext, Classical.choice, Quot.sound]`. An
+  `example` checks that the hole has exactly that type. So `sorryAx` enters only through the
+  anchored hole.
+- **Statement stability.** `blueprint_anchor.py` on an archive of `24748c3` passes, so the six
+  scaffold sorries were anchored when the census rose. All six were proved (or kept, for the hole)
+  with byte-identical signatures.
+- **Dependency walk** (Part II, *Auditing a node's `\uses{}`*), over all 18 declarations. Every
+  project constant maps to the node itself or to a direct statement or proof edge.
+  `exists_spectralNorm_of_finite` (reached by `continuous_units_map_norm`) is a pre-existing
+  unanchored helper of `Foundations/Basic.lean`; its content belongs to `def:extension-valuation`,
+  a direct proof edge. `\leanok` matches the measured axioms on all 16 nodes from
+  `def:contains-norm-subgroup` to `thm:universal-norms-trivial`. Twelve are marked on statement and
+  proof (`def:contains-norm-subgroup` has no proof environment). Four are unmarked: the hole, the
+  prime node, `thm:local-existence` and `thm:universal-norms-trivial`.
+- **Import ablation** (Part II, *Import hygiene*). This found the first required item (mirror,
+  *an unneeded `public import Mathlib.RingTheory.Henselian`*). A full copy of the tree with the
+  import deleted and the docstring fixed builds green (5165 jobs, rc 0).
+- The fifth copy of the `IsAdicComplete 𝓂[K] 𝒪[K]` uniform-space idiom
+  (`exists_forall_exists_pow_eq`) is load-bearing: without its two lines,
+  `IsAdicComplete 𝓂[K] ↥𝒪[K]` fails at L298 (Part IV repo-internal follow-up, now five copies).
+
+**Blueprint build** (Part I §3). `blueprint/src` at `dfa57af` and at `main@60a46f4`, each copied as
+`<dir>/src`, built with `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`:
+- both exit 0, with 30 and 28 pages;
+- neither final `print.log` has an undefined reference, citation or control sequence, a
+  multiply-defined label or a pending rerun, and the new labels resolve (section 10.1, nodes
+  10.15–10.29);
+- both have 13 warning lines, identical up to numbers (the cosmetic `OMS/cmtt` substitutions and
+  hyperref tokens).
+
+**Checks.**
+- Gate: PASS.
+- Faithfulness: PASS. Every new Lean type was read against its node.
+  - `ContainsNormSubgroup H := ∃ (L : Type) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧
+    Algebra.IsSeparable K L ∧ (Units.map (Algebra.norm K)).range ≤ H` is the definition's "some
+    finite separable `L/K` with `N_{L/K}(Lˣ) ≤ H`". It is not degenerate: `FiniteDimensional` rules
+    out the junk norm, and at `L = K` the condition is `H = ⊤`.
+  - Galois closure, base change, continuity, the prime-index reduction (quantified over every
+    local field `F : Type`, as the node is), Hensel, finite index, Kummer extension, Kummer counting,
+    the Kummer step and the power step are exact encodings. `[NeZero n] [HasEnoughRootsOfUnity K n]`
+    is "a primitive `n`-th root of unity"; `(n : K) ≠ 0` is "`n ≥ 1`, `n ≠ 0` in `K`".
+  - The hole, `[Fact p.Prime] [CharP K p]`, `IsOpen ↑H`, `H.index = p` ⊢ `ContainsNormSubgroup H`, is
+    the node, and it is true (local existence in characteristic `p`). Its hypotheses are
+    satisfiable (`{x | p ∣ v(x)}`).
+  - The prime node and the characteristic-0 node are exact. The latter rightly drops openness:
+    `n = [Kˣ : H] ≠ 0` in `K` gives `Kˣⁿ ≤ H`.
+  - The Artin–Schreier proof sketch was read step by step (unramified case, Artin–Schreier
+    characters, Schmid's formula or the conductor count) and holds as a sketch.
+- Stack: PASS. No cohomology is used directly. The index count goes through lcft-91's
+  `normResidueMulEquiv`, i.e. CFT_clean's profinite `finiteRec` on the class module `Lˣ`.
+- Copying: PASS. In the diff, "Lubin–Tate" occurs only in "no Lubin–Tate theory" disclaimers (and
+  in the lcft-96 protocol's ban), and the proofs are written against this repo's API.
+- Genuineness: PASS. The hard proofs (Kummer counting, Hensel by contraction, the companion-matrix
+  congruence, the prime-index induction) are real arguments, axiom-clean, with nothing assumed in a
+  helper (conditional reduction above). The census stays at 1, but the hole is strictly narrower
+  and the theorem is now proved for every `p`-adic field.
+- Quality: **FAIL (two items, sent back).**
+  1. The unneeded `public import Mathlib.RingTheory.Henselian` (`Kummer.lean` L12), with the
+     measured downstream effects (mirror item).
+  2. The `Kummer.lean` module docstring puts `exists_isGalois_forall_exists_pow_eq` under "For a
+     field `K` containing the `n`-th roots of unity", a hypothesis that lemma does not have (it needs
+     `n ≠ 0` in `K` and finite `Kˣ/Kˣⁿ`). It also omits `IsAdicComplete.exists_eq_add_mul_eval`.
+     The verified replacement text is in the review feedback.
+
+  Otherwise the code meets the bar:
+  - all 18 declarations have docstrings and `-- blueprint:` comments;
+  - the longest line is 100 codepoints, and `git diff --check` is clean;
+  - there is no `change`, `convert`, `erw`, `set_option` or seam;
+  - mid-proof `simp`s are `simp only`, and the bare `simp`/`simpa` calls are terminal;
+  - names follow Mathlib.
+
+  **Optional, verified, not required** (scratch, rc 0, no warnings, axiom-clean). Three of the six
+  term-mode `▸` casts have cast-free forms:
+  - `NormSubgroup` L247: `(Subgroup.index_strictAnti hHH₁).trans_eq hn`;
+  - `NormSubgroup` L268–269: `exact eq_top_iff.1 (Subgroup.index_eq_one.1 h1) (Subgroup.mem_top x)`
+    for the `have hx … ▸ …` / `exact hx` pair;
+  - `Kummer` L148: `exact le_sup_left.trans hPS.ge`.
+
+  Also optional: `thm:norm-continuous`'s statement `\uses{thm:finite-ext-local-field}` names a node
+  that neither the Lean statement nor its proof uses. `\uses{def:local-field}` follows the README
+  rule. Scheduling is unaffected, since both nodes are complete.
+- Task files: lcft-95 stays `status: open`, correctly: its Completion rule needs the hole gone.
+  `depends_on` adds lcft-96. lcft-96's `depends_on` (lcft-91, lcft-37) mirrors its node's proof
+  edges, and it rightly does not list lcft-95, which would be a cycle (`def:contains-norm-subgroup`
+  is already `\leanok`). The notes' measured claims were reproduced: the gate line, the 804/5 sweep,
+  the L904 notice, the census history 1 → 6 → 1, and strict 0 / soft 20.
+
+**Annotation audit** (on `dfa57af`): 20 soft sites under 15 keys, no unannotated site, no orphan
+key, 3 `removable:false` keys covering 4 sites, and no strict marker anywhere. The new modules carry
+no marker, so `annotations.json` needs no change. CFT_clean's ledger
+(`/tmp/reshape-proof/TechDebt.md`, last commit `9e25e90e9`) is unchanged since the last sync, and
+its marker classes are the ones mirrored above.
+
+**Lessons** (folded into Part II).
+- `#min_imports` is not an unused-import oracle: an import that only supplies an incidental
+  instance path looks used to it. Delete the import and recompile, with a negative control.
+- A `public import` can change the proof terms of proved declarations two modules away. Probe the
+  importers (iterating over auxiliaries too) before approving a new import.
+- Hensel for `xⁿ = u` when `p ∣ n`: rescale, then iterate a contraction
+  (`IsAdicComplete.exists_eq_add_mul_eval`). The norm congruence `N(1 + c u) ≡ 1 mod c` comes from
+  the companion matrix. Kummer theory is easiest in counting form.
+- The worker retired its own soft `convert` inside the branch by stating the bridge equation as a
+  `have` and rewriting with it. That is the move to reuse.
+
+**Debt added:** strict 0; soft 0 net (one `convert`, added in `24748c3` and retired in `1776f97`);
+unscanned 2 (the import, sent back; the `ψ`/`ρ` copy, a watch item); and one more copy in a Part IV
+follow-up (the `IsAdicComplete` idiom, four → five). **Removed:** the in-branch `convert`. **Net
+delta vs `main@60a46f4`:** strict 0 → 0, soft 20 → 20, unscanned +2. **Frontier:** 1 → 1, with a
+scaffold peak of 6. The −1 is `exists_range_units_map_norm_le`, proved from the sub-graph. The +1 is
+the anchored and strictly narrower hole `containsNormSubgroup_of_index_eq_charP`, owned by lcft-96.
+`annotations.json`: unchanged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -9901,6 +10237,10 @@ other Mathlib users, not a PR of one of our theorems.*
   `isNonarchimedeanLocalField_of_finite` and (since lcft-12) `exists_mul_repr_mem_integer`
   (`Foundations/Basic.lean`), and every later
   spectral-norm or normed-space use (e.g. node-1 ramification, node-3 completeness arguments).
+  *Candidate since lcft-95 (not measured):* with `K` normed and `L` carrying the spectral norm,
+  continuity of `N_{L/K}` is continuity of `det ∘ lmul` on a finite-dimensional space. That would
+  replace the companion-matrix argument (`exists_norm_one_add_mul_eq`) and the hand-made
+  continuity at `1` in `continuous_units_map_norm` (`Existence/NormSubgroup.lean`).
 - **Status.** Not opened. Spotted in the lcft-11 review.
 
 ### M2 — `spectralNorm_pow_finrank` *(proposed)*
@@ -9967,6 +10307,8 @@ other Mathlib users, not a PR of one of our theorems.*
   `eq_of_pow_eq_self_of_sub_mem`, `pow_sub_pow_mem_pow_succ`,
   `exists_pow_eq_self_sub_mem_of_isAdicComplete`) and `Ideal.smodEq_pow_smul_top_iff`.
   Even before upstreaming, a prebuilt `Henselian.olean` lets the first three collapse onto Mathlib.
+  (The shared tree has had one since 2026-11-01, see the lcft-21 unscanned item; importing the
+  module re-routes `IsLocalRing` of fields downstream, Part II.)
 - **Status.** Not opened. Spotted in the lcft-21 review.
 
 ### Repo-internal follow-up (not Mathlib): one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36 review)*
@@ -9976,9 +10318,12 @@ other Mathlib users, not a PR of one of our theorems.*
   two-line `let := IsTopologicalAddGroup.rightUniformSpace K` /
   `have := isUniformAddGroup_of_addCommGroup (G := K)` then `inferInstance`. It could be a scoped
   instance if a global one loops.
-- **Retires here.** The four in-proof copies of that idiom (`Foundations.Basic`,
-  `InvariantMap.Order`, `Unramified.Basic`, `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`).
+- **Retires here.** The five in-proof copies of that idiom (`Foundations.Basic`,
+  `InvariantMap.Order`, `Unramified.Basic`, `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
+  and since lcft-95 `Existence.Kummer::exists_forall_exists_pow_eq`).
   The reviewer measured the lcft-36 copy as load-bearing: `IsPrecomplete 𝓂[L] ↥𝒪[L]` fails without it.
+  The lcft-95 copy is load-bearing too (measured at `dfa57af`): without its two lines,
+  `IsAdicComplete 𝓂[K] ↥𝒪[K]` fails to synthesize at L298.
 - **Upstream angle.** Mathlib could ship this for `IsNonarchimedeanLocalField` directly (the
   uniform structure is canonical), so that it becomes an instance.
 
@@ -10038,6 +10383,34 @@ other Mathlib users, not a PR of one of our theorems.*
   candidates from the same diff: `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
   finiteDimensional_sup_fieldRange}` (`Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`).
 - **Status.** Not opened. Spotted in the lcft-58 review.
+
+### M9 — `IsAdicComplete.exists_eq_add_mul_eval` (fixed points of `y ↦ t + c h(y)`, `c ∈ I`) *(proposed; lcft-95)*
+
+- **Change.** In `Mathlib/RingTheory/AdicCompletion/Basic.lean` (or beside
+  `IsAdicComplete.henselianRing` in `Mathlib/RingTheory/Henselian.lean`), add: if `R` is
+  `I`-adically complete, `h : R[X]`, `t : R` and `c ∈ I`, then `∃ y, y = t + c * h.eval y`. Add
+  the uniqueness half too (`IsHausdorff` plus the same Lipschitz bound). It is a Hensel lemma
+  with no monic polynomial and no unit derivative. It covers the rescaled equations that simple
+  Hensel misses, e.g. `xⁿ = u` when the residue characteristic divides `n` (Part II).
+- **Retires here.** `IsAdicComplete.exists_eq_add_mul_eval` (`Existence/Kummer.lean`). The
+  Teichmüller iteration of M6 is the same argument for one specific `h`.
+- **Status.** Not opened. Spotted in the lcft-95 review.
+
+### M10 — multi-generator Kummer theory *(proposed; lcft-95)*
+
+- **Change.** `Mathlib/FieldTheory/KummerExtension.lean` covers only `K(ⁿ√a)` (Galois group `≅ μₙ`).
+  Add the general statements, for `K` with `HasEnoughRootsOfUnity K n` and `L / K` finite Galois:
+  - existence: the splitting field of `∏ₐ (Xⁿ − a)` over a finite set of representatives is
+    Galois and contains every `ⁿ√a`;
+  - the Kummer pairing `(Kˣ ⊓ Lˣⁿ) / Kˣⁿ ≅ Hom(Gal(L/K), μₙ)`, for `Gal(L/K)` abelian of
+    exponent dividing `n`.
+
+  This repo's counting form (`ker r ≤ Kˣⁿ` for every surjection `r : Kˣ → Gal(L/K)ᵃᵇ`) would
+  then be a corollary.
+- **Retires here.** `exists_isGalois_forall_exists_pow_eq` and
+  `IsGalois.ker_le_range_powMonoidHom` (`Existence/Kummer.lean`), or shrinks them to corollaries.
+- **Status.** Not opened. Spotted in the lcft-95 review. Mathlib's module docstring also lists
+  Artin–Schreier theory as a TODO; lcft-96 may produce the analogue there.
 
 ### Repo-internal follow-up (not Mathlib): compile the PDF blueprint in the gate *(lcft-80 review)*
 
@@ -10103,12 +10476,18 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Sites.**
   - `Reciprocity.lean`, in `exists_subgroup_isOpen_finiteIndex_notMem`: `ψ`/`ρ` (L812–828), the
     Krull step (L830–835) and `hopen` (L769–776), at `814fbcc`. They were L812–829, L831–836 and
-    L769–776 at `bc942a0`; the revision's golf shortened the branch.
+    L769–776 at `bc942a0`; the revision's golf shortened the branch. At `dfa57af` (lcft-95) all
+    three are one line lower (L813–828 for `ψ`/`ρ`, L831–836, L770–777), because lcft-95 adds
+    the import line `LocalClassFieldTheory.Existence.Kummer` at L9.
   - `InvariantMap/Order.lean` L555, the `hopen` for `𝒪[L]ˣ`, which is the same argument for the
     units of the integers. The `bc942a0` entry said L556, which is the `refine` line; the `have`
     is at L555. The file is not touched by lcft-94.
   - `UnitsCohomology/Basic.lean`, `eq_zero_of_forall_mem_unitsFiltration`, the same Krull step
     for `𝒪[L]`.
+  - *Added at the lcft-95 review (`dfa57af`):* `Existence/Kummer.lean` L317–331, in
+    `finiteIndex_range_powMonoidHom`. It copies the 13-line `ψ`/`ρ` block above line for line
+    (Reciprocity L813–828 at `dfa57af`, minus its two-line `hψ0`). This is the second inline
+    copy; a third must extract `unitPart` (see the dashboard mirror's watch item).
 - **Where the difficulty lies.** `IsUnramified.unitsRetraction` cannot be instantiated at
   `L = K`, because `IsUnramified K K` does not synthesize: its algebra is
   `Valuation.HasExtension.instAlgebraInteger`, not reducibly `Algebra.id` (Part II, *Reusing the
