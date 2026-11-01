@@ -57,6 +57,11 @@ noncomputable instance integerMulSemiringAction : MulSemiringAction Gal(L/K) �
   smul_one σ := Subtype.ext (map_one σ)
   smul_mul σ _ _ := Subtype.ext (map_mul σ _ _)
 
+/-- The `Gal(L/K)`-action on `𝒪[L]` is the restriction of the action on `L`. -/
+-- blueprint: thm:integer-isInvariant
+theorem coe_smul_integer (σ : Gal(L/K)) (x : 𝒪[L]) : ((σ • x : 𝒪[L]) : L) = σ x :=
+  rfl
+
 /-- The `Gal(L/K)`-action on `𝒪[L]` is `𝒪[K]`-linear. -/
 -- blueprint: thm:integer-isInvariant
 instance integer_smulCommClass : SMulCommClass Gal(L/K) 𝒪[K] 𝒪[L] where
@@ -196,9 +201,8 @@ theorem _root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete {R : Typ
     induction n, hmn using Nat.le_induction with
     | base => simp
     | succ n hmn ih =>
-      have := add_mem ih (Ideal.pow_le_pow_right (by omega) (hf n))
-      convert this using 1
-      ring
+      rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]
+      exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih
   obtain ⟨x, hx⟩ := IsPrecomplete.prec' (I := maximalIdeal R) f fun {m n} hmn => by
     rw [Ideal.smodEq_pow_smul_top_iff, ← neg_sub]
     exact neg_mem (hf' m n hmn)
@@ -694,7 +698,7 @@ theorem frobenius_restrict (hM : IsUnramified K M) (_hN : IsUnramified L N) [IsG
     [IsGalois L N] :
     AlgEquiv.restrictNormalHom M (AlgEquiv.restrictScalarsHom K (frobenius L N)) =
       frobenius K M ^ inertiaDeg K L := by
-  set τ := AlgEquiv.restrictNormalHom M (AlgEquiv.restrictScalarsHom K (frobenius L N))
+  set τ := AlgEquiv.restrictNormalHom M (AlgEquiv.restrictScalarsHom K (frobenius L N)) with hτ
   set q := Nat.card (𝒪[K] ⧸ 𝓂[K])
   -- `Frob_{M/K} ^ n` reduces to `x ↦ x ^ (q ^ n)`
   have hF : ∀ (n : ℕ) (y : 𝒪[M] ⧸ 𝓂[M]),
@@ -718,12 +722,13 @@ theorem frobenius_restrict (hM : IsUnramified K M) (_hN : IsUnramified L N) [IsG
   rw [← Ideal.over_def 𝓂[N] 𝓂[L]] at h
   have hq : Nat.card (𝒪[L] ⧸ 𝓂[L]) = q ^ inertiaDeg K L :=
     natCard_residueField_eq_pow_inertiaDeg K L
-  rw [hq] at h
+  rw [hq, MulSemiringAction.toAlgHom_apply] at h
   convert h using 1
   apply Subtype.ext
-  simp only [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, map_sub, map_pow]
-  congr 1
-  exact AlgEquiv.restrictNormal_commutes _ M (x : M)
+  simp only [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, map_sub, map_pow, coe_smul_integer]
+  -- `τ` is `Frob_{N/L}` restricted to `M`
+  rw [hτ, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply, AlgEquiv.restrictNormal_commutes,
+    AlgEquiv.restrictScalarsHom_apply, AlgEquiv.restrictScalars_apply]
 
 end Compositum
 
