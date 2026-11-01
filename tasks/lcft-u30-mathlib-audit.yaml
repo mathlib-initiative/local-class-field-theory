@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u30-mathlib-audit
 title: "Upstream readiness (Track C): audit the tree against Mathlib conventions and write UPSTREAM.md"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: >
@@ -143,3 +143,61 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (2026-11-01; started on main 3be5401, final measurements on main cd61bea after
+  the lcft-u11 merge, whose only Lean change is two proofs in Foundations/Layers.lean). DONE.
+  Deliverable: `UPSTREAM.md` (new, repository root), sections §1–§9 with measured numbers, and the
+  one-line README pointer in the Method list. No Lean, blueprint, dashboard, baseline or
+  TechDebt.md change (dashboard regenerated: SUMMARY.md byte-identical; baseline stays 0).
+
+  Measured (scratch probes under /tmp/u30, not committed; `lean` run directly under
+  `lake env printenv LEAN_PATH` with the lakefile options, to avoid concurrent lake start-ups):
+  - Split (P1, plain probe importing the root; `env.checked`, `value? (allowOpaque := true)`,
+    recursion into project auto-declarations, `withoutExporting`; transitive CFT closure in
+    Python): 434 declarations = (a) Mathlib only 317 · (b) CFT_clean stack 48 · (c) local CFT 69.
+    6 modules have a CFT_clean-free import closure (126 declarations). Of the 317 (a), 44 are
+    named by a numbered Part IV entry (M2–M12; M13/M15/M16 as pre-assigned to lcft-u41/u40) and
+    273 have no entry yet (input for lcft-u44); 26 (b)/(c) declarations have Mathlib-only
+    statements. Per-module lists and a full move list (434 declarations to 42 target files) in §2.
+  - lcft-u34's decision (§2.6): the Krull-correspondence module is
+    `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean` (module
+    `LocalClassFieldTheory.FieldTheory.Galois.Infinite`), mirroring
+    `Mathlib/FieldTheory/Galois/Infinite.lean` as CFT_clean mirrors Mathlib paths.
+  - `#lint in LocalClassFieldTheory`: "Found 3 errors in 434 declarations (plus 490 automatically
+    generated ones) … with 15 linters", the three unusedArguments of lcft-u31 (identical at
+    3be5401 and cd61bea). With docBlameThm and explicitVarsOfIff: 35 = 3 + 4 + 28, classified
+    informational (§8).
+  - Headers: all 22 files carry `Authors: Local Class Field Theory contributors` (O). Docstrings:
+    no content module has Main definitions / Main statements / Implementation notes / References /
+    Tags (3 have `## Main declarations`); per-module lists and the project-text policy for
+    lcft-u36 in §3.4–§3.5. 370 `-- blueprint:` lines (354 of the 368 anchored declarations carry
+    one; 16 unanchored helpers do too).
+  - Naming (§4): case conventions conform (349 proofs, 81 terms, 4 predicates); P2 finds two name
+    clashes with Mathlib root constants (`LocalField.inv_inf` vs `inv_inf`, `LocalField.frobenius`
+    vs `frobenius`; under `open LocalField` both overload without error, P5); 0 `@[simp]` in the
+    tree. Proposed renames: N1–N6 R-class (the `inv` stem, `frobenius`,
+    `ContainsNormSubgroup.top`, two `_`-named unused hypotheses, four conjunction lemmas), N7–N10
+    L-class, N11 a refinement of a name lcft-u35 will introduce. No deprecated aliases needed.
+  - Namespaces (§5): 35 `_root_` (8 runs of 29 declarations to wrap, 6 singles kept), 12
+    root-level declarations (all kept: Mathlib precedents cited per item), `G_K` declared twice,
+    `Reciprocity.lean` re-opens `LocalField` 4 times.
+  - Structure (§7): 65 `omit … in`, 35 of them in InvariantMap/Order.lean (34 in one section);
+    0 `noncomputable section`; largest file 991 lines; 66 universe-polymorphic declarations,
+    108 monomorphic ones forced to `Type` by `groupCohomology`'s `{k G : Type u}`, 246 Mathlib-only
+    candidates for `Type*` (R).
+
+  Tasks created (L items no existing task covered): lcft-u38-descriptive-renames (N7, N8:
+  `galoisUnitsMap_unramifiedOfDegree_eq_zero`, `range_inf_unramifiedOfDegree_eq`; depends on
+  lcft-u20, lcft-u30) and lcft-u39-order-variable-sections (the omit run of
+  InvariantMap/Order.lean; depends on lcft-u13, lcft-u30, lcft-u35). Notes refined, because their
+  lists change: lcft-u37 (the per-item decisions of §5 and the two namespace renames N9, N10) and
+  lcft-u35 (N11: `units_map_unitPart_of_addVal_eq_zero`). Every L item of §9 has an owner
+  (lcft-u31 … lcft-u39); R and O items have rows only.
+
+  Checks: `tend-task verify tasks` -> "task set is valid"; the two new task files parse
+  (yaml.safe_load) and no line exceeds 100 characters; UPSTREAM.md has no line over 100 codepoints
+  outside tables. Gate on the final tree: LOCAL-CFT GATE PASS, exit 0 (build green, 5168 jobs, only
+  Foundations.Layers rebuilt after the merge; census 0 <= baseline 0; dashboard fresh, SUMMARY.md
+  byte-identical; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx;
+  anchoring OK; naming lint OK; 0 standard-linter notices on our modules). The gate also
+  passed on the unchanged tree at 3be5401 at the start of the session. Status complete.

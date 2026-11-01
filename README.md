@@ -25,6 +25,7 @@ Lubin–Tate route.
   `dashboard/` record every quality compromise, the lessons learnt removing each, and — where a debt
   cannot be removed within budget — exactly where the difficulty lies. This mirrors the discipline
   developed in CFT_clean, applied here from the start.
+- **Upstream audit.** [`UPSTREAM.md`](UPSTREAM.md) measures the tree against Mathlib's conventions.
 
 ## Building
 

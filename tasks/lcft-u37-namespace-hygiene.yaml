@@ -123,3 +123,15 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Refined by lcft-u30-mathlib-audit (2026-11-01, main cd61bea; `UPSTREAM.md` §4.3 and §5): the
+  measured lists above stand (35 `_root_`, 4 un-namespaced root-level declarations), and so does
+  the 12 root-level total. The audit's per-item decisions: wrap the 8 runs of §5.3 (29
+  declarations, 27 once lcft-u34 has moved its two; line ranges there), keep the 6 isolated
+  `_root_` declarations, and keep all 12 root-level declarations (no rename among them). The
+  L-class renames into an object's namespace that this task applies are two (§4.3 N9, N10):
+  `groupCohomology.d_comp_linearMap` -> `inhomogeneousCochains.d_comp_linearMap` and
+  `groupCohomology.d_mem_of_forall_mem` -> `inhomogeneousCochains.d_mem_of_forall_mem`
+  (`GroupCohomology/Filtration.lean`; one user each; one `\lean{}` entry each, node
+  `thm:complete-filtration`; no annotation key). Mathlib's lemmas about `inhomogeneousCochains.d`
+  live in `namespace inhomogeneousCochains` (`inhomogeneousCochains.d_eq`).

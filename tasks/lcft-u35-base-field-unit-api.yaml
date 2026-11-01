@@ -182,3 +182,12 @@ notes: |
   `thm:exists-tateTrivial-units-subgroup` reaches neither node. `blueprint/src/content.tex` is in
   the commit list (info (b)). TechDebt Part IV carries the same placement correction (reviewer,
   fd6b48e).
+
+  Refined by lcft-u30-mathlib-audit (2026-11-01, main cd61bea; `UPSTREAM.md` §4.3 N11): name the
+  planned `unitPart_of_addVal_eq_zero` `units_map_unitPart_of_addVal_eq_zero` instead, since its
+  left side is `Units.map 𝒪[K].subtype (unitPart K y)`, as in its sibling `units_map_unitPart`.
+  The other planned names conform: `LocalField.unitPart` (Mathlib's nearest precedent,
+  `PadicInt.unitCoeff`, is a function of `x ≠ 0`; ours is a hom on `Kˣ`), `units_map_unitPart`,
+  `LocalField.exists_sub_one_notMem_maximalIdeal_pow`,
+  `Subgroup.isOpen_of_forall_valuation_sub_one_lt` (the `Subgroup.isOpen_of_mem_nhds` pattern)
+  and `LocalField.valuation_eq_zpow_addVal`.
