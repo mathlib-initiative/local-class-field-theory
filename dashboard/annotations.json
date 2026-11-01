@@ -86,15 +86,6 @@
       ],
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.Unramified.MaximalUnramified::change::exists_isSplittingField_finrank_eq": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft (lcft-23, e0cfa29). In hx : aeval x f = 0, after apply Subtype.ext, `change (𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0` only unfolds aeval and the subtype coercion so hom_eval₂ fires. Reviewer-verified (scratch copy of MaximalUnramified.lean, no new warnings): hoist hcomp above apply Subtype.ext and use `rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, hcomp, ← eval₂_map, ← eval_map]`; `exact hθF` unchanged. 2026-11-01 (lcft-u0 review): named-lemma rewrite (`aeval_def`, `Subring.coe_subtype`, `hom_eval₂`): genuine. Owning task: lcft-u17. 2026-11-01 (lcft-u0 revision 1, `8ccb064`): minimised seam row before the edit (CFT_clean seamprobe.probe; reviewer-reproduced): FAIL, captured, 71 s, 14 needs, among them Polynomial.aeval and Subring.subtype (what the `change` unfolds; they must leave the row after the `rw [aeval_def, ← Subring.coe_subtype, …]` replacement). The row also needs `LocalField.inertiaDeg`, a project definition (visible candidate: `hfin := (Ideal.inertiaDeg_eq_of_isMaximal 𝓂[K] 𝓂[L]).symm` at type `… = inertiaDeg K L`). That is a term-level seam on our own definition, not this key's site, and the scanner does not count it (TechDebt Part I §1, Part II).",
-      "needs": [
-        "lcft-u17: apply the verified rw and retire the key"
-      ],
-      "date": "2026-10-30"
-    },
     "LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective": {
       "removable": true,
       "cause": "soft-defeq-restatement",
