@@ -36,25 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-90 re-review of `ff2b416`. The branch is
-`main@8ff8568` (through lcft-80, census 4) + the worker's `c2983f1` + the reviewer's ledger commit
-`b2de659` + the worker's revision `ff2b416`; `main` has not moved, so the merge would be a
-fast-forward. The reviewer re-ran the full gate on `ff2b416` (`LOCAL-CFT GATE PASS`) and
-regenerated the dashboard: byte-identical, worktree clean. Census 2 = 4 on `main@8ff8568` − 2
-(lcft-90 proved `denseRange_localReciprocityMap` and `localReciprocityMap_eq_one_iff`). Baseline
-2. Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `ff2b416`: 20 soft sites under 15 keys, no
+*Last synced: 2026-11-01 by the reviewer at the lcft-94 review of `bc942a0`. The branch is
+`main@f8d1138` (through lcft-90, census 2) + the worker's `1431ee3` (proofs and two new nodes) +
+`bc942a0` (task notes and the new `lcft-95` task file); `main` has not moved, so the merge would be
+a fast-forward. The reviewer re-ran the full gate on `bc942a0` (`LOCAL-CFT GATE PASS`) and
+regenerated the dashboard: byte-identical, worktree clean. Census 1 = 2 on `main@f8d1138` − 2
+(lcft-94 removed the textual sorries of `universalNormSubgroup_eq_bot` and
+`localReciprocityMap_injective`) + 1 (the anchored hole `exists_range_units_map_norm_le`, node
+`thm:local-existence`, owned by lcft-95; it is now the only sorry in the repository). Baseline 1.
+Soft 20 = 20 on `main` + 0; strict 0. The reviewer re-ran the site↔key audit (the generator's
+`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `bc942a0`: 20 soft sites under 15 keys, no
 unannotated site, no orphan key, and 3 `removable:false` keys covering 4 sites. `Reciprocity` has
 no soft site. Every row below was re-checked against the regenerated `SUMMARY.md`. Modules
-scanned: 17 (root aggregator + 16 content modules; 1 carries sorries). Unscanned: the lcft-90
-item opened at the `c2983f1` review (the re-built witness of
-`SeparableClosure.exists_openNormalSubgroup_coe_eq`) is retired in `ff2b416` and
-reviewer-confirmed (below). The older unscanned items below are unchanged, and so is the
-not-requested fixed-field-telescope design follow-up.*
+scanned: 17 (root aggregator + 16 content modules; 1 carries sorries). Unscanned: lcft-94 adds no
+item that is sent back. Its in-proof base-field unit-part map and open-ball criterion are recorded
+as a not-requested design follow-up (Part IV, *a base-field unit API for `Kˣ`*), with the measured
+reason the `L / K` API cannot be reused at `L = K`. The older unscanned items below are unchanged,
+and so is the not-requested fixed-field-telescope design follow-up.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
-| sorries (frontier) | 2 | 1 | Reciprocity 2 | n/a |
+| sorries (frontier) | 1 | 1 | Reciprocity 1 | n/a |
 | respectTransparency | 0 | 0 | — | 0 |
 | maxHeartbeats | 0 | 0 | — | 0 |
 | maxRecDepth | 0 | 0 | — | 0 |
@@ -69,9 +71,9 @@ not-requested fixed-field-telescope design follow-up.*
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
-independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), and `c2983f1` and `ff2b416`
-(lcft-90). All runs got the same result. The most recently retired items (lcft-93, lcft-72,
-lcft-91) are listed first:
+independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
+(lcft-90), and `bc942a0` (lcft-94). All runs got the same result. The most recently retired
+items (lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -1466,6 +1468,102 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     the explicit-argument call is what pins the structure.
   - Measured in `layerInv_res` (landed in revision 4 `709d3a1`): 7 lines become 4, and the proof
     costs about 3.2k fewer heartbeats (163,650 → 160,422 against a same-session control).
+
+### Auditing a node's `\uses{}` against its Lean proof (lcft-94)
+
+The PDF build (Part I §3) checks that every `\uses{}` label *exists*. Nothing checks that the edges
+are the *right* ones: the README rule is that a proof's `\uses{}` lists what the proof needs, and
+the scheduler reads these edges. Two reviews have now found a `\leanok` proof whose `\uses{}` omits
+nodes its Lean proof calls directly (lcft-92 at `c80a684`, lcft-94 at `bc942a0`; both sent back).
+Read the edges off the proof term, not the source:
+
+- **Walk a scratch copy, not an import.** Under the module system an importing file sees only the
+  exported interface, where a theorem has no body. A walk from an importing file reports only the
+  constants of the *type*.
+- **Close the module's `@[expose] public section`** (`end`) before the probe, and run the walk
+  under `withoutExporting`.
+- **Read the kernel environment,** `env.checked.get.find? c`, as `Lean.collectAxioms` does (v4.35).
+- **`ConstantInfo.value?` hides theorem bodies** unless called with `allowOpaque := true` (v4.35
+  `Lean/Declaration.lean` L483–488: `| .thmInfo {value, ..} => if allowOpaque then some value
+  else none`). Three runs at lcft-94 came back type-only before this was found.
+- **Recurse into same-file internal names** (`_private.….<decl>._proof_1_1`, `_simp_…`), not only
+  names that extend the declaration's: the private proof auxiliaries do not.
+- Map each project constant to the node whose `\lean{}` lists it, and check that node is in the
+  **transitive** `\uses{}` closure of the target. lcft-70 left a missing-but-reachable edge as info
+  only; lcft-92 and lcft-94 sent back edges that were not reachable.
+
+The probe as run at lcft-94 (appended after the module text of a `/tmp` copy, compiled with
+`lake env lean` and the lakefile options, about 22 s for `Reciprocity.lean`):
+```lean
+end
+
+open Lean Meta in
+partial def reviewerProjectUses (n : Name) : CoreM (Array (Name × String)) := do
+  let env ← getEnv
+  let mods := env.header.moduleNames
+  let rec go (todo : List Name) (seen : NameSet) (acc : Array (Name × String)) :
+      CoreM (Array (Name × String)) := do
+    match todo with
+    | [] => return acc
+    | c :: rest =>
+      if seen.contains c then go rest seen acc else
+      let seen := seen.insert c
+      let some info := env.checked.get.find? c | go rest seen acc
+      let used := info.type.getUsedConstants ++
+        (((info.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[])
+      let mut todo' := rest
+      let mut acc := acc
+      for u in used do
+        if (n.isPrefixOf u && u != n) ||
+            ((env.getModuleIdxFor? u).isNone && u.isInternal) then
+          todo' := u :: todo'
+        else if acc.any (·.1 == u) then
+          pure ()
+        else
+          match env.getModuleIdxFor? u with
+          | some idx =>
+            let m := mods[idx.toNat]!
+            if (`LocalClassFieldTheory).isPrefixOf m then acc := acc.push (u, toString m)
+          | none => if u != n then acc := acc.push (u, "(this file)")
+      go todo' seen acc
+  withoutExporting (go [n] {} #[])
+
+#eval do
+  for (u, m) in ← reviewerProjectUses `LocalField.exists_subgroup_isOpen_finiteIndex_notMem do
+    IO.println s!"{u} [{m}]"
+```
+The same scratch is the right place to re-prove a consumer with the sorried hole as an explicit
+hypothesis. If that version is axiom-clean, `sorryAx` enters only through the anchored hole, and
+the reduction is genuine (lcft-94: both consumers).
+
+### Reusing the `L / K` units API at `L = K` (lcft-94)
+
+The units API in `UnitsCohomology/Basic.lean` is stated for an extension `L / K`. This covers
+`unitsSplitAux` and `IsUnramified.unitsRetraction` (`x ↦ x π^{-v_L(x)}`), `unitsFiltration` and
+`eq_zero_of_forall_mem_unitsFiltration` (Krull). Only part of it specialises to the base field
+(measured at lcft-94, scratch importing the built tree):
+- `FiniteDimensional K K` and `ValuativeExtension K K` synthesize (the second via the repo
+  instance `_root_.ValuativeExtension.refl`, `InvariantMap/Basic.lean`).
+- `IsUnramified K K` does **not**. It unfolds to `Algebra.Unramified ↥𝒪[K] ↥𝒪[K]` at Mathlib's
+  `Valuation.HasExtension.instAlgebraInteger` (`RingTheory/Valuation/Extension.lean` L134), which
+  is not reducibly `Algebra.id`. So Mathlib's `FormallyUnramified R R` instance does not fire.
+  `@Algebra.Unramified.mk _ _ _ _ _ inferInstance inferInstance : IsUnramified K K` fails with
+  "failed to synthesize `Algebra.FormallyUnramified ↥𝒪[K] ↥𝒪[K]`". The same `mk` at `Algebra.id`
+  succeeds, and so does `Algebra.Unramified ℤ ℤ`. The obstruction is the instance, not a missing
+  Mathlib fact. Getting past it would need a new lemma that transports along the instance equality
+  (e.g. by `Algebra.algebra_ext`); this was not attempted. So `IsUnramified.unitsRetraction` (and
+  `unitsSplitAux_mem`) cannot be used at `L = K` as things stand. Even with the lemma, every
+  statement would carry `Units.map (algebraMap K K)` wrappers.
+- The filtration half needs no `IsUnramified` and **does** instantiate. This compiles:
+  `eq_zero_of_forall_mem_unitsFiltration K K (Additive.ofMul u) fun i =>
+  (mem_unitsFiltration_iff K K i _).2 (h i)` (then `congrArg Additive.toMul`). It saves two lines
+  over the direct Mathlib call (`Submodule.mem_iInf` + `Ideal.iInf_pow_eq_bot_of_isLocalRing`), but
+  makes a base-field fact depend on `integerUnitsRep K K`, a `Gal(K/K)`-representation.
+
+So lcft-94 built `ρ : Kˣ →* 𝒪[K]ˣ` inline (`codRestrict` + `MonoidHom.ofInjective` with `.symm`,
+the pattern of `unitsRetraction`), which is the only debt-free route today. It also kept the direct
+four-line Krull call, a defensible choice that was not sent back. The clean fix for both is a
+base-field API that the relative one specialises (Part IV, *a base-field unit API for `Kˣ`*).
 
 ### respectTransparency & reducibility seams
 
@@ -9423,6 +9521,184 @@ re-built-witness item (retired in `ff2b416`, reviewer-confirmed). **Net delta vs
 `ff2b416`). **Frontier:** 4 → 2 (−2, both lcft-90 sorries; the two left are lcft-94's).
 `annotations.json`: unchanged.
 
+### 2026-11-01 — task lcft-94-universal-norms-trivial (review of `bc942a0`; verdict request_changes)
+
+**Scope.** Two worker commits sit on `main@f8d1138`, the merge base. `main` has not moved, so the
+merge is a fast-forward. `1431ee3` holds the Lean and blueprint work. `bc942a0` holds the task
+notes, adds `lcft-95-local-existence` to `depends_on`, and files that new task.
+`git diff origin/main...HEAD` touches six files:
+- `Reciprocity.lean` (+118/−5), all directly above the two lcft-94 decls at the end of the file:
+  - new, proved: `LocalField.exists_subgroup_isOpen_finiteIndex_notMem` (L766), in the new node
+    `thm:open-finite-index-separate` (`\leanok` on statement and proof);
+  - new, sorried: `LocalField.exists_range_units_map_norm_le` (L859), in the new node
+    `thm:local-existence` (no `\leanok`);
+  - the pinned `universalNormSubgroup_eq_bot` (L867) and `localReciprocityMap_injective` (L880)
+    lose their textual `sorry`. Their signatures are byte-identical to `main`.
+- `content.tex` (+76/−5): the two new nodes, placed just before `thm:universal-norms-trivial`.
+  That node's statement `\uses{}` is cut to what the statement needs (`def:universal-norm-subgroup`,
+  `def:local-reciprocity`). Its proof gets a real argument with
+  `\uses{thm:local-existence, thm:open-finite-index-separate, thm:local-reciprocity-ker}`. It gets
+  no `\leanok`, correctly, because both of its decls still reach `sorryAx`.
+- `SUMMARY.md`, `.sorry-baseline` (2 → 1), the lcft-94 task file (`status: open`, notes) and the
+  new `lcft-95` task file.
+
+**Gate.** Re-run in full on `bc942a0`, detached because it outlasts the tool limit (the first,
+attached run was killed at 600 s inside the sweep): `LOCAL-CFT GATE PASS`, about 12 min.
+- Build green (5163 jobs). `Reciprocity` was replayed with one notice, `declaration uses 'sorry'`
+  at L859 (the anchored hole). Census 1 ≤ baseline 1; the dashboard is fresh and agrees (1);
+  aggregator OK.
+- `AXIOM SWEEP PASS — 772 project decls scanned, 3 use sorryAx` (768 at `ff2b416`). The census
+  has one textual `sorry`, and a grep finds exactly two consumers. So the three are
+  `exists_range_units_map_norm_le`, `universalNormSubgroup_eq_bot` and
+  `localReciprocityMap_injective`, as the worker's notes say. Every other project decl is
+  axiom-clean, the hard spine nodes included.
+- Anchoring and naming OK, with 1 own-module notice. `generate.py` leaves `SUMMARY.md`
+  byte-identical and the worktree clean. `tend-task verify tasks` reports the set valid.
+
+**Independent checks.** Scratch copies in `/tmp`, compiled with `lake env lean` and the lakefile
+options.
+- A byte-identical copy of the HEAD `Reciprocity.lean`, with probes appended, compiles with rc 0 in
+  22 s. Its only diagnostic is the L859 `sorry` notice, so the replay hides no linter warning on the
+  new lines (the Mathlib standard set is on).
+- `#print axioms`:
+  - `exists_subgroup_isOpen_finiteIndex_notMem`: `[propext, Classical.choice, Quot.sound]`;
+  - `exists_range_units_map_norm_le`, `universalNormSubgroup_eq_bot` and
+    `localReciprocityMap_injective`: `[propext, sorryAx, Classical.choice, Quot.sound]`;
+  - the reused `localReciprocityMap_eq_one_iff`, `mem_universalNormSubgroup_iff`,
+    `addVal_units_map_integer_subtype`, `addVal_uniformizerUnit`, `ker_addVal` and
+    `Ideal.Quotient.units_map_mk_eq_one_iff`: `[propext, Classical.choice, Quot.sound]`.
+- **Conditional reduction.** The two consumer proofs were re-stated with the existence theorem as
+  an explicit hypothesis `hex : ∀ H, IsOpen ↑H → H.FiniteIndex → ∃ L, …`, with the proof text
+  otherwise unchanged. Both give `[propext, Classical.choice, Quot.sound]`. So `sorryAx` enters only
+  through the anchored hole, and the reduction is genuine.
+- **Dependency walk** (Part II, *Auditing a node's `\uses{}`*). The proof term of
+  `exists_subgroup_isOpen_finiteIndex_notMem` references six project constants:
+  - `addVal` (`def:normalized-valuation`) and `ker_addVal` (`thm:addVal-surjective-ker`);
+  - `uniformizerUnit`, `addVal_uniformizerUnit` and `addVal_units_map_integer_subtype`, all in
+    `thm:units-split`;
+  - `Ideal.Quotient.units_map_mk_eq_one_iff` (`def:units-filtration`).
+
+  The two consumers reference exactly the nodes their new `\uses{}` name.
+
+**Blueprint build** (Part I §3). Copies of `blueprint/src` at `bc942a0` and at `main@f8d1138`, each
+built as `<dir>/src` with `latexmk -pdf -interaction=nonstopmode -halt-on-error print.tex`:
+- both exit 0, with 28 and 27 pages;
+- neither final `print.log` has an undefined reference, citation or control sequence, a
+  multiply-defined label, or a pending rerun, and the new labels resolve (Lemma 10.14, Theorem
+  10.15);
+- both have 13 warning lines, identical up to line numbers (the cosmetic `OMS/cmtt` substitutions
+  and hyperref tokens).
+
+**Checks.**
+- Faithfulness: PASS.
+  - `exists_subgroup_isOpen_finiteIndex_notMem : x ≠ 1 → ∃ H : Subgroup Kˣ, IsOpen ↑H ∧
+    H.FiniteIndex ∧ x ∉ H` is the node's "for every `x ≠ 1` there is an open subgroup of finite
+    index `H ≤ Kˣ` with `x ∉ H`", for Mathlib's topology on `Kˣ`.
+  - `exists_range_units_map_norm_le : IsOpen ↑H → [H.FiniteIndex] → ∃ L : IntermediateField K Kˢᵉᵖ,
+    FiniteDimensional K L ∧ IsGalois K L ∧ (Units.map (Algebra.norm K)).range ≤ H` is the node's
+    containment statement. It uses the same `L`-encoding as `universalNormSubgroup`.
+    - It is true in every characteristic: the existence theorem implies it, and with norm
+      limitation the two are equivalent.
+    - It is not vacuous. Taking `L = K` would need `Kˣ ≤ H`, and `FiniteDimensional K L` rules out
+      the `Algebra.norm = 1` junk value.
+    - Both hypotheses are needed: in characteristic `p` a subgroup of finite index need not be
+      open, while a norm group always is.
+    - The node says it states only the containment half, so the title does not overclaim.
+  - The two pinned statements are unchanged. The worker's reason for dropping the old
+    `⋂ₘ (Kˣ)ᵐ = 1` route is right. In characteristic `p`, `(Kˣ)ᵖ` is closed of infinite index
+    (`U⁽¹⁾ ≅ ℤ_p^ℕ`), so it is not open and the existence theorem does not apply to it. The
+    separation lemma avoids the problem in every characteristic.
+  - The `thm:local-existence` sketch was read step by step and holds as a sketch: base change, the
+    prime-index reduction, Kummer over `K(μ_ℓ)` with finite local reciprocity for the index count,
+    and Artin–Schreier with Schmid's formula. Step 1's "hence" passes silently from a norm group
+    of `K'` to one of the Galois closure over `K`, and lcft-95 will have to make that explicit.
+- Stack: PASS. No cohomology is used directly. The kernel step is lcft-90's
+  `localReciprocityMap_eq_one_iff`, i.e. CFT_clean's profinite `rec_ker`. Mathlib's finite-`G`
+  Tate cohomology does not appear.
+- Copying: PASS. In the diff, "Lubin–Tate" appears only in the disclaimers. The proofs are written
+  against this repo's `addVal`/`uniformizerUnit`/`ker_addVal` API.
+- Genuineness: PASS. The separation lemma is genuinely proved (axiom-clean above), the hole is an
+  honest, anchored, true statement, and the conditional reduction is axiom-clean. The census fell
+  by one net (−2 + 1), entirely through anchored scaffold, as the task protocol allows.
+- Quality: **FAIL (one item, sent back).**
+  1. **Blueprint DAG.** The proof `\uses{}` of `thm:open-finite-index-separate` (`content.tex`
+     L1868) is `{thm:addVal-surjective-ker}`. The Lean proof calls three declarations from
+     `thm:units-split` and one from `def:units-filtration` (dependency walk above). Neither node is
+     in the closure of the node's edges, which is {`def:local-field`, `def:normalized-valuation`,
+     `def:dvr-addVal`, `thm:addVal-surjective-ker`}. This is the lcft-92 `c80a684` defect, which
+     was sent back there.
+
+     In the other direction, the statement `\uses{}` (L1862) lists `def:normalized-valuation`,
+     which the statement does not use. In the same diff the worker trimmed
+     `thm:universal-norms-trivial`'s statement edges by exactly this rule.
+
+     Verified fix: statement `\uses{def:local-field}`; proof `\uses{def:normalized-valuation,
+     thm:addVal-surjective-ker, thm:units-split, def:units-filtration}`. A patched copy builds
+     with exit 0, 28 pages, no undefined reference and the same 13 warnings. Optionally, the proof
+     text can cite `thm:units-split` at "fix a uniformiser π" (`v_K(π) = 1`) and
+     `def:units-filtration` at the step `y − 1 ∈ 𝓂_K^m`.
+
+  Otherwise the Lean code meets the bar:
+  - all four decls have docstrings and `-- blueprint:` comments;
+  - the new lines are at most 96 codepoints, and `git diff --check` is clean;
+  - there is no `change`, `convert`, `erw`, `set_option` or seam;
+  - mid-proof `simp`s are `simp only` with explicit lists, and the bare `simp [φ, hval]`,
+    `simpa [φ] using hxH` and the closing `simpa [universalNormSubgroup_eq_bot]` are terminal;
+  - names follow Mathlib (`notMem`, `units_map`, `_eq_bot`, `_injective`).
+
+  **Optional, verified, not required** (scratch, rc 0, axiom-clean). In the `v(x) = 0` branch,
+  replace L843–853 by:
+  ```lean
+      obtain ⟨u, rfl⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
+      have hmem : ((u : 𝒪[K]) - 1) ∈ ((𝓂[K] ^ m : Ideal 𝒪[K]) : Set 𝒪[K]) := by
+        rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m]
+        exact hy.le
+      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hι ((hρ _).trans (hψ0 _ (hval u))),
+        Ideal.Quotient.units_map_mk_eq_one_iff]
+      exact hmem
+  ```
+  Substituting `y` removes the `hu ▸` cast, `hρy`, and `hu1`'s `rw [← hu]; rfl`. Also fold
+  L820–821 into `rwa [ker_addVal] at h`. Net −5 lines.
+- Task files: valid YAML, and the lcft-94 notes match the diff. Every measured claim in them was
+  reproduced: the gate line, the sweep count, the one notice, and strict 0 / soft 20. One minor
+  point, recommended but not required: `depends_on` still lists `lcft-37-norm-units-surjective`,
+  which is no longer an edge (`thm:norm-units-surjective` left the node's `\uses{}`), and
+  `lcft-91-finite-local-reciprocity`, now an edge of `thm:local-existence` only (lcft-95 lists
+  it). Both are complete, so scheduling is unaffected.
+
+**Measured and dropped** (Part II, *Reusing the `L / K` units API at `L = K`*).
+- The inline `ψ`/`ρ` (L812–829) cannot be replaced by `IsUnramified.unitsRetraction K K`, because
+  `IsUnramified K K` does not synthesize. The inline form is the only debt-free route.
+- The inline Krull step (L831–836) *can* go through `eq_zero_of_forall_mem_unitsFiltration K K`
+  (scratch compiles). That saves two lines, but makes a base-field fact depend on
+  `integerUnitsRep K K`, a `Gal(K/K)`-representation. The relative lemma is itself a four-line
+  wrapper of the same Mathlib call, so this is not the lcft-90 re-built-witness class (a lemma
+  stating exactly the inline fact). Not requested.
+- `hopen` (L769–776) has a sibling `hopen` in `InvariantMap/Order.lean` (L556, for `𝒪[L]ˣ`).
+  Neither re-builds an existing lemma.
+
+The clean fix for all three is a design follow-up (Part IV, *a base-field unit API for `Kˣ`*), not
+requested.
+
+**Annotation audit** (on `bc942a0`): 20 soft sites under 15 keys, no unannotated site, no orphan
+key, 3 `removable:false` keys covering 4 sites, and no strict marker anywhere. No site is in
+`Reciprocity`, so `annotations.json` needs no change. CFT_clean's ledger is unchanged since the last
+sync (last commit `9e25e90e9`), and its marker classes are the ones mirrored above.
+
+**Lessons** (folded into Part II).
+- The PDF build checks that a `\uses{}` *exists*; no gate step checks that it is *right*. The
+  dependency walk lists every edge of a proof mechanically. Run it on every new `\leanok` proof
+  before reading the `.tex`: reading alone missed the same class at lcft-92 round 1.
+- A theorem's body is invisible twice over: to an importing file (module system), and to
+  `ConstantInfo.value?` without `allowOpaque := true`. Three probe runs came back type-only before
+  both traps were found.
+
+**Debt added:** none (strict 0, soft 0, unscanned 0). One not-requested design follow-up was
+recorded (Part IV). **Removed:** none. **Net delta vs `main@f8d1138`:** strict 0 → 0, soft 20 → 20,
+unscanned 0. **Frontier:** 2 → 1. That is −2 (the lcft-94 sorries) and +1 (the anchored hole in
+`thm:local-existence`, owned by lcft-95), which is now the only sorry in the repository.
+`annotations.json`: unchanged.
+
 ---
 
 # Part IV — Mathlib TODOs
@@ -9630,3 +9906,35 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Status.** Open, not requested (re-confirmed at the lcft-90 re-review of `ff2b416`). It is
   cross-node (it moves proved declarations of lcft-93 and lcft-90), and the task protocol puts a
   helper directly above its first user, so it needs its own task.
+
+### Repo-internal follow-up (not Mathlib): a base-field unit API for `Kˣ` *(lcft-94 review)*
+
+- **Change.** In `UnitsCohomology/Basic.lean` (or `Foundations/Basic.lean`, beside `ker_addVal`),
+  add the base-field versions of facts that are now stated only for `L / K` or only inline:
+  - `LocalField.unitPart K : Kˣ →* 𝒪[K]ˣ`, `y ↦ y π^{-v_K(y)}` (`π = uniformizerUnit K`), with
+    `units_map_unitPart : Units.map 𝒪[K].subtype (unitPart K y) = y * π ^ (-v_K y)` and
+    `unitPart_of_addVal_eq_zero : v_K y = 0 → Units.map 𝒪[K].subtype (unitPart K y) = y`;
+  - `LocalField.exists_sub_one_notMem_maximalIdeal_pow : u ≠ 1 → ∃ m, (u : 𝒪[K]) - 1 ∉ 𝓂[K] ^ m`
+    (Krull);
+  - `Subgroup.isOpen_of_forall_valuation_sub_one_lt` for `Kˣ`: a subgroup containing
+    `{y | v(y − 1) < γ}` for some `γ ≠ 0` is open.
+- **Sites.**
+  - `Reciprocity.lean`, in `exists_subgroup_isOpen_finiteIndex_notMem`: `ψ`/`ρ` (L812–829), the
+    Krull step (L831–836) and `hopen` (L769–776), at `bc942a0`;
+  - `InvariantMap/Order.lean` L556, the `hopen` for `𝒪[L]ˣ`, which is the same argument for the
+    units of the integers;
+  - `UnitsCohomology/Basic.lean`, `eq_zero_of_forall_mem_unitsFiltration`, the same Krull step
+    for `𝒪[L]`.
+- **Where the difficulty lies.** `IsUnramified.unitsRetraction` cannot be instantiated at
+  `L = K`, because `IsUnramified K K` does not synthesize: its algebra is
+  `Valuation.HasExtension.instAlgebraInteger`, not reducibly `Algebra.id` (Part II, *Reusing the
+  `L / K` units API at `L = K`*). `eq_zero_of_forall_mem_unitsFiltration K K` does instantiate, but
+  only through a `Gal(K/K)`-representation. So the base-field API has to come first. If `unitPart` takes the uniformiser as a parameter (`π : Lˣ` with `v_L(π) = 1`), then
+  `unitsRetraction` is `unitPart` at `π := algebraMap K L (uniformizerUnit K)`, and `IsUnramified`
+  is needed only to prove `v_L(π) = 1`. The relative map must keep `π ∈ K`, because that is what
+  makes it `Gal(L/K)`-equivariant.
+- **Retires here.** The inline constructions at the sites above, and the `hu ▸` cast in lcft-94's
+  `v(x) = 0` branch.
+- **Status.** Open, not requested. It moves code across proved declarations of lcft-31
+  (`unitsRetraction`), lcft-36's node (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52
+  (`exists_tateTrivial_unitsSubgroup`) and lcft-94, so it needs its own task.
