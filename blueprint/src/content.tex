@@ -1967,7 +1967,8 @@ contains a norm subgroup.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:contains-norm-subgroup-base-change, thm:norm-continuous, thm:finite-ext-local-field}
+\uses{thm:contains-norm-subgroup-base-change, thm:norm-continuous, thm:finite-ext-local-field,
+  def:extension-valuation}
 Induction on $n=[K^\times:H]$. If $n=1$, $H=K^\times$. If $n>1$, Cauchy's theorem in the finite
 abelian group $K^\times/H$ gives $g$ of prime order $\ell$; its preimage $H_1$ satisfies $H<H_1$
 and $[H_1:H]=\ell$, so $[K^\times:H_1]<n$, and $H_1$ is open. By induction
@@ -2009,7 +2010,8 @@ $K^\times$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:units-pow-hensel, def:normalized-valuation, thm:units-split, def:units-filtration}
+\uses{thm:units-pow-hensel, def:normalized-valuation, thm:addVal-surjective-ker, thm:units-split,
+  def:units-filtration}
 Let $m$ be as in Theorem~\ref{thm:units-pow-hensel} and $\pi$ a uniformiser. The homomorphism
 $K^\times\to\Z/n\times(\OO_K/\mm_K^m)^\times$, $y\mapsto(v_K(y)\bmod n,\ y\pi^{-v_K(y)}\bmod
 \mm_K^m)$ has finite target. Its kernel lies in $K^{\times n}$: if $v_K(y)=nk$ and
@@ -2087,7 +2089,7 @@ For $n\ge1$ with $n\ne0$ in $K$, the subgroup $K^{\times n}$ contains a norm sub
 \begin{proof}
 \leanok
 \uses{thm:kummer-norm-subgroup, thm:contains-norm-subgroup-base-change,
-  thm:finite-ext-local-field}
+  thm:finite-ext-local-field, def:extension-valuation}
 $K'=K(\mu_n)$ is finite Galois over $K$, a local field, and contains a primitive $n$-th root of
 unity, so $K'^{\times n}$ contains a norm subgroup of $K'$ (Theorem~\ref{thm:kummer-norm-subgroup}).
 As $\Nm_{K'/K}(y^n)=\Nm_{K'/K}(y)^n$, $K'^{\times n}\le\Nm_{K'/K}^{-1}(K^{\times n})$, and base
@@ -2163,7 +2165,8 @@ $\Nm_{L/K}(L^\times)$ of some finite Galois extension $L/K$ inside $\Ksep$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:pow-contains-norm-subgroup, thm:contains-norm-subgroup-galois}
+\uses{thm:pow-contains-norm-subgroup, thm:contains-norm-subgroup-galois,
+  def:contains-norm-subgroup}
 With $n=[K^\times:H]$, $K^{\times n}\le H$, and $n\ne0$ in $K$. So $H$ contains a norm subgroup
 (Theorem~\ref{thm:pow-contains-norm-subgroup}), and the extension may be taken finite Galois inside
 $\Ksep$ (Theorem~\ref{thm:contains-norm-subgroup-galois}). This needs neither the reduction to
