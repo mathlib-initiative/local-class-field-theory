@@ -2071,6 +2071,54 @@ A sorried hole's walk lists only the project constants of its *type*, because it
 A consumer's walk lists the hole by name. That is the quickest way to confirm that the consumer's
 proof `\uses{}` names the hole's node.
 
+**The committed walk (lcft-u20).** The whole-blueprint probe is now
+`scripts/blueprint_uses_walk.py`: stdlib only, under `scripts/`, not a `module`, and **not** in
+the gate (wiring it in is an operator decision, Part IV). From the repository root,
+`lake build && python3 scripts/blueprint_uses_walk.py --deep` prints `BLUEPRINT USES WALK PASS`
+and exits 0. It exits 1 on a real unreachable pair, a cycle, an undefined `\uses` label, a name
+that two nodes anchor, or a `\lean{}` name that is not a constant, and 2 on a parse or probe
+error. One run takes about 5 s on a built tree. Measured and learned at the lcft-u20 review
+(`e822d01`):
+- **Run the negative control on the old graph.** Keep one probe output (`--dump PATH`) and
+  re-classify it with `--from-dump PATH --content <copy of the merge base's content.tex>`; this is
+  sound while the Lean side changes only in comments. At `e822d01` the control reproduced the
+  `c8e4ca8` baseline exactly (582/717/508/55/69; 23 pairs = 17 real + 6 artifacts, 3 inverted)
+  and exited 1. An independent re-implementation over the same dump (its own `content.tex` parser
+  and closure) gave the same counts on both graphs.
+- **Run `--deep` too.** In an importing probe every project constant lives in another module, so
+  the "same-file internal names" recursion above never fires: `_private` auxiliaries count as
+  same-node hits through the owner mapping (next bullet), and an unanchored helper is a leaf.
+  `--deep` walks every node-owned constant, through unanchored helpers (their dependencies count
+  for each anchored user), and it also classifies the upstream names that `\lean{}` lists anchor
+  (`krullTopology`, `ClassFieldTheory.QModZ`, `ContinuousCohomology.tateProfinite`, ...). At
+  lcft-u20 it found five real pairs that the default walk cannot see: one through two unanchored
+  normal-basis helpers, four through upstream anchors in a declaration's type or a def body.
+- **Owner mapping.** Strip `_private.<module>.0.`, cut the name at its first `_` component, then
+  take the longest dotted prefix that some `\lean{}` list names. So `X.eq_1`, `X.congr_simp` and
+  `X.instFoo` belong to `X`'s node, and so do unlisted lemmas in an anchored structure's
+  namespace: 13 at `e822d01` (9 `NormalBasisLatticeBound.*`, 4 `unramifiedCompositum.*`), each
+  serving its structure's node. Such a lemma is checked against that node, never as an
+  unanchored helper.
+- **Print an artifact's type before you accept it.** All 14 carriers of the six artifact pairs
+  are instance proofs: `SubsemiringClass (IntermediateField K _) _`, `IsScalarTower K K _`, and
+  `IsTopologicalGroup`, `CompactSpace`, `TotallyDisconnectedSpace` of `Gal(Kˢᵉᵖ/K)` (a plain probe
+  importing the root, under `withoutExporting`: `forallTelescope ci.type`, then `ppExpr`).
+- **Where a moved helper goes.** The valid homes are the nodes that every user node reaches and
+  whose closure holds every node that the helper's body uses. Take that set *reflexively*: a user
+  node that all the other users reach is itself a candidate, the "earliest node whose Lean
+  declarations use it" of the inverted-anchor bullet above. The Part IV triage took strict
+  ancestors only. For `SeparableClosure.exists_units_fixedField_eq` it named `def:units-rep` and
+  `thm:krull-galois` and missed `thm:units-invariants`, whose statement (the `U`-invariants of
+  `C_K` are `F_U^×`) is what the helper proves; both walks pass with it there (measured). Among
+  the valid homes, prefer the node whose statement the helper serves. For a generic fact used
+  across a subtree (`finite_integer_quotient_maximalIdeal`), prefer an upstream common ancestor
+  to one particular user. No node mixes project and upstream `\lean{}` names (27 nodes are
+  upstream-only at `e822d01`): keep it that way.
+- **Statement or proof `\uses`.** A carrier in a declaration's type or in a definition's body
+  goes to the statement `\uses`, one met only in a proof to the proof `\uses`. A node without a
+  proof environment (`def:inv`) takes it in the statement, because adding a proof environment
+  would change non-list lines. The script prints this suggestion for every real pair.
+
 ### Reusing the `L / K` units API at `L = K` (lcft-94)
 
 The units API in `UnitsCohomology/Basic.lean` is stated for an extension `L / K`. This covers
@@ -11424,6 +11472,106 @@ or ledger change, and every added line has at most 100 characters.
 20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
 
+### 2026-11-01 — task lcft-u20-blueprint-uses-repair (review of `e822d01`; verdict approve)
+
+*Placement.* This entry sits above the lcft-u11 entry, although it was written after it. Both
+branches start at `3be5401`, and lcft-u11 (`cd61bea`) reached `main` first. Two insertions at
+the end of Part III conflict at merge time (measured with `git merge-file`), and a conflict
+sends the branch back to its worker. With unchanged lines between the two insertions, the merge
+is clean (measured on `cd61bea`).
+
+**Scope.** `origin/main...HEAD` is `3be5401..e822d01`, six worker commits: `6f15582` (the walk
+script), `223f407` (the repair as filed: 3 re-anchorings, 11 edges, 4 comment lines), `bb758f5`
+(five deep-walk edges), `88004cf` (task notes), `936953b` (script hardening) and `e822d01`
+(task notes). Files: `content.tex` +19/−18, the new `scripts/blueprint_uses_walk.py` (621
+lines), the task file, and one line in each of `Foundations/Layers.lean`,
+`InvariantMap/Basic.lean` (two lines) and `Unramified/Basic.lean` (an added line). No
+declaration, statement, proof, docstring, attribute or import changed. No ledger, dashboard or
+baseline file changed.
+
+**Gate.** Re-run in full on `e822d01`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; census 0 ≤ 0; `SUMMARY.md` byte-identical; aggregator OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; anchoring and naming OK; 0
+  own-module notices.
+- The shared packages checkout shows only the known 89 deleted non-Lean Mathlib files.
+
+**Checks** (scratch under `/tmp/u20r_*`):
+- *Diff hygiene* (acceptance 3).
+  - With every `\lean{…}` and `\uses{…}` list stripped, base and head `content.tex` agree line
+    for line (1938 lines).
+  - The two changed lines that do not open a list are continuation lines: the deleted
+    `thm:brauer-split` line and the `thm:exists-tateTrivial-units-subgroup` proof line.
+  - `\leanok` 209 → 209; the 147 labels are identical.
+  - The `.lean` diff is the three re-anchored comment lines and the one added line. Each names
+    the node that now lists its declaration (`grep -B2`).
+- *The graph.* An independent parser finds 135 nodes, 132 with `\lean{}`, and 432 names. No name
+  is anchored twice, no label is undefined, and there is no cycle. Edges: 350 → 366. The 16 added
+  edges and the 5 moved names are exactly the ones in the task notes.
+- *The walk* (acceptance 1).
+  - The committed script reproduces the worker's figures (Part IV entry). An independent
+    classifier over the same dump agrees.
+  - Negative control: the same dump, classified against the `3be5401` graph, reproduces the
+    `c8e4ca8` baseline and exits 1.
+- *Artifacts.* All 14 carriers have instance-proof types (Part II). The six pairs are
+  artifact-only, as the task asked to re-confirm.
+- *Re-anchorings.* Every user node reaches the new node: seven for (a), two for (b), three for
+  (c). Each body's anchored constants sit at nodes that the new node reaches: `def:local-field`
+  for (a), none for (b), `def:galois-group` for (c).
+- *The five extra edges.* Each carrier is real and anchored where its edge points:
+  - `Rep.ofAlgebraAutOnUnits`, in `unitsRep`'s body;
+  - `ContinuousCohomology.tateProfinite`, in the type of `tateNakayamaDuality`;
+  - `krullTopology`, in the `≃ₜ*` types of `galMaximalUnramifiedEquivZHat` and others;
+  - `ClassFieldTheory.QModZ`, in the type of `H2TrivialIntAddEquiv`;
+  - `IsGalois.normalBasis_equivFun_smul`, via `normalBasisLatticeCoord_algEquiv` and
+    `algEquiv_mem_normalBasisLattice`.
+
+  The statement/proof placement follows the rule (Part II). Accepted: it is the same repair,
+  found by a deeper walk, and `bb758f5` can be reverted on its own.
+- *PDF* (acceptance 2). A fresh `mktemp -d` copy of `blueprint/src`, built with `latexmk -pdf
+  -interaction=nonstopmode -halt-on-error print.tex`: rc 0, 32 pages, no undefined control
+  sequence, no undefined reference, no LaTeX warning. The copy is deleted; the tree is clean.
+- *Comments.* Of the 371 `-- blueprint:` lines, 355 name the node that lists their declaration.
+  The other 16 sit on helpers that no list holds, the pre-existing set (lcft-u0 review).
+- *Merge.* `git merge-tree` onto `main@cd61bea` (lcft-u11) is clean. The comment line survives
+  above `exists_units_fixedField_eq`, and the merged tree's `SUMMARY.md` is byte-identical to
+  `main`'s.
+- Statement faithfulness: PASS. No statement changed.
+  - (a) and (c) went where the task put them.
+  - (b) went to one of the task's two named homes, chosen by a sound tie-break.
+  - A better home for (b) exists. It is measured and recorded as a non-blocking follow-up (Part
+    IV).
+- Stack: PASS (n/a). Copying: PASS: an original stdlib script, no Lean proof text. Genuineness:
+  PASS (n/a): no proof changed, and the axiom sweep is clean.
+- Quality: PASS.
+  - The script is stdlib-only. Its module docstring documents usage and exit codes, and its probe
+    goes to a temporary directory. It reports parse and probe errors as exit 2.
+  - The added lines of the script and the task file are at most 100 characters. The long
+    `content.tex` lines are list lines, as elsewhere in that file.
+- Debt ledger: updated and committed (this entry, Part II and Part IV).
+
+**Mirror.** Not edited on this branch.
+- The branch's `SUMMARY.md` (soft 20, strict 0) matches the mirror as synced at `8ccb064`.
+- The merged tree's `SUMMARY.md` (soft 18) matches the mirror as the lcft-u11 review re-synced
+  it on `main`. Editing the mirror here would only collide with that sync.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 20 soft
+  sites under 15 keys on the branch, 18 under 13 on the merged tree. In both there is no
+  unannotated site, no orphan key and no strict site, and 3 `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+
+**Lessons** (Part II, *The committed walk*):
+- Re-classify one dump against the merge base's graph: that is the negative control for a
+  blueprint edit.
+- Run `--deep`. The default walk sees neither through unanchored helpers nor into upstream
+  anchors.
+- A moved helper's candidate homes include its user nodes: take the common ancestor reflexively.
+- Two reviews that append at the end of Part III from the same base collide. When the branch
+  changes no count, leave the mirror alone, and keep unchanged lines between the insertions.
+
+**Debt added:** none. **Removed:** none (scanned). Unscanned: the Part IV `\uses` follow-up is
+retired (its 17 real pairs, plus 5 that the deep walk found). **Net delta vs `main@3be5401`:**
+strict 0 → 0, soft 20 → 20 (18 → 18 on the merged tree). **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged (no key added, deleted or re-noted).
+
 ---
 
 ### 2026-11-01 — task lcft-u11-soft-foundations-layers (review of `0a06af7`; verdict approve)
@@ -11847,6 +11995,11 @@ other Mathlib users, not a PR of one of our theorems.*
     `mem_universalNormSubgroup_iff` has called since lcft-90 `ff2b416`, and
     `thm:local-reciprocity-ker` already reaches `thm:open-subgroup-fixed-field` (see the `\uses`
     repair follow-up).
+- *Update (lcft-u20 review, `e822d01`).* The blueprint half has landed: both lemmas' `\lean{}`
+  entries and `-- blueprint:` comments name `thm:open-subgroup-fixed-field`, and the
+  `thm:local-reciprocity-ker → thm:brauer-split` pair is gone. What is left for lcft-u34 is the
+  Lean move; the comment lines travel with the code. The `\uses` repair follow-up also proposes
+  one more re-anchoring for lcft-u34 (`exists_units_fixedField_eq`, to `thm:units-invariants`).
 
 ### Repo-internal follow-up (not Mathlib): a base-field unit API for `Kˣ` *(lcft-94 review)*
 
@@ -11928,7 +12081,7 @@ other Mathlib users, not a PR of one of our theorems.*
   (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
   lcft-94, so it needed its own task.
 
-### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review)*
+### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review; retired by lcft-u20)*
 
 - **Finding.** The lcft-96 revision's notes reported, "for triage", about two dozen pre-existing
   node pairs where a declaration uses a constant anchored at a node outside its node's `\uses`
@@ -12001,5 +12154,44 @@ other Mathlib users, not a PR of one of our theorems.*
   How the misses got through: before lcft-94 no review walked proof terms. The lcft-90 revision
   added a call to `exists_openNormalSubgroup_coe_eq` and judged the step by its mathematics
   (Krull), not by the lemma's anchor (`thm:brauer-split`).
-- **Status.** Open, not requested. Filed in this ledger at the lcft-96 re-review. The reviewer
-  cannot create tasks, so the orchestrator should file the infrastructure task.
+- **Status.** **Retired by lcft-u20** (`e822d01`; reviewer-confirmed at its review). Filed in
+  this ledger at the lcft-96 re-review, and as task lcft-u20 by lcft-u0. What landed:
+  - the three re-anchorings, each with its `-- blueprint:` comment line:
+    (a) `LocalField.finite_integer_quotient_maximalIdeal`, `def:frobenius → thm:isUnramified-iff`
+    (a new comment line, `Unramified/Basic.lean` L96);
+    (b) `SeparableClosure.exists_units_fixedField_eq`, `thm:layer-coeff-iso → def:units-rep`
+    (`Foundations/Layers.lean` L104);
+    (c) `SeparableClosure.exists_openNormalSubgroup_coe_eq` and `SeparableClosure.fixedField_inf`,
+    `thm:brauer-split → thm:open-subgroup-fixed-field` (`InvariantMap/Basic.lean` L805 and L815;
+    the blueprint half of the *one home* follow-up, which also retired the
+    `thm:local-reciprocity-ker` row of the table);
+  - the other 11 rows of the table above, placed by the statement/proof rule;
+  - five more edges that only the deep walk sees (Part II, *The committed walk*):
+    `thm:exists-tateTrivial-units-subgroup → thm:additive-trivial` (proof),
+    `def:units-rep → def:galois-units-rep`, `def:tate-nakayama-duality → def:brauer-group`,
+    `thm:gal-max-unramified → def:galois-group` and `thm:h2-int-hom → def:cyclic-target`
+    (statement);
+  - the walk itself, `scripts/blueprint_uses_walk.py`.
+
+  Default walk, `c8e4ca8 → e822d01`: same-node 582 → 576, direct 717 → 738, reachable-only
+  508 → 518, unreachable 55 → 30 (all in the six artifact pairs), unanchored 69 → 69; pairs
+  23 → 6, none real. Deep walk: 30 → 8 pairs, none real (the six, and two into `def:units-rep`
+  carried by `unitsRep._proof_1 : IsScalarTower K K K`). Textual graph: 350 → 366 edges, acyclic;
+  `\leanok` 209, 147 labels and 432 `\lean{}` names unchanged.
+- **Left open, not requested.**
+  - *A better home for (b).* `thm:units-invariants` is the reflexive latest common ancestor of the
+    helper's two user nodes, and its statement is what the helper proves (Part II, *Where a moved
+    helper goes*). The lcft-u20 worker saw it and kept to the task's two names, which was right
+    for the task as filed. Measured on `e822d01` (`--from-dump`, the `\lean{}` entry moved from
+    `def:units-rep` to `thm:units-invariants`): both walks pass, default 577/737/518/30/69 with
+    the six artifact pairs, deep 0 real. The change is that one `\lean{}` entry plus
+    `-- blueprint: thm:units-invariants` at `Foundations/Layers.lean` L104. Fold it into the next
+    task that edits `content.tex` and `Layers.lean` together: lcft-u34 does both and depends on
+    lcft-u20.
+  - *Gate wiring* of `python3 scripts/blueprint_uses_walk.py --deep` after the build step (the
+    worker's proposal, about 5 s; operator decision). Caveat (the worker's): the artifact rule
+    relies on Lean's auxiliary names (`_proof_i`, `_simp_i`, `match_i`). A new shape would show
+    as a real pair with its carrier printed, for triage by hand.
+  - *The 16 `-- blueprint:` comments on helpers that no `\lean{}` list holds* (5 in
+    `InvariantMap/Unramified.lean`, 11 in `Unramified/Basic.lean`): input for lcft-u30 §3.
+  - *The artifact pairs* owe no edge.

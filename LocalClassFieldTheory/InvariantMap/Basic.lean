@@ -802,7 +802,7 @@ theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [F
 
 /-- A finite Galois `E ⊆ Fˢᵉᵖ` is the fixed field of an open normal subgroup: its fixing
 subgroup. -/
--- blueprint: thm:brauer-split
+-- blueprint: thm:open-subgroup-fixed-field
 theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Field F]
     (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E] [IsGalois F E] :
     ∃ U : OpenNormalSubgroup Gal(SeparableClosure F/F),
@@ -812,7 +812,7 @@ theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Fie
      isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }, rfl⟩
 
 /-- `F_{U ⊓ V} = F_U F_V` for open subgroups `U, V ≤ G_F` (infinite Galois correspondence). -/
--- blueprint: thm:brauer-split
+-- blueprint: thm:open-subgroup-fixed-field
 theorem _root_.SeparableClosure.fixedField_inf (F : Type) [Field F]
     (U V : OpenSubgroup Gal(SeparableClosure F/F)) :
     fixedField ((U : Subgroup Gal(SeparableClosure F/F)) ⊓ V) =
