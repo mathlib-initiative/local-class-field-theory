@@ -154,8 +154,13 @@ notes: |
   thm:local-existence (statement and proof), then certify lcft-94's thm:universal-norms-trivial.
   No new debt: no set_option, erw, change/convert, show-as-change or respectTransparency; dashboard
   strict 0, soft 20 (unchanged).
-  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 8ea5818). Build green
-  (5166 jobs); census 1 <= baseline 1; dashboard fresh, census agrees (1); aggregator OK; AXIOM SWEEP
-  PASS (804 decls, 5 use sorryAx: the AS hole, containsNormSubgroup_of_index_prime,
-  exists_range_units_map_norm_le and lcft-94's two consumers); anchoring and naming OK; 1
-  own-module notice (that sorry, Reciprocity.lean:904).
+  Blueprint \uses audit: the proof terms of all 18 new decls were walked (the TechDebt.md Part II
+  probe, on /tmp copies of the three modules). Every project constant maps to a node in the
+  transitive \uses closure. Direct edges were added where only a transitive one existed
+  (def:extension-valuation, thm:addVal-surjective-ker, def:contains-norm-subgroup) (e5350b5).
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 1776f97; e5350b5 only
+  touches blueprint \uses). Build green (5166 jobs); census 1 <= baseline 1; dashboard fresh, census
+  agrees (1); aggregator OK; AXIOM SWEEP PASS (804 decls, 5 use sorryAx: the AS hole,
+  containsNormSubgroup_of_index_prime, exists_range_units_map_norm_le and lcft-94's two consumers);
+  anchoring and naming OK; 1 own-module notice (that sorry, Reciprocity.lean:904).
+  `tend-task verify tasks` -> valid (with the new lcft-96 file).
