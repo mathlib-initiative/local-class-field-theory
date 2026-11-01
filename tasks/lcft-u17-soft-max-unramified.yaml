@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u17-soft-max-unramified
 title: "Soft debt (Track A): Unramified.MaximalUnramified, the change in exists_isSplittingField_finrank_eq"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -191,3 +191,112 @@ notes: |
     LocalField.inertiaDeg, Function.Injective, Polynomial.aeval, Polynomial.eval₂AlgHom. Among them
     `Polynomial.aeval` and `Subring.subtype`, which the `change` unfolds; record whether they leave
     the row after the `rw [aeval_def, ← Subring.coe_subtype, …]` replacement.
+
+  Worker session (2026-11-01), base 3be5401 (main as of lcft-u0; Lean identical to c37a384).
+  Commit af6280f: site retired, key deleted, dashboard regenerated. Soft 20 -> 19 (19 sites under
+  14 keys; site<->key audit with the generator's RE_CHANGE + nearest_decl + load_annotations:
+  0 unannotated, 0 orphaned); strict 0; census 0 = baseline 0; no new marker of any kind; the
+  three idiomatic InvariantMap.Order keys untouched.
+
+  (i) What the `change` unfolded. After `apply Subtype.ext` the goal is `↑((aeval x) f) = ↑0`.
+  The `change` restated it as `(𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0`. It unfolded
+  `Polynomial.aeval` along its definition (`aeval x = aevalEquiv R A x = eval₂AlgHom
+  (Algebra.ofId R A) x _`, ring hom `eval₂RingHom' …`), i.e. Polynomial.aeval,
+  Polynomial.aevalEquiv, Polynomial.eval₂AlgHom, Polynomial.eval₂RingHom' and Algebra.ofId. It
+  also read the coercion `Subtype.val` as `⇑(𝒪[L]).subtype` (Subring.subtype) and `↑0` as `0`.
+
+  (ii) The replacement, and the named lemmas that now carry the step (final form, +7/-4 lines):
+      have hcomp : (𝒪[L]).subtype.comp (algebraMap 𝒪[K] 𝒪[L]) =
+          (algebraMap K L).comp (algebraMap 𝒪[K] K) := by
+        ext a
+        rw [RingHom.comp_apply, RingHom.comp_apply, Subring.subtype_apply,
+          Valuation.HasExtension.val_algebraMap, Algebra.algebraMap_ofSubsemiring_apply]
+      apply Subtype.ext
+      rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, hcomp, ← eval₂_map, ← eval_map, map_zero,
+        Subring.coe_subtype]
+      exact hθF
+  `aeval_def` carries the `aeval` unfolding, `Subring.coe_subtype` (both directions) carries the
+  coercion, and `map_zero` carries `↑0 = 0`. All are Mathlib lemmas, applied by `rw`, so they stay
+  in the proof term. `simp only` will not do: it applies `rfl` lemmas definitionally (variant E
+  below). The recorded replacement, applied verbatim, does not pass the oracle (below), so this
+  form extends it in two places, both inside `hx`. (1) `hcomp` is now stated against `algebraMap 𝒪[K] K`, the spelling of
+  `F := f.map (algebraMap 𝒪[K] K)`, and proved by four named `rfl` lemmas instead of
+  `RingHom.ext fun _ => rfl`. (2) The `rw` chain ends with `map_zero, Subring.coe_subtype`, so
+  `exact hθF` matches only up to the `set` abbreviations `x` and `F`. Both forms were also checked
+  in a scratch copy under /tmp: they compile and `#print axioms` is whitelist-only.
+
+  (iii) Evidence: minimised seamprobe rows (CFT_clean scripts/seamprobe.probe, the description's
+  snippet extended to print captured/default; built tree; one Lean job at a time).
+  - BEFORE (unedited 3be5401): FAIL, captured, default-ok, 71 s, 14 needs, the same list and
+    order as recorded above (… Subring.subtype, …, Polynomial.aeval, Polynomial.eval₂AlgHom).
+  - Recorded replacement verbatim (variant A; compiles, no warnings, axiom-clean): FAIL, captured,
+    53 s, 8 needs: Subsemiring.subtype, Subring.subtype, SubsemiringClass.subtype,
+    RingHom.domRestrict, RingHom.restrict, Valuation.integer, LocalField.inertiaDeg,
+    Function.Injective. The aeval chain left the row; Subring.subtype stayed. It has two causes,
+    each measured in isolation.
+    (a) `hcomp`'s `RingHom.ext fun _ => rfl` unfolds it, together with the `instAlgebraInteger`
+    map `(algebraMap K L).restrict 𝒪[K] 𝒪[L] _`. Variant A″ keeps only this `rfl` (statement in
+    the `algebraMap 𝒪[K] K` spelling, closing fixed): 8 needs, Subsemiring.subtype,
+    Subring.subtype, SubsemiringClass.subtype, RingHom.domRestrict, RingHom.restrict,
+    Valuation.integer, LocalField.inertiaDeg, Function.Injective.
+    (b) The recorded closing: after its `rw`, `exact hθF` must unify `𝒪[L].subtype x` with
+    `AdjoinRoot.root F'` and `𝒪[L].subtype 0` with `0`, plus, under the old `hcomp`,
+    `map 𝒪[K].subtype f` with `F`. The `0` unification is the `↑0` part of the `change`'s
+    crossing, which `← Subring.coe_subtype` moved into `exact`. Variant A‴ keeps only this
+    closing (`hcomp` fixed): 5 needs, Subsemiring.subtype, Subring.subtype, Valuation.integer,
+    LocalField.inertiaDeg, Function.Injective.
+    A constant of (i) is still in `needs`, so by the binding rule A is not a standing retirement
+    on its own. Not applied.
+  - AFTER (final form, variant C; the same form with `refine RingHom.ext fun a => ?_` in place of
+    `ext a` gave the identical row): FAIL, captured, default-ok, 37 s, 4 needs:
+    Subsemiring.subtype, Valuation.integer, LocalField.inertiaDeg, Function.Injective. No constant
+    of (i) is left: Polynomial.aeval, Polynomial.aevalEquiv, Polynomial.eval₂AlgHom,
+    Polynomial.eval₂RingHom', Algebra.ofId and Subring.subtype are all gone. RingHomClass.toRingHom,
+    SubsemiringClass.subtype, RingHom.domRestrict and RingHom.restrict went with hcomp's `rfl`.
+    The row gained nothing: the 4 are a subset of the before-row. Re-taken on the final tree,
+    identical.
+  - Where the 4 remaining needs come from: attribution experiments in the worktree, measured,
+    then reverted. They are not applied because they are outside this site.
+    (a) Subsemiring.subtype and Valuation.integer: `hθ`'s closing `exact (f.coeff i).2` unifies
+    `(valuation K) (algebraMap 𝒪[K] K (f.coeff i)) ≤ 1` with `↑(f.coeff i) ∈ 𝒪[K]`. Appending
+    `Algebra.algebraMap_ofSubsemiring_apply, ← Valuation.mem_integer_iff` to the preceding `rw`
+    removes both (row: LocalField.inertiaDeg, Function.Injective).
+    (b) LocalField.inertiaDeg: `hfin := (Ideal.inertiaDeg_eq_of_isMaximal 𝓂[K] 𝓂[L]).symm`. This
+    was the recorded candidate and is now measured: `by rw [inertiaDeg]; exact …`, on top of (a),
+    leaves only Function.Injective.
+    (c) Function.Injective: `hℓ`'s `refine Nat.pow_right_injective … ?_` (the row's own err:
+    `NOT-A-PI Function.Injective fun x => Nat.card … ^ x`).
+    So the `hx` step now crosses no constant at default transparency. (b) is a seam on our own
+    definition (TechDebt Part II, *Seams on this repo's own definitions*), an operator decision;
+    (a) and (c) are Mathlib-idiomatic unification.
+  - Whole-module overview (`seamcheck.py --repo . --jobs 1 --cache none --upstream superset`,
+    final tree): completed true, checked 30, ok 8, fail 22, not_captured 0, one DEFAULT-FAIL row
+    (frobeniusUnramifiedOfDegreeHom_comp_inclusion, untouched). This declaration's superset row is
+    unminimised (85 constants, Polynomial.aeval and Subring.subtype among them: the `.default`
+    check unfolds them without needing them). By the description, that settles nothing for a
+    present constant; the minimised rows above are the evidence.
+  Other checks. `#print axioms` of exists_isSplittingField_finrank_eq (and of its client
+  finrank_unramifiedOfDegree) is [propext, Classical.choice, Quot.sound]. The module builds with
+  no warnings, and no line is over 100 columns. A walk of the proof term and its `_proof_`
+  auxiliaries finds the same 13 project constants before and after, so no `\uses` edge is needed
+  (blueprint/ untouched). Length: +3 lines over the `change` form (the recorded form was -1). The
+  extra lines are the named-lemma proof of `hcomp`, replacing a defeq `rfl`. No Mathlib lemma states
+  `hcomp`. The shorter term proofs of it were measured and are not honest:
+  `RingHom.ext Valuation.HasExtension.val_algebraMap` and `ext a; exact
+  Valuation.HasExtension.val_algebraMap a` do not elaborate (the typeclass problem
+  `(valuation K).HasExtension ?m` is stuck). `ext a; exact Valuation.HasExtension.val_algebraMap
+  (vA := valuation L) a` (-1 line) elaborates, but its row is FAIL, captured, 5 needs:
+  Subsemiring.subtype, Subring.subtype, Valuation.integer, LocalField.inertiaDeg,
+  Function.Injective. Subring.subtype, a constant of (i), is back, so it is a relocation; not
+  applied. Variant E, `simp only [RingHom.comp_apply, Subring.subtype_apply,
+  Valuation.HasExtension.val_algebraMap, Algebra.algebraMap_ofSubsemiring_apply]` in place of
+  the `rw`, gives the same 5 needs, Subring.subtype included: simp applies the `rfl` lemmas
+  definitionally, so the lemmas leave the term. (RingHom.comp is @[instance_reducible], so it
+  never appears in a row.) Every experiment was reverted and the tree rebuilt. The after-row,
+  re-taken last, is identical. The task stays proof-only: no new declaration, no signature
+  touched.
+
+  Gate on af6280f: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS. Build green; census
+  0 <= baseline 0; dashboard fresh and in agreement; aggregator OK; axiom sweep 924 project
+  decls, 0 sorryAx; anchoring OK; naming lint OK; 0 own-module linter notices. The commit that
+  records these notes changes only this file. Status: complete.
