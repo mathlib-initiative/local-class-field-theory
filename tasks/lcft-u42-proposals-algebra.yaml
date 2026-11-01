@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u42-proposals-algebra
 title: "Mathlib proposals (Track D, written only): M5, M6, M7 and M9"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -192,3 +192,12 @@ notes: |
   IsAdicComplete.exists_eq_add_mul_eval, IsLocalRing.isUnit_add_of_mem_maximalIdeal,
   IsLocalRing.pow_sub_pow_mem_pow_succ and Ideal.smodEq_pow_smul_top_iff reference only library
   constants; the other three M6 helpers reference only M6 helpers; no CFT_clean constant anywhere.
+  Gate (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u42-gate.log 2>&1 &`, polled; run on this
+  tree, whose Lean, blueprint and dashboard files equal 3be5401's): LOCAL-CFT GATE PASS. Build
+  green (cached, 5168 jobs); census 0 <= baseline 0; dashboard fresh, SUMMARY.md byte-identical,
+  0 sorries, strict 0; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx;
+  anchoring OK; naming lint OK; 0 standard-linter notices on our modules. The gate reads no part
+  of TechDebt.md. `git merge-tree --write-tree main HEAD` against local main 4ecc80b (lcft-u11,
+  u14, u20, u31 merged since the base): clean, no conflicted path; main's four blocks are still
+  the originals. No PR opened, nothing pushed; every owned entry's Status reads "Not opened".
+  Status complete: every owned entry is in the template shape with Verified filled in.
