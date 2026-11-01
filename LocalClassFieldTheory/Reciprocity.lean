@@ -758,14 +758,127 @@ noncomputable def tateNakayamaDuality (A : Rep ℤ Gal(SeparableClosure K/K)) [M
         (ContinuousCohomology.tateProfinite A (2 - i))))) :=
   nakayamaTateProfinite A hA (formationModule K) i
 
-/-- The universal norms of a local field are trivial. -/
--- blueprint: thm:universal-norms-trivial
-theorem universalNormSubgroup_eq_bot : universalNormSubgroup K = ⊥ :=
+/-- The open subgroups of finite index of `Kˣ` separate points: for `x ≠ 1` there is an open
+subgroup `H ≤ Kˣ` of finite index with `x ∉ H`. If `v_K(x) ≠ 0`, `H = {y | n ∣ v_K(y)}` with
+`n = |v_K(x)| + 1` works; if `v_K(x) = 0`, `H` is the kernel of `Kˣ → (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`,
+`y ↦ y π^{-v_K(y)}`, for `m` large (Krull's intersection theorem). -/
+-- blueprint: thm:open-finite-index-separate
+theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
+    ∃ H : Subgroup Kˣ, IsOpen (H : Set Kˣ) ∧ H.FiniteIndex ∧ x ∉ H := by
+  -- a subgroup containing a ball `{y | v(y - 1) < γ}` (`γ ≠ 0`) is open
+  have hopen (H : Subgroup Kˣ) (γ : ValueGroupWithZero K) (hγ : γ ≠ 0)
+      (hH : ∀ y : Kˣ, valuation K ((y : K) - 1) < γ → y ∈ H) : IsOpen (H : Set Kˣ) := by
+    refine Subgroup.isOpen_of_mem_nhds H (g := 1) ?_
+    have hB : {z : K | valuation K (z - 1) < γ} ∈ nhds ((1 : Kˣ) : K) := by
+      rw [Units.val_one]
+      exact (IsValuativeTopology.hasBasis_nhds' (1 : K)).mem_of_mem hγ
+    exact Filter.mem_of_superset (Units.continuous_val.continuousAt.preimage_mem_nhds hB)
+      fun y hy => hH y hy
+  -- `y` with `v(y - 1) < 1` is a unit of `𝒪[K]`
+  have hball (y : Kˣ) (hy : valuation K ((y : K) - 1) < 1) :
+      ∃ u : 𝒪[K]ˣ, Units.map (𝒪[K].subtype : 𝒪[K] →* K) u = y := by
+    have hv : valuation K (y : K) = 1 := by
+      have h := (valuation K).map_add_eq_of_lt_left (x := (1 : K)) (y := (y : K) - 1)
+        (by rwa [map_one])
+      rwa [add_sub_cancel, map_one] at h
+    have hunit : IsUnit (⟨y, (Valuation.mem_integer_iff _ _).2 hv.le⟩ : 𝒪[K]) :=
+      (Valuation.integer.integers _).isUnit_iff_valuation_eq_one.2 hv
+    exact ⟨hunit.unit, Units.ext rfl⟩
+  -- the units of `𝒪[K]` have valuation `0`
+  have hval (u : 𝒪[K]ˣ) :
+      addVal K (Additive.ofMul (Units.map (𝒪[K].subtype : 𝒪[K] →* K) u)) = 0 :=
+    addVal_units_map_integer_subtype K (Additive.ofMul u)
+  by_cases hv : addVal K (Additive.ofMul x) = 0
+  swap
+  · -- `v(x) ≠ 0`: `H = {y | (n + 1) ∣ v(y)}` with `n = |v(x)|`
+    generalize hn : (addVal K (Additive.ofMul x)).natAbs = n
+    let φ : Kˣ →* Multiplicative (ZMod (n + 1)) :=
+      AddMonoidHom.toMultiplicativeRight ((Int.castAddHom (ZMod (n + 1))).comp (addVal K))
+    refine ⟨φ.ker, hopen _ 1 one_ne_zero fun y hy => ?_, inferInstance, fun hxH => ?_⟩
+    · obtain ⟨u, rfl⟩ := hball y hy
+      rw [MonoidHom.mem_ker]
+      simp [φ, hval]
+    · rw [MonoidHom.mem_ker] at hxH
+      have h0 : ((addVal K (Additive.ofMul x) : ℤ) : ZMod (n + 1)) = 0 := by
+        simpa [φ] using hxH
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
+      have h1 := Nat.le_of_dvd (Int.natAbs_pos.2 hv) (Int.natAbs_dvd_natAbs.2 h0)
+      rw [Int.natAbs_natCast] at h1
+      omega
+  · -- `v(x) = 0`: `H = πᶻ U_K^{(m)}`, the kernel of `Kˣ → (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`, `y ↦ y π^{-v(y)}`
+    obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+    have hϖ0 : (ϖ : K) ≠ 0 := by simpa using hϖ.ne_zero
+    -- `ψ : y ↦ y π^{-v(y)}` takes values in `𝒪[K]ˣ`; `ρ` is `ψ` with this codomain
+    let ψ : Kˣ →* Kˣ :=
+      MonoidHom.mk' (fun y => y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)))
+        fun a b => by simp only [ofMul_mul, map_add, neg_add, zpow_add, mul_mul_mul_comm]
+    have hψapp (y : Kˣ) : ψ y = y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)) := rfl
+    have hψ (y : Kˣ) : ψ y ∈ (Units.map (𝒪[K].subtype : 𝒪[K] →* K)).range := by
+      have h : Additive.ofMul (ψ y) ∈ (addVal K).ker := by
+        rw [AddMonoidHom.mem_ker, hψapp, ofMul_mul, map_add, ofMul_zpow, map_zsmul,
+          addVal_uniformizerUnit, smul_eq_mul, mul_one, add_neg_cancel]
+      rw [ker_addVal] at h
+      exact h
+    have hψ0 (y : Kˣ) (hy : addVal K (Additive.ofMul y) = 0) : ψ y = y := by
+      rw [hψapp, hy, neg_zero, zpow_zero, mul_one]
+    have hι : Function.Injective (Units.map (𝒪[K].subtype : 𝒪[K] →* K)) :=
+      Units.map_injective Subtype.val_injective
+    let ρ : Kˣ →* 𝒪[K]ˣ := (MonoidHom.ofInjective hι).symm.toMonoidHom.comp (ψ.codRestrict _ hψ)
+    have hρ (y : Kˣ) : Units.map (𝒪[K].subtype : 𝒪[K] →* K) (ρ y) = ψ y :=
+      MonoidHom.apply_ofInjective_symm hι _
+    have hρx : ρ x ≠ 1 := fun h => hx (by rw [← hψ0 x hv, ← hρ, h, map_one])
+    -- `ρ(x) ≢ 1 mod 𝓂[K]ᵐ` for some `m` (Krull's intersection theorem)
+    obtain ⟨m, hm⟩ : ∃ m : ℕ, ((ρ x : 𝒪[K]) - 1) ∉ 𝓂[K] ^ m := by
+      by_contra! h
+      have h' : ((ρ x : 𝒪[K]) - 1) ∈ ⨅ i : ℕ, 𝓂[K] ^ i := Submodule.mem_iInf _ |>.2 h
+      rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (IsLocalRing.maximalIdeal.isMaximal _).ne_top,
+        Ideal.mem_bot, sub_eq_zero] at h'
+      exact hρx (Units.ext h')
+    let φ : Kˣ →* (𝒪[K] ⧸ 𝓂[K] ^ m)ˣ :=
+      (Units.map (Ideal.Quotient.mk (𝓂[K] ^ m) : 𝒪[K] →* 𝒪[K] ⧸ 𝓂[K] ^ m)).comp ρ
+    refine ⟨φ.ker, hopen _ (valuation K (ϖ : K) ^ m)
+      (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hϖ0)) fun y hy => ?_, inferInstance,
+      fun hxH => hm ((Ideal.Quotient.units_map_mk_eq_one_iff _ _).1 hxH)⟩
+    -- `y` in the ball `v(y - 1) < v(ϖ)ᵐ` is a unit `u ≡ 1 mod 𝓂[K]ᵐ` with `ρ(y) = u`
+    obtain ⟨u, hu⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
+    have hρy : ρ y = u := hι ((hρ y).trans ((hψ0 y (hu ▸ hval u)).trans hu.symm))
+    have hu1 : (((u : 𝒪[K]) - 1 : 𝒪[K]) : K) = (y : K) - 1 := by
+      rw [← hu]
+      rfl
+    have hmem : ((u : 𝒪[K]) - 1) ∈ ((𝓂[K] ^ m : Ideal 𝒪[K]) : Set 𝒪[K]) := by
+      rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m,
+        Set.mem_ofPred_eq, hu1]
+      exact hy.le
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hρy, Ideal.Quotient.units_map_mk_eq_one_iff]
+    exact hmem
+
+/-- **Local existence theorem** (the half used here): every open subgroup of finite index
+`H ≤ Kˣ` contains the norm group `N_{L/K}(Lˣ)` of a finite Galois extension `L / K` inside
+`Kˢᵉᵖ`. (In full: `H` *is* the norm group of a unique finite abelian `L / K`.) -/
+-- blueprint: thm:local-existence
+theorem exists_range_units_map_norm_le (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ))
+    [H.FiniteIndex] :
+    ∃ L : IntermediateField K (SeparableClosure K), FiniteDimensional K L ∧ IsGalois K L ∧
+      (Units.map (Algebra.norm K : L →* K)).range ≤ H :=
   sorry
 
-/-- The local reciprocity map is injective. -/
+/-- The universal norms of a local field are trivial. -/
+-- blueprint: thm:universal-norms-trivial
+theorem universalNormSubgroup_eq_bot : universalNormSubgroup K = ⊥ := by
+  -- a universal norm `x ≠ 1` lies in every norm group, but some open subgroup of finite index
+  -- misses it, and that subgroup contains a norm group (the existence theorem)
+  refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
+  by_contra h
+  obtain ⟨H, hHo, hHf, hxH⟩ := exists_subgroup_isOpen_finiteIndex_notMem K h
+  obtain ⟨L, hL, hLG, hle⟩ := exists_range_units_map_norm_le K H hHo
+  simp only [universalNormSubgroup, Subgroup.mem_iInf] at hx
+  exact hxH (hle (hx L hL hLG))
+
+/-- The local reciprocity map is injective: its kernel is the group of universal norms
+(`LocalField.localReciprocityMap_eq_one_iff`), which is trivial. -/
 -- blueprint: thm:universal-norms-trivial
 theorem localReciprocityMap_injective : Function.Injective (localReciprocityMap K) :=
-  sorry
+  (injective_iff_map_eq_one _).2 fun x hx => by
+    simpa [universalNormSubgroup_eq_bot] using (localReciprocityMap_eq_one_iff K x).1 hx
 
 end LocalField

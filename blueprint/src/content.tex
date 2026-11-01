@@ -1855,15 +1855,86 @@ not covered by CFT\_clean's Tate--Nakayama theorem (which needs $A$ to be $\Z$-f
 of scope for this blueprint; it is not anchored to any Lean declaration.
 \end{remark}
 
+\begin{lemma}[Open subgroups of finite index separate points]
+\label{thm:open-finite-index-separate}
+\lean{LocalField.exists_subgroup_isOpen_finiteIndex_notMem}
+\leanok
+\uses{def:local-field, def:normalized-valuation}
+For every $x\in K^\times$ with $x\ne1$ there is an open subgroup of finite index $H\le K^\times$
+with $x\notin H$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{thm:addVal-surjective-ker}
+Write $v$ for the valuation of $K$ (multiplicative notation). A subgroup of $K^\times$
+containing a ball $\{y : v(y-1)<\gamma\}$, $\gamma\ne0$, is open: the ball is a neighbourhood of $1$
+in $K$ and $K^\times\to K$ is continuous. If $v(y-1)<1$ then $v(y)=1$, so $y\in\OO_K^\times$ and
+$v_K(y)=0$. If $v_K(x)\ne0$, take for $H$ the kernel of $K^\times\xrightarrow{v_K}\Z\to\Z/n$ with
+$n=|v_K(x)|+1$: it has finite index, contains the ball $v(y-1)<1$, and $n\nmid v_K(x)$. If
+$v_K(x)=0$, fix a uniformiser $\pi$. Since $v_K(y\pi^{-v_K(y)})=0$, the map
+$\rho(y)=y\pi^{-v_K(y)}$ is a homomorphism $K^\times\to\OO_K^\times$
+(Theorem~\ref{thm:addVal-surjective-ker}), and $\rho(x)=x\ne1$. By Krull's intersection theorem
+$\bigcap_m\mm_K^m=0$, so $\rho(x)\not\equiv1\bmod\mm_K^m$ for some $m$. Take for $H$ the kernel of
+$K^\times\xrightarrow{\rho}\OO_K^\times\to(\OO_K/\mm_K^m)^\times$. It has finite index because
+$\OO_K/\mm_K^m$ is finite, and $x\notin H$. It contains the ball $v(y-1)<v(\pi)^m$: for such $y$,
+$\rho(y)=y$ and $y-1\in\mm_K^m$.
+\end{proof}
+
+\begin{theorem}[Local existence theorem]
+\label{thm:local-existence}
+\lean{LocalField.exists_range_units_map_norm_le}
+\uses{def:local-field, def:galois-group}
+Every open subgroup of finite index $H\le K^\times$ contains the norm group
+$\Nm_{L/K}(L^\times)$ of some finite Galois extension $L/K$ inside $\Ksep$. (In its full form the
+existence theorem says that $H$ \emph{is} the norm group of a unique finite abelian $L/K$; only the
+containment is stated here.)
+\end{theorem}
+\begin{proof}
+\uses{thm:finite-local-reciprocity}
+Not formalised. Off the critical path; this node is to be expanded into its own sub-graph before
+any proof attempt. The classical proof (Serre, \emph{Local Fields}, Ch.~XIV; no Lubin--Tate
+theory) runs as follows.
+\begin{enumerate}
+  \item \emph{Base change.} For $K'/K$ finite and $M\supseteq K'$ finite Galois over $K$,
+    $\Nm_{M/K}(M^\times)=\Nm_{K'/K}(\Nm_{M/K'}(M^\times))$. Hence if the open subgroup of finite
+    index $\Nm_{K'/K}^{-1}(H)\le K'^\times$ contains a norm group of $K'$, then $H$ contains a norm
+    group of $K$.
+  \item \emph{Reduction to prime index.} $K^\times/H$ is a finite abelian group, so there is a
+    chain $H=H_0<H_1<\dots<H_r=K^\times$ with every $[H_{i+1}:H_i]$ prime. Suppose
+    $\Nm_{L/K}(L^\times)\le H_{i+1}$ with $L/K$ finite Galois. Then $\Nm_{L/K}^{-1}(H_i)$ is open
+    of index $1$ or $[H_{i+1}:H_i]$ in $L^\times$, and step~1 applies. Descending the chain, it
+    suffices to treat open subgroups of prime index $\ell$, over every finite extension of $K$.
+  \item \emph{$\ell\ne\mathrm{char}\,K$: Kummer theory.} Put $K'=K(\mu_\ell)$. Hensel's lemma gives
+    $U_{K'}^{(j)}\subseteq K'^{\times\ell}$ for $j$ large, so $K'^\times/K'^{\times\ell}$ is finite.
+    Then $L'=K'(\sqrt[\ell]{K'^\times})$ is finite abelian of exponent $\ell$, and Kummer duality
+    gives $[L':K']=[K'^\times:K'^{\times\ell}]$. As $\Gal(L'/K')$ has exponent $\ell$,
+    $K'^{\times\ell}\le\Nm_{L'/K'}(L'^\times)$, and the two subgroups have the same index by finite
+    local reciprocity (Theorem~\ref{thm:finite-local-reciprocity}). So
+    $\Nm_{L'/K'}(L'^\times)=K'^{\times\ell}\le\Nm_{K'/K}^{-1}(H)$, as $K^{\times\ell}\le H$, and
+    step~1 concludes.
+  \item \emph{$\ell=p=\mathrm{char}\,K$: Artin--Schreier theory.} An open subgroup of index $p$ is
+    the kernel of a continuous character $\chi\colon K^\times\to\Z/p$. The pairing
+    $[a,b)=\Tr_{k/\mathbb F_p}\mathrm{Res}(a\,db/b)$ ($a\in K$, $b\in K^\times$; Schmid's formula
+    for the norm residue symbol of $K(\wp^{-1}a)/K$) identifies $K/\wp(K)$ with the group of
+    continuous characters $K^\times\to\Z/p$. So $\chi=[a,\cdot)$ for some $a\in K$, and $\ker\chi$
+    is the norm group of the Artin--Schreier extension $K(\wp^{-1}a)/K$.
+\end{enumerate}
+\end{proof}
+
 \begin{theorem}[Universal norms are trivial]
 \label{thm:universal-norms-trivial}
 \lean{LocalField.universalNormSubgroup_eq_bot, LocalField.localReciprocityMap_injective}
-\uses{def:universal-norm-subgroup, thm:local-reciprocity-ker, thm:finite-local-reciprocity, thm:norm-units-surjective}
+\uses{def:universal-norm-subgroup, def:local-reciprocity}
 $\Nm(K)=1$; hence $\rec_K$ is injective.
 \end{theorem}
 \begin{proof}
-This needs the existence theorem (every open finite-index subgroup of $K^\times$ is a norm
-group), proved cohomologically via Kummer theory ($\mathrm{char}\,K\nmid m$) and Artin--Schreier--Witt
-theory ($m$ a power of $\mathrm{char}\,K$), together with $\bigcap_m (K^\times)^m = 1$. Off the
-critical path: it will be expanded into its own sub-graph before any proof attempt.
+\uses{thm:local-existence, thm:open-finite-index-separate, thm:local-reciprocity-ker}
+Let $x\in\Nm(K)$ with $x\ne1$. By Lemma~\ref{thm:open-finite-index-separate} some open subgroup
+of finite index $H\le K^\times$ misses $x$. By the existence theorem
+(Theorem~\ref{thm:local-existence}), $H$ contains a norm group $\Nm_{L/K}(L^\times)$ with $L/K$
+finite Galois in $\Ksep$, and this norm group contains $x$ by the definition of $\Nm(K)$: a
+contradiction. So $\Nm(K)=1$. Then $\rec_K$ is injective, as its kernel is $\Nm(K)$
+(Theorem~\ref{thm:local-reciprocity-ker}). (The separation lemma replaces the earlier plan of
+using $\bigcap_m(K^\times)^m=1$: in characteristic $p$ the subgroup $(K^\times)^p$ is not open, so
+the existence theorem does not apply to it.)
 \end{proof}
