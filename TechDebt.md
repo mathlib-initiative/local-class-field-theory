@@ -11329,9 +11329,10 @@ other Mathlib users, not a PR of one of our theorems.*
   transport for `Compatible`. No extra import. This is the only Mathlib file that imports both the
   helper `Valued` instance (`Topology/Algebra/Valued/ValuativeRel.lean`) and
   `Valued.toNormedField`.
-- **Statement.** An instance and a lemma. The rank-one structure already exists as an instance on
-  `valuation K` (`RingTheory/Valuation/RankOne.lean`, for `[IsNontrivial R] [IsRankLeOne R]`). The
-  instance moves it to `Valued.v`, which is what `Valued.toNormedField` asks for.
+- **Statement.** An instance and a lemma, for `K : Type*` (the repository's `K : Type` is a special
+  case). The rank-one structure already exists as an instance on `valuation K`
+  (`RingTheory/Valuation/RankOne.lean`, for `[IsNontrivial R] [IsRankLeOne R]`). The instance moves
+  it to `Valued.v`, which is what `Valued.toNormedField` asks for.
   ```lean
   /-- The rank-one structure of `Valued.v`, transported from the instance on `valuation K`. -/
   noncomputable instance (K : Type*) [Ring K] [ValuativeRel K] [UniformSpace K]
@@ -11640,7 +11641,9 @@ other Mathlib users, not a PR of one of our theorems.*
   - `LocalField.layerInv_res` (`Compatibility`) uses `trans`.
 
   Scratch copies of both modules compile with the Mathlib declarations of M8 and M16 in place of
-  the repository's (rc 0, no warning).
+  the repository's (rc 0, no warning). The other helpers of the same lcft-58 diff,
+  `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
+  finiteDimensional_sup_fieldRange}`, are M16.
 - **Depends on / blocks.** None. M16's lemmas sit beside these and in the same `\lean{}` list, so
   retire both in one repository change.
 - **Status.** Not opened.
