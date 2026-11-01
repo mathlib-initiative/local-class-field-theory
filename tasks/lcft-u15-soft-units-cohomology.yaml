@@ -245,3 +245,161 @@ notes: |
   - `LocalField.IsUnramified.unitsFiltrationGradedSuccIso` (sites (a)-(c)): NO ROW (probe
     confirmed). It is a `noncomputable def`; its proof obligations compile to `_proof_i`
     auxiliaries, which the checker skips. See the site list.
+
+  Worker session (2026-11-01, on main 3be5401; Lean commit 3c971ec). All five sites retired by
+  named-lemma rewrites; both keys deleted from `dashboard/annotations.json`; soft 20 -> 15
+  (UnitsCohomology.Basic 5 -> 0, files 8 -> 7); site<->key audit (generator `RE_CHANGE` +
+  `nearest_decl` + `load_annotations`): 15 sites under 13 keys, no unannotated site, no orphaned
+  key. No sorry, no new marker of any kind, no `set_option`, no `erw`, no `convert`/`change`.
+  Census 0 = baseline 0. Every touched declaration and user axiom-clean (`#print axioms` on a
+  built tree: `coe_toMul_integerUnitsRep_ρ_apply`, `coe_toMul_integerUnitsRep_norm`,
+  `IsUnramified.unitsFiltrationGradedSuccHom_apply`, `coe_integer_smul`,
+  `IsUnramified.unitsFiltrationGradedSuccIso`, `IsUnramified.norm_units_surjective`,
+  `IsUnramified.tateTrivial_integerUnits`, `IsUnramified.groupCohomologyUnitsIso`: propext,
+  Classical.choice, Quot.sound; `Rep.ofAlgebraAutAddEquiv`, `Rep.ofAlgebraAut_ρ_…`,
+  `Subrepresentation.coe_toRepresentation_apply`: propext, Quot.sound). No statement changed.
+
+  How the rows were taken. `norm_units_surjective` and the new theorems: CFT_clean
+  `seamprobe.probe` (minimised), printing the whole `needs` list plus `captured`/`default`. The
+  def `unitsFiltrationGradedSuccIso` has no row, so its obligations were measured directly: the
+  same template (`seamcheck.render_template`, same `run`/`minimise`), restricted to the requested
+  names with the driver's `internalName` skip lifted for them (a 30-line wrapper of
+  `seamprobe.probe`, kept under /tmp, not committed), on `…unitsFiltrationGradedSuccIso._proof_1`
+  (surjectivity), `_proof_2` (kernel, site (a)), `_proof_3` (action, sites (b), (c)). Every row
+  below is `captured: true`, `default-ok`, not `default_hb`; one Lean job at a time. Constants (i)
+  of a site were isolated in a scratch copy (/tmp, never committed): the obligation or the
+  theorem with the site kept and everything after it `sorry`, against the same proof with the
+  site's goal `sorry`; (i) = the difference of the two minimised rows.
+
+  Measured root cause of the `rw` failure at (a)/(c): not the semiring path (`Int.instSemiring`
+  vs `CommRing.toCommSemiring.toSemiring` are defeq at instances transparency, measured) but the
+  domain module instance: the hom's declared type has `AddCommGroup.toIntModule
+  ↥(unitsFiltration K L i).toSubmodule` (what instance search finds), while
+  `subquotientEquivOfSurjective` applies `φ` along `Submodule.module` (from its generic
+  `[CommRing A]`); the two are defeq only at default transparency (false at
+  reducible/instances/implicit). Second obstruction, after any `_apply` rewrite: the codomain is
+  the carrier `↑(Rep.ofAlgebraAut (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]))`, while
+  `unitsFiltrationGradedSuccFun` lands in `𝒪[L] ⧸ 𝓂[L]` (`Rep.ofAlgebraAut`,
+  `Rep.ofDistribMulAction` are plain Mathlib defs); a heterogeneous `_apply` lemma leaves
+  `@Eq ↑(Rep.ofAlgebraAut …) (Fun x) 0`, on which `Ideal.Quotient.eq_zero_iff_mem` does not fire,
+  and its `rw` motive crosses the carrier. Both are handled at the definitions:
+  - `IsUnramified.unitsFiltrationGradedSuccHom_apply` (rfl, beside the hom): stated at the
+    `Submodule.module` path (explicit `@LinearMap … (Submodule.module _) …` in the statement,
+    docstring says why) with RHS `(Rep.ofAlgebraAutAddEquiv _ _).symm (Fun x)`, homogeneous in
+    the carrier.
+  - `Rep.ofAlgebraAutAddEquiv R S : Rep.ofAlgebraAut R S ≃+ S` (`AddEquiv.refl _`, the analogue
+    of Mathlib's `Rep.toAdditive`) and `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (rfl):
+    the action on the carrier, homogeneous.
+  - `Subrepresentation.coe_toRepresentation_apply` (rfl): the subrepresentation action on the
+    underlying vector.
+  - `coe_toMul_integerUnitsRep_ρ_apply` (rfl, beside `integerUnitsRep`):
+    `((toMul ((integerUnitsRep K L).ρ σ x) : 𝒪[L]ˣ) : 𝒪[L]) = σ • (toMul x : 𝒪[L])`.
+  - `coe_toMul_integerUnitsRep_norm` (beside `integerUnitsRep`; `[Fintype Gal(L/K)]` binder,
+    because the proof works with the `Fintype.ofFinite` enumeration of
+    `tateCohomologyResTopIso`): `N_G x = ∏ σ, σ • x` in `𝒪[L]`, from Mathlib's
+    `Representation.norm_ofMulDistribMulAction_eq` (+ `Units.coe_smul`, `Units.coe_prod`).
+  - `coe_integer_smul` (rfl, in `Unramified/Basic.lean` beside `integerMulSemiringAction`, the
+    `coe_` lemma that instance should have shipped with): `((σ • x : 𝒪[L]) : L) = σ x`.
+  The new helpers carry `-- blueprint:` comments (`def:integer-units-rep`,
+  `thm:units-filtration-graded`, `thm:integer-isInvariant`); no `\lean{}` change. Proof-term
+  walk (TechDebt Part II, *Auditing a node's \uses{}*) of the two changed declarations: every
+  project constant they now use maps to a node in the `\uses` closure of their node (new ones:
+  `integer_smulCommClass` -> thm:integer-isInvariant, in the closure of
+  thm:norm-units-surjective), so no `\uses` edge was added. Pre-existing and untouched: the type
+  of `unitsFiltrationGradedSuccIso` uses `Subrepresentation.subquotientRep` (node
+  thm:complete-filtration, not in the closure of thm:units-filtration-graded), and
+  `def:integer-units-rep` lacks the edge to thm:integer-isInvariant (lcft-u20's list).
+
+  Per site: (i) constants the `change` unfolded; (ii) replacement and named lemma; (iii) rows.
+  - (a) kernel, `_proof_2`. (i) `LocalField.IsUnramified.unitsFiltrationGradedSuccHom`,
+    `AddMonoidHom.toIntLinearMap`, `AddMonoidHom.mk'` (the coercion of the hom) and
+    `Rep.ofAlgebraAut`, `Rep.ofDistribMulAction` (the carrier of `= 0`); base (the `obtain` of
+    `exists_sub_one_eq_uniformizerInteger_pow_mul` only): [Rep.ofMulDistribMulAction].
+    (ii) `rw [h.unitsFiltrationGradedSuccHom_apply, AddEquiv.map_eq_zero_iff,
+    h.unitsFiltrationGradedSuccFun_eq K L x a ha, Ideal.Quotient.eq_zero_iff_mem]`, tail
+    unchanged. (iii) before: FAIL [Rep.ofMulDistribMulAction, AddMonoidHom.mk',
+    Rep.ofDistribMulAction, AddMonoidHom.toIntLinearMap,
+    LocalField.IsUnramified.unitsFiltrationGradedSuccHom, Rep.ofAlgebraAut]; after: FAIL
+    [Rep.ofMulDistribMulAction] (= base; err `ARG ↑x : ↑(integerUnitsRep K L) ≠ Additive …`,
+    the statement of `exists_sub_one_eq_uniformizerInteger_pow_mul`). No constant of (i) left.
+  - (b), (c) action, `_proof_3`. Base (`obtain` only): [Rep.ofMulDistribMulAction]. The
+    `refine (h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a) ?_).trans ?_` line itself (both
+    holes `sorry`) adds the five constants of (a): the same coercion/carrier crossing, relocated
+    into `.trans` (unscanned). (i)(b) = Subrepresentation.toRepresentation, LinearMap.restrict,
+    LinearMap.domRestrict, LinearMap.codRestrict, Submodule.subtype,
+    Representation.ofMulDistribMulAction, addMonoidEndRingEquivInt, addMonoidHomLequivInt,
+    MulEquiv.monoidEnd, MulDistribMulAction.toMonoidEnd, MonoidHom.toAdditive,
+    MulDistribMulAction.toMonoidHom (the subrepresentation and `ofMulDistribMulAction` action on
+    the coerced unit). (i)(c) = Representation.ofDistribMulAction, DistribSMul.toAddMonoidHom,
+    DistribMulAction.toAddMonoidEnd (the `Rep.ofAlgebraAut` action), plus the coercion/carrier
+    of the refine line. (ii) `rw [h.unitsFiltrationGradedSuccHom_apply,
+    h.unitsFiltrationGradedSuccHom_apply, MonoidHom.comp_apply,
+    Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm, EquivLike.apply_eq_iff_eq,
+    h.unitsFiltrationGradedSuccFun_eq K L x a ha, galResidueHom_apply_mk,
+    h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a)]` (replaces the `.trans` and (c)); then
+    `rw [Subrepresentation.coe_toRepresentation_apply, coe_toMul_integerUnitsRep_ρ_apply,
+    ← (smul_one σ : …), ← smul_sub, ha, smul_mul', smul_pow', smul_uniformizerInteger]` for (b).
+    (iii) before: FAIL, 21 needs (the union above plus Rep.ofMulDistribMulAction); after: FAIL
+    [Rep.ofMulDistribMulAction] (= base). No constant of (i) left.
+  - Not a site, same declaration: the surjectivity obligation `_proof_1` crossed the same
+    coercion/carrier in `obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective w` and its closing
+    `exact ⟨…, h.unitsFiltrationGradedSuccFun_eq K L _ a hu⟩`; it now uses
+    `Rep.ofAlgebraAutAddEquiv _ _ w`, `h.unitsFiltrationGradedSuccHom_apply` and
+    `AddEquiv.symm_apply_eq`. Row before: FAIL [Units.copy, Additive, Rep.ofMulDistribMulAction,
+    AddMonoidHom.mk', Rep.ofDistribMulAction, IsUnit.unit, AddMonoidHom.toIntLinearMap,
+    Function.Surjective, LocalField.IsUnramified.unitsFiltrationGradedSuccHom, Rep.ofAlgebraAut];
+    after: FAIL [Units.copy, Additive, Rep.ofMulDistribMulAction, IsUnit.unit,
+    Function.Surjective] (`hu := add_sub_cancel_left _ _` on `IsUnit.unit`, the lambda for
+    `Function.Surjective`, `toMul (ofMul u)`, the carrier; left alone).
+  - (d) `hv` and (e) `change … at hw'`, `norm_units_surjective`. Base (hv's goal after
+    `refine key _ _ ?_` and everything after `refine ⟨w0, ?_⟩` sorried): [Additive,
+    LinearMap.range, Representation.invariants, Rep.ofMulDistribMulAction, Set.range,
+    Function.Injective, Submodule.copy]. (i)(d) = MonoidHom.mk', Subgroup.subtype,
+    addMonoidEndRingEquivInt, MulDistribMulAction.toMonoidEnd, MulEquiv.monoidEnd,
+    SubsemiringClass.subtype, MonoidHom.toAdditive, RingHom.domRestrict, RingHom.restrict,
+    Representation.ofMulDistribMulAction, addMonoidHomLequivInt, AddMonoidHom.toIntLinearMap,
+    MulDistribMulAction.toMonoidHom, Units.map (14; the closing `exact σ.1.commutes _` adds
+    none). (i)(e) = the same 14 plus LinearMap.codRestrict, Representation.norm (16). The
+    closing `exact Fintype.prod_equiv Subgroup.topEquiv.symm.toEquiv _ _ fun σ => rfl` (not a
+    site) added Submonoid.topEquiv, MulEquiv.symm, Subgroup.topEquiv. (ii) the proof now works
+    over the full group (`IsZero (tateCohomology (integerUnitsRep K L) 0)` from
+    `tateTrivial_integerUnits K L ⊤ 0` and CFT_clean `TateCohomology.tateCohomologyResTopIso`,
+    under `let : Fintype Gal(L/K) := Fintype.ofFinite _`), so `Rep.res ⊤.subtype` and
+    `Subgroup.topEquiv` are gone; `key` compares in `𝒪[L]`. (d): `rw
+    [Rep.ofMulDistribMulAction_ρ_apply_apply, toMul_ofMul, toMul_ofMul, Units.coe_smul,
+    Units.coe_map, MonoidHom.coe_ofClass, smul_algebraMap]` (all Mathlib). (e): `obtain ⟨w, hw⟩
+    := LinearMap.mem_range.1 hmem`; `rw [ContinuousCohomology.tateNormToInvariants_apply_coe,
+    coe_toMul_integerUnitsRep_norm, Subtype.coe_mk, toMul_ofMul, Units.coe_map,
+    MonoidHom.coe_ofClass, Valuation.HasExtension.val_algebraMap,
+    SubmonoidClass.coe_finsetProd] at hw'`, `simp only [coe_integer_smul] at hw'`; the two
+    enumerations of `Gal(L/K)` (global `AlgEquiv.fintype` in `Algebra.norm_eq_prod_automorphisms`
+    vs `Fintype.ofFinite`) are identified by `congr 2; exact Subsingleton.elim _ _`. (iii)
+    before: FAIL, 26 needs (MonoidHom.mk', Additive, Subgroup.subtype, Submonoid.topEquiv,
+    addMonoidEndRingEquivInt, LinearMap.range, Representation.invariants,
+    MulDistribMulAction.toMonoidEnd, Rep.ofMulDistribMulAction, MulEquiv.monoidEnd,
+    SubsemiringClass.subtype, MonoidHom.toAdditive, RingHom.domRestrict, RingHom.restrict,
+    Representation.ofMulDistribMulAction, LinearMap.codRestrict, addMonoidHomLequivInt,
+    Set.range, Function.Injective, Representation.norm, AddMonoidHom.toIntLinearMap,
+    MulEquiv.symm, Subgroup.topEquiv, MulDistribMulAction.toMonoidHom, Submodule.copy,
+    Units.map; identical to the lcft-u0 measurement); after: FAIL [Additive,
+    Representation.invariants, Rep.ofMulDistribMulAction, Function.Injective], all in the base
+    (`key`'s `Additive.toMul` on the carrier and `Additive.toMul.injective`, `intro σ` on the
+    invariants membership). The base of the new proof (same sorry isolation) is exactly these
+    4, so the new rewrites add no constant. No constant of (i)(d) or (i)(e) left.
+  - New API rows: `coe_toMul_integerUnitsRep_ρ_apply`, `coe_toMul_integerUnitsRep_norm`,
+    `IsUnramified.unitsFiltrationGradedSuccHom_apply`: FAIL [Rep.ofMulDistribMulAction] each
+    (statement crosses the `integerUnitsRep` carrier, resp. the module-instance diamond, which
+    unfolds only through it); `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`,
+    `Subrepresentation.coe_toRepresentation_apply`, `coe_integer_smul`: OK.
+    `Rep.ofAlgebraAutAddEquiv` is a def (no row; body `AddEquiv.refl _`).
+  - `Rep.ofMulDistribMulAction` stays in every row of the module: the carrier of Mathlib's
+    `Rep.ofMulDistribMulAction` is `Additive G` only after unfolding that plain def, and every
+    statement here that applies `Additive.toMul` to an element of `integerUnitsRep K L` crosses
+    it (Mathlib's own `Rep.ofMulDistribMulAction_ρ_apply_apply` does too). It is in the base of
+    every site, so it is not attributed to any.
+  Module overview (`seamcheck.py --repo . --jobs 1 --cache none --upstream superset`): before
+  (scratch copy at 3be5401) completed true, checked 34, ok 10, fail 24, not_captured 0; after
+  completed true, checked 39, ok 12, fail 27, not_captured 0. Rows that changed: only
+  `norm_units_surjective` (superset 58 -> 43 constants, 15 removed, none added) and the five
+  new theorems; every other row identical. Probe costs: 7-8 s (seamprobe), 20-30 s (the
+  auxiliary-row wrapper), 55-90 s per superset run.
