@@ -2260,6 +2260,30 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   reads as a statement about `⇑e` itself. A lemma renamed before it reaches `main` needs no
   `@[deprecated]` alias; one that is already on `main` does (Mathlib's deprecation policy). Check
   with `git grep <old> origin/main`.
+- **Run `#lint` before upstreaming; delete unused instance arguments (lcft-u31).** Mathlib CI
+  runs the environment linters, and the gate does not. Run them from a plain scratch file (no
+  `module` header) under `/tmp`: `import LocalClassFieldTheory`, `import Batteries.Tactic.Lint`,
+  `#lint in LocalClassFieldTheory` (`lake env lean`, about 7 s on a built tree). Read the number
+  of declarations scanned: "0 errors in 0 declarations" scanned nothing (CFT_clean Part I §4).
+  - *Fix.* Delete an unused explicit binder. That generalises the declaration and leaves its term
+    unchanged: re-declare the old signature in a probe and prove `old = new` by `rfl`. Use
+    `omit [...] in` only for a binder that comes from a section `variable`, and
+    `@[nolint unusedArguments]` only for an argument needed to infer another one.
+  - *Cascade.* An `_apply` lemma inherits its `def`'s binder. Once `invOfRangeEq` lost
+    `[FiniteDimensional K L]`, `#lint` flagged the same binder of `coe_invOfRangeEq_apply`.
+    Re-run until clean (CFT_clean Part II §12 reports the same for `unusedSectionVars`).
+  - *Negative control.* Re-declare an old signature in a probe namespace and run
+    `#lint only unusedArguments` with no `in` (it lints the current file). It must report the
+    argument.
+  - *Section variables* (measured on v4.35 with a four-declaration probe). A `theorem` includes an
+    instance-implicit section variable whenever the variables it mentions are included. If the
+    proof does not use it, `linter.unusedSectionVars` warns, and `omit [...] in` is the fix. A
+    `def` or an `instance` includes it only if it uses it. That holds for a Prop-valued instance
+    too, although it compiles to a theorem. So the `variable [FiniteDimensional K L]` of the
+    `unramifiedCompositum` block reaches only `unramifiedCompositum.finiteDimensional`.
+  - *Prose.* A generalised statement can outgrow the text around it. A blueprint node that states
+    the special case needs no edit. Fix the declaration's docstring in the same commit, and hand
+    the module docstring to the task that owns it.
 
 ---
 
@@ -11311,6 +11335,113 @@ or ledger change, and every added line has at most 100 characters.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@c37a384`:** strict 0 → 0, soft
 20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
+
+---
+
+### 2026-11-01 — task lcft-u31-unused-arguments (review of `86e3734`; verdict approve)
+
+*Placement.* The branch starts at `3be5401`. Since then `main` (`b65f9a6`) has taken lcft-u20,
+lcft-u11 and lcft-u14, whose entries sit above the rule that closes Part III. This entry sits
+below that rule, so unchanged lines separate the two insertions and the merge is clean (lcft-u20
+lesson; `git merge-tree` re-checked on the ledger commit). On `main` it reads after lcft-u14.
+
+**Scope.** `origin/main...HEAD` is `3be5401..86e3734`, two worker commits:
+- `fd8c4aa` deletes four instance binders and changes nothing else:
+  - `GroupCohomology/Filtration.lean`: `[Finite G]` from
+    `groupCohomology.isZero_of_isComplete_filtration`. Its docstring now says "a group" where it
+    said "a finite group", and two short lines are rejoined.
+  - `InvariantMap/Basic.lean`: `[FiniteDimensional K L]` from `LocalField.invOfRangeEq`,
+    `LocalField.coe_invOfRangeEq_apply` and `LocalField.unramifiedCompositum`.
+- `86e3734`: the task notes, `status: complete`.
+
+No proof, call site, blueprint, dashboard, baseline or annotation file changed, and the sweep
+count stays 924.
+
+**Gate.** Re-run in full on `86e3734`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; all 103 build warnings are in `CFT/`.
+- Census 0 ≤ 0. `SUMMARY.md` is byte-identical after regeneration; the aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+- The shared packages checkout shows only the known 89 deleted non-Lean Mathlib files.
+
+**Independent measurements** (plain probes under `/tmp/rev-u31`, `lake env lean`, run after the
+gate's build):
+- *Deliverable.* `#lint in LocalClassFieldTheory` ends "Found 0 errors in 434 declarations (plus
+  490 automatically generated ones) in LocalClassFieldTheory with 15 linters", then "All linting
+  checks passed!". With `docBlameThm explicitVarsOfIff` added: 32 errors with 17 linters (4 + 28,
+  informational, for lcft-u30), as the worker recorded.
+- *Negative control.* The three old signatures, re-declared in a probe namespace, make
+  `#lint only unusedArguments` report exactly the task's three findings: "argument 9:
+  [FiniteDimensional K L]" twice and "argument 5: [Finite G]".
+- *Same term.* With `[FiniteDimensional K L]` in context, the old `unramifiedCompositum` and the
+  old `invOfRangeEq` are `rfl`-equal to the new ones.
+- *Signatures* (`#check @`). The four declarations no longer take the dropped binders. Of the six
+  `unramifiedCompositum.*` instances only `finiteDimensional` takes `[FiniteDimensional K L]`,
+  from the block's `variable`, and it uses it. `isGalois` takes `[IsGalois K L]` and nothing
+  more. `inv` keeps `[FiniteDimensional K L]`.
+- *Users and axioms.* A scan of every project constant's type and value finds 12 users besides
+  the four: `inv`, `inv_eq_invUnramified_of_inf_eq`, `inv_inf`, `inv_res`,
+  `range_galoisUnitsMap_unramifiedCompositum`, the six instances, and
+  `groupCohomology.tateTrivial_of_isComplete_filtration`. That is the worker's list. All 16 show
+  `[propext, Classical.choice, Quot.sound]`. A first scan without `allowOpaque := true` found
+  9 users and no theorem body: the Part II trap (*Auditing a node's `\uses{}`*), hit once more.
+- *Merge.* `git merge-tree` of `86e3734` onto `main@b65f9a6` is clean, and the merged tree differs
+  from `main` by exactly this diff. `main`'s own changes in `InvariantMap/Basic.lean` are two
+  comment lines (lcft-u20). The merged callers pass the instances implicitly. The merged tree's
+  `SUMMARY.md` is byte-identical to `main`'s.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. Each change drops an unused Prop instance, so it generalises the
+  declaration and weakens nothing.
+  - `thm:complete-filtration` says "for a finite group". The Lean theorem now holds for every
+    group, and the node's statement is a special case. The successive approximation never uses
+    finiteness: cochains are arbitrary functions and the limits are taken pointwise.
+  - `def:inv` claims no finiteness for `invOfRangeEq` or `unramifiedCompositum`, and `inv` keeps
+    the `[FiniteDimensional K L]` that the node states. In `invOfRangeEq`, `L / K` is finite
+    anyway, as `L` embeds in the finite `N`.
+  - No body gains a project constant, so no `\uses` edge is owed.
+- Stack: PASS (n/a; no cohomology group changed).
+- Copying: PASS (n/a).
+- Genuineness: PASS. No proof changed. The generalised theorem keeps its proof, which compiles
+  without the instance.
+- Quality: PASS. This applies the "most general assumptions" rule (CFT_clean Part I §1.8),
+  with no `omit`, `@[nolint]` or `variable` edit, and every added line is at most 98
+  characters. The fourth declaration, `coe_invOfRangeEq_apply`, is the lint cascade: the
+  deliverable needs it, and the notes disclose it. One nit, not sent back: `[IsGalois K L]`
+  could move up onto the shortened first line of `invOfRangeEq` and `coe_invOfRangeEq_apply`.
+- Task protocol: PASS. The edits stay in the named declarations, plus the cascade. There is no
+  call-site edit, as none passes the instances explicitly, and no ledger, lakefile or packages
+  edit.
+- Debt ledger: updated and committed (this entry, and Part II, *Mathlib naming & linters*).
+
+**Hand-off (lcft-u36).** The module docstring of `GroupCohomology/Filtration.lean` still says
+"Let `G` be a finite group". That is Serre's setting and still true, but narrower than the
+theorem now. The worker left it, rightly: module docstrings belong to lcft-u36, whose rewrite can
+say "a group". The lcft-u36 review should check it.
+
+**Mirror.** Not edited (lcft-u20 lesson: the branch changes no count).
+- The branch's `SUMMARY.md` (soft 20 in 8 files) matches the mirror as synced at `8ccb064`, row
+  by row.
+- The merged tree's `SUMMARY.md` (soft 17 in 7 files) matches the mirror as the lcft-u14 review
+  re-synced it on `main`.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 20 soft
+  sites under 15 keys on the branch, 17 under 12 on the merged tree. In both there is no
+  unannotated site, no orphan key and no strict site, and 3 `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+  Its Part I §1.8 and Part II §12 are the discipline this task applies.
+
+**Lessons** (Part II, *Mathlib naming & linters*):
+- `#lint` is not in the gate. Run it from a plain probe before upstreaming, with a negative
+  control.
+- Fix a dead binder by deleting it, then re-lint: an `_apply` lemma inherits its `def`'s binder.
+- A theorem includes an instance section variable automatically; a `def` or `instance` includes
+  it only if it uses it.
+
+**Debt added:** none. **Removed:** none (scanned). Unscanned: 4 unused instance binders removed,
+the three findings plus their cascade (`#lint`: 3 errors → 0). **Net delta vs `main@3be5401`:**
+strict 0 → 0, soft 20 → 20 (17 → 17 on the merged tree). **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged (no key added, deleted or re-noted).
 
 ---
 
