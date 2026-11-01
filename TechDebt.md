@@ -1562,6 +1562,18 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   (Part IV M1). A local factoring would have to touch lcft-11's decls, which a proof task's
   "keep edits local" rule forbids; the next *refactor* task on `Foundations/Basic.lean` should do
   it (a `private` `def` for the `RankOne` structure plus a `norm_le_norm_iff_vle` lemma).
+  *Measured at the lcft-u40 review (`e608af5`, pin `b5d0cc06`): the recipe is lighter than
+  written, and needs no `private` `def`.* Scratch copies of `Foundations/Basic.lean`, rc 0, no
+  warning:
+  - The `have := Valued.instIsUltrametricDist …` step is redundant: instance search finds it once
+    the normed field is `let`-bound. All three copies deleted compile (worker and reviewer).
+  - The 4-line `let hr` block is one line,
+    `let hr : (Valued.v (R := K)).RankOne := inferInstanceAs (valuation K).RankOne`, at all three
+    sites. Mathlib already has the instance on `valuation K` (`RingTheory/Valuation/RankOne.lean`)
+    and `Valued.v` is `valuation K` by `rfl` (`IsValuativeTopology.v_eq_valuation`).
+  - Part IV M1, now pinned (that instance on `Valued.v`, plus
+    `Valued.toNormedField.norm_le_iff_vle`), turns the line into instance search and the 2-line
+    `hK` into `fun _ _ => Valued.toNormedField.norm_le_iff_vle.symm`.
 - **`Module.Finite 𝒪[K] 𝒪[L]` without separability (lcft-12).** Mathlib's
   `IsIntegralClosure.finite` needs `Algebra.IsSeparable`. The route that works for any finite
   `L/K`: under `spectralNorm.normedField`/`normedSpace`, `𝒪[L]` is the closed unit ball
@@ -11311,6 +11323,141 @@ or ledger change, and every added line has at most 100 characters.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@c37a384`:** strict 0 → 0, soft
 20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
+
+---
+
+### 2026-11-02 — task lcft-u40-proposals-valuation (review of `e608af5`; verdict request_changes)
+
+*Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u11,
+lcft-u20, lcft-u14 and lcft-u31. As `git` aligns them, their entries all sit above the rule that
+closes Part III on the branch. This entry sits below it, so unchanged lines separate the
+insertions (lcft-u20 and lcft-u31 lessons; `git merge-tree` re-checked on the ledger commit). On
+`main` it reads after lcft-u31.
+
+**Scope.** `main...HEAD` is `3be5401..e608af5`, two worker commits, documentation only:
+- `97343ed`: Part IV M1, M2, M3 and M8 rewritten in the task's template shape. M16 and M17 are
+  new, inserted after M8 with one blank line before `### M9`.
+- `e608af5`: two prose edits (M1's universe phrase, M8's pointer to M16), the task notes, and
+  `status: complete`.
+
+Files: `TechDebt.md` +317/−39, all inside the six owned entries, and the task file. No Lean,
+blueprint, dashboard, baseline, script or annotation change. Parts I–III, the mirror, the
+repo-internal `IsAdicComplete` entry and every other Part IV entry are untouched. Every Status
+reads "Not opened", and the only remote branch is `origin/main`.
+
+**Gate.** Re-run in full on `e608af5`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; all 103 build warnings are in `CFT/`.
+- Census 0 ≤ 0. `SUMMARY.md` is byte-identical after regeneration; the aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+- Mathlib is at `b5d0cc06`, with only the known 89 deleted non-Lean files.
+
+**Independent measurements** (scratch under `/tmp/u40r`, `lake env lean` from the root with the
+lakefile options; every unmodified control compiled rc 0). Each proposal was compiled as its
+entry writes it, in a copy of its target Mathlib file:
+- *M1.* The instance (at `[Ring K]`) after L107 and `Valued.toNormedField.norm_le_iff_vle`, with
+  the three `letI` blocks (L145–148, L160–163, L170–173) deleted: rc 0, no warning. At the pin,
+  `inferInstance` finds `(valuation K).RankOne` but not `(Valued.v …).RankOne`, and `exact?`
+  misses the lemma. The line numbers and the quoted Mathlib comment (`NormedValued.lean` L209)
+  are exact.
+- *M2.* The lemma after `end spectralNorm`, with `omit [Algebra.IsAlgebraic K L] in`: rc 0,
+  axioms `[propext, Classical.choice, Quot.sound]`. This holds with a `public import` and with a
+  plain `import` of `Mathlib.RingTheory.Norm.Transitivity`. Closure 4936 → 4975, as stated.
+- *M3.* The closure claims are exact: `ValuativeRel/Basic` has no `Polynomial` module, and
+  `Integral` goes 4318 → 4339. `Integral.olean` is indeed not prebuilt.
+  - The copy of `Integral.lean` with both lemmas, the import and the 3-line forward direction of
+    `isIntegral_iff_v_le_one`: rc 0. The `IsIntegrallyClosedIn` form is upstream (measured).
+  - **Both lemmas also compile at `[Ring R]`**, with the same proofs and axioms (fix 1).
+    `[LinearOrderedCommMonoidWithZero Γ₀]` fails (`NeZero 1`), so the codomain class stays.
+- *M8.* `ValuativeExtension` is at L1242 and `variable {A B : Type*}` at L1250. Both declarations
+  there: rc 0, axioms none (`id`) and `[propext, Quot.sound]` (`comp`). The repository's `trans`
+  proof fails in that file (`IsScalarTower.algebraMap_apply` unknown) and compiles with
+  `import Mathlib.Algebra.Algebra.Tower` (3773 → 3774).
+- *M16.* Each declaration in a copy of its target (`Adjoin/Defs`, `Algebraic`, `Galois/Basic`):
+  rc 0, no warning. At the pin `inferInstance` fails on `IsGalois F f.fieldRange` and
+  `FiniteDimensional F f.fieldRange`. With the two instances, both repository sup lemmas are
+  `inferInstance`.
+- *M17.* The instance moved verbatim after L113: rc 0, no warning, and found in a bare
+  topological and in a uniform context. At the pin, the bare context fails for `IsAdicComplete`
+  and for `IsPrecomplete`.
+- *Retirements* (copies of the repository modules):
+  - `Foundations.Basic` with M1 (the instance and the lemma, the three `let hr` blocks gone, `hK`
+    one line), M2 (5 rewrites renamed), M3 at `[Ring R]`, and the three `IsUltrametricDist`
+    lines deleted, all together: rc 0 (only long-line warnings from the rename).
+  - M17: without the idiom, `Existence.Kummer` and `Unramified.Basic` compile at control time
+    (3.4/3.4 s, 5.6/5.6 s). At `Foundations.Basic` L261 it fails (`Valued K _`), as stated.
+  - M8 and M16: the worker's copies of `InvariantMap.Basic` and `Compatibility`, re-run: rc 0, no
+    warning, at control time (18.3/18.2 s; 19.6 s). The same edit, `patch`ed onto `main`'s
+    `InvariantMap/Basic.lean` (after lcft-u31 and lcft-u20), compiles too. That closes the
+    worker's caveat 4.
+  - The use sites named in M8 and M16 are where stated, except one module name (fix 2).
+- *Aside.* The worker's `ContinuousSMul K L` scratch (norm continuity through
+  `det ∘ leftMulMatrix`) re-runs: rc 0, axiom-clean.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement against the template): FAIL, one entry.
+  - Each statement generalises the repository declaration it retires. M3 is a drop-in with
+    `(p := p)`, M16's iff is used through `.mpr`, M2 and M8 are renames and M17 is a move.
+  - The template asks for "the weakest typeclass assumptions the proof needs". M3 states
+    `[CommRing R]`, but `[Ring R]` suffices for both lemmas. So its "at `Valuation` generality"
+    is not true: `Valuation` and `ValuativeRel.valuation` take `[Ring R]`. Fix 1.
+- Stack: PASS (n/a; no cohomology).
+- Copying: PASS. The code is the repository's own or Mathlib's: M3's proof is Mathlib's inline
+  argument split out, and M17 is Mathlib's instance moved. No kbuzzard text, no Lubin–Tate.
+- Genuineness: PASS. Every "Verified" and "Not already in Mathlib" claim the reviewer re-ran
+  held, and every closure size and line number is exact.
+- Quality: FAIL, one factual slip (fix 2). The template shape, the placement, the M8 → M16
+  pointer, the untouched repo-internal entry and "Not opened" are right. Body lines are at most
+  100 characters (headings are longer, as M5–M7 already are).
+- Task protocol: PASS. Only the owned entries are edited, with no Lean, blueprint or dashboard
+  change and no PR or push.
+- Debt ledger: updated and committed (this entry, and Part II, spectral-norm route).
+
+**Required fixes** (sent back):
+1. *M3 at `[Ring R]`.* Restate `Valuation.le_one_of_eval_eq_zero` and
+   `ValuativeRel.vle_one_of_eval_eq_zero` with `[Ring R]`, keeping
+   `[LinearOrderedCommGroupWithZero Γ₀]`. Re-run the `Integral.lean` copy and the root probe at
+   `Ring`. Fix "the `CommRing` statement" in **Retires here**, and the notes.
+2. *M16's module name.* `LocalField.inv_eq_invUnramified_of_inf_eq`, which holds the two sup
+   `have`s, is in `InvariantMap.Basic`. Only `LocalField.inv_inf` is in `Compatibility`.
+
+Info, not required:
+- (a) M17's list of other `IsAdicComplete` instances omits the one for Artinian local rings
+  (`RingTheory/AdicCompletion/Noetherian.lean`). A DVR is not Artinian, so the conclusion stands.
+- (b) M2 could say that a plain `import` suffices (measured).
+- (c) In M1, "the only Mathlib file that imports both" is true of direct imports only.
+
+**Mirror.** Not edited (lcft-u20 and lcft-u31 lessons): the branch changes no count.
+- The branch's `SUMMARY.md` (soft 20 in 8 files) matches the mirror as synced at `8ccb064`.
+- The merged tree's `SUMMARY.md` (soft 17 in 7 files) is byte-identical after regeneration and
+  matches the mirror as re-synced on `main`.
+- Site↔key audit: 20 soft sites under 15 keys on the branch, 17 under 12 on the merged tree. In
+  both there is no unannotated site, no orphan key and no strict site, and 3 `removable:false`
+  keys cover 4 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+
+**Recorded** (Part II, *Local fields as complete normed fields*): two measured simplifications of
+the in-proof norm recipe that need no Mathlib change.
+- Each `have : IsUltrametricDist K := Valued.instIsUltrametricDist …` is redundant (worker and
+  reviewer).
+- Each 4-line `let hr` block is one line, `inferInstanceAs (valuation K).RankOne` (reviewer; rc 0
+  at all three sites of `Foundations.Basic`).
+
+The scanner counts neither. Both are candidates for a soft-cleanup task, or for lcft-u44 beside
+M1.
+
+**Lessons.**
+- Measure a proposal's generality: compile it with the next weaker class (here `Ring` for
+  `CommRing`; a monoid-with-zero codomain for a group-with-zero one). A lemma split out of a
+  section's proof inherits the section's variables, not the proof's needs.
+- Re-apply a proposed module edit to `main`'s current copy of the module (`patch`, then compile)
+  before calling it verified: `main` moves under concurrent tasks.
+
+**Debt added:** none. **Removed:** none (scanned). Unscanned: none changed; two local
+simplifications recorded. **Net delta vs `main@3be5401`:** strict 0 → 0, soft 20 → 20 (17 → 17
+on the merged tree). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (no key
+added, deleted or re-noted).
 
 ---
 
