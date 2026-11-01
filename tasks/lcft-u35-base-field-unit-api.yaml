@@ -23,7 +23,7 @@ description: |
   is the largest Track C task; it is medium-risk (proof edits in five modules), and the gate is the
   safety net.
 
-  ## The API (in `UnitsCohomology/Basic.lean` or `Foundations/Basic.lean`, beside `ker_addVal`)
+  ## The API (where each item goes: next section)
   - `LocalField.unitPart K : Kˣ →* 𝒪[K]ˣ`, `y ↦ y π^{-v_K(y)}` (`π = uniformizerUnit K`), with
     `units_map_unitPart : Units.map 𝒪[K].subtype (unitPart K y) = y * π ^ (-v_K y)` and
     `unitPart_of_addVal_eq_zero : v_K y = 0 → Units.map 𝒪[K].subtype (unitPart K y) = y`.
@@ -37,9 +37,29 @@ description: |
   - `Subgroup.isOpen_of_forall_valuation_sub_one_lt` (or a better name, checked against lcft-u30
     §4): for `Kˣ`, a subgroup containing `{y | v(y − 1) < γ}` for some `γ ≠ 0` is open.
   - `LocalField.valuation_eq_zpow_addVal` (`v(x) = v(π)^{v_K(x)}`, now in
-    `Existence/ArtinSchreierCounting.lean`) moves beside `ker_addVal`, name unchanged.
+    `Existence/ArtinSchreierCounting.lean` L89, anchored at `def:artin-schreier-filtrations`)
+    moves beside `addVal_uniformizerUnit`, name and statement unchanged.
   Measured obstruction to remember: `IsUnramified K K` does not synthesize (Part II), so the API must
   be stated for the base field directly, not by instantiating the relative one at `L = K`.
+
+  ## Where each item goes (import order; corrected at lcft-u0 revision 1)
+  `uniformizerUnit` and `addVal_uniformizerUnit` live in `UnitsCohomology/Basic.lean` (L151 and
+  L158 on main c37a384, anchored at `thm:units-split`). `ker_addVal` lives in
+  `Foundations/Basic.lean` (L214), which imports no project module: nothing there can mention
+  `uniformizerUnit`.
+  - **Default home: `UnitsCohomology/Basic.lean`, right after `addVal_uniformizerUnit`.** Every item
+    may go there, and the π-dependent ones must: `valuation_eq_zpow_addVal` (its statement mentions
+    `uniformizerUnit K`) and a `unitPart` with `π = uniformizerUnit K`. The other four site
+    modules import it (`InvariantMap.Order` and `Existence.Kummer` directly, `Reciprocity` and
+    `Existence.ArtinSchreierCounting` through `Existence.Kummer`), and the in-file site
+    `eq_zero_of_forall_mem_unitsFiltration` (L500) comes later in the file.
+  - **Beside `ker_addVal`** only the π-free items fit: Krull's
+    `exists_sub_one_notMem_maximalIdeal_pow`, the openness criterion, and a `unitPart` that takes
+    the uniformiser as a parameter.
+  - **Alternative**, if the whole API should sit beside `ker_addVal`: first move `uniformizerUnit`
+    and `addVal_uniformizerUnit` down into `Foundations/Basic.lean`, names and statements unchanged.
+    Their `\lean{}` entries and `-- blueprint:` comments go to the node the walk shows, and the walk
+    must stay clean. Then add the API after them.
 
   ## Sites to retire (re-locate by name; the recorded line numbers drift)
   - `Reciprocity.lean`, `exists_subgroup_isOpen_finiteIndex_notMem`: the `ψ`/`ρ` construction, the
@@ -57,13 +77,36 @@ description: |
   declarations are unchanged.
 
   ## Blueprint
-  Anchor the new API in the `\lean{}` list of the node that anchors `ker_addVal` (or the node the
-  walk shows every user reaches), and re-run lcft-u20's walk: no new unreachable pair, no cycle.
+  Anchor each new or moved declaration at a node N such that the node of every declaration that
+  uses it reaches N, and N's `\uses` closure contains the anchors of the constants it uses (the
+  walk's two conditions). Give the declaration the comment `-- blueprint: N`.
+  - `ker_addVal`'s node, `thm:addVal-surjective-ker`, reaches only `def:normalized-valuation`,
+    `def:dvr-addVal` and `def:local-field`, not `thm:units-split`. A declaration that mentions
+    `uniformizerUnit` and is anchored there is a new unreachable pair. Anchor the π-dependent items
+    at `thm:units-split`, the node of `uniformizerUnit`, or at the node the walk shows.
+  - `valuation_eq_zpow_addVal` may keep `def:artin-schreier-filtrations` (that node reaches
+    `thm:units-split`) or move to the API's node.
+  - Measured at lcft-u0 revision 1 (textual `\uses` closure of `content.tex` on main c37a384, with
+    lcft-u20's twelve edges added): four site nodes reach both `thm:units-split` and
+    `thm:addVal-surjective-ker`. They are `thm:open-finite-index-separate` (Reciprocity),
+    `thm:pow-subgroup-finite-index` (Kummer), `thm:artin-schreier-counting` (ArtinSchreierCounting)
+    and `thm:units-cohomologically-trivial` (UnitsCohomology).
+    `thm:exists-tateTrivial-units-subgroup` (InvariantMap.Order) reaches neither.
+  - So the item that the InvariantMap.Order site uses (the openness criterion, whose other user is
+    Reciprocity's `hopen`) needs one of three things. (1) An anchor that both users' nodes reach:
+    `def:local-field`, `def:extension-valuation`, `thm:extension-valuation-unique`,
+    `thm:finite-ext-local-field`, `def:galois-units-rep`, `def:integer-units-rep` or
+    `thm:integer-isInvariant`. (2) An edge from `thm:exists-tateTrivial-units-subgroup` to the
+    criterion's anchor: cycle-free if that anchor is `thm:units-split` or
+    `thm:addVal-surjective-ker`, since neither reaches it. (3) No anchor (a new sorry-free helper
+    needs none).
+
+  Re-run lcft-u20's walk: no new unreachable pair, no cycle.
 
   ## Deliverable
-  The base-field unit API (sorry-free, Mathlib-named, anchored); every listed inline construction
-  retired or listed with its measured reason; no new marker; every touched declaration axiom-clean;
-  gate PASS.
+  The base-field unit API (sorry-free, Mathlib-named, placed and anchored as above, the walk clean);
+  every listed inline construction retired or listed with its measured reason; no new marker; every
+  touched declaration axiom-clean; gate PASS.
 
   ## Dependencies
   lcft-u13 (same declaration in `InvariantMap.Order`), lcft-u15 (same file), lcft-u20 (repaired
@@ -81,7 +124,8 @@ description: |
     headline declaration). If a statement is genuinely WRONG, stop, record the
     counterexample/obstruction in `notes:`, and leave the task open for review.
     Existing statements are unchanged; the task adds new API declarations, moves
-    `valuation_eq_zpow_addVal` (name unchanged), and edits proofs.
+    `valuation_eq_zpow_addVal` (name and statement unchanged; in the alternative placement also
+    `uniformizerUnit` and `addVal_uniformizerUnit`), and edits proofs.
   - **No new tracked debt.** No new `set_option` (`maxHeartbeats`, `maxRecDepth`,
     `backward.isDefEq.respectTransparency`, …), no `erw`, no reducibility seam
     (`@[implicit_reducible]`, `attribute [local instance]`, `local irreducible`). The soft
@@ -116,8 +160,9 @@ description: |
     ```
     The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
     in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u35-gate.log 2>&1 &`)
-    and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
-    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+    and poll the log. Commit the Lean changes, `blueprint/src/content.tex`,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task
+    file.
   - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
     your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
     and why.
@@ -126,3 +171,14 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Revised by lcft-u0 revision 1 (2026-11-01, review fix 2): placement and anchors corrected (new
+  section *Where each item goes*; API and Blueprint sections). The π-dependent items (`unitPart`
+  with π = `uniformizerUnit K`, `valuation_eq_zpow_addVal`) cannot sit beside `ker_addVal`,
+  because `Foundations/Basic.lean` imports no project module. Their default home is beside
+  `addVal_uniformizerUnit` in `UnitsCohomology/Basic.lean`, and their anchor is `thm:units-split`
+  (or the walk's node), not `thm:addVal-surjective-ker`, which does not reach `thm:units-split`.
+  Also measured then (textual `\uses` closure, lcft-u20's edges added):
+  `thm:exists-tateTrivial-units-subgroup` reaches neither node. `blueprint/src/content.tex` is in
+  the commit list (info (b)). TechDebt Part IV carries the same placement correction (reviewer,
+  fd6b48e).

@@ -43,16 +43,26 @@ description: |
      Mathlib's `…GroupCohomology.Hilbert90` (for `norm_ofAlgebraAutOnUnits_eq`) is in the import
      closure of `Layers.lean`, or add it.
   4. **Blueprint.** `exists_openNormalSubgroup_coe_eq` and `fixedField_inf` are anchored at
-     `thm:open-subgroup-fixed-field` (lcft-u20 may already have moved them; then there is nothing to
-     do). `coe_layerNorm_quotientUnitsHom` and `mem_normImage_unitsRep_iff` move from
-     `thm:local-reciprocity-ker` to `thm:layer-coeff-iso`. Re-run the `\uses` walk (lcft-u20's): no
-     new unreachable pair, no cycle. `\leanok` marks unchanged.
+     `thm:open-subgroup-fixed-field` (lcft-u20 may already have moved their `\lean{}` entries and
+     comments; then only the comments travel with the code). `coe_layerNorm_quotientUnitsHom` and
+     `mem_normImage_unitsRep_iff` move from `thm:local-reciprocity-ker` to `thm:layer-coeff-iso`.
+     Each moved declaration's `-- blueprint:` comment line moves with it and names its current
+     node: `thm:open-subgroup-fixed-field` for the first two (they read `thm:brauer-split`,
+     `InvariantMap/Basic.lean` L805 and L815 on main c37a384, unless lcft-u20 has already changed
+     them), and `thm:layer-coeff-iso` for the two bridge helpers (they read
+     `thm:local-reciprocity-ker`, `Reciprocity.lean` L105 and L152). Re-run the `\uses` walk
+     (lcft-u20's): no new unreachable pair, no cycle. `\leanok` marks unchanged.
   5. Names unchanged (no rename in this task); callers should need only the import.
+  6. **Docstrings that cite a moved helper.** lcft-u36 (module docstrings) may land first. If a
+     module docstring of a file a helper leaves or joins cites that helper (in its *Main
+     statements* list, say), move the citation with it. Declaration names do not change here;
+     lcft-u37 covers the docstrings of renamed declarations.
 
   ## Deliverable
   The new module (imports only `Mathlib.FieldTheory.Galois.Infinite`, wired into the root); the four
   helpers in their new homes with unchanged names; the inline witness and the second `namespace
-  SeparableClosure` block of `Reciprocity.lean` gone; anchors updated and the walk clean; no new
+  SeparableClosure` block of `Reciprocity.lean` gone; anchors updated (`\lean{}` entries and
+  `-- blueprint:` comments) and the walk clean; module docstrings consistent with the moves; no new
   marker; every moved declaration and every caller axiom-clean; gate PASS.
 
   ## Dependencies
@@ -105,8 +115,9 @@ description: |
     ```
     The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
     in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u34-gate.log 2>&1 &`)
-    and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
-    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+    and poll the log. Commit the Lean changes, `blueprint/src/content.tex`,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task
+    file.
   - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
     your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
     and why.
@@ -115,3 +126,8 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Revised by lcft-u0 revision 1 (2026-11-01): step 4 now requires each moved declaration's
+  `-- blueprint:` comment to name its current node (review fix 1); a new step 6 keeps module
+  docstrings in step with the moves (review info (c)); `blueprint/src/content.tex` is in the commit
+  list (info (b)).

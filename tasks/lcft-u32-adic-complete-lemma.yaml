@@ -39,7 +39,8 @@ description: |
      `have := isAdicComplete_maximalIdeal K` at the sites. Record the measurement.
   2. Replace each retired copy. Statements are unchanged; proofs only.
   3. Anchoring is optional (the lemma is sorry-free). If you anchor it, use a node that every user's
-     node reaches (lcft-u20's repaired graph; re-run its walk).
+     node reaches (lcft-u20's repaired graph; re-run its walk), and give the lemma the matching
+     `-- blueprint:` comment line.
   4. Upstream angle, for Track D: Mathlib could make this an instance for
      `IsNonarchimedeanLocalField` (lcft-u40 writes it up as M17). Put your instance measurement in
      `notes:` for it.
@@ -98,8 +99,9 @@ description: |
     ```
     The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
     in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u32-gate.log 2>&1 &`)
-    and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
-    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+    and poll the log. Commit the Lean changes, `blueprint/src/content.tex`,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task
+    file.
   - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
     your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
     and why.

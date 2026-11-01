@@ -115,8 +115,11 @@ notes: |
   u30, u33; u35 <- u13, u15, u20, u30, u32, u34; u36 <- u30; u37 <- u10-u17, u20, u30, u34;
   u44 <- u30, u40-u43. Reasons: tasks that edit `\lean{}` lists in content.tex wait for u20;
   tasks that edit the same declarations or keyed `_root_` sites wait for the Track A task of that
-  file. Longest chain: 4 (u11 -> u33 -> u34 -> u35 or u37). Priority high on the tasks others wait
-  on (u11, u13, u15, u20, u30, u32, u33, u34), default elsewhere.
+  file. Longest chain: 4 (u11 -> u33 -> u34 -> u35 or u37). Priority high on the transitive
+  prerequisites of lcft-u35, the deepest task (u11, u13, u15, u20, u30, u32, u33, u34); default
+  elsewhere, including u10, u12, u14, u16, u17 (waited on only by u37) and u40-u43 (only by u44).
+  (Wording corrected at revision 1: it used to say "the tasks others wait on", which those nine
+  default tasks also are.)
 
   Honesty design for Track A (from the operator's respectTransparency warning). Several replacements
   recorded in annotations.json as "reviewer-verified" are relocations of the same defeq: they say so
@@ -157,3 +160,91 @@ notes: |
   green, cached; census 0 <= baseline 0; dashboard fresh, SUMMARY.md byte-identical, 0 sorries,
   strict 0; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx; anchoring
   OK; naming lint OK; 0 standard-linter notices on our modules).
+
+  Revision 1 (2026-11-01; worker session on fd6b48e = cabbed4 plus the reviewer's ledger commit;
+  main still c37a384). The review of cabbed4 (request_changes) found three defects in the task set
+  and four info items. All are fixed in the task files; no Lean, blueprint, dashboard, script or
+  ledger file changes.
+  1. Fix 1, re-anchoring and the Lean-side anchor. lcft-u20 now moves the `-- blueprint:` comment
+     line of each re-anchored declaration with its `\lean{}` entry (lcft-96 revision 1's
+     precedent, `743b67c`). The Constraints allow exactly those comment lines in `.lean` files,
+     plus an optional `-- blueprint: thm:isUnramified-iff` on
+     `finite_integer_quotient_maximalIdeal`, which has none. Acceptance 3 checks every changed
+     `.lean` line, the summary, Dependencies and Protocol no longer say "no Lean change", the
+     build is no longer called cached, and the commit list names the `.lean` files. Lines verified
+     on main c37a384: `Foundations/Layers.lean` L104 (thm:layer-coeff-iso), and
+     `InvariantMap/Basic.lean` L805 and L815 (thm:brauer-split). lcft-u34 step 4: each moved
+     declaration's comment names its current node (`Reciprocity.lean` L105 and L152 read
+     thm:local-reciprocity-ker, verified).
+  2. Fix 2, lcft-u35 placement and anchor. `uniformizerUnit` and `addVal_uniformizerUnit` are in
+     `UnitsCohomology/Basic.lean` (L151, L158, thm:units-split), and `Foundations/Basic.lean`
+     (`ker_addVal`, L214) imports only Mathlib, so the π-dependent items
+     (`valuation_eq_zpow_addVal`, whose statement mentions `uniformizerUnit K`, and a `unitPart`
+     with π = `uniformizerUnit K`) default to beside `addVal_uniformizerUnit`. Only the π-free
+     items (Krull, the openness criterion, a π-parameterised `unitPart`) fit beside `ker_addVal`.
+     The alternative of moving `uniformizerUnit` and `addVal_uniformizerUnit` down first is
+     offered. All four other site modules import `UnitsCohomology.Basic` (verified), and the
+     in-file site (L500) comes after L158. Anchors: `thm:units-split` or the walk's node, never
+     `thm:addVal-surjective-ker` for a `uniformizerUnit`-using item; that node's closure is
+     {def:normalized-valuation, def:dvr-addVal, def:local-field} (verified by a textual closure of
+     content.tex). Found by the same closure, and added to u35:
+     `thm:exists-tateTrivial-units-subgroup` (InvariantMap.Order) reaches neither
+     `thm:units-split` nor `thm:addVal-surjective-ker`, even with lcft-u20's twelve edges added.
+     So the openness criterion, used there and in Reciprocity, needs an anchor both users reach
+     (listed), a cycle-free edge, or no anchor.
+  3. Fix 3, the Track A evidence oracle. Item (iii) of *Measure and record* in lcft-u10..u17 (one
+     shared block; only the task id, module and declarations differ) now makes the seam checker's
+     row of the touched declaration, before and after, the required evidence: no constant of (i)
+     in the minimised `needs` after the edit. `with_reducible` is a pre-filter only, citing
+     CFT_clean TechDebt Part II §20, *Oracles that do not work* (and Part III §G9, where a
+     `with_reducible exact` probe passed a retirement that seamcheck failed). If the checker cannot
+     give the row (module incomplete after a `--jobs 1` re-run, timeout, HB-TIMEOUT, an uncaptured
+     row naming a constant of (i), or no row), the worker records it in notes and the reviewer
+     decides. Measured for it on fd6b48e, Lean identical to c37a384:
+     - Superset runs (`--upstream superset --cache none`) of all eight Track A modules: complete in
+       283 s at `--jobs 1`. At `--jobs 8`, five of the eight came back `completed: false,
+       checked: 0` with no script error. Cause, reproduced with eight concurrent
+       `lake env printenv LEAN_PATH`: five exited 1 with "could not lock config file .git/config:
+       File exists" from lake's `git` call. A `lake` start-up finds ssh remote URLs in the shared
+       `.lake/packages/*` checkouts, against https in the manifest, and rewrites them ("remote URL
+       changed" in every log; something resets them to ssh between runs), so concurrent start-ups
+       race on that lock. The tasks now say `--jobs 1`, one Lean job at a time.
+     - Superset rows over-report (23 to 118 constants per touched declaration), so the required
+       row is the minimised one. It comes from CFT_clean's `scripts/seamprobe.py` through its
+       `probe()` function (its `main` truncates rows at 400 characters), 4 to 86 s per module, and
+       the exact snippet in the tasks was run as written. All 11 touched Prop-typed declarations
+       FAIL with captured rows (the twelfth touched declaration is u15's def, below); the
+       before-rows are in each Track A task's notes. Examples:
+       `CategoryTheory.ConcreteCategory.hom` is in `FiniteField.tateTrivial_units`'s superset row
+       but not its minimised row; `layerIndex` (`attribute [implicit_reducible]` in CFT_clean)
+       never appears, so u11's `rw [layerIndex]` site is not a seam. The constants the site texts
+       name do appear where expected: `IntermediateField.fixingSubgroupEquiv`
+       (isGalois_fixedField_of_normal), `Subrepresentation.subquotient`
+       (exists_tateTrivial_unitsSubgroup), homologyFunctor and cochainsFunctor
+       (map_id_zsmul_apply), `Polynomial.aeval` and `Subring.subtype`
+       (exists_isSplittingField_finrank_eq). This minimised probe took 47 s for
+       `FiniteField.tateTrivial_units`, against the 350 s recorded above for the whole-module
+       minimised run.
+     - `IsUnramified.unitsFiltrationGradedSuccIso` (u15 sites (a)-(c)) is a `noncomputable def`, so
+       there is no row: the checker takes only Prop-typed declarations, and the obligations compile
+       to `_proof_i` auxiliaries, which it skips (probe-confirmed). u15 says what to do.
+  4. Info items. (a) lcft-u14 names Mathlib's `groupCohomology.functor_map` (`#check`-ed) and warns
+     against copying Mathlib's flag: `functor` (L531) and its `PreservesZeroMorphisms` instance
+     (L542) of `…/GroupCohomology/Functoriality.lean` sit under `respectTransparency false` at the
+     pin (verified). The task points at the reviewer's flag-free `Additive` instance. (b)
+     `blueprint/src/content.tex` is in the commit lists of u32, u34, u35 and u37, and
+     conditionally ("if you added a `\uses` edge") in those of the eleven other tasks that share
+     the Protocol's edge rule (u10-u17, u31, u33, u36). u32 step 3 adds the `-- blueprint:` comment
+     if it anchors. (c) lcft-u34 step 6: module docstrings that cite a moved helper move with it.
+     (d) Priorities unchanged; the DAG paragraph's wording is corrected (the high set is exactly the
+     transitive prerequisites of lcft-u35).
+  Each revised task's notes record its own revision. Scratch files of this session are under
+  /tmp/u0rev2 (not committed); the probes wrote only git-ignored `.lake/` files.
+  Checks (revision 1): `tend-task verify tasks` -> "task set is valid"; all 23 lcft-u* files parse
+  (yaml.safe_load; ids match file names); every new or changed line is at most 100 characters. The
+  probe snippet and the superset command were run as written (above), and a probe of
+  `unitsFiltrationGradedSuccIso` next to `unitsFiltrationGradedSuccFun_eq` returned a row only for
+  the theorem. Gate on this tree: LOCAL-CFT GATE PASS, exit 0 (build green, cached, 5168 jobs; all
+  103 build warnings in CFT/; census 0 <= baseline 0; dashboard fresh, SUMMARY.md byte-identical;
+  aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx; anchoring OK; naming
+  lint OK; 0 standard-linter notices on our modules). Status stays complete.

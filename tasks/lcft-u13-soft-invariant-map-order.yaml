@@ -77,22 +77,61 @@ description: |
   `InvariantMap.Order` (3 keys, `removable:false, cause:idiomatic`): they stay and stay counted.
 
   **Measure and record** in `notes:`, per site: (i) what the `change`/`convert` unfolded (the
-  constants), (ii) the replacement and the named lemma that now carries the step, (iii) the
-  evidence that it is not a relocation: the replaced step still elaborates with `with_reducible`
-  in front (scratch copy under `/tmp`), or, stronger, CFT_clean's seam checker no longer lists the
-  unfolded constants in the declaration's load-bearing set (`needs`):
+  constants); (ii) the replacement and the named lemma that now carries the step; (iii) the evidence
+  that it is not a relocation. **The required evidence is the seam checker's row for the touched
+  declaration, before and after the edit.** The checker (CFT_clean's `dashboard/tools/seamcheck.py`;
+  `/tmp/reshape-proof` is the `cft` path of `lakefile.toml`) re-typechecks a theorem's stored proof
+  term at `.implicit` transparency and lists in `needs` the constants that must unfold at default
+  transparency for it to pass. A retirement stands when no constant of (i) is in the declaration's
+  minimised `needs` after the edit (or the row is `OK`); if the after-row gained a constant, say
+  where that crossing comes from. A constant of (i) still in `needs` means the crossing moved
+  instead of going: a relocation, so keep the site (above). On a built tree (`lake build` first),
+  before and after the edit, take the minimised row with CFT_clean's `scripts/seamprobe.py`, called
+  so that it prints the whole `needs` list (its own `main` cuts rows at 400 characters; it writes
+  the git-ignored `.lake/seamprobe-<module>.lean`):
   ```bash
-  python3 /tmp/reshape-proof/dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none \
-    --out /tmp/lcft-u13-seam.json LocalClassFieldTheory.InvariantMap.Order
+  python3 - LocalClassFieldTheory.InvariantMap.Order exists_tateTrivial_unitsSubgroup <<'EOF'
+  import sys, json; sys.path.insert(0, "/tmp/reshape-proof/scripts"); import seamprobe
+  rows, out, timed_out = seamprobe.probe(sys.argv[1], sys.argv[2:])
+  for r in rows: print(r["name"], r["status"], json.dumps(r.get("needs"), ensure_ascii=False))
+  print("TIMED OUT" if timed_out else "" if rows else "NO ROW:\n" + out[-2000:])
+  EOF
   ```
-  Run it on a built tree before and after. `/tmp/reshape-proof` is the `cft` path of
-  `lakefile.toml`. The tool writes its probes to the git-ignored `.lake/seamcheck/` and calls only
-  `CFT.*` constants "ours", so compare `needs`, not `needs_ours`. Measured by lcft-u0 on
-  `LocalClassFieldTheory.GroupCohomology.Galois` (5 theorems): 11 s with `--upstream superset`
-  (unminimised recorded sets), about 6.5 min without it (minimised load-bearing sets; 350 s of that
-  for `FiniteField.tateTrivial_units` alone). On a large module, start with `--upstream superset`
-  and compare the rows of the declarations you touched; a minimised run can exceed the tool's
-  default 1500 s per-module timeout.
+  The whole-module run is the overview. With `--upstream superset` a row with no `CFT.*` constant
+  is not minimised and its `needs` over-reports: a constant absent from it is settled, a present one
+  is not (`CategoryTheory.ConcreteCategory.hom` is in the superset row of
+  `FiniteField.tateTrivial_units` but not in its minimised row).
+  ```bash
+  python3 /tmp/reshape-proof/dashboard/tools/seamcheck.py --repo . --jobs 1 --cache none \
+    --upstream superset --out /tmp/lcft-u13-seam.json LocalClassFieldTheory.InvariantMap.Order
+  ```
+  Read the module's `completed: true` and `checked > 0` before any row. Run one Lean job at a time
+  (`--jobs 1`; no probe or `lake build` alongside): at lcft-u0 revision 1, `--jobs 8` over the eight
+  Track A modules returned five of them `completed: false, checked: 0` with no error, because
+  concurrent `lake env` start-ups race on the shared packages' `.git/config` lock ("could not lock
+  config file", exit 1) before Lean starts. The tool calls only `CFT.*` constants "ours", so compare
+  `needs`, not `needs_ours`. A `@[reducible]` or `@[implicit_reducible]` constant never appears (it
+  unfolds at `.implicit`). Costs measured at revision 1: the minimised probe of the touched
+  declarations, 4 to 86 s per module; superset runs of all eight Track A modules, 283 s at
+  `--jobs 1`. The before-rows measured then are in `notes:`; re-take them on your tree.
+
+  `with_reducible` is a quick pre-filter, not evidence. If the replaced step fails with
+  `with_reducible` in front (scratch copy under `/tmp`), it needs a non-reducible unfolding: look
+  for the root-cause lemma before measuring. If it passes, that proves nothing. CFT_clean TechDebt
+  Part II §20, *Oracles that do not work*: the tactic-level `with_implicit` probe misses seams in
+  application arguments, where the elaborator raises transparency (`exact ⟨…, rfl⟩`,
+  `rw [show … from rfl]` and `obtain` pass it and still fail the term-level check), and
+  `with_reducible` is a probe of the same kind. CFT_clean Part III §G9 restored a flag whose
+  removal a `with_reducible exact` probe had passed and seamcheck then failed.
+
+  If the checker cannot give the row, do not fall back on the tactic probe. That covers a module
+  that does not complete after a `--jobs 1` re-run (`completed: false`, `timed_out`, `partial` or
+  `checked: 0`), a probe that times out, an `HB-TIMEOUT` row, a `captured: false` row that still
+  lists a constant of (i) (its `needs` is then the unminimised trace), and a touched declaration
+  with no row (the checker takes only Prop-typed declarations and skips the `_proof_i` auxiliaries
+  that hold a `def`'s proof obligations; a step stated as a named theorem beside the definition gets
+  its own row). Record in `notes:` what you ran and what came back; the reviewer decides whether the
+  retirement stands.
 
   **Retiring a key:** delete its entry from `dashboard/annotations.json` (mind the JSON commas),
   run `python3 dashboard/generate.py`, and check that the soft count fell by exactly the number of
@@ -155,7 +194,8 @@ description: |
     The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
     in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u13-gate.log 2>&1 &`)
     and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
-    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+    `dashboard/annotations.json`, `scripts/.sorry-baseline`, this task file, and
+    `blueprint/src/content.tex` if you added a `\uses` edge.
   - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
     your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
     and why.
@@ -164,3 +204,16 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Revised by lcft-u0 revision 1 (2026-11-01, review fix 3): item (iii) of *Measure and record*
+  now requires the seam checker's row of the touched declaration, before and after, and keeps
+  `with_reducible` as a pre-filter only. Before-row(s) measured then (worktree at fd6b48e, whose
+  Lean is identical to main c37a384; the minimised probe of the description; all rows
+  `captured: true`):
+  - `LocalField.exists_tateTrivial_unitsSubgroup` (45 s): FAIL, 58 `needs`, among them
+    `Subrepresentation.subquotient` (the constant the `change` unfolds), Representation.quotient,
+    Submodule.Quotient.mk, Submodule.mkQ, Submodule.quotEquivOfEq,
+    LinearMap.quotKerEquivOfSurjective, Representation.trivial and
+    Subrepresentation.toRepresentation.
+    With `subquotient_apply_mk`, `Subrepresentation.subquotient` should leave the row unless another
+    step of this long proof also unfolds it; record which.

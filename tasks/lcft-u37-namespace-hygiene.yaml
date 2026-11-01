@@ -112,8 +112,9 @@ description: |
     ```
     The gate's kernel axiom sweep takes about 11 minutes, longer than a 600 s tool timeout: run it
     in the background (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u37-gate.log 2>&1 &`)
-    and poll the log. Commit the Lean changes, `dashboard/SUMMARY.md`,
-    `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task file.
+    and poll the log. Commit the Lean changes, `blueprint/src/content.tex`,
+    `dashboard/SUMMARY.md`, `dashboard/annotations.json`, `scripts/.sorry-baseline` and this task
+    file.
   - **Completion.** Set `status: complete` only when the deliverable is met and the gate passes on
     your final commit. Otherwise leave `status: open` and record in `notes:` exactly what remains
     and why.
