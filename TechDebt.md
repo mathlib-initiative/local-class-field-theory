@@ -11313,6 +11313,107 @@ or ledger change, and every added line has at most 100 characters.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
 
 ---
+### 2026-11-02 — task lcft-u42-proposals-algebra (review of `3ca467f`; verdict request_changes)
+
+*Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has added the
+lcft-u20, lcft-u11, lcft-u14 and lcft-u31 entries around the rule that closes Part III. This entry
+starts on the line right after that rule, with no blank line first, and adds no rule of its own.
+A block whose first line equals the line below its insertion point, or whose last line equals the
+line above it, can slide onto a neighbouring insertion and conflict. `git merge-tree` of the
+ledger commit onto `main@4ecc80b` is clean. The merge matches this branch's rule to the one that
+closes lcft-u31's entry, so on `main` this entry reads last, after lcft-u31.
+
+**Scope.** `origin/main...HEAD` is `3be5401..3ca467f`, three worker commits (`0aa3350`,
+`9e93cac`, `3ca467f`). They rewrite Part IV M5, M6, M7 and M9 in place in the task's template,
+and update the task file (`status: complete`, notes). No Lean, blueprint, dashboard, baseline,
+script or annotation file changed. The repo-internal follow-ups between M6 and M7, the mirror and
+Parts I–III are untouched. Every added body line is at most 100 characters (counted in Python; the
+M6 heading has 103). `git merge-tree` onto `main@4ecc80b` is clean and keeps the four blocks as
+written.
+
+**Gate.** Re-run in full on `3ca467f`: `LOCAL-CFT GATE PASS`. Build green, 5168 jobs; census
+0 ≤ 0; `SUMMARY.md` byte-identical after regeneration; aggregator OK; `AXIOM SWEEP PASS — 924
+project decls scanned, 0 use sorryAx`; anchoring and naming OK; 0 own-module notices.
+
+**Independent measurements.** The worker's scratches were re-run from `/tmp/lcft-u42` with its
+`run.sh`, plus reviewer probes under `/tmp/lcft-u42-review`, against the pinned Mathlib:
+- *Results reproduce.* The final scratches of all four entries exit 0 with
+  `[propext, Classical.choice, Quot.sound]`: M5, M7 (also in context), the M7 corollary, M9, M6
+  (private overlay) and its file-context check, the collapse file, the monic-free Newton step
+  and the M9 → M6 derivation. Every `exact?` probe fails as recorded. `sub_dvd_eval_sub`,
+  `Ideal.mul_top` and `maximalIdeal` are unknown where the entries say. The call-site copies
+  compile (M5, M6 twice plus all of `UnitsCohomology/Basic.lean`, M7, M9 twice), with `rfl`
+  statement checks wherever a copy can sit beside its original. `CharP 𝒪[K] p` fails without
+  `Teichmuller` and is found with it. The dependency probe finds only library constants, plus the
+  M6 helpers citing each other.
+- *Shared tree.* The five privately built modules (`Teichmuller`, `Perfection`, `SModEq.Pow`,
+  `CharP.Pi`, `CharP.Subring`) still have no `.olean` in the shared build.
+- *Source facts at the pin.* `exists_pow_lt₀` is at `ArchimedeanDensely.lean` L33 (root
+  namespace). `Teichmuller.lean` exists; its file-level `variable` has `[Fact p.Prime]` and
+  `[CharP (R ⧸ I) p]` (L25), and it imports `SModEq.Pow` privately. `SModEq.pow_add_one` is
+  `pow_sub_pow_mem_pow_succ` at any ideal. `galois_poly_separable` is at `GaloisField.lean` L57.
+  `le_jacobson_bot` is the last declaration of `namespace IsAdicComplete` (L881–914). The
+  `IsAdicComplete.henselianRing` proof opens with `intro f _ a₀ h₁ h₂`, so it never uses `Monic`.
+  Apart from that line, the body of `M9_nonmonic.lean` is the same as Mathlib's (diffed).
+- *Retirement soundness.* `IsHausdorff.eq_of_pow_eq_self` trades `[IsLocalRing R] [IsDomain R]`
+  for `[IsHausdorff I R]`. So deleting `IsLocalRing.eq_of_pow_eq_self_of_sub_mem` needs every call
+  site to be Hausdorff. All four are in `𝒪[L]` or `𝒪[N]` of a local field, which is complete. Two
+  of them (`isUnramified_of_isSplittingField`, `IsUnramified.sup`) have no scratch copy, and the
+  entry does not claim one.
+- *The finding.* The M6 companion `IsLocalRing.isUnit_add_of_mem_maximalIdeal` names no nearest
+  declaration, and it is not at its natural generality. Mathlib has
+  `IsLocalRing.isUnit_one_sub_self_of_mem_nonunits` (`LocalRing/Basic.lean` L114, the `u = 1` case
+  up to sign) and `IsLocalRing.isUnit_or_isUnit_of_isUnit_add` (L43). It also has
+  `Ideal.isUnit_of_sub_one_mem_jacobson_bot` (`Jacobson/Ideal.lean` L282, publicly imported by the
+  target) and, in the target's own `section CommRing`, `IsLocalRing.maximalIdeal_le_jacobson`. A
+  reviewer probe proves `IsUnit u → m ∈ (⊥ : Ideal R).jacobson → IsUnit (u + m)` for any
+  `CommRing` in six lines from `Ideal.mem_jacobson_bot`, with the standard axioms. `exact?` fails
+  on it and on its `1 + m` case. The local form then follows in one line from
+  `maximalIdeal_le_jacobson`. lcft-u44's protocol keeps every entry's content as its task left it,
+  so this fix belongs to lcft-u42.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (here: each proposed statement is correct and at Mathlib generality):
+  FAIL, on one companion. The M5, M6, M7 and M9 statements are correct, generalise the
+  repository's (`I`-adic with no local ring or domain; `1 < N` dropped; `I` implicit), and retire
+  it as claimed. The unit companion keeps `[IsLocalRing R]`, which the fact does not need.
+- Stack: PASS (n/a). Copying: PASS (n/a). Genuineness: PASS (no repository proof changed, and the
+  scratch proofs are complete).
+- Quality: PASS apart from the companion. The corrections to the task's own text are measured:
+  `Teichmuller.lean` already exists; `galois_poly_separable` is not in `Finite/Basic.lean`; the
+  third and fifth helpers collapse, not "the first three"; M6 is M9 only after a Newton rescaling.
+- Task protocol: PASS (written only; Part IV only; every Status "Not opened").
+- Debt ledger: updated and committed (this entry).
+
+**Sent back.** Required: give the unit companion its nearest declarations (the four above) and
+either state it for `(⊥ : Ideal R).jacobson` in `Jacobson/Ideal.lean`, beside
+`Ideal.isUnit_of_sub_one_mem_jacobson_bot`, with the local-ring form as its one-line corollary
+(the repository name, signature and call sites unchanged), or record why the local form is
+preferred. Then re-verify in a scratch. Optional: say "at the start of the existing
+`section CommRing` (L93)"; cite `Nat.eventually_mul_pow_lt_factorial_sub` as M5's naming
+precedent; correct the notes' "no warning" for `M7_context.lean`, which warns `longLine` on its
+unwrapped L16.
+
+**Mirror.** Not edited (lcft-u20 lesson: the branch changes no count).
+- The branch's `SUMMARY.md` (soft 20 in 8 files) matches the mirror as synced at `8ccb064`.
+- The merged tree's (soft 17 in 7 files) is byte-identical to `main`'s, which the lcft-u14
+  review re-synced.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 20 sites
+  under 15 keys on the branch, 17 under 12 merged. Neither has an unannotated site, an orphan key
+  or a strict site, and 3 `removable:false` keys cover 4 sites in both.
+- CFT_clean's ledger is unchanged since the last sync (mtime 2026-10-30 09:37).
+
+**Lessons.**
+- `exact?` shows only that the exact statement is absent from one import closure. For a companion
+  lemma, also search for its special cases and its generalisations (here the `u = 1` case and the
+  Jacobson-radical form), which may live in another directory.
+- To keep a ledger insertion next to a concurrent one clean, make its first line differ from the
+  line below the insertion point and its last line differ from the line above it.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@3be5401`:** strict 0 → 0,
+soft 20 → 20 (17 → 17 on the merged tree). **Frontier:** 0 → 0 (sorry-free). `annotations.json`:
+unchanged (no key added, deleted or re-noted).
 
 # Part IV — Mathlib TODOs
 
