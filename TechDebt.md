@@ -11322,36 +11322,162 @@ root-cause fixes behind our hardest `removable:false` annotations (§I.6): a red
 missing nine-lemma, a degree-general API — a change that removes a *class* of our flags and helps
 other Mathlib users, not a PR of one of our theorems.*
 
-### M1 — a named rank-one / normed structure for `IsNonarchimedeanLocalField` *(proposed)*
+### M1 — a `RankOne` instance for `Valued.v`: the normed structure of a local field *(proposed; lcft-11)*
 
-- **Change.** In `Mathlib/NumberTheory/LocalField/Basic.lean`, add
-  `noncomputable def IsNonarchimedeanLocalField.rankOne : (Valued.v (R := K)).RankOne` (or a
-  reducible `def toNontriviallyNormedField`), plus a lemma `norm_le_norm_iff_vle :
-  ‖a‖ ≤ ‖b‖ ↔ a ≤ᵥ b`. Mathlib's file already writes this `letI` block three times.
-- **Retires here.** The duplicated setup in `exists_spectralNorm_of_finite`,
-  `isNonarchimedeanLocalField_of_finite` and (since lcft-12) `exists_mul_repr_mem_integer`
-  (`Foundations/Basic.lean`), and every later
-  spectral-norm or normed-space use (e.g. node-1 ramification, node-3 completeness arguments).
-  *Candidate since lcft-95 (not measured):* with `K` normed and `L` carrying the spectral norm,
-  continuity of `N_{L/K}` is continuity of `det ∘ lmul` on a finite-dimensional space. That would
-  replace the companion-matrix argument (`exists_norm_one_add_mul_eq`) and the hand-made
-  continuity at `1` in `continuous_units_map_norm` (`Existence/NormSubgroup.lean`).
-- **Status.** Not opened. Spotted in the lcft-11 review.
+- **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean`, beside the anonymous instance
+  `(Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).Compatible` (L105–107), which does the same
+  transport for `Compatible`. No extra import. This is the only Mathlib file that imports both the
+  helper `Valued` instance (`Topology/Algebra/Valued/ValuativeRel.lean`) and
+  `Valued.toNormedField`.
+- **Statement.** An instance and a lemma. The rank-one structure already exists as an instance on
+  `valuation K` (`RingTheory/Valuation/RankOne.lean`, for `[IsNontrivial R] [IsRankLeOne R]`). The
+  instance moves it to `Valued.v`, which is what `Valued.toNormedField` asks for.
+  ```lean
+  /-- The rank-one structure of `Valued.v`, transported from the instance on `valuation K`. -/
+  noncomputable instance (K : Type*) [Ring K] [ValuativeRel K] [UniformSpace K]
+      [IsUniformAddGroup K] [IsValuativeTopology K] [ValuativeRel.IsNontrivial K]
+      [ValuativeRel.IsRankLeOne K] : (Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).RankOne :=
+    inferInstanceAs (valuation K).RankOne
 
-### M2 — `spectralNorm_pow_finrank` *(proposed)*
+  open scoped Valued in
+  /-- For the norm of `Valued.toNormedField`, comparing norms is comparing in `≤ᵥ`. -/
+  theorem _root_.Valued.toNormedField.norm_le_iff_vle {K : Type*} [Field K] [ValuativeRel K]
+      [UniformSpace K] [IsUniformAddGroup K] [IsValuativeTopology K]
+      [ValuativeRel.IsNontrivial K] [ValuativeRel.IsRankLeOne K] {a b : K} :
+      ‖a‖ ≤ ‖b‖ ↔ a ≤ᵥ b :=
+    Valued.toNormedField.norm_le_iff.trans (valuation K).vle_iff_le.symm
+  ```
+  Rejected designs:
+  - `def IsNonarchimedeanLocalField.rankOne`: it duplicates that instance.
+  - A `NontriviallyNormedField K` instance: it puts a second topology on `K`. Mathlib scopes even
+    `Valued.toNormedField`, "to avoid a typeclass loop or non-defeq topology or norms".
+  - A reducible `toNontriviallyNormedField`: with the instance,
+    `Valued.toNontriviallyNormedField K (ValueGroupWithZero K)` is already that def.
+- **Not already in Mathlib.** `inferInstance` finds `(valuation K).RankOne`. It does not find
+  `(Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).RankOne`, neither with the in-proof uniform
+  space nor with `[UniformSpace K] [IsUniformAddGroup K]`. `grep IsRankLeOne.nonempty.some
+  Mathlib/` finds the `RankOne.lean` instance. Besides it, there are only the file's three copies
+  of this block, in the `Finite 𝓀[K]` (L145–148), `CompleteSpace K` (L160–163) and
+  `CompleteSpace 𝒪[K]` (L170–173) instances:
+  ```lean
+    letI : (Valued.v (R := K)).RankOne :=
+    { hom' := IsRankLeOne.nonempty.some.emb (R := K).comp MonoidWithZeroHom.ValueGroup₀.embedding
+      strictMono' := IsRankLeOne.nonempty.some.strictMono.comp
+          MonoidWithZeroHom.ValueGroup₀.embedding_strictMono }
+  ```
+  `exact?` does not find the lemma.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`). A scratch copy of the file compiles (rc 0, no
+  warning). It has the instance after L107, the lemma, and the three blocks deleted.
+- **Retires here.** In `Foundations.Basic`, three declarations shrink:
+  `LocalField.exists_spectralNorm_of_finite`, `LocalField.isNonarchimedeanLocalField_of_finite`
+  and `LocalField.exists_mul_repr_mem_integer`.
+  - Each loses its 4-line `let hr : (Valued.v (R := K)).RankOne := …`.
+  - Each 2-line `hK` becomes `fun _ _ => Valued.toNormedField.norm_le_iff_vle.symm`.
+  - A scratch copy with both changes compiles (rc 0).
 
-- **Change.** Move `spectralNorm_pow_finrank` (`‖x‖_sp ^ [L:K] = ‖N_{L/K} x‖` over a complete
-  ultrametric `K`) into `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`, next to
-  `spectralNorm_eq_norm_coeff_zero_rpow`.
-- **Retires here.** The root-namespace helper in `Foundations/Basic.lean`.
+  In Mathlib, the three blocks go. Re-checked: no other declaration builds the norm.
+  - Not counted here: each block's `have : IsUltrametricDist K` line is already redundant.
+    Deleting all three compiles (rc 0).
+  - The lcft-95 candidate is not an M1 retirement. In scratch, `continuous_units_map_norm` can be
+    proved as `Continuous.units_map` of `det ∘ Algebra.leftMulMatrix b`. The proof uses
+    `LinearMap.continuous_of_finiteDimensional` and `Continuous.matrix_det`, takes about 10
+    lines, and needs no `exists_norm_one_add_mul_eq`. It compiles with or without M1.
+  - What that proof needs is `ContinuousSMul K L`, i.e. `Continuous (algebraMap K L)` for a
+    valuative extension of local fields. Neither Mathlib nor this repository has it (18-line
+    scratch proof). It is an unnumbered candidate for lcft-u44.
+- **Depends on / blocks.** None. M17 is in the same file.
 - **Status.** Not opened.
 
-### M3 — `ValuativeRel.vle_one_of_eval_eq_zero` (the integer ring is integrally closed) *(proposed)*
+### M2 — `spectralNorm_pow_finrank_eq_norm_norm`: `‖x‖_sp ^ [L : K] = ‖N_{L/K}(x)‖` *(proposed; lcft-11)*
 
-- **Change.** Move it into `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean`. It is
-  stated for the relation, so it could also be stated as
-  `IsIntegrallyClosedIn 𝒪[L] L`-style API.
-- **Retires here.** The helper in `Foundations/Basic.lean`.
+- **Target.** `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`, directly after
+  `spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow`: after `end spectralNorm`, still in
+  `section CompleteSpace`.
+  - It needs the extra import `Mathlib.RingTheory.Norm.Transitivity`, for
+    `Algebra.norm_eq_norm_adjoin` and `Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly`.
+  - Neither lemma is in the file's closure. The import adds 39 modules to it.
+- **Statement.** Uses the section's `{K : Type u} [NontriviallyNormedField K] {L : Type v}
+  [Field L] [Algebra K L] [IsUltrametricDist K] [CompleteSpace K]`:
+  ```lean
+  omit [Algebra.IsAlgebraic K L] in
+  /-- If `K` is complete for a nontrivial nonarchimedean norm, then the `[L : K]`-th power of the
+  spectral norm of `x : L` is the norm of `Algebra.norm K x`. (If `L / K` is not finite, both
+  sides are `1`.) -/
+  theorem spectralNorm_pow_finrank_eq_norm_norm (x : L) :
+      spectralNorm K L x ^ Module.finrank K L = ‖Algebra.norm K x‖
+  ```
+  The repository's `[FiniteDimensional K L]` is dropped, as in `Algebra.norm_algebraMap`.
+  - In the finite case the proof is the repository's.
+  - Otherwise it is `Module.finrank_of_not_finite` with
+    `Algebra.norm_eq_one_of_not_module_finite`.
+  - `norm_norm` names `‖Algebra.norm _ _‖`, as in `norm_norm_le_norm_mul_house_pow`.
+- **Not already in Mathlib.** `Mathlib/Analysis/Normed/Unbundled/` has no `Algebra.norm` and no
+  `finrank` (grep). The other `spectralNorm` files (`NumberTheory/Padics/Complex.lean`,
+  `Analysis/Normed/Field/{Krasner,Dense}.lean`) do not relate it to `Algebra.norm`. `exact?` fails
+  on the statement and on its `rpow` form. The nearest lemma is
+  `spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow`, the case `L = K⟮x⟯`.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`).
+  - A scratch copy of `SpectralNorm.lean` with the import and the lemma compiles (rc 0, no
+    warning).
+  - A scratch importing only these two modules elaborates the repository's statement and proof
+    verbatim.
+  - Both are axiom-clean.
+- **Retires here.** `spectralNorm_pow_finrank` (`Foundations.Basic`, root namespace). Its five
+  rewrites take the new name. They are in `LocalField.exists_spectralNorm_of_finite`,
+  `LocalField.isNonarchimedeanLocalField_of_finite` and `LocalField.exists_mul_repr_mem_integer`.
+  A scratch copy of the module compiles (rc 0).
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### M3 — `Valuation.le_one_of_eval_eq_zero` and `ValuativeRel.vle_one_of_eval_eq_zero` *(proposed; lcft-11)*
+
+- **Target.** `Mathlib/RingTheory/Valuation/Integral.lean`, before
+  `Valuation.Integers.isIntegral_iff_v_le_one`.
+  - The `ValuativeRel` form needs the extra import
+    `Mathlib.RingTheory.Valuation.ValuativeRel.Basic`, which adds 21 modules to the closure.
+  - The old target, `ValuativeRel/Basic.lean`, has no `Polynomial` in its closure.
+    `Integral.lean` already contains the argument.
+- **Statement.** The polynomial form, at `Valuation` generality, split out of the proof of
+  `isIntegral_iff_v_le_one`. That proof's forward direction becomes
+  `v.le_one_of_eval_eq_zero (hm.map _) … (by rwa [eval_map])`. The `ValuativeRel` corollary keeps
+  the repository's name:
+  ```lean
+  /-- A root of a monic polynomial whose coefficients have valuation at most `1` has valuation
+  at most `1`. -/
+  theorem Valuation.le_one_of_eval_eq_zero {R Γ₀ : Type*} [CommRing R]
+      [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation R Γ₀) {p : R[X]} (hp : p.Monic)
+      (hc : ∀ n, v (p.coeff n) ≤ 1) {x : R} (hx : p.eval x = 0) : v x ≤ 1
+
+  /-- A root of a monic polynomial whose coefficients are all `≤ᵥ 1` is itself `≤ᵥ 1`. -/
+  theorem ValuativeRel.vle_one_of_eval_eq_zero {R : Type*} [CommRing R] [ValuativeRel R]
+      {p : R[X]} (hp : p.Monic) (hc : ∀ n, p.coeff n ≤ᵥ 1) {x : R} (hx : p.eval x = 0) :
+      x ≤ᵥ 1 :=
+    (valuation R).vle_one_iff.mpr <| (valuation R).le_one_of_eval_eq_zero hp
+      (fun n ↦ (valuation R).vle_one_iff.mp (hc n)) hx
+  ```
+  Not the `IsIntegrallyClosedIn 𝒪[L] L`-style form. It is already upstream, and the repository's
+  four callers hold a polynomial over `L`, not over `𝒪[L]`. What is upstream:
+  - `Valuation.Integers.isIntegral_iff_v_le_one` and `Valuation.Integers.integralClosure`;
+  - the instance `IsIntegrallyClosed v.integer` (`Valuation.Integers.isIntegrallyClosed_integers`);
+  - `IsIntegrallyClosedIn (valuation L).integer L`, one
+    `isIntegrallyClosed_iff_isIntegrallyClosedIn` away (measured).
+- **Not already in Mathlib.** grep of `Mathlib/RingTheory/Valuation/` (with `ValuativeRel/`) finds
+  no lemma with a `Polynomial.eval` hypothesis and conclusion `v x ≤ 1` or `x ≤ᵥ 1`. The argument
+  only appears inline, in the proof of `Valuation.Integers.isIntegral_iff_v_le_one`.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`). `Integral.olean` is not prebuilt in the shared
+  tree, so a scratch copy of `Integral.lean` (its imports are prebuilt) was compiled instead. The
+  copy has both lemmas, the import and the shortened `isIntegral_iff_v_le_one`: rc 0, no warning.
+- **Retires here.** `ValuativeRel.vle_one_of_eval_eq_zero` (`Foundations.Basic`). Its four callers
+  keep the name and the named argument `p`:
+  - `LocalField.valuativeRel_eq_valuativeRelOfFinite` (`Foundations.Basic`);
+  - `LocalField.mem_integer_of_pow_eq_self` and
+    `LocalField.algebraMap_mem_integer_of_mem_integer` (`Unramified.Basic`);
+  - `LocalField.exists_isSplittingField_finrank_eq` (`Unramified.MaximalUnramified`).
+
+  A scratch copy of `Foundations.Basic` with the two lemmas in place of the helper compiles. A
+  probe importing the root shows that the `CommRing` statement, applied with `(p := p)`, has the
+  repository lemma's type.
+- **Depends on / blocks.** None.
 - **Status.** Not opened.
 
 ### M4 — `groupCohomology.isIso_map_of_mulEquiv` / `mapIso` for a bijective `Rep` hom *(proposed)*
@@ -11472,18 +11598,167 @@ other Mathlib users, not a PR of one of our theorems.*
   and it simplifies `LocalField.separable_X_pow_card_pow_sub_X`.
 - **Status.** Not opened. Spotted in the lcft-23 review.
 
-### M8 — `ValuativeExtension.trans` / `ValuativeExtension.refl` (instance) *(proposed; lcft-58)*
+### M8 — `ValuativeExtension.id` (instance) and `ValuativeExtension.comp` *(proposed; lcft-58)*
 
-- **Change.** In `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean` (`namespace
-  ValuativeExtension`), add `instance refl : ValuativeExtension A A` and
-  `theorem trans [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
-  ValuativeExtension A C`. Each proof is a short `IsScalarTower.algebraMap_apply` + `vle_iff_vle`
-  rewrite. State them at the class's own generality (`CommSemiring A`, `CommSemiring B`,
-  `Semiring C`), not for fields.
-- **Retires here.** `_root_.ValuativeExtension.{trans,refl}` (`InvariantMap/Basic.lean`). Smaller
-  candidates from the same diff: `IntermediateField.{sup_fieldRange_eq_top, isGalois_sup_fieldRange,
-  finiteDimensional_sup_fieldRange}` (`Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean`).
-- **Status.** Not opened. Spotted in the lcft-58 review.
+- **Target.** `Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean`, which defines
+  `ValuativeExtension` at the pin (L1242). Put both in `namespace ValuativeExtension`, before its
+  `variable {A B : Type*}` (L1250). No extra import.
+- **Statement.** Names as for `Valuation.HasExtension.id` and `.comp`
+  (`RingTheory/Valuation/Extension.lean`); the class's own generality:
+  ```lean
+  /-- The valuative relation of `A` is induced by itself. -/
+  instance id (A : Type*) [CommSemiring A] [ValuativeRel A] : ValuativeExtension A A :=
+    ⟨fun _ _ ↦ Iff.rfl⟩
+
+  /-- Valuative extensions compose in a tower `A → B → C`. -/
+  theorem comp (A B C : Type*) [CommSemiring A] [CommSemiring B] [Semiring C] [ValuativeRel A]
+      [ValuativeRel B] [ValuativeRel C] [Algebra A B] [Algebra B C] [Algebra A C]
+      [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
+      ValuativeExtension A C where
+    vle_iff_vle a b := by
+      have h (x : A) : algebraMap A C x = algebraMap B C (algebraMap A B x) := by
+        rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one (algebraMap A B x),
+          Algebra.algebraMap_eq_smul_one, smul_one_smul]
+      rw [h, h, vle_iff_vle, vle_iff_vle]
+  ```
+  - `comp` is a theorem: `B` is not determined by `A` and `C`.
+  - The repository's proof uses `IsScalarTower.algebraMap_apply`, which is not in the file's
+    closure (measured). The proof above needs no import. With
+    `import Mathlib.Algebra.Algebra.Tower` (one more module), the repository's proof works as is.
+- **Not already in Mathlib.** grep finds one `ValuativeExtension` instance in `Mathlib/`:
+  `UniformSpace.Completion.valuativeExtension`, for `K → Completion K`. In a scratch importing
+  `NumberTheory.LocalField.Basic` and `Topology.Algebra.ValuativeRel.Completion`, `inferInstance`
+  and `exact?` fail on both statements.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`). A scratch copy of `ValuativeRel/Basic.lean` with
+  both declarations at that position compiles (rc 0, no warning). Axioms: none for `id`;
+  `[propext, Quot.sound]` for `comp`.
+- **Retires here.** `_root_.ValuativeExtension.trans` and `_root_.ValuativeExtension.refl`
+  (`InvariantMap.Basic`), and their names in the `\lean{}` list of `thm:inv-characterization`.
+  A dependency probe over the root's environment finds two users. Their `trans` calls become
+  `ValuativeExtension.comp …`:
+  - `LocalField.invUnramified_eq_of_galoisUnitsMap_eq` (`InvariantMap.Basic`) uses both;
+  - `LocalField.layerInv_res` (`Compatibility`) uses `trans`.
+
+  Scratch copies of both modules compile with the Mathlib declarations of M8 and M16 in place of
+  the repository's (rc 0, no warning).
+- **Depends on / blocks.** None. M16's lemmas sit beside these and in the same `\lean{}` list, so
+  retire both in one repository change.
+- **Status.** Not opened.
+
+### M16 — `IntermediateField.sup_fieldRange_eq_top_iff`, and `FiniteDimensional`/`IsGalois` instances for `AlgHom.fieldRange` *(proposed; lcft-58)*
+
+- **Target.** Three existing files, no extra imports:
+  - `Mathlib/FieldTheory/IntermediateField/Adjoin/Defs.lean`, beside `AlgHom.map_fieldRange`: the
+    iff. Its ingredients (`map_sup`, `AlgHom.fieldRange_eq_map`, `AlgHom.map_fieldRange`) live
+    there, upstream of `Adjoin/Basic.lean`.
+  - `Mathlib/FieldTheory/IntermediateField/Algebraic.lean`, beside
+    `IntermediateField.finiteDimensional_map`: `AlgHom.finiteDimensional_fieldRange`.
+  - `Mathlib/FieldTheory/Galois/Basic.lean`, beside `IsGalois.of_algEquiv`:
+    `AlgHom.isGalois_fieldRange`.
+- **Statement.** Binders are written out here; in the files, `F`, `E` (resp. `K`, `L`) are section
+  variables.
+  ```lean
+  /-- For `F`-algebra maps `φ : A →ₐ[F] C` and `ψ : B →ₐ[F] C` into an intermediate field `C` of
+  `E / F`, the images of `φ` and `ψ` generate `C` if and only if their images in `E` do. -/
+  theorem IntermediateField.sup_fieldRange_eq_top_iff {F A B E : Type*} [Field F] [Field A]
+      [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] {C : IntermediateField F E}
+      (φ : A →ₐ[F] C) (ψ : B →ₐ[F] C) :
+      φ.fieldRange ⊔ ψ.fieldRange = ⊤ ↔
+        (C.val.comp φ).fieldRange ⊔ (C.val.comp ψ).fieldRange = C := by
+    rw [← (map_injective C.val).eq_iff, map_sup, AlgHom.map_fieldRange, AlgHom.map_fieldRange,
+      ← AlgHom.fieldRange_eq_map, fieldRange_val]
+
+  /-- The image of a finite-dimensional extension under an algebra map is finite-dimensional. -/
+  instance AlgHom.finiteDimensional_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
+      [Algebra F A] [Algebra F E] [FiniteDimensional F A] (f : A →ₐ[F] E) :
+      FiniteDimensional F f.fieldRange :=
+    f.equivFieldRange.toLinearEquiv.finiteDimensional
+
+  /-- The image of a Galois extension under an algebra map is Galois. -/
+  instance AlgHom.isGalois_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
+      [Algebra F A] [Algebra F E] [IsGalois F A] (f : A →ₐ[F] E) : IsGalois F f.fieldRange :=
+    .of_algEquiv f.equivFieldRange
+  ```
+  - The repository's `isGalois_sup_fieldRange` and `finiteDimensional_sup_fieldRange` are not
+    proposed. With the two instances they become instance search, through
+    `IntermediateField.finiteDimensional_sup` and the `IsGalois k ↑(L₁ ⊔ L₂)` instance of
+    `Galois/GaloisClosure.lean`.
+  - The iff replaces the repository's implication, which is its `.mpr`.
+- **Not already in Mathlib.**
+  - `inferInstance` and `exact?` fail on `IsGalois F f.fieldRange`, on
+    `FiniteDimensional F f.fieldRange` and on `IsGalois F ↥(f.fieldRange ⊔ g.fieldRange)`. The
+    scratch imports `Galois.GaloisClosure` and `IntermediateField.Adjoin.Basic`.
+  - `exact?` on the implication times out (2·10⁶ heartbeats). grep finds no `fieldRange ⊔ … = ⊤`
+    lemma, only an inline special case in `IntermediateField.restrictNormalHomSupProd_injective`.
+  - Mathlib itself builds both instances inline (grep, not measured):
+    `normalClosure.is_finiteDimensional`, and `Galois/IsGaloisGroup.lean` for
+    `(IsScalarTower.toAlgHom K E L).fieldRange`.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`).
+  - Each declaration compiles in a scratch copy of its target module, at that position (rc 0, no
+    warning).
+  - With the two instances, a scratch proves the repository's two sup lemmas by `inferInstance`.
+- **Retires here.** Three `InvariantMap.Basic` declarations, and their names in the `\lean{}`
+  lists of `def:inv` and `thm:inv-characterization`:
+  - `_root_.IntermediateField.sup_fieldRange_eq_top`. Its four uses become
+    `(IntermediateField.sup_fieldRange_eq_top_iff _ _).mpr …`. They are
+    `LocalField.range_galoisUnitsMap_unramifiedCompositum`,
+    `LocalField.invUnramified_eq_of_galoisUnitsMap_eq` and
+    `LocalField.exists_galoisUnitsMap_fixedField_inf_eq` (`InvariantMap.Basic`), and
+    `LocalField.inv_res_of_inf_eq` (`Compatibility`).
+  - `_root_.IntermediateField.isGalois_sup_fieldRange` and
+    `_root_.IntermediateField.finiteDimensional_sup_fieldRange`, with their `have`s in
+    `LocalField.inv_eq_invUnramified_of_inf_eq` and `LocalField.inv_inf` (`Compatibility`).
+
+  Scratch copies of both modules with these edits (and M8's) compile (rc 0, no warning).
+- **Depends on / blocks.** None: three independent PRs. See M8 for the repository side.
+- **Status.** Not opened.
+
+### M17 — `IsAdicComplete 𝓂[K] 𝒪[K]` for every `IsNonarchimedeanLocalField`, without a uniform structure *(proposed; lcft-36)*
+
+- **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean`. Move `instance : IsAdicComplete 𝓂[K]
+  𝒪[K]` (L177–189) from `section UniformSpace` to `section TopologicalSpace`, directly after
+  `instance : IsDiscreteValuationRing 𝒪[K]` (L109–113). No import change.
+- **Statement.** The same instance with the same proof. Its binders change from
+  `[UniformSpace K] [IsUniformAddGroup K] [IsNonarchimedeanLocalField K]` to
+  `(K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`.
+  - The statement never mentions the uniformity.
+  - The proof uses none either: only `IsNoetherianRing.isClosed_ideal` and the compactness of
+    `𝒪[K]`.
+  - So the move only generalises the instance.
+  - `CompleteSpace K` and `CompleteSpace 𝒪[K]` stay where they are. Their statements mention the
+    uniformity.
+- **Not already in Mathlib.** At the pin, the file's topological section has `CompactSpace 𝒪[K]`,
+  `IsDiscreteValuationRing 𝒪[K]` and `Finite 𝓀[K]`. Its uniform section has `CompleteSpace K`,
+  `CompleteSpace 𝒪[K]` and `IsAdicComplete 𝓂[K] 𝒪[K]`.
+  - The other `IsAdicComplete` instances (grep) are `AdicCompletion` of a Noetherian local ring,
+    `ℤ_[p]`, Witt vectors, power series, `⊥` and subsingletons. There is none for
+    `Valued.integer` or a complete DVR.
+  - For DVRs, Mathlib only has `IsHausdorff (maximalIdeal R) R`.
+  - Over a bare `[TopologicalSpace K]`, `IsAdicComplete 𝓂[K] ↥𝒪[K]` and `IsPrecomplete` fail to
+    synthesize (scratch). That is why the repository writes the idiom.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`).
+  - A scratch copy of the file with the instance moved compiles (rc 0, no warning). Both
+    topological and uniform contexts then find the instance.
+  - In the repository, a scratch instance with this statement makes the idiom removable at every
+    `IsAdicComplete` site below. No measurable slowdown in any of the five modules.
+  - It cannot loop: its hypotheses are the four local-field classes.
+- **Retires here.** The two lines `let := IsTopologicalAddGroup.rightUniformSpace _` /
+  `have := isUniformAddGroup_of_addCommGroup` go in five declarations; each scratch copy compiles
+  without them:
+  - `LocalField.exists_normalBasisLattice_limit` (`InvariantMap.Order`);
+  - `LocalField.exists_pow_eq_self_sub_mem` (`Unramified.Basic`);
+  - `LocalField.exists_forall_sub_mem_unitsFiltration` (`UnitsCohomology.Basic`);
+  - `LocalField.exists_forall_exists_pow_eq` (`Existence.Kummer`);
+  - `LocalField.exists_pow_sub_eq_of_valuation_lt_one` (`Existence.ArtinSchreierCounting`).
+
+  The idiom's three copies in `Foundations.Basic` stay, because deleting them fails: they build
+  `Valued K _`, the normed structure of M1. They are in `exists_spectralNorm_of_finite`,
+  `isNonarchimedeanLocalField_of_finite` and `exists_mul_repr_mem_integer`. If lcft-u32 lands
+  first, M17 retires its `LocalField.isAdicComplete_maximalIdeal` and that lemma's uses instead.
+  The repo-internal follow-up *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* is the local
+  counterpart.
+- **Depends on / blocks.** None. Upstream, it supersedes lcft-u32's lemma. M1 is in the same file.
+- **Status.** Not opened.
 
 ### M9 — `IsAdicComplete.exists_eq_add_mul_eval` (fixed points of `y ↦ t + c h(y)`, `c ∈ I`) *(proposed; lcft-95)*
 
