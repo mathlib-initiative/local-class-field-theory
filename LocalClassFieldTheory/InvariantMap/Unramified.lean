@@ -236,10 +236,7 @@ theorem _root_.groupCohomology.H2TrivialIntAddEquiv_map {G G' : Type} [Group G] 
 theorem _root_.groupCohomology.map_id_zsmul_apply {G : Type} [Group G] {A : Rep ℤ G} (n : ℤ)
     (i : ℕ) (z : groupCohomology A i) :
     (groupCohomology.map (MonoidHom.id G) (n • 𝟙 A) i).hom z = n • z := by
-  change ((HomologicalComplex.homologyFunctor _ _ i).map
-    ((groupCohomology.cochainsFunctor ℤ G).map (n • 𝟙 _))).hom z = _
-  rw [Functor.map_zsmul, CategoryTheory.Functor.map_id, Functor.map_zsmul,
-    CategoryTheory.Functor.map_id]
+  rw [← groupCohomology.functor_map, Functor.map_zsmul, CategoryTheory.Functor.map_id]
   rfl
 
 include K L in

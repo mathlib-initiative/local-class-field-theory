@@ -103,12 +103,6 @@
         "lcft-u15: retire each site by a named-lemma rewrite, or keep it with the measured obstruction"
       ],
       "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "lcft-41 (e0f989f), 1 site: unfolds the abbrev `groupCohomology.map` to `homologyFunctor ∘ cochainsFunctor` so `Functor.map_zsmul` of the two additive functors fires. Measured change-free form: `have h : cochainsMap (MonoidHom.id G) (n • 𝟙 A) = n • 𝟙 _ := (Functor.map_zsmul (cochainsFunctor ℤ G)).trans (by rw [Functor.map_id]; rfl)`, likewise `h'` for `homologyFunctor _ _ i`, then `rw [groupCohomology.map, h, h']; rfl`. Longer and no clearer, so not requested. Root fix: a Mathlib `(groupCohomology.functor k G n).Additive` instance. 2026-11-01 (lcft-u0 review, cabbed4): the measured change-free form above moves the defeq into the `have` types (a relocation); still not requested. Reviewer measurement for the root fix (scratch under /tmp, lake env lean, lakefile options): the Mathlib pin has no `(groupCohomology.functor k G n).Additive` (only `PreservesZeroMorphisms`; Mathlib declares `functor` and that instance under `set_option backward.isDefEq.respectTransparency false in`), but the instance compiles WITHOUT any flag, two ways, both axiom-clean: `Functor.additive_of_iso` along `NatIso.ofComponents (fun _ => Iso.refl _)` from `cochainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n` (naturality: `simp only [Functor.comp_map, Iso.refl_hom]` then `rfl`), or directly `map_add` via `(cochainsFunctor k G).map_add`, `simp only [functor_map, map, h, HomologicalComplex.homologyMap_add]` and a closing `rfl`. That closing `rfl` fails under `with_reducible` (the `+` lives on `(functor k G n).obj A ⟶ …` vs `homology (inhomogeneousCochains A) n ⟶ …`), so the instance's own proof carries the defeq: the right place for it. Owning task: lcft-u14; upstream: Part IV M13 (lcft-u41). 2026-11-01 (lcft-u0 revision 1, `8ccb064`): minimised seam row before the edit (CFT_clean seamprobe.probe; reviewer-reproduced): FAIL, captured, 4 s, needs = HomologicalComplex.homologyFunctor, groupCohomology, groupCohomology.cochainsFunctor (the unfolding of `groupCohomology.map` that the `change` states). Through the `Additive` instance and `groupCohomology.functor_map` they should leave this row; the new instance (Prop-valued, so it gets a row) will carry the defeq, at the definition.",
-      "date": "2026-10-31"
     }
   }
 }
