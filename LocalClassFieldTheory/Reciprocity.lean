@@ -817,8 +817,7 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
       have h : Additive.ofMul (ψ y) ∈ (addVal K).ker := by
         rw [AddMonoidHom.mem_ker, hψapp, ofMul_mul, map_add, ofMul_zpow, map_zsmul,
           addVal_uniformizerUnit, smul_eq_mul, mul_one, add_neg_cancel]
-      rw [ker_addVal] at h
-      exact h
+      rwa [ker_addVal] at h
     have hψ0 (y : Kˣ) (hy : addVal K (Additive.ofMul y) = 0) : ψ y = y := by
       rw [hψapp, hy, neg_zero, zpow_zero, mul_one]
     have hι : Function.Injective (Units.map (𝒪[K].subtype : 𝒪[K] →* K)) :=
@@ -840,16 +839,12 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
       (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hϖ0)) fun y hy => ?_, inferInstance,
       fun hxH => hm ((Ideal.Quotient.units_map_mk_eq_one_iff _ _).1 hxH)⟩
     -- `y` in the ball `v(y - 1) < v(ϖ)ᵐ` is a unit `u ≡ 1 mod 𝓂[K]ᵐ` with `ρ(y) = u`
-    obtain ⟨u, hu⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
-    have hρy : ρ y = u := hι ((hρ y).trans ((hψ0 y (hu ▸ hval u)).trans hu.symm))
-    have hu1 : (((u : 𝒪[K]) - 1 : 𝒪[K]) : K) = (y : K) - 1 := by
-      rw [← hu]
-      rfl
+    obtain ⟨u, rfl⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
     have hmem : ((u : 𝒪[K]) - 1) ∈ ((𝓂[K] ^ m : Ideal 𝒪[K]) : Set 𝒪[K]) := by
-      rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m,
-        Set.mem_ofPred_eq, hu1]
+      rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m]
       exact hy.le
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hρy, Ideal.Quotient.units_map_mk_eq_one_iff]
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hι ((hρ _).trans (hψ0 _ (hval u))),
+      Ideal.Quotient.units_map_mk_eq_one_iff]
     exact hmem
 
 /-- **Local existence theorem** (the half used here): every open subgroup of finite index

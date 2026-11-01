@@ -1859,24 +1859,26 @@ of scope for this blueprint; it is not anchored to any Lean declaration.
 \label{thm:open-finite-index-separate}
 \lean{LocalField.exists_subgroup_isOpen_finiteIndex_notMem}
 \leanok
-\uses{def:local-field, def:normalized-valuation}
+\uses{def:local-field}
 For every $x\in K^\times$ with $x\ne1$ there is an open subgroup of finite index $H\le K^\times$
 with $x\notin H$.
 \end{lemma}
 \begin{proof}
 \leanok
-\uses{thm:addVal-surjective-ker}
+\uses{def:normalized-valuation, thm:addVal-surjective-ker, thm:units-split, def:units-filtration}
 Write $v$ for the valuation of $K$ (multiplicative notation). A subgroup of $K^\times$
 containing a ball $\{y : v(y-1)<\gamma\}$, $\gamma\ne0$, is open: the ball is a neighbourhood of $1$
 in $K$ and $K^\times\to K$ is continuous. If $v(y-1)<1$ then $v(y)=1$, so $y\in\OO_K^\times$ and
 $v_K(y)=0$. If $v_K(x)\ne0$, take for $H$ the kernel of $K^\times\xrightarrow{v_K}\Z\to\Z/n$ with
 $n=|v_K(x)|+1$: it has finite index, contains the ball $v(y-1)<1$, and $n\nmid v_K(x)$. If
-$v_K(x)=0$, fix a uniformiser $\pi$. Since $v_K(y\pi^{-v_K(y)})=0$, the map
-$\rho(y)=y\pi^{-v_K(y)}$ is a homomorphism $K^\times\to\OO_K^\times$
-(Theorem~\ref{thm:addVal-surjective-ker}), and $\rho(x)=x\ne1$. By Krull's intersection theorem
-$\bigcap_m\mm_K^m=0$, so $\rho(x)\not\equiv1\bmod\mm_K^m$ for some $m$. Take for $H$ the kernel of
-$K^\times\xrightarrow{\rho}\OO_K^\times\to(\OO_K/\mm_K^m)^\times$. It has finite index because
-$\OO_K/\mm_K^m$ is finite, and $x\notin H$. It contains the ball $v(y-1)<v(\pi)^m$: for such $y$,
+$v_K(x)=0$, fix a uniformiser $\pi$, so $v_K(\pi)=1$ (Theorem~\ref{thm:units-split}). Since
+$v_K(y\pi^{-v_K(y)})=0$, the map $\rho(y)=y\pi^{-v_K(y)}$ is a homomorphism
+$K^\times\to\OO_K^\times$ (Theorem~\ref{thm:addVal-surjective-ker}), and $\rho(x)=x\ne1$. By
+Krull's intersection theorem $\bigcap_m\mm_K^m=0$, so $\rho(x)\not\equiv1\bmod\mm_K^m$ for some
+$m$. Take for $H$ the kernel of $K^\times\xrightarrow{\rho}\OO_K^\times\to(\OO_K/\mm_K^m)^\times$;
+the second map has kernel $U_K^{(m)}=\{u : u\equiv1\bmod\mm_K^m\}$
+(Definition~\ref{def:units-filtration}). It has finite index because $\OO_K/\mm_K^m$ is finite,
+and $x\notin H$. It contains the ball $v(y-1)<v(\pi)^m$: for such $y$,
 $\rho(y)=y$ and $y-1\in\mm_K^m$.
 \end{proof}
 
