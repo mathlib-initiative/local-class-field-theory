@@ -36,24 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-u0-upstream-prep revision 1 re-review, of
-`8ccb064`. The branch is `main@c37a384` plus three commits: `cabbed4` (22 new task files
-`tasks/lcft-u10..u44-*.yaml`, the lcft-u0 notes), `fd6b48e` (the ledger commit of the first
-review) and `8ccb064` (revision 1: 17 task files, the lcft-u0 notes and 16 generated tasks). The
-revision changes no Lean, blueprint, dashboard, baseline, script or ledger file. The reviewer
-re-ran the full gate on `8ccb064` (`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build
-warnings in `CFT/`; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; 0 own-module
-notices) and regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free
-since lcft-96). Soft 20 = 20; strict 0. The site↔key audit (the generator's `RE_CHANGE` +
-`nearest_decl` + `load_annotations`) on `8ccb064`: 20 soft sites under 15 keys, no unannotated
-site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
-was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. This review appends
-to the note of each of the 12 removable keys its measured minimised seam row (taken by the
-lcft-u0 revision 1 worker; the reviewer reproduced seven of the eleven Prop-typed rows), corrects
-the crossing named for `FiniteField.tateTrivial_units` (the paragraph after the table), syncs the
-Part II oracle bullet with the Track A tasks, records a first measured seam on one of this repo's
-own definitions (Part I §1, Part II; not counted by the scanner), and updates the Part IV
-base-field unit API follow-up (anchoring constraint; filed as lcft-u35). Unscanned items are
+*Last synced: 2026-11-01 by the reviewer at the lcft-u10-soft-foundations-basic review, of
+`53a6eb0`. The branch is `main@3be5401` plus two worker commits: `6ace31c` (the proof edit in
+`Foundations/Basic.lean`, one `annotations.json` key deleted, `SUMMARY.md` regenerated) and
+`53a6eb0` (the task notes, `status: complete`). No statement, blueprint, baseline or script
+change. The reviewer re-ran the full gate on `53a6eb0` (`LOCAL-CFT GATE PASS`, exit 0; 5168
+jobs; all 103 build warnings in `CFT/`; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use
+sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical to the committed
+one. **Census 0, baseline 0** (sorry-free since lcft-96). Soft 20 → 19; strict 0. The site↔key
+audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on `53a6eb0`: 19 soft
+sites under 14 keys, no unannotated site, no orphan key, 3 `removable:false` keys covering 4
+sites, no strict site. Every row below was re-checked against the regenerated `SUMMARY.md`;
+modules scanned: 22. **This branch does not contain lcft-u11** (merged to `main` as `cd61bea`
+after this branch forked), so its `Foundations.Layers` row is still 3. On the dry-run merge
+with `cd61bea` (`git merge-tree`, run by the reviewer; `Basic.lean` and `annotations.json` merge
+cleanly, `SUMMARY.md` conflicts in its generated lines, and this file conflicts with the lcft-u11
+ledger commit) the same audit gives 17 soft sites under 12 keys in 7 files (Layers 1, Basic
+gone). Resolve by regenerating the dashboard, re-syncing this mirror from it, and keeping both
+log entries (lcft-u11 first). This review records the lcft-u10 retirement with its
+reviewer-reproduced seam rows (the paragraph after the re-classification lists, the open-items
+list, Part II). CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime
+2026-10-30 09:37); its marker classes are the ones mirrored here. Unscanned items are
 unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
@@ -67,7 +70,7 @@ unchanged.*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 19 | 7 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
 
 **Re-classified at the lcft-u0 review (`cabbed4`).** The Track A tasks (lcft-u10..u17) retire a
 soft site only through a named lemma, and treat a term that typechecks only because unification
@@ -111,15 +114,35 @@ note now carries its row. Two readings change:
   constant of the rows belongs to those steps. So the rows show no default-transparency crossing
   at either `change`, and their retirements need only an after-row that gains no constant.
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
-all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
-the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
+**Settled at the lcft-u10 review (`53a6eb0`).** This settles `moduleFinite_integer` of the lists
+above: a genuine named-lemma retirement, as classified, and the prediction of the paragraph
+above held. The reviewer took both minimised rows with `seamprobe.probe()` (`captured: true`,
+`default-ok`): the before-row on a `/tmp` export of `main@3be5401`, the after-row on the branch.
+Both are FAIL with the same four needs in the same order (`Finsupp.onFinset`, `Finsupp.zipWith`,
+`Function.Injective`, `Finsupp.mapRange`), and none of the subring-product coercion's constants
+is in either. **Retired.**
+
+**Open debt items (`module::marker::decl`):** strict: none. Soft: nineteen sites under fourteen
+keys (twenty under fifteen until lcft-u10), all annotated in `dashboard/annotations.json`. At
+`b06a82d` the reviewer checked every key against the live marker: no site is unannotated and no
+key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
 (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
-`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0) and `8ccb064` (lcft-u0 revision 1).
-All runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
-first:
+`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1) and
+`53a6eb0` (lcft-u10). All runs got the same result. The most recently retired items (lcft-u10,
+lcft-93, lcft-72, lcft-91) are listed first:
+- *Retired (lcft-u10 `6ace31c`; reviewer-confirmed at `53a6eb0`):*
+  `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (1 site). The
+  annotation key is deleted; soft 20 → 19.
+  - In the `map_smul'` field, `change _ = (r : K) * (c * _)` is deleted and Mathlib's
+    `Subring.coe_mul` is appended to the preceding `simp only`; the closing `ring` is unchanged.
+  - Rows (above): before = after, and the constants the `change` unfolded (the `Mul ↥𝒪[K]`
+    instance chain down to `SubsemiringClass.toCommSemiring`, then `Subtype.val`) are in neither.
+    The unfolding is instance-level, below `.implicit`. Lesson in Part II (*Soft debt: `change`
+    that does nothing, and `change` that unfolds an instance*).
+  - `#print axioms LocalField.moduleFinite_integer` (reviewer, on the built branch and on the
+    `main@3be5401` export): `[propext, Classical.choice, Quot.sound]`.
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -184,7 +207,9 @@ Its revision retired four of them (the first two items below); one is left open:
 
 The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
 and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
-keys) are all removable, each with a reviewer-verified replacement:
+keys) are all removable, each with a reviewer-verified replacement. *Since lcft-u10 (`53a6eb0`)
+they are thirteen under nine keys: the retired `Foundations.Basic` item is marked below. The
+lcft-u0 re-classification above says which replacements are relocations:*
 - `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`
   (lcft-37, `0737f65`; 2 sites). **Reviewer-verified removable** (scratch copy, `lake env lean`
   with the lakefile options, no warnings, proof still axiom-clean):
@@ -251,7 +276,8 @@ keys) are all removable, each with a reviewer-verified replacement:
   with `rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]` and
   `exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih` (summands swapped so the
   identity is `sub_add_sub_cancel`, no `ring`). Open as a worker follow-up.
-- `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (lcft-12, `6b7d5b3`). In
+- *Retired (lcft-u10 `6ace31c`, as recorded here, with `Subring.coe_mul`):*
+  `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` (lcft-12, `6b7d5b3`). In
   `map_smul'`, `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product
   `↑(r * ⟨c * b.repr x i, _⟩)`. Reviewer-verified (scratch copy of `Basic.lean`, no warnings with
   the lakefile's linter options): delete the `change` and add `MulMemClass.coe_mul` (or
@@ -1633,6 +1659,29 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   (gate PASS), and the soft count went 3 → 0. Second time in this repo (after lcft-01) that a
   reviewer-verified replacement, handed over as exact text, was applied in one round. Next time,
   keep handing over the exact replacement, not just "remove this `change`".
+- **A `change` that only unfolds the coercion of a subring operation: add the subobject's `coe_…`
+  simp lemma, and let the row be the evidence (lcft-u10; reviewer-reproduced).** In
+  `moduleFinite_integer`'s `map_smul'` field, `change _ = (r : K) * (c * _)` rewrote
+  `↑(r * ⟨c * b.repr x i, _⟩)` to `↑r * (c * b.repr x i)`. Appending `Subring.coe_mul` to the
+  preceding `simp only` does the same step by name, and the closing `ring` is unchanged.
+  - *Check that the `change` is load-bearing first.* Deleting it alone makes `ring` fail, since
+    `↑(r * ⟨…⟩)` is an atom to it. So a named lemma is needed; a bare deletion is not enough.
+  - *Pick the lemma with `simp?` on the goal the `change` saw.* It answers
+    `simp only [Subring.coe_mul]` (`𝒪[K]` is `Valuation.integer`, a `Subring K`). The generic
+    `MulMemClass.coe_mul` also compiles, but Mathlib tags it `simp low` so that the
+    structure-specific lemma fires first. Prefer the specific one.
+  - *An `rfl` simp lemma leaves no trace in the term.* `simp` uses `Subring.coe_mul` (proved by
+    `rfl`) definitionally. The stored term of `moduleFinite_integer` uses the same 198 constants
+    before and after (`Expr.getUsedConstants` on both builds), neither lemma name among them, and
+    there is no auxiliary declaration. So a diff of the term's constants cannot tell a removal from
+    a relocation here, and the minimised row can. It is unchanged (4 needs, none of the coercion's
+    constants), because the coercion unfolds at instance transparency, below `.implicit`. The
+    worker's pre-filter agrees: `with_reducible change` fails, `with_reducible_and_instances
+    change` passes. The superset overview of the module is also unchanged, except that
+    the row's `weak_markers` loses `change`.
+  - Next time: when the constants a `change` unfolds are absent from the before-row, expect an
+    instance-level unfolding. The retirement is then the named `rfl` lemma plus an after-row that
+    gains nothing; do not look for a term-level difference.
 
 ### `Additive`/`Rep` carriers: destructure with a type-ascribed `let`
 
@@ -11311,6 +11360,117 @@ or ledger change, and every added line has at most 100 characters.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@c37a384`:** strict 0 → 0, soft
 20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
+
+---
+
+### 2026-11-01 — task lcft-u10-soft-foundations-basic (review of `53a6eb0`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `3be5401..53a6eb0`, two worker commits:
+- `6ace31c` changes three files:
+  - `Foundations/Basic.lean` (+1/−2), a proof body only: the `map_smul'` field of `f` in
+    `LocalField.moduleFinite_integer` (L540–544). The `change` line is deleted and
+    `Subring.coe_mul` is appended to the `simp only` above it (the line has 59 characters);
+  - `annotations.json` (−8): the key `…Foundations.Basic::change::moduleFinite_integer` deleted;
+  - `SUMMARY.md`, regenerated: soft 20 → 19, files 8 → 7, the `Foundations.Basic` row gone.
+- `53a6eb0`: the task notes, `status: complete`.
+
+No signature, blueprint, baseline or script change; no new declaration (the sweep count stays
+924). `main` is now `cd61bea` (lcft-u11, merged after this branch forked). Its
+`Foundations/Basic.lean` is identical to `3be5401`'s, so the merged `Basic.lean` is this
+branch's (`git merge-tree`: only `SUMMARY.md` conflicts before this commit; see the mirror for
+the expected merged counts).
+
+**Gate.** Re-run in full on `53a6eb0`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the other two `warning:` lines
+  are lake's known "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees; `SUMMARY.md` is byte-identical after
+  regeneration (the worktree stays clean). The aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.** One Lean job at a time, alongside the gate's axiom sweep (started
+first, so no two `lake` start-ups of this review raced). The probes ran as the Track A snippet
+runs them; the scratch compiles used the lakefile's options. The before-tree is a `git archive`
+export of `main@3be5401` to `/tmp/u10rev-main`, with the shared packages symlinked and only
+`Foundations.Basic` built (3081 jobs, no git metadata touched).
+- *Minimised rows* (`seamprobe.probe()`, whole `needs` printed with `captured`/`default`):
+  - before (`3be5401`): FAIL, `captured`, `default-ok`, needs `Finsupp.onFinset`,
+    `Finsupp.zipWith`, `Function.Injective`, `Finsupp.mapRange`;
+  - after (`53a6eb0`): the same row, constant for constant and in the same order. The head error
+    is in the untouched `map_add'` field (`congrFun' (congrArg DFunLike.coe (map_add b.repr ↑x
+    ↑y)) i`), before and after.
+  None of the constants the `change` unfolded is in either row, so the retirement meets the Track
+  A bar: no constant of the site is left, and nothing is gained.
+- *Superset overview* (`seamcheck.py --repo . --jobs 1 --cache none --upstream superset`) on both
+  trees: `completed: true, checked: 29, ok 15, fail 14, not_captured 3, timed_out false, partial
+  false`. The fail set is the same, and every row's `needs` is unchanged. The only difference is
+  `moduleFinite_integer`'s `weak_markers`, `["change"]` → `[]` (`fail_weak_only` 1 → 0). Its
+  23-constant superset row is the same before and after.
+- *The stored term* (a plain probe importing the built module, on both trees): `kind: theorem`,
+  no auxiliary declaration under the name, and the same 198 used constants before and after.
+  Neither `Subring.coe_mul` nor `MulMemClass.coe_mul` occurs in the after-term. `#print axioms`
+  is `[propext, Classical.choice, Quot.sound]` on both.
+- *Scratch variants* under `/tmp/u10rev/scratch` (never committed): deleting the `change` with no
+  lemma fails (`ring` leaves `… = ↑(r * ⟨c * (b.repr ↑x) i, ⋯⟩)`). `simp?` in place of the
+  `change` answers `simp only [Subring.coe_mul]`. The `MulMemClass.coe_mul` variant and a copy of
+  the branch's file both compile with no message.
+- The Mathlib facts the notes cite were checked at the pin. `Subring.coe_mul` is `@[simp,
+  norm_cast]` and `rfl` (`Mathlib/Algebra/Ring/Subring/Defs.lean` L340–342).
+  `MulMemClass.coe_mul` is `simp low`, with the comment "lower priority so later simp lemmas are
+  used first" (`Mathlib/Algebra/Group/Subsemigroup/Defs.lean` L268–270). `Valuation.integer` is
+  a `Subring R` (`Mathlib/RingTheory/Valuation/Integers.lean` L32).
+- *Site↔key audit* (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`): 19 soft
+  sites under 14 keys in 7 files on the branch (20 under 15 in 8 on `3be5401`), no unannotated
+  site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict marker. On the
+  dry-run merged tree with `cd61bea`: 17 under 12 in 7, Layers 1, Basic gone, also clean.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement changed. `moduleFinite_integer` is still
+  `Module.Finite 𝒪[K] 𝒪[L]`, listed in `thm:ef-eq-n` (re-read: the first bullet of its proof,
+  "𝒪_L is a finite 𝒪_K-module … No separability is needed"). The proof uses no project constant
+  it did not use before (`Subring.coe_mul` is Mathlib and is not in the term), so no `\uses`
+  edge is owed.
+- Stack: PASS (n/a; no cohomology).
+- Copying: PASS. A Mathlib lemma only.
+- Genuineness: PASS. A named-lemma retirement of a load-bearing `change`, with before- and
+  after-rows that match and contain no constant of the site. The worker's notes are accurate
+  wherever the reviewer reproduced them: every row, the overview, the constant sets, the
+  `simp?` answer, the failing bare deletion, both lemma variants, and the Mathlib facts. The
+  `with_reducible` pre-filter was not reproduced; it is not evidence and none was claimed.
+- Quality: PASS. The diff is the minimal one (1 line in, 2 out). It uses the
+  structure-specific simp-normal lemma, which is what `simp?` and Mathlib's priorities choose.
+  The mid-proof `simp only` keeps an explicit list before a closing `ring`. No new marker of
+  any kind, and no line over 100 characters.
+- Task protocol: PASS. The edit stays inside the named proof; the shared-file rule is kept (the
+  lcft-u32 `IsAdicComplete` declarations are untouched). The deliverable is met (soft 20 → 19,
+  key deleted, axiom-clean), so `status: complete` is right. The merge note in the task notes is
+  accurate (reproduced).
+- Debt ledger: updated and committed (this entry, the mirror, the settled paragraph, the
+  open-items list, the item bullet, Part II).
+
+**Annotation audit.** The branch's `annotations.json` has 14 keys, all live. The reviewer makes
+no `annotations.json` edit: the retired key is gone, and no note elsewhere names it (grep). The
+`needs` entry of the deleted key ("lcft-u10: apply the verified simp only … and retire the key")
+is discharged. `SUMMARY.md` is byte-identical after regeneration.
+
+**Lessons** (folded into Part II, *Soft debt: `change` that does nothing, and `change` that
+unfolds an instance*).
+- A `change` that only unfolds the coercion of a subring operation is retired by the subobject's
+  own `coe_…` simp lemma. Use `simp?` on the goal to pick it; the `MulMemClass` generic lemma is
+  low priority by design.
+- An `rfl` simp lemma leaves no trace in the proof term. Here the term's constants were identical
+  before and after, so only the minimised row could show that nothing moved. When the
+  `change`'s constants are absent from the before-row, expect this: an instance-level unfolding,
+  whose honest retirement is the named lemma plus an after-row that gains nothing.
+- Check that a `change` is load-bearing before choosing its fix: if a bare deletion had
+  compiled, the deletion would have been the simplification.
+
+**Debt added:** none. **Removed:** 1 soft site under 1 key
+(`Foundations.Basic::change::moduleFinite_integer`). **Net delta vs `main@3be5401`:** strict
+0 → 0, soft 20 → 19 (Foundations.Basic 1 → 0); keys 15 → 14. Unscanned: none added, none
+removed. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 1 key deleted (worker), no
+reviewer edit.
 
 ---
 
