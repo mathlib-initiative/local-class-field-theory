@@ -412,7 +412,7 @@ multiplicative group $L^\times$ (written additively). (Mathlib.)
 \label{def:units-rep}
 \lean{SeparableClosure.unitsRep, SeparableClosure.exists_units_fixedField_eq}
 \leanok
-\uses{def:galois-group}
+\uses{def:galois-group, def:galois-units-rep}
 $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $\GK$
 (\texttt{Rep.ofMulDistribMulAction}).
 \end{definition}
@@ -820,7 +820,7 @@ $\Knr = \bigcup_n K_n \subseteq \Ksep$ (the supremum of the intermediate fields 
   LocalField.zHatToGalMaximalUnramified_surjective, LocalField.zHatToGalMaximalUnramified_injective,
   LocalField.frobeniusMaximalUnramified_ne_one}
 \leanok
-\uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum}
+\uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum, def:galois-group}
 $\Knr/K$ is Galois; the Frobenius elements $\Frob_{K_n/K}$ are compatible and define
 $\Frob\in\Gal(\Knr/K)$, i.e.\ $\Frob|_{K_n} = \Frob_{K_n/K}$ for all $n\ge1$
 (\texttt{frobeniusMaximalUnramified\_apply}, which determines $\Frob$), and $\Gal(\Knr/K)\cong\varprojlim_n\Z/n\Z = \Zhat$ as profinite groups,
@@ -1142,6 +1142,7 @@ injective and surjective. (Equivalently, the sequence splits by Theorem~\ref{thm
 \label{thm:h2-int-hom}
 \lean{groupCohomology.H2TrivialIntAddEquiv}
 \leanok
+\uses{def:cyclic-target}
 For a finite group $G$, the connecting map of $0\to\Z\to\Q\to\QZ\to0$ gives an isomorphism
 $\Hom(G,\QZ) = H^1(G,\QZ)\cong H^2(G,\Z)$. (Lean: CFT\_clean's
 \texttt{TateCohomology.hTwoZIsoHOneQModZ}, $\delta^{-1}$ for the same $\delta$ that appears in
@@ -1264,7 +1265,7 @@ every $q\in\Z$.
 \begin{proof}
 \leanok
 \uses{thm:normal-basis, thm:extension-valuation-unique, thm:complete-filtration,
-  thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced}
+  thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced, thm:additive-trivial}
 Let $\sigma\mapsto\sigma\beta$ be a normal basis, $\pi$ a uniformiser of $K$, and
 $M=\bigoplus_\sigma\OO_K\,\sigma\beta$; write $\pi^nM$ for the elements whose normal-basis
 coordinates lie in $\pi^n\OO_K$ (\texttt{normalBasisLattice}).
@@ -1842,7 +1843,7 @@ the layer of $K_n$ (Definition~\ref{def:inv}, $[K_n:K]=n$).
 \label{def:tate-nakayama-duality}
 \lean{LocalField.tateNakayamaDuality}
 \leanok
-\uses{def:local-formation-module, def:nakayama-tate-abstract, thm:units-rep-discrete}
+\uses{def:local-formation-module, def:nakayama-tate-abstract, thm:units-rep-discrete, def:brauer-group}
 For $A$ a finitely generated $\Z$-free discrete $\GK$-module and $i\in\Z$: the topological
 isomorphism $\hat H^i(\GK,\Hom(A,(\Ksep)^\times))\cong\hat H^{2-i}(\GK,A)^\vee$, i.e.\ CFT\_clean's
 \texttt{nakayamaTateProfinite} for the local formation module.
