@@ -1,0 +1,78 @@
+schema_version: "1"
+id: lcft-u0-upstream-prep
+title: "Upstream-prep phase: generate the upstream-readiness task DAG"
+status: open
+priority: high
+depends_on: []
+summary: >
+  The core deliverable is done: the repository is sorry-free and axiom-clean (census 0, baseline 0,
+  strict debt 0; lcft-96 merged). This meta-task opens the UPSTREAM-PREP phase. Like
+  lcft-02-nodetasks did for the spine, it GENERATES the upstream-prep task files (it does not do the
+  work itself) covering: (A) soft-debt reduction, (B) blueprint \uses repair, (C) Mathlib
+  layout/naming upstream-readiness, and (D) refining the Part IV Mathlib proposals as written
+  proposals only. Commit the generated tasks/*.yaml so the orchestrator picks them up.
+description: |
+  Operator task, filed 2026-11-01 after lcft-96 merged (repo sorry-free). Opens the upstream-prep
+  phase per the project directive: make local-class-field-theory look upstream-ready (Mathlib
+  layout/naming), pay down the soft debt, and refine the Mathlib-side proposals — WITHOUT publishing
+  the repo and WITHOUT opening any upstream Mathlib PR.
+
+  ## What to do — GENERATE tasks, do not do the work here
+  Mirror lcft-02-nodetasks: read the current state, then WRITE new `tasks/<id>.yaml` files (house
+  style: schema_version/id/title/status/priority/depends_on/summary/description/notes, with the
+  binding Protocol + Ratchet-and-gate blocks copied from an existing task such as
+  lcft-80-formation-module.yaml), commit them, and mark THIS task complete. The orchestrator will
+  schedule them. Keep each generated task small and single-purpose with correct `depends_on`.
+
+  Generate tasks under these tracks:
+
+  ### Track A — soft-debt reduction (`change`/`convert`)
+  Source of truth: `dashboard/SUMMARY.md` + `dashboard/annotations.json`. There are 20 soft
+  `change`/`convert` sites across 8 files; 4 sites under 3 keys are annotated `removable:false`
+  (idiomatic `convert` closers in InvariantMap.Order) and MUST be kept and stay counted. One task
+  per file (or per cluster), each: replace the non-idiomatic `change`/`convert` with the ordinary
+  rewrite/term that makes the step hold definitionally or by a named lemma — a genuine simplification,
+  NOT a relocation of the same coercion onto another tactic (the respectTransparency lesson:
+  green build ≠ honest removal; verify the step is really simpler). Do NOT touch the 4 idiomatic
+  sites. Update `dashboard/annotations.json` (retire the key) + regenerate the dashboard; the soft
+  count must FALL and never rise.
+
+  ### Track B — blueprint \uses repair
+  The reviewer's whole-blueprint walk found 23 pre-existing unreachable node pairs (missing/!broken
+  `\uses` edges) — see TechDebt Part IV's `\uses`-repair follow-up. One task: repair the edges in
+  `blueprint/src/content.tex` so the DAG is connected, WITHOUT changing any node statement or any
+  \leanok status. Rebuild the blueprint (latexmk) to confirm no undefined refs; run the gate.
+
+  ### Track C — Mathlib layout/naming upstream-readiness
+  One audit task + follow-up fix tasks: check module layout, file headers, declaration naming,
+  namespace hygiene (no umbrella namespace — already held), docstrings, and section structure
+  against Mathlib conventions. Propose concrete renames/moves; apply only LOW-RISK ones that keep
+  every proof green and every headline decl axiom-clean. Any rename of a public headline decl
+  (localReciprocityMap, formationModule, …) goes through the reviewer. No signature weakening.
+
+  ### Track D — Part IV Mathlib proposals (WRITTEN proposals ONLY)
+  Refine the TechDebt.md Part IV entries — including M11 (Artin–Schreier) and M12 (Hom-count) — into
+  precise, submission-ready proposals: the exact change, the exact Mathlib file it goes in, the
+  statement, and what it retires here. This is DOCUMENTATION work in TechDebt Part IV.
+  HARD CONSTRAINT: do NOT open any Mathlib PR, do NOT push anything to a Mathlib fork, do NOT make
+  this repo public. Opening upstream PRs is an outward action held for explicit operator approval.
+
+  ## Invariants (binding — the honesty bar carries over)
+  - The repository stays SORRY-FREE and AXIOM-CLEAN: no new `sorry`, no `sorryAx`, and `#print
+    axioms` on headline decls stays `{propext, Classical.choice, Quot.sound}`. Banned as before:
+    native_decide, admit, raw axiom, unsafe, @[implemented_by].
+  - No new STRICT debt (respectTransparency / erw / set_option / reducibility seams). Soft debt only
+    falls. Any unavoidable new marker is recorded in `dashboard/annotations.json` with its cause.
+  - Debt rides every PR: `python3 dashboard/generate.py`, keep TechDebt.md Part IV + the reviewer
+    mirror table current, and the gate (`bash scripts/local-cft-gate.sh`) must print
+    LOCAL-CFT GATE PASS before any commit. Statements are pinned — no weakening/vacuous restatement.
+
+  ## Completion
+  Set status: complete once the Track A–D task files are written and committed (and the gate passes
+  on the commit that adds them). Record in notes: the list of generated task ids per track.
+notes: |
+  Filed by the operator (2026-11-01) immediately after lcft-96 merged to main (dbe0129); repo
+  verified sorry-free (census 0) and axiom-clean (headline #print axioms = propext/Classical.choice/
+  Quot.sound; reviewer gate AXIOM SWEEP PASS, 924 decls, 0 sorryAx). This meta-task mirrors
+  lcft-02-nodetasks: it emits the upstream-prep task DAG and does no math itself. Scope and the
+  no-outward-PR / no-publish constraint are set by the project's post-merge directive.
