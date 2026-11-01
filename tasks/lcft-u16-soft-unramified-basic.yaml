@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u16-soft-unramified-basic
 title: "Soft debt (Track A): Unramified.Basic, the two convert sites"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -210,3 +210,94 @@ notes: |
     MulSemiringAction.toRingEquiv, AlgHom.IsArithFrobAt, Function.Injective, AlgEquiv.refl,
     Equiv.refl, DistribSMul.toAddMonoidHom, MulSemiringAction.toAlgHom, Function.Surjective,
     AlgEquiv.restrictScalarsHom.
+
+  Worker session (lcft-u16, 2026-11-01; branch from main 3be5401, Lean commit 09e05bc). Rows taken
+  with CFT_clean `scripts/seamprobe.py` (`probe()`, minimised, the whole `needs` printed; all
+  `captured: true`) on a built tree, one Lean job at a time. Isolated variants were measured in
+  scratch modules (never committed; files and build outputs removed). Note on the oracle: the
+  checker re-checks application arguments and `let` values, not a proof's type against the
+  declared statement, so a top-level `exact t` of a lemma is unchecked (measured: the site-2
+  closer stated alone as a theorem proved by `exact AlgEquiv.restrictNormal_commutes _ M (x : M)`
+  is `OK`, the same step inside the `convert` block FAILs with 9 needs); each isolated step was
+  therefore measured inside a goal (`convert`/`rw`/`Eq.mpr` around it), never as a bare `exact`.
+
+  Site 1, `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (`hf'` step): RETIRED.
+  (i) `convert this using 1` is a congruence closer and unfolds nothing; its side goal
+  `f (n + 1) - f m = f n - f m + (f (n + 1) - f n)` was closed by `ring`, whose numeral cast
+  `Nat.rawCast` is the only constant of the row. (ii) Applied the recorded replacement verbatim:
+  `rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]`, `exact add_mem (Ideal.pow_le_pow_right
+  (by omega) (hf n)) ih`; the named lemma `sub_add_sub_cancel` carries the reassociation, no
+  `ring`, one line shorter. (iii) Before-row (re-taken on 3be5401): FAIL, needs = [Nat.rawCast].
+  After-row: FAIL, needs = [Nat.rawCast]. The remaining `Nat.rawCast` is the other `ring` (the `h3`
+  step), not the site: scratch copies with the `h3` `ring` replaced by `exact (sub_add_sub_cancel
+  _ _ _).symm` give `OK` with the site retired and FAIL [Nat.rawCast] with the old `convert …
+  ring` site. `h3` itself is left alone (outside the site; `ring`'s numeral cast is a tactic
+  convention, not a tracked marker). Key deleted from `dashboard/annotations.json`.
+
+  Site 2, `LocalField.frobenius_restrict` (closing block): KEPT, with its closer made honest; the
+  key's `note` carries the full measurements and its `needs` now asks the reviewer to classify it.
+  (i) `convert h using 1` itself unfolds nothing; the crossing is in the closing `exact
+  AlgEquiv.restrictNormal_commutes _ M (x : M)`: the block isolated as a lemma (hypothesis `h`,
+  conclusion the goal) FAILs with 9 needs, MonoidHom.mk', AlgEquiv.restrictNormalHom,
+  AlgEquiv.restrictScalarsHom, MulSemiringAction.toAlgAut, MulSemiringAction.toAlgEquiv,
+  MulSemiringAction.toRingEquiv, DistribMulAction.toAddEquiv, DistribSMul.toAddMonoidHom,
+  MulSemiringAction.toAlgHom (these are 9 of the 18 of the before-row). (ii) Applied:
+  `rw [hq, MulSemiringAction.toAlgHom_apply] at h`; after `convert h using 1; apply Subtype.ext`,
+  `simp only [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, map_sub, map_pow,
+  coe_smul_integer]` and `rw [hτ, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply,
+  AlgEquiv.restrictNormal_commutes, AlgEquiv.restrictScalarsHom_apply,
+  AlgEquiv.restrictScalars_apply]` (`set τ … with hτ`; `congr 1` and the `exact` dropped; same
+  length). The rfl lemmas go through `rw`, not `simp only`: simp applies rfl lemmas as dsimp steps
+  and leaves the defeq in the term (measured, alternative (b) below). New API lemma, beside the
+  instance: `LocalField.coe_smul_integer (σ : Gal(L/K)) (x : 𝒪[L]) : ((σ • x : 𝒪[L]) : L) = σ x
+  := rfl`, the defeq stated once at the definition (Mathlib precedent `integralClosure.coe_smul`;
+  its row is OK, which says little for a top-level `rfl`, see the oracle note). It is
+  deliberately not `@[simp]`, so that no other proof's simp set changes under the concurrent
+  tasks; adding the attribute is a one-word follow-up for the reviewer/lcft-u37 if wanted.
+  (iii) Before-row (re-taken on 3be5401, identical to lcft-u0's): FAIL, 18 needs. After-row:
+  FAIL, 9 needs = MulEquiv.refl,
+  RingEquiv.refl, IsLocalRing.ResidueField, Function.Bijective, AlgHom.IsArithFrobAt,
+  Function.Injective, AlgEquiv.refl, Equiv.refl, Function.Surjective: none of (i). The isolated
+  new closer is `OK`, so these 9 come from steps outside the site (the `simp` of `hF`'s zero case,
+  `hM.galResidueHom_bijective.1`, `isArithFrobAt_frobenius L N` applied to an element, the `hq`
+  ascription `𝓀[L]` vs `𝒪[L] ⧸ 𝓂[L]`); they were in the before-row too and are not touched.
+  Measured alternatives (all recorded in the key's note): (a) the recorded `refine Eq.subst
+  (motive := (· ∈ 𝓂[N])) (Subtype.ext ?_) h` with the `.symm` closer: isolated FAIL, 12 needs ((i)
+  plus AlgEquiv.toAlgHom, AlgEquiv.restrictNormal, AlgEquiv.restrictScalars); not applied, as
+  instructed. (b) the applied named lemmas in one `simp only`: isolated FAIL, 13 needs (full
+  theorem 22): a relocation through dsimp. (c) convert-free, the element equality as a named step,
+  `have e : (⟨_, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N (τ • x - x ^ q ^
+  inertiaDeg K L).2⟩ : 𝒪[N]) = frobenius L N • ⟨_, …⟩ - ⟨_, …⟩ ^ q ^ inertiaDeg K L := by ext;
+  rw [Subtype.coe_mk, …the applied named lemmas…]` then `rw [e]; exact h`: full-theorem row FAIL
+  with the same 9 needs, none of (i), so honest, but 12 lines against 6 and `e` must spell out
+  both anonymous constructors with their membership proofs (`mem_maximalIdeal_of_algebraMap_mem`,
+  not to be touched here, states its hypothesis with the anonymous constructor): longer and no
+  clearer, so the site is kept. (d) No restructure proves the membership for the goal's element
+  directly: `h` is about `Frob_{N/L} • y - y ^ Q` with `y = ⟨algebraMap M N x, _⟩`, the goal about
+  `⟨algebraMap M N ↑(τ • x - x ^ Q), _⟩`; only the element equality bridges them, and `rw` cannot
+  rewrite under the anonymous constructor (the motive is not type-correct). With the new closer the
+  `convert` only states that element equality and named lemmas close it, the shape of the
+  idiomatic `InvariantMap.Order` closers: the reviewer decides whether to re-classify the key.
+
+  Module overview: `seamcheck.py --repo . --jobs 1 --cache none --upstream superset` on
+  `LocalClassFieldTheory.Unramified.Basic` after the edit: `completed: true`, `checked: 34`,
+  17 OK / 17 FAIL, 0 not captured, 0 HB-TIMEOUT, no script error, `needs_ours` empty everywhere, 8
+  s. None of (i) of site 2 is in `frobenius_restrict`'s superset row (64 constants).
+
+  Checks: `lake build` green (5168 jobs, no warning in our modules); `#print axioms` of
+  `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`, `LocalField.frobenius_restrict`,
+  `LocalField.coe_smul_integer`: [propext, Classical.choice, Quot.sound]. Dashboard: soft 20 -> 19
+  (Unramified.Basic 2 -> 1), strict 0, census 0 = baseline 0; site/key audit (RE_CHANGE +
+  nearest_decl + load_annotations): 19 sites under 14 keys, none unannotated, no orphan key. No new
+  marker of any kind. Blueprint unchanged: `coe_smul_integer` is an unanchored helper and its
+  comment node `thm:integer-isInvariant` is already in the `\uses` closure of
+  `thm:unramified-compositum` (via `def:frobenius`); `exists_pow_eq_self_sub_mem_of_isAdicComplete`
+  uses no new project constant.
+
+  Gate: `bash scripts/local-cft-gate.sh` on 09e05bc: LOCAL-CFT GATE PASS (build green; census 0 <=
+  baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 925 project decls,
+  0 use sorryAx (924 + `coe_smul_integer`); anchoring OK; naming lint OK; 0 standard-linter
+  notices in our modules). Deliverable met: site 1 retired (soft 20 -> 19), site 2 kept with its
+  measured alternatives in the key's note (closer now crossing none of (i)), no new marker, the
+  touched declarations axiom-clean. Status complete; the re-classification of the kept
+  `frobenius_restrict` key is the reviewer's.
