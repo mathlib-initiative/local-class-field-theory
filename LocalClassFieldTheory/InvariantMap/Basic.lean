@@ -396,7 +396,7 @@ variable {K} in
 for an unramified `M / K` of degree `[L : K]` and a finite Galois `N ⊇ L, M` in which the two
 (injective) inflations have the same image (`LocalField.range_inf_unramifiedOfDegree_eq`). -/
 -- blueprint: def:inv
-noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L]
     [IsGalois K L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
     [IsNonarchimedeanLocalField M] [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M]
     [IsGalois K M] (N : Type) [Field N] [Algebra K N] [Algebra L N] [Algebra M N]
@@ -414,7 +414,7 @@ noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L] [FiniteDimensi
 variable {K} in
 /-- `invOfRangeEq` sends `x` to `inv_{M/K}(y)` for the unique `y` with the same inflation. -/
 -- blueprint: def:inv
-theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L]
     [IsGalois K L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
     [IsNonarchimedeanLocalField M] [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M]
     [IsGalois K M] (N : Type) [Field N] [Algebra K N] [Algebra L N] [Algebra M N]
@@ -439,7 +439,7 @@ theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensi
 /-- The compositum `N = L Kₙ`, `n = [L : K]`, inside the algebraic closure of `L`: the auxiliary
 field used to define `inv_{L/K}`. -/
 -- blueprint: def:inv
-noncomputable def unramifiedCompositum (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L] :
+noncomputable def unramifiedCompositum (L : Type) [Field L] [Algebra K L] :
     IntermediateField K (AlgebraicClosure L) :=
   (IsScalarTower.toAlgHom K L (AlgebraicClosure L)).fieldRange ⊔
     unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)
