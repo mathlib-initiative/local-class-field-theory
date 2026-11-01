@@ -78,11 +78,12 @@ theorem of_comap_norm {K' : Type} [Field K'] [Algebra K K'] [FiniteDimensional K
     Algebra.IsSeparable.trans K K' L, ?_⟩
   rintro _ ⟨x, rfl⟩
   -- `N_{L/K}(x) = N_{K'/K}(N_{L/K'}(x))`
-  have hx : Units.map (Algebra.norm K' : L →* K') x ∈ _ := hHL ⟨x, rfl⟩
-  rw [Subgroup.mem_comap] at hx
-  convert hx using 1
-  ext
-  simp [Algebra.norm_norm]
+  have heq : Units.map (Algebra.norm K : L →* K) x =
+      Units.map (Algebra.norm K : K' →* K) (Units.map (Algebra.norm K' : L →* K') x) := by
+    ext
+    simp [Algebra.norm_norm]
+  rw [heq]
+  exact hHL ⟨x, rfl⟩
 
 /-- **Galois closure.** If `H ≤ Kˣ` contains a norm subgroup, then it contains the norm group
 `N_{L/K}(Lˣ)` of a finite Galois extension `L / K` inside `Kˢᵉᵖ`: embed the finite separable
@@ -160,7 +161,6 @@ theorem exists_norm_one_add_mul_eq (L : Type) [Field L] [Algebra K L] [FiniteDim
   push_cast at this
   linear_combination -this
 
-
 variable [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- The norm `N_{L/K} : Lˣ → Kˣ` of a finite extension of local fields is continuous. -/
@@ -207,7 +207,6 @@ theorem continuous_units_map_norm (L : Type) [Field L] [ValuativeRel L] [Topolog
   rw [ContinuousAt, Units.isEmbedding_val₀.isInducing.tendsto_nhds_iff]
   have := hN.tendsto.comp (Units.continuous_val.tendsto (1 : Lˣ))
   simpa [Function.comp_def] using this
-
 
 /-- **Reduction to prime index.** If, over every local field `F`, every open subgroup of prime
 index of `Fˣ` contains a norm subgroup, then every open subgroup of finite index of `Kˣ` contains

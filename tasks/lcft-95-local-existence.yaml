@@ -5,6 +5,7 @@ status: open
 priority: default
 depends_on:
   - lcft-91-finite-local-reciprocity
+  - lcft-96-artin-schreier
 summary: >
   Expand thm:local-existence (every open subgroup of finite index of Kˣ contains a norm group
   N_{L/K}(Lˣ)) into its own blueprint sub-graph, then ratchet down its sorry. It is the last hole
@@ -93,3 +94,68 @@ description: |
 notes: |
   Filed by lcft-94 (2026-11-01) when it reduced thm:universal-norms-trivial to this node: census
   2 -> 1, and this node's `sorry` is the only one left in the repository. No worker session yet.
+  Worker session (2026-11-01, on main 60a46f4). Steps (a) and (b) of the plan are done, except the
+  Artin–Schreier step. Status stays OPEN, waiting on lcft-96-artin-schreier (filed this session,
+  added to depends_on). The signature of exists_range_units_map_norm_le is untouched.
+  Census 1 -> 6 (anchored scaffold) -> 1; baseline 1. The one hole is now the much narrower
+  LocalField.containsNormSubgroup_of_index_eq_charP (characteristic p, open subgroups of index p).
+  Blueprint: new section "The local existence theorem" (sec:local-existence, chap:deliverables),
+  14 new nodes. thm:local-existence's proof env is rewritten to use them. The PDF builds (latexmk,
+  30 pages) with no undefined reference. New modules, wired into the root aggregator and imported
+  by Reciprocity: Existence/NormSubgroup.lean, Existence/Kummer.lean. Proved and axiom-clean
+  (#print axioms = [propext, Classical.choice, Quot.sound]; \leanok on statement and proof):
+  - def:contains-norm-subgroup: ContainsNormSubgroup H := ∃ finite separable L / K (L : Type)
+    with N_{L/K}(Lˣ) ≤ H; .mono, .top.
+  - thm:contains-norm-subgroup-galois: ContainsNormSubgroup.exists_intermediateField. Embed L into
+    Kˢᵉᵖ (IsSepClosed.lift), take IntermediateField.normalClosure (IsGalois by
+    IsGalois.normalClosure_of_isSeparable), and use Algebra.norm_norm.
+  - thm:contains-norm-subgroup-base-change: ContainsNormSubgroup.of_comap_norm (Algebra.norm_norm).
+  - thm:norm-continuous: continuous_units_map_norm, via exists_norm_one_add_mul_eq. If u has an
+    integral minimal polynomial, then N(1 + c u) ≡ 1 mod c, because in the power basis of K⟮u⟯
+    multiplication by 1 + c u has matrix 1 + c·(companion matrix); reduce the det mod c. Integrality
+    of minpoly comes from exists_spectralNorm_of_finite. Then continuity at 1 follows with
+    IsValuativeTopology.hasBasis_nhds', Units.isEmbedding_val₀ and continuous_of_continuousAt_one.
+  - thm:local-existence-prime-reduction: containsNormSubgroup_of_forall_index_prime. Strong
+    induction on [Kˣ : H]. Cauchy in Kˣ/H gives H < H₁ with [H₁ : H] = ℓ prime. Induction gives L
+    with N(L) ≤ H₁. H' = N_{L/K}⁻¹(H) is open, and its index divides ℓ (index_ker of
+    Lˣ → H₁/H). Then either N(L) ≤ H, or apply the hypothesis to L and use base change.
+  - thm:units-pow-hensel: exists_forall_exists_pow_eq, plus the general
+    IsAdicComplete.exists_eq_add_mul_eval. If c ∈ I then y = t + c h(y) has a solution, by
+    iteration plus IsPrecomplete/IsHausdorff. This is a Hensel lemma that does not need a monic
+    polynomial; Mathlib's HenselianRing needs monic. With c = nπ and u = 1 + n²πs,
+    (1 + cY)ⁿ = 1 + ncY + c²h(Y), and y = s - πh(y) gives (1 + cy)ⁿ = u.
+  - thm:pow-subgroup-finite-index: finiteIndex_range_powMonoidHom. Kˣⁿ contains the kernel of
+    Kˣ → ℤ/n × (𝒪/𝓂ᵐ)ˣ, y ↦ (v(y), yπ^{-v(y)}).
+  - thm:kummer-extension: exists_isGalois_forall_exists_pow_eq. The splitting field of ∏(Xⁿ - a)
+    over representatives of Kˣ/Kˣⁿ is separable, by separable_prod' with pairwise coprime factors.
+  - thm:kummer-counting: IsGalois.ker_le_range_powMonoidHom. Kummer characters
+    σ ↦ σ(ⁿ√a)/ⁿ√a give an injection Kˣ/Kˣⁿ ↪ Hom(Kˣ/(ker r · Kˣⁿ), Lˣ). Then
+    CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity and Subgroup.eq_of_index_dvd_index.
+  - thm:kummer-norm-subgroup: containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity, with
+    r = normResidueMulEquiv ∘ mk.
+  - thm:pow-contains-norm-subgroup: containsNormSubgroup_range_powMonoidHom, via CyclotomicField n K
+    (a local field by isNonarchimedeanLocalField_of_finite) and base change.
+  - thm:local-existence-char-zero (new): exists_range_units_map_norm_le_of_charZero. In
+    characteristic 0, H ⊇ Kˣⁿ with n = [Kˣ : H] ≠ 0 in K. So the existence theorem is fully proved
+    for p-adic fields (no openness needed).
+  Proved but NOT axiom-clean (they rest on the Artin–Schreier hole, so no \leanok):
+  thm:local-existence-prime (containsNormSubgroup_of_index_prime: ℓ = 0 in K ⇒ CharP K ℓ ⇒ AS step;
+  otherwise Kˣ^ℓ ≤ H by pow_index_mem) and thm:local-existence (exists_range_units_map_norm_le =
+  prime reduction + prime case + Galois closure).
+  REMAINING SORRY (1): LocalField.containsNormSubgroup_of_index_eq_charP
+  (thm:artin-schreier-norm-subgroup, Reciprocity.lean). Obstruction: it needs Artin–Schreier
+  theory, which Mathlib does not have (its KummerExtension docstring lists it as a TODO). It also
+  needs either Schmid's formula [a, b) = Tr Res(a db/b) (residues of differentials, K ≅ k((t))) or
+  a conductor-counting argument (conductor bound for K(℘⁻¹a), dimension counts of the unit and
+  additive filtrations). This is a sub-graph-sized project. It is split out as
+  lcft-96-artin-schreier, with the route and protocol there.
+  To close this task once lcft-96 lands: check #print axioms on containsNormSubgroup_of_index_prime
+  and exists_range_units_map_norm_le, add \leanok to thm:local-existence-prime and
+  thm:local-existence (statement and proof), then certify lcft-94's thm:universal-norms-trivial.
+  No new debt: no set_option, erw, change/convert, show-as-change or respectTransparency; dashboard
+  strict 0, soft 20 (unchanged).
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS, exit 0 (on 8ea5818). Build green
+  (5166 jobs); census 1 <= baseline 1; dashboard fresh, census agrees (1); aggregator OK; AXIOM SWEEP
+  PASS (804 decls, 5 use sorryAx: the AS hole, containsNormSubgroup_of_index_prime,
+  exists_range_units_map_norm_le and lcft-94's two consumers); anchoring and naming OK; 1
+  own-module notice (that sorry, Reciprocity.lean:904).
