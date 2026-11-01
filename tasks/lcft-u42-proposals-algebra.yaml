@@ -201,3 +201,10 @@ notes: |
   u14, u20, u31 merged since the base): clean, no conflicted path; main's four blocks are still
   the originals. No PR opened, nothing pushed; every owned entry's Status reads "Not opened".
   Status complete: every owned entry is in the template shape with Verified filled in.
+  Addendum (same session). M6_filectx.lean reproduces Teichmuller.lean's own file-level
+  `variable {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R] {I : Ideal R} [CharP (R ⧸ I) p]` (L25)
+  and an empty `namespace Perfection`, then the proposed section: `#check` shows both theorems
+  with no `Fact`/`CharP` hypothesis, exactly the statements of the entry. The gate was re-run on
+  the final commit 9e93cac (`/tmp/lcft-u42-gate2.log`): LOCAL-CFT GATE PASS, same figures (5168
+  jobs; census 0 <= 0; dashboard fresh; AXIOM SWEEP PASS, 924 decls, 0 sorryAx; anchoring and
+  naming OK; 0 linter notices). /tmp/lcft-u42/README.txt says how to re-run every scratch.
