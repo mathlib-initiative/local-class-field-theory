@@ -36,25 +36,23 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-u0-upstream-prep revision 1 re-review, of
-`8ccb064`. The branch is `main@c37a384` plus three commits: `cabbed4` (22 new task files
-`tasks/lcft-u10..u44-*.yaml`, the lcft-u0 notes), `fd6b48e` (the ledger commit of the first
-review) and `8ccb064` (revision 1: 17 task files, the lcft-u0 notes and 16 generated tasks). The
-revision changes no Lean, blueprint, dashboard, baseline, script or ledger file. The reviewer
-re-ran the full gate on `8ccb064` (`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build
-warnings in `CFT/`; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; 0 own-module
-notices) and regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free
-since lcft-96). Soft 20 = 20; strict 0. The site↔key audit (the generator's `RE_CHANGE` +
-`nearest_decl` + `load_annotations`) on `8ccb064`: 20 soft sites under 15 keys, no unannotated
-site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
-was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. This review appends
-to the note of each of the 12 removable keys its measured minimised seam row (taken by the
-lcft-u0 revision 1 worker; the reviewer reproduced seven of the eleven Prop-typed rows), corrects
-the crossing named for `FiniteField.tateTrivial_units` (the paragraph after the table), syncs the
-Part II oracle bullet with the Track A tasks, records a first measured seam on one of this repo's
-own definitions (Part I §1, Part II; not counted by the scanner), and updates the Part IV
-base-field unit API follow-up (anchoring constraint; filed as lcft-u35). Unscanned items are
-unchanged.*
+*Last synced: 2026-11-01 by the reviewer at the lcft-u15-soft-units-cohomology review, of
+`9eed5f2`. The branch is `main@3be5401` plus three worker commits: `3c971ec` (the Lean change:
+the five soft sites of `UnitsCohomology/Basic.lean` retired by named-lemma rewrites, seven new
+sorry-free API lemmas, `dashboard/SUMMARY.md` regenerated, the two `UnitsCohomology.Basic` keys
+deleted from `annotations.json`), `49e4e38` (task notes) and `9eed5f2` (task status). No
+blueprint, baseline, script or ledger change. The reviewer re-ran the full gate on `9eed5f2`
+(`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build warnings in `CFT/`; `AXIOM SWEEP PASS —
+933 project decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard:
+byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96). **Soft 20 → 15**; strict 0.
+The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on
+`9eed5f2`: 15 soft sites under 13 keys, no unannotated site, no orphan key, 3 `removable:false`
+keys covering 4 sites, no strict site. Every row below was re-checked against the regenerated
+`SUMMARY.md`; modules scanned: 22. This review records the first Track A retirement, measured by
+the seam checker before and after (the reviewer re-took every row on a scratch tree at `main` and
+on `9eed5f2`; Part III entry), adds its patterns and a caveat on what an `rfl` lemma's row
+measures to Part II (*Soft debt*), and lists two Mathlib candidates for lcft-u41/u44 (end of
+Part IV). Unscanned items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -67,7 +65,7 @@ unchanged.*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 20 | 8 | InvariantMap.Order 5 · InvariantMap.Unramified 1 · UnitsCohomology.Basic 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 15 | 7 | InvariantMap.Order 5 · Foundations.Layers 3 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · InvariantMap.Unramified 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
 
 **Re-classified at the lcft-u0 review (`cabbed4`).** The Track A tasks (lcft-u10..u17) retire a
 soft site only through a named lemma, and treat a term that typechecks only because unification
@@ -90,6 +88,11 @@ re-reads the recorded replacements in the list below accordingly:
   through `Subrepresentation.subquotient_apply_mk`),
   `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (lcft-u16),
   `exists_isSplittingField_finrank_eq` (lcft-u17).
+- *Retired at lcft-u15 (`3c971ec`; reviewer-measured at `9eed5f2`):* the two
+  `UnitsCohomology.Basic` keys of the relocation list (5 of its 10 sites). Not by the recorded
+  relocations: by `rw` with named `_apply`/`coe_…` lemmas at the definitions, and no constant a
+  `change` unfolded is left in the after-row of its declaration (Part III, lcft-u15 entry). The
+  relocation list now holds 5 sites under 4 keys.
 
 Each key's `annotations.json` note now ends with this verdict and its owning task. The
 "reviewer-verified" wording in the items below is kept as the record of what compiled.
@@ -111,15 +114,37 @@ note now carries its row. Two readings change:
   constant of the rows belongs to those steps. So the rows show no default-transparency crossing
   at either `change`, and their retirements need only an after-row that gains no constant.
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
-all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
-the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
-audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
+**Open debt items (`module::marker::decl`):** strict: none. Soft: fifteen sites under thirteen
+keys, all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key
+against the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran
+the same audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
 (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
-`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0) and `8ccb064` (lcft-u0 revision 1).
-All runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
-first:
+`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1) and
+`9eed5f2` (lcft-u15). All runs got the same result. The most recently retired items (lcft-u15,
+lcft-93, lcft-72, lcft-91) are listed first:
+- *Retired (lcft-u15, `3c971ec`; reviewer-measured at `9eed5f2`):*
+  `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
+  (3 sites, lcft-35) and `…::IsUnramified.norm_units_surjective` (2 sites, lcft-37). Retired by
+  named-lemma rewrites, not by the recorded relocations (the items further down keep those as the
+  record):
+  - kernel and residue action: `rw [h.unitsFiltrationGradedSuccHom_apply, …]`, a new `rfl` lemma
+    stated at the goal's instance path (`Submodule.module`) with right-hand side
+    `(Rep.ofAlgebraAutAddEquiv _ _).symm (h.unitsFiltrationGradedSuccFun K L i x)`, then
+    `AddEquiv.map_eq_zero_iff` / `EquivLike.apply_eq_iff_eq` and the existing lemmas;
+  - action: `rw [Subrepresentation.coe_toRepresentation_apply, coe_toMul_integerUnitsRep_ρ_apply,
+    …]` (two new `rfl` lemmas);
+  - `hv`: Mathlib's `Rep.ofMulDistribMulAction_ρ_apply_apply`, `Units.coe_smul`, `Units.coe_map`,
+    `smul_algebraMap`;
+  - `change … at hw'`: `coe_toMul_integerUnitsRep_norm` (from Mathlib's
+    `Representation.norm_ofMulDistribMulAction_eq`) and `coe_integer_smul`, after the proof moved
+    from `Rep.res ⊤.subtype` to the full group through CFT_clean's
+    `TateCohomology.tateCohomologyResTopIso`.
+  Minimised seam rows, reviewer-reproduced before (scratch tree at `main@3be5401`) and after
+  (`9eed5f2`): `unitsFiltrationGradedSuccIso._proof_2` 6 → 1 needs, `._proof_3` 21 → 1,
+  `norm_units_surjective` 26 → 4. What is left is `Rep.ofMulDistribMulAction` (Mathlib's carrier,
+  in the base of every row of the module) and, in `norm_units_surjective`, three more base
+  constants; none is a constant the `change`s unfolded. Both keys deleted.
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
   (1 site each, added in `8a64d3c`). The reviewer-verified fixes were applied verbatim: in
@@ -182,10 +207,12 @@ Its revision retired four of them (the first two items below); one is left open:
   `((hcardL.trans_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hdvd)).trans_eq hcardM.symm)` is passed
   directly (`exact` unifies the two carriers at default transparency). Annotation key deleted.
 
-The fourteen outside `InvariantMap.Order` (ten keys: lcft-37's two
+The fourteen outside `InvariantMap.Order` when this list was written (ten keys: lcft-37's two
 and lcft-35's three `UnitsCohomology.Basic` sites plus the nine inherited from `main` under eight
-keys) are all removable, each with a reviewer-verified replacement:
-- `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`
+keys; ten sites under nine keys since lcft-u15) are all removable, each with a reviewer-verified
+replacement (several are relocations: see the lcft-u0 paragraph above):
+- *Retired at lcft-u15 (`3c971ec`) by named lemmas, not by the relocation recorded here:*
+  `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.norm_units_surjective`
   (lcft-37, `0737f65`; 2 sites). **Reviewer-verified removable** (scratch copy, `lake env lean`
   with the lakefile options, no warnings, proof still axiom-clean):
   - `hv`: `change σ.1 (algebraMap K L ↑↑u) = algebraMap K L ↑↑u` only unfolds the restricted
@@ -205,8 +232,9 @@ keys) are all removable, each with a reviewer-verified replacement:
   Re-verified by the reviewer on the merged tree `8584d58` (scratch copy, `lake env lean` with the
   lakefile options: no errors, no warnings, `#print axioms` = `[propext, Classical.choice,
   Quot.sound]`). In `hv` the whole `refine key _ _ ?_; change …; exact …` collapses to the single
-  line `exact key _ _ (σ.1.commutes ((u : 𝒪[K]) : K))`. Open as a worker follow-up.
-- `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
+  line `exact key _ _ (σ.1.commutes ((u : 𝒪[K]) : K))`. Retired at lcft-u15 (above).
+- *Retired at lcft-u15 (`3c971ec`) by named lemmas, not by the relocations recorded here:*
+  `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
   (lcft-35, `2ce2add`; 3 sites). They are the kernel, action and residue-action goals of
   `subquotientEquivOfSurjective`. Each `change` restates `unitsFiltrationGradedSuccHom … x` as
   `unitsFiltrationGradedSuccFun … x`, or the subrepresentation action as `σ • ↑x`. A plain `rw`
@@ -224,7 +252,10 @@ keys) are all removable, each with a reviewer-verified replacement:
     only moves the defeq into `exact`. The real fix is a `rfl` lemma for the action of
     `integerUnitsRep`/`Subrepresentation.toRepresentation` on the coerced unit.
 
-  Open as a worker follow-up.
+  Retired at lcft-u15 (above). The diagnosis in this item was wrong: `Int.instSemiring` and
+  `CommRing.toCommSemiring.toSemiring` are defeq at instances transparency (measured by the
+  lcft-u15 worker); the mismatch is the domain module, `AddCommGroup.toIntModule` against
+  `Submodule.module` (Part II, *Soft debt*).
 - `LocalClassFieldTheory.Unramified.Basic::convert::frobenius_restrict` (lcft-24, `a16597c`). The
   closing `convert h using 1` turns the goal `⟨algebraMap M N ↑(τ • x - x ^ q ^ f), _⟩ ∈ 𝓂[N]`
   into `h : Frob_{N/L} • ⟨algebraMap M N x, _⟩ - ⟨…⟩ ^ q ^ f ∈ 𝓂[N]`, leaving the element
@@ -1265,6 +1296,70 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   difficulty lies:** no census exists. Seamcheck needs an "ours" set for this repo's modules (or a
   post-filter on `needs_modules`), and its NOT-CAPTURED rows must be settled one by one. Not filed:
   such a census is outside lcft-u0's Tracks A–D (an operator decision).
+- **Named-lemma retirements that measured clean: the lcft-u15 patterns (`3c971ec`; every row
+  reviewer-reproduced at `9eed5f2`).** Five `change`s in `UnitsCohomology/Basic.lean` were retired,
+  each by `rw` with a named lemma, and no constant a `change` unfolded is left in the after-row of
+  its declaration. Try the patterns in this order:
+  - *Instance-path mismatch: state the `_apply` lemma at the goal's path.* The obligations of
+    `Subrepresentation.subquotientEquivOfSurjective` (generic `[CommRing A]`) apply `φ` along
+    `Submodule.module`. `unitsFiltrationGradedSuccHom := (AddMonoidHom.mk' …).toIntLinearMap`
+    carries `AddCommGroup.toIntModule ↥p` instead (`toIntLinearMap` is hard-wired to it, CFT_clean
+    §16). The two agree only by unfolding, so an `_apply` lemma at instance search's path does not
+    `rw`. The lcft-35 note blamed `Int.instSemiring` vs `CommRing.toCommSemiring.toSemiring`; those
+    are defeq at instances transparency (measured by the lcft-u15 worker), so read the instance
+    arguments of both sides before naming the mismatch. Fix: state the lemma as
+    `@DFunLike.coe (@LinearMap ℤ ℤ _ _ (RingHom.id ℤ) ↥p W _ _ (Submodule.module _) _) _ _ _ f x
+    = … := rfl`, with a docstring that says why. Its row needs only `Rep.ofMulDistribMulAction`, so
+    the diamond itself resolves at `.implicit` once the carrier unfolds. The pinned type of the
+    hom could not change (alternatives measured and dropped: `restrictScalars ℤ` does not elaborate;
+    a hand-written `LinearMap.mk` changes how the iso is built).
+  - *Carrier mismatch after the rewrite: a `Rep.toAdditive`-style equivalence.* With the RHS in `S`
+    and the `Eq`/`0` still at the carrier `↑(Rep.ofAlgebraAut R S)`,
+    `Ideal.Quotient.eq_zero_iff_mem` does not fire. Mathlib's fix for `Rep.ofMulDistribMulAction`
+    is `Rep.toAdditive := AddEquiv.refl _`. The analogue
+    `Rep.ofAlgebraAutAddEquiv R S : Rep.ofAlgebraAut R S ≃+ S` makes the RHS `e.symm (f x)`, and
+    `AddEquiv.map_eq_zero_iff`, `EquivLike.apply_eq_iff_eq` or `AddEquiv.symm_apply_eq` then move
+    the equation into `S`.
+  - *Action restatements: `rfl` `coe_…_apply` lemmas on the coerced element.*
+    `Subrepresentation.coe_toRepresentation_apply` (Mathlib has only the `↔` forms
+    `toRepresentation_apply_mk`/`_coe`), `coe_toMul_integerUnitsRep_ρ_apply`,
+    `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`, `coe_integer_smul` (under a binder, use it in
+    `simp only`). For the norm, `coe_toMul_integerUnitsRep_norm`, from Mathlib's
+    `Representation.norm_ofMulDistribMulAction_eq`. lcft-u12's `FiniteField.tateTrivial_units`
+    restates the same norm and action maps on `Additive ℓˣ`, so the same lemmas are the first to try
+    there.
+  - *A restriction to `⊤` is a carrier to drop, not to cross.* `norm_units_surjective` worked on
+    `Rep.res (⊤ : Subgroup G).subtype A`. CFT_clean's `TateCohomology.tateCohomologyResTopIso`
+    moves the vanishing to `A`, and `Subgroup.topEquiv`, `Submonoid.topEquiv`, `MulEquiv.symm` and
+    `Subgroup.subtype` leave the row. That iso is stated under `[Finite G]`, so its `Fintype` is
+    `Fintype.ofFinite`: pin `let : Fintype Gal(L/K) := Fintype.ofFinite _` and reconcile it at the
+    end with the global `AlgEquiv.fintype` of `Algebra.norm_eq_prod_automorphisms` by `congr 2;
+    exact Subsingleton.elim _ _`. The norm lemma takes a `[Fintype Gal(L/K)]` binder for that
+    reason.
+  - *`obtain ⟨w, hw⟩ := h` on `LinearMap.range` membership unfolds `LinearMap.range`*
+    (`Submodule.copy` and `Set.range` in the row). `obtain ⟨w, hw⟩ := LinearMap.mem_range.1 h` does
+    not.
+  - *Measuring a `def`'s obligations.* A `def` has no row, but its tactic obligations are the
+    Prop-typed `_proof_i` auxiliaries. Run seamprobe's template with the driver's `internalName`
+    skip replaced by the restriction to the requested suffixes (about ten lines around
+    `seamcheck.render_template`; print each `_proof_i`'s type first to see which goal it holds).
+    The rows are as good as any other: the reviewer reproduced all three, before and after.
+  - **Caveat: what an `rfl` lemma's row measures.** seamcheck's `strict` re-checks the application
+    nodes of the stored proof term. It never compares that term's type with the declared
+    statement (the kernel does, at full transparency). So an `rfl` lemma's row measures only the
+    left-hand side of its statement, here the `ARG … ≠ Additive …` crossing of
+    `Rep.ofMulDistribMulAction`, and never the unfolding the lemma records.
+    `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` rows OK although its `rfl` unfolds
+    `Rep.ofAlgebraAutAddEquiv` and `Rep.ofAlgebraAut`. Any crossing moved into an `rfl` lemma
+    therefore "measures clean", and the after-rows above say nothing about one. What makes such a
+    move honest is the bar of the first bullet, checked by reading: a named lemma beside the
+    definition (or, for a Mathlib definition, the API lemma Mathlib lacks) that states that
+    definition's own unfolding and is used by `rw`. An `rfl` lemma that packages an unrelated defeq
+    to dodge a row is a relocation the checker cannot see. The lcft-u15 lemmas each state one
+    definition's unfolding (`unitsFiltrationGradedSuccHom`, `integerUnitsRep`,
+    `integerMulSemiringAction`, `Subrepresentation.toRepresentation`, `Rep.ofAlgebraAut` with its
+    carrier equivalence). The instance-path diamond of the first bullet is in the left-hand side,
+    where it is measured.
 - **Unfolding a `codRestrict`/`ofBijective` equivalence in a *later* proof: write the `rfl`
   `coe_…_apply` lemma, don't `change` (lcft-41).** `invUnramified_galoisUnitsMap` needs both sides
   of `↑(invUnramified … x)` as the composite `H2TrivialIntAddEquiv (v_* x) (ofMul Frob)`. A
@@ -11314,6 +11409,157 @@ or ledger change, and every added line has at most 100 characters.
 
 ---
 
+### 2026-11-01 — task lcft-u15-soft-units-cohomology (review of `9eed5f2`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `3be5401..9eed5f2`, three worker commits:
+- `3c971ec`: the Lean change, `dashboard/SUMMARY.md` and `dashboard/annotations.json`;
+- `49e4e38`: task notes;
+- `9eed5f2`: `status: complete`.
+
+`git diff --numstat`: `UnitsCohomology/Basic.lean` +93/−37, `Unramified/Basic.lean` +5/−0,
+`SUMMARY.md` +2/−3, `annotations.json` +0/−18 (the two `UnitsCohomology.Basic` keys), task file
++186/−1. No blueprint, baseline, script or ledger change. Every Lean line has at most 100
+characters. This is the first Track A task (lcft-u10..u17) to reach review.
+
+**Gate.** Re-run in full on `9eed5f2`: `LOCAL-CFT GATE PASS`, exit 0.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the two other `warning:` lines are
+  lake's "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0; the dashboard is fresh and agrees; `SUMMARY.md` is byte-identical after
+  regeneration; the aggregator is OK.
+- `AXIOM SWEEP PASS — 933 project decls scanned, 0 use sorryAx` (924 at `8ccb064`: the seven new
+  declarations, and the two private `_simp_1_*` auxiliaries that the `simp only [← …]` of
+  `coe_toMul_integerUnitsRep_norm` generates; measured by a constant diff of the two modules).
+  Anchoring and naming OK; 0 own-module notices.
+- `#lint in LocalClassFieldTheory`: "Found 3 errors in 441 declarations (plus 492 automatically
+  generated ones)", the same three `unusedArguments` as at lcft-u0 (lcft-u31). 434 → 441.
+
+**What changed.** Five soft sites under two keys, retired by named-lemma rewrites; seven new
+sorry-free declarations, each with a docstring and a `-- blueprint:` comment (370 → 377 lines):
+- beside `integerUnitsRep`: `coe_toMul_integerUnitsRep_ρ_apply` (`rfl`) and
+  `coe_toMul_integerUnitsRep_norm` (from Mathlib's `Representation.norm_ofMulDistribMulAction_eq`);
+- beside `unitsFiltrationGradedSuccHom`: `IsUnramified.unitsFiltrationGradedSuccHom_apply` (`rfl`,
+  stated at the `Submodule.module` path), and above it `Rep.ofAlgebraAutAddEquiv`
+  (`AddEquiv.refl _`, the analogue of Mathlib's `Rep.toAdditive`) and
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (`rfl`);
+- above `unitsFiltrationGradedSuccIso`: `Subrepresentation.coe_toRepresentation_apply` (`rfl`);
+- in `Unramified/Basic.lean`, beside `integerMulSemiringAction`: `coe_integer_smul` (`rfl`).
+
+`norm_units_surjective` now works over the full group (CFT_clean's
+`TateCohomology.tateCohomologyResTopIso` instead of `Rep.res (⊤ : Subgroup _).subtype`), and
+`obtain`s its norm preimage through `LinearMap.mem_range`. The surjectivity obligation `_proof_1`
+of `unitsFiltrationGradedSuccIso`, not a site, uses the new lemmas too. No signature changed.
+
+**Seam evidence, reviewer-reproduced.** Every row is minimised, `captured`, `default-ok`, and was
+taken one Lean job at a time. The before-rows come from a scratch tree at `/tmp` (the worktree's
+build with the two Lean files of `main@3be5401`, rebuilt), the after-rows from `9eed5f2`. The
+`_proof_i` rows use the `internalName`-lifted template (Part II, *Soft debt*); each auxiliary was
+identified by printing its type: `_proof_1` surjectivity, `_proof_2` kernel, `_proof_3` action.
+
+| declaration | sites | before | after |
+|---|---|---|---|
+| `unitsFiltrationGradedSuccIso._proof_2` | (a) | 6: `Rep.ofMulDistribMulAction`, `AddMonoidHom.mk'`, `Rep.ofDistribMulAction`, `AddMonoidHom.toIntLinearMap`, `unitsFiltrationGradedSuccHom`, `Rep.ofAlgebraAut` | 1: `Rep.ofMulDistribMulAction` |
+| `unitsFiltrationGradedSuccIso._proof_3` | (b), (c) | 21 (the subrepresentation, `ofMulDistribMulAction` and `ofDistribMulAction` action constants, and those of (a)) | 1: `Rep.ofMulDistribMulAction` |
+| `unitsFiltrationGradedSuccIso._proof_1` | none | 10 | 5: `Units.copy`, `Additive`, `Rep.ofMulDistribMulAction`, `IsUnit.unit`, `Function.Surjective` |
+| `norm_units_surjective` | (d), (e) | 26 (the lcft-u0 row, same list) | 4: `Additive`, `Representation.invariants`, `Rep.ofMulDistribMulAction`, `Function.Injective` |
+| `unitsFiltrationGradedSuccHom_apply`, `coe_toMul_integerUnitsRep_ρ_apply`, `coe_toMul_integerUnitsRep_norm` | new | — | 1 each: `Rep.ofMulDistribMulAction` |
+| `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`, `Subrepresentation.coe_toRepresentation_apply`, `coe_integer_smul` | new | — | OK |
+
+The worker's per-site constant sets (i), measured by sorry isolation in a scratch copy, are each
+disjoint from the after-row of their declaration. What remains is base: `Rep.ofMulDistribMulAction`
+is Mathlib's plain carrier definition, crossed by every statement here that applies
+`Additive.toMul` to an element of `integerUnitsRep K L` (Mathlib's own
+`Rep.ofMulDistribMulAction_ρ_apply_apply` crosses it too). The other three constants of
+`norm_units_surjective` belong to its `key` and `intro σ` steps (base, not sites). Module overview
+(`seamcheck.py --repo . --jobs 1 --cache none --upstream superset`, 9 s each): before `completed:
+true`, checked 34, ok 10, fail 24; after `completed: true`, checked 39, ok 12, fail 27; both
+`not_captured: 0`. The only changed row is `norm_units_surjective` (superset 58 → 43, 15 removed,
+none added), plus the six new theorems. All of it matches the worker's notes exactly.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. `unitsFiltrationGradedSuccIso` and `norm_units_surjective` keep
+  their signatures, and no `\lean{}` list or node prose changed. Each new lemma states what its
+  docstring says, and none is anchored in a `\lean{}` list (sorry-free helpers). `\uses`: an
+  independent textual closure of `content.tex` puts `def:integer-units-rep` and
+  `thm:integer-isInvariant` in the closures of both `thm:units-filtration-graded` and
+  `thm:norm-units-surjective`, so every project constant the two proofs now use (the new helpers,
+  `integer_smulCommClass` through `smul_algebraMap`) is reachable. No edge needed. The two
+  `coe_toMul_integerUnitsRep_*` helpers, commented `def:integer-units-rep`, use
+  `integerMulSemiringAction` (`thm:integer-isInvariant`). They are two more carriers of the
+  pre-existing missing pair `def:integer-units-rep → thm:integer-isInvariant` (row 1 of the
+  Part IV `\uses` table; lcft-u20), not a new pair.
+- Stack: PASS. No statement involves cohomology. The proof swaps `Rep.res ⊤` for CFT_clean's
+  `TateCohomology.tateCohomologyResTopIso` and keeps `ContinuousCohomology.tateCohomologyZeroIso`.
+- Copying: PASS. Small project-specific API lemmas and rewrite chains; nothing from
+  kbuzzard/ClassFieldTheory, no Lubin–Tate.
+- Genuineness: PASS. `#print axioms` on all seven new declarations and on
+  `unitsFiltrationGradedSuccIso`, `norm_units_surjective`, `tateTrivial_integerUnits`,
+  `groupCohomologyUnitsIso`: `[propext, Classical.choice, Quot.sound]` or a subset. Honest
+  retirement: each site now holds by `rw` with a named lemma (the task's bar), and the rows show
+  that the crossings went rather than moved. The `rfl` lemmas carry their definitions' own
+  unfolding, which seamcheck does not see by design. The reviewer read each one against that bar
+  (Part II, *Soft debt*, the caveat bullet): each states one definition's unfolding, beside it or,
+  for Mathlib's definitions, as the API lemma Mathlib lacks.
+- Quality: PASS. Named-lemma `rw` chains, no marker of any kind, docstrings on every new
+  declaration, helpers placed beside their definitions or above their first user. The explicit
+  `@DFunLike.coe (@LinearMap … (Submodule.module _) _)` statement is unusual but is the task's
+  route 1, forced by the pinned type of the hom, and its docstring says why. Info only, not sent
+  back:
+  1. In the action obligation, the first `rw` chain ends with
+     `h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a)`, which leaves its hypothesis as the only
+     goal; the second `rw` closes it with no bullet or comment. A `have hσ : … := by rw […]`
+     passed to the lemma would read more directly.
+  2. `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` takes `(R S : Type*)` explicitly, although
+     `g : S ≃ₐ[R] S` determines them; Mathlib's `Rep.toAdditive` API uses implicit arguments.
+  3. `Subrepresentation.coe_toRepresentation_apply` and `coe_integer_smul` are natural
+     `@[simp]` (`norm_cast`) lemmas upstream (Part IV candidates); untagged here, which is the
+     safe choice inside this repo.
+  4. Three new `_root_` declarations in `UnitsCohomology/Basic.lean` (5 → 8; tree 35 → 38):
+     `Rep.ofAlgebraAutAddEquiv`, `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`,
+     `Subrepresentation.coe_toRepresentation_apply`. In the file's existing style; lcft-u37's
+     input (the worker flagged it).
+- Task file: `status: complete` is right; the notes record per site the constants, the
+  replacement, the rows, the measured alternatives and the dependents.
+- Debt ledger: updated and committed (the mirror, the open/retired lists, Part II, this entry,
+  Part IV candidates).
+
+**Annotation audit** (on `9eed5f2`): 15 soft sites under 13 keys, no unannotated site, no orphan
+key, 3 `removable:false` keys covering 4 sites, no strict site. The worker's deletion of the two
+`UnitsCohomology.Basic` keys is exactly the retired set. The reviewer changes no other key:
+lcft-u12 and lcft-u16 own their keys and may edit `annotations.json` concurrently, so the
+cross-references go in Part II instead. CFT_clean's ledger is unchanged since the last sync
+(`9e25e90e9`, mtime 2026-10-30 09:37), and its marker classes are the ones mirrored above.
+
+**For dependents and the merge.**
+- lcft-u35 and lcft-u32 edit `eq_zero_of_forall_mem_unitsFiltration` and
+  `exists_forall_sub_mem_unitsFiltration`, both untouched here. lcft-u16 edits two other
+  declarations of `Unramified/Basic.lean`, far from the five inserted lines (L60–64); the
+  annotation keys survive the line drift (`frobenius_restrict` L722 → L727,
+  `exists_pow_eq_self_sub_mem_of_isAdicComplete` L200 → L205).
+- lcft-u12: `FiniteField.tateTrivial_units` restates the norm and action maps on `Additive ℓˣ`.
+  Mathlib's `Representation.norm_ofMulDistribMulAction_eq` and
+  `Rep.ofMulDistribMulAction_ρ_apply_apply` are the named lemmas to try first (Part II).
+
+**Lessons** (folded into Part II, *Soft debt*).
+- Read the instance arguments of both sides before naming a mismatch: the recorded semiring-path
+  diagnosis was wrong, and the real one (domain module) has a direct fix.
+- An `_apply` lemma can be stated at the instance path of the goal, and a carrier
+  `AddEquiv.refl` makes it homogeneous so the next named lemma fires.
+- A `def`'s obligations are measurable: the `_proof_i` rows are ordinary Prop-typed rows once the
+  `internalName` skip is lifted for them.
+- An `rfl` lemma's row measures only its left-hand side. The after-rows prove that a crossing
+  went *or moved into a named lemma*, so the reviewer reads the `rfl` lemmas against the
+  beside-the-definition bar.
+
+**Debt added:** none (no marker; seven sorry-free helpers). **Removed:** soft 5 (2 keys:
+`UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso` ×3,
+`…::IsUnramified.norm_units_surjective` ×2). **Net delta vs `main@3be5401`:** strict 0 → 0, soft
+20 → 15 (files 8 → 7, keys 15 → 13). Unscanned: three `_root_` declarations added (lcft-u37's
+input). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 2 keys deleted (by the worker), 0
+added, 0 notes changed.
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -11763,4 +12009,29 @@ other Mathlib users, not a PR of one of our theorems.*
   added a call to `exists_openNormalSubgroup_coe_eq` and judged the step by its mathematics
   (Krull), not by the lemma's anchor (`thm:brauer-split`).
 - **Status.** Open, not requested. Filed in this ledger at the lcft-96 re-review. The reviewer
-  cannot create tasks, so the orchestrator should file the infrastructure task.
+  cannot create tasks, so the orchestrator should file the infrastructure task. *Update (lcft-u15
+  review, 2026-11-01):* filed as `lcft-u20-blueprint-uses-repair` by lcft-u0 (`cabbed4`); open.
+  lcft-u15 adds two carriers to row 1 of the table (`coe_toMul_integerUnitsRep_ρ_apply` and
+  `coe_toMul_integerUnitsRep_norm`, commented `def:integer-units-rep`, use
+  `integerMulSemiringAction`); the repair is unchanged (the edge
+  `def:integer-units-rep → thm:integer-isInvariant`).
+
+### Candidates from lcft-u15 (unnumbered; lcft-u41's sweep, lcft-u44 numbers them) *(proposed)*
+
+Both depend on Mathlib only (their statements mention no project or CFT_clean constant).
+- **`Subrepresentation.coe_toRepresentation_apply`.** In
+  `Mathlib/RepresentationTheory/Subrepresentation.lean`, beside `toRepresentation_apply_mk` and
+  `toRepresentation_apply_coe` (both `↔` forms):
+  `@[simp, norm_cast] lemma coe_toRepresentation_apply (ρ' : Subrepresentation ρ) (g : G)
+  (v : ρ'.toSubmodule) : (ρ'.toRepresentation g v : W) = ρ g v := rfl`. *Retires here:* the local
+  `_root_` copy in `UnitsCohomology/Basic.lean` (lcft-u15), used by the action obligation of
+  `IsUnramified.unitsFiltrationGradedSuccIso`.
+- **A carrier equivalence for `Rep.ofDistribMulAction`.** In
+  `Mathlib/RepresentationTheory/Rep/Basic.lean`, beside `Rep.toAdditive` (the same construction
+  for `ofMulDistribMulAction`): an `@[simps!]` equivalence `ofDistribMulAction k G A ≃+ A` (or
+  `≃ₗ[k]`) `:= AddEquiv.refl _`, with the `rfl` lemma
+  `(ofDistribMulAction k G A).ρ g (e.symm x) = e.symm (g • x)`. `Rep.ofAlgebraAut R S` is
+  `ofDistribMulAction ℤ (S ≃ₐ[R] S) S`, so it inherits both. The exact statement (`≃+` vs `≃ₗ[k]`,
+  name) is lcft-u41's to pin down. *Retires here:* `Rep.ofAlgebraAutAddEquiv` and
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (`UnitsCohomology/Basic.lean`, lcft-u15), whose
+  role is described in Part II, *Soft debt* (the carrier-equivalence pattern).
