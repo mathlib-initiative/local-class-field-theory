@@ -19,9 +19,10 @@ Let `K` be a field of characteristic `p` and `r : Kˣ → G_Kᵃᵇ` a homomorph
 reciprocity map). The **Artin–Schreier symbol** `[a, x) = χ_a(r(x)) ∈ 𝔽_p`
 (`LocalField.artinSchreierSymbol`), with `χ_a` the Artin–Schreier character, is additive in `a`
 and multiplicative in `x`. If `r` has dense image, `[a, ·)` is trivial only for `a ∈ ℘(K)`; if
-`r` kills the norms of the finite layers, then `[a, ·)` kills `N_{L/K}(Lˣ)` for `L = K(℘⁻¹ a)`,
-so `[a, a) = 0`, and on a local field `[a, x) = 0` as soon as `v(a (x - 1)) < 1`
-(`LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one`, the conductor bound).
+`r` kills the norms of the finite layers (`LocalField.KillsLayerNorms`), then `[a, ·)` kills
+`N_{L/K}(Lˣ)` for `L = K(℘⁻¹ a)`, so `[a, a) = 0`, and on a local field `[a, x) = 0` as soon as
+`v(a (x - 1)) < 1` (`LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one`, the
+conductor bound).
 
 `LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange` then shows, by counting
 (`LocalField.index_higherUnitGroup_sup_le` and `CommGroup.card_monoidHom_multiplicative_zmod_le`),
@@ -72,6 +73,17 @@ noncomputable def artinSchreierSymbol (a : K) : Kˣ →* Multiplicative (ZMod p)
 theorem artinSchreierSymbol_apply (a : K) (x : Kˣ) :
     artinSchreierSymbol p r a x = SeparableClosure.artinSchreierCharAb K p a (r x) :=
   rfl
+
+/-- `r : Kˣ → G_Kᵃᵇ` **kills the layer norms** if, for every open normal subgroup `U ≤ G_K`, the
+composite `Kˣ → G_Kᵃᵇ → (G_K/U)ᵃᵇ` kills the norms `N_{F_U/K}(F_Uˣ)` from the fixed field `F_U`
+of `U`. The local reciprocity map does
+(`LocalField.abelianizedProj_localReciprocityMap_eq_one_iff`). -/
+-- blueprint: def:artin-schreier-symbol
+def KillsLayerNorms : Prop :=
+  ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
+    x ∈ (Units.map (Algebra.norm K :
+      fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range →
+      profiniteAbelianization.abelianizedProj _ U (r x) = 1
 
 /-- The symbol is additive in `a`: `[a + b, ·) = [a, ·) + [b, ·)`. -/
 -- blueprint: thm:artin-schreier-symbol
@@ -124,11 +136,7 @@ theorem artinSchreierSymbol_eq_one_iff (hr : DenseRange r) (a : K) :
 Galois `L ⊆ Kˢᵉᵖ` containing the Artin–Schreier root of `a`: `χ_a` factors through
 `G_Kᵃᵇ → Gal(L/K)ᵃᵇ`. -/
 -- blueprint: thm:artin-schreier-symbol
-theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm
-    (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
-      x ∈ (Units.map (Algebra.norm K :
-        fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range →
-        profiniteAbelianization.abelianizedProj _ U (r x) = 1)
+theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm (hr : KillsLayerNorms r)
     {a : K} (L : IntermediateField K (SeparableClosure K)) [FiniteDimensional K L] [IsGalois K L]
     (hL : SeparableClosure.artinSchreierRoot K p a ∈ L) {x : Kˣ}
     (hx : x ∈ (Units.map (Algebra.norm K : L →* K)).range) :
@@ -160,12 +168,8 @@ theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm
 /-- If `r` kills the norms of the finite layers, then `[a, a) = 0` for `a ≠ 0`: if `a ∉ ℘(K)`,
 then `a = N_{L/K}(α)` for `L = K⟮α⟯`, `α` the Artin–Schreier root of `a`. -/
 -- blueprint: thm:artin-schreier-symbol
-theorem artinSchreierSymbol_apply_self
-    (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
-      x ∈ (Units.map (Algebra.norm K :
-        fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range →
-        profiniteAbelianization.abelianizedProj _ U (r x) = 1)
-    {a : K} (ha : a ≠ 0) : artinSchreierSymbol p r a (Units.mk0 a ha) = 1 := by
+theorem artinSchreierSymbol_apply_self (hr : KillsLayerNorms r) {a : K} (ha : a ≠ 0) :
+    artinSchreierSymbol p r a (Units.mk0 a ha) = 1 := by
   by_cases h : ∃ b : K, b ^ p - b = a
   · obtain ⟨b, hb⟩ := h
     rw [artinSchreierSymbol_eq_one_of_pow_sub_eq p r hb, MonoidHom.one_apply]
@@ -192,11 +196,7 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 `[a x, a x) = [a, a) = 0`. -/
 -- blueprint: thm:artin-schreier-symbol
 theorem artinSchreierSymbol_apply_eq_one_of_valuation_lt_one
-    (r : Kˣ →* profiniteAbelianization Gal(SeparableClosure K/K))
-    (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
-      x ∈ (Units.map (Algebra.norm K :
-        fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range →
-        profiniteAbelianization.abelianizedProj _ U (r x) = 1)
+    (r : Kˣ →* profiniteAbelianization Gal(SeparableClosure K/K)) (hr : KillsLayerNorms r)
     {a : K} {x : Kˣ} (h : valuation K (a * ((x : K) - 1)) < 1) :
     artinSchreierSymbol p r a x = 1 := by
   rcases eq_or_ne a 0 with rfl | ha
@@ -229,11 +229,8 @@ kernel of some `[a, ·)`, which contains the norm group of `K(℘⁻¹ a)`. -/
 -- blueprint: thm:artin-schreier-norm-subgroup-of-reciprocity
 theorem containsNormSubgroup_of_index_eq_charP_of_denseRange
     (r : Kˣ →* profiniteAbelianization Gal(SeparableClosure K/K)) (hrd : DenseRange r)
-    (hr : ∀ (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ),
-      x ∈ (Units.map (Algebra.norm K :
-        fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range →
-        profiniteAbelianization.abelianizedProj _ U (r x) = 1)
-    (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ)) (hp : H.index = p) : ContainsNormSubgroup H := by
+    (hr : KillsLayerNorms r) (H : Subgroup Kˣ) (hH : IsOpen (H : Set Kˣ)) (hp : H.index = p) :
+    ContainsNormSubgroup H := by
   classical
   -- `B = U_K^{(k+1)} Kˣᵖ ≤ H` for some `k`
   obtain ⟨k, hk⟩ := exists_higherUnitGroup_le K hH
@@ -258,10 +255,8 @@ theorem containsNormSubgroup_of_index_eq_charP_of_denseRange
               valuation K (uniformizerUnit K : K) ^ (k + 1) :=
             mul_le_mul' ((mem_poleSubgroup K).1 a.2) hx'
         _ = valuation K (uniformizerUnit K : K) := by
-          rw [← zpow_natCast, ← zpow_add₀ hγ0.ne']
-          push_cast
-          ring_nf
-          rw [zpow_one]
+          rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', show -(k : ℤ) + ((k + 1 : ℕ) : ℤ) = 1 by omega,
+            zpow_one]
         _ < 1 := valuation_uniformizerUnit_lt_one K
     · rintro _ ⟨y, rfl⟩
       rw [MonoidHom.mem_ker, powMonoidHom_apply, map_pow, hpow]

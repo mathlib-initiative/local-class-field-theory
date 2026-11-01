@@ -2143,6 +2143,7 @@ $\Nm_{K(\beta)/K}(\beta)=(-1)^p(-a)=a$, as $(-1)^p=-1$ in characteristic $p$.
   SeparableClosure.artinSchreierRoot_pow_sub,
   SeparableClosure.exists_castHom_eq_apply_artinSchreierRoot_sub,
   SeparableClosure.artinSchreierChar, SeparableClosure.castHom_artinSchreierChar,
+  SeparableClosure.artinSchreierChar_apply_eq_one_iff,
   SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar,
   SeparableClosure.isOpen_ker_artinSchreierChar, SeparableClosure.artinSchreierCharAb,
   SeparableClosure.artinSchreierCharAb_mk}
@@ -2152,16 +2153,16 @@ $\Nm_{K(\beta)/K}(\beta)=(-1)^p(-a)=a$, as $(-1)^p=-1$ in characteristic $p$.
 For $a\in K$ fix a root $\alpha_a\in\Ksep$ of the separable polynomial $X^p-X-a$. The
 \emph{Artin--Schreier character} is $\chi_a\colon\GK\to\mathbb F_p$,
 $\chi_a(\sigma)=\sigma(\alpha_a)-\alpha_a$ (an element of $\mathbb F_p$, as $\sigma(\alpha_a)$ is again a root);
-it is a homomorphism because $\GK$ fixes $\mathbb F_p$. Its kernel contains the fixing subgroup of
-every intermediate field containing $\alpha_a$; in particular it contains that of the finite
-extension $K(\alpha_a)$, so it is open, hence closed, and $\chi_a$ factors through the profinite
-abelianization $\GK^{\ab}=\GK/\overline{[\GK,\GK]}$.
+it is a homomorphism because $\GK$ fixes $\mathbb F_p$, and $\chi_a(\sigma)=0$ iff $\sigma$ fixes
+$\alpha_a$. So its kernel contains the fixing subgroup of every intermediate field containing
+$\alpha_a$; in particular it contains that of the finite extension $K(\alpha_a)$, so it is open,
+hence closed, and $\chi_a$ factors through the profinite abelianization
+$\GK^{\ab}=\GK/\overline{[\GK,\GK]}$.
 \end{definition}
 
 \begin{theorem}[Properties of the Artin--Schreier characters]
 \label{thm:artin-schreier-character}
-\lean{SeparableClosure.artinSchreierChar_add, SeparableClosure.artinSchreierChar_eq_one_iff,
-  SeparableClosure.artinSchreierChar_apply_eq_one_iff}
+\lean{SeparableClosure.artinSchreierChar_add, SeparableClosure.artinSchreierChar_eq_one_iff}
 \leanok
 \uses{def:artin-schreier-character}
 $\chi_{a+b}=\chi_a+\chi_b$, and $\chi_a=0$ iff $a\in\wp(K)$.
@@ -2184,8 +2185,7 @@ is fixed by $\GK$.
   LocalField.mem_artinSchreierRange, LocalField.valuation_uniformizerUnit_lt_one,
   LocalField.valuation_uniformizerUnit_pos,
   LocalField.valuation_lt_one_iff_le_valuation_uniformizerUnit,
-  LocalField.valuation_eq_zpow_addVal, LocalField.valuation_uniformizerUnit_pow_mul,
-  LocalField.valuation_one_add_eq_one, LocalField.one_add_ne_zero_of_valuation_lt_one}
+  LocalField.valuation_eq_zpow_addVal, LocalField.one_add_ne_zero_of_valuation_lt_one}
 \leanok
 \uses{def:local-field, thm:units-split, def:normalized-valuation, thm:addVal-surjective-ker}
 Let $K$ be a local field and $\pi$ the chosen uniformiser (Theorem~\ref{thm:units-split}). For
@@ -2269,12 +2269,15 @@ $A\to M^\times$ of $M=\Q^{\mathrm{sep}}$, which has exactly $|A|$ elements (Math
 
 \begin{definition}[Artin--Schreier symbol]
 \label{def:artin-schreier-symbol}
-\lean{LocalField.artinSchreierSymbol, LocalField.artinSchreierSymbol_apply}
+\lean{LocalField.artinSchreierSymbol, LocalField.artinSchreierSymbol_apply,
+  LocalField.KillsLayerNorms}
 \leanok
-\uses{def:artin-schreier-character}
+\uses{def:artin-schreier-character, def:galois-group}
 Let $K$ be a field of characteristic $p$ and $r\colon K^\times\to\GK^{\ab}$ a homomorphism. The
 \emph{Artin--Schreier symbol} is $[a,x)=\chi_a(r(x))\in\mathbb F_p$ for $a\in K$, $x\in K^\times$; it is a
-homomorphism in $x$.
+homomorphism in $x$. We say that $r$ \emph{kills the layer norms} if for every open normal
+$U\trianglelefteq\GK$, with fixed field $F_U$, the composite
+$K^\times\xrightarrow{r}\GK^{\ab}\to(\GK/U)^{\ab}$ kills $\Nm_{F_U/K}(F_U^\times)$.
 \end{definition}
 
 \begin{theorem}[Properties of the Artin--Schreier symbol]
@@ -2286,9 +2289,8 @@ homomorphism in $x$.
   LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one}
 \leanok
 \uses{def:artin-schreier-symbol, def:local-field}
-The symbol is additive in $a$, and $[\wp(b),\cdot)=0$. Suppose that $r$ has dense image and that for
-every open normal $U\trianglelefteq\GK$ the composite $K^\times\xrightarrow{r}\GK^{\ab}\to(\GK/U)^{\ab}$
-kills $\Nm_{F_U/K}(F_U^\times)$. Then:
+The symbol is additive in $a$, and $[\wp(b),\cdot)=0$. Suppose that $r$ has dense image and kills
+the layer norms (Definition~\ref{def:artin-schreier-symbol}). Then:
 \begin{enumerate}
   \item $[a,\cdot)=0$ iff $a\in\wp(K)$;
   \item $[a,\cdot)$ kills $\Nm_{L/K}(L^\times)$ for every finite Galois $L\subseteq\Ksep$ containing
@@ -2317,16 +2319,18 @@ $[a,x)=[a,ax)-[a,a)=[ax,ax)-[a,a)=0$.
 \label{thm:artin-schreier-norm-subgroup-of-reciprocity}
 \lean{LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange}
 \leanok
-\uses{def:contains-norm-subgroup, def:local-field, def:galois-group}
+\uses{def:contains-norm-subgroup, def:local-field, def:galois-group, def:artin-schreier-symbol}
 Let $K$ be a local field of characteristic $p$, and let $r\colon K^\times\to\GK^{\ab}$ be a homomorphism
-with dense image such that for every open normal $U\trianglelefteq\GK$ the composite
-$K^\times\to\GK^{\ab}\to(\GK/U)^{\ab}$ kills $\Nm_{F_U/K}(F_U^\times)$. Then every open subgroup
-$H\le K^\times$ of index $p$ contains a norm subgroup.
+with dense image that kills the layer norms (Definition~\ref{def:artin-schreier-symbol}): for every
+open normal $U\trianglelefteq\GK$ the composite $K^\times\to\GK^{\ab}\to(\GK/U)^{\ab}$ kills
+$\Nm_{F_U/K}(F_U^\times)$. Then every open subgroup $H\le K^\times$ of index $p$ contains a norm
+subgroup.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:artin-schreier-symbol, def:artin-schreier-symbol, thm:artin-schreier-counting,
-  thm:card-monoidHom-zmod, def:artin-schreier-filtrations, thm:artin-schreier-extension}
+  thm:card-monoidHom-zmod, def:artin-schreier-filtrations, thm:artin-schreier-extension,
+  def:artin-schreier-character, thm:units-split}
 $H$ is open, so $H\ge U_K^{(k+1)}$ for some $k$ (Definition~\ref{def:artin-schreier-filtrations}); it
 has index $p$, so $H\ge K^{\times p}$; thus $H\ge B=U_K^{(k+1)}K^{\times p}$. For $a\in\mm_K^{-k}$
 the symbol $[a,\cdot)$ kills $B$ (conductor bound, Theorem~\ref{thm:artin-schreier-symbol}(4), and
@@ -2350,7 +2354,8 @@ $(\GK/U)^{\ab}$ is trivial iff $x\in\Nm_{F_U/K}(F_U^\times)$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{def:rec-abstract, thm:local-reciprocity-ker}
+\uses{def:rec-abstract, thm:local-reciprocity-ker, def:local-formation-module, def:units-rep,
+  thm:units-invariants}
 By construction of CFT\_clean's $\rec$ as a limit of the finite-layer maps, the image of
 $\rec_K(x)$ in $(\GK/U)^{\ab}$ is the finite-layer reciprocity map $\rec_{\GK/U}(x)$
 (\texttt{toAbelianizedLimit\_recMul}, \texttt{recToLimit\_apply\_val}), whose kernel is the layer
@@ -2370,10 +2375,11 @@ subgroup.
 \begin{proof}
 \leanok
 \uses{thm:artin-schreier-norm-subgroup-of-reciprocity, thm:local-reciprocity-dense,
-  thm:local-reciprocity-layer}
+  thm:local-reciprocity-layer, def:local-reciprocity, def:artin-schreier-symbol}
 The local reciprocity map $\rec_K\colon K^\times\to\GK^{\ab}$ has dense image
 (Theorem~\ref{thm:local-reciprocity-dense}), and on each finite layer $(\GK/U)^{\ab}$ it kills the
-norms from $F_U$ (Theorem~\ref{thm:local-reciprocity-layer}). So
+norms from $F_U$ (Theorem~\ref{thm:local-reciprocity-layer}), i.e.\ it kills the layer norms
+(Definition~\ref{def:artin-schreier-symbol}). So
 Theorem~\ref{thm:artin-schreier-norm-subgroup-of-reciprocity} applies: $H$ is the kernel of an
 Artin--Schreier symbol $[a,\cdot)=\chi_a\circ\rec_K$ and contains the norm group of the
 Artin--Schreier extension $K(\wp^{-1}a)$. This is the counting route (Serre, \emph{Local

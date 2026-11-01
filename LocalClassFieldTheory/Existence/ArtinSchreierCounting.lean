@@ -102,25 +102,12 @@ theorem valuation_eq_zpow_addVal (x : Kˣ) :
     div_eq_one_iff_eq (zpow_ne_zero m (valuation_uniformizerUnit_pos K).ne')] at hu1
   exact hu1
 
-/-- `v(π ^ n a) = v(π) ^ n v(a)`. -/
--- blueprint: def:artin-schreier-filtrations
-theorem valuation_uniformizerUnit_pow_mul (n : ℕ) (a : K) :
-    valuation K ((uniformizerUnit K : K) ^ n * a) =
-      valuation K (uniformizerUnit K : K) ^ n * valuation K a := by
-  rw [map_mul, map_pow]
-
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
-/-- `v(1 + z) = 1` if `v(z) < 1`. -/
--- blueprint: def:artin-schreier-filtrations
-theorem valuation_one_add_eq_one {z : K} (hz : valuation K z < 1) : valuation K (1 + z) = 1 := by
-  rw [(valuation K).map_add_eq_of_lt_left (by rwa [map_one]), map_one]
-
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- `1 + z ≠ 0` if `v(z) < 1`. -/
 -- blueprint: def:artin-schreier-filtrations
 theorem one_add_ne_zero_of_valuation_lt_one {z : K} (hz : valuation K z < 1) : 1 + z ≠ 0 := by
   intro h
-  have := valuation_one_add_eq_one K hz
+  have := (valuation K).map_one_add_of_lt hz
   rw [h, map_zero] at this
   exact zero_ne_one this
 
@@ -156,8 +143,7 @@ theorem mem_higherUnitGroup_iff {n : ℕ} (hn : n ≠ 0) (x : Kˣ) :
   have hlt : valuation K ((x : K) - 1) < 1 :=
     h.trans_lt (pow_lt_one₀ (valuation_uniformizerUnit_pos K).le
       (valuation_uniformizerUnit_lt_one K) hn)
-  have := (valuation K).map_add_eq_of_lt_left (x := (1 : K)) (y := (x : K) - 1) (by rwa [map_one])
-  rwa [add_sub_cancel, map_one] at this
+  simpa using (valuation K).map_one_add_of_lt hlt
 
 /-- The higher unit groups decrease: `U_K^{(n+1)} ≤ U_K^{(n)}`. -/
 -- blueprint: def:artin-schreier-filtrations
@@ -200,7 +186,7 @@ theorem valuation_pow_mul_le_of_mem_poleSubgroup {j N : ℕ} (h : j ≤ N) {a : 
     valuation K ((uniformizerUnit K : K) ^ N * a) ≤
       valuation K (uniformizerUnit K : K) ^ (N - j) := by
   have hγ0 := valuation_uniformizerUnit_pos K
-  rw [valuation_uniformizerUnit_pow_mul]
+  rw [map_mul, map_pow]
   calc valuation K (uniformizerUnit K : K) ^ N * valuation K a
       ≤ valuation K (uniformizerUnit K : K) ^ N *
           valuation K (uniformizerUnit K : K) ^ (-(j : ℤ)) :=
@@ -228,7 +214,7 @@ theorem relIndex_poleSubgroup_succ_ne_zero (k : ℕ) :
   have hγ0 := valuation_uniformizerUnit_pos K
   -- `a ↦ π^{k+1} a mod 𝓂` maps `V_{k+1}` to the residue field, with kernel inside `V_k`
   have hmem (a : poleSubgroup K (k + 1)) : π ^ (k + 1) * (a : K) ∈ 𝒪[K] := by
-    rw [Valuation.mem_integer_iff, valuation_uniformizerUnit_pow_mul]
+    rw [Valuation.mem_integer_iff, map_mul, map_pow]
     calc valuation K π ^ (k + 1) * valuation K (a : K)
         ≤ valuation K π ^ (k + 1) * valuation K π ^ (-((k + 1 : ℕ) : ℤ)) :=
           (mul_le_mul_iff_right₀ (pow_pos hγ0 _)).2 ((mem_poleSubgroup K).1 a.2)
@@ -247,19 +233,15 @@ theorem relIndex_poleSubgroup_succ_ne_zero (k : ℕ) :
     intro a ha
     rw [AddMonoidHom.mem_ker] at ha
     rw [AddSubgroup.mem_addSubgroupOf, mem_poleSubgroup]
-    have h1 := (IsLocalRing.residue_eq_zero_iff _).1 ha
-    rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-      Valuation.Integer.not_isUnit_iff_valuation_lt_one,
-      valuation_lt_one_iff_le_valuation_uniformizerUnit] at h1
-    have h2 : valuation K π ^ (k + 1) * valuation K (a : K) ≤
-        valuation K π ^ (k + 1) * valuation K π ^ (-(k : ℤ)) := by
-      rw [← valuation_uniformizerUnit_pow_mul]
-      refine h1.trans (le_of_eq ?_)
-      rw [← zpow_natCast, ← zpow_add₀ hγ0.ne']
-      push_cast
-      ring_nf
-      rw [zpow_one]
-    exact (mul_le_mul_iff_right₀ (pow_pos hγ0 _)).1 h2
+    have h1 : valuation K (π ^ (k + 1) * a) ≤ valuation K π := by
+      have := (IsLocalRing.residue_eq_zero_iff _).1 ha
+      rwa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
+        Valuation.Integer.not_isUnit_iff_valuation_lt_one,
+        valuation_lt_one_iff_le_valuation_uniformizerUnit] at this
+    rw [map_mul, map_pow] at h1
+    refine (mul_le_mul_iff_right₀ (pow_pos hγ0 (k + 1))).1 (h1.trans (le_of_eq ?_))
+    rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', show ((k + 1 : ℕ) : ℤ) + -(k : ℤ) = 1 by omega,
+      zpow_one]
   have hfin : f.ker.index ≠ 0 := by
     rw [AddSubgroup.index_ker]
     exact Nat.card_pos.ne'
@@ -470,7 +452,7 @@ theorem relIndex_higherUnitGroup_sup_le (k : ℕ) :
   let x (a : poleSubgroup K (k + 1)) : Kˣ :=
     Units.mk0 (1 + π ^ (2 * k + 2) * a) (one_add_ne_zero_of_valuation_lt_one K (hx1 a))
   have hxv (a : poleSubgroup K (k + 1)) : valuation K (x a : K) = 1 :=
-    valuation_one_add_eq_one K (hx1 a)
+    (valuation K).map_one_add_of_lt (hx1 a)
   have hxU (a : poleSubgroup K (k + 1)) : x a ∈ higherUnitGroup K (k + 1) := by
     rw [mem_higherUnitGroup_iff K k.succ_ne_zero, Units.val_mk0, add_sub_cancel_left]
     exact hx a
@@ -561,14 +543,10 @@ theorem higherUnitGroup_sup_le_succ (k : ℕ) (hk : p ∣ k + 1) :
   obtain ⟨d, hd⟩ := exists_sub_pow_mem_maximalIdeal K p ⟨c, hc⟩
   -- `w = 1 + π^j d`, so `wᵖ = 1 + π^{k+1} dᵖ`
   have hw : valuation K (π ^ j * d) < 1 := by
-    rw [valuation_uniformizerUnit_pow_mul]
+    rw [map_mul, map_pow]
     exact (mul_le_of_le_one_right' d.2).trans_lt (pow_lt_one₀ hγ0.le hγ1 hj0)
-  have hwv : valuation K (1 + π ^ j * d) = 1 := by
-    rw [(valuation K).map_add_eq_of_lt_left (by rwa [map_one]), map_one]
-  have hw0 : 1 + π ^ j * (d : K) ≠ 0 := by
-    intro h
-    rw [h, map_zero] at hwv
-    exact zero_ne_one hwv
+  have hwv : valuation K (1 + π ^ j * d) = 1 := (valuation K).map_one_add_of_lt hw
+  have hw0 : 1 + π ^ j * (d : K) ≠ 0 := one_add_ne_zero_of_valuation_lt_one K hw
   set w : Kˣ := Units.mk0 _ hw0
   have hwp : ((w ^ p : Kˣ) : K) = 1 + π ^ (k + 1) * (d : K) ^ p := by
     rw [Units.val_pow_eq_pow_val, Units.val_mk0, add_pow_char, one_pow, mul_pow, ← pow_mul, hj,
@@ -583,8 +561,7 @@ theorem higherUnitGroup_sup_le_succ (k : ℕ) (hk : p ∣ k + 1) :
       rw [Units.val_mul, Units.val_inv_eq_inv_val, ← mul_inv_cancel₀ (w ^ p).ne_zero, ← sub_mul,
         hcu, hwp]
       ring
-    rw [this, map_mul, map_inv₀, hwpv, inv_one, mul_one, valuation_uniformizerUnit_pow_mul,
-      pow_succ _ (k + 1)]
+    rw [this, map_mul, map_inv₀, hwpv, inv_one, mul_one, map_mul, map_pow, pow_succ _ (k + 1)]
     refine (mul_le_mul_iff_right₀ (pow_pos hγ0 _)).2
       ((valuation_lt_one_iff_le_valuation_uniformizerUnit K _).1 ?_)
     have h1 := hd
