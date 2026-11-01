@@ -57,6 +57,11 @@ noncomputable instance integerMulSemiringAction : MulSemiringAction Gal(L/K) �
   smul_one σ := Subtype.ext (map_one σ)
   smul_mul σ _ _ := Subtype.ext (map_mul σ _ _)
 
+/-- `σ ∈ Gal(L/K)` acts on `𝒪[L]` by `σ` itself. -/
+-- blueprint: thm:integer-isInvariant
+theorem coe_integer_smul (σ : Gal(L/K)) (x : 𝒪[L]) : ((σ • x : 𝒪[L]) : L) = σ (x : L) :=
+  rfl
+
 /-- The `Gal(L/K)`-action on `𝒪[L]` is `𝒪[K]`-linear. -/
 -- blueprint: thm:integer-isInvariant
 instance integer_smulCommClass : SMulCommClass Gal(L/K) 𝒪[K] 𝒪[L] where
