@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u10-soft-foundations-basic
 title: "Soft debt (Track A): Foundations.Basic, the change in moduleFinite_integer"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -188,3 +188,75 @@ notes: |
     Function.Injective, Finsupp.mapRange. None of these belongs to the subring-product coercion
     that the `change` unfolds, so the `change` is not itself a seam (its unfolding happens at
     `.implicit` or below): the evidence is an after-row that gains no constant.
+
+  Worker session (lcft-u10, 2026-11-01), on main 3be5401 (its Lean is identical to c37a384's);
+  work commit 6ace31c. Result: the one site RETIRED by a named-lemma step, its key deleted. Soft
+  20 -> 19 (Foundations.Basic 1 -> 0; 19 sites under 14 keys in 7 files), strict 0, census 0 =
+  baseline 0; no new marker of any kind, no new declaration, no signature or blueprint change.
+  Evidence: CFT_clean `seamprobe.probe` called as in the description (whole `needs` lists,
+  minimised rows) and the whole-module superset overview, one Lean job at a time, every row
+  `captured: true`. Scratch variants were compiled under /tmp/lcft-u10 with `lake env lean` and the
+  lakefile's leanOptions (never committed); the original file and both replacement variants
+  (`Subring.coe_mul`, `MulMemClass.coe_mul`) compile there with no message (no warning, no error).
+
+  `LocalField.moduleFinite_integer` (L544, the `map_smul'` field of `f`): RETIRED, key
+  `LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer` deleted.
+  (i) Before the `change` the goal is `c * (↑r * (b.repr ↑x) i) = ↑(r * ⟨c * (b.repr ↑x) i, ⋯⟩)`
+  (trace_state); `change _ = (r : K) * (c * _)` restates only its right side, the coercion of the
+  subring product. Constants unfolded (`pp.explicit`): the `Mul ↥𝒪[K]` instance of the product,
+  instHMul -> Distrib.toMul -> instDistribOfSemiring -> CommSemiring.toSemiring ->
+  SubsemiringClass.toCommSemiring (Mathlib: `fast_instance% Subtype.coe_injective.commSemiring
+  Subtype.val …`, whose `Mul` is the subtype product MulMemClass.mul), then Subtype.val of
+  Subtype.mk (a projection). Pre-filter: `with_reducible change …` FAILS ("not definitionally
+  equal to target"), `with_reducible_and_instances change …` passes: an instance-only unfolding,
+  below `.implicit`, consistent with none of these constants being in the before-row.
+  (ii) Deleted the `change` and appended `Subring.coe_mul` (Mathlib, `@[simp, norm_cast]`:
+  `(↑(x * y) : R) = ↑x * ↑y` for `x y : s`, `s : Subring R`) to the preceding `simp only` list; the
+  closing `ring` is unchanged (diff: 1 line in, 2 out). After the `simp only` the goal is exactly
+  the old `change` target `c * (↑r * (b.repr ↑x) i) = ↑r * (c * (b.repr ↑x) i)` (trace_state), so
+  the named lemma carries the step. It is load-bearing: deleting the `change` without adding a
+  lemma leaves `↑(r * ⟨…⟩)` as a `ring` atom, and `ring` fails (measured). Choice of lemma:
+  `Subring.coe_mul` rather than the recorded `MulMemClass.coe_mul`, because `simp?` on the
+  pre-`change` goal answers `simp only [Subring.coe_mul]` (`𝒪[K]` = Valuation.integer is a
+  `Subring K`) and Mathlib tags `MulMemClass.coe_mul` `simp low` ("so later simp lemmas are used
+  first"). Both were built and probed on the real tree: identical minimised rows and identical
+  constant sets in the stored term. Both are `rfl` lemmas, so `simp` performs the step
+  definitionally and neither name occurs in the stored proof term (no auxiliary declarations
+  either, so the row covers the step); its definitional content is the same instance-level
+  unfolding the `change` stated, which the checker passes at `.implicit`. Pre-filter (not
+  evidence): `with_reducible simp only [… MulMemClass.coe_mul]` then `with_reducible ring` passes.
+  (iii) Minimised row (seamprobe.probe). Before, re-taken on this tree (= revision 1's): FAIL,
+  captured, 5 s, needs = Finsupp.onFinset, Finsupp.zipWith, Function.Injective, Finsupp.mapRange.
+  After, re-taken on the final build of 6ace31c: FAIL, captured, upstream_superset false, needs =
+  the same four in the same order. Nothing gained, nothing lost, and no constant of (i) before or
+  after. The row's head error is in the untouched `map_add'` field (`ARG congrFun' (congrArg
+  DFunLike.coe (map_add b.repr ↑x ↑y)) i`). The four are Finsupp operations (zipWith and onFinset
+  implement its addition, mapRange its scalar action) and Function.Injective, not the subring
+  coercion; where each is crossed was not measured further, as all four are in both rows.
+  Overview: `seamcheck.py --repo . --jobs 1 --cache none --upstream superset` on
+  LocalClassFieldTheory.Foundations.Basic, before (/tmp/lcft-u10-seam-before.json) and after
+  (/tmp/lcft-u10-seam.json): completed true, checked 29, ok 15, fail 14, not_captured 3,
+  timed_out false, partial false, both times; the same fail set, and every row's `needs` is
+  unchanged. The superset row of moduleFinite_integer (unminimised, so it over-reports: it lists
+  HMul.hMul, Mul.mul, SetLike.coe, Valuation.integer, which the minimised row shows are not
+  load-bearing) has the same 23 needs before and after; its `weak_markers` went from ["change"] to
+  [].
+  `#print axioms LocalField.moduleFinite_integer`: [propext, Classical.choice, Quot.sound]. Only
+  Foundations.Basic was rebuilt (the proof of a Prop instance; no downstream rebuild), with no
+  warning; the edited line has 59 characters. Dashboard regenerated: soft 20 -> 19, files 8 -> 7,
+  severity 19 soft, the Foundations.Basic row gone. Site↔key audit (generator RE_CHANGE +
+  nearest_decl + load_annotations): 19 sites under 14 keys, no unannotated site, no orphan key.
+  Blueprint unchanged: the proof uses no project constant it did not use before (`Subring.coe_mul`
+  is Mathlib, and does not occur in the term).
+  Merge note: main has moved to cd61bea (lcft-u11 merged; it edits Foundations/Layers.lean,
+  annotations.json and SUMMARY.md). Not merged here. A dry-run `git merge-tree` shows Basic.lean
+  and annotations.json merging cleanly (disjoint entries) and a conflict only in SUMMARY.md's
+  generated count lines: keep both sides and regenerate; expected after the merge: soft 17 sites
+  under 12 keys in 7 files, Basic row gone, Layers row 1.
+
+  Gate on 6ace31c (`bash scripts/local-cft-gate.sh`, run in the background, log
+  /tmp/lcft-u10-gate.log): LOCAL-CFT GATE PASS (build green; census 0 <= baseline 0; dashboard
+  fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use
+  sorryAx; blueprint anchoring OK; naming lint OK; 0 standard-linter notices on our modules). The
+  commit after it adds only this task file, which the gate does not read. Status: complete (the
+  site retired, key deleted, soft 20 -> 19).
