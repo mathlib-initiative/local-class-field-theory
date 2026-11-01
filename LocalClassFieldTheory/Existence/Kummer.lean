@@ -200,6 +200,63 @@ theorem exists_isGalois_forall_exists_pow_eq {K : Type} [Field K] (n : ℕ) (hn 
   have : (b ^ n : Kˣ) = a'⁻¹ * Units.mk0 a ha := hb
   rw [this, ← Units.val_mul, mul_inv_cancel_left, Units.val_mk0]
 
+/-- **Fixed points in complete rings.** If `R` is `I`-adically complete, `h ∈ R[X]`, `t ∈ R`
+and `c ∈ I`, then `y = t + c h(y)` has a solution: the iteration `yₖ₊₁ = t + c h(yₖ)` converges,
+as `c (h(a) - h(b)) ∈ I (a - b)`. (A form of Hensel's lemma that needs no monic polynomial.) -/
+-- blueprint: thm:units-pow-hensel
+theorem IsAdicComplete.exists_eq_add_mul_eval {R : Type*} [CommRing R] (I : Ideal R)
+    [IsAdicComplete I R] (h : R[X]) (t : R) {c : R} (hc : c ∈ I) :
+    ∃ y : R, y = t + c * h.eval y := by
+  -- the iteration `y₀ = t`, `yₖ₊₁ = t + c h(yₖ)`
+  let y : ℕ → R := fun k => Nat.rec t (fun _ z => t + c * h.eval z) k
+  have hy0 : y 0 = t := rfl
+  have hy (k : ℕ) : y (k + 1) = t + c * h.eval (y k) := rfl
+  -- `c (h(a) - h(b)) ∈ Iᵏ⁺¹` if `a - b ∈ Iᵏ`
+  have hlip (a b : R) (k : ℕ) (hab : a - b ∈ I ^ k) :
+      c * (h.eval a - h.eval b) ∈ I ^ (k + 1) := by
+    obtain ⟨d, hd⟩ := sub_dvd_eval_sub a b h
+    rw [hd, ← mul_assoc, pow_succ']
+    exact Ideal.mul_mem_right d _ (Ideal.mul_mem_mul hc hab)
+  -- `yₖ₊₁ - yₖ ∈ Iᵏ⁺¹`
+  have hdiff (k : ℕ) : y (k + 1) - y k ∈ I ^ (k + 1) := by
+    induction k with
+    | zero =>
+      rw [hy, hy0, zero_add, pow_one, add_sub_cancel_left]
+      exact I.mul_mem_right _ hc
+    | succ k ih =>
+      rw [hy (k + 1), hy k, add_sub_add_left_eq_sub, ← mul_sub]
+      exact hlip _ _ _ ih
+  -- so `(yₖ)` is Cauchy: `yₘ ≡ yₙ mod Iᵐ` for `m ≤ n`
+  have hcauchy (m n : ℕ) (hmn : m ≤ n) : y m - y n ∈ I ^ m := by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have e : y m - y (m + k + 1) = (y m - y (m + k)) - (y (m + k + 1) - y (m + k)) := by ring
+      rw [← add_assoc, e]
+      exact Ideal.sub_mem _ (ih (Nat.le_add_right m k))
+        (Ideal.pow_le_pow_right (by omega) (hdiff (m + k)))
+  have hI (n : ℕ) : (I ^ n • ⊤ : Submodule R R) = I ^ n := by
+    rw [← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one]
+  obtain ⟨L, hL⟩ := IsPrecomplete.prec' (I := I) y fun {m n} hmn => by
+    rw [hI, SModEq.sub_mem]
+    exact hcauchy m n hmn
+  -- the limit is a fixed point: `L - t - c h(L) ∈ Iⁿ` for all `n`
+  refine ⟨L, sub_eq_zero.1 (IsHausdorff.haus' (I := I) _ fun n => ?_)⟩
+  rw [hI, SModEq.sub_mem, sub_zero]
+  have h1 : y (n + 1) - L ∈ I ^ n := by
+    have := hL (n + 1)
+    rw [hI, SModEq.sub_mem] at this
+    exact Ideal.pow_le_pow_right (Nat.le_succ n) this
+  have h2 : c * (h.eval (y n) - h.eval L) ∈ I ^ n :=
+    Ideal.pow_le_pow_right (Nat.le_succ n) (hlip _ _ _ (by
+      have := hL n
+      rwa [hI, SModEq.sub_mem] at this))
+  have : L - (t + c * h.eval L) = -(y (n + 1) - L) + c * (h.eval (y n) - h.eval L) := by
+    rw [hy]; ring
+  rw [this]
+  exact Ideal.add_mem _ (neg_mem h1) h2
+
 namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -209,8 +266,44 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 polynomial `((1 + nπY)ⁿ - u) / (n²π) ≡ Y - t mod π` has a simple root mod `π`.) -/
 -- blueprint: thm:units-pow-hensel
 theorem exists_forall_exists_pow_eq (n : ℕ) (hn : (n : K) ≠ 0) :
-    ∃ m : ℕ, ∀ u : 𝒪[K], u - 1 ∈ 𝓂[K] ^ m → ∃ x : 𝒪[K], x ^ n = u :=
-  sorry
+    ∃ m : ℕ, ∀ u : 𝒪[K], u - 1 ∈ 𝓂[K] ^ m → ∃ x : 𝒪[K], x ^ n = u := by
+  -- `𝒪[K]` is `𝓂[K]`-adically complete
+  let := IsTopologicalAddGroup.rightUniformSpace K
+  have := isUniformAddGroup_of_addCommGroup (G := K)
+  have hn0 : n ≠ 0 := by rintro rfl; exact hn Nat.cast_zero
+  obtain ⟨n', rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn0
+  set N : 𝒪[K] := ((n' + 1 : ℕ) : 𝒪[K])
+  have hN : N ≠ 0 := fun h => hn (by simpa [N] using congrArg Subtype.val h)
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+  -- `N²ϖ = w ϖᵐ` with `w` a unit; take this `m`
+  obtain ⟨m, w, hw⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible
+    (mul_ne_zero (pow_ne_zero 2 hN) hϖ.ne_zero) hϖ
+  refine ⟨m, fun u hu => ?_⟩
+  -- `u = 1 + N²ϖ s`
+  obtain ⟨s, hs⟩ : ∃ s, u - 1 = N ^ 2 * ϖ * s := by
+    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hu
+    obtain ⟨d, hd⟩ := hu
+    refine ⟨↑w⁻¹ * d, ?_⟩
+    rw [hd, hw, mul_comm (w : 𝒪[K]), mul_assoc, ← mul_assoc (w : 𝒪[K]), Units.mul_inv, one_mul]
+  -- the binomial theorem: `(1 + cY)ⁿ = 1 + n c Y + c² h(Y)`, `h = Y² ∑ᵢ C(n, i + 2) cⁱ Yⁱ`
+  have hbinom (c y : 𝒪[K]) : (1 + c * y) ^ (n' + 1) = 1 + N * c * y +
+      c ^ 2 * (X ^ 2 * ∑ i ∈ Finset.range n',
+        C (((n' + 1).choose (i + 2) : 𝒪[K]) * c ^ i) * X ^ i).eval y := by
+    rw [add_comm 1, add_pow, Finset.sum_range_succ', Finset.sum_range_succ']
+    simp only [eval_mul, eval_pow, eval_X, eval_finsetSum, eval_C, one_pow, mul_one, pow_zero,
+      zero_add, Nat.choose_zero_right, Nat.cast_one, Nat.choose_one_right, Finset.mul_sum, N]
+    rw [add_assoc, add_comm]
+    congr 1
+    · push_cast; ring
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      ring
+  -- with `c = Nϖ`, the fixed point `y = s - ϖ h(y)` gives `(1 + c y)ⁿ = 1 + N²ϖ s = u`
+  obtain ⟨y, hy⟩ := IsAdicComplete.exists_eq_add_mul_eval 𝓂[K]
+    (X ^ 2 * ∑ i ∈ Finset.range n', C (((n' + 1).choose (i + 2) : 𝒪[K]) * (N * ϖ) ^ i) * X ^ i)
+    s (c := -ϖ) (neg_mem ((IsLocalRing.mem_maximalIdeal ϖ).2 hϖ.not_isUnit))
+  refine ⟨1 + N * ϖ * y, ?_⟩
+  rw [hbinom (N * ϖ) y]
+  linear_combination (N ^ 2 * ϖ) * hy - hs
 
 /-- For `n ≠ 0` in `K`, the subgroup `Kˣⁿ` of `n`-th powers has finite index in `Kˣ`: it contains
 the kernel of `Kˣ → ℤ/n × (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`, `y ↦ (v_K(y), y π^{-v_K(y)})`, for `m` as in
