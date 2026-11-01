@@ -36,22 +36,25 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-u0-upstream-prep review, of `cabbed4`.
-The branch is `main@c37a384` (the lcft-96 merge `dbe0129` plus the operator's commit filing
-lcft-u0) plus one worker commit, `cabbed4`: 22 new task files `tasks/lcft-u10..u44-*.yaml` and
-the lcft-u0 notes and status. It changes no Lean, blueprint, dashboard, baseline, script or
-ledger file. The reviewer re-ran the full gate on `cabbed4` (`LOCAL-CFT GATE PASS`, exit 0; 5168
-jobs; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; 0 own-module notices) and
-regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96).
-Soft 20 = 20; strict 0. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `cabbed4`: 20 soft sites under 15 keys, no unannotated site, no orphan key,
-3 `removable:false` keys covering 4 sites, no strict site. Every row below was re-checked against
-the regenerated `SUMMARY.md`; modules scanned: 22. This review re-classifies the recorded
-replacements of six soft keys (10 sites) as relocations (the paragraph after the table; the bar
-is the first bullet of Part II, *Soft debt*). It extends the note of every removable key in
-`annotations.json` with that verdict and its owning upstream-prep task, corrects the placement
-in the Part IV base-field unit API follow-up, and records a measurement for lcft-u14 (the
-`groupCohomology.functor` `Additive` instance needs no flag). Unscanned items are unchanged.*
+*Last synced: 2026-11-01 by the reviewer at the lcft-u0-upstream-prep revision 1 re-review, of
+`8ccb064`. The branch is `main@c37a384` plus three commits: `cabbed4` (22 new task files
+`tasks/lcft-u10..u44-*.yaml`, the lcft-u0 notes), `fd6b48e` (the ledger commit of the first
+review) and `8ccb064` (revision 1: 17 task files, the lcft-u0 notes and 16 generated tasks). The
+revision changes no Lean, blueprint, dashboard, baseline, script or ledger file. The reviewer
+re-ran the full gate on `8ccb064` (`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build
+warnings in `CFT/`; `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; 0 own-module
+notices) and regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free
+since lcft-96). Soft 20 = 20; strict 0. The site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl` + `load_annotations`) on `8ccb064`: 20 soft sites under 15 keys, no unannotated
+site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
+was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. This review appends
+to the note of each of the 12 removable keys its measured minimised seam row (taken by the
+lcft-u0 revision 1 worker; the reviewer reproduced seven of the eleven Prop-typed rows), corrects
+the crossing named for `FiniteField.tateTrivial_units` (the paragraph after the table), syncs the
+Part II oracle bullet with the Track A tasks, records a first measured seam on one of this repo's
+own definitions (Part I §1, Part II; not counted by the scanner), and updates the Part IV
+base-field unit API follow-up (anchoring constraint; filed as lcft-u35). Unscanned items are
+unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -91,14 +94,31 @@ re-reads the recorded replacements in the list below accordingly:
 Each key's `annotations.json` note now ends with this verdict and its owning task. The
 "reviewer-verified" wording in the items below is kept as the record of what compiled.
 
+**Measured at the lcft-u0 revision 1 re-review (`8ccb064`).** The worker took the minimised
+seam row of every Prop-typed touched declaration (CFT_clean `scripts/seamprobe.py`, `probe()`),
+and the reviewer reproduced seven of the eleven exactly (all `captured`, `default-ok`); each key's
+note now carries its row. Two readings change:
+- `FiniteField.tateTrivial_units`: the relocation verdict above rested on the note's account that
+  unification unfolds "the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper". The minimised row
+  (37 constants) holds none of `ConcreteCategory.hom`, `ModuleCat.ofHom`, `ModuleCat.Hom.hom`
+  (the first is only in the 87-constant superset row). It does hold `Rep.norm`,
+  `Representation.norm` and `Rep.applyAsHom`, the plain definitions of the norm and action maps
+  that the two `change`s restate. So the load-bearing crossing is those maps' unfolding, not the
+  wrapper: the verdict stands in substance, on the corrected account. lcft-u12 measures the
+  recorded `.trans` forms with the probe before discarding them.
+- `moduleFinite_integer` and `layerIndex_eq_finrank`: the constants their `change`s unfold are
+  absent from the minimised rows (`layerIndex` is `implicit_reducible` in CFT_clean), and no
+  constant of the rows belongs to those steps. So the rows show no default-transparency crossing
+  at either `change`, and their retirements need only an after-row that gains no constant.
+
 **Open debt items (`module::marker::decl`):** strict: none. Soft: twenty sites under fifteen keys,
 all annotated in `dashboard/annotations.json`. At `b06a82d` the reviewer checked every key against
 the live marker: no site is unannotated and no key is orphaned. The lcft-72 worker re-ran the same
 audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
 (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
-`43f5195` and `c8e4ca8` (lcft-96), and `cabbed4` (lcft-u0). All
-runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
+`43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0) and `8ccb064` (lcft-u0 revision 1).
+All runs got the same result. The most recently retired items (lcft-93, lcft-72, lcft-91) are listed
 first:
 - *Retired (lcft-93 revision `f184a36`; reviewer-confirmed on the merged tree `bc4c09c`):*
   `LocalClassFieldTheory.Reciprocity::change::brauerInv_injective` and `…::brauerInv_surjective`
@@ -829,7 +849,12 @@ The dashboard scanner (`dashboard/generate.py`) counts, per module and in total:
 - **other scoped `set_option`s** — `maxHeartbeats`, `maxRecDepth`, and any other `set_option … in`.
 - **`erw`** (counted per rewrite), **`native_decide`**, **reducibility seams**
   (`@[implicit_reducible]`, `attribute [local implicit_reducible]`, `local instance`,
-  `local irreducible`).
+  `local irreducible`). These are *markers*. A **term-level seam** (CFT_clean Part II §20: a
+  stored proof term that typechecks only because a plain `def` unfolds at default transparency)
+  carries no marker, so the scanner cannot count it. On one of this repo's own definitions it is
+  hidden debt in CFT_clean's sense, and CFT_clean's seam checker does not flag it as such either
+  (its "ours" is `CFT.*`). It is measured, not yet counted: Part II, *Soft debt*, the
+  project-definition seam bullet.
 - **`change` / `convert`** — **soft** debt (restates a goal up to defeq); excluded from the strict
   total but tracked, because a `change` often marks where a cleaner spelling exists.
 
@@ -1184,16 +1209,62 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   the lcft-54 (`≪≫`) and lcft-57 (a term passed to `exact`) retirements in the mirror. By this bar
   each is a relocation unless its crossing is reducible, and none has been measured. They stay
   retired (no scanned marker) and are not re-opened unmeasured; a seamcheck sweep of those
-  declarations would settle each (not filed). *The oracle:* the seam
-  checker's row for the touched declaration, before and after (CFT_clean
-  `dashboard/tools/seamcheck.py --repo . --upstream superset … <Module>`; 11 s on
-  `GroupCohomology.Galois`, measured at lcft-u0; compare `needs`, since only `CFT.*` counts as
-  "ours"). A tactic-level `with_reducible` probe is a pre-filter only: CFT_clean §20 (*Oracles
+  declarations would settle each (not filed). *The oracle* (as the Track A tasks state it since
+  lcft-u0 revision 1, `8ccb064`): the **minimised** seam-checker row of the touched declaration,
+  before and after. Take it on a built tree with CFT_clean `scripts/seamprobe.py`, calling
+  `probe(module, decls)` from Python (it returns `(rows, output, timed_out)`; its own `main` cuts
+  rows at 400 characters). Compare `needs`, not `needs_ours`, since only `CFT.*` counts as "ours".
+  A retirement stands when no constant the site unfolded is left in `needs`, and any constant the
+  after-row gained is explained: a minimised set is minimal, not unique, so a crossing can move to
+  a sibling constant. Measured costs: 4 to 86 s per module for the touched declarations. A
+  whole-module `dashboard/tools/seamcheck.py --repo . --jobs 1 --cache none --upstream superset`
+  run is the overview only: a row with no `CFT.*` constant is not minimised there, so a constant
+  absent from it is settled and a present one is not (`ConcreteCategory.hom` is in
+  `FiniteField.tateTrivial_units`' 87-constant superset row and not in its 37-constant minimised
+  row). **Print `captured` and `default` with every row.** A `captured: false` row (NOT-CAPTURED:
+  the superset check of the recorded set failed) has an unminimised trace for `needs`. A
+  heartbeat `DEFAULT-FAIL` row (`default_hb`) records only a prefix, so an absence proves nothing
+  (CFT_clean §20, slab 13). Neither row is evidence for a retirement: take it to the reviewer.
+  NOT-CAPTURED rows are common here: 3 of the 14 FAIL rows of `Foundations.Basic`
+  (`ker_addVal`, `addVal_integer`, `addVal_surjective`; superset run at `8ccb064`). The snippet
+  in the Track A tasks prints only `name`, `status` and `needs`, so add the two fields. A
+  tactic-level `with_reducible` probe is a pre-filter only: CFT_clean §20 (*Oracles
   that do not work*) measured that the tactic-level `with_implicit` probe misses seams in
   application arguments, where the elaborator raises transparency (`exact ⟨…, rfl⟩`,
   `rw [show … from rfl]` and `obtain` pass it and fail the term-level check), and `with_reducible`
-  is a probe of the same kind. Next time a replacement is "reviewer-verified", record which of the
-  two kinds (removal or relocation) it is.
+  is a probe of the same kind (CFT_clean Part III §G9: a `with_reducible exact` probe passed a
+  removal that seamcheck failed). A `def` has no row (the checker takes Prop-typed constants and
+  skips the `_proof_i` auxiliaries holding a definition's obligations); state the step as a named
+  theorem beside the definition to measure it. Next time a replacement is "reviewer-verified",
+  record which of the two kinds (removal or relocation) it is, with its row.
+- **Measure the constant a relocation crosses before naming it (lcft-u0 revision 1).** The
+  `FiniteField.tateTrivial_units` note said its replacements unify through "the
+  `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper". The minimised row has no wrapper constant;
+  it has `Rep.norm`, `Representation.norm` and `Rep.applyAsHom`, the maps the `change`s restate.
+  A root-cause lemma aimed at the wrapper would have missed. Read the row first, then look for the
+  `_apply` lemma of the constant it names.
+- **Seams on this repo's own definitions are measured, not counted (lcft-u0 revision 1 re-review,
+  `8ccb064`).** The scanner counts seam *markers* (Part I §1), and seamcheck counts a constant as
+  "ours" only when it is declared under `CFT`. A proof term that crosses one of our own plain `def`s
+  at default transparency is therefore invisible to both counts. It is hidden debt by CFT_clean's
+  standard (§20), though ordinary in Mathlib. The rows identify such constants:
+  `needs_modules` maps each need to its declaring module, so select the needs declared in a
+  `LocalClassFieldTheory.*` module. Measured so far:
+  - `LocalField.exists_isSplittingField_finrank_eq` (`Unramified/MaximalUnramified.lean`):
+    minimised and captured, so load-bearing. It needs `LocalField.inertiaDeg`
+    (`Foundations/Basic.lean` L469, `:= (𝓂[L]).inertiaDeg 𝒪[K]`). The visible candidate is
+    `hfin := (Ideal.inertiaDeg_eq_of_isMaximal 𝓂[K] 𝓂[L]).symm`, used at type
+    `… = inertiaDeg K L`. That is not lcft-u17's site.
+  - `Foundations.Basic` (superset run): `ker_addVal` (`LocalField.addVal`) and
+    `addVal_surjective` (`LocalField.addValFun`, `LocalField.addVal`) are NOT-CAPTURED, so their
+    trace decides nothing. `addValFun_div` (`LocalField.addValFun`) and
+    `ramificationIdx_mul_inertiaDeg` (`LocalField.ramificationIdx`, `LocalField.inertiaDeg`) are
+    unminimised superset rows, so a present constant is not settled.
+  The cure, where one is wanted, is the definition's equation lemma (`rw [inertiaDeg]`) or a
+  `_def`/`_eq` lemma beside the definition, the same bar as for soft sites. **Where the
+  difficulty lies:** no census exists. Seamcheck needs an "ours" set for this repo's modules (or a
+  post-filter on `needs_modules`), and its NOT-CAPTURED rows must be settled one by one. Not filed:
+  such a census is outside lcft-u0's Tracks A–D (an operator decision).
 - **Unfolding a `codRestrict`/`ofBijective` equivalence in a *later* proof: write the `rfl`
   `coe_…_apply` lemma, don't `change` (lcft-41).** `invUnramified_galoisUnitsMap` needs both sides
   of `↑(invUnramified … x)` as the composite `H2TrivialIntAddEquiv (v_* x) (ofMul Frob)`. A
@@ -1738,6 +1809,13 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   - In a parallel ablation, re-run every failure that printed no Lean error, sequentially.
   - Such a failure can hide a removable line. It cannot invent one, because a "removable"
     verdict needs `rc=0`.
+  - *In seamcheck the failure is silent (lcft-u0 revision 1).* At `--jobs 8` over the eight
+    Track A modules, five came back `completed: false, checked: 0` with no script error. The
+    cause was reproduced with eight concurrent `lake env printenv LEAN_PATH`: lake's `git` call
+    fails with "could not lock config file .git/config: File exists" in the shared
+    `.lake/packages/*` checkouts. Run seamcheck at `--jobs 1`, with no probe or `lake build`
+    alongside, and read `completed` and `checked` before any row. A seamprobe run that hits the
+    lock returns no row, and the snippet prints the lock error.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -11111,6 +11189,131 @@ extended, 0 keys added or deleted.
 
 ---
 
+### 2026-11-01 — task lcft-u0-upstream-prep, revision 1 (re-review of `8ccb064`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `c37a384..8ccb064`, three commits:
+- `cabbed4`: 22 task files and the lcft-u0 notes;
+- `fd6b48e`: this ledger's commit for the first review;
+- `8ccb064`: revision 1.
+
+`git diff fd6b48e 8ccb064` covers 17 files under `tasks/`, +836/−166: the lcft-u0 notes and 16
+generated tasks (u10–u17, u20, u31–u37). There is no Lean, blueprint, dashboard, baseline, script
+or ledger change, and every added line has at most 100 characters.
+
+**Gate.** Re-run in full on `8ccb064`: `LOCAL-CFT GATE PASS`, exit 0.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the two other `warning:` lines
+  are lake's known "mathlib: repository has local changes" (deleted non-Lean files only).
+- Census 0 ≤ baseline 0; the dashboard is fresh and agrees; `SUMMARY.md` is byte-identical; the
+  aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+- `tend-task verify tasks`: valid. The 23 `lcft-u*` files parse, each `id` is its file name,
+  and every `depends_on` resolves. The longest chain is 4. The `high` set is exactly the eight
+  transitive prerequisites of lcft-u35, as the corrected notes say.
+
+**The three fixes, checked** (scratch under `/tmp/u0rev1r`; probes one Lean job at a time):
+1. *lcft-u20 and lcft-u34, anchor comments.*
+   - The comment lines are where the tasks say. `Foundations/Layers.lean` L104 has
+     `thm:layer-coeff-iso`, above `exists_units_fixedField_eq`. `InvariantMap/Basic.lean` L805
+     and L815 have `thm:brauer-split`. `Unramified/Basic.lean` L96 has none. `Reciprocity.lean`
+     L105 and L152 have `thm:local-reciprocity-ker`.
+   - The tree has 370 `-- blueprint:` lines.
+   - The Constraints, acceptance 3, Protocol, Dependencies, summary and commit list agree with
+     each other. Acceptance 3 checks the `.lean` lines against the merge base and greps each
+     moved declaration (the converse check).
+   - The gate's anchoring check reads only sorried declarations, so acceptance 3 is the only
+     check a moved comment gets. Spelling it out was right.
+2. *lcft-u35, placement and anchors.*
+   - Every line, anchor and import fact holds. The in-file site is L500. The five site
+     declarations are anchored at the five nodes the task names.
+   - An independent textual `\uses` closure of `content.tex` (135 nodes, 350 edges, acyclic, and
+     still acyclic with lcft-u20's twelve edges) reproduces every reachability claim. The closure
+     of `thm:addVal-surjective-ker` is {`def:normalized-valuation`, `def:dvr-addVal`,
+     `def:local-field`}. The four site nodes reach both targets, and
+     `thm:exists-tateTrivial-units-subgroup` reaches neither, with or without the twelve edges.
+   - That node and `thm:open-finite-index-separate` have exactly the seven common ancestors
+     listed. Neither target reaches the node, so option (2)'s edge is cycle-free.
+3. *Track A oracle (u10–u17).*
+   - The shared block is byte-identical across the eight files, apart from module, declarations
+     and task id.
+   - `seamprobe.probe` returns `(rows, output, timed_out)`, its `main` truncates at 400
+     characters, and its script goes to `.lake/seamprobe-<module>.lean`, as the tasks say.
+   - Both CFT_clean citations check out: Part II §20, *Oracles that do not work*; and Part III
+     §G9, the `deflation_thirdIso_naturality_negOne` revert after a `with_reducible exact` probe
+     had passed it.
+   - Run as written, the snippet reproduced the recorded before-rows exactly for 7 of the 11
+     Prop-typed touched declarations, all `captured` and `default-ok`. They are
+     `moduleFinite_integer` (4, 5 s), `groupCohomology.map_id_zsmul_apply` (3, 4 s),
+     `exists_pow_eq_self_sub_mem_of_isAdicComplete` (`Nat.rawCast`) and `frobenius_restrict`
+     (18; 13 s together), `norm_units_surjective` (26, the same order; 8 s),
+     `FiniteField.tateTrivial_units` (37, 46 s) and `exists_isSplittingField_finrank_eq` (14,
+     71 s).
+   - `unitsFiltrationGradedSuccIso` gives no row. The superset command as written finishes
+     `Foundations.Basic` with `completed: true, checked: 29` in 9 s, and the superset row of
+     `moduleFinite_integer` has 23 constants.
+   - `Functor.Additive` is Prop-valued and seamcheck takes `defnInfo` constants of Prop type, so
+     lcft-u14's request for the new instance's own row is well-posed.
+4. *Info items (a)–(d):* all applied. Mathlib's flags (`Functoriality.lean` L531 and L542) and
+   the `@[simps]` lemma `functor_map` are as stated. The two flag-free routes in lcft-u14 are
+   copied correctly from the first review's measurement.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS (n/a). The revision changes no Lean or blueprint file, and the
+  tasks pin statements: lcft-u35 now says "name and statement unchanged" for the moved
+  declarations.
+- Stack: PASS (n/a).
+- Copying: PASS (n/a).
+- Genuineness of the Track A honesty design: PASS. The required evidence is the term-level
+  oracle, the minimised row before and after. `with_reducible` is a pre-filter, and the cases
+  that cannot be measured go to the reviewer.
+- Quality of the task set: PASS. One info item, not sent back: the probe snippet prints
+  `name`, `status` and `needs`, but not `captured` or `default`, which its own escalation
+  paragraph reads. NOT-CAPTURED rows are common here (3 of the 14 FAIL rows of
+  `Foundations.Basic`). The Part II oracle bullet now says to print both. The Track A tasks cite
+  that bullet as background, and the reviewer re-takes each after-row with both fields.
+- Task file: lcft-u0 `status: complete` is right now.
+- Debt ledger: updated and committed (this entry, the mirror, Part I §1, Part II, Part IV,
+  annotations).
+
+**Recorded from the measurements** (the mirror's paragraph, Part I §1, Part II):
+- The crossing behind `FiniteField.tateTrivial_units` is `Rep.norm`, `Representation.norm` and
+  `Rep.applyAsHom`. It is not the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper that the
+  first review's re-classification named: no wrapper constant is in the minimised row. The
+  verdict stands on the corrected account.
+- A first measured seam on one of this repo's own definitions: `LocalField.inertiaDeg`, needed
+  by `exists_isSplittingField_finrank_eq` (minimised row). Neither the scanner nor seamcheck's
+  "ours" counts such seams. Not filed: a census is an operator decision.
+- Sixteen of the 370 `-- blueprint:` lines name a node whose `\lean{}` list does not hold the
+  declaration below them. They sit on helpers that no list holds (5 in
+  `InvariantMap/Unramified.lean`, 11 in `Unramified/Basic.lean`) and name the node each helper
+  serves. That is a second convention beside "the node that lists the declaration". It is
+  input for lcft-u30 §3's comment policy and not a defect of this contribution: lcft-u20 checks
+  only the declarations it moves.
+
+**Annotation audit** (on `8ccb064`, before and after this commit's `annotations.json` edit):
+- 20 soft sites under 15 keys, no unannotated site, no orphan key, 3 `removable:false` keys
+  covering 4 sites, no strict site.
+- The edit appends to the note of each of the 12 removable keys its measured minimised before-row
+  (or, for `unitsFiltrationGradedSuccIso`, the fact that it has none). No key is added, deleted or
+  re-classified.
+- `SUMMARY.md` is byte-identical after regeneration: notes do not feed it.
+- CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30
+  09:37), and its marker classes are the ones mirrored above.
+
+**Lessons.**
+- Measure the constant a relocation crosses before naming it. A note's prose can name a constant
+  that is not load-bearing (Part II).
+- A snippet that prints a row must print every field its escalation rule reads.
+- seamcheck at `--jobs > 1` can drop modules silently on a shared packages checkout (Part II,
+  *Parallel `lake env` runs*). Read `completed` and `checked` first.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@c37a384`:** strict 0 → 0, soft
+20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
+**Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -11458,15 +11661,33 @@ other Mathlib users, not a PR of one of our theorems.*
   `unitsRetraction` is `unitPart` at `π := algebraMap K L (uniformizerUnit K)`, and `IsUnramified`
   is needed only to prove `v_L(π) = 1`. The relative map must keep `π ∈ K`, because that is what
   makes it `Gal(L/K)`-equivariant.
+- **Anchoring** *(measured at lcft-u0 revision 1, `8ccb064`; the reviewer reproduced it with an
+  independent textual `\uses` closure of `content.tex`, 135 nodes, acyclic before and after
+  lcft-u20's twelve edges).* Anchor a `uniformizerUnit`-using item at `thm:units-split` (or the
+  node the walk shows), never at `thm:addVal-surjective-ker`, whose closure is only
+  {`def:normalized-valuation`, `def:dvr-addVal`, `def:local-field`}. With lcft-u20's edges, the
+  site nodes `thm:open-finite-index-separate`, `thm:pow-subgroup-finite-index`,
+  `thm:artin-schreier-counting` and `thm:units-cohomologically-trivial` reach both
+  `thm:units-split` and `thm:addVal-surjective-ker`. `thm:exists-tateTrivial-units-subgroup`
+  (InvariantMap.Order) reaches neither. So the openness criterion, which both it and
+  Reciprocity's `hopen` use, needs one of three things:
+  1. an anchor both nodes reach: exactly `def:local-field`, `def:extension-valuation`,
+     `thm:extension-valuation-unique`, `thm:finite-ext-local-field`, `def:galois-units-rep`,
+     `def:integer-units-rep` and `thm:integer-isInvariant` (the anchor must also reach the anchors
+     of what the criterion uses);
+  2. an edge from `thm:exists-tateTrivial-units-subgroup` to `thm:units-split` or
+     `thm:addVal-surjective-ker`, cycle-free since neither reaches it;
+  3. no anchor.
 - **Retires here.** The inline constructions at the sites above. The `bc942a0` entry also listed
   the `hu ▸` cast in lcft-94's `v(x) = 0` branch. That cast is already gone: the revision
   `4a19807` substituted `y` with `obtain ⟨u, rfl⟩` (Part II, *Reusing the `L / K` units API at
   `L = K`*).
-- **Status.** Open, not requested (re-confirmed at the lcft-94 re-review of `814fbcc` and at the
-  lcft-95 re-review of `4c7a877`). It moves
-  code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
+- **Status.** Filed as `lcft-u35-base-field-unit-api` by lcft-u0 (`cabbed4`). Placement and
+  anchors were corrected at revision 1 (`8ccb064`); open. It was not requested before: the
+  lcft-94 re-review of `814fbcc` and the lcft-95 re-review of `4c7a877` both re-confirmed that. It
+  moves code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
   (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
-  lcft-94, so it needs its own task.
+  lcft-94, so it needed its own task.
 
 ### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review)*
 
