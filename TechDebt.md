@@ -36,25 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-02 by the lcft-u13 worker at the merge of `main@4ecc80b` (through
-lcft-u31) into the lcft-u13 branch `6b8b237` (the reviewer's ledger commit on `45ccece`), to be
-re-verified by the reviewer. It replaces two reviewer syncs; what each review records is kept
-below: the lcft-u14 review of `f18cfc0`, on `main` (the lcft-u11 and lcft-u14 retirements with
-their seam rows, the CFT_clean `Additive` instance for lcft-u41's M13, the seamcheck blind spot
-of the top-level judgement), and the lcft-u13 review of `45ccece`, on this branch (the
+*Last synced: 2026-11-02 by the reviewer at the lcft-u13 revision 1 post-merge re-review, of
+`72267ee`. `origin/main...HEAD` is `4ecc80b..72267ee`: the approved branch `6b8b237` (lcft-u13
+`bae8064` and `45ccece`, and the lcft-u13 reviewer's ledger commit), the worker's merge of
+`main@4ecc80b` (lcft-u11, lcft-u20, lcft-u14 and lcft-u31) at `4a05e90`, and the notes commit
+`72267ee`. This header replaces the worker's merge-time re-sync (marked "to be re-verified by the
+reviewer"; every figure in it checked out), which had replaced two reviewer syncs. What each of
+those reviews records stays below: the lcft-u14 review of `f18cfc0` (the lcft-u11 and lcft-u14
+retirements with their seam rows, the CFT_clean `Additive` instance for lcft-u41's M13, the
+seamcheck blind spot of the top-level judgement) and the lcft-u13 review of `45ccece` (the
 retirement, the `-implicitDefEqProofs` cure, the `assume` what-if, three more project-definition
-seams, the landed Part IV follow-up and lcft-u13's item 3 for lcft-u15). Textual conflicts were
-only in this file (this header and the soft row of the table, the open-items list, Part II *Soft
-debt* and the Part III log: both sides kept, the figures re-taken on the merged tree) and in the
-generated `SUMMARY.md` (regenerated, not hand-merged); the Lean files and `annotations.json`
-merged cleanly. **Census 0, baseline 0** (sorry-free since lcft-96). Soft 16 = 17 on
-`main@4ecc80b` − 1 (lcft-u13; InvariantMap.Order 5 → 4), i.e. 19 on the branch − 3 (lcft-u11:
-Foundations.Layers 3 → 1; lcft-u14: InvariantMap.Unramified 1 → 0); strict 0. The site↔key
-audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on the merged tree: 16
-soft sites under 11 keys, no unannotated site, no orphan key, 3 `removable:false` keys covering
-4 sites, no strict site. Every row below was re-checked against the regenerated `SUMMARY.md`;
-modules scanned: 22. CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`,
-mtime 2026-10-30 09:37). Unscanned items are unchanged.*
+seams, the landed Part IV follow-up and lcft-u13's item 3 for lcft-u15). The reviewer re-ran the
+full gate on `72267ee` (`LOCAL-CFT GATE PASS`; 5168 jobs; all 103 build warnings in `CFT/`;
+`AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx`; 0 own-module notices) and
+regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96).
+Soft 17 → 16 vs `main@4ecc80b` (InvariantMap.Order 5 → 4; on the branch 19 − 3 for lcft-u11's
+two and lcft-u14's one); strict 0. The site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl` + `load_annotations`) on `72267ee`: 16 soft sites under 11 keys, no unannotated
+site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
+was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. CFT_clean's ledger is
+unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes
+are the ones mirrored here. Unscanned items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -157,9 +159,10 @@ lcft-72 worker re-ran the same audit on the merged trees of `main@0123037` and `
 and the reviewer re-ran it independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1`
 and `ff2b416` (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
 `43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1),
-`0a06af7` (lcft-u11), `45ccece` (lcft-u13) and `f18cfc0` (lcft-u14); the lcft-u13 worker re-ran
-it on the merged tree of `main@4ecc80b`. All runs got the same result. The most recently retired
-items (lcft-u13, lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
+`0a06af7` (lcft-u11), `45ccece` (lcft-u13), `f18cfc0` (lcft-u14) and `72267ee` (lcft-u13
+revision 1, the merged tree of `main@4ecc80b`, which the lcft-u13 worker audited first). All runs
+got the same result. The most recently retired items (lcft-u13, lcft-u14, lcft-u11, lcft-93,
+lcft-72, lcft-91) are listed first:
 - *Retired (lcft-u13 `bae8064`; reviewer-confirmed at `45ccece`):*
   `LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` (1 site,
   lcft-52). The `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after
@@ -177,7 +180,8 @@ items (lcft-u13, lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first
   named-lemma replacement at lcft-u0) gives the `change`'s row exactly: every `:= rfl` theorem
   is `@[defeq]` on this toolchain, so `simp` emits no proof and the goal is replaced through the
   same cast. Key deleted; soft 20 → 19 on `bae8064` (17 → 16 on the merge of `main@4ecc80b`).
-  Lessons: Part II, *Soft debt*, the first two bullets after the oracle; the log entry.
+  Lessons: Part II, *Soft debt*, the bullets *A `simp only` of `:= rfl` lemmas is a `change` in
+  disguise* and *A constant of the site's set that stays in the after-row*; the log entries.
 - *Retired (lcft-u14 `bfb68e0`; reviewer-confirmed at `f18cfc0`):*
   `LocalClassFieldTheory.InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply`
   (1 site). The annotation key is deleted; soft 18 → 17 on the merged branch (20 → 19 on
@@ -1036,7 +1040,12 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
 4. The reviewer reads CFT_clean's `TechDebt.md` for the technique when a debt resembles one solved
    there, records any *new* debt this contribution introduces (with its reason, in
    `annotations.json` and — if it taught us something — Part II), and appends a dated Part III log
-   entry. Dashboard and this file move **with** the contribution, never after.
+   entry. Dashboard and this file move **with** the contribution, never after. Cite a Part II
+   bullet by its bold title, never by position ("the previous bullet", "the first two after
+   …"): a merge interleaves both sides' bullets and silently re-points a positional reference
+   (lcft-u13 revision 1). After a worker resolves conflicts here, re-read every positional
+   reference in the merged hunks; a line-multiset check proves no line was lost, not that a
+   reference still points where it did.
 
 ---
 
@@ -1505,8 +1514,9 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     `45ccece`): minimised and captured, before and after the lcft-u13 edit. It needs three
     plain `def`s of its own module: `LocalField.normalBasisLattice` (L79),
     `LocalField.NormalBasisLatticeBound` (L96) and `LocalField.normalBasisUnits` (L366). A
-    what-if that withholds all three (the previous bullet) fails first at `hSanti`
-    (L548–549). There `hu : x ∈ S t` is passed where `normalBasisLattice_antitone` wants
+    what-if that withholds all three (the bullet *A constant of the site's set that stays in
+    the after-row*, above) fails first at `hSanti` (L548–549). There `hu : x ∈ S t` is
+    passed where `normalBasisLattice_antitone` wants
     `↑↑x - 1 ∈ normalBasisLattice K L ϖ (N + t)`. The cure is `mem_normalBasisUnits.1 hu`, the
     `Iff.rfl` lemma at L372. The other carriers were not located. The row's own err head is a
     different crossing: the statement's `Additive.ofMul u ∈ V` (`SetLike.instMembership` at the
@@ -12273,6 +12283,107 @@ debt (Part II). **Removed:** 1 soft site,
 **Net delta vs `main@3be5401`:** strict 0 → 0, soft 20 → 19. Unscanned: three project-definition
 seams measured and recorded, not counted. **Frontier:** 0 → 0 (sorry-free). `annotations.json`:
 1 note extended, 0 keys added by the reviewer, 1 deleted by the worker.
+
+### 2026-11-02 — task lcft-u13-soft-invariant-map-order, revision 1 (post-merge re-review of `72267ee`; verdict approve)
+
+**Scope.** The orchestrator's merge of the approved branch `6b8b237` into `main` failed on textual
+conflicts in this file and `dashboard/SUMMARY.md`: `main` had taken lcft-u11, lcft-u20, lcft-u14
+and lcft-u31 (`4ecc80b`). The worker merged `main@4ecc80b` into the branch (`4a05e90`) and added
+a notes commit (`72267ee`: the task file's revision notes, and the date of the mirror header).
+`origin/main` is `4ecc80b`, which is also the merge base. `origin/main...HEAD` has 6 files:
+`GroupCohomology/Filtration.lean` +8, `InvariantMap/Order.lean` +5/−1, `SUMMARY.md`,
+`annotations.json`, the task file and this ledger. No blueprint, baseline or script change.
+
+**Merge verification.**
+- Lean: the branch's delta vs `main` equals its delta at `45ccece` vs `3be5401` (the `+`/`−` lines
+  diffed). So the reviewed contribution is unchanged. `main` did not touch `Order.lean`. In
+  `Filtration.lean`, lcft-u31 dropped `[Finite G]` from `isZero_of_isComplete_filtration` (now
+  L142), disjoint from the new lemma (L39–45). The proof of `exists_tateTrivial_unitsSubgroup`
+  reaches that theorem only by name, through `tateTrivial_of_isComplete_filtration`
+  (`UnitsCohomology/Basic.lean`, which `main` did not touch), so its stored term is unchanged.
+- `annotations.json`: the delta vs `main` equals the branch's delta at `6b8b237` vs `3be5401`
+  (the retired key deleted; the lcft-u13 reviewer's dated note on
+  `unitsFiltrationGradedSuccIso`). Valid JSON.
+- `SUMMARY.md`: regenerated by the worker; byte-identical after the gate's regeneration.
+- This file: `git merge-file` on the base `3be5401` reproduces the five conflict regions the
+  worker named. A line-multiset check against both parents shows that, of the lines either side
+  added, only these were dropped: the two superseded mirror headers, soft rows and open-items
+  headers, and the branch's two-line tail of the lcft-u13 retired item, re-flowed to end
+  "(17 → 16 on the merge of `main@4ecc80b`)". That is 29 lines from the branch and 28 from
+  `main`. The worker's own lines are exactly those replacements. One base line kept by both
+  parents is re-wrapped, not lost. Part II and Part III keep both sides' blocks in full, in the
+  order the worker stated.
+- Two positional references did not survive the merge. In the *Seams on this repo's own
+  definitions* bullet, "(the previous bullet)" meant the bullet *A constant of the site's set
+  that stays in the after-row* (the `assume` what-if) on the branch. After the merge, lcft-u11's
+  and lcft-u14's bullets sit between the two, so it pointed at lcft-u14's `abbrev` bullet. The
+  lcft-u13 retired item's "the first two bullets after the oracle" was already off by one on
+  the branch: lcft-u0 revision 1's *Measure the constant* bullet comes first. The worker's line
+  check cannot see either. Both now cite titles (this commit).
+
+**Gate.** Re-run in full on `72267ee`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. 105 `warning:` lines: 103 in `CFT/`, plus lake's two "mathlib:
+  repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees, and the tree was clean after the
+  gate. Aggregator OK.
+- `AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx`, the same count as at
+  `45ccece`: `main`'s four tasks added no declaration. Anchoring and naming OK; 0 own-module
+  notices.
+
+**Independent measurements** (on `72267ee`, after the gate, one Lean job at a time):
+- `LocalField.exists_tateTrivial_unitsSubgroup` (`seamprobe.probe()`, minimised): FAIL,
+  `captured: true`, `default-ok`, s0 119, 92 s, 28 needs. The list and its order match the
+  `45ccece` after-row exactly, `Subrepresentation.subquotient` absent, and the err head is the
+  same (`SetLike.instMembership` at the carrier `↑(integerUnitsRep K L)` against
+  `Additive 𝒪[L]ˣ`). The retirement stands on the merged tree.
+- `Subrepresentation.subquotient_apply_mk`: `OK`, 3 s.
+- `scripts/blueprint_uses_walk.py --deep` (lcft-u20's walk, which arrived with this merge):
+  `BLUEPRINT USES WALK PASS`, exit 0; acyclic, 0 undefined labels. Reviewer walk: 1932 edges,
+  70 unanchored, 6 pairs (0 real, 6 aux-cache artifacts). Deep walk: 4138 edges, 8 pairs
+  (0 real). These are the worker's figures. `--decl LocalField.exists_tateTrivial_unitsSubgroup`
+  (from the dump): `Subrepresentation.subquotient` is a `direct` edge to
+  `thm:complete-filtration`, and `subquotient_apply_mk` is the one new `unanchored` hit, a
+  sorry-free helper that needs no anchor.
+- `subquotient` still occurs only in `Filtration`, `UnitsCohomology.Basic` and `Order`, none of
+  which `main` changed, so the earlier check that no other `simp` call meets the new lemma's
+  pattern still holds.
+- Not re-run: the `assume` what-ifs, the alternatives, the superset overview and item 3. The
+  minimised row is unchanged and so is every input of those runs.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement changed. `content.tex` equals `main`'s, and
+  `thm:complete-filtration` and `thm:exists-tateTrivial-units-subgroup` were re-read on it.
+  The new lemma is the `_apply` lemma of `subquotient`. (The node text of
+  `thm:complete-filtration` still says "for a finite group", while lcft-u31's Lean statement no
+  longer assumes `[Finite G]`. That is a generalisation that `main` already carries, not this
+  branch's.)
+- Stack: PASS (n/a). Copying: PASS (n/a).
+- Proof genuineness: PASS. Both declarations are axiom-clean (the sweep), and the minimised
+  row is reproduced on the merged tree.
+- Quality: PASS. The code is unchanged since `45ccece`, and its info points stand (optional:
+  the site comment could say why, not only what).
+- Task file: `status: complete` is right. The revision notes are accurate: every figure was
+  reproduced, and their TechDebt account matches the line check above. The positional
+  references are a ledger matter, fixed here.
+- Debt ledger: updated and committed. This commit re-syncs the mirror header as the reviewer's,
+  adds `72267ee` to the audit runs, fixes the two positional references, adds the rule to
+  Part I §3 item 4, and adds this entry.
+
+**Annotation audit** (on `72267ee`; the reviewer edits no key): 16 soft sites under 11 keys, no
+unannotated site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site.
+
+**Lessons** (Part I §3 item 4):
+- Cite a Part II bullet by its title. A merge interleaves both sides' bullets, and a positional
+  reference then points at a bullet it never meant.
+- A worker's line-multiset check shows that no line was lost. It does not show that a
+  cross-reference still points where it did. On a post-merge pass, `grep` the merged hunks for
+  `previous|above|below|first two` and re-read each hit.
+
+**Debt added:** none. **Removed:** none in this revision (the lcft-u13 retirement is recorded at
+`45ccece`). **Net delta vs `main@4ecc80b`:** strict 0 → 0, soft 17 → 16 (InvariantMap.Order
+5 → 4); keys 12 → 11. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged by the
+reviewer (no key added, deleted or re-noted).
 
 ---
 
