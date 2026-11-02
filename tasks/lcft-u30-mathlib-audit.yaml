@@ -298,5 +298,7 @@ notes: |
   14 of the 21 content modules open `namespace LocalField`) and "CFT_clean writes `infl`,
   `inflation`, `inflationMap`" (measured: CFT_clean uses `inf` for inflation in 35 of its 37
   snake_case `inf` names, e.g. `TateCohomology.inf`, `inf_res`, and the field
-  `FormationModule.inf_square`, besides those words). The Part III entry cites the missed
-  docstring as L839-841; it is L840-L842 (docstring) at e60061a and at a33fbcf.
+  `FormationModule.inf_square`, besides those words). The `inf` bullet sends the six names to
+  "the `inv`-stem decision (`UPSTREAM.md` R1)"; the audit now gives them their own row, R11
+  (item N12), marked as one decision with R1. The Part III entry cites the missed docstring as
+  L839-841; it is L840-L842 (docstring) at e60061a and at a33fbcf.
