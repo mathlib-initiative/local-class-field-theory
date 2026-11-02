@@ -242,10 +242,8 @@ theorem natCast_card_residueField_mem_maximalIdeal :
 congruent to a root of `X ^ N - X` (`𝒪[L]` is `𝓂[L]`-adically complete). -/
 -- blueprint: thm:unramified-splitting-field
 theorem exists_pow_eq_self_sub_mem {N : ℕ} (hN : (N : 𝒪[L]) ∈ 𝓂[L]) (a : 𝒪[L])
-    (ha : a ^ N - a ∈ 𝓂[L]) : ∃ x : 𝒪[L], x ^ N = x ∧ x - a ∈ 𝓂[L] := by
-  let := IsTopologicalAddGroup.rightUniformSpace L
-  have := isUniformAddGroup_of_addCommGroup (G := L)
-  exact IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete hN a ha
+    (ha : a ^ N - a ∈ 𝓂[L]) : ∃ x : 𝒪[L], x ^ N = x ∧ x - a ∈ 𝓂[L] :=
+  IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete hN a ha
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- A root of `X ^ N - X` (`N > 1`) in `L` is integral. -/
