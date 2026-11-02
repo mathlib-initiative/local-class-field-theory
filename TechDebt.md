@@ -45,7 +45,8 @@ the lcft-u13 revision 1 post-merge re-review of `72267ee` and the lcft-u10 revie
 record: the lcft-u11, lcft-u14, lcft-u13 and lcft-u10 retirements with their seam rows, the
 CFT_clean `Additive` instance for lcft-u41's M13, the seamcheck blind spot of the top-level
 judgement, the `-implicitDefEqProofs` cure, the post-merge cross-reference rule of Part I §3
-item 4; the lcft-u32 review after it did not re-sync this table), and the lcft-u17 review of
+item 4; the re-review itself added the *Placement* rule there and re-pointed three references;
+the lcft-u32 review after it did not re-sync this table), and the lcft-u17 review of
 `3f4ecdd`, on this branch (the lcft-u17 retirement with its reviewer-reproduced seam rows: the
 *Settled at the lcft-u17 review* paragraph, the open-items list, Part II; an isolation pair showing
 that the new step crosses no constant at all; the `simp only [rfl lemma]` trap of CFT_clean §20;

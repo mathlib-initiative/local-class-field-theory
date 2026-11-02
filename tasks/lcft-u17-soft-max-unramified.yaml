@@ -300,3 +300,112 @@ notes: |
   0 <= baseline 0; dashboard fresh and in agreement; aggregator OK; axiom sweep 924 project
   decls, 0 sorryAx; anchoring OK; naming lint OK; 0 own-module linter notices. The commit that
   records these notes changes only this file. Status: complete.
+
+  Revision 1 (2026-11-02): merge of main, as the orchestrator asked (discussion turn 3: Tend's
+  merge of 7250837 into main failed on conflicts in TechDebt.md and dashboard/SUMMARY.md). The
+  task work was not redone. Merge commit 114b19a; parents 7250837 (the reviewer's ledger commit on
+  3f4ecdd) and main@ef5afae, which since 3be5401 has taken lcft-u11, lcft-u20, lcft-u14, lcft-u31,
+  lcft-u13 and lcft-u10 (both with a revision 1), lcft-u43 and lcft-u32.
+  Conflict resolution:
+  - Lean: no conflict. main does not touch Unramified/MaximalUnramified.lean. The change lines of
+    114b19a against main, in LocalClassFieldTheory/ and annotations.json, are those of af6280f
+    against 3be5401, line for line.
+  - dashboard/annotations.json: auto-merged. It is main's file minus the
+    exists_isSplittingField_finrank_eq block: valid JSON, 9 keys.
+  - dashboard/SUMMARY.md: regenerated, not hand-merged. Soft 14 = main's 15 − 1 (the
+    Unramified.MaximalUnramified row gone), 5 files; strict 0; sorries 0; 22 modules scanned.
+  - TechDebt.md is the reviewer's. I only resolved its conflicts and wrote no ledger entry.
+    The branch's copy was written on main@b65f9a6's copy, not by a git merge. So git's merge
+    against the merge base 3be5401 reported nine conflict regions, mostly b65f9a6 text on both
+    sides. I re-did it as a three-way merge against b65f9a6 (`git merge-file`; ours 7250837, base
+    b65f9a6, theirs ef5afae). Four regions conflict; Part II and Part III merge cleanly.
+    (1) The mirror header: re-synced on the merged tree and marked "to be re-verified by the
+    reviewer", as the lcft-u13 and lcft-u10 workers did at their merges (4a05e90, 08d347b).
+    (2) The soft row of the mirror table: 14, 5 files, main's breakdown without
+    Unramified.MaximalUnramified.
+    (3) The open-items list. The *Settled at the lcft-u17 review* paragraph stays where the
+    automatic part puts it, after main's lcft-u10, lcft-u11 and lcft-u14 ones (it cites "the
+    lcft-u0 'genuine' list" by name). The open-items paragraph merges both sides' counts
+    (fourteen sites under nine keys; fifteen under ten until lcft-u17, then main's chain) and audit
+    runs (3f4ecdd with its trial merge in date order, between f18cfc0 and 72267ee), and adds this
+    merge's audit. Retired items come newest first (lcft-u17, lcft-u10, lcft-u13, lcft-u14,
+    lcft-u11, …). The lcft-u17 item's "soft 17 → 16 on the merged tree (20 → 19 on the branch, …)"
+    now reads "soft 20 → 19 on `af6280f` (15 → 14 on the merge of `main@ef5afae`)", the form of the
+    lcft-u10 and lcft-u13 items.
+    (4) The note on the sites outside InvariantMap.Order: "ten under six" since lcft-u17 (main's
+    eleven under seven, less this site and its key). The live keys outside InvariantMap.Order are
+    6, over 10 sites.
+    Part III: the lcft-u17 review entry sits after the lcft-u14 entry and before main's rule and
+    lcft-u31 entry, where the three-way merge puts it. That is date order (its ledger commit is of
+    23:25, between lcft-u14's at 22:12 and lcft-u31's at 23:31), and unchanged lines separate it
+    from main's insertions.
+    Line check: of the 280 lines the branch added to b65f9a6's copy, 38 are not in the merged file;
+    of the 1381 lines main added, 39 are not. All 77 lie inside the four regions and are superseded
+    (both headers, soft rows and open-items paragraphs; the lcft-u17 item's count and rows lines;
+    both versions of the outside-sites sentence). No base line that both parents kept is lost.
+    Cross-reference pass (Part I §3 item 4): I grepped the merged lines that came from the
+    branch's side for positional words (above, below, previous, preceding, following, first,
+    last, next, …) and re-read all 7 hits, plus the line I had re-pointed. That line is the
+    lcft-u17 retired item's "Rows: the settled paragraph above": four *Settled* paragraphs now sit
+    above the list, so it now reads "Rows: *Settled at the lcft-u17 review* (above)", as main's
+    lcft-u14 item was re-pointed at the lcft-u10 revision 1 re-review. The 7 hits point where they
+    did: "the lcft-u0 'genuine' list above" (2 lines), "the retired list above", "`hθ`'s last
+    `rw`", "Next time …", and two references inside the lcft-u17 log entry ("merge note below";
+    "the mirror above already shows the merged state", which records the trial merge at the review;
+    Part III is a log, so I left it).
+    For the reviewer: two Part II texts now meet. The lcft-u17 sentence in the *Removal vs
+    relocation* bullet ("*Not* `simp only` with an `rfl`-proved lemma …; rewrite with it by `rw`")
+    and the lcft-u13 bullet *A `simp only` of `:= rfl` lemmas is a `change` in disguise; `simp
+    -implicitDefEqProofs only` is not* agree, and this site confirms both (measured below). The
+    reviewer may want to cross-link them; I left both texts as they are.
+  Checks on the merged tree (114b19a; one Lean job at a time):
+  - lake build: green, 5168 jobs, 0 errors. 104 `warning:` lines: 103 in CFT/, plus lake's
+    "mathlib: repository has local changes"; none in LocalClassFieldTheory/.
+  - Census 0 = baseline 0 (`--set-baseline`: scripts/.sorry-baseline unchanged). Regenerating the
+    dashboard leaves the tree clean.
+  - Site↔key audit (RE_CHANGE + nearest_decl + load_annotations): 14 soft sites under 9 keys, no
+    site unannotated, no key orphaned, 3 removable:false keys over 4 sites (the idiomatic
+    `convert` closers), no strict marker, no `sorry`.
+  - Seam row re-taken (seamprobe.probe as in the description, whole `needs` printed):
+    LocalField.exists_isSplittingField_finrank_eq: FAIL, `captured: true`, `default-ok`, s0 85,
+    36 s; needs = Subsemiring.subtype, Valuation.integer, LocalField.inertiaDeg,
+    Function.Injective; err NOT-A-PI Function.Injective (hℓ's). This is the after-row of af6280f,
+    in the same order. No constant of the `change` is in it, so the retirement stands on the
+    merged tree. The lcft-u32 instance that came with the merge
+    (LocalField.isAdicComplete_maximalIdeal) is not used by this proof: in the walk dump below,
+    only lcft-u32's five consumers mention it.
+  - `#print axioms` (plain probe under /tmp importing the root): exists_isSplittingField_finrank_eq,
+    finrank_unramifiedOfDegree and isUnramified_unramifiedOfDegree:
+    [propext, Classical.choice, Quot.sound]. The negative control (a `sorry` theorem): [sorryAx].
+  - Blueprint: `scripts/blueprint_uses_walk.py --deep` (lcft-u20's walk, which arrived with this
+    merge): BLUEPRINT USES WALK PASS; acyclic, 0 undefined labels; 433 \lean{} names, 926 project
+    constants. Reviewer walk: 1936 edges (same-node 576, direct 740, reachable-only 520,
+    unreachable 30, unanchored 70), 6 pairs (0 real). Deep walk: 4144 edges, 8 pairs (0 real).
+    Control: a /tmp copy of the merged tree with MaximalUnramified.lean put back to main's text
+    (only that module rebuilt), i.e. main@ef5afae's Lean, gives the same figures. On both trees
+    `--decl LocalField.exists_isSplittingField_finrank_eq` gives the same hits: 13 project
+    constants (1 direct, 11 reachable-only, 1 unanchored helper,
+    ValuativeRel.vle_one_of_eval_eq_zero) and 3 same-node `_private` auxiliaries. So the branch
+    moves no edge, and content.tex is rightly unchanged.
+  - The lcft-u13 lesson that came with this merge (Part II, *A `simp only` of `:= rfl` lemmas is a
+    `change` in disguise …*). This retirement goes through `rw` only, and `rw` always puts the
+    lemma into the term, so the lesson asks nothing more of it. It does explain the rejected
+    variant E. `Lean.defeqAttr.hasTag` (same probe): RingHom.comp_apply, Subring.subtype_apply,
+    Algebra.algebraMap_ofSubsemiring_apply, Subring.coe_subtype and Polynomial.aeval_def are
+    `@[defeq]`; Valuation.HasExtension.val_algebraMap and map_zero are not. Measured on the /tmp
+    copy (hcomp's `rw` replaced and the module rebuilt there; nothing committed):
+    `simp only [RingHom.comp_apply, Subring.subtype_apply, Valuation.HasExtension.val_algebraMap,
+    Algebra.algebraMap_ofSubsemiring_apply]` (variant E) gives 5 needs, Subring.subtype back (s0
+    86, 44 s), as at 3f4ecdd; `simp -implicitDefEqProofs only [the same list]` gives the after-row
+    exactly (4 needs, s0 85, 36 s). So the lcft-u13 cure works here too. It is as long as the `rw`
+    (two lines), so the `rw` form stays.
+  - `bash scripts/local-cft-gate.sh` on 114b19a (background, log /tmp/lcft-u17-gate-merge.log):
+    LOCAL-CFT GATE PASS (exit 0). Build green, 5168 jobs; 105 `warning:` lines, 103 in CFT/ and
+    lake's "mathlib: repository has local changes" twice. Census 0 <= baseline 0; dashboard fresh
+    and agreeing; aggregator OK; `AXIOM SWEEP PASS — 926 project decls scanned, 0 use sorryAx`
+    (main's 926: lcft-u13's subquotient_apply_mk and lcft-u32's instance on top of 924; this branch
+    adds no declaration); anchoring OK; naming OK; 0 own-module notices. The tree was clean after
+    the gate. The commit on top changes only this file and the TechDebt.md mirror header (one
+    clause: what the lcft-u10 revision 1 re-review added), which the gate does not read.
+  Status: complete. The site is retired, its key deleted, and on the merged tree soft is
+  15 -> 14.
