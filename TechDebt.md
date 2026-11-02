@@ -36,13 +36,14 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-02 by the lcft-u15 worker at its merge of `main@10e0293` (lcft-u10
-revision 1, lcft-u32, and lcft-u12, lcft-u40 and lcft-u42, each with its revision 1) into the
+*Last synced: 2026-11-02 by the lcft-u15 worker at its merges of `main@10e0293` (lcft-u10
+revision 1, lcft-u32, and lcft-u12, lcft-u40 and lcft-u42, each with its revision 1) and
+`main@4a3f242` (lcft-u33 with its revision 1; a clean merge that changes no figure here) into the
 lcft-u15 branch `3785ffe` (the reviewer's ledger commit on `424dec5`), to be re-verified by the
 reviewer. It replaces two reviewer syncs; what each review records is kept below: the lcft-u12
-revision 1 post-merge re-review of `3a9c0a9`, on `main` (the lcft-u40 and lcft-u42 reviews left
-it unedited; it keeps what the lcft-u10 revision 1 post-merge re-review of `c846381` and the
-lcft-u12 review of `0479753` record), and the lcft-u15 revision 1 post-merge re-review of
+revision 1 post-merge re-review of `3a9c0a9`, on `main` (the lcft-u40, lcft-u42 and lcft-u33
+reviews left it unedited; it keeps what the lcft-u10 revision 1 post-merge re-review of `c846381`
+and the lcft-u12 review of `0479753` record), and the lcft-u15 revision 1 post-merge re-review of
 `424dec5`, on this branch (it keeps what the lcft-u15 review of `9eed5f2` records). Textual
 conflicts were only in this file (this header, the soft row of the table, the open-items
 paragraph, the "fourteen outside" sentence, and the end of Part III, where the entries of
@@ -50,11 +51,11 @@ lcft-u32, lcft-u40 and lcft-u42 and the two lcft-u15 entries were all appended: 
 the figures re-taken on the merged tree) and in the generated `SUMMARY.md` (regenerated, not
 hand-merged); the Lean files, `content.tex` and `annotations.json` merged cleanly. The two
 lcft-u15 log entries now sit between the lcft-u43 and lcft-u32 entries, because the in-flight
-lcft-u30 and lcft-u33 branches insert after lcft-u32, where lcft-u40 and lcft-u42 did (Part I §3
-item 4). Outside the conflicts, two Part II sentences of lcft-u15's that still sent the reader to
+lcft-u30 branch inserts after lcft-u32, where lcft-u40 and lcft-u42 did (Part I §3 item 4).
+Outside the conflicts, two Part II sentences of lcft-u15's that still sent the reader to
 `FiniteField.tateTrivial_units` were re-worded after lcft-u12 retired that site, as the lcft-u12
 revision 1 review asked (both edits are listed in the lcft-u15 task notes). **Census 0,
-baseline 0** (sorry-free since lcft-96). Soft 8 = 13 on `main@10e0293` − 5 (lcft-u15:
+baseline 0** (sorry-free since lcft-96). Soft 8 = 13 on `main@4a3f242` − 5 (lcft-u15:
 UnitsCohomology.Basic 5 → 0, files 5 → 4); strict 0. The site↔key audit (the generator's
 `RE_CHANGE` + `nearest_decl` + `load_annotations`) on the merged tree: 8 soft sites under 7 keys,
 no unannotated site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site.
