@@ -164,11 +164,14 @@ theorem exists_isSplittingField_finrank_eq {n : ℕ} (hn : n ≠ 0) :
     exact (f.coeff i).2
   set x : 𝒪[L] := ⟨_, hθ⟩
   have hx : aeval x f = 0 := by
-    apply Subtype.ext
-    change (𝒪[L]).subtype (eval₂ (algebraMap 𝒪[K] 𝒪[L]) x f) = 0
     have hcomp : (𝒪[L]).subtype.comp (algebraMap 𝒪[K] 𝒪[L]) =
-        (algebraMap K L).comp (𝒪[K]).subtype := RingHom.ext fun _ => rfl
-    rw [hom_eval₂, hcomp, ← eval₂_map, ← eval_map]
+        (algebraMap K L).comp (algebraMap 𝒪[K] K) := by
+      ext a
+      rw [RingHom.comp_apply, RingHom.comp_apply, Subring.subtype_apply,
+        Valuation.HasExtension.val_algebraMap, Algebra.algebraMap_ofSubsemiring_apply]
+    apply Subtype.ext
+    rw [aeval_def, ← Subring.coe_subtype, hom_eval₂, hcomp, ← eval₂_map, ← eval_map, map_zero,
+      Subring.coe_subtype]
     exact hθF
   let : Field (𝒪[L] ⧸ 𝓂[L]) := Ideal.Quotient.field _
   have hfin : finrank (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L]) = inertiaDeg K L :=
