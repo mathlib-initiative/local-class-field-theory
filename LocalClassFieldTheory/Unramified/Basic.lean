@@ -98,6 +98,7 @@ noncomputable def galResidueHom :
 variable [TopologicalSpace L] [IsNonarchimedeanLocalField L]
 
 /-- The residue ring `𝒪[L] ⧸ 𝓂[L]` of a local field is finite (it is the residue field `𝓀[L]`). -/
+-- blueprint: thm:isUnramified-iff
 instance finite_integer_quotient_maximalIdeal : Finite (𝒪[L] ⧸ 𝓂[L]) :=
   inferInstanceAs (Finite 𝓀[L])
 

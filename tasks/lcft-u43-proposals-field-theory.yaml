@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u43-proposals-field-theory
 title: "Mathlib proposals (Track D, written only): M10, M11 (Artin–Schreier) and M12 (Hom-count)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -105,3 +105,161 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (2026-11-02, on 3be5401; main has since moved to 4ecc80b, whose commits touch
+  no M10–M12 line). DONE. Rewrote Part IV M10, M11 and M12 in place, in the template shape;
+  every Status stays "Not opened". No new entry (none is owned here). Nothing else changed: no
+  Lean, blueprint, dashboard, script or mirror edit, and no other entry touched. No PR, no push.
+  The heading of M12 gains "and the equality" (lcft-u44 normalises headings).
+
+  Method (all scratch under /tmp/lcft-u43, not committed). `LEAN_PATH` was captured once with
+  `lake env printenv LEAN_PATH`, then `lean` was run directly (`/tmp/lcft-u43/lean.sh`) with
+  Mathlib's lakefile options (`-DautoImplicit=false -DrelaxedAutoImplicit=false
+  -DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -Dpp.unicode.fun=true`). That
+  kept parallel `lake` start-ups from racing on `.git/config` (Part II). M10's target,
+  `Mathlib/FieldTheory/KummerExtension.lean`, has no olean in the shared tree. A lone olean
+  directory does not work: Lean resolves the `Mathlib` root to the first `LEAN_PATH` entry that
+  has a `Mathlib/` directory. So I built it (3 s) into `/tmp/lcft-u43/overlay`, a `cp -rs`
+  symlink copy of the Mathlib build tree, which goes first on `LEAN_PATH`. The shared tree is
+  untouched: there is no `KummerExtension.*` in its build directory, and `git status` of the
+  Mathlib checkout shows only its pre-existing deletions of non-Lean files. Mathlib pin:
+  b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7.
+
+  M10 (multi-generator Kummer theory; target `Mathlib/FieldTheory/KummerExtension.lean`).
+  - Verified, all on 3be5401, with no `sorry` and no warning. Every declaration prints
+    `[propext, Classical.choice, Quot.sound]`.
+    - `M10/pr1.lean` (imports the target only): the four PR 1 declarations, with the
+      repository's proof of `exists_isGalois_forall_exists_pow_eq` ported, and an `example` in
+      the repository's call shape (explicit `n`, `K : Type`).
+    - `M10/pr2full.lean` (target + `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity`):
+      `exists_algebraMap_eq_of_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `kummerChar`,
+      `kummerHomFun`, `kummerHom`, `algebraMap_kummerHom_apply` and `ker_kummerHom`.
+    - `M10/pr3full.lean` (same imports): adds `exists_apply_eq_algebraMap_mul` (Hilbert 90 for
+      characters, by `linearIndependent_monoidHom`), `kummerHom_surjective` and `kummerEquiv`.
+    - `M10/cor_full.lean` (the same, with `…FiniteAbelian.Duality` in place of
+      `EnoughRootsOfUnity`): the repository's counting form, re-proved from `kummerHom` and
+      `ker_kummerHom`, is axiom-clean. Its proof drops from 102 lines (repository) to 61.
+  - Import closures, measured by `env.header.moduleNames.size`: target 3675;
+    + `EnoughRootsOfUnity` 3676; + `…GroupCohomology.Hilbert90` 4200. `Hilbert90`'s own closure
+    (4195) does not contain `KummerExtension`. The target's closure has no `HasEnoughRootsOfUnity`
+    (the first PR 2 draft failed with "Unknown identifier"). That is why PR 2 needs the import, or
+    the file's `(primitiveRoots n K).Nonempty` form instead.
+  - Mathlib search. `grep -rn` over `Mathlib/` for `prod_X_pow_sub_C`, `X_pow_sub_C_prod`,
+    `kummerHom`, `kummerEquiv`, `kummerChar`, "Kummer pairing", `isCoprime_X_pow_sub_C` and
+    `IsCoprime (X ^ n - C`: no hit. The only Kummer-pairing text is the implementation note of
+    `RingTheory/DedekindDomain/SelmerGroup.lean`. `exact?` (`M10/exact.lean`, imports the target
+    and `EnoughRootsOfUnity`) gives "could not close the goal" for the `IsGalois` statement, for
+    the existence theorem, and for the injectivity of the pairing in elementary form. On
+    `separable_prod_X_pow_sub_C` it hits a deterministic timeout at `whnf` (200000 heartbeats).
+  - Dependency probe (`probe.lean`, plain file importing the root, 54 s): from
+    `exists_isGalois_forall_exists_pow_eq`, roots {Init, Mathlib}; from
+    `IsGalois.ker_le_range_powMonoidHom`, roots {Batteries, Init, Mathlib}. Neither reaches a
+    repository constant.
+
+  M11 (Artin–Schreier theory; new file `Mathlib/FieldTheory/ArtinSchreier.lean`).
+  - Inventory. `probe.lean` lists 25 non-auxiliary constants of
+    `LocalClassFieldTheory.Existence.ArtinSchreier`: the 24 declarations and the generated
+    `SeparableClosure.artinSchreierRoot.congr_simp`.
+    - 22 declarations reach only Init and Mathlib, plus constants of the module itself.
+    - `artinSchreierCharAb` and `artinSchreierCharAb_mk` also reach `CFT`
+      (`ContinuousCohomology.profiniteAbelianization`, `commutatorClosure`,
+      `instNormalCommutatorClosure`, all in `CFT…ContCohomology.Abelianization`).
+    - `LocalField.artinSchreierRange` and `mem_artinSchreierRange` (`probe3.lean`) reach only
+      Init and Mathlib.
+  - Verified: `M11/ArtinSchreier.lean`, a draft of the whole new file with the proposed names.
+    The repository's proofs are adapted; the new `minpoly.eq_X_pow_sub_X_sub_C`,
+    `finrank_adjoin_simple_of_pow_sub_eq`, `exists_cast_eq_apply_gen_sub_of_pow_sub_eq`,
+    `autEquivZModOfPowSubEq`, `cast_autEquivZModOfPowSubEq_apply` and `isCyclic_of_pow_sub_eq`
+    are proved, as is the optional `artinSchreierCharAb` on `TopologicalAbelianization`. It
+    compiles with no `sorry` and no warning. The axioms are `[propext, Classical.choice,
+    Quot.sound]`; `map_zmodCast` has `[propext, Quot.sound]`.
+    - Split into `M11/pr1.lean`, `pr2.lean`, `pr3.lean` and `pr3opt.lean`, each with exactly the
+      entry's imports, all compile. `M11/minimize.sh`, which drops each import in turn, reports
+      every import NEEDED in all four.
+    - The prerequisites compile against their targets alone: `prereq.lean` (only
+      `Mathlib.FieldTheory.Finite.Basic`) and `prereq2.lean` (only `Mathlib.Data.ZMod.Basic`). The
+      latter also checks that `map_zmodCast f i` proves the repository's `map_zmodCastHom`
+      statement.
+    - The repository's text, verbatim and under its own names, also compiles with Mathlib imports
+      only (`pr1_verbatim.lean`, `pr2_verbatim.lean`, `pr3_verbatim.lean`).
+  - Measurements behind the design.
+    - `t3.lean`: `CharP K⟮β⟯ p` fails by `inferInstance` under `[CharP K p]`, but
+      `IntermediateField.charP _ p` works. The trace shows the out-parameter goal
+      `CharP ↥K⟮β⟯ _tc.0` answered first by `charP'` + `ringChar.charP` with `ringChar E`.
+    - `probe.lean`: `ContinuousCohomology.profiniteAbelianization G = TopologicalAbelianization G`
+      holds by `rfl` and fails by `with_reducible_and_instances rfl`.
+    - `probe2.lean`: the character retyped on `TopologicalAbelianization`, composed with
+      `r : Kˣ →* profiniteAbelianization …`, gives `LocalField.artinSchreierSymbol p r a` by
+      `rfl`.
+    - But the consumers do not take it as they stand. `symbol_topab.lean`, a copy of
+      `Existence/ArtinSchreierSymbol.lean` using the retyped character, fails in
+      `artinSchreierSymbol_eq_one_iff` (type mismatch: `χ.ker` against
+      `Set (profiniteAbelianization …)`). `symbol_topab2.lean`, with that ascription retyped,
+      fails next at `closure_minimal`. So the entry keeps the bridge and calls the optional item
+      a retirement only after a retyping.
+  - Mathlib search. `grep -rn` over `Mathlib/` for `ArtinSchreier`, `Artin-Schreier`,
+    `Artin–Schreier`, `artinSchreier`, `X_pow_sub_X_sub_C`, `X ^ p - X - C`: one hit, the TODO in
+    `FieldTheory/KummerExtension.lean` L54. `CharP.*castHom*`: no declaration. `RingHomClass` in
+    `Mathlib/Data/ZMod/*.lean`: no hit.
+
+    `exact?` (`M11/exact.lean`, importing PR 3's five modules) gives "could not close the goal"
+    for the separability, the irreducibility, `IsGalois`, the norm, the degree, `IsCyclic` and
+    `Subfield.sub_mem_bot_iff_pow_sub_eq`. On `map_zmodCast` it times out (`isDefEq`, 200000
+    heartbeats), and `simp` makes no progress on it (`exact2.lean`).
+
+  M12 (`Hom(G, ℤ/n)`; target `Mathlib/GroupTheory/FiniteAbelian/Duality.lean`).
+  - Verified: `M12.lean` imports only the target. It proves the instance, the equality
+    (`…_of_exponent_dvd`) and the inequality without `NeZero`. All are axiom-clean
+    (`[propext, Classical.choice, Quot.sound]`), with no warning. An `example` checks the
+    repository call shape (`n = p`). `M12d.lean` compiles the instance against
+    `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` alone. The iff elaborates as a
+    statement (`M12iff.lean`, target only, `sorry`: the only message is "declaration uses
+    `sorry`"); it is not proposed.
+  - Retirement measured in `symbol_m12.lean`: a plain copy of `Existence/ArtinSchreierSymbol.lean`
+    with the M12 lemmas in place of the repository's, without `Mathlib.RingTheory.RootsOfUnity.
+    AlgebraicallyClosed` and without the call site's `have : NeZero p`, compiles clean. A copy
+    without the import but with the repository's proof (`symbol_noimport.lean`) fails:
+    `HasEnoughRootsOfUnity (SeparableClosure ℚ) n` does not synthesize.
+  - Mathlib search (`grep -rn` over `Mathlib/`):
+    - `card (AddChar` gives `AddChar.card_eq` (`ℂ`, PontryaginDuality.lean L102) and
+      `AddChar.card_addChar_le` (`RCLike`, Orthogonality.lean L82);
+    - `Module.Dual (ZMod` gives nothing;
+    - `→* Multiplicative (ZMod` gives `IsDedekindDomain.HeightOneSpectrum.valuationOfNeZeroMod`
+      and `CoxeterSystem.lengthParity`;
+    - `HasEnoughRootsOfUnity (Multiplicative` gives nothing;
+    - `zmodModule` gives `AddCommGroup.zmodModule` (Algebra/Module/ZMod.lean L44);
+    - `toZModLinearMapEquiv` gives L90 of the same file;
+    - `Subspace.dual_finrank_eq` is at LinearAlgebra/Dual/Lemmas.lean L546.
+    `exact?` (`M12exact.lean`, imports the target) gives "could not close the goal" for all three
+    statements.
+  - Dependency probe: `CommGroup.card_monoidHom_multiplicative_zmod_le` reaches roots
+    {Init, Mathlib}.
+
+  For lcft-u44 (index).
+  - M10: 3 PRs; retires 1 declaration (`exists_isGalois_forall_exists_pow_eq`) and shrinks 1
+    (`IsGalois.ker_le_range_powMonoidHom`).
+  - M11: 3 PRs, plus two lemmas into `FieldTheory/Finite/Basic.lean` and `Data/ZMod/Basic.lean`;
+    retires 22 declarations. The remaining 2 go only with the optional item and a retyping of
+    their consumers.
+  - M12: 1 PR, plus an instance in `RingTheory/RootsOfUnity/EnoughRootsOfUnity.lean`; retires 1
+    declaration, 1 import and 1 line.
+  - Unnumbered candidates: `LocalField.artinSchreierRange`/`mem_artinSchreierRange` (fits M11
+    PR 1, not drafted). M10's `exists_apply_eq_algebraMap_mul` could instead sit beside Mathlib's
+    Hilbert 90, if group cohomology is acceptable in that file.
+
+  Gate. `bash scripts/local-cft-gate.sh` on 561358c, the commit that adds this rewrite, gave
+  LOCAL-CFT GATE PASS, exit 0:
+  - build green, cached (5168 jobs; the 103 build warnings are all in `CFT/`);
+  - census 0 <= baseline 0;
+  - dashboard fresh, census agrees (0 sorries);
+  - aggregator OK;
+  - AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx;
+  - anchoring OK, naming lint OK, 0 standard-linter notices on our modules.
+
+  An earlier run on 3be5401 also passed. The final commit differs from 561358c only in
+  `TechDebt.md` and this task file, and the gate reads neither. Every added line of both files is
+  at most 100 characters, and the task file parses with `yaml.safe_load`.
+
+  A re-run on 14b1f3a (all of `TechDebt.md` final; only this paragraph came after it) gave the
+  same result: LOCAL-CFT GATE PASS, 5168 jobs, 924/0. `git merge-tree --write-tree main HEAD`
+  against main 4ecc80b exits 0, with no conflict.

@@ -101,7 +101,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
         Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
 /-- A unit of `Kˢᵉᵖ` fixed by a subgroup `H ≤ G_K` is (the image of) a unit of `F_H`. -/
--- blueprint: thm:layer-coeff-iso
+-- blueprint: def:units-rep
 theorem exists_units_fixedField_eq (H : Subgroup G_K) (v : (SeparableClosure K)ˣ)
     (hv : ∀ σ ∈ H, σ (v : SeparableClosure K) = v) :
     ∃ w : (fixedField H)ˣ, ((w : fixedField H) : SeparableClosure K) = v :=
@@ -173,29 +173,21 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
   let L := extendScalars (fixedField_antitone (show (V : Subgroup G_K) ≤ U from hVU))
   have : IsGalois (fixedField (U : Subgroup G_K)) L := by
     refine (InfiniteGalois.normal_iff_isGalois L).1 ⟨fun σ hσ τ => ?_⟩
-    -- the underlying `K`-automorphisms of `σ` (in `V`) and `τ` (in `U`)
-    let σ' := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).symm σ
-    let τ' := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).symm τ
-    have hσV : σ'.1 ∈ (V : Subgroup G_K) := by
+    -- `σ` and `τ` come from `K`-automorphisms fixing `F_U` (`fixingSubgroupEquiv`), and so does
+    -- their conjugate
+    obtain ⟨σ, rfl⟩ := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).surjective σ
+    obtain ⟨τ, rfl⟩ := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).surjective τ
+    rw [← map_inv, ← map_mul, ← map_mul]
+    rw [IntermediateField.mem_fixingSubgroup_iff, coe_fixingSubgroupEquiv_apply] at hσ ⊢
+    -- `σ ∈ V` (it fixes `F_V`) and `τ ∈ U`, so `τστ⁻¹ ∈ V` as `V ⊴ U`: it fixes `F_V`
+    have hσV : σ.1 ∈ (V : Subgroup G_K) := by
       rw [← hV]
-      exact (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun y hy =>
-        (IntermediateField.mem_fixingSubgroup_iff _ _).1 hσ y hy
-    have hτU : τ'.1 ∈ (U : Subgroup G_K) := hU.le τ'.2
-    have hconj := Subgroup.Normal.conj_mem ‹_› ⟨σ'.1, hVU hσV⟩
-      (Subgroup.mem_subgroupOf.2 hσV) ⟨τ'.1, hτU⟩
+      exact (IntermediateField.mem_fixingSubgroup_iff _ _).2 hσ
+    have hconj := Subgroup.Normal.conj_mem ‹_› ⟨σ.1, hVU hσV⟩
+      (Subgroup.mem_subgroupOf.2 hσV) ⟨τ.1, hU.le τ.2⟩
     rw [Subgroup.mem_subgroupOf] at hconj
-    have hfix := (IntermediateField.mem_fixingSubgroup_iff _ _).1
-      (((le_iff_le _ _).1 le_rfl) hconj)
-    refine (IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => ?_
-    have h := hfix x hx
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, AlgEquiv.mul_apply] at h
-    have hinv : (τ'.1)⁻¹ x = τ⁻¹ x := by
-      apply τ'.1.injective
-      rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
-      change x = τ (τ⁻¹ x)
-      rw [← AlgEquiv.mul_apply, mul_inv_cancel, AlgEquiv.one_apply]
-    rw [hinv] at h
-    exact h
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hconj ⊢
+    exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 (((le_iff_le _ _).1 le_rfl) hconj)
   exact IsGalois.of_algEquiv
     { toFun := fun x => ⟨x.1, x.2⟩
       invFun := fun x => ⟨x.1, x.2⟩
@@ -303,7 +295,7 @@ theorem layerIndex_eq_finrank (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
     Module.Free.of_divisionRing _ _
   have h2 := Module.finrank_mul_finrank K (fixedField (U : Subgroup G_K))
     (fixedField (V : Subgroup G_K))
-  change (V : Subgroup G_K).relIndex U = _
+  rw [layerIndex]
   refine mul_right_cancel₀ hUne ?_
   rw [h1, ← hV, ← h2, hU, mul_comm]
 

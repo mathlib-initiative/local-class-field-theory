@@ -540,8 +540,7 @@ instance moduleFinite_integer : Module.Finite 𝒪[K] 𝒪[L] := by
       map_smul' r x := by
         ext i
         simp only [Valuation.HasExtension.val_smul, map_smul, Finsupp.smul_apply, smul_eq_mul,
-          RingHom.id_apply, Pi.smul_apply]
-        change _ = (r : K) * (c * _)
+          RingHom.id_apply, Pi.smul_apply, Subring.coe_mul]
         ring }
   refine Module.Finite.of_injective f fun x y hxy => Subtype.ext (b.repr.injective ?_)
   ext i

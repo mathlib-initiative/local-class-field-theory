@@ -396,7 +396,7 @@ variable {K} in
 for an unramified `M / K` of degree `[L : K]` and a finite Galois `N ⊇ L, M` in which the two
 (injective) inflations have the same image (`LocalField.range_inf_unramifiedOfDegree_eq`). -/
 -- blueprint: def:inv
-noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L]
     [IsGalois K L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
     [IsNonarchimedeanLocalField M] [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M]
     [IsGalois K M] (N : Type) [Field N] [Algebra K N] [Algebra L N] [Algebra M N]
@@ -414,7 +414,7 @@ noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L] [FiniteDimensi
 variable {K} in
 /-- `invOfRangeEq` sends `x` to `inv_{M/K}(y)` for the unique `y` with the same inflation. -/
 -- blueprint: def:inv
-theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
+theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L]
     [IsGalois K L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
     [IsNonarchimedeanLocalField M] [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M]
     [IsGalois K M] (N : Type) [Field N] [Algebra K N] [Algebra L N] [Algebra M N]
@@ -439,7 +439,7 @@ theorem coe_invOfRangeEq_apply (L : Type) [Field L] [Algebra K L] [FiniteDimensi
 /-- The compositum `N = L Kₙ`, `n = [L : K]`, inside the algebraic closure of `L`: the auxiliary
 field used to define `inv_{L/K}`. -/
 -- blueprint: def:inv
-noncomputable def unramifiedCompositum (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L] :
+noncomputable def unramifiedCompositum (L : Type) [Field L] [Algebra K L] :
     IntermediateField K (AlgebraicClosure L) :=
   (IsScalarTower.toAlgHom K L (AlgebraicClosure L)).fieldRange ⊔
     unramifiedOfDegree K (AlgebraicClosure L) (finrank K L)
@@ -802,7 +802,7 @@ theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [F
 
 /-- A finite Galois `E ⊆ Fˢᵉᵖ` is the fixed field of an open normal subgroup: its fixing
 subgroup. -/
--- blueprint: thm:brauer-split
+-- blueprint: thm:open-subgroup-fixed-field
 theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Field F]
     (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E] [IsGalois F E] :
     ∃ U : OpenNormalSubgroup Gal(SeparableClosure F/F),
@@ -812,7 +812,7 @@ theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Fie
      isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }, rfl⟩
 
 /-- `F_{U ⊓ V} = F_U F_V` for open subgroups `U, V ≤ G_F` (infinite Galois correspondence). -/
--- blueprint: thm:brauer-split
+-- blueprint: thm:open-subgroup-fixed-field
 theorem _root_.SeparableClosure.fixedField_inf (F : Type) [Field F]
     (U V : OpenSubgroup Gal(SeparableClosure F/F)) :
     fixedField ((U : Subgroup Gal(SeparableClosure F/F)) ⊓ V) =
