@@ -129,7 +129,8 @@ notes: |
   - Verified, all on 3be5401, with no `sorry` and no warning. Every declaration prints
     `[propext, Classical.choice, Quot.sound]`.
     - `M10/pr1.lean` (imports the target only): the four PR 1 declarations, with the
-      repository's proof of `exists_isGalois_forall_exists_pow_eq` ported.
+      repository's proof of `exists_isGalois_forall_exists_pow_eq` ported, and an `example` in
+      the repository's call shape (explicit `n`, `K : Type`).
     - `M10/pr2full.lean` (target + `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity`):
       `exists_algebraMap_eq_of_pow_eq_one`, `apply_div_self_eq_of_pow_eq`, `kummerChar`,
       `kummerHomFun`, `kummerHom`, `algebraMap_kummerHom_apply` and `ker_kummerHom`.
@@ -190,6 +191,12 @@ notes: |
     - `probe2.lean`: the character retyped on `TopologicalAbelianization`, composed with
       `r : Kˣ →* profiniteAbelianization …`, gives `LocalField.artinSchreierSymbol p r a` by
       `rfl`.
+    - But the consumers do not take it as they stand. `symbol_topab.lean`, a copy of
+      `Existence/ArtinSchreierSymbol.lean` using the retyped character, fails in
+      `artinSchreierSymbol_eq_one_iff` (type mismatch: `χ.ker` against
+      `Set (profiniteAbelianization …)`). `symbol_topab2.lean`, with that ascription retyped,
+      fails next at `closure_minimal`. So the entry keeps the bridge and calls the optional item
+      a retirement only after a retyping.
   - Mathlib search. `grep -rn` over `Mathlib/` for `ArtinSchreier`, `Artin-Schreier`,
     `Artin–Schreier`, `artinSchreier`, `X_pow_sub_X_sub_C`, `X ^ p - X - C`: one hit, the TODO in
     `FieldTheory/KummerExtension.lean` L54. `CharP.*castHom*`: no declaration. `RingHomClass` in
@@ -205,8 +212,9 @@ notes: |
     (`…_of_exponent_dvd`) and the inequality without `NeZero`. All are axiom-clean
     (`[propext, Classical.choice, Quot.sound]`), with no warning. An `example` checks the
     repository call shape (`n = p`). `M12d.lean` compiles the instance against
-    `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` alone. The iff was elaborated as a
-    statement (in `M12b.lean`, with `sorry`); it is not proposed.
+    `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` alone. The iff elaborates as a
+    statement (`M12iff.lean`, target only, `sorry`: the only message is "declaration uses
+    `sorry`"); it is not proposed.
   - Retirement measured in `symbol_m12.lean`: a plain copy of `Existence/ArtinSchreierSymbol.lean`
     with the M12 lemmas in place of the repository's, without `Mathlib.RingTheory.RootsOfUnity.
     AlgebraicallyClosed` and without the call site's `have : NeZero p`, compiles clean. A copy
@@ -231,11 +239,23 @@ notes: |
   - M10: 3 PRs; retires 1 declaration (`exists_isGalois_forall_exists_pow_eq`) and shrinks 1
     (`IsGalois.ker_le_range_powMonoidHom`).
   - M11: 3 PRs, plus two lemmas into `FieldTheory/Finite/Basic.lean` and `Data/ZMod/Basic.lean`;
-    retires 22 declarations, or 24 with the optional item.
+    retires 22 declarations. The remaining 2 go only with the optional item and a retyping of
+    their consumers.
   - M12: 1 PR, plus an instance in `RingTheory/RootsOfUnity/EnoughRootsOfUnity.lean`; retires 1
     declaration, 1 import and 1 line.
   - Unnumbered candidates: `LocalField.artinSchreierRange`/`mem_artinSchreierRange` (fits M11
     PR 1, not drafted). M10's `exists_apply_eq_algebraMap_mul` could instead sit beside Mathlib's
     Hilbert 90, if group cohomology is acceptable in that file.
 
-  Gate: see the next paragraph (run on the commit that adds this rewrite).
+  Gate. `bash scripts/local-cft-gate.sh` on 561358c, the commit that adds this rewrite, gave
+  LOCAL-CFT GATE PASS, exit 0:
+  - build green, cached (5168 jobs; the 103 build warnings are all in `CFT/`);
+  - census 0 <= baseline 0;
+  - dashboard fresh, census agrees (0 sorries);
+  - aggregator OK;
+  - AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx;
+  - anchoring OK, naming lint OK, 0 standard-linter notices on our modules.
+
+  An earlier run on 3be5401 also passed. The final commit differs from 561358c only in
+  `TechDebt.md` and this task file, and the gate reads neither. Every added line of both files is
+  at most 100 characters, and the task file parses with `yaml.safe_load`.

@@ -11526,7 +11526,7 @@ other Mathlib users, not a PR of one of our theorems.*
       ∃ α : L, α ^ n = algebraMap K L a
   /-- **Kummer extensions.** If `n ≠ 0` in `K` and `Kˣ / Kˣⁿ` is finite, there is a finite Galois
   extension `L / K` in which every element of `K` has an `n`-th root. -/
-  theorem exists_isGalois_forall_exists_pow_eq {n : ℕ} (hn : (n : K) ≠ 0)
+  theorem exists_isGalois_forall_exists_pow_eq (n : ℕ) (hn : (n : K) ≠ 0)
       [(powMonoidHom n : Kˣ →* Kˣ).range.FiniteIndex] :
       ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
         ∀ a : K, ∃ α : L, α ^ n = algebraMap K L a
@@ -11590,10 +11590,11 @@ other Mathlib users, not a PR of one of our theorems.*
     `Batteries` and `Mathlib`.
 - **Retires here.** In `Existence/Kummer.lean`:
   - `exists_isGalois_forall_exists_pow_eq` (root namespace) is deleted. The Mathlib theorem has
-    the same name and shape, and `K : Type u` covers the caller's `K : Type`
+    the same name and shape (explicit `n`), and `K : Type u` covers the caller's `K : Type`
     (`Reciprocity.lean`, `containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity`,
-    unchanged). The module's `Mathlib.FieldTheory.SplittingField.Construction` import, used only
-    by that theorem, gives way to `Mathlib.FieldTheory.KummerExtension` (for `kummerHom`).
+    unchanged; its call shape was checked in the scratch file). The module's import
+    `Mathlib.FieldTheory.SplittingField.Construction`, used only by that theorem, gives way to
+    `Mathlib.FieldTheory.KummerExtension` (for `kummerHom`).
   - `IsGalois.ker_le_range_powMonoidHom` stays, as a corollary of `ker_kummerHom`. Its form (any
     surjection `r`) is specific to reciprocity, not a Mathlib statement. Its proof loses `κ` and
     the injectivity block; the counting tail stays.
@@ -11685,7 +11686,11 @@ other Mathlib users, not a PR of one of our theorems.*
     `TopologicalAbelianization Gal(Kˢᵉᵖ/K)`. That type is `rfl`-equal to CFT_clean's at default
     transparency, but not under `with_reducible_and_instances`, because `commutatorClosure` is an
     `@[implicit_reducible] def`. Measured on the repository: the body of `artinSchreierSymbol`
-    accepts the retyped character, and `rfl` proves the two symbols equal.
+    accepts the retyped character, and `rfl` proves the two symbols equal. Its consumers do not
+    accept it as they stand. In a scratch copy of `Existence/ArtinSchreierSymbol.lean`,
+    `artinSchreierSymbol_eq_one_iff` stops elaborating: `χ.ker` does not coerce to
+    `Set (profiniteAbelianization …)`, and with that ascription retyped, `closure_minimal`
+    rejects it next.
   - *Also fits (the lcft-96 review's optional (d)).* `LocalField.artinSchreierRange` and
     `mem_artinSchreierRange` (`Existence/ArtinSchreierCounting.lean`) are `℘(K)` for any field of
     characteristic `p`, and the probe finds only Mathlib in them. They could join PR 1; not
@@ -11709,11 +11714,11 @@ other Mathlib users, not a PR of one of our theorems.*
   - A dependency probe from the root: the 22 Mathlib-only declarations reach only `Init`,
     `Mathlib` and constants of the module itself.
 - **Retires here.** `Existence/ArtinSchreier.lean` shrinks to `artinSchreierCharAb` and its `_mk`,
-  or goes entirely with the optional item; its imports shrink to match. Its callers in
-  `Existence/ArtinSchreierSymbol.lean` use only names that do not change. In the blueprint, the
-  `\lean{}` lists of `thm:artin-schreier-irreducible`, `thm:artin-schreier-extension`,
-  `def:artin-schreier-character` and `thm:artin-schreier-character` then cite Mathlib, with the
-  four renamed entries.
+  and its imports shrink to match. The optional item retires those two only if their consumers
+  are retyped (above). The module's callers, in `Existence/ArtinSchreierSymbol.lean`, use only
+  names that do not change. In the blueprint, the `\lean{}` lists of
+  `thm:artin-schreier-irreducible`, `thm:artin-schreier-extension`, `def:artin-schreier-character`
+  and `thm:artin-schreier-character` then cite Mathlib, with the four renamed entries.
 - **Depends on / blocks.** PR 1 → PR 2 (`autEquivZModOfPowSubEq` uses `map_zmodCast`) → PR 3.
   Independent of M10 and M12.
 - **Status.** Not opened.
