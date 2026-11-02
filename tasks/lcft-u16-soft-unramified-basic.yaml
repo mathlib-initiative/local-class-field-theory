@@ -301,3 +301,80 @@ notes: |
   measured alternatives in the key's note (closer now crossing none of (i)), no new marker, the
   touched declarations axiom-clean. Status complete; the re-classification of the kept
   `frobenius_restrict` key is the reviewer's.
+
+  Revision 1 (2026-11-02; orchestrator feedback, discussion turn 3: the merge of `0711eb5` into
+  `main` failed on `TechDebt.md` and `dashboard/SUMMARY.md`). The task work was not redone;
+  `main` was merged into the branch. `main` had moved from `b65f9a6` to `30ba227` (lcft-u31,
+  lcft-u13 with its revision 1, lcft-u43); while that merge was being resolved it moved again to
+  `b4b7b7b` (lcft-u10 with its revision 1, which also conflicts in `annotations.json`), so the
+  first resolution was aborted (`git merge --abort`, nothing committed) and the merge redone
+  against the current `main`: merge commit `829dcd0` (parents `0711eb5`, `b4b7b7b`).
+  Conflicts and their resolution:
+  - `dashboard/SUMMARY.md`: regenerated with `dashboard/generate.py`, not hand-merged. Soft 14
+    (`main`'s 15 minus the retired `exists_pow…` site), Unramified.Basic 2 -> 1; 6 files; strict
+    0; 22 modules.
+  - `dashboard/annotations.json`: one textual conflict, both sides' deletions of adjacent keys
+    (`main`: `exists_tateTrivial_unitsSubgroup`, `moduleFinite_integer`; branch: `exists_pow…`);
+    all three deletions kept. Checked by script: the merged items equal `main`'s items with the
+    branch's delta vs `3be5401` applied (`exists_pow…` deleted, `frobenius_restrict` replaced by
+    the reviewer's re-classified entry), 9 keys, same order, valid JSON.
+  - `TechDebt.md` (reviewer-maintained; no new ledger entry). `main`'s ledger was no longer
+    `b65f9a6`'s, so, as the lcft-u16 entry's merge note says, both sides' additions are kept
+    rather than taking the branch's file whole. Git's merge (base `3be5401`) left 12 conflict
+    regions; the branch's ledger was therefore merged three-way against `b65f9a6` (the ledger the
+    lcft-u16 review was written on; `git merge-file`), which leaves 6, each resolved by keeping
+    both sides: the mirror header (re-synced on the merged tree as a worker merge-time sync "to
+    be re-verified by the reviewer", as lcft-u13 and lcft-u10 did), the soft row (14 in 6 files;
+    5 sites under 4 keys idiomatic), the open-items list (*Settled at the lcft-u16 review* after
+    lcft-u14's; counts 14/9 with the history; the audit-run lists of both sides; retired items
+    lcft-u16, lcft-u10, lcft-u13, ...; the lcft-u16 item's count now reads "17 -> 16 on the merge
+    tree `5f9bb34` of `main@b65f9a6` (15 -> 14 on the merge of `main@b4b7b7b`)"), the note on
+    the sites outside `InvariantMap.Order` (eleven under seven after lcft-u11 and lcft-u10; ten
+    under six after lcft-u16, nine under five removable; checked against the live tree), the
+    `exists_pow…`/`moduleFinite_integer` items (both "Retired" heads kept), and the
+    `InvariantMap.Order` items (both bullets). Per Part I §3 item 4, every positional reference
+    in the merged hunks was re-read: three in the lcft-u16 text ("Rows: the settled paragraph
+    above", "rows in the settled paragraph above", "(the settled paragraph and its item above)")
+    became ambiguous with four *Settled* paragraphs above and now cite *Settled at the lcft-u16
+    review* by title; the others still point where they did (`main`'s own "first item of the list
+    above" had already been re-pointed by lcft-u10 revision 1). The lcft-u16 Part III entry stays
+    where git put it, after the lcft-u14 entry (its predecessor by review time), so unchanged
+    lines separate it from `main`'s insertions and from the end of Part III; the header says
+    that the lcft-u31 entry's *Placement* line ("reads after lcft-u14") now reads after lcft-u16.
+    One overlap is flagged in the header for the reviewer, not edited: the lcft-u16 Part II
+    bullet calls the `simp only [rfl lemma]` relocation measured "here for the first time", while
+    lcft-u13's bullet *A `simp only` of `:= rfl` lemmas is a `change` in disguise*, above it,
+    measured the same mechanism first on a parallel branch. Line-multiset check against both
+    sides: every line of either side is in the result except the ones replaced on purpose (both
+    headers, both soft rows, both open-items intros, the reworded lines listed above, and each
+    side's own replacements of base lines); every new line has at most 100 characters (the
+    table row excepted, like its neighbours). `git merge-tree --write-tree main HEAD` on
+    `829dcd0`: clean (`main` = `b4b7b7b`).
+  Checks on the merged tree `829dcd0`:
+  - The Lean delta vs `main` is the branch's original delta vs `3be5401`, line for line
+    (`Unramified/Basic.lean` only; it auto-merged with `main`'s lcft-u20 anchor comment on
+    `finite_integer_quotient_maximalIdeal`). No blueprint, script, baseline or lakefile change.
+  - `lake build`: green, 5168 jobs; 103 warnings, all in `CFT/` (plus lake's "mathlib:
+    repository has local changes"); 0 in our modules. Census 0 = baseline 0
+    (`--set-baseline` leaves `scripts/.sorry-baseline` unchanged).
+  - Site↔key audit (`RE_CHANGE` + `nearest_decl` + `load_annotations`): 14 soft sites under 9
+    keys in 6 files, no unannotated site, no orphan key, 4 `removable:false` keys covering 5
+    sites (the three `InvariantMap.Order` keys and `frobenius_restrict`), no strict marker.
+  - Seam rows re-taken (`seamprobe.probe()`, minimised, `captured: true`; 10 s):
+    `LocalField.frobenius_restrict` FAIL, the same 9 needs as the branch's after-row
+    (MulEquiv.refl, RingEquiv.refl, IsLocalRing.ResidueField, Function.Bijective,
+    AlgHom.IsArithFrobAt, Function.Injective, AlgEquiv.refl, Equiv.refl, Function.Surjective);
+    `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` FAIL, [Nat.rawCast];
+    `LocalField.coe_smul_integer` OK.
+  - `#print axioms` of the three touched declarations: [propext, Classical.choice, Quot.sound];
+    the probe's negative control (a `sorry` theorem) reports `sorryAx`.
+  - `scripts/blueprint_uses_walk.py --deep`: BLUEPRINT USES WALK PASS (acyclic, 0 undefined
+    labels; reviewer walk 1932 edges, 70 unanchored, 6 pairs, 0 real; deep walk 4138 edges, 8
+    pairs, 0 real). `--decl LocalField.frobenius_restrict`: every hit same-node, direct or
+    reachable-only; `coe_smul_integer` is not among them.
+  - Gate: `bash scripts/local-cft-gate.sh` on `829dcd0`: LOCAL-CFT GATE PASS (build green,
+    5168 jobs, 103 warnings all in `CFT/` plus lake's two "mathlib: repository has local
+    changes" lines; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK;
+    AXIOM SWEEP PASS, 926 project decls, 0 use sorryAx (`main`'s 925 + `coe_smul_integer`);
+    anchoring OK; naming lint OK; 0 standard-linter notices in our modules). The deliverable
+    stands on the merged tree; status stays complete.
