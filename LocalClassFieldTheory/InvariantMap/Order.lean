@@ -246,9 +246,6 @@ theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m
     (hy : ∀ i j, i ≤ j → y j - y i ∈ normalBasisLattice K L (ϖ : K) (i + m)) :
     ∃ z, ∀ i, y i - z ∈ normalBasisLattice K L (ϖ : K) (i + m) := by
   have hϖ0 : (ϖ : K) ≠ 0 := fun h => hϖ.ne_zero (Subtype.ext h)
-  let := IsTopologicalAddGroup.rightUniformSpace K
-  have := isUniformAddGroup_of_addCommGroup (G := K)
-  have hc : IsAdicComplete 𝓂[K] 𝒪[K] := inferInstance
   set c := (IsGalois.normalBasis K L).equivFun
   have hy0 : ∀ j, y j - y 0 ∈ normalBasisLattice K L (ϖ : K) m := fun j => by
     simpa using hy 0 j (Nat.zero_le j)
@@ -257,7 +254,7 @@ theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m
     rw [smul_eq_mul, Ideal.mul_top, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
   have hlim : ∀ τ, ∃ b : 𝒪[K], ∀ i, ϖ ^ i ∣ a i τ - b := by
     intro τ
-    obtain ⟨b, hb⟩ := hc.toIsPrecomplete.prec (f := fun j => a j τ) fun {i j} hij => by
+    obtain ⟨b, hb⟩ := IsPrecomplete.prec' (I := 𝓂[K]) (fun j => a j τ) fun {i j} hij => by
       rw [SModEq.sub_mem, hmax, Ideal.mem_span_singleton, ← dvd_neg, neg_sub]
       have hij' : y j - y i ∈ normalBasisLattice K L (ϖ : K) m :=
         normalBasisLattice_antitone (ϖ : K) ϖ.2 (Nat.le_add_left m i) (hy i j hij)

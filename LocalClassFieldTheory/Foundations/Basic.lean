@@ -97,6 +97,17 @@ theorem ValuativeRel.vle_one_of_eval_eq_zero {L : Type*} [Field L] [ValuativeRel
 
 namespace LocalField
 
+/-- The ring of integers of a nonarchimedean local field is `𝓂[K]`-adically complete.
+Mathlib's instance (in `Mathlib.NumberTheory.LocalField.Basic`) assumes a uniform structure on `K`
+compatible with its topology. The statement does not involve one, so the proof installs the
+canonical one, `IsTopologicalAddGroup.rightUniformSpace K`. -/
+-- blueprint: def:local-field
+instance isAdicComplete_maximalIdeal (K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] : IsAdicComplete 𝓂[K] 𝒪[K] := by
+  let := IsTopologicalAddGroup.rightUniformSpace K
+  have := isUniformAddGroup_of_addCommGroup (G := K)
+  infer_instance
+
 section Valuation
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
