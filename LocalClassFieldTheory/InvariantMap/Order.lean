@@ -655,7 +655,11 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
     refine Rep.mkIso (.mk ((Submodule.quotEquivOfEq _ _ hker).trans
       (ψ.quotKerEquivOfSurjective hsurj)) fun σ => ?_)
     refine Submodule.linearMap_qext _ (LinearMap.ext fun x => funext fun τ => ?_)
-    change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)
+    -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
+    simp -implicitDefEqProofs only [LinearMap.comp_apply, Submodule.mkQ_apply,
+      Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+      Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk,
+      TateCohomology.indRep_apply, Representation.trivial_apply]
     have hσx : ((toU ((F s).toRepresentation σ x).1 : 𝒪[L]) : L) - 1 =
         σ (((toU x.1 : 𝒪[L]) : L) - 1) := by
       rw [map_sub, map_one]

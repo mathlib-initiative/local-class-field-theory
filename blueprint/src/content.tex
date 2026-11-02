@@ -364,7 +364,7 @@ $\OO_K$ $\OO_L$. The wrapper exists for the extension-level signature and the
 
 \begin{theorem}[Unramified iff $e = 1$]
 \label{thm:isUnramified-iff}
-\lean{LocalField.isUnramified_iff_ramificationIdx_eq_one, LocalField.isUnramified_iff_inertiaDeg_eq_finrank, LocalField.map_maximalIdeal_eq_pow}
+\lean{LocalField.isUnramified_iff_ramificationIdx_eq_one, LocalField.isUnramified_iff_inertiaDeg_eq_finrank, LocalField.map_maximalIdeal_eq_pow, LocalField.finite_integer_quotient_maximalIdeal}
 \leanok
 \uses{def:unramified, def:ram-inertia, thm:ef-eq-n, def:mathlib-unramified, thm:addVal-algebraMap}
 For $L/K$ finite: $L/K$ is unramified iff $e(L/K)=1$, iff $f(L/K)=[L:K]$.
@@ -410,9 +410,9 @@ multiplicative group $L^\times$ (written additively). (Mathlib.)
 
 \begin{definition}[The module $(\Ksep)^\times$]
 \label{def:units-rep}
-\lean{SeparableClosure.unitsRep}
+\lean{SeparableClosure.unitsRep, SeparableClosure.exists_units_fixedField_eq}
 \leanok
-\uses{def:galois-group}
+\uses{def:galois-group, def:galois-units-rep}
 $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $\GK$
 (\texttt{Rep.ofMulDistribMulAction}).
 \end{definition}
@@ -472,7 +472,7 @@ multiplication by $a$, $\cyc{aq}\to\cyc{q}$. (CFT\_clean.)
 
 \begin{theorem}[Open subgroups and finite subextensions]
 \label{thm:open-subgroup-fixed-field}
-\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra, SeparableClosure.isGalois_fixedField}
+\lean{SeparableClosure.finiteDimensional_fixedField, SeparableClosure.isGalois_fixedField_of_normal, SeparableClosure.fixedFieldAlgebra, SeparableClosure.isGalois_fixedField, SeparableClosure.exists_openNormalSubgroup_coe_eq, SeparableClosure.fixedField_inf}
 \leanok
 \uses{thm:krull-galois}
 For $U \le \GK$ open, $F_U/K$ is finite, and Galois if $U$ is normal (\texttt{isGalois\_fixedField},
@@ -539,7 +539,7 @@ $M^\times\hookrightarrow N^\times\hookrightarrow N'^\times$ being $M^\times\hook
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
-\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.exists_units_fixedField_eq, SeparableClosure.bijective_layerCoeffUnitsHom, SeparableClosure.bijective_quotientUnitsHom, groupCohomology.isIso_map_of_mulEquiv}
+\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.bijective_layerCoeffUnitsHom, SeparableClosure.bijective_quotientUnitsHom, groupCohomology.isIso_map_of_mulEquiv}
 \leanok
 \uses{def:units-rep, def:layer-galois-equiv, def:layer-cohomology, thm:units-invariants, def:galois-units-rep, thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$ there are isomorphisms
@@ -709,7 +709,7 @@ so it is bijective.
 
 \begin{definition}[Frobenius]
 \label{def:frobenius}
-\lean{LocalField.frobenius, LocalField.isArithFrobAt_frobenius, LocalField.IsUnramified.eq_frobenius, LocalField.finite_integer_quotient_maximalIdeal, LocalField.galResidueHom_apply_of_isArithFrobAt}
+\lean{LocalField.frobenius, LocalField.isArithFrobAt_frobenius, LocalField.IsUnramified.eq_frobenius, LocalField.galResidueHom_apply_of_isArithFrobAt}
 \leanok
 \uses{def:arith-frob, thm:integer-isInvariant, def:unramified, thm:gal-residue-bijective}
 For $L/K$ finite Galois, $\Frob_{L/K}\in\Gal(L/K)$ is \emph{defined as} Mathlib's
@@ -820,7 +820,7 @@ $\Knr = \bigcup_n K_n \subseteq \Ksep$ (the supremum of the intermediate fields 
   LocalField.zHatToGalMaximalUnramified_surjective, LocalField.zHatToGalMaximalUnramified_injective,
   LocalField.frobeniusMaximalUnramified_ne_one}
 \leanok
-\uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum}
+\uses{def:max-unramified, thm:unramified-of-degree, thm:frobenius-generator, thm:unramified-compositum, def:galois-group}
 $\Knr/K$ is Galois; the Frobenius elements $\Frob_{K_n/K}$ are compatible and define
 $\Frob\in\Gal(\Knr/K)$, i.e.\ $\Frob|_{K_n} = \Frob_{K_n/K}$ for all $n\ge1$
 (\texttt{frobeniusMaximalUnramified\_apply}, which determines $\Frob$), and $\Gal(\Knr/K)\cong\varprojlim_n\Z/n\Z = \Zhat$ as profinite groups,
@@ -865,7 +865,7 @@ Theorem~\ref{thm:frobenius-generator}), $\ell/k$ the residue extension.
 \label{def:integer-units-rep}
 \lean{LocalField.integerUnitsRep}
 \leanok
-\uses{def:galois-units-rep, thm:extension-valuation-unique, thm:finite-ext-local-field}
+\uses{def:galois-units-rep, thm:extension-valuation-unique, thm:finite-ext-local-field, thm:integer-isInvariant}
 For $L/K$ finite Galois, $\OO_L^\times$ (written additively) with its $\Gal(L/K)$-action, as an
 object of \texttt{Rep} $\Z$ \texttt{Gal(L/K)}.
 \end{definition}
@@ -874,7 +874,7 @@ object of \texttt{Rep} $\Z$ \texttt{Gal(L/K)}.
 \label{thm:valuation-ses}
 \lean{LocalField.unitsShortComplex, LocalField.unitsShortComplex_shortExact, LocalField.dvrAddVal_smul, LocalField.addVal_algEquiv}
 \leanok
-\uses{def:integer-units-rep, thm:addVal-surjective-ker, thm:extension-valuation-unique}
+\uses{def:integer-units-rep, thm:addVal-surjective-ker, thm:extension-valuation-unique, thm:integer-isInvariant}
 For $L/K$ finite Galois, $0 \to \OO_L^\times \to L^\times \xrightarrow{v_L} \Z \to 0$ is a short
 exact sequence of $\Gal(L/K)$-modules ($\Z$ with trivial action).
 \end{theorem}
@@ -1020,7 +1020,7 @@ By the normal basis theorem, $L \cong K[\Gal(L/K)] = \Z[\Gal(L/K)]\otimes_\Z K$ 
 \label{def:units-filtration}
 \lean{LocalField.unitsFiltration, LocalField.smul_mem_maximalIdeal_pow, Ideal.Quotient.units_map_mk_eq_one_iff}
 \leanok
-\uses{def:integer-units-rep}
+\uses{def:integer-units-rep, thm:integer-isInvariant}
 $U_L^{(0)} = \OO_L^\times$ and $U_L^{(i)} = 1+\mm_L^i$ for $i\ge1$: a decreasing filtration of
 $\OO_L^\times$ by $\Gal(L/K)$-stable subgroups, complete and separated
 ($\OO_L^\times = \varprojlim_i \OO_L^\times/U_L^{(i)}$).
@@ -1030,7 +1030,7 @@ $\OO_L^\times$ by $\Gal(L/K)$-stable subgroups, complete and separated
 \label{thm:units-filtration-graded}
 \lean{LocalField.IsUnramified.unitsFiltrationGradedZeroIso, LocalField.IsUnramified.unitsFiltrationGradedSuccIso, Subrepresentation.subquotientEquivOfSurjective, LocalField.mem_unitsFiltration_iff, LocalField.units_map_residue_surjective, LocalField.unitsFiltrationResidueHom, LocalField.uniformizerInteger, LocalField.uniformizerInteger_ne_zero, LocalField.smul_uniformizerInteger, LocalField.IsUnramified.maximalIdeal_eq_span_uniformizerInteger, LocalField.IsUnramified.maximalIdeal_pow_eq_span, LocalField.IsUnramified.exists_sub_one_eq_uniformizerInteger_pow_mul, LocalField.IsUnramified.unitsFiltrationGradedSuccFun, LocalField.IsUnramified.unitsFiltrationGradedSuccFun_eq, LocalField.IsUnramified.unitsFiltrationGradedSuccHom}
 \leanok
-\uses{def:units-filtration, thm:gal-residue-bijective, thm:units-split}
+\uses{def:units-filtration, thm:gal-residue-bijective, thm:units-split, thm:complete-filtration}
 For $L/K$ unramified, compatibly with $G\cong\Gal(\ell/k)$:
 $U_L^{(0)}/U_L^{(1)}\cong\ell^\times$ and, for $i\ge1$,
 $U_L^{(i)}/U_L^{(i+1)}\cong\ell$ (additive) via $1+\pi^i x\mapsto \bar x$ with $\pi\in K$ a
@@ -1083,7 +1083,7 @@ every subgroup $H\le\Gal(L/K)$ and every $q\in\Z$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:finite-field-units-trivial, thm:additive-trivial, thm:units-filtration-graded, thm:complete-filtration, thm:tateTrivial-of-vanishing}
+\uses{thm:finite-field-units-trivial, thm:additive-trivial, thm:units-filtration-graded, thm:complete-filtration, thm:tateTrivial-of-vanishing, thm:exists-tateTrivial-units-subgroup}
 By Theorem~\ref{thm:tateTrivial-of-vanishing} it suffices to show $H^n(H,\OO_L^\times)=0$ for every
 subgroup $H\le G$ and every $n\ge1$.
 \begin{itemize}
@@ -1142,6 +1142,7 @@ injective and surjective. (Equivalently, the sequence splits by Theorem~\ref{thm
 \label{thm:h2-int-hom}
 \lean{groupCohomology.H2TrivialIntAddEquiv}
 \leanok
+\uses{def:cyclic-target}
 For a finite group $G$, the connecting map of $0\to\Z\to\Q\to\QZ\to0$ gives an isomorphism
 $\Hom(G,\QZ) = H^1(G,\QZ)\cong H^2(G,\Z)$. (Lean: CFT\_clean's
 \texttt{TateCohomology.hTwoZIsoHOneQModZ}, $\delta^{-1}$ for the same $\delta$ that appears in
@@ -1264,7 +1265,7 @@ every $q\in\Z$.
 \begin{proof}
 \leanok
 \uses{thm:normal-basis, thm:extension-valuation-unique, thm:complete-filtration,
-  thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced}
+  thm:tateTrivial-of-vanishing, thm:tateTrivial-of-isInduced, thm:additive-trivial}
 Let $\sigma\mapsto\sigma\beta$ be a normal basis, $\pi$ a uniformiser of $K$, and
 $M=\bigoplus_\sigma\OO_K\,\sigma\beta$; write $\pi^nM$ for the elements whose normal-basis
 coordinates lie in $\pi^n\OO_K$ (\texttt{normalBasisLattice}).
@@ -1305,6 +1306,7 @@ For $L/K$ cyclic of degree $n$: $h(\OO_L^\times)=1$ and $h(L^\times)=n$. The hyp
 \end{theorem}
 \begin{proof}
 \leanok
+\uses{thm:integer-isInvariant}
 $h(\OO_L^\times) = h(V)\,h(\OO_L^\times/V) = 1\cdot1$ ($V$ Tate-trivial, $\OO_L^\times/V$
 finite); $h(\Z) = |\hat H^0(G,\Z)|/|\hat H^{-1}(G,\Z)| = |\Z/n\Z|/1 = n$; then the valuation
 sequence and multiplicativity give $h(L^\times) = h(\OO_L^\times)\,h(\Z) = n$.
@@ -1392,7 +1394,7 @@ the latter order dividing $n$ (Theorem~\ref{thm:h2-card-dvd}); so they are equal
   LocalField.isUnramified_unramifiedOfDegree_of_isAlgClosed,
   IntermediateField.sup_fieldRange_eq_top}
 \leanok
-\uses{thm:unramified-split, def:inv-unramified, thm:finite-ext-local-field, thm:unramified-of-degree}
+\uses{thm:unramified-split, def:inv-unramified, thm:finite-ext-local-field, thm:unramified-of-degree, thm:gal-max-unramified}
 For $L/K$ finite Galois of degree $n$, $\inv_{L/K}\colon H^2(\Gal(L/K),L^\times)\to\cyc{n}$ is
 $\inv_{K_n/K}\circ\infl_{K_n\to N}^{-1}\circ\infl_{L\to N}$ ($N=LK_n$), an additive isomorphism.
 In Lean, $K_n$ and $N=LK_n$ are taken inside an algebraic closure of $L$, with the local-field
@@ -1466,7 +1468,6 @@ $u_{L/K} = \inv_{L/K}^{-1}(1/[L:K])$, a fundamental class of the class module $L
 \label{thm:brauer-split}
 \lean{LocalField.brauer_split_unramified,
   SeparableClosure.quotientCohH2UnitsIso_inflationMap,
-  SeparableClosure.exists_openNormalSubgroup_coe_eq, SeparableClosure.fixedField_inf,
   LocalField.isUnramified_of_eq_unramifiedOfDegree,
   LocalField.exists_galoisUnitsMap_fixedField_inf_eq, LocalField.exists_inflationMap_inf_eq}
 \leanok
@@ -1476,7 +1477,7 @@ layer $\Gal(K_n/K)$ for some $n\ge1$; that is, $\Br(K)=\Br(\Knr/K)$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:unramified-split, thm:layer-coeff-iso, def:galois-units-map}
+\uses{thm:unramified-split, thm:layer-coeff-iso, def:galois-units-map, thm:gal-max-unramified, def:inv, thm:layer-coeff-iso-inf-res}
 A class of the filtered colimit is represented on some layer $H^2(\GK/U,C_K^U)$; put $L=F_U$,
 $n=[L:K]$, and let $V\trianglelefteq\GK$ be the fixing group of $K_n\subseteq\Ksep$ (open normal,
 $F_V=K_n$). By the infinite Galois correspondence $F_{U\cap V}=F_UF_V=LK_n$. Through the layer
@@ -1828,7 +1829,7 @@ Theorem~\ref{thm:brauer-split} this determines $\inv_K$).
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:brauer-split, def:inv, thm:inv-inf, thm:layer-coeff-iso}
+\uses{thm:brauer-split, def:inv, thm:inv-inf, thm:layer-coeff-iso, thm:gal-max-unramified}
 On the layer $U$ put $\inv_U(x)=\inv_{F_U/K}(x)\in\QZ$, reading $x$ in $H^2(\Gal(F_U/K),F_U^\times)$
 through the bridge. By Theorem~\ref{thm:inv-inf} (transported along the bridge) the $\inv_U$ are
 compatible with the inflations, so they form a cocone and induce $\inv_K\colon\Br(K)\to\QZ$ on the
@@ -1842,7 +1843,7 @@ the layer of $K_n$ (Definition~\ref{def:inv}, $[K_n:K]=n$).
 \label{def:tate-nakayama-duality}
 \lean{LocalField.tateNakayamaDuality}
 \leanok
-\uses{def:local-formation-module, def:nakayama-tate-abstract, thm:units-rep-discrete}
+\uses{def:local-formation-module, def:nakayama-tate-abstract, thm:units-rep-discrete, def:brauer-group}
 For $A$ a finitely generated $\Z$-free discrete $\GK$-module and $i\in\Z$: the topological
 isomorphism $\hat H^i(\GK,\Hom(A,(\Ksep)^\times))\cong\hat H^{2-i}(\GK,A)^\vee$, i.e.\ CFT\_clean's
 \texttt{nakayamaTateProfinite} for the local formation module.
