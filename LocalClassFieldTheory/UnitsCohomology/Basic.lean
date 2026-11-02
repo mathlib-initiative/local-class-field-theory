@@ -38,6 +38,23 @@ object of `Rep ℤ Gal(L/K)`. -/
 noncomputable abbrev integerUnitsRep : Rep ℤ Gal(L/K) :=
   @Rep.ofMulDistribMulAction Gal(L/K) 𝒪[L]ˣ _ _ Units.mulDistribMulActionRight
 
+/-- `σ ∈ Gal(L/K)` acts on a unit `x` of `LocalField.integerUnitsRep` by `x ↦ σ • x`. -/
+-- blueprint: def:integer-units-rep
+theorem coe_toMul_integerUnitsRep_ρ_apply (σ : Gal(L/K)) (x : integerUnitsRep K L) :
+    (((@Additive.toMul 𝒪[L]ˣ) ((integerUnitsRep K L).ρ σ x) : 𝒪[L]ˣ) : 𝒪[L]) =
+      σ • (((@Additive.toMul 𝒪[L]ˣ) x : 𝒪[L]ˣ) : 𝒪[L]) :=
+  rfl
+
+/-- The norm of `LocalField.integerUnitsRep`: `N_G x = ∏_{σ ∈ Gal(L/K)} σ • x`. -/
+-- blueprint: def:integer-units-rep
+theorem coe_toMul_integerUnitsRep_norm [Fintype Gal(L/K)] (x : integerUnitsRep K L) :
+    (((@Additive.toMul 𝒪[L]ˣ) ((integerUnitsRep K L).ρ.norm x) : 𝒪[L]ˣ) : 𝒪[L]) =
+      ∏ σ : Gal(L/K), σ • (((@Additive.toMul 𝒪[L]ˣ) x : 𝒪[L]ˣ) : 𝒪[L]) := by
+  let : MulDistribMulAction Gal(L/K) 𝒪[L]ˣ := Units.mulDistribMulActionRight
+  simp only [← Units.coe_smul, ← Units.coe_prod]
+  exact congrArg Units.val
+    (Representation.norm_ofMulDistribMulAction_eq (G := Gal(L/K)) (M := 𝒪[L]ˣ) x)
+
 /-- `Gal(L/K)` preserves the powers of the maximal ideal: `x ∈ 𝓂[L]ⁱ → σ x ∈ 𝓂[L]ⁱ`. -/
 -- blueprint: def:units-filtration
 theorem smul_mem_maximalIdeal_pow (σ : Gal(L/K)) {x : 𝒪[L]} {i : ℕ} (hx : x ∈ 𝓂[L] ^ i) :
@@ -444,6 +461,44 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccHom (h : IsUnramified K 
     rw [hxy, eq_add_of_sub_eq ha, eq_add_of_sub_eq hb]
     ring).toIntLinearMap
 
+/-- The underlying additive group of `Rep.ofAlgebraAut R S` is `S` (the identity map; compare
+Mathlib's `Rep.toAdditive` for `Rep.ofMulDistribMulAction`). -/
+-- blueprint: thm:units-filtration-graded
+def _root_.Rep.ofAlgebraAutAddEquiv (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] :
+    Rep.ofAlgebraAut R S ≃+ S :=
+  AddEquiv.refl _
+
+/-- `S ≃ₐ[R] S` acts on `Rep.ofAlgebraAut R S` by evaluation. -/
+-- blueprint: thm:units-filtration-graded
+theorem _root_.Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm (R S : Type*) [CommRing R]
+    [CommRing S] [Algebra R S] (g : S ≃ₐ[R] S) (x : S) :
+    (Rep.ofAlgebraAut R S).ρ g ((Rep.ofAlgebraAutAddEquiv R S).symm x) =
+      (Rep.ofAlgebraAutAddEquiv R S).symm (g x) :=
+  rfl
+
+/-- `LocalField.IsUnramified.unitsFiltrationGradedSuccHom` is `1 + πⁱ a ↦ ā`
+(`LocalField.IsUnramified.unitsFiltrationGradedSuccFun`). The coercion is taken along the
+submodule's own `ℤ`-module structure `Submodule.module`, through which
+`Subrepresentation.subquotientEquivOfSurjective` applies the map: instance search finds
+`AddCommGroup.toIntModule` for `↥(unitsFiltration K L i).toSubmodule` instead, and the two agree
+only up to unfolding. -/
+-- blueprint: thm:units-filtration-graded
+theorem IsUnramified.unitsFiltrationGradedSuccHom_apply (h : IsUnramified K L) (i : ℕ)
+    (hi : 0 < i) (x : (unitsFiltration K L i).toSubmodule) :
+    @DFunLike.coe (@LinearMap ℤ ℤ _ _ (RingHom.id ℤ) (unitsFiltration K L i).toSubmodule
+        (Rep.ofAlgebraAut (𝒪[K] ⧸ 𝓂[K]) (𝒪[L] ⧸ 𝓂[L])) _ _ (Submodule.module _) _) _ _ _
+      (h.unitsFiltrationGradedSuccHom K L i hi) x =
+      (Rep.ofAlgebraAutAddEquiv _ _).symm (h.unitsFiltrationGradedSuccFun K L i x) :=
+  rfl
+
+/-- The action of a subrepresentation, on the underlying vector. -/
+-- blueprint: thm:units-filtration-graded
+theorem _root_.Subrepresentation.coe_toRepresentation_apply {A G W : Type*} [Semiring A]
+    [Monoid G] [AddCommMonoid W] [Module A W] {ρ : Representation A G W}
+    (F : Subrepresentation ρ) (g : G) (v : F.toSubmodule) :
+    (F.toRepresentation g v : W) = ρ g v :=
+  rfl
+
 /-- For `L / K` unramified and `i ≥ 1`, `U_L^{(i)} / U_L^{(i+1)} ≅ ℓ` (additively) via
 `1 + πⁱ x ↦ x̄` (`π ∈ K` a uniformiser), compatibly with `Gal(L/K) ≅ Gal(ℓ/k)`. -/
 -- blueprint: thm:units-filtration-graded
@@ -454,7 +509,7 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccIso (h : IsUnramified K 
   Rep.mkIso <| Subrepresentation.subquotientEquivOfSurjective _ _
     (h.unitsFiltrationGradedSuccHom K L i hi)
     (fun w => by
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective (I := 𝓂[L]) w
+      obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (I := 𝓂[L]) (Rep.ofAlgebraAutAddEquiv _ _ w)
       have hm : uniformizerInteger K L ^ i * a ∈ 𝓂[L] := by
         rw [h.maximalIdeal_eq_span_uniformizerInteger, Ideal.mem_span_singleton]
         exact dvd_mul_of_dvd_left (dvd_pow_self _ hi.ne') a
@@ -464,23 +519,26 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccIso (h : IsUnramified K 
         rw [mem_unitsFiltration_iff, toMul_ofMul, hu, h.maximalIdeal_pow_eq_span,
           Ideal.mem_span_singleton]
         exact dvd_mul_right _ _
-      exact ⟨⟨Additive.ofMul u, hmem⟩, h.unitsFiltrationGradedSuccFun_eq K L _ a hu⟩)
+      refine ⟨⟨Additive.ofMul u, hmem⟩, ?_⟩
+      rw [h.unitsFiltrationGradedSuccHom_apply, AddEquiv.symm_apply_eq, ← ha]
+      exact h.unitsFiltrationGradedSuccFun_eq K L _ a hu)
     (fun x => by
       obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
-      change h.unitsFiltrationGradedSuccFun K L i x = 0 ↔ _
-      rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, Ideal.Quotient.eq_zero_iff_mem]
+      rw [h.unitsFiltrationGradedSuccHom_apply, AddEquiv.map_eq_zero_iff,
+        h.unitsFiltrationGradedSuccFun_eq K L x a ha, Ideal.Quotient.eq_zero_iff_mem]
       refine Iff.trans ?_ (mem_unitsFiltration_iff K L (i + 1) x.1).symm
       rw [ha, h.maximalIdeal_pow_eq_span, h.maximalIdeal_eq_span_uniformizerInteger,
         Ideal.mem_span_singleton, Ideal.mem_span_singleton, pow_succ,
         mul_dvd_mul_iff_left (pow_ne_zero i (uniformizerInteger_ne_zero K L))])
     (fun σ x => by
       obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
-      refine (h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a) ?_).trans ?_
-      · change σ • ((((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L])) - 1 = _
-        rw [← (smul_one σ : σ • (1 : 𝒪[L]) = 1), ← smul_sub, ha, smul_mul', smul_pow',
-          smul_uniformizerInteger]
-      · change _ = galResidueHom K L σ (h.unitsFiltrationGradedSuccFun K L i x)
-        rw [h.unitsFiltrationGradedSuccFun_eq K L x a ha, galResidueHom_apply_mk])
+      rw [h.unitsFiltrationGradedSuccHom_apply, h.unitsFiltrationGradedSuccHom_apply,
+        MonoidHom.comp_apply, Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm,
+        EquivLike.apply_eq_iff_eq, h.unitsFiltrationGradedSuccFun_eq K L x a ha,
+        galResidueHom_apply_mk, h.unitsFiltrationGradedSuccFun_eq K L _ (σ • a)]
+      rw [Subrepresentation.coe_toRepresentation_apply, coe_toMul_integerUnitsRep_ρ_apply,
+        ← (smul_one σ : σ • (1 : 𝒪[L]) = 1), ← smul_sub, ha, smul_mul', smul_pow',
+        smul_uniformizerInteger])
 
 /-- `U_L^{(0)} = 𝒪[L]ˣ`. -/
 -- blueprint: thm:units-cohomologically-trivial
@@ -607,43 +665,42 @@ theorem IsUnramified.tateTrivial_integerUnits (h : IsUnramified K L) :
 theorem IsUnramified.norm_units_surjective (h : IsUnramified K L) (u : 𝒪[K]ˣ) :
     ∃ w : 𝒪[L]ˣ, Algebra.norm K ((w : 𝒪[L]) : L) = ((u : 𝒪[K]) : K) := by
   have := h.isGalois
+  let : MulDistribMulAction Gal(L/K) 𝒪[L]ˣ := Units.mulDistribMulActionRight
   -- `Ĥ⁰(Gal(L/K), 𝒪[L]ˣ) = (𝒪[L]ˣ)^G / N_G(𝒪[L]ˣ)` vanishes by Tate-triviality
-  let A := Rep.res (⊤ : Subgroup Gal(L/K)).subtype (integerUnitsRep K L)
-  let : Fintype (⊤ : Subgroup Gal(L/K)) := Fintype.ofFinite _
-  have hZ : Limits.IsZero (tateCohomology A 0) := h.tateTrivial_integerUnits K L ⊤ 0
+  let : Fintype Gal(L/K) := Fintype.ofFinite _
+  have hZ : Limits.IsZero (tateCohomology (integerUnitsRep K L) 0) :=
+    (h.tateTrivial_integerUnits K L ⊤ 0).of_iso (TateCohomology.tateCohomologyResTopIso _ 0).symm
   have hQ := ModuleCat.subsingleton_of_isZero
-    (hZ.of_iso (ContinuousCohomology.tateCohomologyZeroIso A).symm)
-  have key : ∀ x y : A.V, (((Additive.toMul x : 𝒪[L]ˣ) : 𝒪[L]) : L) =
-      (((Additive.toMul y : 𝒪[L]ˣ) : 𝒪[L]) : L) → x = y :=
-    fun x y hxy => Additive.toMul.injective (Units.ext (Subtype.ext hxy))
+    (hZ.of_iso (ContinuousCohomology.tateCohomologyZeroIso _).symm)
+  have key : ∀ x y : integerUnitsRep K L, (((@Additive.toMul 𝒪[L]ˣ) x : 𝒪[L]ˣ) : 𝒪[L]) =
+      (((@Additive.toMul 𝒪[L]ˣ) y : 𝒪[L]ˣ) : 𝒪[L]) → x = y :=
+    fun x y hxy => Additive.toMul.injective (Units.ext hxy)
   -- the image of `u` in `𝒪[L]ˣ` is `Gal(L/K)`-invariant, hence a norm
-  let v : 𝒪[L]ˣ := Units.map (algebraMap 𝒪[K] 𝒪[L] : 𝒪[K] →* 𝒪[L]) u
-  have hv : (Additive.ofMul v : A.V) ∈ A.ρ.invariants := by
+  have hv : ((@Additive.ofMul 𝒪[L]ˣ) (Units.map (algebraMap 𝒪[K] 𝒪[L] : 𝒪[K] →* 𝒪[L]) u) :
+      integerUnitsRep K L) ∈ (integerUnitsRep K L).ρ.invariants := by
     intro σ
     refine key _ _ ?_
-    change σ.1 (algebraMap K L ((u : 𝒪[K]) : K)) = algebraMap K L ((u : 𝒪[K]) : K)
-    exact σ.1.commutes _
-  have hmem : (⟨Additive.ofMul v, hv⟩ : A.ρ.invariants) ∈
-      ContinuousCohomology.normSubmodule A := by
+    rw [Rep.ofMulDistribMulAction_ρ_apply_apply, toMul_ofMul, toMul_ofMul, Units.coe_smul,
+      Units.coe_map, MonoidHom.coe_ofClass, smul_algebraMap]
+  have hmem : (⟨_, hv⟩ : (integerUnitsRep K L).ρ.invariants) ∈
+      ContinuousCohomology.normSubmodule (integerUnitsRep K L) := by
     rw [← Submodule.Quotient.mk_eq_zero]
     exact Subsingleton.elim _ _
-  obtain ⟨w, hw⟩ := hmem
-  let w0 : 𝒪[L]ˣ := Additive.toMul w
-  refine ⟨w0, ?_⟩
+  obtain ⟨w, hw⟩ := LinearMap.mem_range.1 hmem
+  refine ⟨(@Additive.toMul 𝒪[L]ˣ) w, ?_⟩
   -- `N_G w = ∏_σ σ w = N_{L/K} w`
-  have hw' := congrArg (fun x : A.ρ.invariants =>
-    (((Additive.toMul (x : A.V) : 𝒪[L]ˣ) : 𝒪[L]) : L)) hw
-  simp only [ContinuousCohomology.tateNormToInvariants_apply_coe, Representation.norm,
-    LinearMap.sum_apply] at hw'
-  let : MulDistribMulAction Gal(L/K) 𝒪[L]ˣ := Units.mulDistribMulActionRight
-  change ((((Additive.toMul (∑ g : (⊤ : Subgroup Gal(L/K)),
-    (Additive.ofMul (g.1 • w0) : Additive 𝒪[L]ˣ))) : 𝒪[L]ˣ) : 𝒪[L]) : L) =
-      algebraMap K L u at hw'
-  rw [toMul_sum, Units.coe_prod] at hw'
-  push_cast [toMul_ofMul] at hw'
+  have hw' := congrArg (fun x : (integerUnitsRep K L).ρ.invariants =>
+    ((((@Additive.toMul 𝒪[L]ˣ) (x : integerUnitsRep K L) : 𝒪[L]ˣ) : 𝒪[L]) : L)) hw
+  rw [ContinuousCohomology.tateNormToInvariants_apply_coe, coe_toMul_integerUnitsRep_norm,
+    Subtype.coe_mk, toMul_ofMul, Units.coe_map, MonoidHom.coe_ofClass,
+    Valuation.HasExtension.val_algebraMap, SubmonoidClass.coe_finsetProd] at hw'
+  -- `-implicitDefEqProofs`: the rewrite enters the term as its lemma, not as a defeq cast
+  simp -implicitDefEqProofs only [coe_smul_integer] at hw'
   apply (algebraMap K L).injective
   rw [Algebra.norm_eq_prod_automorphisms, ← hw']
-  exact Fintype.prod_equiv Subgroup.topEquiv.symm.toEquiv _ _ fun σ => rfl
+  -- the two products differ only in the enumeration of `Gal(L/K)`
+  congr 2
+  exact Subsingleton.elim _ _
 
 /-- For `L / K` unramified and `n ≥ 1`, `v_L` induces an isomorphism on `Hⁿ`: in the long exact
 sequence of `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0`, the neighbouring groups `Hⁿ(𝒪[L]ˣ)` and `Hⁿ⁺¹(𝒪[L]ˣ)`
