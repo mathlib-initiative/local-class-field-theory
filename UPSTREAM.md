@@ -188,29 +188,36 @@ FiniteReciprocity}`.
 ### 2.3 Per-module declaration lists
 
 Each module lists its declarations by class, in source order. For (a), the Part IV entry that
-proposes the declaration itself is named (M2–M12 as at `a33fbcf`). **M13, M15, M16 and M17 are
-pre-assigned numbers**, not yet in Part IV: lcft-u0 gave M13 to lcft-u41 and M15, M16 to
-lcft-u40, and the lcft-u32 review gave M17 to lcft-u40.
-- M15 is M4's `normalBasis_equivFun_smul` bullet, and M16 M8's *smaller candidates* paragraph.
+proposes the declaration, or retires it in favour of a Mathlib declaration, is named (M2–M12, M16
+and M17 as at `4a3f242`: lcft-u40 wrote M16 and M17 and rewrote M1–M3 and M8, lcft-u42 rewrote
+M5–M7 and M9). **M13 and M15 are pre-assigned numbers**, not yet in Part IV: lcft-u0 gave both
+to lcft-u41 (with M14).
+- M15 is M4's `normalBasis_equivFun_smul` bullet.
 - M13 upstreams the `Additive` instance for `groupCohomology.functor`, which CFT_clean has as
   `TateCohomology.groupCohomologyFunctor_additive`. lcft-u14 used that instance to retire
   `map_id_zsmul_apply`'s `change`, which made the lemma (b) until M13 lands.
-- M17 moves Mathlib's `IsAdicComplete 𝓂[K] 𝒪[K]` instance so that it no longer needs a uniform
-  structure; then `LocalField.isAdicComplete_maximalIdeal` goes.
+- M17 moves Mathlib's `IsAdicComplete 𝓂[K] 𝒪[K]` instance out of its uniform-space section, so
+  that it needs no uniform structure; then lcft-u32's instance
+  `LocalField.isAdicComplete_maximalIdeal` goes.
+- Two (a) declarations that an entry names but keeps here are *No entry yet*:
+  `IsLocalRing.isUnit_natCast_mul_pow_sub_one` (M6: "too specific"; it stays for
+  `LocalField.nodup_roots_X_pow_sub_X`) and `IsGalois.ker_le_range_powMonoidHom` (M10: its form
+  is specific to reciprocity, not a Mathlib statement).
 
-"*No entry yet*" marks the 279 (a) declarations that no numbered entry names: the input for
-lcft-u44, which numbers new candidates from M18. Five of them are already written up as an
-unnumbered Part IV candidate (the lcft-u12 review's `_apply` lemmas, `GroupCohomology.Galois`).
-Declarations that an entry only simplifies are listed after. Paths in *Destination* are relative
-to `Mathlib/` (or `CFT/` for `[CFT_clean]`, or `LocalClassFieldTheory/` for `[local CFT]`); the
-counts are the move list of §2.5.
+"*No entry yet*" marks the 281 (a) declarations that no numbered entry proposes or retires: the
+input for lcft-u44, which numbers new candidates from M18 (the two above excepted, as their entries
+decided). Five of them are already written up as an unnumbered Part IV candidate (the lcft-u12
+review's `_apply` lemmas, `GroupCohomology.Galois`). After the class lists, *Simplified* names the
+(a) declarations that an entry does not propose but whose proof or statement its *Retires here*
+bullet shortens (a block, a `have`, a hypothesis or an argument dropped). Paths in *Destination*
+are relative to `Mathlib/` (or `CFT/` for `[CFT_clean]`, or `LocalClassFieldTheory/` for `[local
+CFT]`); the counts are the move list of §2.5.
 
 #### `Foundations.Basic`: 36 declarations, (a) 36 · (b) 0 · (c) 0, CFT-free imports
 
 Destination: `NumberTheory/LocalField/Extension` (new file) [Mathlib] 21;
 `NumberTheory/LocalField/Basic` [Mathlib] 11; `RingTheory/Valuation/Extension` [Mathlib] 2;
-`Analysis/Normed/Unbundled/SpectralNorm` [Mathlib] 1; `RingTheory/Valuation/ValuativeRel/Basic`
-[Mathlib] 1.
+`Analysis/Normed/Unbundled/SpectralNorm` [Mathlib] 1; `RingTheory/Valuation/Integral` [Mathlib] 1.
 
 - (a) Mathlib only (36). M2: `spectralNorm_pow_finrank`. M3: `ValuativeRel.vle_one_of_eval_eq_zero`.
   M17 (retires it): `LocalField.isAdicComplete_maximalIdeal`. *No entry yet*:
@@ -264,17 +271,18 @@ Destination: `NumberTheory/ClassFieldTheory/GaloisLayers` (new file) [CFT_clean]
 
 #### `Unramified.Basic`: 36 declarations, (a) 36 · (b) 0 · (c) 0, CFT-free imports
 
-Destination: `NumberTheory/LocalField/Unramified` (new file) [Mathlib] 30; `RingTheory/Henselian`
-[Mathlib] 6.
+Destination: `NumberTheory/LocalField/Unramified` (new file) [Mathlib] 31; `RingTheory/Teichmuller`
+[Mathlib] 2; `RingTheory/LocalRing/MaximalIdeal/Basic` [Mathlib] 1; `LinearAlgebra/SModEq/Pow`
+[Mathlib] 1; `RingTheory/AdicCompletion/Basic` [Mathlib] 1.
 
 - (a) Mathlib only (36). M6: `IsLocalRing.isUnit_add_of_mem_maximalIdeal`,
-  `IsLocalRing.isUnit_natCast_mul_pow_sub_one`, `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`,
-  `IsLocalRing.pow_sub_pow_mem_pow_succ`, `Ideal.smodEq_pow_smul_top_iff`,
-  `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`. *No entry yet*:
-  `LocalField.integerMulSemiringAction`, `LocalField.integer_smulCommClass`,
+  `IsLocalRing.eq_of_pow_eq_self_of_sub_mem`, `IsLocalRing.pow_sub_pow_mem_pow_succ`,
+  `Ideal.smodEq_pow_smul_top_iff`, `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`.
+  *No entry yet*: `LocalField.integerMulSemiringAction`, `LocalField.integer_smulCommClass`,
   `LocalField.isInvariant_integer`, `LocalField.mem_stabilizer_maximalIdeal`,
   `LocalField.galResidueHom`, `LocalField.finite_integer_quotient_maximalIdeal`,
   `LocalField.frobenius`, `LocalField.isArithFrobAt_frobenius`,
+  `IsLocalRing.isUnit_natCast_mul_pow_sub_one` (M6 keeps it here),
   `LocalField.natCast_card_residueField_mem_maximalIdeal`, `LocalField.exists_pow_eq_self_sub_mem`,
   `LocalField.mem_integer_of_pow_eq_self`, `LocalField.nodup_roots_X_pow_sub_X`,
   `LocalField.natCard_residueField_eq_pow_inertiaDeg`, `LocalField.IsUnramified.isSplittingField`,
@@ -290,7 +298,7 @@ Destination: `NumberTheory/LocalField/Unramified` (new file) [Mathlib] 30; `Ring
 #### `Unramified.MaximalUnramified`: 37 declarations, (a) 37 · (b) 0 · (c) 0, CFT-free imports
 
 Destination: `NumberTheory/LocalField/MaximalUnramified` (new file) [Mathlib] 36;
-`FieldTheory/Finite/Basic` [Mathlib] 1.
+`FieldTheory/Separable` [Mathlib] 1.
 
 - (a) Mathlib only (37). M7: `Polynomial.separable_X_pow_sub_X_of_isUnit`. *No entry yet*:
   `LocalField.unramifiedOfDegree`, `LocalField.maximalUnramified`,
@@ -453,7 +461,6 @@ Destination: `NumberTheory/LocalField/NormalBasis` (new file) [Mathlib] 39;
   `LocalField.normalBasisLatticeCoord_sub`, `LocalField.normalBasisLatticeCoord_congr`,
   `LocalField.mk_normalBasisLatticeCoord_eq_iff`,
   `LocalField.mk_normalBasisLatticeCoord_eq_zero_iff`.
-  Simplified (not retired) by a numbered entry: `LocalField.exists_normalBasisLatticeBound` (M5).
 - (b) CFT_clean stack (3): `groupCohomology.herbrandGDefined_of_finite`,
   `groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial`,
   `groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card`.
@@ -468,13 +475,14 @@ Destination: `NumberTheory/LocalField/NormalBasis` (new file) [Mathlib] 39;
 Destination: `NumberTheory/ClassFieldTheory/Local/InvariantMap/Basic` [local CFT] 17;
 `NumberTheory/LocalField/MaximalUnramified` (new file) [Mathlib] 12;
 `RepresentationTheory/Homological/TateCohomology/Galois` (new file) [CFT_clean] 3;
-`FieldTheory/IntermediateField/Adjoin/Basic` [Mathlib] 3;
 `RepresentationTheory/Homological/GroupCohomology/Galois` (new file) [Mathlib] 2;
 `RingTheory/Valuation/ValuativeRel/Basic` [Mathlib] 2; `FieldTheory/Galois/Infinite` [Mathlib] 2;
 `RepresentationTheory/Homological/GroupCohomology/Functoriality` [Mathlib] 1;
-`NumberTheory/ClassFieldTheory/GaloisLayers` (new file) [CFT_clean] 1.
+`FieldTheory/IntermediateField/Adjoin/Defs` [Mathlib] 1; `FieldTheory/Galois/Basic` [Mathlib] 1;
+`FieldTheory/IntermediateField/Algebraic` [Mathlib] 1; `NumberTheory/ClassFieldTheory/GaloisLayers`
+(new file) [CFT_clean] 1.
 
-- (a) Mathlib only (22). M16 (now in M8): `IntermediateField.sup_fieldRange_eq_top`,
+- (a) Mathlib only (22). M16: `IntermediateField.sup_fieldRange_eq_top`,
   `IntermediateField.isGalois_sup_fieldRange`, `IntermediateField.finiteDimensional_sup_fieldRange`.
   M8: `ValuativeExtension.trans`, `ValuativeExtension.refl`. *No entry yet*:
   `groupCohomology.map_bijective_of_bijective`, `groupCohomology.galoisRestrictHom_self_apply`,
@@ -534,22 +542,25 @@ Destination: `NumberTheory/LocalField/NormSubgroup` (new file) [Mathlib] 8.
   `LocalField.ContainsNormSubgroup.exists_intermediateField`,
   `LocalField.exists_norm_one_add_mul_eq`, `LocalField.continuous_units_map_norm`,
   `LocalField.containsNormSubgroup_of_forall_index_prime`.
-  Simplified (not retired) by a numbered entry: `LocalField.exists_norm_one_add_mul_eq` (M1),
-  `LocalField.continuous_units_map_norm` (M1).
 
 #### `Existence.Kummer`: 5 declarations, (a) 5 · (b) 0 · (c) 0
 
-Destination: `FieldTheory/KummerExtension` [Mathlib] 2; `NumberTheory/LocalField/Basic` [Mathlib] 2;
-`RingTheory/AdicCompletion/Basic` [Mathlib] 1.
+Destination: `NumberTheory/LocalField/Basic` [Mathlib] 2;
+`NumberTheory/ClassFieldTheory/Local/Existence` [local CFT] 1; `FieldTheory/KummerExtension`
+[Mathlib] 1; `RingTheory/AdicCompletion/Basic` [Mathlib] 1.
 
-- (a) Mathlib only (5). M10: `IsGalois.ker_le_range_powMonoidHom`,
-  `exists_isGalois_forall_exists_pow_eq`. M9: `IsAdicComplete.exists_eq_add_mul_eval`. *No entry
-  yet*: `LocalField.exists_forall_exists_pow_eq`, `LocalField.finiteIndex_range_powMonoidHom`.
+- (a) Mathlib only (5). M10: `exists_isGalois_forall_exists_pow_eq`. M9:
+  `IsAdicComplete.exists_eq_add_mul_eval`. *No entry yet*: `IsGalois.ker_le_range_powMonoidHom`
+  (M10 keeps it here, with its only user, §2.5), `LocalField.exists_forall_exists_pow_eq`,
+  `LocalField.finiteIndex_range_powMonoidHom`.
+  Simplified (not retired) by a numbered entry: `IsGalois.ker_le_range_powMonoidHom` (M10),
+  `LocalField.exists_forall_exists_pow_eq` (M9).
 
 #### `Existence.ArtinSchreier`: 24 declarations, (a) 22 · (b) 2 · (c) 0
 
-Destination: `FieldTheory/ArtinSchreier` (new file) [Mathlib] 22;
-`FieldTheory/ArtinSchreier/Abelianization` (new file) [CFT_clean] 2.
+Destination: `FieldTheory/ArtinSchreier` (new file) [Mathlib] 20;
+`FieldTheory/ArtinSchreier/Abelianization` (new file) [CFT_clean] 2; `Data/ZMod/Basic` [Mathlib] 1;
+`FieldTheory/Finite/Basic` [Mathlib] 1.
 
 - (a) Mathlib only (22). M11: `map_zmodCastHom`, `CharP.exists_castHom_eq_sub_of_pow_sub_eq`,
   `Polynomial.separable_X_pow_sub_X_sub_C`, `Polynomial.monic_X_pow_sub_X_sub_C`,
@@ -591,6 +602,8 @@ Destination: `NumberTheory/LocalField/HigherUnitGroup` (new file) [Mathlib] 22;
   `LocalField.higherUnitGroup_sup_succ_le`, `LocalField.relIndex_higherUnitGroup_sup_le`,
   `LocalField.higherUnitGroup_sup_le_succ`, `LocalField.units_map_mem_higherUnitGroup_one_sup`,
   `LocalField.index_higherUnitGroup_one_sup_le`, `LocalField.index_higherUnitGroup_sup_le`.
+  Simplified (not retired) by a numbered entry: `LocalField.exists_pow_sub_eq_of_valuation_lt_one`
+  (M9).
 
 #### `Existence.ArtinSchreierSymbol`: 11 declarations, (a) 1 · (b) 8 · (c) 2
 
