@@ -174,10 +174,11 @@ notes: |
     one; 16 unanchored helpers do too).
   - Naming (§4): case conventions conform (349 proofs, 81 terms, 4 predicates); P2 finds two name
     clashes with Mathlib root constants (`LocalField.inv_inf` vs `inv_inf`, `LocalField.frobenius`
-    vs `frobenius`; under `open LocalField` both overload without error, P5); 0 `@[simp]` in the
-    tree. Proposed renames: N1–N6 R-class (the `inv` stem, `frobenius`,
-    `ContainsNormSubgroup.top`, two `_`-named unused hypotheses, four conjunction lemmas), N7–N10
-    L-class, N11 a refinement of a name lcft-u35 will introduce. No deprecated aliases needed.
+    vs `frobenius`; inside `namespace LocalField` the project names shadow Mathlib's, P5 as
+    corrected in revision 1 below); 0 `@[simp]` in the tree. Proposed renames: N1–N6 R-class (the
+    `inv` stem, `frobenius`, `ContainsNormSubgroup.top`, two `_`-named unused hypotheses, four
+    conjunction lemmas), N7–N10 L-class, N11 a refinement of a name lcft-u35 will introduce
+    (revision 1 adds N12, R: `inf` for inflation). No deprecated aliases needed.
   - Namespaces (§5): 35 `_root_` (8 runs of 29 declarations to wrap, 6 singles kept), 12
     root-level declarations (all kept: Mathlib precedents cited per item), `G_K` declared twice,
     `Reciprocity.lean` re-opens `LocalField` 4 times.
@@ -201,3 +202,42 @@ notes: |
   byte-identical; aggregator OK; AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx;
   anchoring OK; naming lint OK; 0 standard-linter notices on our modules). The gate also
   passed on the unchanged tree at 3be5401 at the start of the session. Status complete.
+
+  Revision 1 (2026-11-02; reviewer's request_changes on e60061a, fixes 1-3 and info items a-e).
+  Fixes, first on the e60061a tree (same Lean as cd61bea):
+  1. P5 re-measured (new scratch probes `/tmp/u30/r1/clash3.lean`, `clash4.lean`,
+     `protected.lean`). Inside `namespace LocalField`, `frobenius R p : R →+* R` and `inv_inf a b`
+     fail to elaborate ("Application type mismatch"), `rw [inv_inf]` fails ("did not find an
+     occurrence of the pattern"), and `simp only [inv_inf]`, `simp [inv_inf]` and
+     `simp [frobenius]` make no progress; only `_root_.` works. Under `open LocalField`, an
+     application with an expected type and `exact` succeed, plain `#check` shows the project
+     constant, `rw [inv_inf]` fails, `simp only`/`simp [inv_inf]` make no progress, and
+     `#check @inv_inf`, `#check @frobenius`, `simp [frobenius]` and `simp only [frobenius]` are
+     "Ambiguous term". Controls without `open` all succeed. A `protected` def/theorem of the same
+     short names (scratch namespace) frees them in both settings. 14 of the 21 modules work in
+     `namespace LocalField`; `ArtinSchreierCounting` already uses Mathlib's Frobenius there
+     through lemma names (`surjective_frobenius`, `frobenius_def`). Corrected: §1 (P5), §4.1
+     *Clashes*, N1 and N2 (the `protected` cost measured: 34 code sites in 4 files), rows R1/R2
+     ("keep" is not an upstream option for either).
+  2. `inf`: §4.1 *Words* rewritten from measurements. Mathlib at the pin has 1097 declaration
+     headers (375 files) with the snake_case word `inf`; none is in the two files that define
+     group-(co)homology inflation, which spell it only in camelCase compounds (`infNatTrans`,
+     `HInfRes`, `H1InfRes`, `coinfNatTrans`). CFT_clean uses `inf` for inflation in 35 of its 37
+     such names (and the field `FormationModule.inf_square`), which this repository follows in
+     6 names; 4 names here use `inf` for `⊓`. New item N12 (R) and row R11, one decision with R1.
+     N7/N8 retargeted to `IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq` and
+     `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` (they name `galoisUnitsMap` and both
+     hypotheses, which also answers info item e); lcft-u38's summary, measured section, steps 1-2
+     and notes updated to match; §3.4 and row P8 too.
+  3. §3.5 re-counted by label pattern (`/tmp/u30/r1/labels.py`). Besides the 21 `Blueprint …`
+     lines: 4 jargon sites (module docstring `InvariantMap/Order.lean` L26; declaration docstrings
+     `InvariantMap/Basic.lean` L840-L842, the missed one, and `Reciprocity.lean` L485; "node" at
+     `Reciprocity.lean` L281). The pattern search also finds 10 node labels in the three
+     `## Main declarations` lists and one in a proof comment (`Foundations/Layers.lean` L87).
+     Policy item 4 now lists all of them; lcft-u36's notes record the allowed edits.
+  Info items: (a) §2.5 states the ArtinSchreierSymbol exception (8 (b) declarations with their two
+  (c) users) and the 6 private helpers that follow their users; (b) N9/N10 text softened (Mathlib's
+  `d` lemmas sit in two namespaces) and lcft-u37's notes say the renamed lemmas must leave
+  `namespace groupCohomology`; (c) §4.1 cites `groupCohomology.H1IsoOfIsTrivial` (L1018) beside
+  `groupHomology.H1AddEquivOfIsTrivial` (L1021); (d) §2.5 states the regexes of the TechDebt
+  path count; (e) see fix 2.

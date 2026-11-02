@@ -10,9 +10,9 @@ summary: >
   Two chapter-4 lemmas of InvariantMap/Basic.lean are named after the definition
   LocalField.unramifiedOfDegree, which their statements do not mention (they assume an arbitrary
   unramified M of degree [L:K]). Rename them, L-class per UPSTREAM.md §4.3 N7/N8:
-  galoisUnitsMap_unramifiedOfDegree_eq_zero -> galoisUnitsMap_eq_zero_of_isUnramified and
-  range_inf_unramifiedOfDegree_eq -> range_inf_eq_of_isUnramified. Names only; statements and
-  proofs unchanged.
+  galoisUnitsMap_unramifiedOfDegree_eq_zero -> IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq
+  and range_inf_unramifiedOfDegree_eq -> IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq (both
+  in LocalField). Names only; statements and proofs unchanged.
 description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §4.3, items
   N7 and N8; proposals table row P8).
@@ -25,19 +25,31 @@ description: |
     `LocalField.IsUnramified` and `groupCohomology.galoisUnitsMap` only: the name word
     `unramifiedOfDegree` names a definition (`LocalField.unramifiedOfDegree K Ω n`) that the
     statement does not use. A Mathlib reader looking for lemmas about `unramifiedOfDegree` would
-    be misled; Mathlib names such lemmas for their hypothesis (`…_of_isUnramified`).
+    be misled; Mathlib names such lemmas for the map they state something about and for their
+    hypotheses.
+  - The second name also has `inf` for inflation. In a Mathlib name `inf` means `⊓`
+    (`UPSTREAM.md` §4.1 *Words*: 1097 Mathlib declaration headers carry the word, none of them in
+    the files that define group-(co)homology inflation), so a new name must not contain it (§4.3
+    N12 leaves the existing ones to the reviewer).
+  - In both, `hM : IsUnramified K M` is the first explicit argument (the section's `variable`s
+    are implicit or instance-implicit), so dot notation `hM.foo` reaches
+    `LocalField.IsUnramified.foo`, as for the project's 31 `IsUnramified.*` lemmas.
   - Call sites: the first has 1 user and 2 textual occurrences (its declaration included), the
     second 2 users and 5 occurrences, all in `InvariantMap/Basic.lean`; one `\lean{}` entry each
     in `blueprint/src/content.tex`; no `dashboard/annotations.json` key.
 
   ## What to do
   1. Rename `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` to
-     `LocalField.galoisUnitsMap_eq_zero_of_isUnramified`, and
-     `LocalField.range_inf_unramifiedOfDegree_eq` to `LocalField.range_inf_eq_of_isUnramified`
-     (`inf` is the project's word for inflation, as in `inv_inf` and `layerCohH2UnitsIso_inf`;
-     Mathlib has the same use in `groupCohomology.infNatTrans` and `H1InfRes`). If a better name
-     comes up, check it against the naming guide and record why in `notes:`.
-  2. Update every call site (`grep -rn` both names in `LocalClassFieldTheory/`), the two `\lean{}`
+     `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`, and
+     `LocalField.range_inf_unramifiedOfDegree_eq` to
+     `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`. Each target names the map
+     the statement uses (`groupCohomology.galoisUnitsMap`) and both hypotheses: `hM` through the
+     dot-notation namespace and `hdeg : finrank K M = finrank K L` as `_of_finrank_eq`. The
+     shorter `…_of_isUnramified` would drop the degree hypothesis, which both statements need.
+     No new name may use `inf` for inflation. If a better name comes up, check it against the
+     naming guide and record why in `notes:`.
+  2. Update every call site (`grep -rn` both names in `LocalClassFieldTheory/`; a call site may
+     use dot notation, `hM.galoisUnitsMap_eq_zero_of_finrank_eq hdeg hN y`), the two `\lean{}`
      entries in `blueprint/src/content.tex`, and any docstring that cites the old names (module
      docstrings too, if lcft-u36 has landed). The `-- blueprint:` comments name nodes and stay.
      No deprecated alias: nothing downstream depends on this repository.
@@ -113,3 +125,10 @@ notes: |
   Filed by lcft-u30-mathlib-audit (2026-11-01) on main cd61bea: repository sorry-free and
   axiom-clean (census 0 = baseline 0); soft 18 sites under 13 keys; strict 0. No worker session
   yet.
+
+  Revised by lcft-u30 revision 1 (reviewer's fix 2; `UPSTREAM.md` §4.1 *Words*, §4.3 N7, N8,
+  N12): the targets were `galoisUnitsMap_eq_zero_of_isUnramified` and
+  `range_inf_eq_of_isUnramified`. The second kept `inf` for inflation, on a wrong claim of Mathlib
+  precedent (Mathlib spells inflation only inside camelCase compounds such as `infNatTrans` and
+  `H1InfRes`; in its snake_case names `inf` is `⊓`). The first dropped the degree hypothesis. The
+  new targets name `galoisUnitsMap` and both hypotheses.

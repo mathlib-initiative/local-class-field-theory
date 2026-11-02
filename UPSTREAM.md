@@ -67,9 +67,12 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
     (`IsUnramified`, `ContainsNormSubgroup`, `KillsLayerNorms`, `NormalBasisLatticeBound`).
   - **P4, cohomology in statements** (`probe4.lean`, 56 s): whether a statement mentions
     `groupCohomology`, a `groupCohomology.*` or a CFT_clean constant (§7.4).
-  - **P5, name resolution** (`clash.lean`, `clash2.lean`, 3 s each): `#check frobenius`,
-    `#check inv_inf`, and the root lemmas `inv_inf` and `frobenius R p` applied under
-    `open LocalField` (§4.3).
+  - **P5, name resolution** (`clash.lean`, `clash2.lean`; revision 1 adds `r1/clash3.lean`,
+    `r1/clash4.lean`, `r1/clash5.lean`, `r1/protected.lean`; 3 s each): the short names
+    `frobenius` and `inv_inf` used inside `namespace LocalField` and under `open LocalField` (at
+    the root), each by application with an expected type, `exact`, `rw`, `simp only`, `simp`, `@`
+    and `#check`; the same uses without `open` as controls; and a scratch namespace whose
+    same-named def and theorem are `protected` (§4.1).
   - **Linters** (`lint.lean`, `lint2.lean`, 6 s each): `#lint in LocalClassFieldTheory` and
     `#lint docBlameThm explicitVarsOfIff in LocalClassFieldTheory` (§8).
   - **Text scans** (Python, `structure.py`, `sigs.py`, `blueprint.py`, `callsites.py`, `gen_s2.py`,
@@ -77,7 +80,10 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
     `_root_` and root-level declarations, declaration headers, `content.tex` nodes (135 nodes,
     433 `\lean{}` names, 368 of them project declarations), call sites, the per-module lists of
     §2.3 and the move list of §2.5; plus `grep` for headers, docstring sections, project-specific
-    text, `@[simp]`, line lengths and the text-based style checks (§3, §6).
+    text, `@[simp]`, line lengths and the text-based style checks (§3, §6). Revision 1 adds
+    `r1/labels.py` (blueprint labels by pattern in every comment and docstring, §3.5) and a
+    name-word scan of the Mathlib and CFT_clean sources (declaration headers found by keyword,
+    names split at `.` and `_`; the `inf` counts of §4.1).
   - **Gate.** `bash scripts/local-cft-gate.sh` on the unchanged tree (`LOCAL-CFT GATE PASS`) and on
     the commit that adds this file (task notes).
 - **Mathlib and CFT_clean paths** cited below were checked to exist at the pins, unless marked
@@ -633,14 +639,20 @@ directory). Three groups:
 2. **(b) → with CFT_clean:** at the path the material would have in CFT_clean's tree
    (`RepresentationTheory/Homological/{GroupCohomology,TateCohomology}/…`,
    `NumberTheory/ClassFieldTheory/…`). Upstreaming them *into* CFT_clean acts on another repository:
-   O.
+   O. One exception: the 8 public (b) declarations of `Existence.ArtinSchreierSymbol` (the
+   Artin–Schreier symbol and its lemmas) go to `Local/Existence` with that module's two (c)
+   declarations. Those two are their only users outside the 8 (P1); the symbol is a device of the
+   existence proof, not CFT_clean material.
 3. **(c) → local CFT:** `NumberTheory/ClassFieldTheory/Local/…`, the place a local class formation
    would take next to CFT_clean's `NumberTheory/ClassFieldTheory/{ClassFormations,
    FiniteReciprocity}` (and, eventually, Mathlib's).
 
 The move list (every declaration assigned, 434 in total; `gen_s2.py`): helpers named in a Part IV
 entry go to that entry's target file; private helpers and the `G_K` notations go with their
-users; every other declaration goes to its module's default for its class.
+users; every other declaration goes to its module's default for its class. So 14 declarations sit
+outside their class's group: the 8 of the exception above, and 6 private helpers that follow
+their users (2 (a) of `GroupCohomology.OrderBound` to the CFT_clean `TateCohomology/Galois`
+file; 2 (a) and 2 (b) of `InvariantMap.Unramified` to `Local/InvariantMap/Unramified`).
 
 | target (proposed path) | group | decls | from (count) |
 |---|---|---:|---|
@@ -689,8 +701,12 @@ users; every other declaration goes to its module's default for its class.
 
 Cost of the moves, measured: each module is imported by at most 3 other modules, plus the root;
 `dashboard/annotations.json` keys carry the dotted module name (13 keys at `cd61bea`; Track A
-retires most); `TechDebt.md` has about 470 textual `<dir>/<File>.lean` references (Part III's
-history included); `content.tex` cites no module path. So the moves are proposed, not filed: the
+retires most); `TechDebt.md` names a project module file 471 times, Part III's history included
+(Python regexes, with `D` = `(?:Foundations|Unramified|GroupCohomology|UnitsCohomology|`
+`InvariantMap|Existence)`: 373 matches of `\bD/[A-Za-z0-9]+\.lean` and 98 of
+`(?<![/\w])(?:Hilbert90|Compatibility|FormationModule|Reciprocity)\.lean`; for comparison,
+`[A-Za-z0-9]+/[A-Za-z0-9]+\.lean` matches 426 times, Mathlib and CFT_clean paths included);
+`content.tex` cites no module path. So the moves are proposed, not filed: the
 operator decides the policy, the reviewer each move. A smaller step that keeps the spine layout is
 to split only the mixed modules by class (R): `UnitsCohomology/Basic.lean` (44 (a) / 7 (b, c)),
 `InvariantMap/Order.lean` (40 / 10), `InvariantMap/Basic.lean` (22 / 21), `Foundations/Layers.lean`
@@ -817,8 +833,10 @@ route), and nothing else: lcft-u36 must not invent pointers.
   `LocalField.natCard_H2_units_of_isCyclic`, `LocalField.natCard_H2_units_dvd`. Implementation
   notes: the `IsCyclic.commGroup` remark already there.
 - **`InvariantMap.Basic`.** Definitions: `LocalField.inv`, `LocalField.fundamentalClass`.
-  Statements: `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero`,
-  `LocalField.range_inf_unramifiedOfDegree_eq` (new names after lcft-u38, §4.3),
+  Statements: `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` and
+  `LocalField.range_inf_unramifiedOfDegree_eq` (after lcft-u38:
+  `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq` and
+  `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`, §4.3 N7, N8),
   `LocalField.inv_eq_invUnramified_of_inf_eq`, `LocalField.inv_eq_invUnramified`,
   `LocalField.natCard_H2_units`, `LocalField.isClassModule_units`,
   `LocalField.isFundamentalClass_fundamentalClass`, `LocalField.brauer_split_unramified`.
@@ -868,12 +886,29 @@ Measured: 21 `Blueprint …` lines (one per content module docstring); 370 `-- b
 lines, one directly above each of 370 declarations: 354 of the 368 `\lean{}`-anchored declarations,
 and 16 unanchored helpers whose comment names the node they serve (14 anchored declarations have
 none; informational, not a Mathlib matter). The gate's anchoring check reads `\lean{}`; the comments
-serve reviewers and the `\uses` walk. In module docstrings 11 mentions of `CFT_clean`, in
-declaration docstrings 19 `CFT_clean` mentions, 1 "node" (`Reciprocity.lean` L281, "the content of
-the node"), and 2 blueprint references (`InvariantMap/Order.lean` L26 module docstring,
-`Reciprocity.lean` L485, `rem:sign-convention`); the root docstring also mentions "the development
-swarm" and "the gate's honesty sweep". No docstring mentions a task id (`lcft-`) or the ledger. The
-policy:
+serve reviewers and the `\uses` walk.
+
+Blueprint labels outside those comments were found by pattern, not by keyword (`r1/labels.py`: the
+prefixes `thm:`, `def:`, `lem:`, `rem:`, `chap:`, `sec:`, `cor:`, `prop:` and similar, in every
+comment and docstring), together with the words "blueprint" and "node":
+
+- **Module docstrings.** The 21 `Blueprint …` lines (chapter labels; node labels in 5 of them).
+  10 node labels in the `## Main declarations` bullets of `Foundations.Basic` (4, L34–L38),
+  `Foundations.Layers` (3, L29–L32) and `Unramified.Basic` (3, L28–L31). And
+  `InvariantMap/Order.lean` L26, "(blueprint `rem:lean-conventions`)".
+- **Declaration docstrings**, 3 sites:
+  - `InvariantMap/Basic.lean` L840–L842, `exists_galoisUnitsMap_fixedField_inf_eq`, ending
+    "(`thm:unramified-split`)";
+  - `Reciprocity.lean` L485, `normResidueMulEquiv_unramified`, "blueprint
+    `rem:sign-convention`";
+  - `Reciprocity.lean` L281, `normResidueMulEquiv`, "the content of the node".
+- **One proof comment**: `Foundations/Layers.lean` L87, a `--` comment ending
+  "(`thm:krull-galois`)".
+- **The root docstring**: "blueprint" three times (L46–L50: "blueprint-first", "follows the
+  blueprint"), beside "the development swarm" and "the gate's honesty sweep".
+
+`CFT_clean` is mentioned 11 times in module docstrings and 19 times in declaration docstrings. No
+docstring mentions a task id (`lcft-`) or the ledger. The policy:
 
 1. **`-- blueprint:` comments stay in-repo** (they are the anchoring discipline) and are stripped
    mechanically at PR time: each is a single comment line directly above its declaration.
@@ -884,10 +919,19 @@ policy:
    `recMul`"; lcft-u36 may make that edit in the 19 declaration docstrings (documentation only).
    The (b) and (c) declarations can only be PR'd once CFT_clean's stack is in Mathlib; the word
    "CFT_clean" goes then.
-4. **Blueprint jargon in docstrings** ("the node", "blueprint `rem:…`": the 3 sites above, two in
-   declaration docstrings and one in a module docstring) is rephrased by lcft-u36 into mathematics
-   (the remark's content); with (3), the only declaration-docstring edits it may make. The root
-   docstring loses the project-process text ("swarm", "gate") in its rewrite; the README keeps it.
+4. **Blueprint jargon outside the `Blueprint …` lines** is rephrased by lcft-u36 into
+   mathematics (the remark's or the node's content). There are 4 such sites: the module docstring
+   at `InvariantMap/Order.lean` L26 and the 3 declaration-docstring sites above
+   (`InvariantMap/Basic.lean` L840–L842, `Reciprocity.lean` L485 and L281). With (3), these are
+   the only declaration-docstring edits lcft-u36 may make. Two further edits go with the rewrite:
+   - the 10 node labels in the `## Main declarations` bullets go when those lists become
+     `## Main definitions` / `## Main statements` (the `-- blueprint:` comments keep the
+     anchoring);
+   - the proof comment at `Foundations/Layers.lean` L87 drops "(`thm:krull-galois`)", since its
+     sentence already states the fact. This is the only proof-comment edit lcft-u36 may make.
+
+   The root docstring loses the project-process text ("swarm", "gate", "blueprint-first") in its
+   rewrite; the README keeps it.
 
 ## 4. Declaration naming
 
@@ -901,8 +945,10 @@ Every name was checked against https://leanprover-community.github.io/contribute
   words, in 18 names, are Mathlib's notation tokens `X`, `C` (`X_pow_sub_X_sub_C`, as in Mathlib's
   `X_pow_sub_C`), `H2`, `H0Iso` (as in `groupCohomology.H2`, `H0Iso`) and the name of
   `H2TrivialIntAddEquiv`. Term names are lowerCamelCase except
-  `groupCohomology.H2TrivialIntAddEquiv`, which follows Mathlib's `H1AddEquivOfIsTrivial`, and the
-  two `termG_K` syntax names Lean generates for the `G_K` notations. The 4 predicates are
+  `groupCohomology.H2TrivialIntAddEquiv`, which follows Mathlib's `H…` term names
+  (`groupCohomology.H1IsoOfIsTrivial`, `…/GroupCohomology/LowDegree.lean` L1018;
+  `groupHomology.H1AddEquivOfIsTrivial`, `…/GroupHomology/LowDegree.lean` L1021), and the two
+  `termG_K` syntax names Lean generates for the `G_K` notations. The 4 predicates are
   UpperCamelCase (`IsUnramified`, `ContainsNormSubgroup`, `KillsLayerNorms`,
   `NormalBasisLatticeBound`). Conforms.
 - **The name describes the statement.** All 432 declaration headers were read (`sigs.py`). A
@@ -915,19 +961,50 @@ Every name was checked against https://leanprover-community.github.io/contribute
   in its namespace (`IsUnramified.*` 31, `NormalBasisLatticeBound.*` 10,
   `ContainsNormSubgroup.*` 3). Of the other 19, the hypothesis is named in the name
   (`…_of_isUnramified`, `invUnramified…`, `…_unramified`), or the declaration is a `def` named for
-  its object, or it has two such hypotheses; N7 and N8 are the exceptions.
+  its object, or it has two such hypotheses; N7 and N8 are the exceptions (their §4.3 targets move
+  them into `IsUnramified`).
 - **Words.** `natCard` for `Nat.card` and `finrank` are used throughout;
   `CommGroup.card_monoidHom_multiplicative_zmod_le` says `card` for `Nat.card` like its Mathlib
-  sibling `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`; `notMem` as in current Mathlib; `inf`
-  for inflation has Mathlib precedent (`groupCohomology.infNatTrans`, `H1InfRes`).
+  sibling `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`; `notMem` as in current Mathlib.
+  **`inf` is Mathlib's word for `⊓`**, not for inflation. Measured at the pin: 1097 declaration
+  headers in 375 files have `inf` as a snake_case name word. None of them is in the two files
+  that define group-(co)homology inflation (`…/GroupCohomology/Functoriality.lean`,
+  `…/GroupHomology/Functoriality.lean`), which spell inflation only inside camelCase compounds
+  (`infNatTrans`, `HInfRes`, `H1InfRes`, `coinfNatTrans`). The two in `RepresentationTheory/` are
+  `Subrepresentation.coe_inf` and `toSubmodule_inf` (`⊓`). CFT_clean uses `inf` for inflation
+  (35 of the 37 CFT_clean names with the word, e.g. `TateCohomology.inf`, `inf_res`,
+  `cor_comp_inf`, and the field `FormationModule.inf_square`), beside `inflation`, `inflationMap`
+  and `infl`. This repository uses `inf` both ways: for inflation in 6 names, after CFT_clean,
+  and for `⊓` in 4. Proposal N12.
 - **Clashes with Mathlib** (P2, every proper name suffix that is a constant outside the project):
   `LocalField.inv_inf` vs root `inv_inf` (`Mathlib/Algebra/Order/Group/Lattice.lean`),
   `LocalField.frobenius` vs root `frobenius` (`Mathlib/Algebra/CharP/Lemmas.lean`), and
   `ValuativeExtension.{refl, trans}` vs root `refl`/`trans` (the standard `.refl`/`.trans` pattern:
-  fine). P5: under `open LocalField`, `#check inv_inf` and `#check frobenius` resolve to the
-  `LocalField` versions, and the root lemmas still elaborate where they apply (`inv_inf a b` on a
-  lattice-ordered group, `frobenius R p`): no error, but shadowed short names. No `open LocalField`
-  occurs in the tree.
+  fine). P5 measures the first two:
+  - **Inside `namespace LocalField`**, the short name means the project constant even where only
+    Mathlib's typechecks. 14 of the 21 content modules work in that namespace.
+    - `frobenius R p : R →+* R` and `inv_inf a b` (on a lattice-ordered group) fail to elaborate
+      ("Application type mismatch"). `rw [inv_inf]` fails ("did not find an occurrence of the
+      pattern").
+    - `simp only [inv_inf]`, `simp [inv_inf]` and `simp [frobenius]` make no progress.
+    - Only `_root_.frobenius` and `_root_.inv_inf` work.
+  - **Under `open LocalField`** (outside the namespace), an application with an expected type
+    succeeds by overload resolution (`frobenius R p`, `inv_inf a b`, `exact inv_inf a b`), and a
+    plain `#check inv_inf` shows the project constant. But:
+    - `rw [inv_inf]` fails as above;
+    - `simp only [inv_inf]` and `simp [inv_inf]` make no progress;
+    - `#check @inv_inf`, `#check @frobenius`, `simp [frobenius]` and `simp only [frobenius]` are
+      "Ambiguous term" errors.
+  - **Controls.** Without `open`, at the root, every one of these uses succeeds. In a scratch
+    namespace whose same-named def and theorem are `protected`, the short names mean Mathlib's
+    constants both inside the namespace and under `open`; the protected constants then need
+    their qualified names.
+
+  So the clash is not cosmetic. Upstream, each project name would take Mathlib's short name away
+  from every file that works in `namespace LocalField`. The tree has no `open LocalField`. It
+  already uses Mathlib's Frobenius inside the namespace, through lemma names only
+  (`Existence/ArtinSchreierCounting.lean` L296–L300: `surjective_frobenius`, `frobenius_def`);
+  writing the term `frobenius 𝓀[K] p` there would need `_root_.`. Proposals N1, N2 and N12.
 
 ### 4.2 Instances
 
@@ -950,17 +1027,34 @@ constant (P1); *refs* = textual occurrences in `.lean` files, the declaration it
   `layerInv_res`, `brauerLayerInv`, `brauerLayerInv_apply`, `brauerLayerInv_inflationMap`,
   `brauerInvCocone`, `brauerInv`, `brauerInv_apply_layer`, `brauerInv_injective`,
   `brauerInv_surjective` (all `LocalField`; 23 of the 24 in `\lean{}` lists; keys 0). In Mathlib
-  names `inv` means `⁻¹`: `LocalField.inv_inf` shares its suffix with the root lattice lemma
-  `inv_inf : (a ⊓ b)⁻¹ = a⁻¹ ⊔ b⁻¹` (§4.1), and five of our own names already use `inv` for `⁻¹` or
-  `Iso.inv`. Options: keep; rename the stem (e.g. `invariantMap`, `invariantMapUnramified`,
-  `layerInvariantMap`, `brauerInvariantMap`); or rename only `inv`, its five `inv_*` lemmas and
-  `invOfRangeEq`/`coe_invOfRangeEq_apply` (8). Headline (`inv`, `invUnramified`, `layerInv`;
-  `brauer*` are chapter 8).
+  names `inv` means `⁻¹`, and five of our own names already use `inv` for `⁻¹` or `Iso.inv`.
+  `LocalField.inv_inf` has the same short name as the root lattice lemma
+  `inv_inf : (a ⊓ b)⁻¹ = a⁻¹ ⊔ b⁻¹` (`inf` is `⊓` there, §4.1 *Words*). Inside
+  `namespace LocalField` it shadows that lemma: `inv_inf a b` does not elaborate and
+  `rw [inv_inf]` fails (P5, §4.1 *Clashes*). So "keep" is not an upstream option for `inv_inf`.
+  Renaming either of its stems resolves the clash: `inv` here, or the inflation `inf` (N12).
+  Options: keep the stem and resolve `inv_inf` through N12 (or `protected`); rename the stem
+  (e.g. `invariantMap`, `invariantMapUnramified`, `layerInvariantMap`, `brauerInvariantMap`); or
+  rename only `inv`, its five `inv_*` lemmas and `invOfRangeEq`/`coe_invOfRangeEq_apply` (8).
+  Headline (`inv`, `invUnramified`, `layerInv`; `brauer*` are chapter 8).
 - **N2 (R) — `LocalField.frobenius`** (`:= arithFrobAt 𝒪[K] Gal(L/K) 𝓂[L]`; users 22, refs 46 in 4
-  files, lean 2, keys 0). Same suffix as Mathlib's `frobenius R p : R →+* R` (§4.1). Options: keep;
-  `protected` (then the 46 in-namespace uses must be qualified); a name that does not reuse
-  `frobenius`; or Mathlib's `arithFrobAt` directly. Its statement-level users include the chapter-8
-  `normResidueMulEquiv_unramified`.
+  files, lean 2, keys 0). It has the short name of Mathlib's `frobenius R p : R →+* R`, and
+  inside `namespace LocalField` it shadows it. There, `frobenius R p` does not elaborate and
+  `simp [frobenius]` makes no progress; under `open LocalField`, `simp [frobenius]` is an
+  "Ambiguous term" error (P5, §4.1). So "keep" is not an upstream option. Mathlib's
+  `frobenius R p` would lose its short name in every file that works in `namespace LocalField`
+  (14 of the 21 modules here; `ArtinSchreierCounting` already uses Mathlib's Frobenius API
+  there). Options:
+  - `protected`, measured in a scratch namespace (P5): the short name then means Mathlib's
+    `frobenius` inside the namespace and under `open`. The project's code uses must then be
+    written `LocalField.frobenius`: 34 sites in 4 files (35 bare `frobenius` tokens outside
+    comments and docstrings, minus the declaration). No other name changes.
+  - A name that does not reuse `frobenius`, e.g. `arithFrob` after Mathlib's `arithFrobAt`.
+    It raises the same question for the 21 other names that contain the word
+    (`isArithFrobAt_frobenius`, `IsUnramified.eq_frobenius`, `frobeniusMaximalUnramified`, …).
+  - Mathlib's `arithFrobAt 𝒪[K] Gal(L/K) 𝓂[L]` directly, with no new constant.
+
+  Its statement-level users include the chapter-8 `normResidueMulEquiv_unramified`.
 - **N3 (R, chapter 8) — `LocalField.ContainsNormSubgroup.top` →
   `LocalField.containsNormSubgroup_top`** (users 1, refs 2, lean 1, keys 0). It takes no hypothesis
   of type `ContainsNormSubgroup _`, so the dot-notation namespace is not the convention; Mathlib's
@@ -982,19 +1076,38 @@ constant (P1); *refs* = textual occurrences in `.lean` files, the declaration it
   each. Mathlib would split each into a `_le` and a `_ne_zero` lemma (a statement change) or name
   the conjunction with `_and_`.
 - **N7 (L) — `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` →
-  `LocalField.galoisUnitsMap_eq_zero_of_isUnramified`** (users 1, refs 2, lean 1, keys 0). The name
-  cites the definition `unramifiedOfDegree`, which the statement does not mention: it assumes an
-  arbitrary `M` with `hM : IsUnramified K M` and `finrank K M = finrank K L` (P1: the statement's
-  project constants are `IsUnramified` and `galoisUnitsMap`). Owner **lcft-u38**.
+  `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`** (users 1, refs 2, lean 1,
+  keys 0). The name cites the definition `unramifiedOfDegree`, which the statement does not
+  mention: it assumes an arbitrary `M` with `hM : IsUnramified K M` and
+  `hdeg : finrank K M = finrank K L` (P1: the statement's project constants are `IsUnramified`
+  and `galoisUnitsMap`). The target names the map and both hypotheses. `hM` is the first explicit
+  argument, so it goes in the dot-notation namespace, like the project's 31 `IsUnramified.*`
+  lemmas (§4.1 *Dot notation*); `hdeg` gives `_of_finrank_eq`. The shorter
+  `galoisUnitsMap_eq_zero_of_isUnramified` would drop the degree hypothesis, which the statement
+  needs. Owner **lcft-u38**.
 - **N8 (L) — `LocalField.range_inf_unramifiedOfDegree_eq` →
-  `LocalField.range_inf_eq_of_isUnramified`** (users 2, refs 5, lean 1, keys 0). Same reason. Owner
-  **lcft-u38**.
+  `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`** (users 2, refs 5, lean 1,
+  keys 0). Same reason and same hypotheses (`hM` is again the first explicit argument). The
+  statement equates the ranges of two `galoisUnitsMap`s, so the target names that map. The old
+  name's `inf` (inflation) reads as `⊓` in a Mathlib name (§4.1 *Words*, N12), so no target may
+  contain it. Owner **lcft-u38**.
 - **N9 (L) — `groupCohomology.d_comp_linearMap` → `inhomogeneousCochains.d_comp_linearMap`**
   (users 1, refs 5, lean 1) and **N10 (L) — `groupCohomology.d_mem_of_forall_mem` →
-  `inhomogeneousCochains.d_mem_of_forall_mem`** (users 1, refs 2, lean 1). Both are about
-  `inhomogeneousCochains.d`, whose Mathlib lemmas live in `namespace inhomogeneousCochains`
-  (`inhomogeneousCochains.d_eq`, `…/GroupCohomology/Basic.lean`). Owner **lcft-u37** (a rename into
-  the object's namespace).
+  `inhomogeneousCochains.d_mem_of_forall_mem`** (users 1, refs 2, lean 1). Both are about the
+  root differential `inhomogeneousCochains.d`. Mathlib's lemmas about it sit in two namespaces
+  (`…/GroupCohomology/Basic.lean`):
+  - `d_hom_apply` (from `@[simps!]`) and `d_eq` are in the root `inhomogeneousCochains`
+    (L77–L109);
+  - `d_comp_d` is in `groupCohomology.inhomogeneousCochains`, declared inside
+    `namespace groupCohomology` (L139), with `d_def` (L134), which relates the complex's
+    differential to `d`.
+
+  The root target matches `d_hom_apply` and `d_eq`, which, like these two, state facts about `d`
+  alone. The rename must leave the file's `namespace groupCohomology` block. Written inside it,
+  `inhomogeneousCochains.d_comp_linearMap` would become
+  `groupCohomology.inhomogeneousCochains.d_comp_linearMap`. The two lemmas open that block, so a
+  `namespace inhomogeneousCochains … end inhomogeneousCochains` block just before it does the
+  job. Owner **lcft-u37** (a rename into the object's namespace).
 - **N11 (L) — a name lcft-u35 will introduce.** Its `unitPart_of_addVal_eq_zero : v_K y = 0 →
   Units.map 𝒪[K].subtype (unitPart K y) = y` has the left side of its sibling `units_map_unitPart`,
   so: **`units_map_unitPart_of_addVal_eq_zero`**. The other names it plans conform:
@@ -1003,6 +1116,28 @@ constant (P1); *refs* = textual occurrences in `.lean` files, the declaration it
   `LocalField.exists_sub_one_notMem_maximalIdeal_pow`,
   `Subgroup.isOpen_of_forall_valuation_sub_one_lt` (the `Subgroup.isOpen_of_mem_nhds` pattern), and
   `LocalField.valuation_eq_zpow_addVal` (existing). Owner **lcft-u35**.
+- **N12 (R) — `inf` for inflation.** Six names use `inf` for inflation (§4.1 *Words*):
+  `LocalField.inv_inf`, `layerInv_inf`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq`,
+  `range_inf_unramifiedOfDegree_eq` (N8 renames it) and `SeparableClosure.layerCohH2UnitsIso_inf`
+  (users 2/1/1/3/2/1, refs 4/2/2/7/5/2, lean 1 each, keys 0). Four use it for `⊓`, as Mathlib
+  does: `SeparableClosure.fixedField_inf`, `LocalField.artinSchreierRange_inf_poleSubgroup_succ_le`,
+  `exists_galoisUnitsMap_fixedField_inf_eq` and `exists_inflationMap_inf_eq`. The last two sit in
+  `InvariantMap/Basic.lean` beside two of the six. A Mathlib reader parses `inv_inf` as
+  `(a ⊓ b)⁻¹`, which is what the root `inv_inf` states, and the two names clash (§4.1
+  *Clashes*). The six follow CFT_clean (`TateCohomology.inf`, `FormationModule.inf_square`, which
+  `layerInv_inf`'s docstring cites). Options for the five that remain after N8:
+  - keep: CFT_clean's word; the `inv_inf` clash then stays unless N1 renames the `inv` stem;
+  - spell out `inflation`, as the project's own `IsGalois.unitsRepInvariantsIso_inflation` does:
+    `inv_inflation`, `layerInv_inflation`, `inv_res_of_inflation_eq`,
+    `inv_eq_invUnramified_of_inflation_eq`, `SeparableClosure.layerCohH2UnitsIso_inflation`;
+  - name the map the statement uses, where that is unambiguous, as the siblings
+    `invUnramified_eq_of_galoisUnitsMap_eq` and `invUnramified_galoisUnitsMap` do:
+    `inv_res_of_galoisUnitsMap_eq`, `inv_eq_invUnramified_of_galoisUnitsMap_eq`,
+    `layerInv_layerInf` and `SeparableClosure.layerCohH2UnitsIso_layerInf` (CFT_clean's
+    `layerInf`). This does not work for `inv_inf`, whose left side
+    `inv K L' (galoisUnitsMap K K L L' 2 x)` has the same head as `inv_res`'s.
+
+  Four of the five carry the `inv` stem of N1, so R1 and R11 are one decision.
 
 ### 4.4 Informational (no proposal)
 
@@ -1233,10 +1368,10 @@ None is wrong. Making them implicit changes how call sites apply the lemmas (R, 
 | P5 | base-field unit API; `units_map_unitPart_of_addVal_eq_zero` (§4.3 N11) | L | `UnitsCohomology/Basic` + 4 site modules | lcft-u35 |
 | P6 | Mathlib-shaped module docstrings with §3.4's lists and §3.5's policy | L | 22 files | lcft-u36 |
 | P7 | wrap 8 `_root_` runs (29 decls), keep 6 singles and the 12 root-level decls; N9, N10 (§5.3) | L | `InvariantMap/{Basic,Order,Unramified}`, `UnitsCohomology/Basic`, `Unramified/Basic`, `GroupCohomology/Filtration`, `content.tex` | lcft-u37 |
-| P8 | N7, N8: names that cite `unramifiedOfDegree` (§4.3) | L | `InvariantMap/Basic`, `content.tex` | lcft-u38 (new) |
+| P8 | N7, N8: names that cite `unramifiedOfDegree` → `IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`, `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` (§4.3) | L | `InvariantMap/Basic`, `content.tex` | lcft-u38 (new) |
 | P9 | a `variable` section for the `omit` run of `InvariantMap/Order` (§7.1) | L | `InvariantMap/Order` | lcft-u39 (new) |
-| R1 | the `inv` stem, 24 declarations (§4.3 N1) | R | 5 modules | reviewer |
-| R2 | `LocalField.frobenius` vs Mathlib's `frobenius` (N2) | R | 4 modules | reviewer |
+| R1 | the `inv` stem, 24 declarations; `inv_inf` shadows Mathlib's `inv_inf` inside `namespace LocalField` (§4.3 N1) | R | 5 modules | reviewer |
+| R2 | `LocalField.frobenius` shadows Mathlib's `frobenius` inside `namespace LocalField`: `protected`, a new name, or `arithFrobAt`; keeping it is not an upstream option (N2) | R | 4 modules | reviewer |
 | R3 | `ContainsNormSubgroup.top` → `containsNormSubgroup_top` (N3) | R | `Existence/NormSubgroup` | reviewer |
 | R4 | drop the unused `_h` of `IsUnramified.unitsFiltrationGradedZeroIso`, leaving `IsUnramified` (N4) | R | `UnitsCohomology/Basic` | reviewer |
 | R5 | drop the unused `_hN` of `frobenius_restrict` (N5) | R | `Unramified/Basic` | reviewer |
@@ -1245,6 +1380,7 @@ None is wrong. Making them implicit changes how call sites apply the lemmas (R, 
 | R8 | `Type*` for the 246 Mathlib-only monomorphic declarations, module by module (§7.4) | R | 15 modules | reviewer |
 | R9 | split the 5 mixed modules by class, or the full move list (§2.5) | R | all | reviewer |
 | R10 | implicit variables in the 28 `explicitVarsOfIff` lemmas, if wanted (§8) | R | 11 modules | reviewer |
+| R11 | `inf` for inflation in 6 names (5 after lcft-u38): keep, `inflation`, or the map's name; one decision with R1 (§4.3 N12) | R | `Compatibility`, `InvariantMap/Basic`, `Foundations/Layers` | reviewer |
 | O1 | named authors (and copyright holders) in the 22 headers (§3.1) | O | 22 files | operator |
 | O2 | adopt the Mathlib-mirroring layout as repository policy (§2.5) | O | all | operator |
 | O3 | upstream the 48 (b) declarations into CFT_clean (§2.5) | O | — | operator |

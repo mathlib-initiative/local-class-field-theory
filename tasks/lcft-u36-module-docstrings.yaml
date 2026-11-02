@@ -98,3 +98,18 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Refined by lcft-u30-mathlib-audit revision 1 (`UPSTREAM.md` §3.5, policy items 3 and 4). The
+  blueprint labels outside the `-- blueprint:` comments were counted by label pattern (`thm:`,
+  `def:`, `rem:`, `chap:`, …). Besides the 21 `Blueprint …` lines, the policy covers 4
+  blueprint-jargon sites to rephrase into mathematics. One is a module docstring
+  (`InvariantMap/Order.lean` L26). Three are declaration docstrings: `InvariantMap/Basic.lean`
+  L840–L842, `exists_galoisUnitsMap_fixedField_inf_eq`, "(`thm:unramified-split`)";
+  `Reciprocity.lean` L485, "blueprint `rem:sign-convention`"; and `Reciprocity.lean` L281, "the
+  content of the node". Two further edits go with the rewrite. The 10 node labels in the three
+  `## Main declarations` lists (`Foundations.Basic`, `Foundations.Layers`, `Unramified.Basic`) go
+  when those lists are replaced. The proof comment at `Foundations/Layers.lean` L87 drops
+  "(`thm:krull-galois`)", its only proof-comment edit. So the deliverable's diff check allows,
+  outside `/-! … -/` blocks, exactly: these 3 declaration docstrings, the 19 declaration
+  docstrings of policy item 3 (`CFT_clean` mentions), and that one comment line. Line numbers
+  are those of main cd61bea; re-find the sites by pattern after later merges.

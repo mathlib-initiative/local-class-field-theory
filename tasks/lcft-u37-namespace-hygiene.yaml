@@ -133,5 +133,14 @@ notes: |
   `groupCohomology.d_comp_linearMap` -> `inhomogeneousCochains.d_comp_linearMap` and
   `groupCohomology.d_mem_of_forall_mem` -> `inhomogeneousCochains.d_mem_of_forall_mem`
   (`GroupCohomology/Filtration.lean`; one user each; one `\lean{}` entry each, node
-  `thm:complete-filtration`; no annotation key). Mathlib's lemmas about `inhomogeneousCochains.d`
-  live in `namespace inhomogeneousCochains` (`inhomogeneousCochains.d_eq`).
+  `thm:complete-filtration`; no annotation key).
+
+  Revised by lcft-u30 revision 1 (`UPSTREAM.md` §4.3 N9/N10). Mathlib's lemmas about the root
+  `inhomogeneousCochains.d` sit in two namespaces. `d_hom_apply` and `d_eq` are in the root
+  `inhomogeneousCochains`; `d_comp_d` (and `d_def`) are in `groupCohomology.inhomogeneousCochains`,
+  declared inside `namespace groupCohomology` (`…/GroupCohomology/Basic.lean` L134, L139). The
+  root target stands, like `d_hom_apply` and `d_eq`. But the two renamed lemmas must leave the
+  file's `namespace groupCohomology` block: written inside it, `inhomogeneousCochains.foo` becomes
+  `groupCohomology.inhomogeneousCochains.foo`. They are the first two declarations of that block,
+  so a `namespace inhomogeneousCochains … end inhomogeneousCochains` block just before it does
+  the job. Check the full names with the before/after constant list.
