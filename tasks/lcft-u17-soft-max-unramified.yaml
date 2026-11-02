@@ -409,3 +409,134 @@ notes: |
     clause: what the lcft-u10 revision 1 re-review added), which the gate does not read.
   Status: complete. The site is retired, its key deleted, and on the merged tree soft is
   15 -> 14.
+
+  Revision 2 (2026-11-02): merge of main, as the orchestrator asked (discussion turn 6: Tend's
+  merge of 884bfc5, the reviewer's ledger commit on 8ebee0d, into main failed on conflicts in
+  TechDebt.md and dashboard/SUMMARY.md). The task work was not redone. main moved during the
+  session: my first `git merge main` was against 10e0293, and before anything was edited main
+  moved to 4a3f242, so I aborted that merge and merged 4a3f242 instead. Merge commit f931b5f;
+  parents 884bfc5 and main@4a3f242. Since ef5afae, main has taken lcft-u12 (with its revision 1:
+  GroupCohomology/Galois.lean, soft 15 -> 13), lcft-u40 and lcft-u42 (with their revisions 1:
+  TechDebt.md and their task files only) and lcft-u33 (with its revision 1: 21 deleted lines in
+  Foundations/Layers.lean, InvariantMap/Basic.lean and Reciprocity.lean; no count changes).
+  Conflict resolution:
+  - Lean: no conflict. main does not touch Unramified/MaximalUnramified.lean. The change lines of
+    f931b5f against main, in LocalClassFieldTheory/ and annotations.json, are those of af6280f
+    against 3be5401, line for line (the two lists of +/- lines are identical).
+  - dashboard/annotations.json: auto-merged. It is main's file less this task's key: valid JSON,
+    8 keys.
+  - dashboard/SUMMARY.md: regenerated, not hand-merged. Soft 12 in 4 files (Foundations.Layers 1,
+    InvariantMap.Order 4, UnitsCohomology.Basic 5, Unramified.Basic 2) = main's 13 − 1 (the
+    Unramified.MaximalUnramified row gone); strict 0; sorries 0; 22 modules scanned.
+  - TechDebt.md is the reviewer's. I only resolved its conflicts and wrote no ledger entry. This
+    time the branch's copy descends from the merge base ef5afae by commits (114b19a merged it, and
+    the reviewer's 884bfc5 sits on 8ebee0d), so git's merge against ef5afae is the right
+    three-way merge; no `git merge-file` against another base was needed, unlike at revision 1.
+    Three conflict regions (four in diff3 form), exactly the ones that the merge note of the
+    lcft-u17 revision 1 re-review (Part III) predicted. I resolved them as that note says, keeping
+    both sides:
+    (1) The mirror header. Both reviewer syncs (lcft-u17 revision 1 of 8ebee0d on the branch,
+    lcft-u12 revision 1 of 3a9c0a9 on main) are replaced by one worker re-sync on the merged tree,
+    marked "to be re-verified by the reviewer", in the form of the earlier merge-time re-syncs
+    (114b19a, ac189ca). It says that lcft-u40, lcft-u42 and lcft-u33 changed no mirrored figure:
+    main's mirror section (header and table) is byte-identical at a33fbcf, 3622742, 10e0293 and
+    4a3f242.
+    (2) The soft row: 12, 4 files, InvariantMap.Order 4 · UnitsCohomology.Basic 5 ·
+    Foundations.Layers 1 · Unramified.Basic 2.
+    (3) The open-items stretch, from *Settled at the lcft-u17 review* to the first retired item.
+    The *Settled* paragraph is kept as it is. The count sentence reads twelve sites under eight
+    keys and merges both chains in main's landing order ("thirteen under nine until lcft-u17,
+    fifteen under ten until lcft-u12", then the shared chain). The audit-run list keeps both
+    sides' runs in review order, by the time of each review's ledger commit: 0479753 (lcft-u12,
+    72df65b at 22:39) before 3f4ecdd (lcft-u17, 7250837 at 23:25), and 3a9c0a9 (lcft-u12 revision
+    1, a33fbcf at 05:07) before 8ebee0d (lcft-u17 revision 1, 884bfc5 at 06:15). It ends with this
+    merge's audit, in the form I used at revision 1. The retired list keeps both new items, newest
+    first by arrival on main: lcft-u17, then lcft-u12. The head line names both.
+    Both items are verbatim, except that the lcft-u17 item's count gains "13 → 12 on the merge of
+    `main@4a3f242`". The merge note said main@a33fbcf; main has moved since, and 10e0293 and
+    4a3f242 change no count.
+    Outside the conflicts, one line changed. The outside-sites sentence at the head of the list
+    outside InvariantMap.Order said "eight under five on the trial merge with `main@a33fbcf`"; it
+    now says "on the merge of `main@4a3f242`" (the merged tree's count, checked below). The
+    lcft-u12 item's "nine sites under six keys" stays: it was right as of lcft-u12's own merge, as
+    the merge note says.
+    Parts II–IV merged cleanly, the Part III log entries included. Both lcft-u17 entries stay
+    between the lcft-u20 entry and the rule before lcft-u11; the lcft-u12, lcft-u33, lcft-u40 and
+    lcft-u42 entries stay where main has them.
+    Line-multiset check (base ef5afae, parents 884bfc5 and 4a3f242, result f931b5f; whole files
+    compared, so no diff header had to be stripped). Of the 436 lines the branch added, 41 are not
+    in the result; of the 1959 lines main added, 35 are not; no base line that both parents kept
+    is lost. Against the expected multiset (branch + main − base), the result has 46 extra lines
+    and lacks 76, all in the three regions or the one re-pointed line. The extra lines are the new
+    header (25), the soft row, the open-items head (7), the audit-run tail and retired head (10),
+    the lcft-u17 count (2) and the re-pointed line. The missing ones are both headers, both soft
+    rows, both open-items heads, both audit-run tails and retired heads, the old lcft-u17 count
+    line and the old outside-sites line.
+    Cross-reference pass (Part I §3 item 4). I re-read the positional references in the merged
+    hunks. "the lcft-u0 'genuine' list above" and "*Settled at the lcft-u17 review* (above)"
+    resolve. The lcft-u12 item's "the item itself (the list below)" resolves to its item in the
+    list outside InvariantMap.Order, and that item's "*Settled at the lcft-u12 review* paragraph
+    above" to the sub-paragraph under *Measured at the lcft-u0 revision 1 re-review*. I also
+    re-read the *Placement* lines. This branch's lcft-u17 revision 1 line ("between the lcft-u20
+    entry and the rule before the lcft-u11 entry"), lcft-u20's ("above the lcft-u11 entry"),
+    lcft-u31's, lcft-u10 revision 1's ("between the lcft-u31 and lcft-u13 entries"), lcft-u12
+    revision 1's and lcft-u33 revision 1's ("between the lcft-u12 revision 1 and lcft-u43
+    entries"), lcft-u32's and lcft-u40 revision 1's still describe the merged file.
+    In-flight check (the lcft-u33 rule in Part I §3 item 4). HEAD already contains main, so
+    f931b5f is the would-be merged commit. I merged each in-flight worktree head into it with
+    `git merge-tree` and compared with its merge into main@4a3f242:
+    - lcft-u41 (4b1f292): clean, and clean.
+    - lcft-u30 (3d41bd2): TechDebt.md 2 -> 3 conflicts. The new one is in the audit-run list:
+      lcft-u30 inserts its run into the line to which this merge appends 3f4ecdd (review order
+      puts it right after 0479753). The other two are its existing Part III/IV conflicts with
+      main, shifted.
+    - lcft-u15 (463461e) and lcft-u16 (4947702), the Track A siblings, which merged main@4a3f242
+      just before: clean against main. Against f931b5f they have 4 and 6 TechDebt.md conflicts and
+      1 and 2 in SUMMARY.md; lcft-u15 also has one in annotations.json (its key deletion next to
+      this task's). All of them are in the shared Track A records: the mirror header, the soft row,
+      the open-items list, the outside-sites sentence, the neighbouring items of the list outside
+      InvariantMap.Order, and the soft line of SUMMARY.md. Any two Track A retirements conflict
+      there, whichever lands first; that is the kind of merge that brought this branch back. None
+      is in Part II, Part IV or a Part III entry.
+    Re-run just before committing the notes, with the heads moved on (lcft-u15 b017b9c, lcft-u16
+    adacc2f, lcft-u41 15a0a83; lcft-u30 unchanged): the same counts.
+  Checks on the merged tree (f931b5f; one Lean job at a time):
+  - lake build: green, 5168 jobs, 0 errors. 104 `warning:` lines: 103 in CFT/, plus lake's
+    "mathlib: repository has local changes"; none in LocalClassFieldTheory/.
+  - Census 0 = baseline 0 (`--set-baseline`: scripts/.sorry-baseline unchanged). Regenerating the
+    dashboard leaves the tree clean.
+  - Site↔key audit (RE_CHANGE + nearest_decl + load_annotations): 12 soft sites under 8 keys in 4
+    files, no site unannotated, no key orphaned, 3 removable:false keys over 4 sites (the
+    idiomatic `convert` closers), no strict marker, no `sorry`. Outside InvariantMap.Order: 8 sites
+    under 5 keys (UnitsCohomology.Basic 5 under 2, Foundations.Layers 1, Unramified.Basic 2 under
+    2), the figure of the outside-sites sentence.
+  - Seam row re-taken (seamprobe.probe as in the description, whole `needs` printed):
+    LocalField.exists_isSplittingField_finrank_eq: FAIL, `captured: true`, `default-ok`, s0 85,
+    36 s; needs = Subsemiring.subtype, Valuation.integer, LocalField.inertiaDeg,
+    Function.Injective; needs_ours empty; err NOT-A-PI Function.Injective (hℓ's). This is the
+    after-row of af6280f, 114b19a and 8ebee0d, in the same order. No constant of the `change` is in
+    it, so the retirement stands on this merged tree too.
+  - `#print axioms` (plain probe under /tmp importing the module):
+    exists_isSplittingField_finrank_eq, finrank_unramifiedOfDegree and
+    isUnramified_unramifiedOfDegree: [propext, Classical.choice, Quot.sound]. The negative control
+    (a `sorry` theorem): [sorryAx].
+  - Blueprint: `scripts/blueprint_uses_walk.py --deep`: BLUEPRINT USES WALK PASS; 135 nodes, 433
+    \lean{} names, acyclic, 0 undefined labels, 929 project constants. Reviewer walk 1959 edges
+    (same-node 576, direct 740, reachable-only 532, unreachable 36, unanchored 75), 7 pairs (0
+    real); deep walk 4178 edges, 10 pairs (0 real). These are the figures that the lcft-u33
+    revision 1 re-review recorded for main@4a3f242's Lean (its 9bb981d has the same Lean).
+    `--decl LocalField.exists_isSplittingField_finrank_eq` gives the hits of revision 1 exactly: 13
+    project constants (1 direct, 11 reachable-only, the unanchored helper
+    ValuativeRel.vle_one_of_eval_eq_zero) and 3 same-node `_private` auxiliaries. No `\uses` edge
+    is owed; content.tex is unchanged.
+  - `bash scripts/local-cft-gate.sh` on f931b5f (background, log /tmp/u17m2/gate.log): LOCAL-CFT
+    GATE PASS. Build green, 5168 jobs, 0 errors; 105 `warning:` lines, 103 in CFT/ and lake's
+    "mathlib: repository has local changes" twice. Census 0 <= baseline 0; dashboard fresh and
+    agreeing; aggregator OK; `AXIOM SWEEP PASS — 929 project decls scanned, 0 use sorryAx`
+    (main@4a3f242's count: main@ef5afae's 926, plus lcft-u12's five helpers, minus the two
+    `_simp_1_*` auxiliaries of its old proof, as its revision 1 re-review records; lcft-u33 adds
+    and deletes none, and this branch adds none); anchoring OK; naming OK; 0 own-module notices. The
+    tree was clean after the gate apart from these notes. The commit on top changes only this
+    file, which the gate does not read.
+  Status: complete. The site is retired, its key deleted, and on the tree merged with
+  main@4a3f242 soft is 13 -> 12 (12 sites under 8 keys in 4 files).
