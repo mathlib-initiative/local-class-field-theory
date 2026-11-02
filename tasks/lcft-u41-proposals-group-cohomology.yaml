@@ -125,10 +125,14 @@ notes: |
   lakefile.toml's [leanOptions]. `lake env printenv` sets no LEAN_OPTIONS, and an unmodified copy
   of Foundations/Layers.lean fails at L483 ("failed to synthesize MulAction ↥(fixedField ↑U)
   ↥(fixedField ↑W)", then an isDefEq timeout at L490) without them, but compiles with them. So
-  every verification below passes the flags explicitly: -DmaxSynthPendingDepth=3
-  -DautoImplicit=false -DrelaxedAutoImplicit=false -Dweak.linter.mathlibStandardSet=true
-  -Dpp.unicode.fun=true (Mathlib's lakefile options, which include the repository's). This is
-  input for the protocol text ("the lakefile options apply"). Mathlib is b5d0cc06. The shared
+  every verification below passes flags explicitly. The Mathlib scratches get the repository's
+  options plus Mathlib's autoImplicit=false: -DmaxSynthPendingDepth=3 -DautoImplicit=false
+  -DrelaxedAutoImplicit=false -Dweak.linter.mathlibStandardSet=true -Dpp.unicode.fun=true. The
+  copies of repository modules (the Layers control and LayersM4.lean) got the repository's
+  options only, without -DautoImplicit=false. (Corrected in revision 1: this paragraph first said
+  that every check used the first set, but under it both Layers copies fail at their auto-bound
+  universe; see revision 1, item 5.) This is input for the protocol text ("the lakefile options
+  apply"). Mathlib is b5d0cc06. The shared
   checkout's "local changes" are deletions of non-Lean files only (`git diff --stat -- Mathlib` is
   empty), so the quoted sources are the pin's.
 
@@ -150,11 +154,13 @@ notes: |
   - Retires-here check: /tmp/lcft-u41/LayersM4.lean is a copy of Foundations/Layers.lean with the
     local lemma replaced by a stand-in of the proposed theorem and the three call sites switched
     to `haveI := (ConcreteCategory.isIso_iff_bijective _).2 h; isIso_map_of_bijective
-    (MulEquiv.bijective _) _ n`. It compiles with the lakefile options: exit 0, no output.
-  - CFT_clean copies of the same fact, found by grep:
-    TateCohomology.isIso_groupCohomology_map_symm_of_isIso (ContCohomology/TateConnecting.lean
-    L874), private isIso_map_mulEquiv_id (ResSylow.lean L112), inline in
-    LayerTransportTermKernel.lean L710.
+    (MulEquiv.bijective _) _ n`. It compiles with the lakefile options (the repository's, without
+    -DautoImplicit=false; see Method): exit 0, no output.
+  - CFT_clean copies of the same fact, found by grep (names corrected in revision 1, item 1):
+    ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso
+    (ContCohomology/TateConnecting.lean L871; the file opens TateCohomology but declares in
+    namespace ContinuousCohomology), the private ContinuousCohomology.isIso_map_mulEquiv_id
+    (ResSylow.lean L112), and inline in LayerTransportTermKernel.lean L710-717.
   M13 (`(groupCohomology.functor k G n).Additive`; Functoriality.lean after `functor` (L534), in
   place of the flagged `PreservesZeroMorphisms` instance (L542-544)).
   - Search: with both the GroupCohomology and the GroupHomology Functoriality module imported
@@ -241,3 +247,131 @@ notes: |
   this task file, which the gate does not read. Status: complete. Every owned entry (M4, M13,
   M14, M15) is in the template shape with **Verified** filled in, the candidates are listed, and
   every Status reads "Not opened".
+
+  Revision 1 (lcft-u41, 2026-11-02). Reviewer feedback on 7df4dfa; the reviewer's ledger commit
+  627c73b is kept. The worktree was at 627c73b (detached), and main was not merged in: the
+  reviewer checked that 627c73b merges cleanly onto main@4ecc80b. Changed: TechDebt.md Part IV
+  (M4, M13, M14 and M15 only; commit 11fba7c, plus one M13 **Target** sentence in the final
+  commit) and this file. No Lean, blueprint, dashboard, mirror-table or Part I-III change; no
+  PR, no push. Every line of the region still has at most 100 characters, the code fences
+  balance, one blank line precedes `### M5`, and every Status reads "Not opened". Scratch files
+  are in /tmp/lcft-u41/rev1/ (never committed).
+  - Every result below comes from rev1/run2.sh. It runs the toolchain's `lean` directly, with
+    the LEAN_PATH that `lake env printenv` reports (captured once), as Part II now recommends.
+    "repo" means the lakefile's options (-DmaxSynthPendingDepth=3 -DrelaxedAutoImplicit=false
+    -Dweak.linter.mathlibStandardSet=true -Dpp.unicode.fun=true); "mathlib" means those plus
+    -DautoImplicit=false.
+  - Lake race, measured. A first batch ran `lake env lean` jobs in parallel, ten and then four
+    more (04:50-04:52). Two failed at lake start-up with "could not lock config file
+    .git/config", because lake rewrites the remote URLs of the shared packages on every start. I
+    re-ran the whole matrix with run2.sh, which starts no lake. Every first-batch run that got
+    past start-up gave the same exit code and the same error positions. The only difference:
+    the direct runs print the Layers universe error three times at one position, the lake runs
+    once.
+  1. M4, CFT_clean bullet (required). The entry now names
+     ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso and the private
+     ContinuousCohomology.isIso_map_mulEquiv_id, and the M4 notes above are corrected (L871, not
+     L874). Probe rev1/names.lean, a plain file importing the root, under "mathlib":
+     - `#check @…` resolves ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso (module
+       …ContCohomology.TateConnecting) and TateCohomology.groupCohomologyFunctor_additive (module
+       …TateCohomology.ChangeOfGroup).
+     - Negative control: `#check @TateCohomology.isIso_groupCohomology_map_symm_of_isIso` reports
+       "Unknown identifier", and an environment scan finds no constant with that user name.
+     - The private lemma is out of `#check`'s reach (also "Unknown identifier"). The scan finds
+       it, in module …ContCohomology.ResSylow, as
+       _private.CFT.RepresentationTheory.Homological.ContCohomology.ResSylow.0.ContinuousCohomology.isIso_map_mulEquiv_id
+  2. M15, Retires here (required). The entry now states the one call change in
+     IsGalois.tateTrivial_ofAlgebraAut, from `normalBasis_equivFun_smul K L σ x τ` to
+     `normalBasis_equivFun_smul σ x τ`. It also states that the two `rw` users in
+     InvariantMap.Order are unchanged, and how both facts were measured.
+     - GaloisControl.lean, an unmodified copy of GroupCohomology/Galois.lean, compiles under both
+       option sets (exit 0, no output).
+     - GaloisM15.lean is that copy with the local lemma (L119-132) replaced by a stand-in. It has
+       the same name, statement and proof, with `{K L : Type*}` implicit. The block keeps its 14
+       lines, so L141 is still the call. Under both option sets the only error is at L141:34:
+       "Application type mismatch: The argument K has type Type but is expected to have type …";
+       exit 1. Lean fails to pretty-print the expected type; the binder in that position is
+       `σ : Gal(L/K)`.
+     - GaloisM15fix.lean changes L141 only, to `exact normalBasis_equivFun_smul σ x τ`. It
+       compiles under both option sets, exit 0 with no output.
+     - OrderControl.lean, an unmodified copy of InvariantMap/Order.lean, compiles under both.
+     - OrderM15p.lean is that copy with the same stand-in declared inside `namespace LocalField`,
+       ahead of the users, as LocalField.IsGalois.normalBasis_equivFun_smul. Name resolution
+       tries the innermost namespace first, so the users' byte-identical
+       `rw [← AlgEquiv.smul_def, IsGalois.normalBasis_equivFun_smul]` lines pick it up. Results:
+       - A `#check` there shows the `{K L}` signature.
+       - Under pp.fullNames, the proof terms of normalBasisLatticeCoord_algEquiv and
+         algEquiv_mem_normalBasisLattice mention LocalField.IsGalois.normalBasis_equivFun_smul
+         once each, and the root lemma not at all.
+       - Exit 0 under both option sets.
+     - rev1/M15.lean is a `module` scratch of the entry's two `public theorem`s, as written,
+       inside a copy of the target's `variable` lines (L26, L59, L117, L126). It elaborates.
+       `#check` shows `{K : Type u_3} {L : Type u_4}` implicit, in the stand-ins' binder order.
+       Axioms: [propext, Classical.choice, Quot.sound]. M15's **Verified** now says `module`
+       scratch.
+     - The blueprint clause stays, and the entry now gives its reason. No gate step needs a
+       `\lean{}` name to be a repository constant: blueprint_anchor.py checks sorried
+       declarations only, and generate.py reads only .lean files and annotations.json. But
+       Part II (*Where a moved helper goes*) says no node mixes project and upstream
+       `\lean{}` names. thm:additive-trivial also anchors tateTrivial_ofAlgebraAut, so the
+       moved name leaves its list.
+  3. M13, the homology twin written out (optional, done). The entry adds `chainsMap_id_add`
+     after chainsMap_zero (L108): the reviewer's proof, as `ext : 3` and
+     `simp [lsingle_comp_chainsMap_f, Rep.add_hom]` on two lines, declared with `lemma` like its
+     neighbours. Then come the two instances, one after L826 and one in place of L840-842 (line
+     numbers re-read at the pin).
+     - rev1/M13twin.lean is a `module` scratch of the four declarations as written. Each sits
+       inside a copy of its file's universe/open/variable lines (cohomology L33-39, homology
+       L40-47). Exit 0, no warning. `#synth` finds the three new instances.
+       chainsMap_id_add's axioms are [propext, Classical.choice, Quot.sound].
+       preservesZeroMorphisms_of_additive rebuilds both flagged instances.
+     - grep: no file of Mathlib/, Archive/, Counterexamples/ or MathlibTest/ names either
+       generated PreservesZeroMorphisms instance. So the entry now says the PR removes two
+       flags.
+  4. M14 docstrings (optional, done). Both docstrings now spell it "stabilizer" (four words),
+     and the ledger prose keeps "stabiliser". rev1/M14.lean is a `module` scratch of the theorem
+     as written, inside a copy of the target's L223 `variable` and `section Stabilizer`. Exit 0.
+     Axioms of the theorem and of AddAction.stabilizer_addUnits_eq: [propext, Quot.sound].
+     M14's **Verified** says so.
+  5. The reviewer's autoImplicit finding, reproduced, and linked from M4 (an addition).
+     - LayersControl.lean (Foundations/Layers.lean at HEAD, byte-identical) compiles under
+       "repo". Under "mathlib" it fails at L318:67 with "unknown universe level `u`", then gives
+       three "Unknown constant groupCohomology.isIso_map_of_mulEquiv" (L363, L379, L442).
+     - LayersM4.lean, session 1's M4 copy, compiles under "repo" (exit 0, no output). Under
+       "mathlib" it fails at L316:68, because its stand-in also auto-binds `u`. So session 1's
+       "every verification passes … -DautoImplicit=false" was wrong for the two Layers copies:
+       they were compiled with the repository's options. The Method paragraph is corrected.
+     - LayersM4u.lean declares the stand-in's universe, as Mathlib would
+       (`isIso_map_of_bijective.{u}`), and changes nothing else. It compiles under both option
+       sets, exit 0 with no output. So the lemma that M4 deletes is the module's only
+       autoImplicit=false failure.
+     - M4's first Retires-here bullet now says so, pointing to Part II, *Lake / repository
+       layout*. The `universe u` line itself is a Lean change, so it stays outside this task.
+  6. main moved during the revision (now a33fbcf: lcft-u43, u32, u10, u12, u13 and others).
+     `git merge-tree --write-tree HEAD main` is clean (exit 0, no conflicted file), so main was
+     not merged in. Between b65f9a6 and a33fbcf, no cited declaration changes:
+     - Foundations/Layers.lean and InvariantMap/Unramified.lean are unchanged.
+     - GroupCohomology/Galois.lean changes only FiniteField.tateTrivial_units, plus new helpers
+       at the top. Its `hfix` still ends in `congrArg Units.val`, as M14 says.
+     - InvariantMap/Order.lean and InvariantMap/Basic.lean change other declarations only.
+     - The blueprint change is in def:local-field.
+     New on main and not in the b65f9a6 probe, for lcft-u44: lcft-u12's (e019656)
+     Rep.FiniteCyclicGroup.{normHomCompSub,subCompNormHom}_{f,g}_apply and
+     Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm (GroupCohomology.Galois), and lcft-u13's
+     (bae8064) Subrepresentation.subquotient_apply_mk (GroupCohomology.Filtration).
+  Gate (revision 1): `nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u41-gate.log 2>&1 &`
+  (session 1's log kept as /tmp/lcft-u41-gate.session1.log), run on the clean tree of 11fba7c.
+  Its Lean, blueprint, dashboard, annotations and scripts are those of b65f9a6 (`git diff --stat
+  b65f9a6 11fba7c` lists only TechDebt.md and this file, and no gate step reads either). Result:
+  LOCAL-CFT GATE PASS (05:33).
+  - Build green, 5168 jobs. All 103 build warnings are in CFT/; the other two `warning:` lines
+    are lake's "mathlib: repository has local changes".
+  - Census 0 <= baseline 0. Dashboard fresh, census agrees (0 sorries, strict 0); the
+    regenerated SUMMARY.md and index.html leave `git status` clean.
+  - Aggregator OK. AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx.
+  - Blueprint anchoring OK; naming lint OK; 0 standard-linter notices on our modules.
+  The final commit differs from 11fba7c only in TechDebt.md (the one-sentence M13 **Target**
+  addition naming GroupHomology/Functoriality.lean) and this file; no gate step reads either.
+  Status: complete. Both required fixes are in, and so are the two optional ones. Every owned
+  entry (M4, M13, M14, M15) is in the template shape with **Verified** filled in, and every
+  Status reads "Not opened".

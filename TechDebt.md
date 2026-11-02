@@ -12218,7 +12218,8 @@ other Mathlib users, not a PR of one of our theorems.*
 
 - **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
   at the pin), directly after `groupCohomology.functor` (L534), in place of its
-  `PreservesZeroMorphisms` instance (L543); no extra imports.
+  `PreservesZeroMorphisms` instance (L543); no extra imports. The group-homology twin (below) goes
+  in `GroupHomology/Functoriality.lean` in the same directory, which also exists at the pin.
 - **Statement.** In the file's `variable (k G)` context, with no `set_option`:
   ```lean
   /-- The functor `Hⁿ(G, -)` is additive: it is `cochainsFunctor k G` followed by the `n`-th
