@@ -1372,6 +1372,83 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   check scan only `LocalClassFieldTheory.lean` and `LocalClassFieldTheory/`, so a stray root-level
   `.lean` cannot move the gate, but it dirties the tree the pre-merge gate sees. Run
   `git status --short` after every probe batch.
+- **To run probes in parallel, bypass `lake` (lcft-u41 review).** Capture `lake env printenv
+  LEAN_PATH` and `lake env printenv LEAN` once. Then run that `lean` with `LEAN_PATH` exported and
+  the lakefile options as `-D` flags. Nothing rewrites `.git/config`, so the race above cannot
+  happen. At the lcft-u41 review, 21 module compiles ran 12 at a time, during the gate's axiom
+  sweep, with no spurious failure.
+- **`relaxedAutoImplicit = false` is not Mathlib's `autoImplicit = false` (lcft-u41 review).**
+  `lakefile.toml` sets only the first, although its comment says "auto-implicits are off". That
+  setting still auto-binds single-letter names. Mathlib's lakefile sets `autoImplicit = false`.
+  - Measured on `7df4dfa`: every own module, compiled with the lakefile options plus
+    `-DautoImplicit=false`. The one failure is the universe `u` of
+    `groupCohomology.isIso_map_of_mulEquiv` (`Foundations/Layers.lean` L318; the file declares no
+    `universe`), plus its three users.
+  - The fix is a `universe u` line in that file, a Lean change. After it, the lakefile could set
+    `autoImplicit = false`, but that is an operator change: workers never edit `lakefile.toml`.
+  - Until then, compile a file once with the flag before calling it upstream-ready.
+- **Stop your own gate by its process group, never by pattern (lcft-u41 revision 2).**
+  - What happened, measured by the worker: at 05:39:34 on 2026-11-02 another worktree's session
+    ran `pkill -f "local-cft-gate.sh"`. That signals every process whose command line contains
+    the string. It stopped this worktree's orchestrator validation (run log: exit −15), and it
+    matches agent sessions too, since a tend-agent carries its whole prompt in its argv.
+  - At the re-review, `ps -eo args` showed both of the reviewer's own processes matching. Even a
+    `grep` of `ps` output matches the shell that runs it.
+  - The fix: launch with `setsid bash scripts/local-cft-gate.sh > LOG 2>&1 &` and keep `$!`.
+    It is the process-group id, and `kill -TERM -<pgid>` stops the gate's whole group and
+    nothing else. Measured on a two-child stand-in, not on the gate; `dash`'s `kill` rejects
+    `--`.
+
+### Writing a Part IV entry (Track D; lcft-u41 review)
+
+- **Measure the *Retires here* bullet as you measure the statement.** **Verified** compiles the
+  proposal against Mathlib, but the repository side needs its own compile.
+  - Copy each calling module to `/tmp` and delete the local declaration.
+  - Add a stand-in with the proposed Mathlib binders, under the same name.
+  - Compile it with the lakefile options.
+
+  M4's entry did this. M15's did not, and missed a break: the lemma moves from `variable (K L)`
+  to Mathlib's `variable {K L}`, which breaks the positional call in `tateTrivial_ofAlgebraAut`.
+- **`#check` every name cited from another repository.** `ContCohomology/TateConnecting.lean`
+  opens `TateCohomology` but declares in `ContinuousCohomology`, so a grep suggests the wrong
+  namespace. One `#check @Name` per cited constant, in a plain probe importing the root, settles
+  it.
+- **State the proposal inside the target's own `variable` and `universe` lines.** Paste them into
+  the scratch above the declaration. A self-contained scratch hides shadowing and
+  variable-inclusion effects. In M4's case the section's explicit `f φ n` are shadowed by the new
+  binders, silently and as intended.
+- **Use a `module` scratch for a target without `public section`.** The `public` modifiers are
+  then exercised (M15's target, `FieldTheory/Galois/NormalBasis.lean`).
+- **Measure a reviewer-suggested statement as you measure your own (lcft-u41 re-review).**
+  - The first review offered M13's homology twin as `chainsMap_id_add`, at `MonoidHom.id G`
+    only, with an already-`@[simp]` lemma passed to `simp`. The worker adopted it verbatim.
+  - Its neighbour `chainsMap_zero` is general in `f`, and no Mathlib name ends in `_id_add`
+    (grep).
+  - Before fixing a statement, read its neighbours' generality and `grep` the name pattern. Then
+    compile the general form.
+- **A general `chainsMap f` lemma rewrites at `f = MonoidHom.id G` by `rw`, not by `simp`.**
+  - Measured on `chainsMap_add`: `rw` and the bare term close the identity goal. `simp only`
+    and `simp` make no progress there: the goal's `+` is on `A ⟶ B`, the lemma's on
+    `A ⟶ res f B`. `@[simp] chainsMap_zero` does fire at the identity, so the gap is `+`'s.
+  - `chainsMap_id_comp` is *not* a precedent for an identity form (corrected at the lcft-u41
+    revision 3 review; this bullet first said "in the same way"). `chainsMap_comp`'s left side
+    is `chainsMap (g.comp f) (φ ≫ (resFunctor f).map ψ)`, which neither `rw` nor `simp only`
+    finds in `chainsMap (MonoidHom.id G) (φ ≫ ψ)`; only the explicit term applies. So the
+    identity form serves `rw` users there, and would serve only `simp` users here.
+  - In an instance field, give `f`: `map_add := chainsMap_add (MonoidHom.id G) _ _` elaborates,
+    while `chainsMap_add _ _ _` hits the 200000-heartbeat limit (phase: next bullet).
+- **Quote a deterministic timeout by its limit, not by its phase.** The same
+  `chainsMap_add _ _ _` field times out "at `whnf`" in a plain scratch and "at `isDefEq`" in a
+  `module` scratch with `@[expose] public section`, the target's own shape (both measured,
+  lcft-u41 revision 3). The worker's entry said only "hits the 200000-heartbeat limit", which
+  holds for both; the reviewer's "at `whnf`" held only for the plain file.
+- **Read a neighbour's attributes as well as its generality.** `chainsMap_zero` is `@[simp]`,
+  and so are Mathlib's `_add` lemmas for homology maps (`HomologicalComplex.homologyMap_add`,
+  `ShortComplex.cyclesMap_add`, `ShortComplex.opcyclesMap_add`; `#check`ed in
+  `CategoryTheory`). Two reviews measured M13's twin lemma for generality, and neither asked
+  about `@[simp]`. Measured afterwards: `@[simp] chainsMap_add` passes `#lint only simpNF` and
+  fires for general `f` (not at the identity, as above). Decide the attribute in the entry, or
+  say why not.
 
 ### Scaffolding: sorry-valued data must be *pinned*
 
@@ -12897,6 +12974,409 @@ remaining note refers to the deleted key. `SUMMARY.md` is byte-identical after r
 none is counted. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 1 key deleted (worker), 0
 notes changed.
 
+### 2026-11-02 — task lcft-u41-proposals-group-cohomology (review of `7df4dfa`; verdict request_changes)
+
+*Placement.* `main` is now `4ecc80b`. lcft-u31 has landed, and its entry sits below the rule that
+closes Part III. This entry sits above that rule, so unchanged lines separate the two insertions
+(`git merge-tree` onto `4ecc80b` re-checked on the ledger commit). On `main` it reads before the
+lcft-u31 entry, although it was written after it.
+
+**Scope.** `origin/main...HEAD` is `b65f9a6..7df4dfa`, two worker commits:
+- `dfa63c3` edits `TechDebt.md` Part IV only (+234/−33). M4's block, from its heading to the
+  blank line before `### M5` (with the two unnumbered bullets), becomes M4, M13, M14 and M15 in the
+  template shape, a *Candidates* paragraph and a *Not Mathlib material* paragraph.
+- `7df4dfa` adds the task notes and sets `status: complete` (+134/−1). Only `status:` and
+  `notes:` change.
+
+No Lean, blueprint, dashboard, baseline, script, mirror or Part I–III change; no PR, no push.
+- In the region every line has at most 100 characters, one blank line precedes `### M5`, and
+  every **Status** reads "Not opened".
+- `main` has since taken lcft-u31 (`4ecc80b`). It drops `[Finite G]` from the candidate
+  `isZero_of_isComplete_filtration`, and three `[FiniteDimensional K L]` binders; no Part IV text
+  depends on them.
+- `git merge-tree` of `7df4dfa` is clean onto `4ecc80b`, and onto the lcft-u40 (`e608af5`) and
+  lcft-u42 (`3ca467f`) heads.
+
+**Gate.** Re-run in full on `7df4dfa`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the other two `warning:` lines
+  are lake's known "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees; `SUMMARY.md` is byte-identical after
+  regeneration. The aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.** The scratch files are under `/tmp/lcft-u41-rev` and are not
+committed.
+- `lean` ran directly with the `LEAN_PATH` that `lake env` reports, so no `lake` start-up raced
+  the gate (Part II, *Lake / repository layout*).
+- Mathlib scratches used Mathlib's options (`-DautoImplicit=false -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -Dpp.unicode.fun=true`). Copies of repository modules
+  used the lakefile's options.
+
+Per entry:
+- *M4.*
+  - Both declarations elaborate with no warning, stated inside a copy of the target's own
+    `variable` block (the new binders shadow its explicit `f φ n`). Axioms `[propext,
+    Classical.choice, Quot.sound]`.
+  - The repository's `isIso_map_of_mulEquiv` and `map_bijective_of_bijective` follow in two or
+    three lines each, and `asIso_hom` gives the orientation claim.
+  - Negative control: `inferInstance` fails on the `e.toMonoidHom` spelling. `exact?` fails on
+    the Mathlib form.
+  - Retirement: a copy of `Foundations/Layers.lean` compiles (rc 0, only long-line notices on the
+    reviewer's one-line edits). In it the lemma is replaced by a stand-in, and the three users use
+    the entry's `haveI := …; isIso_map_of_bijective (MulEquiv.bijective _) _ n`.
+- *M13.*
+  - The instance elaborates with no flag. `Functor.preservesZeroMorphisms_of_additive _` rebuilds
+    the flagged instance, and `map_id_zsmul_apply` holds verbatim at `{k G : Type u}`.
+  - Over Mathlib alone, `#synth … .Additive` fails for `groupCohomology.functor`,
+    `groupHomology.functor` and `groupHomology.chainsFunctor`, and succeeds only for
+    `cochainsFunctor`.
+  - The homology twin: a reviewer-written `chainsMap_id_add` (`ext : 3; simp
+    [lsingle_comp_chainsMap_f, Rep.add_hom]`) yields both instances. The bare `where` fails for
+    `chainsFunctor` (aesop).
+  - No Mathlib file uses the generated instance name. `preservesZeroMorphisms_of_additive` is a
+    priority-100 instance (`CategoryTheory/Preadditive/AdditiveFunctor.lean` L67).
+- *M14.*
+  - The theorem and its `to_additive` twin (`/-- … -/` docstring syntax) elaborate in the
+    section's own `variable` context; axioms `[propext, Quot.sound]`.
+  - The three instantiations compile: `Units.val_smul`; `Units.coe_smul` under
+    `letI := Units.mulDistribMulActionRight`; and `fun _ _ ↦ rfl` for `A ≃ₐ[R] A`.
+  - `exact?` fails on the hypothesis form.
+  - Anchors: `[Group G]` at L223, `section Stabilizer` at L508–560, `stabilizer` at L515,
+    `stabilizer_mul_eq_right` at L557, and `SubMulAction.stabilizer_of_subMul` at L459.
+    `Algebra/Group/Units/Action.lean` does not exist.
+- *M15.* As a `module` file with no `public section`, like the target, both `public theorem`s
+  elaborate; axioms clean. `exact?` fails on the `equivFun` form, and `normalBasis` has no use
+  outside its file (word grep).
+- *Candidates.*
+  - A reviewer-written dependency probe reproduces the worker's split exactly: 25 Mathlib-only,
+    15 CFT_clean-dependent. Its code is independent of the worker's: it walks type and value
+    through `LocalClassFieldTheory.*` constants and reports the `CFT.*` ones it reaches.
+  - Positive control: `map_id_zsmul_apply` reaches only
+    `TateCohomology.groupCohomologyFunctor_additive`.
+  - Every Mathlib anchor of the paragraph is right: `δ_naturality` L198, `restrictNormalHom`
+    L195, `norm_ofAlgebraAutOnUnits_eq` L122, `Subrepresentation.quotient` L114,
+    `invariantsAdjunction` L272. No file of `Mathlib/RepresentationTheory` mentions a
+    subquotient, and every repository module named is right.
+
+**Findings (sent back).**
+1. *M4 names a CFT_clean constant that does not exist.* `ContCohomology/TateConnecting.lean`
+   opens `TateCohomology` (L86) but declares in `namespace ContinuousCohomology` (L89). So the
+   theorem (L871; the notes say L874) is
+   `ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso`. `#check` of the cited
+   `TateCohomology.…` name reports an unknown identifier.
+2. *M15's **Retires here** misses a call-site edit.* It says the users "keep the same name and
+   statement".
+   - The proposed lemma takes `K L` implicitly (the target's `variable {K L}`). The repository's
+     lemma takes them explicitly (`variable (K L : Type)`, `GroupCohomology/Galois.lean` L117).
+   - Measured on a copy of that module, with the local lemma deleted and an implicit-binder
+     stand-in under the same name: `IsGalois.tateTrivial_ofAlgebraAut` fails at `exact
+     normalBasis_equivFun_smul K L σ x τ` (L141). It compiles once the call reads
+     `normalBasis_equivFun_smul σ x τ`.
+   - The two `rw` users in `InvariantMap.Order` are unaffected.
+
+Two optional nits went back with them:
+- M13's homology twin is in prose. The entry puts `chainsMap_id_add` and two instances in the
+  same PR, so write them out.
+- M14's docstrings say "stabiliser"; Mathlib says "stabilizer" (953 occurrences to 2). The
+  ledger's own prose may keep "stabiliser".
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: FAIL, the two findings, both in **Retires here**. Every Lean
+  statement, target and verification claim in the four entries is accurate and was reproduced.
+- Stack: PASS (n/a; no Lean change).
+- Copying: PASS (the repository's own proofs and Mathlib API).
+- Genuineness: PASS (n/a). No proof changed, and the scratch proofs are axiom-clean.
+- Quality: PASS apart from the findings. The entries follow the template and stay concise;
+  history is in the task notes.
+- Task protocol: PASS. Scope, insertion point and blank line are as specified; no PR, no push.
+  The entry does not propose the `mapIso` variant that the description asks to pin down. The
+  worker's reason is sound, and the reviewer accepts it: given the instance, `asIso` already is
+  that variant, and a `def` with an explicit `inv` would restate `mapIso`.
+- Debt ledger: updated and committed (this entry and Part II).
+
+**New finding, outside this task (frontier note; Part II, *Lake / repository layout*).**
+- The lakefile's comment says "auto-implicits are off", but it sets only
+  `relaxedAutoImplicit = false`, which still auto-binds single letters. Mathlib sets
+  `autoImplicit = false`.
+- Measured: every own module compiled with the lakefile options plus `-DautoImplicit=false`
+  (21 files, direct `lean`, nothing written). Twenty are clean.
+- `Foundations/Layers.lean` fails only at L318, plus its three users there. The failure is the
+  auto-bound universe `u` of `groupCohomology.isIso_map_of_mulEquiv`; the file has no `universe`
+  line. So M4's subject is the tree's only auto-bound implicit.
+- The fix is one line, `universe u`, which is outside this documentation task's scope. After it,
+  `autoImplicit = false` could go into `lakefile.toml`, an operator change, since workers may not
+  edit that file.
+- The dashboard has no marker for it, and no task owns it.
+
+**Mirror.** Not edited: no count changed. The regenerated `SUMMARY.md` agrees with every row
+(strict 0; soft 17 in 7 files, the same per-module split). CFT_clean's ledger is unchanged since
+`9e25e90e9` (mtime 2026-10-30 09:37).
+
+**Annotation audit** (on `7df4dfa`, with the generator's `RE_CHANGE`, `nearest_decl` and
+`load_annotations`):
+- 17 soft sites under 12 keys. No site is unannotated and no key is orphaned.
+- 3 `removable:false` keys cover 4 sites; there is no strict site.
+- The `isDiscrete_unitsRep` note already says what M14 says: the lemma retires nothing by itself.
+  No key is edited.
+
+**Lessons** (folded into Part II, *Writing a Part IV entry*).
+- `#check` every name cited from another repository. A grep, read through the file's `open`, can
+  suggest a namespace the declaration does not live in.
+- A lemma that moves into a Mathlib file takes that file's binders. If explicit arguments become
+  implicit, positional calls break. So compile every calling module, as M4's entry did and M15's
+  did not.
+- `relaxedAutoImplicit = false` is not `autoImplicit = false`. Compile once with Mathlib's flag
+  before calling a file upstream-ready.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
+17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). Unscanned: one auto-bound universe,
+pre-existing, recorded above. `annotations.json`: unchanged.
+
+### 2026-11-02 — task lcft-u41-proposals-group-cohomology, revisions 1–2 (re-review of `4b1f292`; verdict request_changes)
+
+*Placement.* Directly below this task's first review entry and above the rule that closes
+Part III, so the branch keeps a single insertion there. `git merge-tree` of the ledger commit
+onto `main@4a3f242` was re-checked; lcft-u33 landed there during this review, and `origin/main`
+is the same commit. On `main` both lcft-u41 entries read before the lcft-u31 entry.
+
+**Scope.** `627c73b..4b1f292`: four worker commits on top of the first review's ledger commit.
+- `11fba7c` and `18420d6` (revision 1) edit `TechDebt.md` Part IV, inside M4, M13, M14 and M15
+  only (+65/−33 in 11 hunks), and the task notes.
+- `d4f6d9e` and `4b1f292` (revision 2) change the task notes only. The orchestrator's validation
+  of `18420d6` had exited −15. That was a SIGTERM from another session's `pkill -f
+  local-cft-gate.sh` (Part II, *Lake / repository layout*), not a failed gate step.
+
+Against `b65f9a6`, the task file changes only `status:` (open → complete) and `notes:`. The
+worker changed no Lean, blueprint, dashboard, baseline, script, mirror or Part I–III text, and
+opened no PR and pushed nothing.
+- In the region every line has at most 100 characters, and the 12 fences balance.
+- One blank line precedes `### M5`, and every **Status** reads "Not opened".
+
+**Gate.** Re-run in full on `4b1f292`, finishing at 08:23: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the other two `warning:` lines
+  are lake's "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh (22 modules, 0 sorries, strict 0), and
+  `git status` is clean after regeneration. The aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.**
+- Setup: the scratch files are in `/tmp/lcft-u41-rr` and are not committed. The toolchain's
+  `lean` ran directly with a captured `LEAN_PATH`, under the lakefile's options and under those
+  plus `-DautoImplicit=false`. Every unmodified control compiled under both.
+- *Fix 1, M4's CFT_clean names.* An environment probe that imports the root resolves both cited
+  names:
+  - `ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso`
+    (`…ContCohomology.TateConnecting`);
+  - `TateCohomology.groupCohomologyFunctor_additive` (`…TateCohomology.ChangeOfGroup`).
+
+  The old `TateCohomology.…` name is absent. The private lemma is
+  `_private.…ResSylow.0.ContinuousCohomology.isIso_map_mulEquiv_id`.
+- *Fix 2, M15's call site.* Re-measured on `main`'s copy of `GroupCohomology/Galois.lean`.
+  lcft-u12 moved the block down 43 lines, but the lemma, its `variable (K L : Type)` line and
+  the call are byte-identical.
+  - With the lemma's binders changed to the target's `{K L : Type*}`, the call fails at its `K`
+    (L185:34, "Application type mismatch") under both option sets.
+  - After the one-token edit, the copy compiles under both.
+  - In a copy of `InvariantMap/Order.lean`, a stand-in inside `namespace LocalField` shadows the
+    lemma. Both `rw` users compile unchanged. Their proof terms, read with
+    `value? (allowOpaque := true)`, use the stand-in and not the root lemma.
+- *M4's new `autoImplicit` sentence.*
+  - The byte-identical copy of `Foundations/Layers.lean` fails under `-DautoImplicit=false` only
+    at L318:67 ("unknown universe level `u`") and at the lemma's three users (unknown constant).
+  - The reviewer wrote a copy with a Mathlib-shaped `isIso_map_of_bijective.{w}` and the entry's
+    three call sites. Its proof is the reviewer's own: `obtain ⟨e, rfl⟩` from
+    `MulEquiv.ofBijective`, then the repository's `mapIso` argument. It compiles under both option
+    sets with no output.
+- *Optional items.*
+  - M14's docstrings now say "stabilizer". The theorem and its `to_additive` twin elaborate inside
+    the target's L223 `variable` and `section Stabilizer`; axioms `propext`, `Quot.sound`.
+  - M13's twin is written out. The code blocks, extracted mechanically from the entry, elaborate
+    verbatim with no warning, in a `module` scratch inside each file's `universe`, `open` and
+    `variable` lines.
+  - `#synth` finds the three new instances, and `preservesZeroMorphisms_of_additive` rebuilds
+    both flagged instances. The bare `where` fails for `chainsFunctor` (aesop).
+  - M4's and M15's statement blocks, unchanged since the first review, re-elaborate in their
+    targets' contexts.
+- *After the merge.*
+  - `git merge-tree` of `4b1f292` is clean onto `10e0293` and `3622742`, the heads when the
+    review began, and the ledger commit is clean onto `4a3f242`. The `### M4` to `### M5` region
+    is byte-identical in every merged tree.
+  - lcft-u33 (`4a3f242`) deletes only redundant `IsScalarTower` `have`s, in six declarations.
+    By the generator's `nearest_decl`, none of them is cited by M4, M13, M14, M15 or the
+    Candidates. On its copy of `Foundations/Layers.lean`, where the lemma is now at L312, the M4
+    measurements reproduce:
+    - the unmodified copy fails under `-DautoImplicit=false` only at L312:67 and at the three
+      users;
+    - the stand-in copy compiles under both option sets.
+  - There, Part IV's headings are unique, and no other Part IV entry names M4, M13, M14 or M15.
+  - All 30 repository declarations named by the Candidates paragraph and M4 exist on `main` in
+    the stated modules (grep).
+  - M4's two `map_bijective_of_bijective` calls are unchanged, and M14's `hfix` still ends in
+    `congrArg Units.val`.
+
+**Finding (sent back).** M13's homology-twin lemma is not at Mathlib generality. The text is the
+first review's own optional suggestion, which the worker adopted verbatim. The gap is the
+reviewer's.
+- `chainsMap_id_add` is stated for `MonoidHom.id G` only. Its neighbour `chainsMap_zero` (L108)
+  is general in `f`, like `cochainsMap_zero`, and no Mathlib name ends in `_id_add` (grep).
+- Measured: in the file's own L46–47 `variable` context,
+  `chainsMap_add (ψ : A ⟶ res f B) : chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ`
+  is proved by `ext : 3; simp [Rep.add_hom]` under Mathlib's options, with clean axioms.
+- The instance is then `map_add := chainsMap_add (MonoidHom.id G) _ _`. With
+  `chainsMap_add _ _ _` it times out at `whnf` (200000 heartbeats).
+- At the identity, `rw [chainsMap_add]` and the term close the goal, but `simp only
+  [chainsMap_add]` makes no progress. That can justify an identity restatement beside the
+  general lemma, as `chainsMap_id_comp` sits beside `chainsMap_comp`, but not instead of it.
+- `lsingle_comp_chainsMap_f` is `@[reassoc (attr := simp)]` (L72), and `simp [Rep.add_hom]`
+  alone closes the goal. So it is a redundant `simp` argument.
+
+Optional, sent with it: give the twin's full path. `GroupHomology/` and `GroupCohomology/` are
+sibling directories under `Homological/`, not one directory.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement correct and at Mathlib generality): FAIL, on
+  one declaration, the M13 twin's lemma. Both required fixes of the first review are in, and
+  both hold.
+- Stack: PASS (n/a; no Lean change). Copying: PASS (the repository's own proofs, Mathlib API).
+- Genuineness: PASS (n/a). No repository proof changed, and the scratch proofs are complete and
+  axiom-clean.
+- Quality: PASS apart from the finding (template shape, placement, concision).
+- Task protocol: PASS. lcft-u44 may not change entry content beyond its step-5 consistency
+  fixes, so this generality fix belongs to this task.
+- Debt ledger: updated and committed (this entry, and Part II in two sections: *Lake /
+  repository layout* and *Writing a Part IV entry*).
+
+**Mirror.** Not edited: the branch changes no count.
+- The branch's `SUMMARY.md` (strict 0; soft 17 in 7 files) is byte-identical after
+  regeneration.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 17 soft
+  sites under 12 keys. No site is unannotated, no key is orphaned and there is no strict site;
+  3 `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since `9e25e90e9` (mtime 2026-10-30 09:37).
+
+**Lessons** (folded into Part II).
+- A statement a reviewer suggests gets the same generality measurement as the worker's own.
+- A general lemma about `chainsMap f` rewrites at `f = MonoidHom.id G` by `rw` but not by
+  `simp`. In an instance field, give `f` explicitly.
+- Stop your own gate by its process group, never by pattern: an agent's argv holds its prompt.
+- Re-learnt, not new: Part II's `value? (allowOpaque := true)` bullet (*Auditing a node's
+  `\uses{}`*) covers `value!` too, which panics on a theorem without the flag.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
+17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
+### 2026-11-02 — task lcft-u41-proposals-group-cohomology, revision 3 (re-review of `02c9889`; verdict approve)
+
+*Placement.* Directly below this task's two earlier entries and above the rule that closes
+Part III, so the branch keeps a single insertion there. `origin/main` read `4a3f242` at the
+start of this review and `43bcafb` at the end (lcft-u17, fast-forwarded onto `4a3f242`); local
+`main` was `43bcafb` throughout, and the merge-base is still `b65f9a6`. `git merge-tree` of the
+branch and of the ledger commit onto `43bcafb` is clean, and the `### M4` to `### M5` region is
+byte-identical in the merged tree. lcft-u17 changes only `exists_isSplittingField_finrank_eq`
+(`Unramified/MaximalUnramified.lean`), which no Part IV entry of this task cites.
+
+**Scope.** `15a0a83..02c9889`: two worker commits on top of the second review's ledger commit.
+- `f9b9359` edits `TechDebt.md` Part IV inside M13 only (+24/−9): the Target's full path, the
+  twin lemma at Mathlib generality, the instance field, the measured reason for dropping an
+  identity restatement, and the lemma's *Not already in Mathlib* check.
+- `02c9889` appends a "Revision 3" section to the task notes; `status:` stays `complete`.
+
+No Lean, blueprint, dashboard, baseline, script, mirror or Part I–III change; no PR, no push.
+In the region every line has at most 100 characters (counted in characters), the 12 fences
+balance, one blank line precedes `### M5`, and all four **Status** lines read "Not opened".
+
+**Gate.** Re-run in full on `02c9889`, started with `setsid` (PGID 835419, never stopped) and
+finished at 10:38: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. 105 `warning:` lines: 103 in `CFT/`, plus lake's two "mathlib:
+  repository has local changes".
+- Census 0 ≤ baseline 0. Dashboard fresh (22 modules, 0 sorries, strict 0); `git status` clean
+  after regeneration. Aggregator OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.** Scratches in `/tmp/lcft-u41-rr3` (not committed), the toolchain's
+`lean` run directly with a captured `LEAN_PATH`, under Mathlib's options unless "repo" is said.
+- *The required fix.* In a copy of the homology file's L40–47 context, `chainsMap_add`
+  elaborates with `ext : 3; simp [Rep.add_hom]`. `#check` shows the binders
+  `(f : G →* H) (φ ψ : A ⟶ res f B)` explicit; axioms `propext`, `Classical.choice`,
+  `Quot.sound`. Bare `simp` leaves `lsingle (⇑f ∘ g) ∘ₗ (Hom.hom (φ + ψ)).toLinearMap = …`,
+  so `Rep.add_hom` is needed.
+- *The instance field.* `map_add := chainsMap_add (MonoidHom.id G) _ _` elaborates, and
+  `#synth` finds the instance. `chainsMap_add _ _ _` hits 200000 heartbeats after 10 s: Lean
+  says "at `whnf`" in a plain file and "at `isDefEq`" in the worker's `module` file (both
+  reproduced). The entry quotes only the limit, which is right for both.
+- *Identity restatement dropped.* At `MonoidHom.id G`: `rw [chainsMap_add]` and the bare term
+  close the goal; `simp only [chainsMap_add]` and `simp [chainsMap_add]` make no progress.
+  `rw [chainsMap_comp]` and `simp only [chainsMap_comp]` both fail on
+  `chainsMap (MonoidHom.id G) (φ ≫ ψ)`, and only the term
+  `chainsMap_comp (MonoidHom.id G) (MonoidHom.id G) _ _` closes it. `chainsMap_zero` fires
+  there under both `rw` and `simp only`. So the entry's reason holds.
+- *The follow-up.* In `TateCohomology/Basic.lean`'s own context (L58 `variable`, L60 `open`),
+  Mathlib's proof of `tateComplex.map_add` fails without its flag (the final `simp` makes no
+  progress), so the flag is load-bearing today. The entry's branch
+  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i` closes it with no
+  flag; axioms clean.
+- *Not already in Mathlib.* No `chainsMap_add` or `cochainsMap_add` in `Mathlib/`, `Archive/`,
+  `Counterexamples/` or `MathlibTest/`, and no name ending in `_id_add` (grep). `exact?` fails
+  on the general and on the identity statement, in a scratch importing only the homology target.
+- *Verified.* A python script extracts M13's three `lean` blocks from the committed entry and
+  places each, verbatim, inside a copy of its file's `universe`, `open` and `variable` lines
+  (cohomology L33–39, L251, L518; homology L40–47, L251, L815) in a `module` scratch with
+  `@[expose] public section`. Exit 0 and no output beyond the probes, under both option sets.
+  `#synth` finds the three new instances. `Functor.preservesZeroMorphisms_of_additive` is an
+  `instance` (priority 100) and rebuilds both flagged instances. The bare `where` fails (aesop).
+- *Citations.* Homology L46–47, L72, L108, L826, L840–842; cohomology L529, L534, L543; Tate
+  L120. All as cited.
+
+**Findings (none blocking).**
+- The worker's two corrections to the second review's Part II bullet are both right (measured
+  above). Part II now withdraws the `chainsMap_id_comp` precedent and quotes the timeout by its
+  limit.
+- `@[simp]`, which neither earlier review raised. `chainsMap_zero` and Mathlib's
+  `HomologicalComplex.homologyMap_add`, `ShortComplex.cyclesMap_add` and
+  `ShortComplex.opcyclesMap_add` are `@[simp]`, and `@[simp] chainsMap_add` passes `#lint only
+  simpNF` and fires for general `f`. The entry neither adds nor declines the attribute. That is
+  left to PR time: it changes no measured claim (the identity-case `simp` gap stays), and the
+  PR opens only on operator approval. Recorded as a Part II lesson.
+- The task notes put the Tate file's `variable` and `open` at L39 and L41; they are at L58 and
+  L60. This is in the notes only: the entry cites L120, which is right.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement correct, at Mathlib generality, and every
+  claim about it measured): PASS. The twin lemma is general in `f`, like its neighbour.
+- Stack: PASS (n/a; no Lean change). Copying: PASS (the repository's own proofs and Mathlib
+  API; `tateComplex.map_add` is cited as upstream Mathlib, not copied).
+- Genuineness: PASS (n/a). No repository proof changed; the scratch proofs are complete and
+  axiom-clean.
+- Quality: PASS (template shape, placement, concision; the twin's Target now gives its full
+  path). Nit, not sent back: *Not already in Mathlib* cites `TateCohomology/Basic.lean` by its
+  short path.
+- Task protocol: PASS (M13 and the task notes only, as the second review scoped it).
+- Debt ledger: updated and committed (this entry; Part II, *Writing a Part IV entry*: one bullet
+  corrected, two added).
+
+**Mirror.** Not edited: the branch changes no count, and `main`'s mirror is newer.
+- The branch's `SUMMARY.md` (strict 0; soft 17 in 7 files) is byte-identical after
+  regeneration.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 17 soft
+  sites under 12 keys. No site is unannotated, no key is orphaned, there is no strict site; 3
+  `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since `9e25e90e9` (mtime 2026-10-30 09:37).
+
+**Lessons** (folded into Part II, *Writing a Part IV entry*).
+- Quote a deterministic timeout by its limit: the phase Lean names depends on the file kind.
+- An `_id_` neighbour is a precedent only if the general lemma fails at the identity in the same
+  way. Measure `rw` and `simp` separately before citing one.
+- Read a neighbour's attributes as well as its generality.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
+17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
 ---
 
 ### 2026-11-01 — task lcft-u31-unused-arguments (review of `86e3734`; verdict approve)
@@ -14900,39 +15380,287 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
-### M4 — `groupCohomology.isIso_map_of_mulEquiv` / `mapIso` for a bijective `Rep` hom *(proposed)*
+### M4 — `groupCohomology.isIso_map_of_bijective` / `isIso_map_of_mulEquiv` *(proposed; lcft-16)*
 
-- **Change.** Add the following to `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`,
-  next to `groupCohomology.mapIso`. For `e : G ≃* H` and `φ : Rep.res e A ⟶ B` with
-  `Function.Bijective φ.hom`, conclude `IsIso (groupCohomology.map e.toMonoidHom φ n)`. A variant of
-  `mapIso` could take `(e, φ)` directly in the `map e φ` orientation, so that its `.hom` is
-  syntactically `map e.toMonoidHom φ n` rather than `map e.symm.symm …`.
-- **Retires here.** The local lemma `groupCohomology.isIso_map_of_mulEquiv` (lcft-16), which
-  would be deleted in favour of the Mathlib one. Its soft `convert` no longer depends on this
-  upstream change: it is removable locally by `exact` (see the dashboard mirror's open items).
-- **Status.** Not opened. Spotted in the lcft-16 review.
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
+  at the pin), directly after `groupCohomology.mapIso` (L188); no extra imports.
+- **Statement.** At the file's generality (`{k G H : Type u} [CommRing k] [Group G] [Group H]
+  {A : Rep k H} {B : Rep k G}`; one universe, as `groupCohomology` has):
+  ```lean
+  /-- The map `Hⁿ(H, A) ⟶ Hⁿ(G, B)` induced by a bijective group homomorphism `f : G →* H` and
+  an isomorphism of representations `φ : Res(f)(A) ⟶ B` is an isomorphism. -/
+  theorem isIso_map_of_bijective {f : G →* H} (hf : Function.Bijective f) (φ : res f A ⟶ B)
+      [IsIso φ] (n : ℕ) : IsIso (map f φ n)
 
-- **`IsGalois.normalBasis_equivFun_smul`** (lcft-33; currently in
-  `LocalClassFieldTheory/GroupCohomology/Galois.lean`). The statement:
-  `(normalBasis K L).equivFun (σ • x) τ = (normalBasis K L).equivFun x (σ⁻¹ * τ)`. It belongs in
-  `Mathlib/FieldTheory/Galois/NormalBasis.lean`, next to `IsGalois.normalBasis_apply`. Mathlib
-  has the normal basis but no lemma about its coordinates under the Galois action, and this is
-  the missing step to "`L` is coinduced as a `Gal(L/K)`-module". *Retires here:* the local
-  helper; nothing else. Status: not yet proposed.
-- **`MulAction.stabilizer_units_eq`** (lcft-13). The statement: for a `MulDistribMulAction G M`,
-  the stabiliser of `u : Mˣ` equals the stabiliser of `(u : M)`. It belongs in
-  `Mathlib/Algebra/Group/Units/Action.lean` (or next to `Units.mulDistribMulActionRight`).
-  *Retires here:* ~~the soft `convert` in `Foundations.Layers::isDiscrete_unitsRep`, which becomes
-  a one-line `rw`~~ **nothing by itself** (corrected at the lcft-u11 review, `0a06af7`). lcft-u11
-  measured that the goal contains no `MulAction.stabilizer`, so there is no one-line `rw`. The
-  `MulDistribMulAction` form (through `Units.mulDistribMulActionRight`) does not match the
-  `AlgEquiv` action on `Aˣ` (`smul := Units.map f`). A hypothesis form `[MulAction G M]
-  [MulAction G Mˣ] (h : ∀ g u, ((g • u : Mˣ) : M) = g • (u : M))` is the general statement
-  (its own row OK), but it leaves the `convert`'s carrier crossing (Part II, *`Additive`/`Rep`
-  carriers*). File facts for lcft-u41 (M14): `Mathlib/Algebra/Group/Units/Action.lean` does not
-  exist at the pin; `Units.mulDistribMulActionRight` is in `Mathlib/Algebra/Group/Action/Units.lean`
-  (L150). The lemma was not added to this repository, because it would have no user. Status: not
-  yet proposed.
+  /-- The map `Hⁿ(H, A) ⟶ Hⁿ(G, B)` induced by a group isomorphism `e : G ≃* H` and an
+  isomorphism of representations `φ : Res(e)(A) ⟶ B` is an isomorphism. -/
+  instance isIso_map_of_mulEquiv (e : G ≃* H) (φ : res (e : G →* H) A ⟶ B) [IsIso φ] (n : ℕ) :
+      IsIso (map (e : G →* H) φ n) :=
+    isIso_map_of_bijective e.bijective φ n
+  ```
+  - `[IsIso φ]`, not `Function.Bijective φ.hom`: `Rep` reflects isomorphisms, so the repository's
+    hypothesis converts by `(ConcreteCategory.isIso_iff_bijective φ).2`.
+  - The instance is stated at the simp-normal coercion `(e : G →* H)` (`MulEquiv.toMonoidHom_eq_coe`
+    is `@[simp]`). It does not fire on the `e.toMonoidHom` spelling (measured: `inferInstance`
+    fails), so such callers use the theorem.
+  - No new `mapIso` variant. Given the instance, `asIso (map (e : G →* H) φ n)` is the variant in
+    the `map e φ` orientation: `asIso_hom` rewrites its `hom` to `map (e : G →* H) φ n`, with no
+    `e.symm.symm` anywhere. The repository's call sites already have this `asIso` shape. A `def`
+    with an explicit `inv := map e.symm …` would restate `mapIso`.
+- **Not already in Mathlib.** `grep -rn "isIso_map\|IsIso (map"` in `Mathlib/RepresentationTheory`
+  finds nothing. In a scratch importing the target, `exact?` fails on four forms: from
+  `Function.Bijective f`, from `e.toMonoidHom`, from `(e : G →* H)`, and with
+  `Function.Bijective φ.hom` in place of `[IsIso φ]`. The nearest declarations are
+  `groupCohomology.mapIso` (it takes a `LinearEquiv` and an equivariance hypothesis, and its `hom`
+  is `map e.symm …`) and `ConcreteCategory.isIso_iff_bijective`.
+- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A scratch importing only the target,
+  compiled with Mathlib's options (`-DmaxSynthPendingDepth=3 -DautoImplicit=false
+  -Dweak.linter.mathlibStandardSet=true`), elaborates both declarations with no warning; axioms
+  `propext`, `Classical.choice`, `Quot.sound`. The proof is the repository's
+  `map_bijective_of_bijective`, adapted (11 lines): `mapIso` along
+  `(MulEquiv.ofBijective f hf).symm` and `(Representation.equivOfIso (asIso φ)).toLinearEquiv`,
+  then `map_congr`. Both repository lemmas follow in two or three lines (checked in the scratch).
+- **Retires here.**
+  - `Foundations.Layers` / `groupCohomology.isIso_map_of_mulEquiv` (8-line proof), deleted. Its
+    users `SeparableClosure.layerCohH2UnitsIso`, `layerCohH1UnitsIso` and `quotientCohH2UnitsIso`
+    pass `asIso` the term `haveI := (ConcreteCategory.isIso_iff_bijective _).2 h;
+    isIso_map_of_bijective (MulEquiv.bijective _) _ n` instead, with `h` their
+    `bijective_layerCoeffUnitsHom …` or `bijective_quotientUnitsHom …` argument. Measured: a
+    scratch copy of the module with this change compiles, with the lakefile options and no
+    warning. The lemma is also the module's only failure under Mathlib's `autoImplicit = false`,
+    an auto-bound universe (Part II, *Lake / repository layout*): with the stand-in's universe
+    declared, as in Mathlib, the copy compiles under `-DautoImplicit=false` too.
+  - `InvariantMap.Basic` / `groupCohomology.map_bijective_of_bijective` (13-line proof). Its two
+    calls in `injective_galoisUnitsMap_two_and_range_eq_ker` become
+    `ConcreteCategory.bijective_of_isIso` of `isIso_map_of_bijective`, or it shrinks to that line.
+  - Both names leave the `\lean{}` lists of `thm:layer-coeff-iso` and `thm:unramified-split`.
+  - In CFT_clean the same fact is proved three more times:
+    `ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso`
+    (`ContCohomology/TateConnecting.lean`), the private
+    `ContinuousCohomology.isIso_map_mulEquiv_id` (`ContCohomology/ResSylow.lean`), and inline in
+    `ContCohomology/LayerTransportTermKernel.lean`.
+- **Depends on / blocks.** None. M13 edits the same file; the two can share a PR.
+- **Status.** Not opened.
+
+### M13 — `(groupCohomology.functor k G n).Additive` *(proposed; lcft-u14)*
+
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
+  at the pin), directly after `groupCohomology.functor` (L534), in place of its
+  `PreservesZeroMorphisms` instance (L543); no extra imports. The group-homology twin (below) goes
+  in `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`, which also
+  exists at the pin.
+- **Statement.** In the file's `variable (k G)` context, with no `set_option`:
+  ```lean
+  /-- The functor `Hⁿ(G, -)` is additive: it is `cochainsFunctor k G` followed by the `n`-th
+  homology functor, both additive. -/
+  instance (n : ℕ) : (functor k G n).Additive :=
+    inferInstanceAs (cochainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
+  ```
+  - The `PreservesZeroMorphisms` instance it replaces sits under `set_option
+    backward.isDefEq.respectTransparency false in`. `Functor.preservesZeroMorphisms_of_additive`
+    now provides it, so Mathlib loses one flag (the twin below removes a second). Both classes are
+    `Prop`, so any use accepts the derived instance, and no Mathlib file names either generated
+    `instPreservesZeroMorphismsRepModuleCatFunctor` (grep). Mathlib's downstream files were not
+    rebuilt.
+  - The group-homology twin belongs in the same PR. `GroupHomology/Functoriality.lean` has only
+    `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). The
+    default `cat_disch`, which proves the cochain instance at L529, fails for `chainsMap`
+    (measured), so additivity is a lemma. Like `chainsMap_zero` (L108) it is general in `f`, and
+    it goes after it, in the file's L46–47 `variable` context (which supplies `f` and `φ`):
+    ```lean
+    lemma chainsMap_add (ψ : A ⟶ res f B) :
+        chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ := by
+      ext : 3
+      simp [Rep.add_hom]
+    ```
+    The two instances follow in the `variable (k G)` context, the first after the `chainsFunctor`
+    instance (L826), the second in place of `functor`'s flagged one (L840–842). The first names
+    `MonoidHom.id G`, as the `PreservesZeroMorphisms` instance does: `chainsMap_add _ _ _` hits
+    the 200000-heartbeat limit there (measured).
+    ```lean
+    instance : (chainsFunctor k G).Additive where
+      map_add := chainsMap_add (MonoidHom.id G) _ _
+
+    /-- The functor `Hₙ(G, -)` is additive: it is `chainsFunctor k G` followed by the `n`-th
+    homology functor, both additive. -/
+    instance (n : ℕ) : (functor k G n).Additive :=
+      inferInstanceAs (chainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
+    ```
+    The PR adds no identity restatement. The file pairs `chainsMap_comp` with
+    `chainsMap_id_comp`, and `rw [chainsMap_comp]` fails on `chainsMap (MonoidHom.id G) (φ ≫ ψ)`.
+    By contrast `rw [chainsMap_add]` closes the `MonoidHom.id G` case, and only
+    `simp [chainsMap_add]` makes no progress there (all three measured). A `chainsMap_id_add` can
+    follow if a `simp` user needs one.
+- **Not already in Mathlib.** With both `Functoriality` modules imported, `infer_instance` fails on
+  `(groupCohomology.functor k G n).Additive`, `(groupHomology.functor k G n).Additive` and
+  `(groupHomology.chainsFunctor k G).Additive`. `#synth` finds `PreservesZeroMorphisms` for all
+  three, and `Additive` only for `cochainsFunctor`. `grep` finds no other `Additive` instance for
+  either `functor` in `Mathlib/`. For the twin's lemma, `grep` finds no `chainsMap_add` and no
+  `cochainsMap_add` in `Mathlib/`. `exact?` fails on its statement and on its `MonoidHom.id G`
+  case, in a scratch importing only the homology target. The nearest existing proof is
+  `tateComplex.map_add` (`TateCohomology/Basic.lean`, L120), which shows the chain part
+  degreewise, in place, under `backward.isDefEq.respectTransparency false`. With `chainsMap_add`
+  its negative-degree branch is
+  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i`, with no flag
+  (measured): a follow-up, not part of this PR.
+- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A `module` scratch importing the two
+  target modules, with Mathlib's options and no flag, states the four declarations above as
+  written, each inside a copy of its file's `universe`, `open` and `variable` lines. All four
+  elaborate with no warning, and `Functor.preservesZeroMorphisms_of_additive _` rebuilds both
+  flagged instances. The repository's `groupCohomology.map_id_zsmul_apply`, stated at Mathlib
+  generality, elaborates over Mathlib alone with its proof verbatim. Axioms clean. Two other
+  flag-free proofs also elaborate: CFT_clean's term (`congrArg (homologyMap · n)` of
+  `(cochainsFunctor k G).map_add`, then `homologyMap_add`) and the lcft-u0 reviewer's
+  `Functor.additive_of_iso`. `simp`/`rw` proofs fail on the crossing of the `obj` fields of the
+  `@[simps]` functors (Part II, the lcft-u14 bullet), so the instance carries that defeq, at the
+  definition.
+- **Retires here.** Nothing directly. lcft-u14 (`bfb68e0`) retired the soft `change` in
+  `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` through CFT_clean's copy of this
+  instance, `TateCohomology.groupCohomologyFunctor_additive`
+  (`CFT/RepresentationTheory/Homological/TateCohomology/ChangeOfGroup.lean`), which CFT_clean would
+  then delete. That instance is the lemma's only CFT_clean constant (dependency probe), so the
+  lemma becomes Mathlib-only (a candidate below).
+- **Depends on / blocks.** Blocks the `map_id_zsmul_apply` candidate. Shares its file with M4.
+- **Status.** Not opened.
+
+### M14 — `MulAction.stabilizer_units_eq` *(proposed; lcft-13)*
+
+- **Target.** `Mathlib/GroupTheory/GroupAction/Defs.lean` (exists at the pin), at the end of
+  `section Stabilizer`, after `MulAction.stabilizer_mul_eq_right` (L557); no extra imports. The
+  recorded `Mathlib/Algebra/Group/Units/Action.lean` does not exist at the pin. The home of
+  `Units.mulAction'` and `Units.mulDistribMulActionRight`,
+  `Mathlib/Algebra/Group/Action/Units.lean`, cannot see `MulAction.stabilizer` (measured: unknown
+  constant).
+- **Statement.** `G` and `[Group G]` come from the namespace's `variable` (L223):
+  ```lean
+  /-- If the coercion `Mˣ → M` is equivariant, then the stabilizer of a unit `u` is the
+  stabilizer of `(u : M)`. This covers `Units.mulAction'`, `Units.mulDistribMulActionRight` and
+  the action of `A ≃ₐ[R] A` on `Aˣ`. -/
+  @[to_additive /-- If the coercion `AddUnits M → M` is equivariant, then the stabilizer of an
+  additive unit `u` is the stabilizer of `(u : M)`. -/]
+  theorem stabilizer_units_eq {M : Type*} [Monoid M] [MulAction G M] [MulAction G Mˣ]
+      (h : ∀ (g : G) (u : Mˣ), ((g • u : Mˣ) : M) = g • (u : M)) (u : Mˣ) :
+      stabilizer G u = stabilizer G (u : M) := by
+    ext g
+    rw [mem_stabilizer_iff, mem_stabilizer_iff, ← Units.val_inj, h]
+  ```
+  The compatibility is a hypothesis because the actions on `Mˣ` share no class.
+  `Units.mulAction'` supplies it by `Units.val_smul`, the local instance
+  `Units.mulDistribMulActionRight` by `Units.coe_smul`, and `A ≃ₐ[R] A` acting on `Aˣ`
+  (`smul := Units.map f`, the repository's case) by `rfl`. A `MulDistribMulAction G M` form would
+  cover only the second, an `abbrev` that Mathlib uses as a local instance, and lcft-u11 measured
+  that it does not match the `AlgEquiv` action.
+- **Not already in Mathlib.** `exact?` fails on the hypothesis form and on the `Units.mulAction'`
+  and `AlgEquiv` cases (scratch importing `Mathlib.GroupTheory.GroupAction.Basic` and
+  `Mathlib.Algebra.Algebra.Equiv`). The nearest declaration is `SubMulAction.stabilizer_of_subMul`
+  (`Mathlib/GroupTheory/GroupAction/SubMulAction.lean`), the same statement for a `SubMulAction`.
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only the target, with Mathlib's
+  options, states the theorem as written inside a copy of the target's `variable` line (L223) and
+  `section Stabilizer`: it and its `to_additive` twin `AddAction.stabilizer_addUnits_eq` elaborate;
+  axioms `propext`, `Quot.sound`. A second scratch (adding `Mathlib.Algebra.Algebra.Equiv`)
+  checks the three instantiations above.
+- **Retires here.** Nothing by itself (lcft-u11, `0a06af7`). The `convert` in `Foundations.Layers`
+  / `SeparableClosure.isDiscrete_unitsRep` identifies `{g | (unitsRep K).ρ g a = a}` with a
+  stabiliser across the `Rep.ofAlgebraAutOnUnits` carrier. Through this lemma its seam row loses
+  only `Units.map`, `Function.Injective` and `MonoidHom.mk'` (14 → 11 needs), and the proof gets no
+  shorter. Retiring the `convert` needs a carrier-typed API for `unitsRep` (Part II,
+  *`Additive`/`Rep` carriers*). The repository's other unit-stabiliser step (the `hfix` of
+  `FiniteField.tateTrivial_units`) is already a single `congrArg Units.val`.
+- **Depends on / blocks.** None.
+- **Status.** Not opened. General API with no user here: low priority.
+
+### M15 — `IsGalois.normalBasis_equivFun_smul` *(proposed; lcft-33)*
+
+- **Target.** `Mathlib/FieldTheory/Galois/NormalBasis.lean` (exists at the pin), after
+  `IsGalois.normalBasis_apply` (L128), where `variable {K L} [IsGalois K L]` is in force; no extra
+  imports. The file has no `public section`, so each declaration is marked `public`.
+- **Statement.** At the file's generality (`K L : Type*`, `[FiniteDimensional K L]`; the repository
+  has `(K L : Type)`):
+  ```lean
+  /-- The coordinates in the normal basis intertwine the Galois action on `L` with left
+  translation on `Gal(L/K) → K`: the `τ`-coordinate of `σ • x` is the `σ⁻¹ * τ`-coordinate
+  of `x`. -/
+  public theorem normalBasis_equivFun_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
+      (normalBasis K L).equivFun (σ • x) τ = (normalBasis K L).equivFun x (σ⁻¹ * τ)
+
+  /-- `Basis.repr` form of `normalBasis_equivFun_smul`. -/
+  public theorem normalBasis_repr_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
+      (normalBasis K L).repr (σ • x) τ = (normalBasis K L).repr x (σ⁻¹ * τ) := by
+    simpa only [Module.Basis.equivFun_apply] using normalBasis_equivFun_smul σ x τ
+  ```
+  It is the step to "`L ≅ Map(Gal(L/K), K)` as a `Gal(L/K)`-module". The repository builds that
+  isomorphism with `Rep.mkIso` in `IsGalois.tateTrivial_ofAlgebraAut`, onto CFT_clean's induced
+  module; an isomorphism onto Mathlib's `Rep.coind` would be a follow-up (not attempted).
+- **Not already in Mathlib.** `IsGalois.normalBasis` has no lemma besides `normalBasis_apply` and
+  no user anywhere in `Mathlib/` (grep). `exact?` fails on both statements in a scratch importing
+  the target.
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only
+  `Mathlib.FieldTheory.Galois.NormalBasis`, with Mathlib's options, states both declarations as
+  written (`public`) inside a copy of the target's `variable` lines: the repository's proof
+  (8 lines: `Fintype.sum_equiv (Equiv.mulLeft σ)` and `normalBasis_apply`) elaborates verbatim at
+  `Type*`, and the `repr` form follows by `simpa`; axioms `propext`, `Classical.choice`,
+  `Quot.sound`.
+- **Retires here.** `GroupCohomology.Galois` / `IsGalois.normalBasis_equivFun_smul`, deleted; it
+  leaves the `\lean{}` list of `thm:additive-trivial`, as no node mixes project and upstream names
+  (Part II, *Where a moved helper goes*). The Mathlib lemma has the same name and statement but
+  takes `K L` implicitly: the target has `variable {K L}`, the repository `variable (K L : Type)`.
+  - `IsGalois.tateTrivial_ofAlgebraAut` (same module) changes its one call, from
+    `exact normalBasis_equivFun_smul K L σ x τ` to `exact normalBasis_equivFun_smul σ x τ`.
+  - The two `rw` users in `InvariantMap.Order`, `LocalField.normalBasisLatticeCoord_algEquiv` and
+    `algEquiv_mem_normalBasisLattice`, are unchanged.
+  - Measured with the lakefile options. In a copy of `GroupCohomology/Galois.lean` whose lemma is
+    replaced by a stand-in with the Mathlib binders, the call fails as written (an application
+    type mismatch at `K`) and compiles after the edit. In a copy of `InvariantMap/Order.lean` such
+    a stand-in shadows the lemma: both `rw` lines compile unchanged, and their proofs use it.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+**Candidates (unnumbered; lcft-u44 numbers them).** The repository's other group-cohomology
+helpers that depend only on Mathlib. Measured on `b65f9a6` by a dependency probe in the manner of
+lcft-u30 §2: a plain scratch with no `module` header imports the root and walks each declaration's
+type and value through `LocalClassFieldTheory.*` constants, listing the `CFT.*` constants it
+reaches. Positive control: the walk of `map_id_zsmul_apply` finds its proof-only CFT_clean
+instance. Absence from Mathlib is checked only where stated; lcft-u44 checks the rest when it
+writes the entries. `…/` abbreviates `Mathlib/RepresentationTheory/Homological/`; every target
+file exists at the pin.
+- `InvariantMap.Unramified` / `groupCohomology.cochainsMapShortComplexHom` and `map_comp_δ`: `δ` is
+  natural in the group (along `f : G' →* G`). → `…/GroupCohomology/LongExactSequence.lean`, beside
+  `groupCohomology.δ_naturality` (L198), which is naturality in the coefficients only.
+- `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` (`n • 𝟙 A` induces `n • ·`):
+  Mathlib-only once M13 lands (verified there; `exact?` finds nothing at the pin). →
+  `…/GroupCohomology/Functoriality.lean`, after M13's instance.
+- `Foundations.GaloisUnitsMap` / `groupCohomology.galoisRestrictHom` (`σ ↦ σ|_M`,
+  `Gal(N/L) →* Gal(M/K)`), with `InvariantMap.Basic` / `galoisRestrictHom_self_apply` and
+  `galoisRestrictHom_eq_one_iff`. → `Mathlib/FieldTheory/Normal/Defs.lean`, beside
+  `AlgEquiv.restrictNormalHom` (L195), in the `AlgEquiv` namespace.
+- `Foundations.GaloisUnitsMap` / `groupCohomology.galoisUnitsMap` and `galoisUnitsMap_comp` (change
+  of fields on `Hⁿ(Gal, units)`), and `GroupCohomology.Galois` / `IsGalois.mem_unitsInvariants_iff`,
+  `unitsInvariantsLinearEquiv`, `unitsRepInvariantsIso` and `unitsRepInvariantsIso_inflation`
+  (`(Lˣ)ᴴ ≅ (Lᴴ)ˣ`, compatibly with inflation). → `…/GroupCohomology/Hilbert90.lean`, beside
+  `groupCohomology.norm_ofAlgebraAutOnUnits_eq` (L122).
+- `GroupCohomology.Filtration` / `groupCohomology.isZero_of_isComplete_filtration` (Serre, *Local
+  Fields* XII §3), with `d_comp_linearMap`, `d_mem_of_forall_mem`, `isZero_groupCohomology_succ_iff`
+  and `exists_sub_d_mem_of_isZero_subquotient`. → `…/GroupCohomology/Basic.lean`. It is the
+  Mathlib-only core of the CFT_clean-dependent `tateTrivial_of_isComplete_filtration`. Its
+  subquotients (`Subrepresentation.subquotient` and `subquotientRep`, same module;
+  `subquotientEquivOfSurjective`, `UnitsCohomology.Basic`) →
+  `Mathlib/RepresentationTheory/Subrepresentation.lean`, beside `Subrepresentation.quotient` (L114;
+  no file of `Mathlib/RepresentationTheory` mentions a subquotient).
+- `Reciprocity` / `groupCohomology.ofAlgebraAutOnUnits_norm_apply`: Mathlib's
+  `norm_ofAlgebraAutOnUnits_eq` (`Hilbert90.lean` L122), read through `ρ.norm` and for any
+  `Fintype` instance. Better as a restatement of that lemma than as a new one.
+- `Reciprocity` / `Rep.intHomOfInvariant` (`Rep.trivial ℤ G ℤ ⟶ C` from `a ∈ Cᴳ`). The nearest
+  declaration is `Rep.invariantsAdjunction` (`Invariants.lean` L272); probably too small for a PR.
+
+Not Mathlib material: the probe finds CFT_clean constants in `H2TrivialIntAddEquiv_map` and
+`H2TrivialIntAddEquiv` (`QModZ`, `hTwoZIsoHOneQModZ`), in `injective_galoisUnitsMap_two` and
+`range_galoisUnitsMap_two_eq_ker` (`infResComplexHigher`), in the three `herbrandG*` lemmas
+(`HerbrandGDefined`, `herbrandG`), in `tateTrivial_of_isComplete_filtration`,
+`TateTrivial.isZero_groupCohomology_res` and `TateTrivial.of_iso_res` (`TateTrivial`), and in
+`natCard_H2_dvd_of_cyclic_layers`, `IsGalois.tateTrivial_ofAlgebraAut` and
+`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`. They would go to CFT_clean. M4 covers
+`map_bijective_of_bijective`. `ModuleCat.hom_apply_eq_of_inv_comp_eq` (`Foundations.Layers`) is
+Mathlib-only but category theory, for lcft-u30's list.
 
 ### M5 — `eventually_mul_pow_le_one` *(proposed; lcft-52)*
 
