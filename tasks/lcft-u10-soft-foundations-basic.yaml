@@ -260,3 +260,97 @@ notes: |
   sorryAx; blueprint anchoring OK; naming lint OK; 0 standard-linter notices on our modules). The
   commit after it adds only this task file, which the gate does not read. Status: complete (the
   site retired, key deleted, soft 20 -> 19).
+  Revision 1: merge race (2026-11-02; orchestrator feedback, discussion turn 3). Merging 7787e4e
+  (the reviewer's ledger commit on 53a6eb0) into main conflicted in TechDebt.md and
+  dashboard/SUMMARY.md. The task work was not redone: `git merge main` (main@7dc5689, i.e.
+  lcft-u11, lcft-u20, lcft-u14, lcft-u31 and lcft-u13 with its revision 1, since 3be5401) into
+  7787e4e, committed as merge 08d347b, then this notes commit. Main had moved on since the
+  orchestrator's attempt, so dashboard/annotations.json conflicted as well.
+  - Lean: no conflict. Main changed six modules (Foundations/Layers, GroupCohomology/Filtration,
+    InvariantMap/Basic, InvariantMap/Order, InvariantMap/Unramified, Unramified/Basic) but not
+    Foundations/Basic.lean, which imports only Mathlib, so the environment of
+    moduleFinite_integer is unchanged. The merged tree's Lean + annotations delta vs main is
+    exactly this branch's delta vs 3be5401 (checked by diff).
+  - dashboard/annotations.json: adjacent deletions. Main (lcft-u13) deleted the
+    InvariantMap.Order exists_tateTrivial_unitsSubgroup key, and this branch deleted the
+    moduleFinite_integer key right after it. Both stay deleted: the resolved file is
+    byte-identical to main's minus the moduleFinite_integer block (checked). Valid JSON, 10 keys.
+  - dashboard/SUMMARY.md: regenerated, not hand-merged. Soft 15 = main's 16 − 1 (the
+    Foundations.Basic row gone), 6 files; strict 0; sorries 0; 22 modules scanned.
+  - TechDebt.md is the reviewer's. I only resolved its conflicts and wrote no ledger entry.
+    Four regions:
+    (1) the mirror header, re-synced on the merged tree and marked "to be re-verified by the
+    reviewer", as the lcft-u13 worker did at its merge 4a05e90;
+    (2) the soft row of the mirror table: 15, 6 files, main's breakdown without Foundations.Basic;
+    (3) the open-items list. The lcft-u10 "Settled at" paragraph comes first, so its "the
+    prediction of the paragraph above" still means the lcft-u0 revision 1 paragraph; main's
+    lcft-u11 and lcft-u14 paragraphs follow. The open-items paragraph merges both sides' counts
+    and audit runs (53a6eb0 in date order, between 45ccece and f18cfc0) and adds this merge's
+    audit. Retired items come newest first (lcft-u10, lcft-u13, lcft-u14, lcft-u11), and the
+    lcft-u10 item gains "(16 → 15 on the merge of `main@7dc5689`)", as the lcft-u13 and lcft-u14
+    items record theirs;
+    (4) the note on the fourteen sites outside InvariantMap.Order: "eleven under seven keys"
+    since lcft-u11 and lcft-u10 (14 − 2 − 1 sites, 10 − 2 − 1 keys; checked against the live keys).
+    Part II and Part III merged without conflict. The lcft-u10 Part II bullet ends the section
+    *Soft debt: `change` that does nothing, and `change` that unfolds an instance*, where main
+    added nothing. Part III has main's six entries first, then the lcft-u10 review entry,
+    unchanged (merge order; it was written before the lcft-u14, lcft-u31 and lcft-u13
+    revision 1 entries).
+    Line check: every line that either side added since 3be5401 is in the merged file, except
+    the superseded ones. That is 35 lines from this branch (its mirror header, soft row and
+    open-items header, the item's count line, "Rows (above)" and the fourteen-sites note) and 37
+    from main (its header, soft row and open-items header, the fourteen-sites note, and the
+    re-pointed reference below). No base line that both parents kept is lost.
+    Cross-reference pass (Part I §3 item 4): I grepped the 1359 merged lines that are new since
+    3be5401 for `previous|above|below|first two|preceding|following` and re-read all 41 hits.
+    Two needed a fix, and both now cite by name:
+    - main's InvariantMap.Order item "Retired at lcft-u13" said "(first item of the list
+      above)". That meant the lcft-u13 retired item, which this merge's newest-first order makes
+      second. It now reads "(the lcft-u13 item of the open-items list above)".
+    - the lcft-u10 retired item's "Rows (above)": three Settled paragraphs now sit above it, and
+      the nearest is lcft-u14's. It now reads "Rows (*Settled at the lcft-u10 review*, above)".
+    I left the lcft-u14 item's "Rows: the settled paragraph above" and the lcft-u11 item's "Rows
+    (above)" alone: they are main's wording, and the merge does not change what they point at.
+    The reviewer may prefer another order or wording.
+  Checks on the merged tree (08d347b; one Lean job at a time):
+  - lake build: green, 5168 jobs, 0 errors. 104 `warning:` lines: 103 in CFT/, plus lake's
+    "mathlib: repository has local changes"; none in LocalClassFieldTheory/.
+  - Census 0 = baseline 0 (`--set-baseline`: scripts/.sorry-baseline unchanged). Regenerating
+    the dashboard leaves the tree clean.
+  - Site↔key audit (RE_CHANGE + nearest_decl + load_annotations): 15 soft sites under 10 keys,
+    no site unannotated, no key orphaned, 3 removable:false keys over 4 sites (the idiomatic
+    `convert` closers), no strict site.
+  - Seam row re-taken (seamprobe.probe, called as in the description, whole `needs` printed):
+    LocalField.moduleFinite_integer: FAIL, `captured: true`, `default-ok`, upstream_superset
+    false, s0 23, 5 s. needs = Finsupp.onFinset, Finsupp.zipWith, Function.Injective,
+    Finsupp.mapRange: the same list as the before- and after-rows at 6ace31c, in the same order,
+    with the same err head (in the untouched map_add' field). No constant of the `change` is in
+    it. The retirement stands on the merged tree.
+  - `#print axioms LocalField.moduleFinite_integer` (plain probe under /tmp importing the root):
+    [propext, Classical.choice, Quot.sound].
+  - Blueprint: `scripts/blueprint_uses_walk.py --deep` (lcft-u20's walk, which arrived with
+    this merge): BLUEPRINT USES WALK PASS, exit 0; acyclic, 0 undefined labels. Reviewer walk:
+    1932 edges, 70 unanchored, 6 pairs (0 real). Deep walk: 4138 edges, 8 pairs (0 real). These
+    are the figures of main's lcft-u13 revision 1 re-review. `--decl
+    LocalField.moduleFinite_integer` gives one same-node hit (exists_mul_repr_mem_integer) and
+    one reachable-only hit (ValuativeExtension.hasExtension_valuation -> def:extension-valuation).
+    content.tex is unchanged.
+  - The lcft-u13 lesson that came with this merge (TechDebt Part II, *A `simp only` of `:= rfl`
+    lemmas is a `change` in disguise; `simp -implicitDefEqProofs only` is not*) applies to this
+    retirement too, so I checked it against the lesson. `Lean.defeqAttr.hasTag` (scratch probe
+    under /tmp importing the root) on the call's seven lemmas: Subring.coe_mul,
+    Finsupp.smul_apply, smul_eq_mul, RingHom.id_apply and Pi.smul_apply are `@[defeq]`
+    (MulMemClass.coe_mul too); Valuation.HasExtension.val_smul and map_smul are not. So the call
+    emits a proof, but the Subring.coe_mul step enters it as a cast. That is why no lemma name is
+    in the stored term, as recorded at 53a6eb0. The lesson's rule is "the after-row like any
+    other; if the row still holds the constant, add `-implicitDefEqProofs` and re-measure". The
+    row holds no constant of the `change`, before or after, because the cast's defeq is
+    instance-level and passes at `.implicit`. So the rule asks for nothing more here, and I did
+    not measure a `-implicitDefEqProofs` variant.
+  - `bash scripts/local-cft-gate.sh` on 08d347b (background, log /tmp/lcft-u10-gate-merge.log):
+    LOCAL-CFT GATE PASS (exit 0). Build green; census 0 <= baseline 0; dashboard fresh and
+    agreeing; aggregator OK; `AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx`
+    (main's 925; this branch adds no declaration); anchoring OK; naming OK; 0 own-module notices.
+    The notes commit on top changes only this file, which the gate does not read.
+  Status: complete. The site is retired, its key deleted, and on the merged tree soft is
+  16 -> 15.
