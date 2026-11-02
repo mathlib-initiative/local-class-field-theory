@@ -13583,8 +13583,8 @@ other Mathlib users, not a PR of one of our theorems.*
     (valuation R).vle_one_iff.mpr <| (valuation R).le_one_of_eval_eq_zero hp
       (fun n ↦ (valuation R).vle_one_iff.mp (hc n)) hx
   ```
-  The codomain class stays: with `[LinearOrderedCommMonoidWithZero Γ₀]` the proof fails
-  (`NeZero 1`, measured).
+  The codomain stays a `LinearOrderedCommGroupWithZero`: with `LinearOrderedCommMonoidWithZero`
+  the proof fails (`NeZero 1`, measured).
 
   Not the `IsIntegrallyClosedIn 𝒪[L] L`-style form. It is already upstream, and the repository's
   four callers hold a polynomial over `L`, not over `𝒪[L]`. What is upstream:
@@ -13607,9 +13607,9 @@ other Mathlib users, not a PR of one of our theorems.*
   - `LocalField.exists_isSplittingField_finrank_eq` (`Unramified.MaximalUnramified`).
 
   A scratch copy of `Foundations.Basic` with the two lemmas in place of the helper compiles. So
-  do copies of the other two modules whose three calls use the `Ring` lemma. A probe importing
-  the root shows that the `Ring` statement, applied with `(p := p)`, has the repository lemma's
-  type (`rfl`).
+  do copies of `Unramified.Basic` and `Unramified.MaximalUnramified` whose three calls use the
+  `Ring` lemma. A probe importing the root shows that the `Ring` statement, applied with
+  `(p := p)`, has the repository lemma's type (`rfl`).
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
