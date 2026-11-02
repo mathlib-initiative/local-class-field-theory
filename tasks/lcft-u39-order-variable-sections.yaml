@@ -9,7 +9,7 @@ depends_on:
   - lcft-u35-base-field-unit-api
 summary: >
   InvariantMap/Order.lean has 35 of the repository's 65 `omit … in` lines; 34 of them sit in
-  L53–L512 and remove the local-field structure (TopologicalSpace, IsNonarchimedeanLocalField,
+  L53–L509 and remove the local-field structure (TopologicalSpace, IsNonarchimedeanLocalField,
   sometimes ValuativeRel L) from the normal-basis-lattice lemmas, which hold for valued fields.
   Give that run its own section with the variables it needs, so the omits go. Structure only:
   every declaration's elaborated signature, binder order included, stays identical.
@@ -17,17 +17,20 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §7.1;
   proposals table row P9). L class: no statement, name or proof changes.
 
-  ## Measured (main cd61bea; `grep -n '^omit' LocalClassFieldTheory/InvariantMap/Order.lean`)
+  ## Measured (main ef5afae; `grep -n '^omit' LocalClassFieldTheory/InvariantMap/Order.lean`)
   - 35 `omit … in` lines: L53, L61, L69, L87, L102, L158, L173, L181, L191, L204, L215, L224,
-    L231, L241, L289, L297, L308, L323, L334, L343, L352, L359, L369, L376, L382, L395, L407,
-    L413, L426, L435, L477, L487, L497, L512 (34, all inside
-    `section ExistsTateTrivialUnitsSubgroup`) and L845. Each of the 34 omits some of
+    L231, L241, L286, L294, L305, L320, L331, L340, L349, L356, L366, L373, L379, L392, L404,
+    L410, L423, L432, L474, L484, L494, L509 (34, all inside
+    `section ExistsTateTrivialUnitsSubgroup`) and L846. (At cd61bea, where this task was filed,
+    the lines from L286 on were 3 higher and the last was L845: lcft-u32 deleted three lines of
+    `exists_normalBasisLattice_limit`, lcft-u13 added four to
+    `exists_tateTrivial_unitsSubgroup`.) Each of the 34 omits some of
     `[TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L]`, some also `[ValuativeRel L]`,
     `[ValuativeExtension K L]`, `[FiniteDimensional K L]` or `[IsGalois K L]`: the file's
     `variable` lines (L47–L49 and L75; L156 makes `K L` implicit) are the local-field ones, and
-    these lemmas do not need them. The section is `ExistsTateTrivialUnitsSubgroup` (L51–L525,
-    with `section Units` L285–L523 inside it).
+    these lemmas do not need them. The section is `ExistsTateTrivialUnitsSubgroup` (L51–L522,
+    with `section Units` L282–L520 inside it).
   - The repository total is 65 (`grep -rn '^omit' LocalClassFieldTheory | wc -l`); the next
     largest file has 9 (`Foundations/Basic.lean`). Mathlib accepts `omit … in`, but a run of 34
     in one section says that its `variable` block is the wrong one.
@@ -58,9 +61,9 @@ description: |
 
   ## Dependencies
   lcft-u13 (the Track A task of this file), lcft-u30 (the audit) and lcft-u35 (it edits
-  `exists_tateTrivial_unitsSubgroup`, L527, directly after the section and under the same outer
-  `variable` lines): restructure after both have landed. lcft-u37 wraps the `_root_` run
-  L670–L699 of this file, outside the section; keep clear of it.
+  `exists_tateTrivial_unitsSubgroup`, L524, directly after the section and under the same outer
+  `variable` lines): restructure after both have landed (lcft-u13 has). lcft-u37 wraps the
+  `_root_` run L671–L700 of this file, outside the section; keep clear of it.
 
   ## Protocol (binding — read before starting)
   - **The repository is sorry-free and axiom-clean; keep it so.** Census 0, baseline 0. Add no
@@ -116,3 +119,7 @@ notes: |
   Filed by lcft-u30-mathlib-audit (2026-11-01) on main cd61bea: repository sorry-free and
   axiom-clean (census 0 = baseline 0); soft 18 sites under 13 keys (4 sites under 3 keys
   idiomatic, InvariantMap.Order); strict 0. No worker session yet.
+
+  Lines refreshed by lcft-u30 revision 1 on main ef5afae (the omit list, the section ranges, the
+  neighbouring declarations); the counts (35 here, 65 in the repository) are unchanged. Soft at
+  ef5afae: 15 sites under 10 keys; this file's 4 idiomatic `convert` closers under 3 keys stay.

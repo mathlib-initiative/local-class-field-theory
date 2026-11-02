@@ -241,3 +241,50 @@ notes: |
   `namespace groupCohomology`; (c) §4.1 cites `groupCohomology.H1IsoOfIsTrivial` (L1018) beside
   `groupHomology.H1AddEquivOfIsTrivial` (L1021); (d) §2.5 states the regexes of the TechDebt
   path count; (e) see fix 2.
+  These were committed as 004e891 on the e60061a tree.
+
+  Merge and re-measurement. main had moved to ef5afae (lcft-u13, u14, u20, u31, u43, u10, u32
+  since cd61bea), and the branch conflicted with it in TechDebt.md only. Merged as bf87991: main's
+  mirror header kept, with a worker's merge-time note (to be re-verified by the reviewer) on the
+  replaced lcft-u30 header; the lcft-u30 audit run (e60061a) inserted in date order in the
+  open-items paragraph; both sides' Part II bullets kept (the lcft-u30 ones, then lcft-u31's).
+  Every other line either side added is kept (line-multiset check against both parents);
+  `dashboard/generate.py` on the merged tree reproduces main's SUMMARY.md byte for byte. Then
+  `lake build` (5168 jobs, 17 modules rebuilt) and every probe re-run on the merged tree
+  (`/tmp/u30/run4/`, 257 s for the Lean probes), as the task's Dependencies section asks, so
+  UPSTREAM.md now cites ef5afae (§1 lists what changed since cd61bea):
+  - P1: 436 declarations = (a) 318 + (b) 49 + (c) 69. New: `Subrepresentation.subquotient_apply_mk`
+    (lcft-u13) and `LocalField.isAdicComplete_maximalIdeal` (lcft-u32, M17), both (a).
+    `groupCohomology.map_id_zsmul_apply` moved (a) -> (b): lcft-u14's proof uses CFT_clean's
+    `TateCohomology.groupCohomologyFunctor_additive` (its only CFT_clean constant); it keeps its
+    Mathlib destination (M13), a second stated exception in §2.5. (a): 182 mention
+    IsNonarchimedeanLocalField, 136 do not; 47 (b) + 58 (c) direct; 27 Mathlib-only statements;
+    44 (a) named by an entry, 274 not; CFT-free modules 128 declarations.
+  - Move list regenerated (`r1/gen_s2.py`, `r1/gen_md.py`): 436 declarations, 42 targets; the
+    doc's table and all 21 Destination lines equal the generator output; 15 declarations sit
+    outside their class's group.
+  - `#lint`: "Found 0 errors in 436 declarations (plus 490 automatically generated ones)";
+    lint2: 32 = 4 docBlameThm + 28 explicitVarsOfIff (same names as before).
+  - Unchanged: P2 clash lines, P3 output, all P5 outputs (clash, clash2, clash3-5, protected),
+    call sites of N1-N12, the label sites of §3.5, 35 `_root_`, 12 root-level, 65 omit,
+    73 variable, 3 include, 25 + 15 open, 75 noncomputable in 17 files, 22 Authors lines, the
+    docstring sections, 108 forced / 246 (a) + 10 (c) universe counts (`r1/univ.py`, which
+    reproduces 66/368/364/108/246/10 on cd61bea).
+  - Changed: polymorphic 66 -> 68; Type* binders 36 -> 37; `@[simp]` 0 -> 1; instances 17 -> 18;
+    `-- blueprint:` 370 -> 373 (356 of 369 anchored, 17 unanchored helpers; `r1/anchors.py`
+    reproduces 370/354/14 on cd61bea); annotation keys 13 -> 10; TechDebt module-file refs
+    513 (471 at 8e88ece). Lines refreshed in §4.1, §5.3, §7.1, §7.3 and in lcft-u39's omit list.
+  - §7.3 lengths: the first version's measure was loose (it counted the next declaration's
+    `omit`/`include` lines: `IsUnramified.sup` 91, median 9). `r1/anchors.py` states the measure
+    and gives, at ef5afae, 139 (`exists_tateTrivial_unitsSubgroup`, +4 from lcft-u13), …, `sup`
+    86; 29 above 50 lines; median 8.
+  Task files refreshed for the merge: lcft-u39 (omit lines, section ranges, neighbours),
+  lcft-u38 and lcft-u36 (lines unchanged at ef5afae, said so).
+
+  For the reviewer (TechDebt.md is yours; I did not edit its content beyond the merge): the two
+  Part II bullets of the lcft-u30 review say "where every module of this repo works" (measured:
+  14 of the 21 content modules open `namespace LocalField`) and "CFT_clean writes `infl`,
+  `inflation`, `inflationMap`" (measured: CFT_clean uses `inf` for inflation in 35 of its 37
+  snake_case `inf` names, e.g. `TateCohomology.inf`, `inf_res`, and the field
+  `FormationModule.inf_square`, besides those words). The Part III entry cites the missed
+  docstring as L839-841; it is L840-L842 (docstring) at e60061a and at ef5afae.

@@ -112,4 +112,5 @@ notes: |
   "(`thm:krull-galois`)", its only proof-comment edit. So the deliverable's diff check allows,
   outside `/-! … -/` blocks, exactly: these 3 declaration docstrings, the 19 declaration
   docstrings of policy item 3 (`CFT_clean` mentions), and that one comment line. Line numbers
-  are those of main cd61bea; re-find the sites by pattern after later merges.
+  are those of main cd61bea and are unchanged at ef5afae; re-find the sites by pattern after
+  later merges.
