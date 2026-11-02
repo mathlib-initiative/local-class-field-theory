@@ -17,7 +17,7 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §7.1;
   proposals table row P9). L class: no statement, name or proof changes.
 
-  ## Measured (main a33fbcf, unchanged at 02d66dd;
+  ## Measured (main a33fbcf, unchanged at 44e1951;
   `grep -n '^omit' LocalClassFieldTheory/InvariantMap/Order.lean`)
   - 35 `omit … in` lines: L53, L61, L69, L87, L102, L158, L173, L181, L191, L204, L215, L224,
     L231, L241, L286, L294, L305, L320, L331, L340, L349, L356, L366, L373, L379, L392, L404,
@@ -123,5 +123,5 @@ notes: |
 
   Lines refreshed by lcft-u30 revision 1 on main a33fbcf (the omit list, the section ranges, the
   neighbouring declarations); the counts (35 here, 65 in the repository) are unchanged, and the
-  file is unchanged at 02d66dd. Soft at 02d66dd: 12 sites under 8 keys; this file's 4 idiomatic
+  file is unchanged at 44e1951. Soft at 44e1951: 11 sites under 7 keys; this file's 4 idiomatic
   `convert` closers under 3 keys stay.

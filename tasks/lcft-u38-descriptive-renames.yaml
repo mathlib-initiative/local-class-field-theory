@@ -17,7 +17,7 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §4.3, items
   N7 and N8; proposals table row P8).
 
-  ## Measured (main cd61bea, unchanged at 02d66dd; plain scratch probe importing the root)
+  ## Measured (main cd61bea, unchanged at 44e1951; plain scratch probe importing the root)
   - `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` (`InvariantMap/Basic.lean` L53,
     anchored at `thm:unramified-res-zero`) and `LocalField.range_inf_unramifiedOfDegree_eq` (L262,
     `thm:unramified-split`) take `(hM : IsUnramified K M) (hdeg : finrank K M = finrank K L)` and
@@ -28,7 +28,7 @@ description: |
     be misled; Mathlib names such lemmas for the map they state something about and for their
     hypotheses.
   - The second name also has `inf` for inflation. In a Mathlib name `inf` means `⊓`
-    (`UPSTREAM.md` §4.1 *Words*: 1097 Mathlib declaration headers carry the word, none of them in
+    (`UPSTREAM.md` §4.1 *Words*: 1167 Mathlib declaration headers carry the word, none of them in
     the files that define group-(co)homology inflation), so a new name must not contain it (§4.3
     N12 leaves the existing ones to the reviewer).
   - In both, `hM : IsUnramified K M` is the first explicit argument (the section's `variable`s
