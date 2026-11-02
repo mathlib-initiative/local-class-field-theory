@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u33-redundant-scalar-tower
 title: "Upstream readiness (Track C): drop the redundant IsScalarTower K F_U F_V restatements"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-u11-soft-foundations-layers
@@ -106,3 +106,172 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (lcft-u33, 2026-11-02), on main cd61bea; work commit b81a0c4. Result: 10
+  restatements deleted (21 lines): the six listed sites, plus four later occurrences of the same
+  pattern found in step 4. Nine fixed-field towers are kept, each with a measured reason. No new
+  marker of any kind, no new declaration, no blueprint change. Soft 18 (unchanged), strict 0,
+  census 0 = baseline 0. Setup: pristine and edited copies under /tmp/lcft-u33 (never
+  committed), compiled with the toolchain `lean` and the lakefile options
+  (-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false
+  -Dpp.unicode.fun=true). LEAN_PATH was taken once from `lake env`, so parallel runs never call
+  lake on the shared package checkouts. Unmodified controls of the four modules compiled first
+  (rc 0, no message).
+
+  1. Single-statement ablation on cd61bea (one statement deleted per copy, own file only).
+     Removable (rc 0, no error, no warning):
+     - Foundations/Layers L164 `isGalois_fixedField_of_normal`, L282 `layerIndex_eq_finrank`
+       (the description's L290), L307 `layerIndex_ne_zero` (its L315);
+     - Reciprocity L612-614 `brauerLayerInv_inflationMap`;
+     - InvariantMap/Basic L852 and L855, the statement-level `haveI`s of
+       `exists_galoisUnitsMap_fixedField_inf_eq`;
+     - step 4, the same pattern (`.of_algebraMap_eq fun _ => rfl` right after a
+       `fixedFieldAlgebra`, over the base field of the `inclusion`), all in InvariantMap/Basic:
+       L773, the statement-level `haveI : IsScalarTower F F_U F_V` of
+       `SeparableClosure.quotientCohH2UnitsIso_inflationMap`; L782, the `have` of its proof;
+       L878/L879, `have : IsScalarTower K L N` / `K M N` in the proof of
+       `exists_galoisUnitsMap_fixedField_inf_eq` (`L M N` are `let`s for the fixed fields).
+     Kept, load-bearing (rc 1): every other `.of_algebraMap_eq fun _ => rfl` after a
+     `fixedFieldAlgebra`. Each removal fails with `failed to synthesize IsScalarTower ...`.
+     - `IsScalarTower F_U F_V Kˢᵉᵖ`: Layers `layerMulEquiv` (now L210-211),
+       `layerCoeffUnitsHom` (L256-257), `layerMulEquiv_mk_apply` (L448-449).
+     - `IsScalarTower F_U F_V F_W` (all three structures are local `let`s, TechDebt Part II):
+       Layers `layerCohH2UnitsIso_inf` (statement L472-473, proof L484-485) and
+       `layerCohH2UnitsIso_res` (statement L523-524, proof L534-535); Compatibility
+       `layerInv_inf` (L254-256) and `layerInv_res` (L294-296). The Layers proof-level removals
+       also hit heartbeat timeouts after the synthesis failure.
+     A scan of every declaration that contains `fixedFieldAlgebra` for `IsScalarTower` /
+     `of_algebraMap_eq` finds exactly these nine left on b81a0c4. Other `of_algebraMap_eq`
+     lines (e.g. the `unramifiedCompositum` towers) are not fixed-field towers: out of scope.
+  2. All 10 removals together (b81a0c4): `lake build` green (it rebuilt Layers,
+     InvariantMap.Basic, Compatibility, FormationModule, Reciprocity and the root), 0 warnings
+     on our modules. Statement level (step 2, and the same treatment for L773 under step 4): both
+     statements elaborate. Their types now contain `IsScalarTower.of_algHom` and no
+     `IsScalarTower.of_algebraMap_eq` (before: the reverse), read off the elaborated constants.
+     Every user compiles unchanged, and there are only two: `exists_inflationMap_inf_eq`
+     (InvariantMap/Basic: `obtain` from the field form, `rw` twice with the inflation lemma,
+     `exact`) and `brauerLayerInv_inflationMap` (Reciprocity: `rw
+     [quotientCohH2UnitsIso_inflationMap]`, `exact inv_inf ...`). The proof terms of all seven
+     touched or re-elaborated declarations now contain `of_algHom` and no `of_algebraMap_eq`.
+     If the reviewer reads step 2 as allowing only the two listed `haveI`s, L773 can be restored
+     on its own: its single-statement row above is independent of the others.
+  3. `#print axioms` (plain probe importing the root; theorem bodies checked visible) of the six
+     touched declarations and of the users `exists_inflationMap_inf_eq`, `brauerInvCocone`,
+     `brauer_split_unramified`: [propext, Classical.choice, Quot.sound].
+  4. `#count_heartbeats in` (scratch copies, same session, identical on repeat), before -> after:
+     isGalois_fixedField_of_normal 108,808 -> 100,831; layerIndex_eq_finrank 105,509 -> 97,878;
+     layerIndex_ne_zero 60,411 -> 52,765; quotientCohH2UnitsIso_inflationMap 68,903 -> 55,846;
+     exists_galoisUnitsMap_fixedField_inf_eq 170,916 -> 163,100 (85% -> 82% of the default
+     200,000); brauerLayerInv_inflationMap 73,874 -> 67,224 (measured against the rebuilt
+     InvariantMap.Basic). In Layers each deleted `rfl` tower saved 7.6k-8.0k; the four towers
+     of exists_galoisUnitsMap_fixedField_inf_eq saved 7.8k together. The one user whose text is
+     unchanged, exists_inflationMap_inf_eq, goes 95,845 -> 97,919 (+2,074).
+  5. `\uses` audit with lcft-u20's walk `scripts/blueprint_uses_walk.py` (landed on main after
+     cd61bea). I ran main's copy of it, `--deep`, from /tmp copies on a build of cd61bea and on
+     a build of b81a0c4, and classified both dumps against cd61bea's and against main's
+     content.tex. Real pairs are unchanged. On the cd61bea graph that is 17 reviewer / 22 deep,
+     all pre-existing and repaired by lcft-u20. On main's graph it is 0 / 0: BLUEPRINT USES WALK
+     PASS both before and after. Per declaration (`--decl`), the only new hits are three
+     `_proof_i` auxiliaries; no declaration is newly used and no hit disappears:
+     - `SeparableClosure.fixedFieldAlgebra._proof_1` is `fixedField_antitone h`, the proof
+       inside the abbrev that instance search now unfolds (`fixedFieldAlgebra` was already used).
+       It is new in all seven declarations: same-node or reachable-only.
+     - `unitsRepInvariantsEquiv._proof_5 : IsScalarTower K K (AlgebraicClosure K)` and
+       `unitsRepInvariantsEquivFixedField._proof_8 : IsScalarTower K K (SeparableClosure K)` are
+       foreign auxiliaries that Lean's aux-proof cache now shares into the new instance terms.
+       Owner node thm:units-invariants: reachable-only from thm:brauer-split and thm:brauer-iso.
+       From the Layers declarations it is unreachable. That gives one new aux-cache-artifact
+       pair, thm:layer-index -> thm:units-invariants (deep walk: also -> def:units-rep, via
+       `unitsRep._proof_1`). It also adds two carriers to the existing artifact pair
+       thm:open-subgroup-fixed-field -> thm:units-invariants.
+     Artifact counts on main's graph: reviewer 6 -> 7, deep 8 -> 10. Every carrier is a foreign
+     `_proof_i`, so these are artifacts, not missing edges (TechDebt Part II, *Aux-cache
+     artifacts*). No edge added; blueprint unchanged. (My first scratch probe missed the Layers
+     hits because it filtered same-file internal names. The walk sees all of them.)
+  6. Observation for the reviewer (out of scope: not an IsScalarTower line, and this task keeps
+     the proofs otherwise unchanged). I ablated the rest of the touched telescopes on b81a0c4.
+     Every other setup line is load-bearing except seven `SeparableClosure.isGalois_fixedField`
+     haves: InvariantMap/Basic L780-781 (quotientCohH2UnitsIso_inflationMap), L860, L862 and
+     L865 (exists_galoisUnitsMap_fixedField_inf_eq), Reciprocity L609-610
+     (brauerLayerInv_inflationMap). They are removable one at a time, and together per
+     declaration. They were already removable before this change (measured against a pristine
+     build of cd61bea under /tmp), so this change did not make them dead. Cause (traced):
+     Mathlib's instance `IsGalois.of_fixedField_normal_subgroup` supplies `IsGalois K
+     (fixedField ↑U)` for normal `U`, so `SeparableClosure.isGalois_fixedField` restates it for
+     open normal subgroups (lcft-u30 territory). No task file was created for it.
+
+  Gate on b81a0c4 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS
+  (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM
+  SWEEP PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK;
+  0 standard-linter notices on our modules). The commit after it adds only this task file,
+  which the gate does not read. Merge check against main 4ecc80b (lcft-u31, lcft-u14 and
+  lcft-u20 merged since cd61bea), `git merge-tree`, nothing merged: conflict-free. Main's edits
+  to the shared Lean files are `-- blueprint:` re-anchors (u20) and dropped
+  `[FiniteDimensional K L]` arguments (u31), none of them in a touched declaration. In the
+  extracted merge tree, `dashboard/generate.py` is a no-op (fresh) and the census is 0 <=
+  baseline 0. Status: complete.
+
+  Revision 1 (merge race; worker, 2026-11-02). Tend's merge of b172943 into main failed on a
+  conflict in TechDebt.md. I merged main@a33fbcf into the branch (merge commit 9322698). The commit
+  after it adds only this task file. Since cd61bea, main has taken lcft-u20, u14, u31, u10 (and its
+  revision 1), u13 (and revision 1), u12 (and revision 1), u43 and u32.
+  - The conflict was in TechDebt.md only, Part II, *Fixed-field scalar towers*. main's lcft-u43
+    review added two sub-bullets (*Skip `lake` for scratch compiles*, *A Mathlib module with no
+    `.olean` in the shared tree*) to the bullet "Parallel `lake env` runs can fail before Lean
+    starts". This branch's review added the top-level bullet "Before-rows without `lake`
+    (lcft-u33)" at the same place. Both are kept verbatim: main's sub-bullets come first, so they
+    stay under their parent bullet, then the lcft-u33 bullet. No other ledger text was edited.
+    The branch's other hunks merged cleanly and are in place:
+    - the top-of-file lcft-u11 bullet;
+    - the Part II bullets and the heartbeat bullet;
+    - the Part III entry, which now follows lcft-u32's at the end of Part III;
+    - the two Part IV entries.
+    `git diff main HEAD -- TechDebt.md` is exactly the review's additions (6 hunks, 2 lines
+    replaced).
+  - For the reviewer: the merge made some ledger text stale. I did not edit it (the ledger is
+    yours).
+    - The lcft-u33 entry's *Placement* says "On `main` it reads after lcft-u31"; on the merged
+      tree it follows lcft-u32.
+    - Its *Mirror* and *Net delta* give the merged tree as soft 17 in 7 files. On a33fbcf it is
+      soft 13 in 5 files. The branch still changes no count.
+    - The lcft-u33 bullet and lcft-u43's two sub-bullets overlap: both say to capture
+      `LEAN_PATH` once and run `lean` directly, and that Lean resolves a package root to a single
+      search-path entry. They could be merged into one bullet.
+  - The Lean change set is intact after the merge.
+    - `git diff main HEAD -- LocalClassFieldTheory` is line for line `cd61bea..b81a0c4`: 21
+      deletions, 0 additions.
+    - main's edits to the touched files are the ones recorded at the review, none in a touched
+      declaration: three `-- blueprint:` re-anchors (u20) and three dropped
+      `[FiniteDimensional K L]` binders (u31). Nothing after 4ecc80b touched Layers,
+      InvariantMap/Basic or Reciprocity, and main never touched Compatibility.
+    - The task's grep finds no `IsScalarTower K (fixedField …)` line.
+    - The nine kept towers are at the same lines: Layers L210, L256, L448, L472, L484, L523,
+      L534; Compatibility L254, L294.
+    - The dashboard, `scripts/` and `blueprint/` are identical to main's.
+  - Checks on the merged tree. `lake build`, `generate.py` and the census ran before the gate.
+    The probe and the walk ran alongside it, with the toolchain `lean` and the hand-built
+    `LEAN_PATH`, so neither called `lake`.
+    - `lake build`: green, 5168 jobs, 0 errors and 0 warnings on our modules. The 103 Lean
+      warnings are in `CFT/`. The one other warning is lake's notice that the shared Mathlib
+      checkout has local changes: 89 deleted files, none `.lean` (read with `git
+      --no-optional-locks status`, so nothing was written there).
+    - `dashboard/generate.py`: a no-op, so `SUMMARY.md` equals main's (soft 13 in 5 files,
+      strict 0).
+    - Census: 0 = baseline 0. `--set-baseline` leaves `scripts/.sorry-baseline` unchanged.
+    - `#print axioms` (plain probe) of the six touched declarations and of the users
+      `exists_inflationMap_inf_eq`, `brauerInvCocone` and `brauer_split_unramified`:
+      [propext, Classical.choice, Quot.sound]. The types of the two changed statements, and all
+      seven proof terms, still contain `IsScalarTower.of_algHom` and no `of_algebraMap_eq`.
+    - `\uses` walk (`scripts/blueprint_uses_walk.py --deep`, through a `lake` shim that runs
+      `lean` with that path): BLUEPRINT USES WALK PASS (929 project constants, 433 `\lean{}`
+      names). The reviewer walk finds 7 pairs and the deep walk 10, all aux-cache artifacts and
+      none real. Both pair sets are identical to my pre-merge run on main@4ecc80b's graph (note
+      5): the merge adds no pair.
+    - The line numbers that the Part IV entry *drop the dead `isGalois_fixedField` haves* cites
+      (taken at 1a1f43b) still point at those haves: InvariantMap/Basic L773, L780–781, L848–849,
+      L860, L862, L865; Reciprocity L609–610.
+  Gate on 9322698 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS.
+  Build green (5168 jobs); census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK;
+  AXIOM SWEEP PASS, 929 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint
+  OK; 0 standard-linter notices on our modules. The commit after it adds only this task file,
+  which the gate does not read. Status: complete.
