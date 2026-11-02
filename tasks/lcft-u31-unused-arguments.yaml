@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u31-unused-arguments
 title: "Upstream readiness (Track C): clear the three unusedArguments findings of #lint"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -109,3 +109,60 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+  Worker session (2026-11-01, on main 3be5401). DONE: #lint clean; gate PASS on fd8c4aa (the
+  Lean commit; the later commit only edits this file).
+  What changed. The only signature change is deleting unused instance binders: four declarations,
+  each an explicit binder. No @[nolint], no `omit`, no `variable` block edit, no call-site edit,
+  no proof edit.
+  - GroupCohomology/Filtration.lean, groupCohomology.isZero_of_isComplete_filtration: deleted
+    [Finite G]. The successive-approximation proof never uses finiteness, so the theorem now holds
+    for every group. Its own docstring said "Let `G` be a finite group" and now says "Let `G` be a
+    group". The orphaned "`G`-module and" line is rejoined, and `(M : Rep k G)` now fits on the
+    header line. The only caller, groupCohomology.tateTrivial_of_isComplete_filtration
+    (UnitsCohomology/Basic.lean), passes no instance explicitly. It keeps its own [Finite G],
+    which TateTrivial and tateTrivial_of_groupCohomology_vanishing need.
+  - InvariantMap/Basic.lean, LocalField.invOfRangeEq and LocalField.unramifiedCompositum:
+    deleted [FiniteDimensional K L]. `finrank K L` needs no finiteness, and
+    injective_galoisUnitsMap_two K L N needs only Normal K L (from IsGalois K L) and N / K finite
+    Galois. In invOfRangeEq, L / K is finite anyway, since L embeds K-linearly in the
+    finite-dimensional N.
+  - Cascade (one declaration beyond the three named): LocalField.coe_invOfRangeEq_apply, the
+    `_apply` lemma of invOfRangeEq at the same node def:inv. Its statement used
+    [FiniteDimensional K L] only as invOfRangeEq's instance argument. After the first two edits,
+    #lint reported "Found 1 error ... #check @LocalField.coe_invOfRangeEq_apply /- argument 9:
+    [FiniteDimensional K L]", so I deleted that binder too. The namespace unramifiedCompositum
+    block `variable (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]` needed no edit.
+    Lean adds the instance variable only to the declarations that use it. `#check @` shows
+    instAlgebra, instAlgebraUnramifiedOfDegree, isScalarTower, isScalarTower_unramifiedOfDegree
+    and isGalois without it (they never needed it), and finiteDimensional with it (it still
+    needs it). The compositum of Galois intermediate fields is Galois with no finiteness needed
+    (Mathlib's GaloisClosure instance).
+  Meaning and blueprint. The removed instances are Props, and an unused binder does not occur
+  in the body. So the bodies are the same terms, no statement about invOfRangeEq or
+  unramifiedCompositum changes meaning, and the declarations' project-constant walks only lose
+  the dropped instance argument (no new constant, so no \uses check is triggered). No blueprint
+  edit: thm:complete-filtration's prose ("for a finite group") is a special case of the more
+  general Lean statement, and def:inv's prose still reads correctly.
+  Measured (scratch files under /tmp/lcft-u31, `lake env lean`):
+  - `import LocalClassFieldTheory` / `import Batteries.Tactic.Lint` /
+    `#lint in LocalClassFieldTheory`. Before: "Found 3 errors in 434 declarations (plus 490
+    automatically generated ones) in LocalClassFieldTheory with 15 linters" (the three findings
+    above). Final run: "-- Found 0 errors in 434 declarations (plus 490 automatically generated
+    ones) in LocalClassFieldTheory with 15 linters", then "-- All linting checks passed!".
+    With the two off-by-default linters added (`#lint docBlameThm explicitVarsOfIff in ...`): 32
+    = 35 - 3 (4 docBlameThm + 28 explicitVarsOfIff, informational, for lcft-u30).
+  - Axioms. I ran Lean.collectAxioms from a plain probe that imports the root, so theorem bodies
+    are visible. It covered the four changed declarations and the 12 other project declarations
+    whose type or body mentions one of them: inv, inv_eq_invUnramified_of_inf_eq, inv_inf,
+    inv_res, range_galoisUnitsMap_unramifiedCompositum, the six unramifiedCompositum.*
+    instances, and groupCohomology.tateTrivial_of_isComplete_filtration. All 16 show [propext,
+    Classical.choice, Quot.sound].
+  - lake build green, with no warning on our modules. The dashboard regenerates unchanged
+    (sorries 0, strict 0, soft 20 in 8 files). Census 0 = baseline 0. No new marker.
+  - Gate: `bash scripts/local-cft-gate.sh` on fd8c4aa printed "AXIOM SWEEP PASS — 924 project
+    decls scanned, 0 use sorryAx", "local-cft standard-linter notices (own modules): 0" and
+    LOCAL-CFT GATE PASS.
+  For lcft-u36 (module docstrings): the Filtration.lean module docstring still says "Let `G` be
+  a finite group". That is Serre's setting and still true, but the Lean theorem no longer needs
+  finiteness, so the rewritten summary could say "a group". I left the module docstring alone,
+  since u36 owns it.
