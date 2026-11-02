@@ -378,3 +378,26 @@ notes: |
     AXIOM SWEEP PASS, 926 project decls, 0 use sorryAx (`main`'s 925 + `coe_smul_integer`);
     anchoring OK; naming lint OK; 0 standard-linter notices in our modules). The deliverable
     stands on the merged tree; status stays complete.
+
+  Revision 1, second merge. After `bc57bfc`, `main` moved again, to `ef5afae` (lcft-u32).
+  `git merge-tree --write-tree main HEAD` was clean; the merge was taken into the branch anyway,
+  so that the tree that lands is the tested one: merge commit `302e102` (parents `bc57bfc`,
+  `ef5afae`), automatic except for the mirror header, which now names it and says soft 14 = 15
+  on `main@ef5afae` (as on `b4b7b7b`) − 1. lcft-u32 edits `exists_pow_eq_self_sub_mem` in
+  `Unramified/Basic.lean` (disjoint from this task's three edits; it now calls
+  `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` through the new instance) and
+  changes no dashboard figure and no annotation; its ledger additions (Part II bullets, a Part III
+  entry at the end of Part III, a Part IV item) do not meet the branch's, and none of their
+  positional references is re-pointed by the merge. Checks on `302e102`: `lake build` green
+  (5168 jobs, 103 warnings all in `CFT/`); `SUMMARY.md` byte-identical after regeneration;
+  census 0 = baseline 0; the site↔key audit unchanged (14 sites under 9 keys in 6 files, no
+  unannotated site, no orphan key, 4 `removable:false` keys over 5 sites); the delta vs
+  `main@ef5afae` outside `TechDebt.md` and `tasks/` equals the delta of `829dcd0` vs `b4b7b7b`;
+  seam rows re-taken and identical (`frobenius_restrict` FAIL with the same 9 needs,
+  `exists_pow…` FAIL [Nat.rawCast], `coe_smul_integer` OK); `#print axioms` of the three
+  touched declarations [propext, Classical.choice, Quot.sound] (negative control `sorryAx`).
+  Gate: `bash scripts/local-cft-gate.sh` on `302e102`: LOCAL-CFT GATE PASS (build green, 5168
+  jobs, 103 warnings all in `CFT/` plus lake's two "mathlib: repository has local changes" lines;
+  census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 927
+  project decls, 0 use sorryAx (lcft-u32's instance is the 927th); anchoring OK; naming lint OK;
+  0 standard-linter notices in our modules). Status stays complete.
