@@ -497,3 +497,50 @@ notes: |
     The two commits after it, `e00ebc7` (the header wording) and the notes commit, change only
     `TechDebt.md` and this file, which the gate does not read. The deliverable stands on the
     merged tree; status stays complete.
+
+  Revision 1, fourth and fifth merges. While the checks above ran, `main` moved twice more; each
+  time `git merge-tree --write-tree main HEAD` was clean, and the merge was taken into the branch
+  anyway, as at the second merge, so that the tree that lands is the tested one. Both merges are
+  automatic; the mirror header names them ("and at the clean merges of `main@10e0293` … and
+  `main@4a3f242` … after it, which change no dashboard figure and no annotation"; soft 12 = 13 on
+  `main@4a3f242` (as on `a33fbcf`) − 1). `main`'s mirror section is unchanged since `a33fbcf`,
+  so the header still replaces the same two reviewer syncs.
+  - `9236251` (parents `b1384ef`, `10e0293`): lcft-u40 and lcft-u42 with their revisions 1
+    (`TechDebt.md` Part II, III and IV and their task files; no Lean, dashboard, annotation,
+    blueprint or script change); header commit `4f1397f`. Outside `TechDebt.md` and `tasks/`,
+    `git diff e1b0678 4f1397f` is empty. Gate on `4f1397f`: LOCAL-CFT GATE PASS, exit 0, the
+    figures of `e1b0678`.
+  - `4947702` (parents `4f1397f`, `4a3f242`): lcft-u33 with its revision 1 (three Lean files lose
+    redundant `IsScalarTower` restatements: `Foundations/Layers.lean`, `InvariantMap/Basic.lean`,
+    `Reciprocity.lean`; none is in `Unramified.Basic`'s import closure, so the touched
+    declarations elaborate as before, while `InvariantMap.Basic` and `Reciprocity` import it
+    transitively, so the combination is covered by the build below; its ledger edits and task
+    file; no dashboard or annotation change); header commit `7fc13c2`.
+  Checks on `7fc13c2`:
+  - The Lean delta vs `main@4a3f242` is still the branch's original delta vs `3be5401`, line for
+    line (`Unramified/Basic.lean` only). `lake build`: green, 5168 jobs; 103 warnings, all in
+    `CFT/` (plus lake's "mathlib: repository has local changes"); 0 in our modules.
+    `SUMMARY.md` byte-identical after regeneration; census 0 = baseline 0; the site↔key audit
+    unchanged (12 soft sites under 8 keys in 5 files, no unannotated site, no orphan key, 4
+    `removable:false` keys over 5 sites, no strict marker, no `sorry`).
+  - Seam rows re-taken (`seamprobe.probe()`, minimised; 11 s): identical to those above
+    (`frobenius_restrict` FAIL, `captured`, `default-ok`, the same 9 needs in the same order;
+    `exists_pow…` FAIL [Nat.rawCast]; `coe_smul_integer` OK).
+  - Part III order re-read (Part I §3 item 4): the two lcft-u16 entries still sit after lcft-u14
+    and above lcft-u31, as their *Placement* lines say; `main` placed the lcft-u33 entries
+    between lcft-u12 revision 1 and lcft-u43 and the lcft-u40 and lcft-u42 entries at the end of
+    Part III, as their own *Placement* lines say. `main`'s new text cites `Unramified.Basic` in
+    Part III records (among them a scratch line number of the lcft-u40 re-review) and in Part IV
+    proposals: about declarations this task does not touch (`mem_integer_of_pow_eq_self`,
+    `algebraMap_mem_integer_of_mem_integer`, lcft-u32's `exists_pow_eq_self_sub_mem`), and about
+    `exists_pow_eq_self_sub_mem_of_isAdicComplete` as a whole declaration (its statement and its
+    retirement upstream, measured on `3be5401`), which this task's change to one step of its
+    proof leaves true. lcft-u33's mention of lcft-u16 is that no in-flight count rises. Nothing
+    re-pointed.
+  - Gate: `bash scripts/local-cft-gate.sh` on `7fc13c2`: LOCAL-CFT GATE PASS, exit 0 (build
+    green, 5168 jobs; 105 `warning:` lines, 103 in `CFT/` and lake's two "mathlib: repository has
+    local changes"; census 0 <= baseline 0; dashboard fresh, census agrees, tree clean after the
+    gate; aggregator OK; AXIOM SWEEP PASS, 930 project decls, 0 use sorryAx; anchoring OK; naming
+    lint OK; 0 standard-linter notices in our modules). The notes commit after it changes only
+    this file, which the gate does not read. The deliverable stands on the tree that lands;
+    status stays complete.
