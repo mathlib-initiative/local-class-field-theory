@@ -569,8 +569,6 @@ converges, as `𝒪[L]` is `𝓂[L]`-adically complete. -/
 theorem exists_forall_sub_mem_unitsFiltration (f : ℕ → Additive 𝒪[L]ˣ)
     (hf : ∀ {i j}, i ≤ j → f j - f i ∈ unitsFiltration K L i) :
     ∃ x : Additive 𝒪[L]ˣ, ∀ i, f i - x ∈ unitsFiltration K L i := by
-  let := IsTopologicalAddGroup.rightUniformSpace L
-  have := isUniformAddGroup_of_addCommGroup (G := L)
   -- `a b⁻¹ ∈ U_L^{(i)}` iff `a ≡ b (mod 𝓂[L]ⁱ)`
   have key : ∀ (a b : Additive 𝒪[L]ˣ) (i : ℕ), a - b ∈ unitsFiltration K L i ↔
       ((a.toMul : 𝒪[L]ˣ) : 𝒪[L]) - ((b.toMul : 𝒪[L]ˣ) : 𝒪[L]) ∈ 𝓂[L] ^ i := by

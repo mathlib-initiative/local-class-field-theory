@@ -10,14 +10,6 @@
       ],
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.GroupCohomology.Galois::change::FiniteField.tateTrivial_units": {
-      "removable": true,
-      "note": "Soft, 2 sites (even/odd branch of the cyclic-complex step). REVIEWER-VERIFIED REMOVABLE at 43006c3 (scratch copy of Galois.lean, `lake env lean`, `#print axioms` = [propext, Classical.choice, Quot.sound]): even case, replace `change …; rw [LinearMap.sum_apply]; simp only […]` with `exact (LinearMap.sum_apply _ _ _).trans ((ofMul_prod _ _).symm.trans (congrArg Additive.ofMul hy))`; odd case, replace `change …; rw [← ofMul_div, hy]` with `exact (ofMul_div ((σ : Gal(ℓ/k)) • y) y).symm.trans (congrArg Additive.ofMul hy)`. Unification at default transparency unfolds the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper that blocks `rw [ModuleCat.ofHom_apply]` and `simp only [Rep.norm, Rep.hom_ofHom, Rep.sub_hom, Rep.applyAsHom, …]` (earlier retests at d55126b, db02880, fc9bba6 tried only rw/simp/dsimp routes). See TechDebt.md Part II 'Soft debt'. Follow-up: apply both terms (split the even-case line to stay under 100 columns). 2026-11-01 (lcft-u0 review, cabbed4): RE-CLASSIFIED as a relocation, not a removal: by this note's own account both recorded `exact … .trans …` terms work only because default-transparency unification unfolds the `ConcreteCategory.hom (ModuleCat.ofHom …)` wrapper, the crossing the `change`s state. Not requested as they stand. Root cause to find: an elementwise (`_apply`/`hom_apply`) lemma for the maps of the `Rep.FiniteCyclicGroup` periodic complex. Owning task: lcft-u12. 2026-11-01 (lcft-u0 revision 1, `8ccb064`): minimised seam row before the edit (CFT_clean seamprobe.probe; reviewer-reproduced): FAIL, captured, 46 s, 37 needs, among them Rep.norm, Representation.norm, Rep.applyAsHom, Representation.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits, IntermediateField.fixingSubgroupEquiv, Finset.sum, Finset.prod. CORRECTION to the account above: no wrapper constant (ConcreteCategory.hom, ModuleCat.ofHom, ModuleCat.Hom.hom) is in the minimised row; ConcreteCategory.hom is only in the 87-constant superset row. The load-bearing crossing the two `change`s state is the unfolding of the norm and action maps (Rep.norm -> Representation.norm -> the sum; Rep.applyAsHom). The relocation verdict stands on that account. The root-cause lemma to look for is an elementwise lemma for those maps, not for the ModuleCat wrapper; measure the recorded `.trans` forms with the probe before discarding them.",
-      "needs": [
-        "lcft-u12: retire both sites through a named elementwise lemma for the periodic complex's maps, or keep them with the measured obstruction"
-      ],
-      "date": "2026-10-30"
-    },
     "LocalClassFieldTheory.InvariantMap.Order::convert::NormalBasisLatticeBound.mul_sub_mem": {
       "removable": false,
       "cause": "idiomatic",
@@ -35,14 +27,6 @@
       "cause": "idiomatic",
       "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay. (Re-keyed `::change::` -> `::convert::` on 2026-10-31: the live markers are `convert`.)",
       "date": "2026-10-30"
-    },
-    "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
-      "removable": true,
-      "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged. 2026-11-01 (lcft-u0 review): named-lemma replacement, genuine (not a relocation). Owning task: lcft-u10. 2026-11-01 (lcft-u0 revision 1, `8ccb064`): minimised seam row before the edit (CFT_clean seamprobe.probe; reviewer-reproduced): FAIL, captured, 5 s, needs = Finsupp.onFinset, Finsupp.zipWith, Function.Injective, Finsupp.mapRange. None is the subring-product coercion the `change` unfolds, so the `change` crosses nothing at default transparency: the retirement needs only an after-row that gains no constant.",
-      "date": "2026-10-30",
-      "needs": [
-        "lcft-u10: apply the verified simp only (MulMemClass.coe_mul) and retire the key"
-      ]
     },
     "LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete": {
       "removable": true,
