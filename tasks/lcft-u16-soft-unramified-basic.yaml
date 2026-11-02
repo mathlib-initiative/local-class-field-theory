@@ -401,3 +401,99 @@ notes: |
   census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 927
   project decls, 0 use sorryAx (lcft-u32's instance is the 927th); anchoring OK; naming lint OK;
   0 standard-linter notices in our modules). Status stays complete.
+
+  Revision 1, third merge (2026-11-02; orchestrator feedback, discussion turn 6: the merge of
+  `7ba35e0`, the reviewer's ledger commit on `7b30bd6`, into `main` failed on `TechDebt.md` and
+  `dashboard/SUMMARY.md`). The task work was not redone. `main` had moved from `ef5afae` to
+  `a33fbcf` (lcft-u12 with its revision 1 and its reviewer's ledger commit); it was merged into
+  the branch at `e1b0678` (parents `7ba35e0`, `a33fbcf`). Conflicts and their resolution:
+  - `dashboard/SUMMARY.md`: regenerated with `dashboard/generate.py`, not hand-merged. Soft 12
+    (`main`'s 13 minus the retired `exists_pow…` site), Unramified.Basic 2 -> 1; 5 files; strict
+    0; 22 modules.
+  - `dashboard/annotations.json`: merged cleanly. Checked by script: the merged items equal
+    `main`'s with the branch's delta vs the merge base `ef5afae` applied (`exists_pow…` deleted,
+    `frobenius_restrict` replaced by the branch's entry, with the note the lcft-u16 revision 1
+    re-review extended); `main`'s own delta is the deleted
+    `GroupCohomology.Galois::change::FiniteField.tateTrivial_units` key. 8 keys, `main`'s order,
+    `_README` unchanged, valid JSON.
+  - `TechDebt.md` (reviewer-maintained; no new ledger entry). Both reviews wrote on the ledger of
+    `ef5afae`, the merge base, so git's three-way merge keeps both sides' additions. It left three
+    conflict regions, where both reviews re-synced the same lines, each resolved by keeping both
+    sides: the mirror header (re-synced on the merged tree as a worker merge-time sync "to be
+    re-verified by the reviewer", as at the first merge; it says what each replaced reviewer sync
+    records), the soft row (12 in 5 files; 5 sites under 4 keys idiomatic), and the head of the
+    open-items list: the *Settled at the lcft-u16 review* paragraph verbatim; the count sentence
+    on `main`'s sequence ("twelve sites under eight keys (thirteen under nine until lcft-u16,
+    fifteen under ten until lcft-u12, …"); both reviews' audit runs (`0479753` where `main` lists
+    it; then `b52c814` with `5f9bb34`, `3a9c0a9`, `7b30bd6`, in review order); the retired items
+    lcft-u16, lcft-u12, lcft-u10, … (lcft-u16 first, since it lands second), the lcft-u16 count
+    line ending "(15 → 14 on the merge of `main@b4b7b7b`, 13 → 12 on that of `main@a33fbcf`)".
+    Outside the conflict regions, two count sentences were re-flowed for the merged tree, as the
+    lcft-u12 revision 1 entry (*Ledger curation*) leaves to "the next merge there": the head of
+    the list outside `InvariantMap.Order` now reads eleven under seven after lcft-u11 and
+    lcft-u10, nine under six after lcft-u12, eight under five after lcft-u16 (seven under four
+    removable); the last line of the lcft-u12 item adds "and eight under five once lcft-u16's
+    retirement is merged too (the head of the list, above)". Both match the live tree (audit
+    below). Per Part I §3 item 4, every positional reference in the merged hunks was re-read
+    (`above`/`below` in the *Settled* paragraph and in both retired items, and the new "(marked at
+    the end of their item)" and "(the head of the list, above)"): all point where they mean to.
+    Both sides' *Placement* lines were re-read too: the two lcft-u16 entries still sit after the
+    lcft-u14 entry and above the lcft-u31 entry, the two lcft-u12 entries between the lcft-u13
+    revision 1 and lcft-u43 entries, as each says. Part II merged automatically: `main`'s
+    lcft-u12 sub-bullet *Isolated reproduction* now sits right above the *Next time* line that
+    the lcft-u16 revision 1 re-review sharpened; they agree (its test is an `rfl` lemma, the
+    `f.eq_1` rule is for a definition named in a simp set), so nothing was re-worded.
+    Line-multiset check against both parents and the base: of the lines `main` added, 31 are
+    dropped, all superseded (its header, soft row, the head of its count sentence, its audit-list
+    tail, the re-flowed lcft-u12 line); of the branch's, 39 (the same places and the re-flowed
+    lines); one line both sides wrote identically is kept once; no base line that both sides kept
+    is lost; the 46 lines in neither parent nor the base are exactly the resolution's own (3 more
+    of its 49 coincide with base lines), all at most 100 characters except the table row, like
+    its neighbours. A follow-up commit, `e00ebc7`, only corrected the header's attribution (Part I
+    §3 item 4 and the Part II overlap settlement belong to the two revision 1 re-reviews, not to
+    the reviews they keep). `git merge-tree --write-tree main HEAD`: clean (`main` = `a33fbcf`).
+  Checks on the merged tree `e1b0678`:
+  - The Lean delta vs `main` is the branch's original delta vs `3be5401`, line for line
+    (`Unramified/Basic.lean` only). `main`'s only Lean change since `ef5afae` is lcft-u12's
+    `GroupCohomology/Galois.lean`, outside the project import closure of `Unramified.Basic`
+    (`Foundations.Basic` only). No blueprint, script, baseline or lakefile change.
+  - `lake build`: green, 5168 jobs; 103 warnings, all in `CFT/` (plus lake's "mathlib: repository
+    has local changes"); 0 in our modules. `SUMMARY.md` byte-identical after regeneration; census
+    0 = baseline 0 (`--set-baseline` leaves `scripts/.sorry-baseline` unchanged).
+  - Site↔key audit (`RE_CHANGE` + `nearest_decl` + `load_annotations`): 12 soft sites under 8 keys
+    in 5 files (Foundations.Layers 1, InvariantMap.Order 4, UnitsCohomology.Basic 5,
+    Unramified.Basic 1, Unramified.MaximalUnramified 1), no unannotated site, no orphan key, 4
+    `removable:false` keys covering 5 sites (the three `InvariantMap.Order` keys and
+    `frobenius_restrict`), no strict marker, no `sorry`.
+  - Seam rows re-taken (`seamprobe.probe()`, minimised, one Lean job; 10 s):
+    `LocalField.frobenius_restrict` FAIL, `captured`, `default-ok`, the same 9 needs in the same
+    order (MulEquiv.refl, RingEquiv.refl, IsLocalRing.ResidueField, Function.Bijective,
+    AlgHom.IsArithFrobAt, Function.Injective, AlgEquiv.refl, Equiv.refl, Function.Surjective),
+    `needs_ours` empty; `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` FAIL,
+    `captured`, `default-ok`, [Nat.rawCast]; `LocalField.coe_smul_integer` OK.
+  - `coe_smul_integer` under lcft-u12's correction, now merged (Part II: a named `:= rfl` theorem
+    always rows OK; restate it as `id rfl` to see what it carries). A scratch module under `/tmp`
+    (never in the worktree; compiled with plain `lean`, the lakefile options and one captured
+    `lake env printenv LEAN_PATH`; probe rendered by `seamprobe.render()`, run with plain `lean`)
+    re-states it as `id rfl`: OK; the control, as stated with `rfl`, OK; the negative control
+    `MulSemiringAction.toAlgHom K L σ x = σ x := id rfl` FAILs, `captured`, `default-ok`,
+    [MulSemiringAction.toAlgHom]. So the defeq that `coe_smul_integer` states holds at
+    `.implicit` (it is the `smul` field of our instance), as the lcft-u16 Part II bullet says: the
+    OK row above is not the blind spot.
+  - `#print axioms` (plain `lean`, importing the root) of the three touched declarations:
+    [propext, Classical.choice, Quot.sound]; the negative control (a `sorry` theorem) reports
+    `sorryAx`.
+  - `scripts/blueprint_uses_walk.py --deep`: BLUEPRINT USES WALK PASS (acyclic, 0 undefined
+    labels, 930 project constants; reviewer walk 1940 edges, 75 unanchored, 6 pairs, 0 real; deep
+    walk 4148 edges, 8 pairs, 0 real: `main@a33fbcf`'s edge counts, so the branch adds no edge).
+    `--decl LocalField.frobenius_restrict`: every hit same-node, direct or reachable-only, apart
+    from the unanchored helper `natCard_residueField_eq_pow_inertiaDeg` (as before);
+    `coe_smul_integer` is not a hit.
+  - Gate: `bash scripts/local-cft-gate.sh` on `e1b0678`: LOCAL-CFT GATE PASS, exit 0 (build
+    green, 5168 jobs; 105 `warning:` lines, 103 in `CFT/` and lake's two "mathlib: repository has
+    local changes"; census 0 <= baseline 0; dashboard fresh, census agrees, tree clean after the
+    gate; aggregator OK; AXIOM SWEEP PASS, 930 project decls, 0 use sorryAx (`main`'s 929 and
+    `coe_smul_integer`); anchoring OK; naming lint OK; 0 standard-linter notices in our modules).
+    The two commits after it, `e00ebc7` (the header wording) and the notes commit, change only
+    `TechDebt.md` and this file, which the gate does not read. The deliverable stands on the
+    merged tree; status stays complete.
