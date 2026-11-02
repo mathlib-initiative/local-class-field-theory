@@ -17,7 +17,7 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §4.3, items
   N7 and N8; proposals table row P8).
 
-  ## Measured (main cd61bea, unchanged at 44e1951; plain scratch probe importing the root)
+  ## Measured (main cd61bea, unchanged at 44e1951 and c0ffefc; a plain probe importing the root)
   - `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` (`InvariantMap/Basic.lean` L53,
     anchored at `thm:unramified-res-zero`) and `LocalField.range_inf_unramifiedOfDegree_eq` (L262,
     `thm:unramified-split`) take `(hM : IsUnramified K M) (hdeg : finrank K M = finrank K L)` and
@@ -33,7 +33,8 @@ description: |
     N12 leaves the existing ones to the reviewer).
   - In both, `hM : IsUnramified K M` is the first explicit argument (the section's `variable`s
     are implicit or instance-implicit), so dot notation `hM.foo` reaches
-    `LocalField.IsUnramified.foo`, as for the project's 31 `IsUnramified.*` lemmas.
+    `LocalField.IsUnramified.foo`, as for the project's 32 `IsUnramified.*` lemmas (31 before
+    lcft-u15 added `IsUnramified.unitsFiltrationGradedSuccHom_apply`).
   - Call sites: the first has 1 user and 2 textual occurrences (its declaration included), the
     second 2 users and 5 occurrences, all in `InvariantMap/Basic.lean`; one `\lean{}` entry each
     in `blueprint/src/content.tex`; no `dashboard/annotations.json` key.
@@ -132,3 +133,7 @@ notes: |
   precedent (Mathlib spells inflation only inside camelCase compounds such as `infNatTrans` and
   `H1InfRes`; in its snake_case names `inf` is `⊓`). The first dropped the degree hypothesis. The
   new targets name `galoisUnitsMap` and both hypotheses.
+
+  Re-checked by lcft-u30 revision 1 on main c0ffefc: `InvariantMap/Basic.lean` is unchanged since
+  44e1951, and so are the two lemmas' lines, call sites and `\lean{}` entries (P3 now counts 32
+  `IsUnramified.*` lemmas, above). Soft at c0ffefc: 6 sites under 5 keys, none in this file.

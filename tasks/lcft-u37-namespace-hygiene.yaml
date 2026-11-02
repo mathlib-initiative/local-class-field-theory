@@ -160,3 +160,19 @@ notes: |
   FiniteCyclicGroup` inside it), with every full name unchanged, as the lcft-u12 review
   suggested. The other 12 root-level declarations stay as they are. lcft-u12 is complete, so
   `GroupCohomology/Galois.lean` is free to edit.
+
+  Re-checked by lcft-u30 revision 1 on main c0ffefc (`UPSTREAM.md` §5.3). lcft-u15 added three
+  `_root_` declarations to `UnitsCohomology/Basic.lean`, so there are 38:
+  - `Rep.ofAlgebraAutAddEquiv` and `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (L467-L473), a
+    9th run: wrap it in `namespace Rep` (31 declarations in runs);
+  - `Subrepresentation.coe_toRepresentation_apply` (L496, directly above its one user
+    `IsUnramified.unitsFiltrationGradedSuccIso`), a 7th single: keep it.
+  The file's other `_root_` lines moved: the `groupCohomology` run is L598-L635, and the singles
+  `Ideal.Quotient.units_map_mk_eq_one_iff` and `Subrepresentation.subquotientEquivOfSurjective`
+  are L68 and L327. Part IV's lcft-u15 candidates (unnumbered) retire the three new declarations
+  in favour of Mathlib forms; wrapping does not conflict with that. Part IV also records an
+  unfiled one-declaration follow-up on `subquotientEquivOfSurjective` (its `_proof_2`), saying
+  lcft-u37 "should know it is pending". §5.3 keeps that declaration as a single, so this task
+  does not move it; re-find its line if the follow-up lands first. lcft-u15 is complete, so
+  `UnitsCohomology/Basic.lean` is free to edit. None of the 5 annotation keys at c0ffefc names a
+  `_root_` declaration, and the 13 root-level declarations are unchanged.

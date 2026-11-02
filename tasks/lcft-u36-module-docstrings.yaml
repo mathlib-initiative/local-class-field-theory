@@ -114,4 +114,7 @@ notes: |
   docstrings of policy item 3 (`CFT_clean` mentions), and that one comment line. Line numbers
   are those of main 44e1951 (lcft-u16 moved none of them): lcft-u33 moved the
   `InvariantMap/Basic.lean` docstring up 4 lines (L840-L842 before), the others are as at
-  cd61bea. Re-find the sites by pattern after later merges.
+  cd61bea. Re-find the sites by pattern after later merges. Re-checked on main c0ffefc: lcft-u15
+  edited only `UnitsCohomology/Basic.lean`, which holds none of these sites, and its six new
+  docstrings add no label and no `CFT_clean` mention (still 19 declaration docstrings, 11
+  module-docstring mentions), so the lines and counts stand.

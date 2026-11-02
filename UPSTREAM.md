@@ -20,43 +20,49 @@ Every proposal carries a class:
 Nothing downstream depends on this repository, so **no rename needs a deprecated alias**: a rename
 updates every call site, `\lean{}` entry, `-- blueprint:` comment and annotation key in one commit.
 
-**Headline numbers** (all at `main@44e1951`, merged into this branch by revision 1, §1): 442
-declarations in 21 content modules; 324 depend on Mathlib only, 49 on CFT_clean's profinite/Tate
+**Headline numbers** (all at `main@c0ffefc`, merged into this branch by revision 1, §1): 448
+declarations in 21 content modules; 330 depend on Mathlib only, 49 on CFT_clean's profinite/Tate
 stack with statements not about local fields, 69 are local-CFT-specific (§2.1); 6 modules have a
 CFT_clean-free import closure. `#lint`: 0 errors (lcft-u31 removed the 3 `unusedArguments`
-errors of `cd61bea`). 35 `_root_`-prefixed and 13 root-level declarations; 1 `@[simp]`
+errors of `cd61bea`). 38 `_root_`-prefixed and 13 root-level declarations; 1 `@[simp]`
 attribute; 65 `omit … in` (35 in one file). Every file has the same copyright and `Authors:`
 line, `Local Class Field Theory contributors` (O). Proposals: §9.
 
 ## 1. Method
 
-- **Commit audited.** `main` at `44e1951`, merged into this branch by revision 1 (merge commits
+- **Commit audited.** `main` at `c0ffefc`, merged into this branch by revision 1 (merge commits
   `bf87991` for `main@ef5afae`, `d5249b4` for `main@a33fbcf`, `ff561fb` for `main@4a3f242`,
-  `83a3714` for `main@02d66dd` and `05680ca` for `main@44e1951`; the branch's Lean, blueprint and
-  dashboard files are `44e1951`'s). The first version measured `cd61bea`, the parent of
-  `e60061a`, which added this file. That audit started at `3be5401` (`c37a384` plus task files
-  and ledger commits; the diff of `*.lean` and `blueprint/` between them is empty, so lcft-u0's
-  measurements are comparable), and lcft-u11 then merged. Between `cd61bea` and `44e1951`
-  fourteen tasks landed: lcft-u13, lcft-u14, lcft-u20, lcft-u31, lcft-u43, lcft-u10, lcft-u32,
-  lcft-u12, lcft-u33, lcft-u40, lcft-u42, lcft-u17, lcft-u41 and lcft-u16. Every probe below was
-  re-run on the merged tree at each merge, and every number and line in this file is at
-  `44e1951` unless it says otherwise. Toolchain
+  `83a3714` for `main@02d66dd`, `05680ca` for `main@44e1951` and `6266c40` for `main@c0ffefc`;
+  the branch's Lean, blueprint and dashboard files are `c0ffefc`'s). The first version measured
+  `cd61bea`, the parent of `e60061a`, which added this file. That audit started at `3be5401`
+  (`c37a384` plus task files and ledger commits; the diff of `*.lean` and `blueprint/` between
+  them is empty, so lcft-u0's measurements are comparable), and lcft-u11 then merged. Between
+  `cd61bea` and `c0ffefc` fifteen tasks landed: lcft-u13, lcft-u14, lcft-u20, lcft-u31,
+  lcft-u43, lcft-u10, lcft-u32, lcft-u12, lcft-u33, lcft-u40, lcft-u42, lcft-u17, lcft-u41,
+  lcft-u16 and lcft-u15. Every probe below was re-run on the merged tree at each merge, and every
+  number and line in this file is at `c0ffefc` unless it says otherwise. Toolchain
   `leanprover/lean4:v4.35.0`, Mathlib `b5d0cc06`, CFT_clean checkout `/tmp/reshape-proof` at
   `fe0e77a1b`.
 - **Changes since `cd61bea`** (measured; everything not listed here re-measured the same):
-  - 434 → 442 declarations, all 8 new ones (a): lcft-u13's `Subrepresentation.subquotient_apply_mk`
-    (`@[simp]`, a `rfl` lemma), lcft-u32's instance `LocalField.isAdicComplete_maximalIdeal`,
-    lcft-u12's five `rfl` lemmas in `GroupCohomology.Galois` (four `Rep.FiniteCyclicGroup.*_apply`
-    and `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`, the 13th root-level declaration), and
-    lcft-u16's `rfl` lemma `LocalField.coe_smul_integer` (§4.4, §6). Auto-declarations 490 → 488
-    (lcft-u12), so the axiom sweep covers 930.
+  - 434 → 448 declarations, all 14 new ones (a): lcft-u13's
+    `Subrepresentation.subquotient_apply_mk` (`@[simp]`, a `rfl` lemma), lcft-u32's instance
+    `LocalField.isAdicComplete_maximalIdeal`, lcft-u12's five `rfl` lemmas in
+    `GroupCohomology.Galois` (four `Rep.FiniteCyclicGroup.*_apply` and
+    `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`, the 13th root-level declaration),
+    lcft-u16's `rfl` lemma `LocalField.coe_smul_integer` (§4.4, §6), and lcft-u15's six in
+    `UnitsCohomology.Basic`: `LocalField.coe_toMul_integerUnitsRep_ρ_apply`,
+    `coe_toMul_integerUnitsRep_norm` and `IsUnramified.unitsFiltrationGradedSuccHom_apply`, and
+    three `_root_` helpers, the `def` `Rep.ofAlgebraAutAddEquiv`,
+    `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` and
+    `Subrepresentation.coe_toRepresentation_apply` (§2.3, §5.3). Auto-declarations 490 → 488
+    (lcft-u12) → 490 (lcft-u15), so the axiom sweep covers 938.
   - One class change: `groupCohomology.map_id_zsmul_apply` (a) → (b). lcft-u14's proof goes
     through CFT_clean's `Additive` instance for `groupCohomology.functor` (§2.3, M13).
   - `#lint`: 3 → 0 errors. lcft-u31 dropped the unused `[Finite G]` / `[FiniteDimensional K L]`
     of `isZero_of_isComplete_filtration`, `invOfRangeEq`, `coe_invOfRangeEq_apply` and
     `unramifiedCompositum` (§8).
-  - `@[simp]` 0 → 1, instances 17 → 18, `-- blueprint:` lines 370 → 374, `\lean{}` names
-    433 → 434 (368 → 369 project), universe-polymorphic declarations 66 → 73, `variable` lines
+  - `@[simp]` 0 → 1, instances 17 → 18, `-- blueprint:` lines 370 → 380, `\lean{}` names
+    433 → 435 (368 → 370 project), universe-polymorphic declarations 66 → 76, `variable` lines
     73 → 74. lcft-u20 re-anchored 4 `\lean{}` names without changing the counts.
   - lcft-u33 deleted 21 redundant `IsScalarTower K F_U F_V` lines from two statements
     (`SeparableClosure.quotientCohH2UnitsIso_inflationMap`,
@@ -64,28 +70,36 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
     step of `exists_isSplittingField_finrank_eq` (3 lines longer); lcft-u16 rewrote a step each of
     `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` and `LocalField.frobenius_restrict`.
     P1 then reads the same constants, kinds and classes for every declaration; only lines moved.
+    lcft-u15 rewrote the proofs of `IsUnramified.unitsFiltrationGradedSuccIso` (through its new
+    helpers) and `IsUnramified.norm_units_surjective` (now also through `coe_smul_integer` and
+    CFT_clean's `TateCohomology.tateCohomologyResTopIso`): P1 reads new constants for these two,
+    and the same kinds and classes for every declaration.
   - Part IV: lcft-u40, lcft-u41 and lcft-u42 rewrote M1–M9 and wrote M13–M17. The
-    cross-references of §2.3 and the move list of §2.5 follow the entries at `44e1951` (unchanged
-    since `02d66dd`): an entry now covers 43 (a) declarations (44 before), and the move list has
-    51 targets (44 before; the entries' files for M3, M6, M7, M11 and M16). M4 now covers
-    `map_bijective_of_bijective`; M6 keeps `isUnit_natCast_mul_pow_sub_one` here, and M10 keeps
-    `ker_le_range_powMonoidHom` (M10 has said so since lcft-u43, as has M11 its two targets in
-    existing files; the first revision missed both).
-  - Soft sites 18 → 11 and annotation keys 13 → 7 (lcft-u10, lcft-u13, lcft-u14, lcft-u12,
-    lcft-u17, lcft-u16). lcft-u16 kept `frobenius_restrict`'s site, re-classified idiomatic.
+    cross-references of §2.3 and the move list of §2.5 follow the entries at `c0ffefc` (the
+    numbered ones unchanged since `02d66dd`): an entry now covers 43 (a) declarations (44
+    before), and the move list has 51 targets (44 before; the entries' files for M3, M6, M7, M11
+    and M16). M4 now covers `map_bijective_of_bijective`; M6 keeps
+    `isUnit_natCast_mul_pow_sub_one` here, and M10 keeps `ker_le_range_powMonoidHom` (M10 has
+    said so since lcft-u43, as has M11 its two targets in existing files; the first revision
+    missed both). The lcft-u15 review added two unnumbered candidates for three of lcft-u15's
+    helpers; the move list follows their files, as it does the lcft-u12 review's (§2.3, §2.5).
+  - Soft sites 18 → 6 and annotation keys 13 → 5 (lcft-u10, lcft-u13, lcft-u14, lcft-u12,
+    lcft-u17, lcft-u16, lcft-u15). lcft-u16 kept `frobenius_restrict`'s site, re-classified
+    idiomatic.
   - Lines moved in 13 files: `Foundations/Basic`, `Foundations/Layers`,
     `GroupCohomology/Filtration`, `GroupCohomology/Galois`, `InvariantMap/Basic`,
     `InvariantMap/Order`, `InvariantMap/Unramified`, `UnitsCohomology/Basic`, `Unramified/Basic`,
     `Unramified/MaximalUnramified`, `Existence/ArtinSchreierCounting`, `Existence/Kummer` and
     `Reciprocity`.
   - Rows P1 (lcft-u31), P2 (lcft-u32) and P3 (lcft-u33) of §9 are done.
-- **Build.** `lake build` on the merged tree: `Build completed successfully (5168 jobs)`. The five
+- **Build.** `lake build` on the merged tree: `Build completed successfully (5168 jobs)`. The six
   merges rebuilt 17 modules (the 10 that changed between `cd61bea` and `ef5afae`, two of them
   without moving a line, and 7 dependents), then 12 (`GroupCohomology.Galois` and its 11
   dependents), then 5 and the root module (the three files lcft-u33 edited, and `Compatibility`
   and `FormationModule`, downstream of `InvariantMap.Basic`'s two statements), then 1
   (`Unramified.MaximalUnramified`), then 12 and the root module (`Unramified.Basic` and its 11
-  dependents). This task changes no Lean.
+  dependents), then 10 and the root module (`UnitsCohomology.Basic` and its 9 dependents). This
+  task changes no Lean.
 - **How probes were run.** Every probe is a plain scratch file under `/tmp/u30/` (no `module`
   header, so that theorem bodies are visible, TechDebt Part II *Auditing a node's `\uses{}`*),
   `import LocalClassFieldTheory` and `import Batteries.Tactic.Lint`, compiled with `lean` directly
@@ -95,10 +109,10 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
   concurrent lake start-ups racing on `.git/config` in the shared `.lake/packages` (lcft-u0
   revision 1 notes). Nothing under `/tmp/u30/` is committed.
 - **"Declaration".** A constant of a `LocalClassFieldTheory.*` module that is not
-  `Lean.Environment.isAutoDecl` (Batteries; the notion `#lint` counts): **442**, of which 440 are
+  `Lean.Environment.isAutoDecl` (Batteries; the notion `#lint` counts): **448**, of which 446 are
   written with a declaration keyword and 2 are the `local notation "G_K"` syntax definitions
-  (`Foundations/Layers.lean` L44, `Reciprocity.lean` L101). `#lint` reports the same 442 "plus
-  488 automatically generated ones"; the gate's axiom sweep covers 930 = 442 + 488.
+  (`Foundations/Layers.lean` L44, `Reciprocity.lean` L101). `#lint` reports the same 448 "plus
+  490 automatically generated ones"; the gate's axiom sweep covers 938 = 448 + 490.
 - **Probes and scripts** (each section says which one it uses):
   - **P1, dependency split** (`deps.lean`, 61 s): for every declaration, the project and CFT_clean
     constants of its type and of its value, from `env.checked` with
@@ -124,7 +138,7 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
   - **Text scans** (Python, `structure.py`, `sigs.py`, `blueprint.py`, `callsites.py`, `gen_s2.py`,
     `gen_md.py`): `namespace`/`section`/`end` nesting, `open`, `variable`, `include`, `omit`,
     `_root_` and root-level declarations, declaration headers, `content.tex` nodes (135 nodes,
-    434 `\lean{}` names, 369 of them project declarations), call sites, the per-module lists of
+    435 `\lean{}` names, 370 of them project declarations), call sites, the per-module lists of
     §2.3 and the move list of §2.5; plus `grep` for headers, docstring sections, project-specific
     text, `@[simp]`, line lengths and the text-based style checks (§3, §6). Revision 1 adds
     `r1/labels.py` (blueprint labels by pattern in every comment and docstring, §3.5), a
@@ -137,9 +151,10 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
     coverage, §3.5, and declaration lengths, §7.3), `r1/univ.py` (the universe counts of §7.4,
     the first version's method, reproduced on `cd61bea`) and the revised generators
     `r1/gen_s2.py`, `r1/gen_md.py` (§2.3, §2.5). After the fifth merge: `run8/namecheck.py`
-    re-runs §4.1's mechanical name check from P1's statement constants (the same 12 on `02d66dd`
-    and `44e1951`), and `r2/coesmul.lean` (a P5-style scratch, 3 s) `#check`s the names of
-    §4.4's `coe_smul_integer` item.
+    re-runs §4.1's mechanical name check from P1's statement constants (the same 12 on
+    `02d66dd`, `44e1951` and `c0ffefc`), and `r2/coesmul.lean` (a P5-style scratch, 3 s)
+    `#check`s the names of §4.4's `coe_smul_integer` item. After the sixth, `r1/gen_s2.py` also
+    sends the three helpers of the lcft-u15 review's candidates to those candidates' files (§2.5).
   - **Gate.** `bash scripts/local-cft-gate.sh` on the unchanged tree (`LOCAL-CFT GATE PASS`), on
     the commit that adds this file, and on revision 1's final commit (task notes).
 - **Mathlib and CFT_clean paths** cited below were checked to exist at the pins, unless marked
@@ -161,8 +176,8 @@ constants (transitive closure). Then:
 - **(c) local-CFT-specific:** `cft(d)` is non-empty and the statement mentions
   `IsNonarchimedeanLocalField`.
 
-Totals: **(a) 324, (b) 49, (c) 69** (442). Of the (a) declarations, 183 mention
-`IsNonarchimedeanLocalField` in their statement and 141 do not (valued fields, general algebra,
+Totals: **(a) 330, (b) 49, (c) 69** (448). Of the (a) declarations, 186 mention
+`IsNonarchimedeanLocalField` in their statement and 144 do not (valued fields, general algebra,
 group cohomology). 47 of the (b) and 58 of the (c) declarations use a CFT_clean constant
 directly; the other 13 only through project constants. 27 (b)/(c) declarations have a statement
 that mentions no CFT_clean constant, directly or through a project constant (§2.4).
@@ -170,7 +185,7 @@ that mentions no CFT_clean constant, directly or through a project constant (§2
 **Import closures.** Six modules import no CFT_clean module, even transitively:
 `Foundations.Basic`, `Foundations.GaloisUnitsMap`, `GroupCohomology.Filtration`,
 `Unramified.Basic`, `Unramified.MaximalUnramified`, `Existence.NormSubgroup` (129 declarations,
-all (a)). The other 195 (a) declarations sit in modules that do. The CFT_clean import enters
+all (a)). The other 201 (a) declarations sit in modules that do. The CFT_clean import enters
 through `Foundations.Layers` (`ClassFormations`), `GroupCohomology.Galois` (`Triviality`),
 `GroupCohomology.OrderBound` (`TateCohomology`), `InvariantMap.Order` (`HerbrandG`),
 `Existence.ArtinSchreier` (`ContCohomology.Abelianization`) and `Reciprocity`
@@ -180,7 +195,7 @@ through `Foundations.Layers` (`ClassFormations`), `GroupCohomology.Galois` (`Tri
 declarations of `Foundations.Basic`, `UnitsCohomology.Basic` and `Existence.Kummer`. So
 `UnitsCohomology.Basic`'s only CFT_clean edge is its import of `GroupCohomology.Galois`, used by
 its 7 (b)/(c) declarations; splitting those off makes `UnitsCohomology.Basic`, `Existence.Kummer`
-and `Existence.ArtinSchreierCounting` (76 declarations) CFT_clean-free.
+and `Existence.ArtinSchreierCounting` (82 declarations) CFT_clean-free.
 
 ### 2.2 Per-module summary
 
@@ -194,7 +209,7 @@ and `Existence.ArtinSchreierCounting` (76 declarations) CFT_clean-free.
 | `GroupCohomology.Filtration` | 8 | 8 | 0 | 0 | yes | `Mathlib/RepresentationTheory/…/GroupCohomology/` |
 | `GroupCohomology.Galois` | 12 | 10 | 2 | 0 | no | `Mathlib/RepresentationTheory/…/GroupCohomology/` |
 | `GroupCohomology.OrderBound` | 5 | 2 | 3 | 0 | no | CFT_clean `RepresentationTheory/…/TateCohomology/` |
-| `UnitsCohomology.Basic` | 51 | 44 | 3 | 4 | no | `Mathlib/NumberTheory/LocalField/` |
+| `UnitsCohomology.Basic` | 57 | 50 | 3 | 4 | no | `Mathlib/NumberTheory/LocalField/` |
 | `InvariantMap.Unramified` | 13 | 5 | 4 | 4 | no | local CFT |
 | `InvariantMap.Order` | 50 | 40 | 3 | 7 | no | `Mathlib/NumberTheory/LocalField/` + local CFT |
 | `InvariantMap.Basic` | 43 | 22 | 4 | 17 | no | local CFT |
@@ -207,7 +222,7 @@ and `Existence.ArtinSchreierCounting` (76 declarations) CFT_clean-free.
 | `Existence.ArtinSchreierCounting` | 27 | 27 | 0 | 0 | no | `Mathlib/NumberTheory/LocalField/` |
 | `Existence.ArtinSchreierSymbol` | 11 | 1 | 8 | 2 | no | local CFT |
 | `Reciprocity` | 37 | 6 | 5 | 26 | no | local CFT |
-| **total** | **442** | **324** | **49** | **69** | 6 | |
+| **total** | **448** | **330** | **49** | **69** | 6 | |
 
 "Local CFT" means `NumberTheory/ClassFieldTheory/Local/` (§2.5): the eventual home of the local
 class formation, beside CFT_clean's `NumberTheory/ClassFieldTheory/{ClassFormations,
@@ -217,9 +232,9 @@ FiniteReciprocity}`.
 
 Each module lists its declarations by class, in source order. For (a), the Part IV entry that
 proposes the declaration, or retires it in favour of a Mathlib declaration, is named. The entries
-are those at `44e1951`, where M1–M17 are all written: lcft-u40 wrote M16 and M17 and rewrote
-M1–M3 and M8, lcft-u41 wrote M13–M15 and rewrote M4, and lcft-u42 rewrote M5–M7 and M9 (M10–M12
-are lcft-u43's). M1, M13 and M14 retire no declaration of this repository.
+are those at `c0ffefc` (as at `02d66dd`), where M1–M17 are all written: lcft-u40 wrote M16 and
+M17 and rewrote M1–M3 and M8, lcft-u41 wrote M13–M15 and rewrote M4, and lcft-u42 rewrote M5–M7
+and M9 (M10–M12 are lcft-u43's). M1, M13 and M14 retire no declaration of this repository.
 - M13 upstreams the `Additive` instance for `groupCohomology.functor`, which CFT_clean has as
   `TateCohomology.groupCohomologyFunctor_additive`. lcft-u14 used that instance to retire
   `map_id_zsmul_apply`'s `change`, which made the lemma (b) until M13 lands.
@@ -231,14 +246,15 @@ are lcft-u43's). M1, M13 and M14 retire no declaration of this repository.
   `LocalField.nodup_roots_X_pow_sub_X`) and `IsGalois.ker_le_range_powMonoidHom` (M10: its form
   is specific to reciprocity, not a Mathlib statement).
 
-"*No entry yet*" marks the 281 (a) declarations that no numbered entry proposes or retires: the
+"*No entry yet*" marks the 287 (a) declarations that no numbered entry proposes or retires: the
 input for lcft-u44, which numbers new candidates from M18 (the two above excepted, as their entries
-decided). Five of them are already written up as an unnumbered Part IV candidate (the lcft-u12
-review's `_apply` lemmas, `GroupCohomology.Galois`). After the class lists, *Simplified* names the
-(a) declarations that an entry does not propose but whose proof or statement its *Retires here*
-bullet shortens (a block, a `have`, a hypothesis or an argument dropped). Paths in *Destination*
-are relative to `Mathlib/` (or `CFT/` for `[CFT_clean]`, or `LocalClassFieldTheory/` for `[local
-CFT]`); the counts are the move list of §2.5.
+decided). Eight of them are already written up as unnumbered Part IV candidates: the lcft-u12
+review's five `_apply` lemmas (`GroupCohomology.Galois`), and three lcft-u15 helpers in the
+lcft-u15 review's two candidates (`UnitsCohomology.Basic`). After the class lists, *Simplified*
+names the (a) declarations that an entry does not propose but whose proof or statement its
+*Retires here* bullet shortens (a block, a `have`, a hypothesis or an argument dropped). Paths in
+*Destination* are relative to `Mathlib/` (or `CFT/` for `[CFT_clean]`, or `LocalClassFieldTheory/`
+for `[local CFT]`); the counts are the move list of §2.5.
 
 #### `Foundations.Basic`: 36 declarations, (a) 36 · (b) 0 · (c) 0, CFT-free imports
 
@@ -392,26 +408,30 @@ Destination: `RepresentationTheory/Homological/TateCohomology/Galois` (new file)
   `groupCohomology.natCard_H2_dvd_of_isPGroup` (private),
   `groupCohomology.natCard_H2_dvd_of_cyclic_layers`.
 
-#### `UnitsCohomology.Basic`: 51 declarations, (a) 44 · (b) 3 · (c) 4
+#### `UnitsCohomology.Basic`: 57 declarations, (a) 50 · (b) 3 · (c) 4
 
-Destination: `NumberTheory/LocalField/Units` (new file) [Mathlib] 40;
+Destination: `NumberTheory/LocalField/Units` (new file) [Mathlib] 43;
 `NumberTheory/ClassFieldTheory/Local/UnitsCohomology` [local CFT] 4;
 `RepresentationTheory/Homological/GroupCohomology/Triviality/Galois` (new file) [CFT_clean] 3;
-`NumberTheory/LocalField/Basic` [Mathlib] 2; `RingTheory/Ideal/Quotient/Basic` [Mathlib] 1;
-`RepresentationTheory/Subrepresentation` [Mathlib] 1.
+`NumberTheory/LocalField/Basic` [Mathlib] 2; `RepresentationTheory/Subrepresentation` [Mathlib] 2;
+`RepresentationTheory/Rep/Basic` [Mathlib] 2; `RingTheory/Ideal/Quotient/Basic` [Mathlib] 1.
 
-- (a) Mathlib only (44). *No entry yet*: `LocalField.integerUnitsRep`,
-  `LocalField.smul_mem_maximalIdeal_pow`, `Ideal.Quotient.units_map_mk_eq_one_iff`,
-  `LocalField.unitsFiltration`, `LocalField.dvrAddVal_smul`, `LocalField.addVal_algEquiv`,
-  `LocalField.unitsShortComplex`, `LocalField.unitsShortComplex_shortExact`,
-  `LocalField.uniformizerUnit`, `LocalField.addVal_uniformizerUnit`,
-  `LocalField.IsUnramified.addVal_uniformizerUnit`, `LocalField.units_map_algEquiv_uniformizerUnit`,
-  `LocalField.unitsSplitAux`, `LocalField.IsUnramified.unitsSplitAux_mem`,
-  `LocalField.units_map_integer_subtype_injective`, `LocalField.IsUnramified.unitsRetraction`,
-  `LocalField.IsUnramified.units_map_unitsRetraction`, `LocalField.unitsSplitAux_algEquiv`,
-  `LocalField.IsUnramified.unitsRetraction_algEquiv`, `LocalField.addVal_units_map_integer_subtype`,
-  `LocalField.IsUnramified.unitsAddEquivProd`, `LocalField.IsUnramified.unitsRepEquivProd`,
-  `LocalField.IsUnramified.unitsRepIsoBiprod`, `LocalField.IsUnramified.unitsRepIsoBiprod_hom_snd`,
+- (a) Mathlib only (50). *No entry yet* (`Rep.ofAlgebraAutAddEquiv`,
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` and `Subrepresentation.coe_toRepresentation_apply`
+  are the subjects of the lcft-u15 review's two unnumbered Part IV candidates, whose files the move
+  list follows): `LocalField.integerUnitsRep`, `LocalField.coe_toMul_integerUnitsRep_ρ_apply`,
+  `LocalField.coe_toMul_integerUnitsRep_norm`, `LocalField.smul_mem_maximalIdeal_pow`,
+  `Ideal.Quotient.units_map_mk_eq_one_iff`, `LocalField.unitsFiltration`,
+  `LocalField.dvrAddVal_smul`, `LocalField.addVal_algEquiv`, `LocalField.unitsShortComplex`,
+  `LocalField.unitsShortComplex_shortExact`, `LocalField.uniformizerUnit`,
+  `LocalField.addVal_uniformizerUnit`, `LocalField.IsUnramified.addVal_uniformizerUnit`,
+  `LocalField.units_map_algEquiv_uniformizerUnit`, `LocalField.unitsSplitAux`,
+  `LocalField.IsUnramified.unitsSplitAux_mem`, `LocalField.units_map_integer_subtype_injective`,
+  `LocalField.IsUnramified.unitsRetraction`, `LocalField.IsUnramified.units_map_unitsRetraction`,
+  `LocalField.unitsSplitAux_algEquiv`, `LocalField.IsUnramified.unitsRetraction_algEquiv`,
+  `LocalField.addVal_units_map_integer_subtype`, `LocalField.IsUnramified.unitsAddEquivProd`,
+  `LocalField.IsUnramified.unitsRepEquivProd`, `LocalField.IsUnramified.unitsRepIsoBiprod`,
+  `LocalField.IsUnramified.unitsRepIsoBiprod_hom_snd`,
   `LocalField.IsUnramified.unitsRepIsoBiprod_hom_fst_apply`,
   `Subrepresentation.subquotientEquivOfSurjective`, `LocalField.mem_unitsFiltration_iff`,
   `LocalField.units_map_residue_surjective`, `LocalField.unitsFiltrationResidueHom`,
@@ -422,7 +442,10 @@ Destination: `NumberTheory/LocalField/Units` (new file) [Mathlib] 40;
   `LocalField.IsUnramified.exists_sub_one_eq_uniformizerInteger_pow_mul`,
   `LocalField.IsUnramified.unitsFiltrationGradedSuccFun`,
   `LocalField.IsUnramified.unitsFiltrationGradedSuccFun_eq`,
-  `LocalField.IsUnramified.unitsFiltrationGradedSuccHom`,
+  `LocalField.IsUnramified.unitsFiltrationGradedSuccHom`, `Rep.ofAlgebraAutAddEquiv`,
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`,
+  `LocalField.IsUnramified.unitsFiltrationGradedSuccHom_apply`,
+  `Subrepresentation.coe_toRepresentation_apply`,
   `LocalField.IsUnramified.unitsFiltrationGradedSuccIso`, `LocalField.unitsFiltration_zero`,
   `LocalField.unitsFiltration_antitone`, `LocalField.eq_zero_of_forall_mem_unitsFiltration`,
   `LocalField.exists_forall_sub_mem_unitsFiltration`.
@@ -739,16 +762,16 @@ directory). Three groups:
    would take next to CFT_clean's `NumberTheory/ClassFieldTheory/{ClassFormations,
    FiniteReciprocity}` (and, eventually, Mathlib's).
 
-The move list (every declaration assigned, 442 in total; `r1/gen_s2.py`): a declaration that a
+The move list (every declaration assigned, 448 in total; `r1/gen_s2.py`): a declaration that a
 Part IV entry proposes or retires goes to the file where that entry puts its Mathlib form (the
-entries at `44e1951`; M6's `IsLocalRing.pow_sub_pow_mem_pow_succ` is Mathlib's
-`SModEq.pow_add_one` already, so its row, `LinearAlgebra/SModEq/Pow`, is a deletion); private
-helpers and the `G_K` notations go with their users; every other declaration goes to its module's
-default for its class. So 16 declarations sit outside their class's group: the 10 of the three
-exceptions above, and 6 private helpers that follow their users (2 (a) of
-`GroupCohomology.OrderBound` to the CFT_clean `TateCohomology/Galois` file; 2 (a) and 2 (b) of
-`InvariantMap.Unramified` to `Local/InvariantMap/Unramified`). By group: 320 declarations go to
-Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
+entries at `c0ffefc`, with the unnumbered candidates of the lcft-u12 and lcft-u15 reviews; M6's
+`IsLocalRing.pow_sub_pow_mem_pow_succ` is Mathlib's `SModEq.pow_add_one` already, so its row,
+`LinearAlgebra/SModEq/Pow`, is a deletion); private helpers and the `G_K` notations go with their
+users; every other declaration goes to its module's default for its class. So 16 declarations sit
+outside their class's group: the 10 of the three exceptions above, and 6 private helpers that
+follow their users (2 (a) of `GroupCohomology.OrderBound` to the CFT_clean `TateCohomology/Galois`
+file; 2 (a) and 2 (b) of `InvariantMap.Unramified` to `Local/InvariantMap/Unramified`). By group:
+326 declarations go to Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
 
 | target (proposed path) | group | decls | from (count) |
 |---|---|---:|---|
@@ -774,8 +797,8 @@ Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
 | `FieldTheory/KummerExtension` | Mathlib | 1 | Existence.Kummer (1) |
 | `FieldTheory/ArtinSchreier` (new) | Mathlib | 20 | Existence.ArtinSchreier (20) |
 | `Algebra/Category/ModuleCat/Basic` | Mathlib | 1 | Foundations.Layers (1) |
-| `RepresentationTheory/Rep/Basic` | Mathlib | 1 | GroupCohomology.Galois (1) |
-| `RepresentationTheory/Subrepresentation` | Mathlib | 4 | GroupCohomology.Filtration (3), UnitsCohomology.Basic (1) |
+| `RepresentationTheory/Rep/Basic` | Mathlib | 3 | GroupCohomology.Galois (1), UnitsCohomology.Basic (2) |
+| `RepresentationTheory/Subrepresentation` | Mathlib | 5 | GroupCohomology.Filtration (3), UnitsCohomology.Basic (2) |
 | `RepresentationTheory/Homological/FiniteCyclic` | Mathlib | 4 | GroupCohomology.Galois (4) |
 | `RepresentationTheory/Homological/GroupCohomology/Filtration` (new) | Mathlib | 5 | GroupCohomology.Filtration (5) |
 | `RepresentationTheory/Homological/GroupCohomology/Functoriality` | Mathlib | 3 | Foundations.Layers (1), InvariantMap.Basic (1), InvariantMap.Unramified (1) |
@@ -785,7 +808,7 @@ Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
 | `NumberTheory/LocalField/Extension` (new) | Mathlib | 21 | Foundations.Basic (21) |
 | `NumberTheory/LocalField/Unramified` (new) | Mathlib | 33 | InvariantMap.Unramified (1), Unramified.Basic (32) |
 | `NumberTheory/LocalField/MaximalUnramified` (new) | Mathlib | 48 | InvariantMap.Basic (12), Unramified.MaximalUnramified (36) |
-| `NumberTheory/LocalField/Units` (new) | Mathlib | 40 | UnitsCohomology.Basic (40) |
+| `NumberTheory/LocalField/Units` (new) | Mathlib | 43 | UnitsCohomology.Basic (43) |
 | `NumberTheory/LocalField/NormalBasis` (new) | Mathlib | 39 | InvariantMap.Order (39) |
 | `NumberTheory/LocalField/NormSubgroup` (new) | Mathlib | 10 | Existence.NormSubgroup (8), Reciprocity (2) |
 | `NumberTheory/LocalField/HigherUnitGroup` (new) | Mathlib | 22 | Existence.ArtinSchreierCounting (22) |
@@ -805,17 +828,17 @@ Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
 | `NumberTheory/ClassFieldTheory/Local/Existence` | local CFT | 20 | Existence.ArtinSchreierSymbol (10), Existence.Kummer (1), Reciprocity (9) |
 
 Cost of the moves, measured: each module is imported by at most 3 other modules, plus the root;
-`dashboard/annotations.json` keys carry the dotted module name (7 keys at `44e1951`, 13 at
-`cd61bea`; Track A retires most); `TechDebt.md` names a project module file 570 times on the
+`dashboard/annotations.json` keys carry the dotted module name (5 keys at `c0ffefc`, 13 at
+`cd61bea`; Track A retired most); `TechDebt.md` names a project module file 604 times on the
 merged tree, Part III's history included (Python regexes, with `D` =
-`(?:Foundations|Unramified|GroupCohomology|UnitsCohomology|InvariantMap|Existence)`: 459 matches
+`(?:Foundations|Unramified|GroupCohomology|UnitsCohomology|InvariantMap|Existence)`: 493 matches
 of `\bD/[A-Za-z0-9]+\.lean` and 111 of
 `(?<![/\w])(?:Hilbert90|Compatibility|FormationModule|Reciprocity)\.lean`; at `cd61bea` plus the
 lcft-u30 ledger commit, 373 + 98 = 471; for comparison, `[A-Za-z0-9]+/[A-Za-z0-9]+\.lean` matches
-615 times, Mathlib and CFT_clean paths included);
+651 times, Mathlib and CFT_clean paths included);
 `content.tex` cites no module path. So the moves are proposed, not filed: the
 operator decides the policy, the reviewer each move. A smaller step that keeps the spine layout is
-to split only the mixed modules by class (R): `UnitsCohomology/Basic.lean` (44 (a) / 7 (b, c)),
+to split only the mixed modules by class (R): `UnitsCohomology/Basic.lean` (50 (a) / 7 (b, c)),
 `InvariantMap/Order.lean` (40 / 10), `InvariantMap/Basic.lean` (22 / 21), `Foundations/Layers.lean`
 (11 / 14), `Existence/ArtinSchreier.lean` (22 / 2). After the first split, `Existence.Kummer` and
 `Existence.ArtinSchreierCounting` are CFT_clean-free too (§2.1).
@@ -990,9 +1013,9 @@ Frobenius`); lcft-u36 chooses them.
 
 ### 3.5 Policy for project-specific text (input for lcft-u36)
 
-Measured: 21 `Blueprint …` lines (one per content module docstring); 374 `-- blueprint:` comment
-lines, one directly above each of 374 declarations (`r1/anchors.py`): 356 of the 369
-`\lean{}`-anchored declarations, and 18 unanchored helpers whose comment names the node they serve
+Measured: 21 `Blueprint …` lines (one per content module docstring); 380 `-- blueprint:` comment
+lines, one directly above each of 380 declarations (`r1/anchors.py`): 357 of the 370
+`\lean{}`-anchored declarations, and 23 unanchored helpers whose comment names the node they serve
 (13 anchored declarations have none; informational, not a Mathlib matter). The gate's anchoring
 check reads `\lean{}`; the comments serve reviewers and the `\uses` walk.
 
@@ -1047,7 +1070,7 @@ docstring mentions a task id (`lcft-`) or the ledger. The policy:
 
 Every name was checked against https://leanprover-community.github.io/contribute/naming.html:
 
-- **Case by kind** (P1 kind and result sort). 357 declarations are proofs, 81 are terms (data
+- **Case by kind** (P1 kind and result sort). 362 declarations are proofs, 82 are terms (data
   `def`s, `abbrev`s and data instances), 4 are Prop-valued `def`s; none is a `structure`, `class` or
   `inductive`. Theorem names are snake_case with lowerCamelCase words; the only UpperCamelCase
   words, in 18 names, are Mathlib's notation tokens `X`, `C` (`X_pow_sub_X_sub_C`, as in Mathlib's
@@ -1059,14 +1082,14 @@ Every name was checked against https://leanprover-community.github.io/contribute
   `termG_K` syntax names Lean generates for the `G_K` notations. The 4 predicates are
   UpperCamelCase (`IsUnramified`, `ContainsNormSubgroup`, `KillsLayerNorms`,
   `NormalBasisLatticeBound`). Conforms.
-- **The name describes the statement.** All 440 declaration headers were read (`sigs.py`). A
+- **The name describes the statement.** All 446 declaration headers were read (`sigs.py`). A
   mechanical check backs it: a name word equal to a project definition's name, while the statement
   does not use that definition (P1). It flags 12 declarations: 2 genuinely misnamed (N7, N8 below),
   5 using `inv` for `⁻¹` or `Iso.inv` (evidence for N1), 3 using `addVal` for Mathlib's
   `IsDiscreteValuationRing.addVal` (§4.4), and 2 that are fine
   (`galMaximalUnramifiedEquivZHat_frobenius`, `exists_sub_d_mem_of_isZero_subquotient`).
-- **Dot notation** (P3). 63 declarations take an explicit hypothesis of a project predicate; 44 sit
-  in its namespace (`IsUnramified.*` 31, `NormalBasisLatticeBound.*` 10,
+- **Dot notation** (P3). 64 declarations take an explicit hypothesis of a project predicate; 45 sit
+  in its namespace (`IsUnramified.*` 32, `NormalBasisLatticeBound.*` 10,
   `ContainsNormSubgroup.*` 3). Of the other 19, the hypothesis is named in the name
   (`…_of_isUnramified`, `invUnramified…`, `…_unramified`), or the declaration is a `def` named for
   its object, or it has two such hypotheses; N7 and N8 are the exceptions (their §4.3 targets move
@@ -1129,8 +1152,8 @@ Conforms.
 
 Call sites, measured (`callsites.py`): *users* = project declarations whose type or value uses the
 constant (P1); *refs* = textual occurrences in `.lean` files, the declaration itself included;
-*lean* = `\lean{}` entries; *keys* = `dashboard/annotations.json` keys at `44e1951` (all
-unchanged from `cd61bea`).
+*lean* = `\lean{}` entries; *keys* = `dashboard/annotations.json` keys at `c0ffefc` (for these
+names, all unchanged from `cd61bea`).
 
 - **N1 (R) — the `inv` stem.** `LocalField.inv` (users 20, lean 1) and the 23 other declarations
   named with the stem: `inv_inf`, `inv_res`, `inv_res_of_inf_eq`, `inv_eq_invUnramified`,
@@ -1195,7 +1218,7 @@ unchanged from `cd61bea`).
   mention: it assumes an arbitrary `M` with `hM : IsUnramified K M` and
   `hdeg : finrank K M = finrank K L` (P1: the statement's project constants are `IsUnramified`
   and `galoisUnitsMap`). The target names the map and both hypotheses. `hM` is the first explicit
-  argument, so it goes in the dot-notation namespace, like the project's 31 `IsUnramified.*`
+  argument, so it goes in the dot-notation namespace, like the project's 32 `IsUnramified.*`
   lemmas (§4.1 *Dot notation*); `hdeg` gives `_of_finrank_eq`. The shorter
   `galoisUnitsMap_eq_zero_of_isUnramified` would drop the degree hypothesis, which the statement
   needs. Owner **lcft-u38**.
@@ -1255,29 +1278,30 @@ unchanged from `cd61bea`).
 
 ### 4.4 Informational (no proposal)
 
-- `LocalField.coe_smul_integer` (lcft-u16; `Unramified/Basic.lean` L62), new since `cd61bea`,
-  whose name and missing `@[simp]` the lcft-u16 review asked this audit to check (TechDebt
-  Part III). It states `↑(σ • x) = σ ↑x` for the project's instance `integerMulSemiringAction`
-  (`Gal(L/K)` acting on `𝒪[L]`), by `rfl`; users 0 (its one use, in `frobenius_restrict`'s
-  `simp only`, is a `dsimp` step that leaves no constant in the term), refs 2, no `\lean{}`
-  entry. Mathlib's precedent is `integralClosure.coe_smul : ↑(g • k) = g • ↑k`
-  (`Mathlib/RingTheory/IntegralClosure/Algebra/Basic.lean` L278, `@[simp]`, `rfl`), in the
-  namespace of the subobject that its general instance (L268) acts on. Here the subobject is
+- `LocalField.coe_smul_integer` (lcft-u16; `Unramified/Basic.lean` L62), new since `cd61bea`, whose
+  name and missing `@[simp]` the lcft-u16 review asked this audit to check (TechDebt Part III). It
+  states `↑(σ • x) = σ ↑x` for the project's instance `integerMulSemiringAction` (`Gal(L/K)` acting
+  on `𝒪[L]`), by `rfl`; users 1, refs 3, no `\lean{}` entry. The user is lcft-u15's
+  `IsUnramified.norm_units_surjective`, whose `simp -implicitDefEqProofs only [coe_smul_integer]`
+  puts the lemma into the term; its use in `frobenius_restrict`'s `simp only` is a `dsimp` step that
+  leaves no constant there. Mathlib's precedent is `integralClosure.coe_smul : ↑(g • k) = g • ↑k`
+  (`Mathlib/RingTheory/IntegralClosure/Algebra/Basic.lean` L278, `@[simp]`, `rfl`), in the namespace
+  of the subobject that its general instance (L268) acts on. Here the subobject is
   `𝒪[L] = Valuation.integer (valuation L)` (`Mathlib/Topology/Algebra/Valued/ValuativeRel.lean`
   L88), and Mathlib's namespace `Valuation.integer` holds facts about every valuation's integers
   (`Valuation.integer.v_irreducible_lt_one`, `Mathlib/RingTheory/Valuation/Integers.lean` L295).
-  This action exists only for a local field `K` with `[ValuativeExtension K L]
-  [FiniteDimensional K L]`, so `Valuation.integer.coe_smul` would promise a general instance
-  that Mathlib does not have. The name stays beside its instance: `coe_smul` describes the
-  statement and `integer` is the project's word for `𝒪[L]` (`integerMulSemiringAction`,
-  `integer_smulCommClass`, `isInvariant_integer`). Outside the project there is no root constant
-  `coe_smul` or `coe_smul_integer` and no `Valuation.integer.coe_smul` (`r2/coesmul.lean`,
-  `#check`), so nothing is shadowed (§4.1 *Clashes*). Its right side is simp-normal
-  (`AlgEquiv.smul_def`, `f • a = f a`, is `@[simp]`), so the attribute is a candidate of the simp
-  set (§6, R7). lcft-u15's open branch writes the same `rfl` lemma as `coe_integer_smul`; when it
-  merges it keeps `coe_smul_integer` and points its one user at it (TechDebt Part III, the
-  cross-task notes of the lcft-u16 revision 1 second post-merge re-review), so this item stays
-  about one declaration.
+  This action exists only for a local field `K` with
+  `[ValuativeExtension K L] [FiniteDimensional K L]`, so `Valuation.integer.coe_smul` would promise
+  a general instance that Mathlib does not have. The name stays beside its instance: `coe_smul`
+  describes the statement and `integer` is the project's word for `𝒪[L]`
+  (`integerMulSemiringAction`, `integer_smulCommClass`, `isInvariant_integer`). Outside the project
+  there is no root constant `coe_smul` or `coe_smul_integer` and no `Valuation.integer.coe_smul`
+  (`r2/coesmul.lean`, `#check`), so nothing is shadowed (§4.1 *Clashes*). Its right side is
+  simp-normal (`AlgEquiv.smul_def`, `f • a = f a`, is `@[simp]`), so the attribute is a candidate of
+  the simp set (§6, R7). lcft-u15's branch wrote the same `rfl` lemma as `coe_integer_smul`. Its
+  merge (`main@c0ffefc`) kept `coe_smul_integer` and pointed its one user at it, as the cross-task
+  notes of the lcft-u16 revision 1 second post-merge re-review asked (TechDebt Part III), so this
+  item is about one declaration (`coe_integer_smul` is not in the tree).
 - `IsDiscreteValuationRing.addVal 𝒪[K]` is spelled `addVal` in three names
   (`addVal_algebraMap_integer`, `addVal_sub_addVal_eq`, `ramificationIdx_eq_addVal`) and `dvrAddVal`
   in two (`dvrAddVal_smul`, the private `dvrAddVal_ne_top`), while `addVal` alone means
@@ -1290,6 +1314,16 @@ unchanged from `cd61bea`).
   `(AlgEquiv.restrictNormalHom M).comp (AlgEquiv.restrictScalarsHom K)`) is a hom of Galois
   groups in the `groupCohomology` namespace, as the group component of `galoisUnitsMap`; Mathlib
   may prefer `AlgEquiv` at PR time.
+- lcft-u15's `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (`UnitsCohomology/Basic.lean` L473;
+  users 1, refs 2) states `(ofAlgebraAut R S).ρ g (e.symm x) = e.symm (g x)` for its carrier
+  equivalence `e = Rep.ofAlgebraAutAddEquiv R S` (users 3, refs 5). lcft-u12's
+  `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` (`GroupCohomology/Galois.lean` L63) states
+  the same shape for Mathlib's `Rep.toAdditive` and spells `ρ g` as `ρ_apply`, as Mathlib's
+  `Rep.ofDistribMulAction_ρ_apply_apply` and `ofMulDistribMulAction_ρ_apply_apply` do
+  (`Mathlib/RepresentationTheory/Rep/Basic.lean` L364, L387); the lcft-u15 name drops the `apply`.
+  No rename is proposed: the lcft-u15 review's Part IV candidate replaces both declarations by a
+  carrier equivalence for `Rep.ofDistribMulAction` with its `rfl` lemma, and leaves their names to
+  lcft-u41; the `ρ_apply` pattern is the one to follow there.
 
 ## 5. Namespace hygiene
 
@@ -1326,13 +1360,13 @@ lcft-u12 added the 13th).
 
 So lcft-u37 renames none of them.
 
-### 5.3 The 35 `_root_` declarations
+### 5.3 The 38 `_root_` declarations
 
 The prefix is idiomatic: Mathlib has 3314 `_root_.`-prefixed declarations in 1039 files (same
 regex as lcft-u0's, run on the pinned Mathlib). The hygiene issue is a *run* of them, which reads as
 a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names unchanged):
 
-- **Wrap** the 8 runs of two or more same-object declarations (29 declarations) in
+- **Wrap** the 9 runs of two or more same-object declarations (31 declarations) in
   `namespace X … end X` blocks:
   - `InvariantMap/Basic.lean` L73–L251, `groupCohomology` (5): `map_bijective_of_bijective`,
     `galoisRestrictHom_self_apply`, `galoisRestrictHom_eq_one_iff`, `injective_galoisUnitsMap_two`,
@@ -1351,7 +1385,10 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
   - `InvariantMap/Unramified.lean` L151–L236, `groupCohomology` (4): `cochainsMapShortComplexHom`,
     `map_comp_δ`, `H2TrivialIntAddEquiv_map`, `map_id_zsmul_apply` (lcft-u14 retired its soft
     site, so no annotation key names it any more).
-  - `UnitsCohomology/Basic.lean` L540–L577, `groupCohomology` (3):
+  - `UnitsCohomology/Basic.lean` L467–L473, `Rep` (2): lcft-u15's `ofAlgebraAutAddEquiv` and
+    `ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (a candidate of the lcft-u15 review retires both
+    in favour of a Mathlib carrier equivalence, §2.3).
+  - `UnitsCohomology/Basic.lean` L598–L635, `groupCohomology` (3):
     `tateTrivial_of_isComplete_filtration`, `TateTrivial.isZero_groupCohomology_res`,
     `TateTrivial.of_iso_res`.
   - `Unramified/Basic.lean` L120–L188, `IsLocalRing` (5) with `Ideal.smodEq_pow_smul_top_iff`
@@ -1360,11 +1397,14 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
     `exists_pow_eq_self_sub_mem_of_isAdicComplete` (lcft-u16 retired its soft site and deleted
     its `_root_`-spelled annotation key, so no key is left to re-spell); the `Ideal` lemma keeps
     its prefix or moves just before the block.
-- **Keep** the 6 isolated ones: `ValuativeExtension.isScalarTower_integer` (`Foundations/Basic.lean`
+- **Keep** the 7 isolated ones: `ValuativeExtension.isScalarTower_integer` (`Foundations/Basic.lean`
   L696), `groupCohomology.isIso_map_of_mulEquiv` and `ModuleCat.hom_apply_eq_of_inv_comp_eq`
-  (`Foundations/Layers.lean` L312, L456), `Ideal.Quotient.units_map_mk_eq_one_iff` and
-  `Subrepresentation.subquotientEquivOfSurjective` (`UnitsCohomology/Basic.lean` L51, L310),
-  `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean` L52).
+  (`Foundations/Layers.lean` L312, L456), `Ideal.Quotient.units_map_mk_eq_one_iff`,
+  `Subrepresentation.subquotientEquivOfSurjective` and lcft-u15's
+  `Subrepresentation.coe_toRepresentation_apply` (`UnitsCohomology/Basic.lean` L68, L327, L496;
+  the last directly above its user `IsUnramified.unitsFiltrationGradedSuccIso`, 169 lines below
+  the other), `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean`
+  L52).
 - **Rename into the object's namespace**: N9 and N10 (§4.3).
 
 ### 5.4 Notation, `open`, re-opened namespaces
@@ -1398,11 +1438,11 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
 - **`linter.style.docString`**: on (standard set) and silent.
 - **Project-only text**: measured in §3.5 (no task ids, no ledger references); the policy there.
 - **Simp set (R).** The tree has **1 `@[simp]` attribute** (`grep -rn '@\[simp'`): lcft-u13's
-  `Subrepresentation.subquotient_apply_mk`, landed since `cd61bea`, where there were 0. 34 lemmas
+  `Subrepresentation.subquotient_apply_mk`, landed since `cd61bea`, where there were 0. 39 lemmas
   have the shape Mathlib usually tags: 9 `mem_*` (`LocalField.mem_artinSchreierRange`,
   `mem_higherUnitGroup_iff` (conditional), `mem_poleSubgroup`, `mem_normalBasisLattice_iff`,
   `mem_normalBasisUnits`, `mem_unitsFiltration_iff`, `mem_universalNormSubgroup_iff`,
-  `IsGalois.mem_unitsInvariants_iff`, `SeparableClosure.mem_normImage_unitsRep_iff`); 16 defining
+  `IsGalois.mem_unitsInvariants_iff`, `SeparableClosure.mem_normImage_unitsRep_iff`); 18 defining
   `*_apply`/`*_mk` equations (`LocalField.localReciprocityMap_apply`, `artinSchreierSymbol_apply`,
   `brauerLayerInv_apply`, `galResidueHom_apply_mk`, `frobeniusMaximalUnramifiedHom_apply`,
   `IsUnramified.unitsRepIsoBiprod_hom_fst_apply`, `SeparableClosure.layerMulEquiv_mk_apply`,
@@ -1410,16 +1450,21 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
   `groupCohomology.map_id_zsmul_apply`, `groupCohomology.ofAlgebraAutOnUnits_norm_apply`, and
   lcft-u12's five `rfl` lemmas `Rep.FiniteCyclicGroup.normHomCompSub_f_apply`, `_g_apply`,
   `subCompNormHom_f_apply`, `_g_apply` and `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`,
-  which the lcft-u12 review wants checked with `simpNF` first); 7 `coe_*`
+  which the lcft-u12 review wants checked with `simpNF` first, and lcft-u15's `rfl` lemmas
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` and
+  `IsUnramified.unitsFiltrationGradedSuccHom_apply`, the latter stated at the `Submodule.module`
+  instance path, so that as a simp lemma it fires only there); 10 `coe_*`
   (`LocalField.coe_invUnramified_apply`, `coe_invOfRangeEq_apply`, `coe_layerInv_apply`,
   `coe_normalBasisLatticeCoord`, `coe_frobenius_unramifiedOfDegree_apply`, lcft-u16's
-  `coe_smul_integer` (§4.4), `SeparableClosure.coe_layerNorm_quotientUnitsHom`); 2 `*_zero`
-  (`LocalField.unitsFiltration_zero`, `unramifiedOfDegree_zero`). Tagging changes how other
-  proofs' `simp` calls behave, so the list is a reviewer decision with a full build as the check.
-  One is measured: the lcft-u16 review built a copy of `b52c814` with `@[simp]` on
-  `coe_smul_integer` (`Unramified.Basic`, its 11 dependents and the root rebuilt green, 0
-  warnings in our modules; TechDebt Part III). lcft-u16 left the attribute off so that the simp
-  sets of the concurrent Track A tasks stay fixed.
+  `coe_smul_integer` (§4.4), `SeparableClosure.coe_layerNorm_quotientUnitsHom`, and lcft-u15's
+  `LocalField.coe_toMul_integerUnitsRep_ρ_apply`, `coe_toMul_integerUnitsRep_norm` and
+  `Subrepresentation.coe_toRepresentation_apply`, which the lcft-u15 review's Part IV candidate tags
+  `@[simp, norm_cast]` upstream); 2 `*_zero` (`LocalField.unitsFiltration_zero`,
+  `unramifiedOfDegree_zero`). Tagging changes how other proofs' `simp` calls behave, so the list is
+  a reviewer decision with a full build as the check. One is measured: the lcft-u16 review built a
+  copy of `b52c814` with `@[simp]` on `coe_smul_integer` (`Unramified.Basic`, its 11 dependents and
+  the root rebuilt green, 0 warnings in our modules; TechDebt Part III). lcft-u16 left the attribute
+  off so that the simp sets of the concurrent Track A tasks stay fixed.
 
 ## 7. Section structure and generality
 
@@ -1471,24 +1516,24 @@ median of 8.5; lcft-u13's proof edit added 4 lines.)
 
 ### 7.4 Universe generality (R)
 
-73 declarations are universe-polymorphic (66 at `cd61bea`; seven of the eight added since are,
-all but lcft-u16's `coe_smul_integer`); 369 are monomorphic, 365 of them with an explicit `Type`
-binder (source: 128 `: Type)`/`: Type}` binders against 38 `Type*` and 2 `Type u`). What
-forces `Type`: Mathlib's `groupCohomology` is stated for `{k G : Type u}`
-(`Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean` L73), so with `k = ℤ`,
-`G : Type`, hence `Gal(L/K) : Type` and `K L : Type`; CFT_clean's Tate and profinite stack is built
-on it. (`Rep (k : Type u) (G : Type v)` itself is polymorphic at the pin.) P4: 108 monomorphic
-declarations mention group cohomology or a CFT_clean constant in their statement, directly or
-through a project constant of the statement: forced. Of the other 257, **247 are (a)**: candidates
-for `Type*` whose proofs use Mathlib only (to be confirmed by compiling), and 10 are (c) (their
-proofs force `Type`). A generalisation changes statements: R. The measured way to do it is module
-by module, starting with the six CFT_clean-free modules (129 declarations), with a rebuild per
-module. lcft-u34's generalisation of its two moved helpers is the one already approved.
+76 declarations are universe-polymorphic (66 at `cd61bea`; ten of the fourteen added since are, all
+but lcft-u16's `coe_smul_integer` and lcft-u15's three `LocalField` lemmas); 372 are monomorphic,
+368 of them with an explicit `Type` binder (source: 128 `: Type)`/`: Type}` binders against 41
+`Type*` and 2 `Type u`). What forces `Type`: Mathlib's `groupCohomology` is stated for
+`{k G : Type u}` (`Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean` L73), so
+with `k = ℤ`, `G : Type`, hence `Gal(L/K) : Type` and `K L : Type`; CFT_clean's Tate and profinite
+stack is built on it. (`Rep (k : Type u) (G : Type v)` itself is polymorphic at the pin.) P4: 108
+monomorphic declarations mention group cohomology or a CFT_clean constant in their statement,
+directly or through a project constant of the statement: forced. Of the other 260, **250 are (a)**:
+candidates for `Type*` whose proofs use Mathlib only (to be confirmed by compiling), and 10 are (c)
+(their proofs force `Type`). A generalisation changes statements: R. The measured way to do it is
+module by module, starting with the six CFT_clean-free modules (129 declarations), with a rebuild
+per module. lcft-u34's generalisation of its two moved helpers is the one already approved.
 
 ## 8. Environment linters
 
-`/tmp/u30/lint.lean` (`#lint in LocalClassFieldTheory`, 6 s): "Found 0 errors in 442 declarations
-(plus 488 automatically generated ones) in LocalClassFieldTheory with 15 linters". At `cd61bea` it
+`/tmp/u30/lint.lean` (`#lint in LocalClassFieldTheory`, 6 s): "Found 0 errors in 448 declarations
+(plus 490 automatically generated ones) in LocalClassFieldTheory with 15 linters". At `cd61bea` it
 found 3, all `unusedArguments`, as lcft-u0 had measured:
 `groupCohomology.isZero_of_isComplete_filtration` argument 5 `[Finite G]`;
 `LocalField.invOfRangeEq` argument 9 `[FiniteDimensional K L]`; `LocalField.unramifiedCompositum`
@@ -1496,7 +1541,7 @@ argument 9 `[FiniteDimensional K L]`. **lcft-u31** (L) removed them and the same
 `coe_invOfRangeEq_apply`, which `#lint` flagged once `invOfRangeEq` had lost it.
 
 `/tmp/u30/lint2.lean` (`#lint docBlameThm explicitVarsOfIff in LocalClassFieldTheory`, 6 s): "Found
-32 errors in 442 declarations … with 17 linters": 4 `docBlameThm` (§6) and 28
+32 errors in 448 declarations … with 17 linters": 4 `docBlameThm` (§6) and 28
 `explicitVarsOfIff`, the same names as at `cd61bea` (35 there, with the 3 above). Mathlib does
 not enforce these two. The 28 are:
 `artinSchreierChar_apply_eq_one_iff`, `artinSchreierChar_eq_one_iff` (`SeparableClosure`);
@@ -1527,7 +1572,7 @@ None is wrong. Making them implicit changes how call sites apply the lemmas (R, 
 | P4 | Krull module at `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean`; bridge helpers to `Layers` (§2.6) | L | new module, `Foundations/Layers`, `InvariantMap/Basic`, `Reciprocity`, `Existence/ArtinSchreier*` | lcft-u34 |
 | P5 | base-field unit API; `units_map_unitPart_of_addVal_eq_zero` (§4.3 N11) | L | `UnitsCohomology/Basic` + 4 site modules | lcft-u35 |
 | P6 | Mathlib-shaped module docstrings with §3.4's lists and §3.5's policy | L | 22 files | lcft-u36 |
-| P7 | wrap 8 `_root_` runs (29 decls), keep 6 singles; keep 12 of the 13 root-level decls and fold the 13th into a `namespace Rep` block (§5.2); N9, N10 (§5.3) | L | `InvariantMap/{Basic,Order,Unramified}`, `UnitsCohomology/Basic`, `Unramified/Basic`, `GroupCohomology/{Filtration,Galois}`, `content.tex` | lcft-u37 |
+| P7 | wrap 9 `_root_` runs (31 decls), keep 7 singles; keep 12 of the 13 root-level decls and fold the 13th into a `namespace Rep` block (§5.2); N9, N10 (§5.3) | L | `InvariantMap/{Basic,Order,Unramified}`, `UnitsCohomology/Basic`, `Unramified/Basic`, `GroupCohomology/{Filtration,Galois}`, `content.tex` | lcft-u37 |
 | P8 | N7, N8: names that cite `unramifiedOfDegree` → `IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`, `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` (§4.3) | L | `InvariantMap/Basic`, `content.tex` | lcft-u38 (new) |
 | P9 | a `variable` section for the `omit` run of `InvariantMap/Order` (§7.1) | L | `InvariantMap/Order` | lcft-u39 (new) |
 | R1 | the `inv` stem, 24 declarations; `inv_inf` shadows Mathlib's `inv_inf` inside `namespace LocalField` (§4.3 N1) | R | 5 modules | reviewer |
@@ -1536,8 +1581,8 @@ None is wrong. Making them implicit changes how call sites apply the lemmas (R, 
 | R4 | drop the unused `_h` of `IsUnramified.unitsFiltrationGradedZeroIso`, leaving `IsUnramified` (N4) | R | `UnitsCohomology/Basic` | reviewer |
 | R5 | drop the unused `_hN` of `frobenius_restrict` (N5) | R | `Unramified/Basic` | reviewer |
 | R6 | split or rename the 4 conjunction lemmas (N6) | R | `Existence/ArtinSchreierCounting` | reviewer |
-| R7 | a `@[simp]` set: 34 candidates (§6) | R | 13 modules | reviewer |
-| R8 | `Type*` for the 247 Mathlib-only monomorphic declarations, module by module (§7.4) | R | 15 modules | reviewer |
+| R7 | a `@[simp]` set: 39 candidates (§6) | R | 13 modules | reviewer |
+| R8 | `Type*` for the 250 Mathlib-only monomorphic declarations, module by module (§7.4) | R | 15 modules | reviewer |
 | R9 | split the 5 mixed modules by class, or the full move list (§2.5) | R | all | reviewer |
 | R10 | implicit variables in the 28 `explicitVarsOfIff` lemmas, if wanted (§8) | R | 11 modules | reviewer |
 | R11 | `inf` for inflation in 6 names (5 after lcft-u38): keep, `inflation`, or the map's name; one decision with R1 (§4.3 N12) | R | `Compatibility`, `InvariantMap/Basic`, `Foundations/Layers` | reviewer |
