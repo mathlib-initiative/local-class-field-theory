@@ -259,3 +259,7 @@ notes: |
   An earlier run on 3be5401 also passed. The final commit differs from 561358c only in
   `TechDebt.md` and this task file, and the gate reads neither. Every added line of both files is
   at most 100 characters, and the task file parses with `yaml.safe_load`.
+
+  A re-run on 14b1f3a (all of `TechDebt.md` final; only this paragraph came after it) gave the
+  same result: LOCAL-CFT GATE PASS, 5168 jobs, 924/0. `git merge-tree --write-tree main HEAD`
+  against main 4ecc80b exits 0, with no conflict.
