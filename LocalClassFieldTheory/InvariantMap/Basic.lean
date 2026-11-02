@@ -770,8 +770,6 @@ theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [F
     (x : groupCohomology (Rep.quotientToInvariants (SeparableClosure.unitsRep F)
       (U : Subgroup Gal(SeparableClosure F/F))) 2) :
     letI := SeparableClosure.fixedFieldAlgebra F h
-    haveI : IsScalarTower F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
-        (fixedField (V : Subgroup Gal(SeparableClosure F/F))) := .of_algebraMap_eq fun _ => rfl
     haveI := SeparableClosure.isGalois_fixedField F U
     (SeparableClosure.quotientCohH2UnitsIso F V).hom.hom
         ((ContinuousCohomology.inflationMap h 2).hom x) =
@@ -779,8 +777,6 @@ theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [F
         (fixedField (V : Subgroup Gal(SeparableClosure F/F))) 2).hom
         ((SeparableClosure.quotientCohH2UnitsIso F U).hom.hom x) := by
   let := SeparableClosure.fixedFieldAlgebra F h
-  have : IsScalarTower F (fixedField (U : Subgroup Gal(SeparableClosure F/F)))
-      (fixedField (V : Subgroup Gal(SeparableClosure F/F))) := .of_algebraMap_eq fun _ => rfl
   have := SeparableClosure.isGalois_fixedField F U
   have := SeparableClosure.isGalois_fixedField F V
   refine ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ ?_ x
@@ -849,12 +845,6 @@ theorem exists_galoisUnitsMap_fixedField_inf_eq (U V : OpenNormalSubgroup Gal(Se
       (fixedField (U : Subgroup Gal(SeparableClosure K/K)))) 2) :
     letI := SeparableClosure.fixedFieldAlgebra K (inf_le_left (a := U) (b := V))
     letI := SeparableClosure.fixedFieldAlgebra K (inf_le_right (a := U) (b := V))
-    haveI : IsScalarTower K (fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K))) :=
-      .of_algebraMap_eq fun _ => rfl
-    haveI : IsScalarTower K (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
-        (fixedField ((U ⊓ V : OpenNormalSubgroup _) : Subgroup Gal(SeparableClosure K/K))) :=
-      .of_algebraMap_eq fun _ => rfl
     haveI := SeparableClosure.isGalois_fixedField K U
     haveI := SeparableClosure.isGalois_fixedField K V
     ∃ z, (groupCohomology.galoisUnitsMap K K (fixedField (V : Subgroup Gal(SeparableClosure K/K)))
@@ -875,8 +865,6 @@ theorem exists_galoisUnitsMap_fixedField_inf_eq (U V : OpenNormalSubgroup Gal(Se
   have : IsGalois K N := SeparableClosure.isGalois_fixedField K (U ⊓ V)
   let := SeparableClosure.fixedFieldAlgebra K (inf_le_left (a := U) (b := V))
   let := SeparableClosure.fixedFieldAlgebra K (inf_le_right (a := U) (b := V))
-  have : IsScalarTower K L N := .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower K M N := .of_algebraMap_eq fun _ => rfl
   have : FiniteDimensional L N := FiniteDimensional.right K L N
   have hn : finrank K L ≠ 0 := finrank_pos.ne'
   -- local-field structures extended from `K` (on `L`, `M`) and from `L` (on `N`)

@@ -161,8 +161,6 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
     FiniteDimensional (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) ∧
       IsGalois (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) := by
   let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
-    .of_algebraMap_eq fun _ => rfl
   have := finiteDimensional_fixedField K V
   refine ⟨FiniteDimensional.right K _ _, ?_⟩
   have hU : (fixedField (U : Subgroup G_K)).fixingSubgroup = U :=
@@ -279,8 +277,6 @@ theorem layerIndex_eq_finrank (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
     letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
     layerIndex U V = finrank (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) := by
   let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
-    .of_algebraMap_eq fun _ => rfl
   have := finiteDimensional_fixedField K U
   -- `[F_U : K] = [G_K : U]` and `[F_V : K] = [G_K : V]` (infinite Galois correspondence)
   have hU : finrank K (fixedField (U : Subgroup G_K)) = (U : Subgroup G_K).index := by
@@ -304,8 +300,6 @@ theorem layerIndex_eq_finrank (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
 theorem layerIndex_ne_zero (U V : OpenSubgroup G_K) (hVU : V ≤ U) :
     layerIndex U V ≠ 0 := by
   let := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
-  have : IsScalarTower K (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
-    .of_algebraMap_eq fun _ => rfl
   have := finiteDimensional_fixedField K V
   have : FiniteDimensional (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K)) :=
     FiniteDimensional.right K _ _
