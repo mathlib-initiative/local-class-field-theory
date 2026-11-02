@@ -36,14 +36,6 @@
       "note": "Soft (lcft-52), 2 markers after revision. The `change` in the `key` step was retired by `rw [mem_normalBasisUnits]`. The two `convert … using 1` + `linear_combination`/`ring` closers are idiomatic and stay. (Re-keyed `::change::` -> `::convert::` on 2026-10-31: the live markers are `convert`.)",
       "date": "2026-10-30"
     },
-    "LocalClassFieldTheory.Foundations.Basic::change::moduleFinite_integer": {
-      "removable": true,
-      "note": "Soft (lcft-12). In map_smul', `change _ = (r : K) * (c * _)` only unfolds the coercion of the subring product ↑(r * ⟨c * b.repr x i, _⟩). Reviewer-verified (scratch copy of Basic.lean, no warnings): delete the change and add `MulMemClass.coe_mul` (or `Subring.coe_mul`) to the preceding simp only list; the closing `ring` is unchanged. 2026-11-01 (lcft-u0 review): named-lemma replacement, genuine (not a relocation). Owning task: lcft-u10. 2026-11-01 (lcft-u0 revision 1, `8ccb064`): minimised seam row before the edit (CFT_clean seamprobe.probe; reviewer-reproduced): FAIL, captured, 5 s, needs = Finsupp.onFinset, Finsupp.zipWith, Function.Injective, Finsupp.mapRange. None is the subring-product coercion the `change` unfolds, so the `change` crosses nothing at default transparency: the retirement needs only an after-row that gains no constant.",
-      "date": "2026-10-30",
-      "needs": [
-        "lcft-u10: apply the verified simp only (MulMemClass.coe_mul) and retire the key"
-      ]
-    },
     "LocalClassFieldTheory.Unramified.Basic::convert::_root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete": {
       "removable": true,
       "cause": "soft-defeq-restatement",
