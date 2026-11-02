@@ -17,7 +17,7 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §7.1;
   proposals table row P9). L class: no statement, name or proof changes.
 
-  ## Measured (main ef5afae; `grep -n '^omit' LocalClassFieldTheory/InvariantMap/Order.lean`)
+  ## Measured (main a33fbcf; `grep -n '^omit' LocalClassFieldTheory/InvariantMap/Order.lean`)
   - 35 `omit … in` lines: L53, L61, L69, L87, L102, L158, L173, L181, L191, L204, L215, L224,
     L231, L241, L286, L294, L305, L320, L331, L340, L349, L356, L366, L373, L379, L392, L404,
     L410, L423, L432, L474, L484, L494, L509 (34, all inside
@@ -120,6 +120,6 @@ notes: |
   axiom-clean (census 0 = baseline 0); soft 18 sites under 13 keys (4 sites under 3 keys
   idiomatic, InvariantMap.Order); strict 0. No worker session yet.
 
-  Lines refreshed by lcft-u30 revision 1 on main ef5afae (the omit list, the section ranges, the
+  Lines refreshed by lcft-u30 revision 1 on main a33fbcf (the omit list, the section ranges, the
   neighbouring declarations); the counts (35 here, 65 in the repository) are unchanged. Soft at
-  ef5afae: 15 sites under 10 keys; this file's 4 idiomatic `convert` closers under 3 keys stay.
+  a33fbcf: 13 sites under 9 keys; this file's 4 idiomatic `convert` closers under 3 keys stay.

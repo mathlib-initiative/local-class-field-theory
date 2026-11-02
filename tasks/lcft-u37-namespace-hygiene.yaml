@@ -144,3 +144,13 @@ notes: |
   `groupCohomology.inhomogeneousCochains.foo`. They are the first two declarations of that block,
   so a `namespace inhomogeneousCochains … end inhomogeneousCochains` block just before it does
   the job. Check the full names with the before/after constant list.
+
+  Refreshed by lcft-u30 revision 1 on main a33fbcf (`UPSTREAM.md` §5.2, §5.3; line ranges
+  there). The `_root_` count (35), the runs and the singles are unchanged. lcft-u12 added a 13th
+  root-level declaration, `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`
+  (`GroupCohomology/Galois.lean` L63). It sits directly after the `namespace
+  Rep.FiniteCyclicGroup … end Rep.FiniteCyclicGroup` block of four lcft-u12 helpers (L37–L59).
+  Fold both into one `namespace Rep` block (`namespace FiniteCyclicGroup … end
+  FiniteCyclicGroup` inside it), with every full name unchanged, as the lcft-u12 review
+  suggested. The other 12 root-level declarations stay as they are. lcft-u12 is complete, so
+  `GroupCohomology/Galois.lean` is free to edit.
