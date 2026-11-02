@@ -117,7 +117,8 @@ reviewer before), the after-rows on the branch. All reproduce the worker's rows 
 - `layerIndex_eq_finrank`: genuine, as classified. `rw [layerIndex]` (the equation lemma of
   CFT_clean's `implicit_reducible` `layerIndex`) replaces the `change`. Row before = after:
   `Subalgebra.inclusion`, `IntermediateField.inclusion`, which the worker attributes to the
-  untouched lcft-u33 scalar-tower `rfl`. **Retired.**
+  untouched lcft-u33 scalar-tower `rfl`. **Retired.** The attribution was confirmed at the
+  lcft-u33 review: with that `rfl` deleted (`b81a0c4`), the row is `OK`.
 - `isGalois_fixedField_of_normal`: the relocation verdict also held for the named lemma it
   pointed to. Swapping the `change` for `rw [coe_fixingSubgroupEquiv_symm_apply, …]` compiles,
   but its row is identical to the before-row (15 needs, reviewer-reproduced). The worker
@@ -1901,14 +1902,56 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   Mathlib's `IsScalarTower.of_algHom`; the traced instance is
   `IsScalarTower.of_algHom (inclusion …)`. So after `let := fixedFieldAlgebra K h`, the line
   `have : IsScalarTower K F_U F_V := .of_algebraMap_eq fun _ => rfl` is dead. Do not restate it.
+  lcft-u33 (`b81a0c4`) deleted all ten such lines, three statement-level `haveI`s included; none
+  is left in the tree.
 - **Towers over local algebra structures are not automatic.** For the tower `F_U → F_V → F_W`,
   all three algebra structures are local `let`s, so no instance applies. State it with
   `.of_algebraMap_eq fun _ => rfl`.
+- **Which fixed-field towers are automatic (lcft-u33, all 19 sites measured).** `of_algHom f`,
+  for `f : A →ₐ[R] B`, is `@IsScalarTower R A B _ f.toRingHom.toAlgebra.toSMul _`. So it fires
+  only when the tower's `A → B` algebra *is* `f.toAlgebra` for an `f` over the tower's base.
+  - After `let := fixedFieldAlgebra K h`, that is exactly `K → F_U → F_V`.
+  - It is not `F_U → F_V → Kˢᵉᵖ`: the `A → B` slot is `F_V → Kˢᵉᵖ`, the subalgebra structure.
+  - It is not `F_U → F_V → F_W`: `fixedFieldAlgebra K (W ≤ V)` comes from an algebra hom over
+    `K`, not over `F_U`.
+  - The nine towers left in the tree are these two shapes. Deleting any one of them fails with
+    `failed to synthesize IsScalarTower …` (worker and reviewer, line by line).
+- **The dead `rfl` tower was also a hidden seam (lcft-u33).** `.of_algebraMap_eq fun _ => rfl`
+  closes `algebraMap K F_V x = algebraMap F_U F_V (algebraMap K F_U x)` by unfolding
+  `IntermediateField.inclusion` and `Subalgebra.inclusion` at default transparency. Instance
+  search reaches `of_algHom` by unfolding only the `abbrev`, so the deletion removes the crossing.
+  Minimised seamprobe rows, `cd61bea` → `b81a0c4`:
+  - `layerIndex_eq_finrank` and `layerIndex_ne_zero` go from `FAIL [Subalgebra.inclusion,
+    IntermediateField.inclusion]` to `OK`. In both before-rows the first failing argument is
+    the tower's `fun x => rfl`.
+  - `isGalois_fixedField_of_normal` keeps its 8 needs: other steps of its proof cross the same
+    two constants. Its first failing site moves from the tower `rfl` to a NOT-A-PI `Antitone`.
+  - `brauerLayerInv_inflationMap` (`Reciprocity`): the same `FAIL` and failing argument → `OK`.
+  - `exists_inflationMap_inf_eq`, whose text did not change: `FAIL [Subalgebra.inclusion,
+    Function.Injective, IntermediateField.inclusion]` → `FAIL [Function.Injective]`. Its
+    before-row's failing argument is the `rfl` of the old *statement-level* `haveI` of
+    `exists_galoisUnitsMap_fixedField_inf_eq`, which reaches it through `obtain`. A `rfl` inside
+    a statement exports its seam to every user.
+  - `quotientCohH2UnitsIso_inflationMap` and `exists_galoisUnitsMap_fixedField_inf_eq` carry
+    large seams of their own. Their unminimised superset rows are `FAIL` before and after
+    (115 → 116 and 73 → 73 needs), and both rows hold the two constants. The minimiser did not
+    finish in 25 minutes, so whether these two still cross `inclusion` is unsettled.
+  So a dead instance restatement can carry a seam that no scanned marker shows. Ablate it, then
+  re-take the row.
+- **Removing a `Prop`-instance `haveI` from a statement (lcft-u33).** The elaborated type changes;
+  the proposition does not. Measure that rather than argue it:
+  - restate the old statement verbatim as an `example`;
+  - close it with a bare term-mode application of the new theorem, which typechecks only if the
+    two types are definitionally equal;
+  - add a negative control with the conclusion changed, which must fail;
+  - then compile every user unchanged.
 - **Ablate long instance telescopes before approving them.** No linter flags an unused
   `this`-named instance `have`.
   - In a scratch copy, delete one statement at a time and recompile.
   - Treat a statement as load-bearing only if its removal fails with an actual Lean error.
   - At lcft-72 this found one dead statement (two lines) among 33.
+  - At lcft-u33 it found seven dead `have := SeparableClosure.isGalois_fixedField …` in the
+    touched telescopes (worker; reviewer-reproduced). They restate a Mathlib instance (Part IV).
 - **Scratch builds must pass the lakefile `[leanOptions]`.** Plain `lake env lean` does not apply
   them. Without `-DmaxSynthPendingDepth=3`, even an *unmodified* copy of `Foundations/Layers.lean`
   fails at L491 (`failed to synthesize MulAction ↥(fixedField ↑U) ↥(fixedField ↑W)`, typeclass
@@ -1928,6 +1971,18 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     `.lake/packages/*` checkouts. Run seamcheck at `--jobs 1`, with no probe or `lake build`
     alongside, and read `completed` and `checked` before any row. A seamprobe run that hits the
     lock returns no row, and the snippet prints the lock error.
+- **Before-rows without `lake` (lcft-u33).** Take `LEAN_PATH` once, by hand: the build's
+  `lib/lean`, CFT_clean's, and each package's. Then run the toolchain `lean` directly, so no run
+  touches the shared checkouts.
+  - To get `base` oleans, copy the branch's whole `lib/lean` to `/tmp` (a real copy, not hard
+    links). Compile each pristine module in import order with `lean --root=<src>
+    <src>/<Mod>.lean -o <copy>/<Mod>.olean -i <copy>/<Mod>.ilean` and the lakefile options. Put
+    the copy on the path *instead of* the branch build.
+  - An overlay that holds only the changed modules fails with "object file … of module … does not
+    exist": Lean looks up a package root in a single search-path entry.
+  - A script that runs `lake env lean` (the `\uses` walk) can be routed the same way, through a
+    `lake` shim on `PATH` that runs `lean` with that path.
+  - Measured at lcft-u33: three modules rebuilt in 70 s; the walk took 5 s per run.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -1937,6 +1992,9 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     (the control reproduced the `19be492` figure of 163,650 exactly).
   - `layerInv_inf`: 117,305.
   - `coe_layerInv_apply`: 37,220.
+  - `exists_galoisUnitsMap_fixedField_inf_eq` (`InvariantMap/Basic`, lcft-u33 review): 163,094,
+    about 82% of the budget. It was 170,909 before lcft-u33 deleted four dead towers (same-session
+    `cd61bea` control). The dead `isGalois_fixedField` `have`s of Part IV are the next trim.
   - Counts of the same code drift by a few hundred heartbeats between sessions. For the
     post-revision-3 `layerInv_res`, the reviewer at `19be492` measured 163,650, the worker
     163,825, and the `0a4130c` reviewer 164,213. Compare against a control run in the same
@@ -11544,6 +11602,166 @@ reviewer), 1 `needs` added (reviewer).
 
 ---
 
+### 2026-11-02 — task lcft-u33-redundant-scalar-tower (review of `1a1f43b`; verdict approve)
+
+*Placement.* The branch starts at `cd61bea`. Since then `main` (`4ecc80b`) has taken lcft-u20,
+lcft-u14 and lcft-u31, whose entries sit above the rule that closes Part III on this branch. This
+entry sits below that rule, so unchanged lines separate the insertions and the merge is clean
+(lcft-u20 lesson; `git merge-tree` re-checked on the ledger commit). On `main` it reads after
+lcft-u31.
+
+**Scope.** `origin/main...HEAD` is `cd61bea..1a1f43b`, three worker commits:
+- `b81a0c4` deletes ten restatements `have`/`haveI : IsScalarTower K F_U F_V :=
+  .of_algebraMap_eq fun _ => rfl` (21 lines). Each sits right after a `let`/`letI :=
+  fixedFieldAlgebra …`, and nothing else changes:
+  - the six listed sites: `Foundations/Layers.lean` (`isGalois_fixedField_of_normal`,
+    `layerIndex_eq_finrank`, `layerIndex_ne_zero`), `Reciprocity.lean`
+    (`brauerLayerInv_inflationMap`), and the two statement-level `haveI`s of
+    `LocalField.exists_galoisUnitsMap_fixedField_inf_eq` (`InvariantMap/Basic.lean`);
+  - four more of the same pattern (step 4), all in `InvariantMap/Basic.lean`: the
+    statement-level `haveI` and the proof `have` of
+    `SeparableClosure.quotientCohH2UnitsIso_inflationMap`, and the `have`s
+    `IsScalarTower K L N` / `K M N` in the proof of `exists_galoisUnitsMap_fixedField_inf_eq`
+    (`L M N` are `let`s for the fixed fields).
+- `8d4d81e` and `1a1f43b`: the task notes, `status: complete`.
+
+No declaration is added or renamed. No call site, blueprint, dashboard, baseline or annotation
+file changes, and the sweep count stays 924.
+
+**Gate.** Re-run in full on `1a1f43b`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; all 103 build warnings are in `CFT/`.
+- Census 0 ≤ 0. `SUMMARY.md` is byte-identical after regeneration; the aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+- The shared packages checkout shows only the known 89 deleted non-Lean Mathlib files.
+
+**Independent measurements.** Scratch copies under `/tmp/lcft-u33-review`, compiled with the
+toolchain `lean`, the lakefile options and a hand-built `LEAN_PATH`. No probe ran `lake`, so none
+could race the gate's sweep on the shared package checkouts (Part II, *Fixed-field scalar
+towers*).
+- *The statement-level deletions keep the proposition.* The `cd61bea` statements of
+  `exists_galoisUnitsMap_fixedField_inf_eq` and `quotientCohH2UnitsIso_inflationMap` were
+  restated verbatim as `example`s. A bare term-mode application of the new theorems closes both
+  (rc 0, no message). A negative control fails with `Type mismatch`: the second `example` with
+  its conclusion replaced by `… = 0`. So each new statement is definitionally equal to the old
+  one; the dropped `haveI`s were `Prop` instances. The elaborated types now contain
+  `IsScalarTower.of_algHom` and no `IsScalarTower.of_algebraMap_eq`.
+- *The nine kept towers are load-bearing (9 of 9).* Each was deleted on its own, with pristine
+  controls (rc 0). Every copy fails with `failed to synthesize IsScalarTower …`.
+  - `F_U → F_V → Kˢᵉᵖ`: Layers `layerMulEquiv`, `layerCoeffUnitsHom`, `layerMulEquiv_mk_apply`.
+  - `F_U → F_V → F_W`: Layers `layerCohH2UnitsIso_inf`/`_res` (statement and proof), and
+    Compatibility `layerInv_inf`/`_res`.
+  - A grep of every `IsScalarTower` line in the tree finds no other fixed-field tower, so none
+    of the kind this task deletes is left.
+- *Users.* The two lemmas whose statements changed have exactly two users,
+  `exists_inflationMap_inf_eq` and `brauerLayerInv_inflationMap`. Neither user's text changed,
+  apart from the deleted tower `have` in the second.
+- *Axioms.* `#print axioms` of the six touched declarations and of `exists_inflationMap_inf_eq`,
+  `brauer_split_unramified` and `brauerInvCocone`: `[propext, Classical.choice, Quot.sound]`.
+- *Heartbeats.* `#count_heartbeats in` on `cd61bea` and HEAD copies of
+  `InvariantMap/Basic.lean`, in one session:
+  - `quotientCohH2UnitsIso_inflationMap`: 68,900 → 55,844;
+  - `exists_galoisUnitsMap_fixedField_inf_eq`: 170,909 → 163,094 (85% → 82% of the default
+    200,000);
+  - `exists_inflationMap_inf_eq`, whose text is unchanged: 95,843 → 97,916.
+  - Each figure is within 7 heartbeats of the worker's.
+- *Seam rows.* CFT_clean `seamprobe.render`, minimised, run with the hand-built path. The
+  before-rows use `cd61bea` oleans of the three touched modules, built in `/tmp` over a copy of
+  the branch's build; the after-rows use the branch.
+  - `layerIndex_eq_finrank`: `FAIL [Subalgebra.inclusion, IntermediateField.inclusion]` → `OK`.
+    The before-row reproduces the lcft-u11 review's row; its first failing argument is the
+    tower's `fun x => rfl`.
+  - `layerIndex_ne_zero` (no row recorded before): the same `FAIL` and failing argument → `OK`.
+  - `isGalois_fixedField_of_normal`: the same 8 needs before and after (`default-ok`). Its first
+    failing site moves from the tower `rfl` to a NOT-A-PI `Antitone`.
+  - `brauerLayerInv_inflationMap`: `FAIL [Subalgebra.inclusion, IntermediateField.inclusion]` →
+    `OK`, with the same first failing argument.
+  - `exists_inflationMap_inf_eq` (text unchanged): `FAIL [Subalgebra.inclusion,
+    Function.Injective, IntermediateField.inclusion]` → `FAIL [Function.Injective]`. The
+    before-row's failing argument is the `rfl` of the old statement-level `haveI`, which reaches
+    this proof through `obtain`. The `Function.Injective` left is a NOT-A-PI from
+    `ModuleCat.mono_iff_injective`, unrelated to this task.
+  - `quotientCohH2UnitsIso_inflationMap` and `exists_galoisUnitsMap_fixedField_inf_eq`: the
+    minimised probe did not finish in 25 minutes. Their `superset`-mode (unminimised) rows are
+    `FAIL` before and after, with 115 → 116 and 73 → 73 needs, and both hold the two `inclusion`
+    constants. A superset settles only absences, so these two rows stay open (Part II).
+- *`\uses` walk* (`main`'s `scripts/blueprint_uses_walk.py --deep` and `content.tex`, through a
+  `lake` shim that runs `lean` with the hand-built path).
+  - On the `cd61bea` overlay: reviewer 6 and deep 8 pairs, all aux-cache artifacts, the lcft-u20
+    baseline.
+  - On the branch: 7 and 10, still 0 real; `BLUEPRINT USES WALK PASS`. The new pairs are
+    `thm:layer-index → thm:units-invariants` (both walks) and `→ def:units-rep` (deep only).
+  - The carriers are foreign `_proof_i` auxiliaries, which `of_algHom` now shares
+    (`fixedFieldAlgebra._proof_1`, `unitsRepInvariantsEquiv._proof_5`, …). This reproduces the
+    worker's note 5.
+- *Out-of-scope claim reproduced.* The worker's seven dead `isGalois_fixedField` `have`s (its
+  note 6) compile when deleted one at a time and together per declaration (rc 0, no warnings).
+  Recorded in Part IV.
+- *Merge.* `git merge-tree` of `1a1f43b` onto `main@4ecc80b` is clean.
+  - `main`'s edits to the three touched files are three `-- blueprint:` re-anchors (lcft-u20)
+    and three dropped `[FiniteDimensional K L]` binders (lcft-u31), none in a touched
+    declaration.
+  - The merged tree's `SUMMARY.md` is fresh and byte-identical to `main`'s; census 0 ≤ 0.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. Each changed statement loses only a `Prop`-instance `haveI` and
+  is definitionally equal to its old form (measured above). `thm:brauer-split`, which anchors
+  both, says nothing about instance paths.
+  - *Scope call (the worker's point 1).* The third statement-level `haveI`
+    (`quotientCohH2UnitsIso_inflationMap`) is not one of step 2's two lines. It is step 4's "same
+    pattern, treat each the same way", which puts it under step 2's conditions. Both hold: it
+    elaborates (through `of_algHom`), and both users compile unchanged. Accepted; nothing to
+    restore.
+- Stack: PASS (n/a; no cohomology group changed).
+- Copying: PASS (n/a).
+- Genuineness: PASS. Deletions only; every touched declaration and every user is axiom-clean.
+- Quality: PASS. Pure deletions with no replacement line and no `inferInstance`, as step 1
+  requires. No new marker and 0 own-module warnings.
+- Task protocol: PASS. The edits stay in the named declarations and the step-4 finds. There is no
+  ledger, lakefile, package or blueprint edit. The `\uses` audit is in the task notes (item 5)
+  and reproduced above; its new pairs are aux-cache artifacts (Part II, *Auditing a node's
+  `\uses{}`*, the aux-cache bullet), so no edge is owed.
+- Debt ledger: updated and committed. This entry; Part II, *Fixed-field scalar towers* (four
+  bullets added, three extended); the lcft-u11 `layerIndex_eq_finrank` bullet at the top; Part
+  IV, the closed follow-up and a new one.
+
+**Mirror.** Not edited (lcft-u20 lesson: the branch changes no count).
+- The branch's `SUMMARY.md` (soft 18 in 8 files) matches the mirror as synced at `0a06af7`, row
+  by row.
+- The merged tree's `SUMMARY.md` (soft 17 in 7 files) matches the mirror as the lcft-u14 review
+  re-synced it on `main`.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 18 soft
+  sites under 13 keys on the branch, 17 under 12 on the merged tree. In both there is no
+  unannotated site, no orphan key and no strict site, and 3 `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+  Its §8 and §20 (defeq, seams) are the classes the seam rows above measure.
+
+**Lessons** (Part II, *Fixed-field scalar towers*):
+- A fixed-field tower is automatic exactly when it is `K → F_U → F_V` over a `fixedFieldAlgebra`.
+  The `F_U → F_V → Kˢᵉᵖ` and `F_U → F_V → F_W` towers are not.
+- A dead `rfl` restatement can be a hidden seam. Deleting it moved three declarations' rows to
+  `OK` and cut an unchanged user from three needs to one: seam retirements that no counted
+  marker shows. A `rfl` inside a *statement* exports its seam to every user.
+- To drop a `Prop`-instance `haveI` from a statement, show the old and new types are
+  definitionally equal with a bare-application `example` and a negative control, then compile
+  the users.
+
+**Debt added:** none. **Removed:** none (scanned). Unscanned:
+- 10 dead instance restatements (21 lines).
+- Seam rows: `FAIL` → `OK` for `layerIndex_eq_finrank`, `layerIndex_ne_zero` and
+  `brauerLayerInv_inflationMap`. `exists_inflationMap_inf_eq` goes from three needs to one. Two
+  rows are unsettled (above).
+- Heartbeats are down in all six touched declarations (worker; the reviewer reproduced the two
+  in `InvariantMap/Basic`) and up 2,073 in the one unchanged user.
+- Newly recorded: 7 dead `isGalois_fixedField` `have`s (Part IV, not filed).
+
+**Net delta vs `main@cd61bea`:** strict 0 → 0, soft 18 → 18 (17 → 17 on the merged tree).
+**Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (no key added, deleted or
+re-noted).
+
+---
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -11698,8 +11916,42 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** Six dead lines across three modules. The seventh, lcft-72 site
   (`Compatibility.lean`, then L297, `layerInv_res`) was retired in lcft-72 revision 3 `c20a79c`.
   The reviewer confirmed it at `19be492`.
-- **Status.** Open. It is cross-module (these are other tasks' proved declarations), so it is a
-  follow-up task and not an lcft-72 fix.
+- **Status.** Done by lcft-u33 (`b81a0c4`; reviewer-confirmed at `1a1f43b`, 2026-11-02). It
+  deleted all six sites, plus four of the same pattern found by its step 4: ten restatements, 21
+  lines. The four are the statement-level `haveI` and the proof `have` of
+  `quotientCohH2UnitsIso_inflationMap`, and two `have`s in the proof of
+  `exists_galoisUnitsMap_fixedField_inf_eq`. The nine fixed-field towers left have other shapes
+  and are load-bearing (Part II, *Fixed-field scalar towers*).
+
+### Repo-internal follow-up (not Mathlib): drop the dead `isGalois_fixedField` haves *(lcft-u33)*
+
+- **Change.** Mathlib's `IsGalois.of_fixedField_normal_subgroup`
+  (`Mathlib/FieldTheory/Galois/Basic.lean`) is an `instance`: `[IsGalois K L] (H : Subgroup
+  Gal(L/K)) [H.Normal] : IsGalois K (fixedField H)`, with no finiteness hypothesis. For
+  `U : OpenNormalSubgroup G_K` it already supplies `IsGalois K (fixedField ↑U)`, which is what
+  `SeparableClosure.isGalois_fixedField K U` proves. Delete each instance `have` of it that a
+  measurement shows dead.
+- **Sites measured dead** (worker, lcft-u33; reviewer-reproduced at `1a1f43b`, whose line
+  numbers these are). Seven tactic-level `have`s, each deleted alone and then all together per
+  declaration, in scratch copies with the lakefile options (rc 0, no warnings):
+  - `InvariantMap/Basic.lean` L780–781 (`quotientCohH2UnitsIso_inflationMap`);
+  - `InvariantMap/Basic.lean` L860, L862 and L865 (`exists_galoisUnitsMap_fixedField_inf_eq`);
+  - `Reciprocity.lean` L609–610 (`brauerLayerInv_inflationMap`).
+  - The worker found them already dead on `cd61bea` (pristine build), so lcft-u33 did not cause
+    them.
+- **Statement-level candidates.** The reviewer also deleted the statement-level `haveI`s at
+  `InvariantMap/Basic.lean` L773 and L848–849, and the file compiles. Their user outside it,
+  `brauerLayerInv_inflationMap`, was not compiled. Treat them as lcft-u33 treated its
+  statement-level lines: the bare-application check (Part II), then every user.
+- **Unmeasured.**
+  - The other seven uses: `Reciprocity.lean` L86 (an explicit argument), L114, L572, L589, L674,
+    L698 and L736.
+  - Whether the theorem itself can become `inferInstance` or be deleted. It is
+    `\lean{}`-anchored in `thm:open-subgroup-fixed-field`, so deleting it is a blueprint edit.
+- **Retires here.** Up to 17 dead lines. It may also buy heartbeat headroom for
+  `exists_galoisUnitsMap_fixedField_inf_eq` (163,094 of 200,000 after lcft-u33).
+- **Status.** Not filed. lcft-u30 (the Mathlib audit) or a Track C sibling of lcft-u33 is the
+  natural owner.
 
 ### M7 — `Polynomial.separable_X_pow_sub_X_of_isUnit` *(proposed; lcft-23; renumbered from a duplicate "M6" at the lcft-52 × lcft-23 merge)*
 
