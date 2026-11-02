@@ -2622,6 +2622,29 @@ Use `rfl` patterns whenever the equation's other side is a local variable (a `fu
   root), with no Mathlib or CFT module, so no import can re-route an instance path. Then grep the
   new modules for `instance`, `@[simp` and `attribute [`, the other way a new module can change
   older proof terms (none at `43f5195`).
+- **A private `import` does not re-export (lcft-u40 re-review).** In the module system a plain
+  (non-`public`) `import` is visible only in the importing file's private scope (its proofs and
+  private declarations), and importers do not get it. `NumberTheory/LocalField/Basic.lean`
+  imports `Topology/Algebra/Module/Compact.lean` that way, so `IsNoetherianRing.isClosed_ideal`
+  is an unknown constant in a repository `module` importing `Foundations.Basic` (measured), and
+  Mathlib's proof of `IsAdicComplete 𝓂[K] 𝒪[K]` cannot be replayed here. For an *instance*
+  stand-in any proof of the same statement serves: instance search only sees the statement.
+  Conversely, a Part IV lemma whose statement uses only constants already public in the target's
+  closure needs only a plain `import` for its proof (M2: `Mathlib.RingTheory.Norm.Transitivity`,
+  rc 0 both ways; without it only the proof fails).
+
+### Counting a class's instances in Mathlib (Part IV *Not already in Mathlib*, lcft-u40)
+
+- **Strip `(priority := …)` before cutting a head at `:=`.** A scan that reads instance heads
+  over several lines but stops at the first `:=` stops inside the priority and drops those
+  instances. At the pin it found 7 of the 9 `IsAdicComplete` instances, missing `of_subsingleton`
+  (`AdicCompletion/Basic.lean`) and the Artinian-local-ring one (`AdicCompletion/Noetherian.lean`).
+- **Keep only heads that conclude the class.** `IsAdicComplete.henselianRing`
+  (`RingTheory/Henselian.lean`) mentions it as a binder and concludes `HenselianRing`: ten heads
+  mention `IsAdicComplete`, nine conclude it.
+- **Pair the census with instance search.** `inferInstance` on the exact goal, in the target's
+  own context, at the pin (it must fail), and again in a scratch copy with the proposal (it must
+  succeed). M1 and M17 were certified this way, in one copy of `LocalField/Basic.lean`.
 
 ### The local existence sub-graph (lcft-95)
 
@@ -13435,6 +13458,139 @@ M1.
 simplifications recorded. **Net delta vs `main@3be5401`:** strict 0 → 0, soft 20 → 20 (17 → 17
 on the merged tree). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (no key
 added, deleted or re-noted).
+
+---
+
+### 2026-11-02 — task lcft-u40-proposals-valuation, revision 1 (re-review of `e2b8c3b`; verdict approve)
+
+*Placement.* Directly after this task's first review entry, so both lcft-u40 entries sit below
+the rule that closes Part III on `main` (as the first one does). `main` (`a33fbcf`, =
+`origin/main`) is an ancestor of HEAD.
+
+**Scope.** `main...HEAD` is `a33fbcf..e2b8c3b`: the first round (`97343ed`, `e608af5`), the
+first review's ledger commit `63ec6e8`, the worker's merge of `main@a33fbcf` (`2d9710b`), and
+`9b4d199` (fixes 1–2, info (a)–(c), M17 after lcft-u32), `6f86174` (M3 wording) and `e2b8c3b`
+(notes). Documentation only: `git diff a33fbcf HEAD` touches `TechDebt.md` and the task file
+(keys `status` and `notes` only), so the Lean tree, blueprint, dashboard, baseline and
+`annotations.json` are `main`'s. Every `TechDebt.md` hunk lies in the six owned Part IV entries or
+in `63ec6e8`'s two blocks. Every owned Status reads "Not opened", one blank line precedes
+`### M9`, no added body line exceeds 100 characters, and the only remote branch is `origin/main`.
+
+**Merge `2d9710b`.** `git merge-file -p` of `63ec6e8` and `a33fbcf` on the base `3be5401` gives
+one conflict (the Part II spectral-norm note); the committed file is that output minus its three
+marker lines (`diff`: identical). Both of `63ec6e8`'s blocks (12 and 135 lines) are verbatim in
+HEAD, the review addendum first, then lcft-u32's sub-bullet.
+
+**Gate.** Re-run in full on `e2b8c3b`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; all 103 build warnings are in `CFT/`, none in own modules.
+- Census 0 ≤ 0. `SUMMARY.md` is byte-identical after regeneration; the aggregator is OK.
+- `AXIOM SWEEP PASS — 929 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+- Mathlib is at `b5d0cc06`, with only the known 89 deleted non-Lean files.
+
+**Independent measurements** (the reviewer's own scratch under `/tmp/u40r2`, compiled from the
+root with the lakefile options; every unmodified control compiled rc 0):
+- *Fix 1, M3 at `[Ring R]`.* At the pin `Valuation` takes `[Ring R]` (`Valuation/Basic.lean`
+  L74), `ValuativeRel` only `[Semiring R]`, and `ValuativeRel.valuation` and
+  `Valuation.vle_one_iff` take `[Ring R]`: `[Ring R]` is this proof's floor.
+  - A copy of `Valuation/Integral.lean` with the import, `Valuation.le_one_of_eval_eq_zero`
+    before `namespace Integers`, the shortened `isIntegral_iff_v_le_one` and the corollary at
+    the end: rc 0, no warning, 2.17 s (control 2.21 s). Axioms of all three:
+    `[propext, Classical.choice, Quot.sound]`. The degree-0 case cannot use `Nontrivial R`; it
+    goes through `x = x * 1 = 0`.
+  - `LinearOrderedCommMonoidWithZero` as the codomain fails (`NeZero 1`, twice).
+  - Root probe: the `Ring` statement with `(p := p)` is the repository lemma's type (`rfl`), and
+    it applies directly at a field.
+  - Copies of `Unramified.Basic` (2 calls) and `Unramified.MaximalUnramified` (1 call) pointed at
+    a `[Ring R]` stand-in: rc 0, no warning, control time.
+- *Fix 2, M16.* `LocalField.inv_eq_invUnramified_of_inf_eq` is `InvariantMap/Basic.lean` L605,
+  with its two `have`s at L636–637. `LocalField.inv_inf` is `Compatibility.lean` L33 (`have`s
+  L55–56).
+- *Info (a).* A head scan of `Mathlib/` (multi-line heads, `(priority := …)` stripped) finds
+  ten instance heads mentioning `IsAdicComplete`, one of which concludes `HenselianRing`: nine
+  instances, the entry's list exactly.
+- *Info (b).* Copies of `SpectralNorm.lean` with the unconditional lemma (`omit
+  [Algebra.IsAlgebraic K L] in`) and a plain or a `public` import: rc 0, no warning, axioms
+  standard, control time. Without the import only the proof fails (`Algebra.norm_eq_norm_adjoin`
+  unknown), so the statement's constants are already public.
+- *Info (c).* `grep`: `NumberTheory/LocalField/Basic.lean` is the only direct importer of
+  `Topology/Algebra/Valued/ValuativeRel.lean`. `NormedValued.lean` reaches it through
+  `Valued/LocallyCompact.lean`.
+- *M17, rewritten after lcft-u32.* `LocalField.isAdicComplete_maximalIdeal` has M17's binders
+  and statement exactly, and it is in `def:local-field`'s `\lean{}` list.
+  - A dependency probe over the root (`map₁`, types and values) finds five users, the five
+    declarations named, and nothing else.
+  - In each of the five modules, `attribute [-instance]` fails at the worker's scratch line
+    (Order L259, Unramified.Basic L244, UnitsCohomology.Basic L522, Kummer L302,
+    ArtinSchreierCounting L271). With a stand-in of M17's statement added, each compiles at
+    control time.
+  - `Foundations.Basic` compiles without the instance. Deleting the idiom pair in
+    `exists_spectralNorm_of_finite` still fails (`Valued K ?m`), as the entry says.
+  - lcft-u32's notes hold the cited measurement (14 modules, `trace.Meta.synthInstance`).
+- *M1 and M17 in one file (new check).* A copy of `LocalField/Basic.lean` with both applied: M1's
+  instance after L107 and its lemma, the three `letI` blocks deleted, and the `IsAdicComplete`
+  instance moved verbatim after L113. Result: rc 0, no warning, 3.36 s (control 3.42 s).
+  Instance search then finds `IsAdicComplete` in a bare topological and in a uniform context, and
+  finds `(Valued.v …).RankOne`. At the pin the bare-topological `IsAdicComplete` and
+  `IsPrecomplete` queries and the `(Valued.v …).RankOne` query fail, while
+  `(valuation K).RankOne` is found.
+- *Merged-tree retirements.*
+  - `Foundations.Basic` with M1, M2 and M3 together: rc 0, 4.66 s (control 4.58 s). The only
+    warnings are two long lines from the M2 rename. It also compiles with the three
+    `IsUltrametricDist` lines deleted.
+  - M8 and M16 on `InvariantMap.Basic` and `Compatibility`: the five repository declarations
+    replaced, the four `sup` uses through `.mpr`, `trans` → `comp`, the four `have`s deleted.
+    Both compile with no warning (18.4/18.1 s, 19.3/19.4 s).
+  - The dependency probe confirms every **Retires here** user list: M2 3, M3 4, M8 2 (`trans`)
+    and 1 (`refl`), M16 4, 2 and 2.
+- *Notes.* The private-import claim holds: in a `module` importing `Foundations.Basic`,
+  `IsNoetherianRing.isClosed_ideal` is an unknown constant (Part II, *Import hygiene*).
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement against the template): PASS.
+  - M3 now states the weakest assumptions its proof needs, and is a drop-in.
+  - M16's module names are right.
+  - M17's statement is unchanged and is exactly lcft-u32's instance.
+- Stack: PASS (n/a; no cohomology).
+- Copying: PASS. The code is the repository's or Mathlib's. No kbuzzard text, no Lubin–Tate.
+- Genuineness: PASS. Every revision claim above reproduced.
+- Quality: PASS. The unrequested M17 rewrite is correct and needed: the session-1 text named
+  five proof sites whose idiom lcft-u32 had already retired.
+- Task protocol: PASS. Only owned entries are edited; no Lean, blueprint or dashboard change; no
+  PR, no push.
+- Debt ledger: updated and committed (this entry, and Part II: *Import hygiene*, and *Counting a
+  class's instances in Mathlib*).
+
+**Hand-off (lcft-u44).**
+- The repo-internal follow-up *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* (Part IV, not owned
+  here) still says Mathlib's instance can move "with the `letI`/`haveI` wrapper". M17 measured
+  the verbatim move, with no wrapper (reproduced above). Reconcile the two when cross-linking.
+- The **Verified** bullets of M1, M2, M8 and M16 are dated `3be5401`, those of M3 and M17
+  `a33fbcf`. All are Mathlib-side measurements at the same pin, so each date is accurate;
+  normalise them if wanted.
+
+**Mirror.** Not edited (lcft-u20 and lcft-u31 lessons): the branch changes no count.
+- HEAD's `SUMMARY.md` is `main`'s, byte for byte. It matches the mirror as synced at `3a9c0a9`,
+  row by row: soft 13 in 5 files, strict 0, census 0.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`) on HEAD:
+  13 soft sites under 9 keys, no unannotated site, no orphan key and no strict site. 3
+  `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+
+**Lessons.**
+- Certify a merge resolution mechanically: `git merge-file -p ours base theirs`, drop the
+  marker lines, then `diff` against the committed file.
+- Strip `(priority := …)` before cutting an instance head at `:=` (Part II, *Counting a class's
+  instances in Mathlib*). The reviewer's first scan found 7 of the 9 instances.
+- Pass absolute paths to a scratch runner that `cd`s to the root. A relative path here wrote two
+  `.out` files into the worktree; they were deleted before the ledger commit, and no gate step
+  reads them.
+- A `map₁` dependency probe over the root takes about 7 minutes. Start it in the background.
+
+**Debt added:** none. **Removed:** none (scanned). Unscanned: none changed. **Net delta vs
+`main@a33fbcf`:** strict 0 → 0, soft 13 → 13; keys 9 → 9. **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged (no key added, deleted or re-noted).
 
 ---
 
