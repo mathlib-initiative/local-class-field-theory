@@ -681,13 +681,17 @@ notes: |
     duplicate `rfl` lemma of the second re-review's cross-task note (keep `coe_smul_integer`).
     The fifth `TechDebt.md` region is the audit-run list; all five are in the count-bearing
     records, as that review measured for `adacc2f`. lcft-u30 (`ff561fb`): `TechDebt.md` 1 region
-    both ways. lcft-u41 has landed (`02d66dd`).
+    both ways. lcft-u41 has landed (`02d66dd`). Re-run after the notes commit `82c5a96`: lcft-u15
+    had moved to `c049480` (its worker's merge of `main@02d66dd`): clean into `main`; into this
+    branch `Unramified/Basic.lean` 1 (the duplicate lemma), `TechDebt.md` 4, `SUMMARY.md` 2,
+    `annotations.json` 1, all in the same records; lcft-u30 unchanged. So whichever of lcft-u15
+    and lcft-u16 lands second goes back for a worker merge of that kind.
   - Gate: `bash scripts/local-cft-gate.sh` on `4a99620`: LOCAL-CFT GATE PASS (build green, 5168
     jobs; 105 `warning:` lines, 103 in `CFT/` and lake's two "mathlib: repository has local
     changes"; census 0 <= baseline 0; dashboard fresh, census agrees, tree clean after the gate;
     aggregator OK; AXIOM SWEEP PASS, 930 project decls, 0 use sorryAx (`main@02d66dd`'s 929 and
     `coe_smul_integer`; lcft-u17 and lcft-u41 add no declaration); anchoring OK; naming lint OK;
-    0 standard-linter notices in our modules). The two commits after it, `7d8f92e` (header
-    wording: what the lcft-u17 revision 1 re-review records) and the notes commit, change only
+    0 standard-linter notices in our modules). The commits after it, `7d8f92e` (header wording:
+    what the lcft-u17 revision 1 re-review records) and the two notes commits, change only
     `TechDebt.md` and this file, which the gate does not read. The deliverable stands on the tree
     that lands; status stays complete.
