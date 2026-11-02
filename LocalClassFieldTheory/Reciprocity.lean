@@ -609,9 +609,6 @@ theorem brauerLayerInv_inflationMap {U V : OpenNormalSubgroup Gal(SeparableClosu
   have := SeparableClosure.isGalois_fixedField K U
   have := SeparableClosure.isGalois_fixedField K V
   let := SeparableClosure.fixedFieldAlgebra K h
-  have : IsScalarTower K (IntermediateField.fixedField (U : Subgroup Gal(SeparableClosure K/K)))
-      (IntermediateField.fixedField (V : Subgroup Gal(SeparableClosure K/K))) :=
-    .of_algebraMap_eq fun _ => rfl
   rw [brauerLayerInv_apply, brauerLayerInv_apply,
     SeparableClosure.quotientCohH2UnitsIso_inflationMap]
   exact inv_inf K _ _ _
