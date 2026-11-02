@@ -244,23 +244,26 @@ on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ra
 independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416` (lcft-90),
 `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95), `43f5195` and `c8e4ca8`
 (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1), `0a06af7` (lcft-u11),
-`45ccece` (lcft-u13), `9eed5f2` (lcft-u15), `53a6eb0` (lcft-u10), `f18cfc0` (lcft-u14), `0479753`
-(lcft-u12), `3f4ecdd` with its trial merge into `b65f9a6` (lcft-u17), `72267ee` (lcft-u13 revision
-1, the merged tree of `main@4ecc80b`, which the lcft-u13 worker audited first), `c846381` (lcft-u10
-revision 1, the merged tree of `main@7dc5689`, which the lcft-u10 worker audited first), `b52c814`
-and the merge tree `5f9bb34` (lcft-u16), `424dec5` (lcft-u15 revision 1, the merged tree of
-`main@30ba227`, which the lcft-u15 worker audited first), `3a9c0a9` (lcft-u12 revision 1, the merged
-tree of `main@ef5afae`, which the lcft-u12 worker audited first, as it did the merged tree of
-`main@b4b7b7b`), `7b30bd6` (lcft-u16 revision 1, the merged tree of `main@ef5afae`, which the
-lcft-u16 worker audited first), `8ebee0d` with its trial merge into `a33fbcf` (lcft-u17 revision 1,
-the merged tree of `main@ef5afae`, which the lcft-u17 worker audited first), `bf28762` (lcft-u17
-revision 2, the merged tree of `main@4a3f242`, which the lcft-u17 worker audited first), `adacc2f`
-(lcft-u16 revision 1, the merged tree of `main@4a3f242`, which the lcft-u16 worker audited first, as
-it did those of `main@a33fbcf` and `main@10e0293`), `2ad690e` (lcft-u15 revision 2, the merged tree
-of `main@4a3f242`, which the lcft-u15 worker audited first), `40de998` (lcft-u16 revision 1, the
+`45ccece` (lcft-u13), `9eed5f2` (lcft-u15), `53a6eb0` (lcft-u10), `f18cfc0` (lcft-u14),
+`0479753` (lcft-u12), `3f4ecdd`
+with its trial merge into `b65f9a6` (lcft-u17), `72267ee` (lcft-u13 revision 1, the merged tree of
+`main@4ecc80b`, which the lcft-u13 worker audited first), `c846381` (lcft-u10 revision 1, the
+merged tree of `main@7dc5689`, which the lcft-u10 worker audited first), `b52c814` and the merge
+tree `5f9bb34` (lcft-u16), `424dec5` (lcft-u15 revision 1, the merged tree of `main@30ba227`,
+which the lcft-u15 worker audited first), `3a9c0a9` (lcft-u12 revision 1, the merged tree of
+`main@ef5afae`,
+which the lcft-u12 worker audited first, as it did the merged tree of `main@b4b7b7b`), `7b30bd6`
+(lcft-u16 revision 1, the merged tree of `main@ef5afae`, which the lcft-u16 worker audited
+first), `8ebee0d` with its trial merge into `a33fbcf` (lcft-u17 revision 1, the merged tree of
+`main@ef5afae`, which the lcft-u17 worker audited first), `bf28762` (lcft-u17 revision 2, the
+merged tree of `main@4a3f242`, which the lcft-u17 worker audited first), `adacc2f` (lcft-u16
+revision 1, the merged tree of `main@4a3f242`, which the lcft-u16 worker audited first, as it did
+those of `main@a33fbcf` and `main@10e0293`), `2ad690e` (lcft-u15 revision 2, the merged tree of
+`main@4a3f242`, which the lcft-u15 worker audited first), `40de998` (lcft-u16 revision 1, the
 merged tree of `main@02d66dd`, which the lcft-u16 worker audited first, as it did that of
 `main@43bcafb`) and `f64d7a4` (lcft-u15 revision 3, the merged tree of `main@02d66dd`, which the
-lcft-u15 worker audited first). All runs got the same result.
+lcft-u15 worker audited first).
+All runs got the same result.
 The most recently retired items (lcft-u15, lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13,
 lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-u15, `3c971ec`; reviewer-measured at `9eed5f2`):*
