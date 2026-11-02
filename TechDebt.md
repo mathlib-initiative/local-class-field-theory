@@ -11525,7 +11525,9 @@ other Mathlib users, not a PR of one of our theorems.*
   `Mathlib.LinearAlgebra.SModEq.Pow`, whose `SModEq.pow_pow_add_one` is the whole Cauchy step. Not
   `Henselian.lean`: its Hensel lemma needs `Monic` (`N ≥ 2`), and neither statement needs a local
   ring (`IsLocalRing.maximalIdeal` is not even in `Teichmuller.lean`'s closure). The Witt-vector
-  `WittVector.teichmuller : R →* 𝕎 R` does not apply.
+  `WittVector.teichmuller : R →* 𝕎 R` does not apply. The three companions (see Statement) go in
+  `AdicCompletion/Basic.lean`, `Jacobson/Ideal.lean` and `LocalRing/MaximalIdeal/Basic.lean`, none
+  with an extra import.
 - **Statement.** At `I`-adic generality (no local ring, no domain, any `N`), with the file's
   `{R : Type*} [CommRing R] {I : Ideal R}` and a new `{N : ℕ}`:
   ```lean
