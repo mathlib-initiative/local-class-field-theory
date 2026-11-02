@@ -1816,6 +1816,18 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     `.lake/packages/*` checkouts. Run seamcheck at `--jobs 1`, with no probe or `lake build`
     alongside, and read `completed` and `checked` before any row. A seamprobe run that hits the
     lock returns no row, and the snippet prints the lock error.
+  - *Skip `lake` for scratch compiles (lcft-u43).* Capture the path once
+    (`lake env printenv LEAN_PATH > /tmp/<task>-leanpath.txt`), then run `lean` with `LEAN_PATH`
+    set from that file and the lakefile options as `-D` flags (the bullet above). No scratch
+    compile then starts `lake`, so none can take the lock. The lcft-u43 worker and reviewer
+    compiled every scratch file this way, the reviewer while the gate's own `lake` calls ran.
+  - *A Mathlib module with no `.olean` in the shared tree (lcft-u43).* A directory holding only
+    that olean does not help: Lean resolves the `Mathlib` root to the *first* `LEAN_PATH` entry
+    that has a `Mathlib/` directory and looks for every `Mathlib.*` module there. Make a symlink
+    copy of the Mathlib build tree (`cp -rs`), build the module into the copy, and put the copy
+    first on `LEAN_PATH`. Afterwards check that the shared build directory gained no file and that
+    `git status` in the Mathlib checkout shows nothing new. lcft-u43 built
+    `Mathlib/FieldTheory/KummerExtension.lean` this way (3 s).
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -2232,6 +2244,19 @@ axiom-clean, with no tracked marker.
   zpow_one]`. The `show … by omega` pins the exact exponent that `zpow_add₀` produces, so the
   step cannot break on a change in `ring_nf`'s normal form. Side effect: each `show … by omega`
   term becomes a private `_proof_1_1` auxiliary, one more constant for the axiom sweep's count.
+- **`CharP` of an intermediate field: the out-parameter trap (lcft-u43; trace reproduced at its
+  review).** `CharP R p` takes `p` as an `outParam`, so instance search commits to the first
+  characteristic it finds and then fails if that is not `p`. With `[CharP K p]` in scope and a
+  field `E` that has no `CharP` instance of its own, `CharP K⟮β⟯ p` fails by `inferInstance`.
+  The candidates are tried as `inst✝`, `IntermediateField.charP'`, …: `charP'` asks for
+  `CharP E _`, `ringChar.charP` answers `ringChar E`, and `IntermediateField.charP` (the one
+  that uses `CharP K p`) is never reached (`trace.Meta.synthInstance`). So a *statement* that
+  mentions `ZMod.castHom (dvd_refl p) K⟮β⟯` does not elaborate.
+  - State values with `ZMod.cast` instead. `ZMod.castHom_apply` is `@[simp]`, so this is also
+    the simp-normal form. Part IV M11 states its new declarations this way.
+  - Inside a proof, first `have : CharP E p := charP_of_injective_algebraMap
+    (algebraMap K E).injective p` (a local instance is tried first), or pass
+    `IntermediateField.charP _ p` explicitly.
 
 ### respectTransparency & reducibility seams
 
@@ -11311,6 +11336,89 @@ or ledger change, and every added line has at most 100 characters.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@c37a384`:** strict 0 → 0, soft
 20 → 20. Unscanned: one project-definition seam measured and recorded, not counted.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: 12 notes extended, 0 keys added or deleted.
+
+---
+
+### 2026-11-02 — task lcft-u43-proposals-field-theory (review of `9e3fea5`; verdict approve)
+
+*Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u20,
+lcft-u11, lcft-u14 and lcft-u31. As at lcft-u31, this entry sits below the rule that closes
+Part III on the branch, so unchanged lines separate it from `main`'s insertion (`git merge-tree
+--write-tree origin/main HEAD` re-checked on the ledger commit). On `main` it reads after
+lcft-u31.
+
+**Scope.** `origin/main...HEAD` is `3be5401..9e3fea5`, three worker commits: `561358c` (Part IV
+M10–M12 rewritten, task notes), `14b1f3a` (the optional `TopologicalAbelianization` item measured
+against its consumers, explicit `n` in `exists_isGalois_forall_exists_pow_eq`; notes) and
+`9e3fea5` (notes). Files: `TechDebt.md` +277/−36, one hunk inside M10–M12 (the M12 heading
+gains "and the equality"), and the task file. No Lean, blueprint, dashboard, baseline, script,
+mirror-table or annotation change, and no other entry touched. Every Status stays "Not opened".
+Every added line has at most 100 characters, and the task file parses.
+
+**Gate**, re-run on `9e3fea5`: `LOCAL-CFT GATE PASS`, exit 0. 5168 jobs (cached); the 103 build
+warnings are all in `CFT/` (the two other `warning:` lines are lake's "mathlib: repository has
+local changes"). Census 0 ≤ baseline 0; dashboard regenerated byte-identical; aggregator OK;
+`AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; anchoring and naming lint OK; 0
+own-module notices.
+
+**Re-checked by the reviewer** (the worker's scratch files under `/tmp/lcft-u43`, run with its
+`lean.sh`, whose `-D` flags are the four lakefile options plus `autoImplicit=false`; the
+reviewer's own probes under `/tmp/lcft-u43-review`):
+- *Verified bullets.* Re-compiled M10 `pr1`, `pr2full`, `pr3full` and `cor_full`; the M11 draft,
+  `pr1`–`pr3`, `pr3opt` and both prerequisites; `M12`, `M12d`; and the M12 retirement copy
+  `symbol_m12`. All exit 0 with no warning, and every `#print axioms` is whitelist-only
+  (`map_zmodCast`: `[propext, Quot.sound]`). `M12iff` gives only "declaration uses `sorry`" (it
+  is not proposed). Each entry's statements match the compiled ones, and each PR's imports match
+  its Target bullet. The earlier drafts `M10/pr2.lean` and `cor.lean` hold `sorry` and are cited
+  nowhere.
+- *Measured numbers.* Closures 3675 / 3676 / 4200 reproduced. Neither `EnoughRootsOfUnity` nor
+  `Galois.Infinite` is in the target's closure, and `Hilbert90`'s does not contain
+  `KummerExtension`.
+- *Not already in Mathlib.* Re-grepped at the pin, adding two files the entries do not cite:
+  `FieldTheory/KummerPolynomial.lean` (irreducibility of `X ^ p - C a` only) and
+  `FieldTheory/PrimeField.lean` (`Subfield.bot_eq_of_zmod_algebra`, `botEquivZMod`). Neither
+  overlaps. There is no `f (ZMod.cast i) = ZMod.cast i` lemma under any name, and no
+  `Nat.card (G →* …)` count besides `card_monoidHom_of_hasEnoughRootsOfUnity`.
+- *Mathematics.* The pairing holds for every finite Galois `L / K` (`H¹(G, μₙ) = Hom(G, μₙ)`
+  by Hilbert 90), so dropping the old "abelian of exponent dividing `n`" is right. The `n = 0`
+  case of the M12 inequality and the iff are right too. The `CharP` out-parameter failure was
+  reproduced with its trace (Part II, *The Artin–Schreier step*).
+- *Retirements.* The 24-declaration inventory, the call sites, the four renamed `\lean{}`
+  entries and the seven blueprint labels exist as stated. `ArtinSchreierSymbol.lean` is the only
+  other module that uses `ArtinSchreier.lean`, and none of the 12 names it uses is renamed. The
+  M12 import retirement was also checked downstream (Part II, *A `public import` also changes
+  downstream modules*). `Reciprocity.lean` uses `CyclotomicField` and `IsCyclotomicExtension`
+  from `Mathlib.NumberTheory.Cyclotomic.Basic`, which the dropped import re-exports. A `module`
+  probe with `Reciprocity`'s other imports elaborates them through `FormationModule`, and a
+  control without `FormationModule` does not. So the import does go.
+- *Shared tree.* The shared Mathlib build directory has no `KummerExtension.*`, and `git status`
+  there shows only its pre-existing deletions of non-Lean files.
+
+**For lcft-u44 and the PR author** (info only, no change requested):
+- M10 PR 2's draft has three public lemmas that its Statement bullet does not name:
+  `apply_div_self_pow_eq_one`, `algebraMap_kummerChar_apply` and
+  `algebraMap_kummerHomFun_apply`.
+- `ker_kummerHom` holds for every Galois `L / K` (`InfiniteGalois.mem_range_algebraMap_iff_fixed`,
+  `FieldTheory/Galois/Infinite.lean` L111). Its `[FiniteDimensional K L]` is the price of the
+  target's imports, which the entry could say.
+- `map_zmodCast`: Mathlib's existing name token for `ZMod.cast` is `zmod_cast`
+  (`Prod.fst_zmod_cast`, `ZMod.intCast_zmod_cast`), so a Mathlib reviewer may ask for that
+  spelling. PR 1 adds it, but its first use is in PR 2.
+
+**Lessons** (Part II):
+- `CharP`'s characteristic is an `outParam`: under `[CharP K p]` alone, `CharP K⟮β⟯ p` is not
+  found, so state values with `ZMod.cast` (*The Artin–Schreier step*).
+- Run scratch files with `lean` and a captured `LEAN_PATH`, not `lake env`, and build a missing
+  Mathlib olean into a symlink copy of the tree (*Parallel `lake env` runs*).
+- A retired `public import` is certified only once its importers still elaborate; here the
+  check went through a `module` probe with a control.
+
+**Debt added:** none. **Removed:** none (scanned or unscanned). **Net delta vs `main@3be5401`:**
+strict 0 → 0, soft 20 → 20 (17 → 17 on the merged tree). **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged. The mirror table is not edited: it agrees with the branch's
+`SUMMARY.md` (20 sites in 8 files), and `main`'s copy agrees with `main`'s `SUMMARY.md` (17 in
+7), which the merged tree keeps. CFT_clean's ledger is unchanged since the last sync
+(`9e25e90e9`, mtime 2026-10-30 09:37).
 
 ---
 
