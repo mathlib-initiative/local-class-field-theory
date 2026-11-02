@@ -182,8 +182,10 @@ notes: |
     polynomial root to `v x ≤ 1` / `x ≤ᵥ 1`; the argument is inline in isIntegral_iff_v_le_one.
   - Retires: dependency probe: 4 users (named in the entry). Scratch copy of Foundations/Basic.lean
     with both lemmas in place of the helper: rc 0. Probe importing the root: `example :
-    @ValuativeRel.vle_one_of_eval_eq_zero = fun L _ _ p hp hc x hx => <CommRing version> (p := p)
-    (x := x) hp hc hx := rfl` elaborates (rc 0), i.e. a drop-in replacement.
+    @ValuativeRel.vle_one_of_eval_eq_zero = fun L _ _ p hp hc x hx => <Ring version> (p := p)
+    (x := x) hp hc hx := rfl` elaborates (rc 0), i.e. a drop-in replacement. (Session 1 stated and
+    probed both lemmas at [CommRing R]; revision 1 restated them at [Ring R] and re-ran this probe
+    and the copies: see below.)
   M8.
   - `ValuativeExtension` is defined in Mathlib/RingTheory/Valuation/ValuativeRel/Basic.lean L1242
     at the pin. Importing only that module: the repository's `trans` proof fails
@@ -249,3 +251,108 @@ notes: |
   0; aggregator OK; AXIOM SWEEP PASS, 924 project decls, 0 sorryAx; anchoring OK; naming lint OK;
   0 standard-linter notices). The final commit changes only TechDebt.md prose (M1 universe
   phrase, M8 pointer to M16) and this file, which no gate step reads.
+
+  Revision 1 (worker session 2, 2026-11-02), on the reviewer's feedback for e608af5 (discussion
+  turn 2): fixes 1 and 2, the three info items, and M17 brought up to date with lcft-u32. Scratch
+  files in /tmp/lcft-u40r1 (never committed), compiled as in session 1; every unmodified control
+  compiled rc 0. The reviewer's ledger commit 63ec6e8 is untouched: both of its blocks are in the
+  file verbatim (checked).
+
+  Merge. main had moved to a33fbcf (lcft-u10, u11, u12, u13, u14, u20, u31, u32, u43) and
+  `git merge-tree` now reported one conflict, so main was merged into the branch (2d9710b).
+  - Conflict: Part II, *Local fields as complete normed fields*. The reviewer's lcft-u40 addendum
+    (63ec6e8) and lcft-u32's sub-bullet were inserted at the same spot. Both are kept verbatim:
+    the addendum first, directly after the sentence it answers ("… plus a `norm_le_norm_iff_vle`
+    lemma"), then lcft-u32's sub-bullet. The result is `git merge-file`'s output minus the three
+    marker lines (checked).
+  - Part III merged cleanly: the lcft-u40 review entry reads last, after lcft-u32's.
+  - 2d9710b differs from main a33fbcf only in TechDebt.md and this file (`git diff --stat`), so
+    its Lean tree is main's. `lake build` on it: green, 5168 jobs, 0 own-module warnings.
+
+  Fix 1 (M3 at [Ring R]). Both lemmas restated at [Ring R]; "at `Valuation` generality" now holds:
+  `Valuation` is declared under [Ring R] (RingTheory/Valuation/Basic.lean L74), as are
+  `ValuativeRel.valuation` (ValuativeRel/Basic.lean L655) and `Valuation.vle_one_iff` (L736-749).
+  The entry now says why the codomain stays. Verified bullet and Retires-here paragraph updated.
+  - Integral.lean copy (the pinned file plus
+    `public import Mathlib.RingTheory.Valuation.ValuativeRel.Basic`;
+    `Valuation.le_one_of_eval_eq_zero` at [Ring R] before `namespace Integers`; the 3-line forward
+    direction of isIntegral_iff_v_le_one; the [Ring R] `ValuativeRel` corollary at the end): rc 0,
+    no warning, 2.18 s (control 2.22 s). Axioms of both lemmas and of isIntegral_iff_v_le_one:
+    [propext, Classical.choice, Quot.sound].
+  - Same copy with [LinearOrderedCommMonoidWithZero Γ₀]: rc 1, `failed to synthesize NeZero 1` at
+    `simp [hn, (hx.trans' zero_lt_one).ne']` (goal `¬v x = 0`).
+  - Root probe (import LocalClassFieldTheory, built at 2d9710b), scratch copies of both [Ring R]
+    lemmas: `example : @ValuativeRel.vle_one_of_eval_eq_zero = fun (L : Type _) (_ : Field L)
+    (_ : ValuativeRel L) (p : L[X]) hp hc x hx => scratch_vle_one_of_eval_eq_zero (p := p)
+    (x := x) hp hc hx := rfl`: rc 0; axioms standard.
+  - All four callers elaborate against the Ring statement. Copy of Foundations/Basic.lean
+    (2d9710b) with the two [Ring R] lemmas in place of the helper: rc 0, no warning (4.75 s;
+    control 4.70 s). Copies of Unramified/Basic.lean and Unramified/MaximalUnramified.lean with
+    scratch [Ring R] lemmas before `namespace LocalField` and their three
+    `refine vle_one_of_eval_eq_zero (p := …)` calls pointed at them: rc 0, no warning (5.61/5.57 s,
+    7.42/7.35 s).
+  Fix 2 (M16). `LocalField.inv_eq_invUnramified_of_inf_eq` is InvariantMap/Basic.lean L605 (its sup
+  `have`s at L636-637); only `LocalField.inv_inf` (Compatibility.lean L33, `have`s L55-56) is in
+  Compatibility. Text as the reviewer wrote it.
+  Info items, all taken.
+  - (a) M17. Re-grepped the IsAdicComplete instances with a script that reads multi-line heads and
+    skips `(priority := …)`: nine. They are the file's own, ℤ_[p], ⊥, of_subsingleton, MvPowerSeries
+    (Finite σ, Completeness.lean:210), PowerSeries (:225), AdicCompletion of a Noetherian local
+    ring (LocalRing.lean:127), Artinian local rings (Noetherian.lean:39-40, priority 100) and Witt
+    vectors. The list now names the Artinian one and "one or finitely many variables". A DVR is
+    not Artinian, so none applies to 𝒪[K].
+  - (b) M2. Copy of SpectralNorm.lean with a plain `import Mathlib.RingTheory.Norm.Transitivity`
+    and the lemma: rc 0, no warning, 4.81 s; with `public import`: rc 0, 4.81 s; control 4.72 s.
+    Axioms standard. Added as a Target sub-bullet.
+  - (c) M1. Direct importers of Mathlib.Topology.Algebra.Valued.ValuativeRel (grep): only
+    NumberTheory/LocalField/Basic.lean, which gets NormedValued.lean (`Valued.toNormedField`)
+    through `public import Mathlib.Topology.Algebra.Valued.LocallyCompact`.
+    NumberTheory/Padics/LocalField.lean sees both only transitively. Sentence reworded.
+  M17 after lcft-u32. lcft-u32 landed on main (c64221f; review d39a170). Its global instance
+  `LocalField.isAdicComplete_maximalIdeal` (Foundations.Basic, anchored at def:local-field) has
+  M17's statement, and the five idiom copies are gone. M17's Retires here now names that instance
+  and its `\lean{}` entry. The "if lcft-u32 lands first" sentence and the session-1 site list
+  (measured at 3be5401) are replaced. Measured at 2d9710b:
+  - Each of the five user modules, three copies:
+    - unmodified: rc 0;
+    - `attribute [-instance] LocalField.isAdicComplete_maximalIdeal` after
+      `@[expose] public section`: rc 1. Scratch line numbers: `failed to synthesize
+      IsPrecomplete 𝓂[K] ↥𝒪[K]` at Order L259; `IsAdicComplete 𝓂[L] ↥𝒪[L]` at Unramified.Basic
+      L244; `IsPrecomplete 𝓂[L] ↥𝒪[L]` at UnitsCohomology.Basic L522; `IsAdicComplete 𝓂[K]
+      ↥𝒪[K]` at Kummer L302 and at ArtinSchreierCounting L271;
+    - erased, plus an instance `scratchM17` with M17's exact binders and statement: rc 0, no
+      warning. Times control/M17: 9.04/9.17, 5.58/5.54, 7.10/7.09, 3.34/3.40, 3.74/3.82 s.
+    The stand-in is proved by the idiom, and instance search only sees the statement. Mathlib's
+    own proof does not elaborate in a repository module (`IsNoetherianRing.isClosed_ideal` is
+    unknown there): it reaches NumberTheory/LocalField/Basic.lean through that file's private
+    `import Mathlib.Topology.Algebra.Module.Compact`.
+  - Foundations/Basic.lean copy with the instance (docstring, `-- blueprint:` line, 3-line proof)
+    deleted: rc 0 (4.55 s). grep: no other Lean reference to the name; content.tex L162 is the
+    `\lean{}` entry.
+  - Mathlib side, re-run: the session-1 copy of LocalField/Basic.lean with the instance moved
+    verbatim after L113, plus two `inferInstance` examples (bare TopologicalSpace, UniformSpace):
+    rc 0, no warning (3.42 s; control 3.48 s).
+  - Verified bullet: session 1's "it cannot loop" (an argument, not a measurement) is replaced by
+    lcft-u32's measurement (trace.Meta.synthInstance; timings of the 14 modules that see it).
+  - For lcft-u44: main's repo-internal entry says Mathlib's instance can move "with the
+    `letI`/`haveI` wrapper" of the file's other topological instances. M17 measured the verbatim
+    move, without a wrapper: the proof never touches the uniformity. Both work; M17's is the
+    smaller diff. That entry is not owned here and was not edited.
+  Merged-tree re-runs of the other retirements (the reviewer's lesson), all at 2d9710b:
+  - Foundations/Basic.lean with all three applied: M1 (the entry's anonymous instance and
+    `Valued.toNormedField.norm_le_iff_vle` after `open ValuativeRel Module`; the three `let hr`
+    blocks deleted; each `hK` one line, 97 characters), M2 (the Mathlib-generality lemma, 5
+    rewrites renamed) and M3 ([Ring R]). Result: rc 0, with only two long-line warnings from the
+    mechanical rename (4.71 s; control 4.78 s). With the three `IsUltrametricDist` lines deleted
+    as well: rc 0 (4.83 s).
+  - M8 + M16: session 1's edits as a unified diff, `patch`ed onto the merged tree's
+    InvariantMap/Basic.lean (post-u31/u20, unchanged on main since 4ecc80b) and Compatibility.lean
+    (unchanged since 3be5401). Both apply; rc 0, no warning (18.72/18.61 s, 19.75/19.39 s).
+
+  Gate: `bash scripts/local-cft-gate.sh` on 9b4d199 (this revision's Part IV content; Lean tree =
+  main a33fbcf): LOCAL-CFT GATE PASS. Build green, 5168 jobs, 0 own-module warnings; census 0 <=
+  baseline 0; dashboard fresh (0 sorries, strict 0; SUMMARY.md byte-identical after
+  regeneration); aggregator OK; AXIOM SWEEP PASS, 929 project decls (main a33fbcf's count), 0
+  sorryAx; anchoring OK; naming lint OK; 0 standard-linter notices. The later commits (6f86174:
+  two M3 wording edits; then this notes commit) change only TechDebt.md prose and this file, which
+  no gate step reads (grep of scripts/ and dashboard/generate.py). Status stays complete.
