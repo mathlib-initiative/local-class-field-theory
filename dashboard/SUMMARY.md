@@ -22,9 +22,9 @@ _No sorries — frontier closed._
 | native_decide | 0 | 0 |
 | seam | 0 | 0 |
 | **total (strict)** | **0** | **0** |
-| change *(soft)* | 18 | 8 |
+| change *(soft)* | 15 | 6 |
 
-Severity: 0 medium · 0 low · 18 soft
+Severity: 0 medium · 0 low · 15 soft
 
 *soft = recommended cleanup, not strict debt (`change`/`convert` restate a goal up to defeq); excluded from the strict total.*
 
@@ -42,11 +42,9 @@ A `respectTransparency` flag is **removable** debt by default. It becomes **just
 
 | module | sorry | respectT | set_opt | erw | misc | change |
 |---|---:|---:|---:|---:|---:|---:|
-| LocalClassFieldTheory.Foundations.Basic | 0 | 0 | 0 | 0 | 0 | 1 |
 | LocalClassFieldTheory.Foundations.Layers | 0 | 0 | 0 | 0 | 0 | 1 |
 | LocalClassFieldTheory.GroupCohomology.Galois | 0 | 0 | 0 | 0 | 0 | 2 |
-| LocalClassFieldTheory.InvariantMap.Order | 0 | 0 | 0 | 0 | 0 | 5 |
-| LocalClassFieldTheory.InvariantMap.Unramified | 0 | 0 | 0 | 0 | 0 | 1 |
+| LocalClassFieldTheory.InvariantMap.Order | 0 | 0 | 0 | 0 | 0 | 4 |
 | LocalClassFieldTheory.UnitsCohomology.Basic | 0 | 0 | 0 | 0 | 0 | 5 |
 | LocalClassFieldTheory.Unramified.Basic | 0 | 0 | 0 | 0 | 0 | 2 |
 | LocalClassFieldTheory.Unramified.MaximalUnramified | 0 | 0 | 0 | 0 | 0 | 1 |
