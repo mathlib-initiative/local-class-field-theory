@@ -11564,9 +11564,9 @@ other Mathlib users, not a PR of one of our theorems.*
   ```
   The name follows the neighbour `isUnit_of_sub_one_mem_jacobson_bot` (conclusion, then `of_` and
   the membership hypothesis) and matches the local form's. `CommRing` is what this proof needs
-  (`mem_jacobson_bot` is commutative at the pin). The statement holds in any `Ring` too, by a
-  15-line scratch proof through a `Ring` case of `isUnit_of_sub_one_mem_jacobson_bot`; that would
-  generalise the neighbour as well, so it is left to a separate PR. The local form keeps the
+  (`mem_jacobson_bot` is stated for `CommRing` at the pin). The statement holds in any `Ring` too,
+  by a 15-line scratch proof through a `Ring` case of `isUnit_of_sub_one_mem_jacobson_bot`; that
+  would generalise the neighbour as well, so it is left to a separate PR. The local form keeps the
   repository's name and type, as a corollary in
   `Mathlib/RingTheory/LocalRing/MaximalIdeal/Basic.lean`, in the existing `section CommRing`
   (L93–110), directly after `IsLocalRing.maximalIdeal_le_jacobson` (L97), which it uses (not in
