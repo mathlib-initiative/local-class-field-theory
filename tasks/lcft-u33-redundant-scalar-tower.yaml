@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u33-redundant-scalar-tower
 title: "Upstream readiness (Track C): drop the redundant IsScalarTower K F_U F_V restatements"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-u11-soft-foundations-layers
@@ -106,3 +106,91 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (lcft-u33, 2026-11-02), on main cd61bea; work commit b81a0c4. Result: 10
+  restatements deleted (21 lines): the six listed sites, plus four later occurrences of the same
+  pattern found in step 4. Nine fixed-field towers are kept, each with a measured reason. No new
+  marker of any kind, no new declaration, no blueprint change. Soft 18 (unchanged), strict 0,
+  census 0 = baseline 0. Setup: pristine and edited copies under /tmp/lcft-u33 (never
+  committed), compiled with the toolchain `lean` and the lakefile options
+  (-DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -DrelaxedAutoImplicit=false
+  -Dpp.unicode.fun=true). LEAN_PATH was taken once from `lake env`, so parallel runs never call
+  lake on the shared package checkouts. Unmodified controls of the four modules compiled first
+  (rc 0, no message).
+
+  1. Single-statement ablation on cd61bea (one statement deleted per copy, own file only).
+     Removable (rc 0, no error, no warning):
+     - Foundations/Layers L164 `isGalois_fixedField_of_normal`, L282 `layerIndex_eq_finrank`
+       (the description's L290), L307 `layerIndex_ne_zero` (its L315);
+     - Reciprocity L612-614 `brauerLayerInv_inflationMap`;
+     - InvariantMap/Basic L852 and L855, the statement-level `haveI`s of
+       `exists_galoisUnitsMap_fixedField_inf_eq`;
+     - step 4, the same pattern (`.of_algebraMap_eq fun _ => rfl` right after a
+       `fixedFieldAlgebra`, over the base field of the `inclusion`), all in InvariantMap/Basic:
+       L773, the statement-level `haveI : IsScalarTower F F_U F_V` of
+       `SeparableClosure.quotientCohH2UnitsIso_inflationMap`; L782, the `have` of its proof;
+       L878/L879, `have : IsScalarTower K L N` / `K M N` in the proof of
+       `exists_galoisUnitsMap_fixedField_inf_eq` (`L M N` are `let`s for the fixed fields).
+     Kept, load-bearing (rc 1): every other `.of_algebraMap_eq fun _ => rfl` after a
+     `fixedFieldAlgebra`. Each removal fails with `failed to synthesize IsScalarTower ...`.
+     - `IsScalarTower F_U F_V Kˢᵉᵖ`: Layers `layerMulEquiv` (now L210-211),
+       `layerCoeffUnitsHom` (L256-257), `layerMulEquiv_mk_apply` (L448-449).
+     - `IsScalarTower F_U F_V F_W` (all three structures are local `let`s, TechDebt Part II):
+       Layers `layerCohH2UnitsIso_inf` (statement L472-473, proof L484-485) and
+       `layerCohH2UnitsIso_res` (statement L523-524, proof L534-535); Compatibility
+       `layerInv_inf` (L254-256) and `layerInv_res` (L294-296). The Layers proof-level removals
+       also hit heartbeat timeouts after the synthesis failure.
+     A scan of every declaration that contains `fixedFieldAlgebra` for `IsScalarTower` /
+     `of_algebraMap_eq` finds exactly these nine left on b81a0c4. Other `of_algebraMap_eq`
+     lines (e.g. the `unramifiedCompositum` towers) are not fixed-field towers: out of scope.
+  2. All 10 removals together (b81a0c4): `lake build` green (it rebuilt Layers,
+     InvariantMap.Basic, Compatibility, FormationModule, Reciprocity and the root), 0 warnings
+     on our modules. Statement level (step 2, and the same treatment for L773 under step 4): both
+     statements elaborate. Their types now contain `IsScalarTower.of_algHom` and no
+     `IsScalarTower.of_algebraMap_eq` (before: the reverse), read off the elaborated constants.
+     Every user compiles unchanged, and there are only two: `exists_inflationMap_inf_eq`
+     (InvariantMap/Basic: `obtain` from the field form, `rw` twice with the inflation lemma,
+     `exact`) and `brauerLayerInv_inflationMap` (Reciprocity: `rw
+     [quotientCohH2UnitsIso_inflationMap]`, `exact inv_inf ...`). The proof terms of all seven
+     touched or re-elaborated declarations now contain `of_algHom` and no `of_algebraMap_eq`.
+     If the reviewer reads step 2 as allowing only the two listed `haveI`s, L773 can be restored
+     on its own: its single-statement row above is independent of the others.
+  3. `#print axioms` (plain probe importing the root; theorem bodies checked visible) of the six
+     touched declarations and of the users `exists_inflationMap_inf_eq`, `brauerInvCocone`,
+     `brauer_split_unramified`: [propext, Classical.choice, Quot.sound].
+  4. `#count_heartbeats in` (scratch copies, same session, identical on repeat), before -> after:
+     isGalois_fixedField_of_normal 108,808 -> 100,831; layerIndex_eq_finrank 105,509 -> 97,878;
+     layerIndex_ne_zero 60,411 -> 52,765; quotientCohH2UnitsIso_inflationMap 68,903 -> 55,846;
+     exists_galoisUnitsMap_fixedField_inf_eq 170,916 -> 163,100 (85% -> 82% of the default
+     200,000); brauerLayerInv_inflationMap 73,874 -> 67,224 (measured against the rebuilt
+     InvariantMap.Basic). In Layers each deleted `rfl` tower saved 7.6k-8.0k; the four towers
+     of exists_galoisUnitsMap_fixedField_inf_eq saved 7.8k together. The one user whose text is
+     unchanged, exists_inflationMap_inf_eq, goes 95,845 -> 97,919 (+2,074).
+  5. `\uses` audit: project constants of type + value, pristine vs final copy. Unchanged for
+     isGalois_fixedField_of_normal, layerIndex_eq_finrank, layerIndex_ne_zero and
+     brauerLayerInv_inflationMap. quotientCohH2UnitsIso_inflationMap,
+     exists_galoisUnitsMap_fixedField_inf_eq and exists_inflationMap_inf_eq gain only `_proof_i`
+     auxiliaries. `SeparableClosure.fixedFieldAlgebra._proof_1` is `fixedField_antitone h`, the
+     proof inside the abbrev that instance search unfolds (`fixedFieldAlgebra` was already
+     used). `unitsRepInvariantsEquiv._proof_5 : IsScalarTower K K (AlgebraicClosure K)` and
+     `unitsRepInvariantsEquivFixedField._proof_8 : IsScalarTower K K (SeparableClosure K)` are
+     aux-cache artifacts. Their owner nodes (thm:open-subgroup-fixed-field,
+     thm:units-invariants) are in the transitive `\uses` closure of thm:brauer-split anyway. No
+     edge added; blueprint unchanged.
+  6. Observation for the reviewer (out of scope: not an IsScalarTower line, and this task keeps
+     the proofs otherwise unchanged). I ablated the rest of the touched telescopes on b81a0c4.
+     Every other setup line is load-bearing except seven `SeparableClosure.isGalois_fixedField`
+     haves: InvariantMap/Basic L780-781 (quotientCohH2UnitsIso_inflationMap), L860, L862 and
+     L865 (exists_galoisUnitsMap_fixedField_inf_eq), Reciprocity L609-610
+     (brauerLayerInv_inflationMap). They are removable one at a time, and together per
+     declaration. They were already removable before this change (measured against a pristine
+     build of cd61bea under /tmp), so this change did not make them dead. Cause (traced):
+     Mathlib's instance `IsGalois.of_fixedField_normal_subgroup` supplies `IsGalois K
+     (fixedField ↑U)` for normal `U`, so `SeparableClosure.isGalois_fixedField` restates it for
+     open normal subgroups (lcft-u30 territory). No task file was created for it.
+
+  Gate on b81a0c4 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS
+  (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM
+  SWEEP PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK;
+  0 standard-linter notices on our modules). The commit after it adds only this task file,
+  which the gate does not read. Status: complete.
