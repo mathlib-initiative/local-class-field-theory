@@ -11485,8 +11485,10 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Target.** `Mathlib/GroupTheory/ArchimedeanDensely.lean` (exists at the pin), directly after
   `exists_pow_lt₀` (L33, root namespace). No extra import: `Filter.atTop` is in its closure.
 - **Statement.** The repository's helper in Mathlib form: an `∀ᶠ` statement, with the
-  neighbour's variable names. Mathlib reads `b * a ^ n` as `mul_pow` (`mul_pow_le_nat_floor_pow`),
-  so the repository name `exists_pow_mul_le_one` misreads.
+  neighbour's variable names. Mathlib reads `b * a ^ n` as `mul_pow`, as in
+  `Nat.eventually_mul_pow_lt_factorial_sub` (`∀ᶠ n in atTop, a * c ^ n < (n - d)!`,
+  `Mathlib/Order/Filter/AtTopBot/Finite.lean`), so the repository name `exists_pow_mul_le_one`
+  misreads.
   ```lean
   /-- In a `MulArchimedean` linearly ordered commutative group with zero, if `a < 1`, then
   `b * a ^ n ≤ 1` for all large `n`. -/
@@ -11539,32 +11541,56 @@ other Mathlib users, not a PR of one of our theorems.*
   theorem IsAdicComplete.exists_pow_eq_self [IsAdicComplete I R] (hN : (N : R) ∈ I) {a : R}
       (ha : a ^ N ≡ a [SMOD I]) : ∃ x, x ^ N = x ∧ x ≡ a [SMOD I]
   ```
-  Two companions, one file each. In `Mathlib/RingTheory/AdicCompletion/Basic.lean`, beside
+  Three companions, one file each. In `Mathlib/RingTheory/AdicCompletion/Basic.lean`, beside
   `IsHausdorff.eq_iff_smodEq`, by `rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]`; not beside
   `SModEq.sub_mem`, as `Ideal.mul_top` is not in `SModEq/Basic.lean`'s closure. Mathlib inlines
-  the rewrite `I • ⊤ = I` (`smul_eq_mul, Ideal.mul_top` or a variant) 17 times in 10 files, e.g.
-  in `IsAdicComplete.le_jacobson_bot`.
+  the rewrite `I • ⊤ = I`: `grep -E 'smul_eq_mul, (Ideal\.)?mul_top'` matches 14 lines in 9 files
+  of `Mathlib/`, 5 of them with `SModEq.sub_mem` too (e.g. `IsAdicComplete.le_jacobson_bot`).
   ```lean
   /-- Congruence modulo `I • ⊤` in `R` is congruence modulo the ideal `I`. -/
   theorem Ideal.smodEq_smul_top_iff {x y : R} :
       x ≡ y [SMOD (I • ⊤ : Submodule R R)] ↔ x - y ∈ I
   ```
-  In `Mathlib/RingTheory/LocalRing/MaximalIdeal/Basic.lean`, opening `section CommRing` after
-  `IsLocalRing.notMem_maximalIdeal`, in two lines from it (a ring is needed: in the local semiring
-  `ℕ`, `1 + 2` is not a unit):
+  The unit lemma needs no local ring. In `Mathlib/RingTheory/Jacobson/Ideal.lean`, inside
+  `namespace Ideal` and `section CommRing` (`{R : Type u} [CommRing R]`), directly after
+  `Ideal.mem_jacobson_bot` (L288), whose `y = ↑v⁻¹` case is its proof (5 lines, by
+  `v + m = v * (m * ↑v⁻¹ + 1)`):
+  ```lean
+  /-- A unit plus an element of the Jacobson radical is a unit. -/
+  theorem isUnit_add_of_mem_jacobson_bot {u m : R} (hu : IsUnit u)
+      (hm : m ∈ jacobson (⊥ : Ideal R)) : IsUnit (u + m)
+  ```
+  The name follows the neighbour `isUnit_of_sub_one_mem_jacobson_bot` (conclusion, then `of_` and
+  the membership hypothesis) and matches the local form's. `CommRing` is what this proof needs
+  (`mem_jacobson_bot` is commutative at the pin). The statement holds in any `Ring` too, by a
+  15-line scratch proof through a `Ring` case of `isUnit_of_sub_one_mem_jacobson_bot`; that would
+  generalise the neighbour as well, so it is left to a separate PR. The local form keeps the
+  repository's name and type, as a corollary in
+  `Mathlib/RingTheory/LocalRing/MaximalIdeal/Basic.lean`, in the existing `section CommRing`
+  (L93–110), directly after `IsLocalRing.maximalIdeal_le_jacobson` (L97), which it uses (not in
+  `section CommSemiring`: in the local semiring `ℕ`, `1 + 2` is not a unit):
   ```lean
   /-- In a local ring, a unit plus an element of the maximal ideal is a unit. -/
   theorem isUnit_add_of_mem_maximalIdeal {u m : R} (hu : IsUnit u) (hm : m ∈ maximalIdeal R) :
-      IsUnit (u + m)
+      IsUnit (u + m) :=
+    Ideal.isUnit_add_of_mem_jacobson_bot hu (maximalIdeal_le_jacobson ⊥ hm)
   ```
   Not proposed: `IsLocalRing.pow_sub_pow_mem_pow_succ` is `SModEq.pow_add_one` (any ideal), and
   `isUnit_natCast_mul_pow_sub_one` (the derivative of `X ^ N - X`) is too specific.
 - **Not already in Mathlib.** `exact?` fails on the six repository statements (scratch importing
-  `Teichmuller` and `Henselian`) and on each companion importing only its target; a grep of
-  `Mathlib/RingTheory/` and `Mathlib/LinearAlgebra/SModEq/` finds no `pow_eq_self` lemma. Nearest:
-  `SModEq.pow_pow_add_one`; `Perfection.teichmuller` (`p` prime, `CharP (R ⧸ I) p`, lifts out of
-  the perfection); `HenselianRing.is_henselian` with `IsAdicComplete.henselianRing`;
-  `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`. *Measured, importing only
+  `Teichmuller` and `Henselian`) and on each companion importing only its target, the unit lemma
+  also as `m ∈ Ring.jacobson R` and in its `u = 1` cases `1 + m` and `m + 1`; a grep of
+  `Mathlib/RingTheory/` and `Mathlib/LinearAlgebra/SModEq/` finds no `pow_eq_self` lemma, and one
+  of `Mathlib/` no `isUnit_add_of_mem` name. Nearest: `SModEq.pow_pow_add_one`;
+  `Perfection.teichmuller` (`p` prime, `CharP (R ⧸ I) p`, lifts out of the perfection);
+  `HenselianRing.is_henselian` with `IsAdicComplete.henselianRing`;
+  `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`. For the unit pair, all in the corollary's
+  closure: `Ideal.isUnit_of_sub_one_mem_jacobson_bot` (`Jacobson/Ideal.lean` L282, the `u = 1`
+  case), `Ideal.mem_jacobson_bot` (L288, the proof), `IsLocalRing.maximalIdeal_le_jacobson`
+  (`LocalRing/MaximalIdeal/Basic.lean` L97), and in `LocalRing/Basic.lean`
+  `IsLocalRing.isUnit_one_sub_self_of_mem_nonunits` (L114, the local `u = 1` case up to sign) and
+  `IsLocalRing.isUnit_or_isUnit_of_isUnit_add` (L43); `IsOpenUnits.of_isAdic` re-derives the
+  `u = 1` case inline from `mem_jacobson_bot`. *Measured, importing only
   `Mathlib.RingTheory.Henselian`:* `eq_of_pow_eq_self_of_sub_mem` collapses to a 3-line term over
   `eq_of_eval_eq_zero_of_not_isUnit_sub` (dropping `[IsDomain R]`), and
   `exists_pow_eq_self_sub_mem_of_isAdicComplete` to 5 lines over `HenselianRing.is_henselian`, for
@@ -11579,8 +11605,12 @@ other Mathlib users, not a PR of one of our theorems.*
   `3be5401`, a scratch importing only `Mathlib.RingTheory.Teichmuller` compiles both statements
   with proofs (existence 14 lines, `a ^ N ^ k` through `AdicCompletion.isAdicCauchy_iff`,
   `IsPrecomplete.prec'` and `IsHausdorff.eq_iff_smodEq`; uniqueness 9), with no warning and the
-  three standard axioms; each companion compiles importing only its target. Dependency probe: the
-  six repository proofs use only Mathlib and each other.
+  three standard axioms; each companion compiles importing only its target (the corollary with
+  the Jacobson lemma restated in front). Verbatim copies of `Jacobson/Ideal.lean` and
+  `LocalRing/MaximalIdeal/Basic.lean` with the unit pair inserted where stated (the second with the
+  Jacobson lemma prepended) compile with Mathlib's own `leanOptions`, with no warning and the three
+  standard axioms, and the corollary's type is the repository declaration's (`rfl`). Dependency
+  probe: the six repository proofs use only Mathlib and each other.
 - **Retires here.** From `Unramified.Basic`:
   `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (its caller
   `LocalField.exists_pow_eq_self_sub_mem` uses `IsAdicComplete.exists_pow_eq_self` and
@@ -11591,18 +11621,20 @@ other Mathlib users, not a PR of one of our theorems.*
   `IsHausdorff.eq_of_pow_eq_self` after the two-line `IsAdicComplete 𝓂[L] 𝒪[L]` idiom or
   lcft-u32's lemma), `Ideal.smodEq_pow_smul_top_iff` (its three rewrites in `UnitsCohomology.Basic`
   / `LocalField.exists_forall_sub_mem_unitsFiltration` take the companion unchanged) and
-  `IsLocalRing.isUnit_add_of_mem_maximalIdeal` (same name and signature; its uses are unchanged).
+  `IsLocalRing.isUnit_add_of_mem_maximalIdeal` (by the corollary, of the same name and type: its
+  five uses are unchanged).
   `IsLocalRing.isUnit_natCast_mul_pow_sub_one` stays, for `LocalField.nodup_roots_X_pow_sub_X`.
   Scratch copies of `exists_pow_eq_self_sub_mem`, `frobenius_apply_of_pow_eq_self` and all of
   `UnitsCohomology/Basic.lean` compile so, statements unchanged. Import cost (measured):
   `Teichmuller` adds `Perfection`, `CharP.Pi`, `CharP.Subring` and `SModEq.Pow` to the repository's
   closure, and with `CharP.subring` the instance `CharP 𝒪[K] p`, which fails to synthesize today,
   succeeds: an instance-path change like `Field.henselian`'s, to measure on the elaborated terms
-  when the import is added. Placing the pair in `AdicCompletion/Basic.lean` with a new
+  when the import is added. Placing the Teichmüller pair in `AdicCompletion/Basic.lean` with a new
   `import Mathlib.LinearAlgebra.SModEq.Pow` (no instances) would avoid it.
 - **Depends on / blocks.** No build dependency on M9 (measured; see M9). Order: the
   `Ideal.smodEq_smul_top_iff` companion first (optional; all proofs here were verified without
-  it), then M9, then M6.
+  it), then M9, then M6. The unit pair is independent of all three (one PR; the corollary needs
+  the Jacobson lemma).
 - **Status.** Not opened.
 
 ### Repo-internal follow-up (not Mathlib): one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36 review)*
