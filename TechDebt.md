@@ -1252,10 +1252,27 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     compile the general form.
 - **A general `chainsMap f` lemma rewrites at `f = MonoidHom.id G` by `rw`, not by `simp`.**
   - Measured on `chainsMap_add`: `rw` and the bare term close the identity goal. `simp only`
-    makes no progress there: the goal's `+` is on `A ⟶ B`, the lemma's on `A ⟶ res f B`.
-  - Mathlib's `chainsMap_id_comp` restates `chainsMap_comp` at the identity in the same way.
+    and `simp` make no progress there: the goal's `+` is on `A ⟶ B`, the lemma's on
+    `A ⟶ res f B`. `@[simp] chainsMap_zero` does fire at the identity, so the gap is `+`'s.
+  - `chainsMap_id_comp` is *not* a precedent for an identity form (corrected at the lcft-u41
+    revision 3 review; this bullet first said "in the same way"). `chainsMap_comp`'s left side
+    is `chainsMap (g.comp f) (φ ≫ (resFunctor f).map ψ)`, which neither `rw` nor `simp only`
+    finds in `chainsMap (MonoidHom.id G) (φ ≫ ψ)`; only the explicit term applies. So the
+    identity form serves `rw` users there, and would serve only `simp` users here.
   - In an instance field, give `f`: `map_add := chainsMap_add (MonoidHom.id G) _ _` elaborates,
-    while `chainsMap_add _ _ _` times out at `whnf`.
+    while `chainsMap_add _ _ _` hits the 200000-heartbeat limit (phase: next bullet).
+- **Quote a deterministic timeout by its limit, not by its phase.** The same
+  `chainsMap_add _ _ _` field times out "at `whnf`" in a plain scratch and "at `isDefEq`" in a
+  `module` scratch with `@[expose] public section`, the target's own shape (both measured,
+  lcft-u41 revision 3). The worker's entry said only "hits the 200000-heartbeat limit", which
+  holds for both; the reviewer's "at `whnf`" held only for the plain file.
+- **Read a neighbour's attributes as well as its generality.** `chainsMap_zero` is `@[simp]`,
+  and so are Mathlib's `_add` lemmas for homology maps (`HomologicalComplex.homologyMap_add`,
+  `ShortComplex.cyclesMap_add`, `ShortComplex.opcyclesMap_add`; `#check`ed in
+  `CategoryTheory`). Two reviews measured M13's twin lemma for generality, and neither asked
+  about `@[simp]`. Measured afterwards: `@[simp] chainsMap_add` passes `#lint only simpNF` and
+  fires for general `f` (not at the identity, as above). Decide the attribute in the entry, or
+  say why not.
 
 ### Scaffolding: sorry-valued data must be *pinned*
 
@@ -12265,6 +12282,114 @@ sibling directories under `Homological/`, not one directory.
 - Stop your own gate by its process group, never by pattern: an agent's argv holds its prompt.
 - Re-learnt, not new: Part II's `value? (allowOpaque := true)` bullet (*Auditing a node's
   `\uses{}`*) covers `value!` too, which panics on a theorem without the flag.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
+17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
+### 2026-11-02 — task lcft-u41-proposals-group-cohomology, revision 3 (re-review of `02c9889`; verdict approve)
+
+*Placement.* Directly below this task's two earlier entries and above the rule that closes
+Part III, so the branch keeps a single insertion there. `origin/main` read `4a3f242` at the
+start of this review and `43bcafb` at the end (lcft-u17, fast-forwarded onto `4a3f242`); local
+`main` was `43bcafb` throughout, and the merge-base is still `b65f9a6`. `git merge-tree` of the
+branch and of the ledger commit onto `43bcafb` is clean, and the `### M4` to `### M5` region is
+byte-identical in the merged tree. lcft-u17 changes only `exists_isSplittingField_finrank_eq`
+(`Unramified/MaximalUnramified.lean`), which no Part IV entry of this task cites.
+
+**Scope.** `15a0a83..02c9889`: two worker commits on top of the second review's ledger commit.
+- `f9b9359` edits `TechDebt.md` Part IV inside M13 only (+24/−9): the Target's full path, the
+  twin lemma at Mathlib generality, the instance field, the measured reason for dropping an
+  identity restatement, and the lemma's *Not already in Mathlib* check.
+- `02c9889` appends a "Revision 3" section to the task notes; `status:` stays `complete`.
+
+No Lean, blueprint, dashboard, baseline, script, mirror or Part I–III change; no PR, no push.
+In the region every line has at most 100 characters (counted in characters), the 12 fences
+balance, one blank line precedes `### M5`, and all four **Status** lines read "Not opened".
+
+**Gate.** Re-run in full on `02c9889`, started with `setsid` (PGID 835419, never stopped) and
+finished at 10:38: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. 105 `warning:` lines: 103 in `CFT/`, plus lake's two "mathlib:
+  repository has local changes".
+- Census 0 ≤ baseline 0. Dashboard fresh (22 modules, 0 sorries, strict 0); `git status` clean
+  after regeneration. Aggregator OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.** Scratches in `/tmp/lcft-u41-rr3` (not committed), the toolchain's
+`lean` run directly with a captured `LEAN_PATH`, under Mathlib's options unless "repo" is said.
+- *The required fix.* In a copy of the homology file's L40–47 context, `chainsMap_add`
+  elaborates with `ext : 3; simp [Rep.add_hom]`. `#check` shows the binders
+  `(f : G →* H) (φ ψ : A ⟶ res f B)` explicit; axioms `propext`, `Classical.choice`,
+  `Quot.sound`. Bare `simp` leaves `lsingle (⇑f ∘ g) ∘ₗ (Hom.hom (φ + ψ)).toLinearMap = …`,
+  so `Rep.add_hom` is needed.
+- *The instance field.* `map_add := chainsMap_add (MonoidHom.id G) _ _` elaborates, and
+  `#synth` finds the instance. `chainsMap_add _ _ _` hits 200000 heartbeats after 10 s: Lean
+  says "at `whnf`" in a plain file and "at `isDefEq`" in the worker's `module` file (both
+  reproduced). The entry quotes only the limit, which is right for both.
+- *Identity restatement dropped.* At `MonoidHom.id G`: `rw [chainsMap_add]` and the bare term
+  close the goal; `simp only [chainsMap_add]` and `simp [chainsMap_add]` make no progress.
+  `rw [chainsMap_comp]` and `simp only [chainsMap_comp]` both fail on
+  `chainsMap (MonoidHom.id G) (φ ≫ ψ)`, and only the term
+  `chainsMap_comp (MonoidHom.id G) (MonoidHom.id G) _ _` closes it. `chainsMap_zero` fires
+  there under both `rw` and `simp only`. So the entry's reason holds.
+- *The follow-up.* In `TateCohomology/Basic.lean`'s own context (L58 `variable`, L60 `open`),
+  Mathlib's proof of `tateComplex.map_add` fails without its flag (the final `simp` makes no
+  progress), so the flag is load-bearing today. The entry's branch
+  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i` closes it with no
+  flag; axioms clean.
+- *Not already in Mathlib.* No `chainsMap_add` or `cochainsMap_add` in `Mathlib/`, `Archive/`,
+  `Counterexamples/` or `MathlibTest/`, and no name ending in `_id_add` (grep). `exact?` fails
+  on the general and on the identity statement, in a scratch importing only the homology target.
+- *Verified.* A python script extracts M13's three `lean` blocks from the committed entry and
+  places each, verbatim, inside a copy of its file's `universe`, `open` and `variable` lines
+  (cohomology L33–39, L251, L518; homology L40–47, L251, L815) in a `module` scratch with
+  `@[expose] public section`. Exit 0 and no output beyond the probes, under both option sets.
+  `#synth` finds the three new instances. `Functor.preservesZeroMorphisms_of_additive` is an
+  `instance` (priority 100) and rebuilds both flagged instances. The bare `where` fails (aesop).
+- *Citations.* Homology L46–47, L72, L108, L826, L840–842; cohomology L529, L534, L543; Tate
+  L120. All as cited.
+
+**Findings (none blocking).**
+- The worker's two corrections to the second review's Part II bullet are both right (measured
+  above). Part II now withdraws the `chainsMap_id_comp` precedent and quotes the timeout by its
+  limit.
+- `@[simp]`, which neither earlier review raised. `chainsMap_zero` and Mathlib's
+  `HomologicalComplex.homologyMap_add`, `ShortComplex.cyclesMap_add` and
+  `ShortComplex.opcyclesMap_add` are `@[simp]`, and `@[simp] chainsMap_add` passes `#lint only
+  simpNF` and fires for general `f`. The entry neither adds nor declines the attribute. That is
+  left to PR time: it changes no measured claim (the identity-case `simp` gap stays), and the
+  PR opens only on operator approval. Recorded as a Part II lesson.
+- The task notes put the Tate file's `variable` and `open` at L39 and L41; they are at L58 and
+  L60. This is in the notes only: the entry cites L120, which is right.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement correct, at Mathlib generality, and every
+  claim about it measured): PASS. The twin lemma is general in `f`, like its neighbour.
+- Stack: PASS (n/a; no Lean change). Copying: PASS (the repository's own proofs and Mathlib
+  API; `tateComplex.map_add` is cited as upstream Mathlib, not copied).
+- Genuineness: PASS (n/a). No repository proof changed; the scratch proofs are complete and
+  axiom-clean.
+- Quality: PASS (template shape, placement, concision; the twin's Target now gives its full
+  path). Nit, not sent back: *Not already in Mathlib* cites `TateCohomology/Basic.lean` by its
+  short path.
+- Task protocol: PASS (M13 and the task notes only, as the second review scoped it).
+- Debt ledger: updated and committed (this entry; Part II, *Writing a Part IV entry*: one bullet
+  corrected, two added).
+
+**Mirror.** Not edited: the branch changes no count, and `main`'s mirror is newer.
+- The branch's `SUMMARY.md` (strict 0; soft 17 in 7 files) is byte-identical after
+  regeneration.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 17 soft
+  sites under 12 keys. No site is unannotated, no key is orphaned, there is no strict site; 3
+  `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since `9e25e90e9` (mtime 2026-10-30 09:37).
+
+**Lessons** (folded into Part II, *Writing a Part IV entry*).
+- Quote a deterministic timeout by its limit: the phase Lean names depends on the file kind.
+- An `_id_` neighbour is a precedent only if the general lemma fails at the identity in the same
+  way. Measure `rw` and `simp` separately before citing one.
+- Read a neighbour's attributes as well as its generality.
 
 **Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
 17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
