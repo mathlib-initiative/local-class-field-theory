@@ -36,26 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-01 by the reviewer at the lcft-u14-soft-invariant-map-unramified review,
-of `f18cfc0`. `origin/main...HEAD` is `cd61bea..f18cfc0`: the work commit `bfb68e0` (on
-`3be5401`: the proof of `groupCohomology.map_id_zsmul_apply` in `InvariantMap/Unramified.lean`,
-its `annotations.json` key deleted, `SUMMARY.md` regenerated), the worker's merge of
-`main@cd61bea` (lcft-u11) at `c6af4d1` (the only conflict, `SUMMARY.md`, resolved by
-regenerating it), and the task-note commits `4548d93` and `f18cfc0` (`status: complete`). No
-statement, blueprint, baseline or script change. The reviewer re-ran the full gate on `f18cfc0`
-(`LOCAL-CFT GATE PASS`, exit 0; 5168 jobs; all 103 build warnings in `CFT/`; `AXIOM SWEEP PASS —
-924 project decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard:
-byte-identical to the committed one. **Census 0, baseline 0** (sorry-free since lcft-96). Soft
-18 → 17; strict 0. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `f18cfc0`: 17 soft sites under 12 keys, no unannotated site, no orphan
-key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below was re-checked
-against the regenerated `SUMMARY.md`; modules scanned: 22. This review records the lcft-u14
-retirement with its reviewer-reproduced seam rows (the paragraph after the re-classification
-lists, the open-items list, Part II), the CFT_clean instance that made the lcft-u0 "add an
-`Additive` instance" step unnecessary (for lcft-u41's M13), and a seamcheck blind spot: it
-never checks the top-level `value : type` judgement (Part II, *Soft debt*, the lcft-u14 bullet).
-CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30
-09:37); its marker classes are the ones mirrored here. Unscanned items are unchanged.*
+*Last synced: 2026-11-02 by the reviewer at the lcft-u13 revision 1 post-merge re-review, of
+`72267ee`. `origin/main...HEAD` is `4ecc80b..72267ee`: the approved branch `6b8b237` (lcft-u13
+`bae8064` and `45ccece`, and the lcft-u13 reviewer's ledger commit), the worker's merge of
+`main@4ecc80b` (lcft-u11, lcft-u20, lcft-u14 and lcft-u31) at `4a05e90`, and the notes commit
+`72267ee`. This header replaces the worker's merge-time re-sync (marked "to be re-verified by the
+reviewer"; every figure in it checked out), which had replaced two reviewer syncs. What each of
+those reviews records stays below: the lcft-u14 review of `f18cfc0` (the lcft-u11 and lcft-u14
+retirements with their seam rows, the CFT_clean `Additive` instance for lcft-u41's M13, the
+seamcheck blind spot of the top-level judgement) and the lcft-u13 review of `45ccece` (the
+retirement, the `-implicitDefEqProofs` cure, the `assume` what-if, three more project-definition
+seams, the landed Part IV follow-up and lcft-u13's item 3 for lcft-u15). The reviewer re-ran the
+full gate on `72267ee` (`LOCAL-CFT GATE PASS`; 5168 jobs; all 103 build warnings in `CFT/`;
+`AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx`; 0 own-module notices) and
+regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96).
+Soft 17 → 16 vs `main@4ecc80b` (InvariantMap.Order 5 → 4; on the branch 19 − 3 for lcft-u11's
+two and lcft-u14's one); strict 0. The site↔key audit (the generator's `RE_CHANGE` +
+`nearest_decl` + `load_annotations`) on `72267ee`: 16 soft sites under 11 keys, no unannotated
+site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site. Every row below
+was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. CFT_clean's ledger is
+unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes
+are the ones mirrored here. Unscanned items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -68,7 +69,7 @@ CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam (`implicit_reducible` / `local instance` / `local irreducible`) | 0 | 0 | — | 0 |
 | **total (strict)** | **0** | **0** | — | 0 |
-| change / convert *(soft)* | 17 | 7 | InvariantMap.Order 5 · UnitsCohomology.Basic 5 · Foundations.Layers 1 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
+| change / convert *(soft)* | 16 | 7 | InvariantMap.Order 4 · UnitsCohomology.Basic 5 · Foundations.Layers 1 · GroupCohomology.Galois 2 · Unramified.Basic 2 · Foundations.Basic 1 · Unramified.MaximalUnramified 1 | 4 sites under 3 keys (idiomatic `convert` closers, InvariantMap.Order) |
 
 **Re-classified at the lcft-u0 review (`cabbed4`).** The Track A tasks (lcft-u10..u17) retire a
 soft site only through a named lemma, and treat a term that typechecks only because unification
@@ -88,7 +89,9 @@ re-reads the recorded replacements in the list below accordingly:
 - *Genuine named-lemma replacements (6 sites under 6 keys):* `moduleFinite_integer` (lcft-u10),
   `layerIndex_eq_finrank` and `isDiscrete_unitsRep` (lcft-u11; the second stays not requested until
   `MulAction.stabilizer_units_eq` makes it shorter), `exists_tateTrivial_unitsSubgroup` (lcft-u13,
-  through `Subrepresentation.subquotient_apply_mk`),
+  through `Subrepresentation.subquotient_apply_mk`; **retired** in `bae8064`, but only with
+  `simp -implicitDefEqProofs only`: the recorded plain `simp only` measured as a relocation, see
+  the lcft-u13 item below),
   `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` (lcft-u16),
   `exists_isSplittingField_finrank_eq` (lcft-u17).
 - *Retired at lcft-u15 (`3c971ec`; reviewer-measured at `9eed5f2`):* the two
@@ -153,18 +156,19 @@ worker's rows and the lcft-u0 revision 1 before-row exactly.
   `TateCohomology.groupCohomologyFunctor_additive` is already the `Additive` instance the route
   needs (Part II, *Soft debt*, the lcft-u14 bullet).
 
-**Open debt items (`module::marker::decl`):** strict: none. Soft: twelve sites under ten keys
-(seventeen under twelve until lcft-u15, eighteen under thirteen until lcft-u14, twenty under
-fifteen until lcft-u11), all annotated in `dashboard/annotations.json`. At
-`b06a82d` the reviewer checked every key against the live marker: no site is unannotated and no
-key is orphaned. The lcft-72 worker re-ran the same
-audit on the merged trees of `main@0123037` and `main@5686b7f`, and the reviewer re-ran it
-independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1` and `ff2b416`
-(lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
+**Open debt items (`module::marker::decl`):** strict: none. Soft: eleven sites under nine keys
+(sixteen under eleven until lcft-u15, seventeen under twelve until lcft-u13, eighteen under
+thirteen until lcft-u14, twenty under fifteen until lcft-u11), all annotated in
+`dashboard/annotations.json`. At `b06a82d` the reviewer
+checked every key against the live marker: no site is unannotated and no key is orphaned. The
+lcft-72 worker re-ran the same audit on the merged trees of `main@0123037` and `main@5686b7f`,
+and the reviewer re-ran it independently on `19be492`, `709d3a1`, `7b44d1c` (lcft-80), `c2983f1`
+and `ff2b416` (lcft-90), `bc942a0` and `814fbcc` (lcft-94), `dfa57af` and `4c7a877` (lcft-95),
 `43f5195` and `c8e4ca8` (lcft-96), `cabbed4` (lcft-u0), `8ccb064` (lcft-u0 revision 1),
-`0a06af7` (lcft-u11), `f18cfc0` (lcft-u14) and `9eed5f2` (lcft-u15). All runs got the same
-result. The most recently retired items (lcft-u15, lcft-u14, lcft-u11, lcft-93, lcft-72,
-lcft-91) are listed first:
+`0a06af7` (lcft-u11), `45ccece` (lcft-u13), `f18cfc0` (lcft-u14), `72267ee` (lcft-u13
+revision 1, the merged tree of `main@4ecc80b`, which the lcft-u13 worker audited first) and
+`9eed5f2` (lcft-u15). All runs got the same result. The most recently retired items (lcft-u15,
+lcft-u13, lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-u15, `3c971ec`; reviewer-measured at `9eed5f2`):*
   `LocalClassFieldTheory.UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso`
   (3 sites, lcft-35) and `…::IsUnramified.norm_units_surjective` (2 sites, lcft-37). Retired by
@@ -187,6 +191,25 @@ lcft-91) are listed first:
   `norm_units_surjective` 26 → 4. What is left is `Rep.ofMulDistribMulAction` (Mathlib's carrier,
   in the base of every row of the module) and, in `norm_units_surjective`, three more base
   constants; none is a constant the `change`s unfolded. Both keys deleted.
+- *Retired (lcft-u13 `bae8064`; reviewer-confirmed at `45ccece`):*
+  `LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` (1 site,
+  lcft-52). The `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` after
+  `Submodule.linearMap_qext`, in the `Rep.mkIso` compatibility, is now
+  `simp -implicitDefEqProofs only [LinearMap.comp_apply, Submodule.mkQ_apply,
+  Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+  Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk,
+  TateCohomology.indRep_apply, Representation.trivial_apply]`, with a one-line comment on the
+  option. The new `@[simp] theorem Subrepresentation.subquotient_apply_mk … := rfl` sits beside
+  `subquotient` (the Part IV follow-up, now landed). The reviewer reproduced the minimised rows:
+  58 needs before, `Subrepresentation.subquotient` among them; 28 after, a subset, without it.
+  The two constants of the `change`'s own set that stay (`Submodule.subtype`,
+  `LinearMap.codRestrict`) are carried by the definition of `F`, a step the edit does not touch
+  (what-if runs, Part II). The recorded plain `simp only` (the `1ec9460` fix, rated a genuine
+  named-lemma replacement at lcft-u0) gives the `change`'s row exactly: every `:= rfl` theorem
+  is `@[defeq]` on this toolchain, so `simp` emits no proof and the goal is replaced through the
+  same cast. Key deleted; soft 20 → 19 on `bae8064` (17 → 16 on the merge of `main@4ecc80b`).
+  Lessons: Part II, *Soft debt*, the bullets *A `simp only` of `:= rfl` lemmas is a `change` in
+  disguise* and *A constant of the site's set that stays in the after-row*; the log entries.
 - *Retired (lcft-u14 `bfb68e0`; reviewer-confirmed at `f18cfc0`):*
   `LocalClassFieldTheory.InvariantMap.Unramified::change::_root_.groupCohomology.map_id_zsmul_apply`
   (1 site). The annotation key is deleted; soft 18 → 17 on the merged branch (20 → 19 on
@@ -408,11 +431,13 @@ The `InvariantMap.Order` items come from lcft-52 (after the `1ec9460` revision):
   the lcft-72 revision-2 review.* The keys were written at the first lcft-52 review (`118e2a5`),
   when these declarations still mixed `change` and `convert`. `1ec9460` retired the `change`s,
   but the keys kept the `change` marker, so they matched no live site.
-- `LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` (one):
+- *Retired at lcft-u13 (`bae8064`):*
+  `LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup` (one):
   `change ψ ((F s).toRepresentation σ x) τ = ψ x (σ⁻¹ * τ)` in the `Rep.mkIso` compatibility.
-  The reviewer has a verified replacement: a `rfl` `hsq` for `Subrepresentation.subquotient` on
-  `Submodule.Quotient.mk`, then one `simp only` chain. The exact text is in `annotations.json`
-  and in Part II.
+  The `hsq` + plain `simp only` replacement recorded here compiled, but it was a relocation
+  (measured at lcft-u13). The retirement uses `Subrepresentation.subquotient_apply_mk` and
+  `simp -implicitDefEqProofs only` (first item of the list above). The module's only soft sites
+  now are the four idiomatic `convert` closers.
 
 - `LocalClassFieldTheory.InvariantMap.Order::change::natCard_H2_units_of_isCyclic` (lcft-54,
   `9e394be`; one site). In `hH1`, `change Nat.card (tateCohomology A ((1 : ℕ) : ℤ)) = 1` restates
@@ -1049,7 +1074,12 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
 4. The reviewer reads CFT_clean's `TechDebt.md` for the technique when a debt resembles one solved
    there, records any *new* debt this contribution introduces (with its reason, in
    `annotations.json` and — if it taught us something — Part II), and appends a dated Part III log
-   entry. Dashboard and this file move **with** the contribution, never after.
+   entry. Dashboard and this file move **with** the contribution, never after. Cite a Part II
+   bullet by its bold title, never by position ("the previous bullet", "the first two after
+   …"): a merge interleaves both sides' bullets and silently re-points a positional reference
+   (lcft-u13 revision 1). After a worker resolves conflicts here, re-read every positional
+   reference in the merged hunks; a line-multiset check proves no line was lost, not that a
+   reference still points where it did.
 
 ---
 
@@ -1360,6 +1390,55 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   it has `Rep.norm`, `Representation.norm` and `Rep.applyAsHom`, the maps the `change`s restate.
   A root-cause lemma aimed at the wrapper would have missed. Read the row first, then look for the
   `_apply` lemma of the constant it names.
+- **A `simp only` of `:= rfl` lemmas is a `change` in disguise; `simp -implicitDefEqProofs only`
+  is not (lcft-u13, measured; reviewer-reproduced at `45ccece`).**
+  - *Mechanism (Lean v4.35 source).* Every theorem whose body is written `:= rfl` is tagged
+    `@[defeq]` (`Elab/MutualDef.lean`, `view.markDefEq`). The tag is validated by
+    `validateDefEqAttr` at `.default`/`.all` only (`DefEqAttrib.lean`). So
+    `Subrepresentation.subquotient_apply_mk` is `@[defeq]` (`#print` shows it), although its
+    sides are not defeq at `.implicit`: `subquotient` is semireducible. With simp's default
+    `implicitDefEqProofs := true`, a rewrite by a `@[defeq]` lemma emits no proof
+    (`Simp/Rewrite.lean`, `useImplicitDefEqProof`). When every lemma of a call is `@[defeq]`,
+    the call is definitional and replaces the goal through the same `id` cast as a `change`.
+  - *Measured at `exists_tateTrivial_unitsSubgroup`* (minimised rows, `captured`, `default-ok`):
+    the `change` gives 58 needs. The recorded plain `simp only` of nine `@[defeq]` lemmas gives
+    the same 58, in the same order, `Subrepresentation.subquotient` included. With
+    `simp -implicitDefEqProofs only [same list]` the row has 28 needs, a subset, without
+    `subquotient`. The option makes simp put each lemma's proof into the term (`Eq.mpr (id h) b`,
+    `h` built from the nine lemma applications). Each defeq then sits in its own lemma's `rfl`,
+    beside its definition, which is the bar for a retirement.
+  - *The spelling of the lemma is not the fix.* The lcft-u13 worker measured the lemma proved
+    `by rfl` (no tag) with plain `simp only`: 55 needs. Only `subquotient`,
+    `Representation.quotient` and `Submodule.mapQ` leave the row, because Mathlib's `@[defeq]`
+    lemmas in the chain (`quotEquivOfEq_mk`, `quotKerEquivOfSurjective_apply_mk`, `mkQ_apply`, …)
+    still enter as casts. The option covers every lemma of the call, and it still does if
+    lean4#13557 lands (CFT_clean M43: no auto-tag on `:= rfl`).
+  - `dsimp` is definitional by construction. So a `dsimp`/`dsimp only` replacement of a `change`
+    that crosses a definition at default transparency is always a relocation. `rw [foo_apply]`
+    is not affected: `rw` always puts `foo_apply` into the term.
+  - To check a tag, use `Lean.defeqAttr.hasTag env n`, or `#print`. `:= (rfl)`, `by rfl` and
+    `Eq.refl _` get no tag (CFT_clean Part II, *`@[defeq]` vs `@[backward_defeq]`*).
+  - A scan of every constant's value (`getUsedConstants`) cannot see a `@[defeq]` lemma that
+    `simp`/`dsimp` used with implicit proofs. So the scan under-reports a simp lemma's users.
+  - The option is Mathlib's: 5 uses at the pin, and `NumberTheory/Padics/HeightOneSpectrum.lean`
+    L272 has the same `simp -implicitDefEqProofs only […]` form. It is not scanned and is not
+    debt, because it makes the stored term name its lemmas. Comment it at the site, as lcft-u13
+    did. CFT_clean's ledger does not have this trap yet.
+  - **Next time:** a Track A retirement through `simp`/`dsimp` with `rfl` lemmas needs the
+    after-row like any other. If the row still holds the constant, add `-implicitDefEqProofs`
+    and re-measure before keeping the site.
+- **A constant of the site's set that stays in the after-row: locate its carrier with an
+  `assume` what-if (lcft-u13 review).** A minimised row is the union over the whole proof, so a
+  constant that the site shares with another step stays after an honest retirement. To tell
+  "moved" from "shared", probe the after-tree again with
+  `seamprobe.probe(module, [decl], assume)`, where `assume` is the after-row minus that one
+  constant. The row's `err` then names the first application that still fails, i.e. the step
+  that needs the constant. Read only `err`: the `needs` of such a run still lists the assumed
+  constants. At `exists_tateTrivial_unitsSubgroup`, withholding `Submodule.subtype` fails at
+  `hx : x ∈ Submodule.comap V.toSubmodule.subtype … ≠ Additive.toMul ↑x ∈ S s`, and withholding
+  `LinearMap.codRestrict` fails at `fun σ x hx => hSσ s σ ↑x hx`. Both are the field of the
+  definition of `F`, which the edit does not touch, so the crossing at the site is gone, not
+  moved. Cost: 91 s per run there.
 - **A named lemma at the site is necessary, not sufficient: the row must lose the constant
   (lcft-u11; the reviewer reproduced every row below).** In `isGalois_fixedField_of_normal`,
   `change x = τ (τ⁻¹ x)` unfolded `τ'.1 = ((fixingSubgroupEquiv F_U).symm τ).1` back to `τ`.
@@ -1465,6 +1544,18 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     trace decides nothing. `addValFun_div` (`LocalField.addValFun`) and
     `ramificationIdx_mul_inertiaDeg` (`LocalField.ramificationIdx`, `LocalField.inertiaDeg`) are
     unminimised superset rows, so a present constant is not settled.
+  - `LocalField.exists_tateTrivial_unitsSubgroup` (`InvariantMap/Order.lean`; lcft-u13 review,
+    `45ccece`): minimised and captured, before and after the lcft-u13 edit. It needs three
+    plain `def`s of its own module: `LocalField.normalBasisLattice` (L79),
+    `LocalField.NormalBasisLatticeBound` (L96) and `LocalField.normalBasisUnits` (L366). A
+    what-if that withholds all three (the bullet *A constant of the site's set that stays in
+    the after-row*, above) fails first at `hSanti` (L548–549). There `hu : x ∈ S t` is
+    passed where `normalBasisLattice_antitone` wants
+    `↑↑x - 1 ∈ normalBasisLattice K L ϖ (N + t)`. The cure is `mem_normalBasisUnits.1 hu`, the
+    `Iff.rfl` lemma at L372. The other carriers were not located. The row's own err head is a
+    different crossing: the statement's `Additive.ofMul u ∈ V` (`SetLike.instMembership` at the
+    carrier `↑(integerUnitsRep K L)` against `Additive 𝒪[L]ˣ`). Not filed; lcft-u35 rewrites a
+    different step of this proof (`hopen`).
   The cure, where one is wanted, is the definition's equation lemma (`rw [inertiaDeg]`) or a
   `_def`/`_eq` lemma beside the definition, the same bar as for soft sites. **Where the
   difficulty lies:** no census exists. Seamcheck needs an "ours" set for this repo's modules (or a
@@ -1719,6 +1810,12 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   matches it syntactically. The general lemma is stated at `Representation.quotient` and has to
   unify through instances. Next time, write `Subrepresentation.subquotient_apply_mk` (`rfl`)
   in `GroupCohomology/Filtration.lean` next to `subquotient`, and the `hsq` goes away.
+  **Landed at lcft-u13 (`bae8064`), with one correction.** The lemma is in place and `hsq` was
+  never added. The plain `simp only` above compiles but is *not* a retirement on this
+  toolchain. All nine lemmas are `@[defeq]`, so the call emits no proof and leaves the `change`'s
+  cast in the term: its minimised row is the `change`'s (58 needs, `subquotient` in). The landed
+  form is `simp -implicitDefEqProofs only [same list]` (28 needs, `subquotient` out). See
+  *Soft debt*, the bullet on `simp only` of `:= rfl` lemmas.
 - **`convert h using 1` followed by `ring`/`linear_combination` is not worth retiring.** Here the
   goal and `h` differ only by a ring identity inside `∈ lattice`. The alternatives (a separate
   `have : a = b := by ring` plus `rw`, or `(congrArg (· ∈ _) …).mpr`) are longer and no more
@@ -12143,6 +12240,249 @@ the three findings plus their cascade (`#lint`: 3 errors → 0). **Net delta vs 
 strict 0 → 0, soft 20 → 20 (17 → 17 on the merged tree). **Frontier:** 0 → 0 (sorry-free).
 `annotations.json`: unchanged (no key added, deleted or re-noted).
 
+### 2026-11-01 — task lcft-u13-soft-invariant-map-order (review of `45ccece`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `3be5401..45ccece`, two commits:
+- `bae8064`: Lean and dashboard;
+- `45ccece`: the task notes, status complete.
+
+5 files, +143/−10:
+- `GroupCohomology/Filtration.lean`, +8: the new lemma;
+- `InvariantMap/Order.lean`, +5/−1: the site;
+- `dashboard/SUMMARY.md`: soft 20 → 19, `InvariantMap.Order` 5 → 4;
+- `dashboard/annotations.json`, −5: the site's key;
+- the task file: notes and status; the description is unchanged.
+
+No blueprint, baseline, script or ledger file changes. No statement changes: the hunk in
+`exists_tateTrivial_unitsSubgroup` is inside the `Rep.mkIso` compatibility proof.
+
+**Gate.** Re-run in full on `45ccece`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the two other `warning:` lines
+  are lake's "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees; `SUMMARY.md` is byte-identical after
+  regeneration. The aggregator is OK.
+- `AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx` (924 at `8ccb064`, plus the new
+  lemma). Anchoring and naming OK; 0 own-module notices.
+
+**Measured.** One Lean job at a time, after the gate. The after-rows were taken on the worktree.
+The other variants were taken on a scratch copy of the worktree with its `.lake/build`
+(`/tmp/u13rev/tree`): `Order.lean` swapped, then
+`lake build LocalClassFieldTheory.InvariantMap.Order`, 8 s each. All rows are minimised probes
+(CFT_clean `seamprobe.probe`), with the full `needs`, `captured` and `default` printed.
+
+| `exists_tateTrivial_unitsSubgroup`, the site as | row | needs | `subquotient` |
+|---|---|---:|---|
+| `change` (`main@3be5401`) | FAIL, captured, default-ok, s0 118, 45 s | 58 | in |
+| plain `simp only [the nine lemmas]` (the recorded fix) | FAIL, captured, default-ok, s0 118, 48 s | 58, same list and order | in |
+| `simp -implicitDefEqProofs only [the nine lemmas]` (`45ccece`) | FAIL, captured, default-ok, s0 119, 91 s | 28 | out |
+
+- The after-list is a subset of the before-list, and is the worker's list exactly. The 30
+  constants that left are the worker's (i), the 32-constant minimised set of the `change`'s own
+  cast, minus `Submodule.subtype` and `LinearMap.codRestrict`.
+- What-if runs on the worktree (`assume` = the after-row minus one constant; Part II) settle the
+  two that stay. Without `Submodule.subtype`, the first failing application is `hx : x ∈
+  Submodule.comap V.toSubmodule.subtype … ≠ Additive.toMul ↑x ∈ S s`. Without
+  `LinearMap.codRestrict`, it is `fun σ x hx => hSσ s σ ↑x hx`. Both are the field of the
+  definition of `F`, as the worker said. The crossing at the site is gone, not moved.
+- `Subrepresentation.subquotient_apply_mk` (Filtration): `OK`, 3 s.
+- The stored proof, inspected from a plain `import` by an `Expr` walk:
+  - Before: the one `id` whose type mentions `subquotient` is the `change`'s cast of the goal,
+    an equation on the `Rep.V` carrier.
+  - After: the only such `id` is the hint `@id (α = β) h` inside simp's `Eq.mpr`. Its type
+    mentions `subquotient` because α is the old goal. Exactly one `Eq.mpr` carries
+    `subquotient_apply_mk`, and its proof names all nine lemmas of the call. All nine are
+    `@[defeq]` (`defeqAttr.hasTag`), as the worker said.
+  - `#print` shows `@[defeq] theorem Subrepresentation.subquotient_apply_mk`.
+    `defeqAttr.hasTag` is true. The sides are defeq at `.default` and not at `.implicit`.
+- `#print axioms` on the new lemma and on `exists_tateTrivial_unitsSubgroup`:
+  `[propext, Classical.choice, Quot.sound]`. Batteries' `simpNF` on the lemma: OK.
+  `simp only [Subrepresentation.subquotient_apply_mk]` closes its own statement.
+- The mechanism, read in the v4.35 sources: `Elab/MutualDef.lean` tags `:= rfl` with
+  `view.markDefEq`; `DefEqAttrib.lean`'s `validateDefEqAttr` is lenient (`.default`/`.all`);
+  `Simp/Rewrite.lean`'s `useImplicitDefEqProof` drops the proof of a `rfl` theorem when
+  `implicitDefEqProofs` is set. Mathlib has 5 uses of the option at the pin.
+- Not re-run: the whole-module superset overview (the worker's run reports `completed: true`,
+  `checked: 46` for `InvariantMap.Order` and `checked: 6` for `GroupCohomology.Filtration`), the
+  `by rfl` and all-`rw` alternatives, and item 3 (`subquotientEquivOfSurjective`).
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS.
+  - `exists_tateTrivial_unitsSubgroup`'s statement and node are untouched.
+  - The new lemma is the `_apply` lemma of `Subrepresentation.subquotient`: the subquotient
+    action on the class of `y ∈ F₁` is the class of the action on `y`. It is sorry-free, so it
+    needs no anchor. Its `-- blueprint: thm:complete-filtration` comment matches its neighbours.
+    The tree now has 371 such lines, and this is the 17th that sits on a helper its node does not
+    list (input for lcft-u30's comment policy, as recorded at lcft-u0).
+  - The proof of `thm:exists-tateTrivial-units-subgroup` already `\uses` `thm:complete-filtration`,
+    the home of `subquotient`, so no edge is missing.
+- Stack: PASS (n/a; no cohomology statement changes).
+- Copying: PASS (n/a). The lemma has the shape of Mathlib's `Subrepresentation.quotient_apply_mk`.
+- Proof genuineness: PASS. Both declarations are axiom-clean. The retirement is a removal by the
+  task's bar, on the rows above.
+- Quality: PASS.
+  - The option is commented at the site and is Mathlib's own form: `HeightOneSpectrum.lean` L272
+    has the same `simp -implicitDefEqProofs only […]`.
+  - It is a mid-proof `simp only` with an explicit list. The linter reports no unused argument,
+    and the old target is left exactly.
+  - The new lemma has a docstring, and its explicit binders follow `subquotient` and Mathlib's
+    `quotient_apply_mk`. Its `@[simp]` fires and lints clean.
+  - Info, not sent back:
+    (a) The notes say "no `id` cast mentioning `subquotient` is left". That is imprecise: the
+    `Eq.mpr` hint `@id (α = β) h` mentions it. What went is the `change`'s cast of the goal, and
+    the row agrees.
+    (b) "Its only user is exists_tateTrivial_unitsSubgroup (scan of every constant's value)": such
+    a scan cannot see a `@[defeq]` lemma used by `simp`/`dsimp` with implicit proofs. The
+    reviewer checked differently. `subquotient` terms reach goals only in `Filtration`,
+    `UnitsCohomology.Basic` and `Order`, and no `simp` call there meets a `subquotient … (mk y)`
+    redex. The build is green.
+    (c) The site's comment says what the option does, not why. It could name the reason in a few
+    words ("so the stored term crosses `subquotient` only through `subquotient_apply_mk`").
+    Optional.
+- Task file: `status: complete` is right.
+- Debt ledger: updated and committed (this entry, the mirror, Part II, Part IV, annotations).
+
+**Recorded from the measurements** (Part II, *Soft debt*; Part IV):
+- On v4.35, a `simp only` of `:= rfl` lemmas is definitional. It leaves the same cast as a
+  `change`, so the lcft-u0 verdict "genuine named-lemma replacement" on the recorded plain
+  `simp only` was wrong as it stood. `-implicitDefEqProofs` is the cure. `dsimp` replacements
+  are relocations by construction. A value scan misses `@[defeq]` simp uses.
+- The `assume` what-if tells whether a constant of the site's set that stays in the after-row
+  belongs to another step.
+- Three more seams on project definitions in a minimised row: `normalBasisLattice`,
+  `NormalBasisLatticeBound` and `normalBasisUnits`, in `exists_tateTrivial_unitsSubgroup`. The
+  first is located at `hSanti`, with the cure `mem_normalBasisUnits.1`. They are unscanned and
+  not filed.
+- Part IV: `subquotient_apply_mk` has landed. Its open remainder is the constructor
+  `subquotientEquivOfSurjective` (for lcft-u15).
+
+**Annotation audit** (on `45ccece`, before and after this commit's `annotations.json` edit):
+- 19 soft sites under 14 keys, no unannotated site, no orphan key, 3 `removable:false` keys
+  covering 4 sites, no strict site.
+- The edit appends a dated note to the key
+  `UnitsCohomology.Basic::change::IsUnramified.unitsFiltrationGradedSuccIso` (item 3; the `simp`
+  trap). The reviewer adds, deletes and re-classifies no key; the worker deleted the retired
+  key.
+- `SUMMARY.md` is byte-identical after regeneration: notes do not feed it.
+- CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30
+  09:37). Its *`@[defeq]` vs `@[backward_defeq]`* bullet and M43 are the background of the new
+  Part II bullet. It does not record the `implicitDefEqProofs` trap.
+
+**Lessons.**
+- A `simp only` replacement of a `change` needs its row like any other: if all its lemmas are
+  `@[defeq]`, it is the `change` again.
+- "Reviewer-verified" at `1ec9460` and "genuine" at lcft-u0 were judged by the text of the fix.
+  The row would have shown the relocation. Read the row before rating a fix.
+- To check what a minimised row's leftover constant belongs to, withhold it and read `err`.
+
+**Debt added:** none. No strict marker was added; the simp option is not scanned and is not
+debt (Part II). **Removed:** 1 soft site,
+`LocalClassFieldTheory.InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and its key.
+**Net delta vs `main@3be5401`:** strict 0 → 0, soft 20 → 19. Unscanned: three project-definition
+seams measured and recorded, not counted. **Frontier:** 0 → 0 (sorry-free). `annotations.json`:
+1 note extended, 0 keys added by the reviewer, 1 deleted by the worker.
+
+### 2026-11-02 — task lcft-u13-soft-invariant-map-order, revision 1 (post-merge re-review of `72267ee`; verdict approve)
+
+**Scope.** The orchestrator's merge of the approved branch `6b8b237` into `main` failed on textual
+conflicts in this file and `dashboard/SUMMARY.md`: `main` had taken lcft-u11, lcft-u20, lcft-u14
+and lcft-u31 (`4ecc80b`). The worker merged `main@4ecc80b` into the branch (`4a05e90`) and added
+a notes commit (`72267ee`: the task file's revision notes, and the date of the mirror header).
+`origin/main` is `4ecc80b`, which is also the merge base. `origin/main...HEAD` has 6 files:
+`GroupCohomology/Filtration.lean` +8, `InvariantMap/Order.lean` +5/−1, `SUMMARY.md`,
+`annotations.json`, the task file and this ledger. No blueprint, baseline or script change.
+
+**Merge verification.**
+- Lean: the branch's delta vs `main` equals its delta at `45ccece` vs `3be5401` (the `+`/`−` lines
+  diffed). So the reviewed contribution is unchanged. `main` did not touch `Order.lean`. In
+  `Filtration.lean`, lcft-u31 dropped `[Finite G]` from `isZero_of_isComplete_filtration` (now
+  L142), disjoint from the new lemma (L39–45). The proof of `exists_tateTrivial_unitsSubgroup`
+  reaches that theorem only by name, through `tateTrivial_of_isComplete_filtration`
+  (`UnitsCohomology/Basic.lean`, which `main` did not touch), so its stored term is unchanged.
+- `annotations.json`: the delta vs `main` equals the branch's delta at `6b8b237` vs `3be5401`
+  (the retired key deleted; the lcft-u13 reviewer's dated note on
+  `unitsFiltrationGradedSuccIso`). Valid JSON.
+- `SUMMARY.md`: regenerated by the worker; byte-identical after the gate's regeneration.
+- This file: `git merge-file` on the base `3be5401` reproduces the five conflict regions the
+  worker named. A line-multiset check against both parents shows that, of the lines either side
+  added, only these were dropped: the two superseded mirror headers, soft rows and open-items
+  headers, and the branch's two-line tail of the lcft-u13 retired item, re-flowed to end
+  "(17 → 16 on the merge of `main@4ecc80b`)". That is 29 lines from the branch and 28 from
+  `main`. The worker's own lines are exactly those replacements. One base line kept by both
+  parents is re-wrapped, not lost. Part II and Part III keep both sides' blocks in full, in the
+  order the worker stated.
+- Two positional references did not survive the merge. In the *Seams on this repo's own
+  definitions* bullet, "(the previous bullet)" meant the bullet *A constant of the site's set
+  that stays in the after-row* (the `assume` what-if) on the branch. After the merge, lcft-u11's
+  and lcft-u14's bullets sit between the two, so it pointed at lcft-u14's `abbrev` bullet. The
+  lcft-u13 retired item's "the first two bullets after the oracle" was already off by one on
+  the branch: lcft-u0 revision 1's *Measure the constant* bullet comes first. The worker's line
+  check cannot see either. Both now cite titles (this commit).
+
+**Gate.** Re-run in full on `72267ee`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. 105 `warning:` lines: 103 in `CFT/`, plus lake's two "mathlib:
+  repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees, and the tree was clean after the
+  gate. Aggregator OK.
+- `AXIOM SWEEP PASS — 925 project decls scanned, 0 use sorryAx`, the same count as at
+  `45ccece`: `main`'s four tasks added no declaration. Anchoring and naming OK; 0 own-module
+  notices.
+
+**Independent measurements** (on `72267ee`, after the gate, one Lean job at a time):
+- `LocalField.exists_tateTrivial_unitsSubgroup` (`seamprobe.probe()`, minimised): FAIL,
+  `captured: true`, `default-ok`, s0 119, 92 s, 28 needs. The list and its order match the
+  `45ccece` after-row exactly, `Subrepresentation.subquotient` absent, and the err head is the
+  same (`SetLike.instMembership` at the carrier `↑(integerUnitsRep K L)` against
+  `Additive 𝒪[L]ˣ`). The retirement stands on the merged tree.
+- `Subrepresentation.subquotient_apply_mk`: `OK`, 3 s.
+- `scripts/blueprint_uses_walk.py --deep` (lcft-u20's walk, which arrived with this merge):
+  `BLUEPRINT USES WALK PASS`, exit 0; acyclic, 0 undefined labels. Reviewer walk: 1932 edges,
+  70 unanchored, 6 pairs (0 real, 6 aux-cache artifacts). Deep walk: 4138 edges, 8 pairs
+  (0 real). These are the worker's figures. `--decl LocalField.exists_tateTrivial_unitsSubgroup`
+  (from the dump): `Subrepresentation.subquotient` is a `direct` edge to
+  `thm:complete-filtration`, and `subquotient_apply_mk` is the one new `unanchored` hit, a
+  sorry-free helper that needs no anchor.
+- `subquotient` still occurs only in `Filtration`, `UnitsCohomology.Basic` and `Order`, none of
+  which `main` changed, so the earlier check that no other `simp` call meets the new lemma's
+  pattern still holds.
+- Not re-run: the `assume` what-ifs, the alternatives, the superset overview and item 3. The
+  minimised row is unchanged and so is every input of those runs.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement changed. `content.tex` equals `main`'s, and
+  `thm:complete-filtration` and `thm:exists-tateTrivial-units-subgroup` were re-read on it.
+  The new lemma is the `_apply` lemma of `subquotient`. (The node text of
+  `thm:complete-filtration` still says "for a finite group", while lcft-u31's Lean statement no
+  longer assumes `[Finite G]`. That is a generalisation that `main` already carries, not this
+  branch's.)
+- Stack: PASS (n/a). Copying: PASS (n/a).
+- Proof genuineness: PASS. Both declarations are axiom-clean (the sweep), and the minimised
+  row is reproduced on the merged tree.
+- Quality: PASS. The code is unchanged since `45ccece`, and its info points stand (optional:
+  the site comment could say why, not only what).
+- Task file: `status: complete` is right. The revision notes are accurate: every figure was
+  reproduced, and their TechDebt account matches the line check above. The positional
+  references are a ledger matter, fixed here.
+- Debt ledger: updated and committed. This commit re-syncs the mirror header as the reviewer's,
+  adds `72267ee` to the audit runs, fixes the two positional references, adds the rule to
+  Part I §3 item 4, and adds this entry.
+
+**Annotation audit** (on `72267ee`; the reviewer edits no key): 16 soft sites under 11 keys, no
+unannotated site, no orphan key, 3 `removable:false` keys covering 4 sites, no strict site.
+
+**Lessons** (Part I §3 item 4):
+- Cite a Part II bullet by its title. A merge interleaves both sides' bullets, and a positional
+  reference then points at a bullet it never meant.
+- A worker's line-multiset check shows that no line was lost. It does not show that a
+  cross-reference still points where it did. On a post-merge pass, `grep` the merged hunks for
+  `previous|above|below|first two` and re-read each hit.
+
+**Debt added:** none. **Removed:** none in this revision (the lcft-u13 retirement is recorded at
+`45ccece`). **Net delta vs `main@4ecc80b`:** strict 0 → 0, soft 17 → 16 (InvariantMap.Order
+5 → 4); keys 12 → 11. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged by the
+reviewer (no key added, deleted or re-noted).
+
 ---
 
 ### 2026-11-01 — task lcft-u15-soft-units-cohomology (review of `9eed5f2`; verdict approve)
@@ -12427,6 +12767,33 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Retires here.** The local `hsq` in the reviewer-verified fix for
   `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
   graded-piece isomorphism (lcft-35/36-style filtrations).
+- **Status: landed** in lcft-u13 (`bae8064`; reviewer-confirmed at `45ccece`) as
+  `@[simp] theorem Subrepresentation.subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G)
+  (y : F₁.toSubmodule) : … := rfl`, with a docstring. It is `@[defeq]`, its `simpNF` lint is
+  clean, `simp only [subquotient_apply_mk]` closes its own statement, and its seam row is `OK`.
+  The `hsq` was never added. The `InvariantMap.Order` site is retired, through
+  `simp -implicitDefEqProofs only`. Without that option the lemma leaves no trace in the stored
+  term (Part II, *Soft debt*).
+- **Still open: the constructor `Subrepresentation.subquotientEquivOfSurjective`**
+  (`UnitsCohomology/Basic.lean` L310, lcft-35). Worker-measured at lcft-u13 (item 3 of its
+  notes); the reviewer did not reproduce it.
+  - Its equivariance step `exact hequiv g x`, after `Submodule.linearMap_qext`, crosses
+    `subquotient` by unification, which the scanner does not count. The auxiliary `_proof_2`
+    fails the strict check with 29 needs, `Subrepresentation.subquotient`,
+    `Submodule.quotEquivOfEq`, `LinearMap.quotKerEquivOfSurjective` and `Submodule.mkQ` among
+    them.
+  - `simp -implicitDefEqProofs only [LinearMap.comp_apply, Submodule.mkQ_apply,
+    Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk]` before the `exact`
+    leaves 3 needs: `LinearMap.ker`, `Set.singleton` and `Submodule.subtype`. All three come from
+    the separate `by ext x; exact (hker x).symm` step, a membership crossing of its own. Plain
+    `simp only` leaves 31.
+  - The three soft sites of `IsUnramified.unitsFiltrationGradedSuccIso` sit in the proofs of the
+    constructor's hypotheses (they restate `unitsFiltrationGradedSuccHom … x` and the
+    `integerUnitsRep` action on elements of `F₁`). They are not subquotient terms, so the lemma
+    does not touch them.
+  - For lcft-u15, which owns the file. It is unscanned and has no key of its own; the note of the
+    `unitsFiltrationGradedSuccIso` key points here.
 
 ### Repo-internal follow-up (not Mathlib): drop the redundant `IsScalarTower K F_U F_V` restatements *(lcft-72 post-merge review)*
 

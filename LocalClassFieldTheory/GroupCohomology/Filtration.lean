@@ -36,6 +36,14 @@ def subquotient (F₁ F₂ : Subrepresentation ρ) :
   F₁.toRepresentation.quotient (F₂.toSubmodule.comap F₁.toSubmodule.subtype)
     fun g _ hx => F₂.apply_mem_toSubmodule g hx
 
+/-- The subquotient action on the class of `y ∈ F₁` is the class of the action on `y`. -/
+-- blueprint: thm:complete-filtration
+@[simp]
+theorem subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G) (y : F₁.toSubmodule) :
+    F₁.subquotient F₂ g (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk (F₁.toRepresentation g y) :=
+  rfl
+
 /-- The subquotient `F₁ / (F₂ ∩ F₁)` as an object of `Rep A G`. -/
 -- blueprint: thm:complete-filtration
 abbrev subquotientRep {A G W : Type} [CommRing A] [Monoid G] [AddCommGroup W] [Module A W]
