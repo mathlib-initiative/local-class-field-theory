@@ -104,7 +104,7 @@ notes: |
   `def:`, `rem:`, `chap:`, …). Besides the 21 `Blueprint …` lines, the policy covers 4
   blueprint-jargon sites to rephrase into mathematics. One is a module docstring
   (`InvariantMap/Order.lean` L26). Three are declaration docstrings: `InvariantMap/Basic.lean`
-  L840–L842, `exists_galoisUnitsMap_fixedField_inf_eq`, "(`thm:unramified-split`)";
+  L836–L838, `exists_galoisUnitsMap_fixedField_inf_eq`, "(`thm:unramified-split`)";
   `Reciprocity.lean` L485, "blueprint `rem:sign-convention`"; and `Reciprocity.lean` L281, "the
   content of the node". Two further edits go with the rewrite. The 10 node labels in the three
   `## Main declarations` lists (`Foundations.Basic`, `Foundations.Layers`, `Unramified.Basic`) go
@@ -112,5 +112,6 @@ notes: |
   "(`thm:krull-galois`)", its only proof-comment edit. So the deliverable's diff check allows,
   outside `/-! … -/` blocks, exactly: these 3 declaration docstrings, the 19 declaration
   docstrings of policy item 3 (`CFT_clean` mentions), and that one comment line. Line numbers
-  are those of main cd61bea and are unchanged at a33fbcf; re-find the sites by pattern after
-  later merges.
+  are those of main 02d66dd: lcft-u33 moved the `InvariantMap/Basic.lean` docstring up 4 lines
+  (L840-L842 before), the others are as at cd61bea. Re-find the sites by pattern after later
+  merges.

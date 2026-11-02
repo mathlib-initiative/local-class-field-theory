@@ -20,7 +20,7 @@ Every proposal carries a class:
 Nothing downstream depends on this repository, so **no rename needs a deprecated alias**: a rename
 updates every call site, `\lean{}` entry, `-- blueprint:` comment and annotation key in one commit.
 
-**Headline numbers** (all at `main@a33fbcf`, merged into this branch by revision 1, §1): 441
+**Headline numbers** (all at `main@02d66dd`, merged into this branch by revision 1, §1): 441
 declarations in 21 content modules; 323 depend on Mathlib only, 49 on CFT_clean's profinite/Tate
 stack with statements not about local fields, 69 are local-CFT-specific (§2.1); 6 modules have a
 CFT_clean-free import closure. `#lint`: 0 errors (lcft-u31 removed the 3 `unusedArguments`
@@ -30,15 +30,16 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
 
 ## 1. Method
 
-- **Commit audited.** `main` at `a33fbcf`, merged into this branch by revision 1 (merge commits
-  `bf87991` for `main@ef5afae` and `d5249b4` for `main@a33fbcf`; the branch's Lean, blueprint
-  and dashboard files are `a33fbcf`'s). The first version measured `cd61bea`, the parent of
-  `e60061a`, which added this file. That audit started at `3be5401` (`c37a384` plus task files
-  and ledger commits; the diff of `*.lean` and `blueprint/` between them is empty, so lcft-u0's
-  measurements are comparable), and lcft-u11 then merged. Between `cd61bea` and `a33fbcf` eight
-  tasks landed: lcft-u13, lcft-u14, lcft-u20, lcft-u31, lcft-u43, lcft-u10, lcft-u32 and
-  lcft-u12. Every probe below was re-run on the merged tree (at both merges), and every number
-  and line in this file is at `a33fbcf` unless it says otherwise. Toolchain
+- **Commit audited.** `main` at `02d66dd`, merged into this branch by revision 1 (merge commits
+  `bf87991` for `main@ef5afae`, `d5249b4` for `main@a33fbcf`, `ff561fb` for `main@4a3f242` and
+  `83a3714` for `main@02d66dd`; the branch's Lean, blueprint and dashboard files are `02d66dd`'s).
+  The first version measured `cd61bea`, the parent of `e60061a`, which added this file. That
+  audit started at `3be5401` (`c37a384` plus task files and ledger commits; the diff of `*.lean`
+  and `blueprint/` between them is empty, so lcft-u0's measurements are comparable), and lcft-u11
+  then merged. Between `cd61bea` and `02d66dd` thirteen tasks landed: lcft-u13, lcft-u14,
+  lcft-u20, lcft-u31, lcft-u43, lcft-u10, lcft-u32, lcft-u12, lcft-u33, lcft-u40, lcft-u42,
+  lcft-u17 and lcft-u41. Every probe below was re-run on the merged tree at each merge, and every
+  number and line in this file is at `02d66dd` unless it says otherwise. Toolchain
   `leanprover/lean4:v4.35.0`, Mathlib `b5d0cc06`, CFT_clean checkout `/tmp/reshape-proof` at
   `fe0e77a1b`.
 - **Changes since `cd61bea`** (measured; everything not listed here re-measured the same):
@@ -55,16 +56,32 @@ line, `Local Class Field Theory contributors` (O). Proposals: §9.
   - `@[simp]` 0 → 1, instances 17 → 18, `-- blueprint:` lines 370 → 373, `\lean{}` names
     433 → 434 (368 → 369 project), universe-polymorphic declarations 66 → 73, `variable` lines
     73 → 74. lcft-u20 re-anchored 4 `\lean{}` names without changing the counts.
-  - Soft sites 18 → 13 and annotation keys 13 → 9 (lcft-u10, lcft-u13, lcft-u14, lcft-u12).
-  - Lines moved in 9 files: `Foundations/Basic`, `GroupCohomology/Filtration`,
-    `GroupCohomology/Galois`, `InvariantMap/Order`, `InvariantMap/Unramified`,
-    `UnitsCohomology/Basic`, `Unramified/Basic`, `Existence/ArtinSchreierCounting` and
-    `Existence/Kummer`.
-  - Rows P1 (lcft-u31) and P2 (lcft-u32) of §9 are done.
-- **Build.** `lake build` on the merged tree: `Build completed successfully (5168 jobs)`. The two
+  - lcft-u33 deleted 21 redundant `IsScalarTower K F_U F_V` lines from two statements
+    (`SeparableClosure.quotientCohH2UnitsIso_inflationMap`,
+    `LocalField.exists_galoisUnitsMap_fixedField_inf_eq`) and six proofs, and lcft-u17 rewrote one
+    step of `exists_isSplittingField_finrank_eq` (3 lines longer). P1 then reads the same
+    constants, kinds and classes for every declaration; only lines moved.
+  - Part IV: lcft-u40, lcft-u41 and lcft-u42 rewrote M1–M9 and wrote M13–M17. The
+    cross-references of §2.3 and the move list of §2.5 follow the entries at `02d66dd`: an entry
+    now covers 43 (a) declarations (44 before), and the move list has 51 targets (44 before; the
+    entries' files for M3, M6, M7, M11 and M16). M4 now covers `map_bijective_of_bijective`; M6
+    keeps `isUnit_natCast_mul_pow_sub_one` here, and M10 keeps `ker_le_range_powMonoidHom` (M10
+    has said so since lcft-u43, as has M11 its two targets in existing files; the first revision
+    missed both).
+  - Soft sites 18 → 12 and annotation keys 13 → 8 (lcft-u10, lcft-u13, lcft-u14, lcft-u12,
+    lcft-u17).
+  - Lines moved in 13 files: `Foundations/Basic`, `Foundations/Layers`,
+    `GroupCohomology/Filtration`, `GroupCohomology/Galois`, `InvariantMap/Basic`,
+    `InvariantMap/Order`, `InvariantMap/Unramified`, `UnitsCohomology/Basic`, `Unramified/Basic`,
+    `Unramified/MaximalUnramified`, `Existence/ArtinSchreierCounting`, `Existence/Kummer` and
+    `Reciprocity`.
+  - Rows P1 (lcft-u31), P2 (lcft-u32) and P3 (lcft-u33) of §9 are done.
+- **Build.** `lake build` on the merged tree: `Build completed successfully (5168 jobs)`. The four
   merges rebuilt 17 modules (the 10 that changed between `cd61bea` and `ef5afae`, two of them
-  without moving a line, and 7 dependents) and then 12 (`GroupCohomology.Galois` and its 11
-  dependents). This task changes no Lean.
+  without moving a line, and 7 dependents), then 12 (`GroupCohomology.Galois` and its 11
+  dependents), then 5 and the root module (the three files lcft-u33 edited, and `Compatibility`
+  and `FormationModule`, downstream of `InvariantMap.Basic`'s two statements), then 1
+  (`Unramified.MaximalUnramified`). This task changes no Lean.
 - **How probes were run.** Every probe is a plain scratch file under `/tmp/u30/` (no `module`
   header, so that theorem bodies are visible, TechDebt Part II *Auditing a node's `\uses{}`*),
   `import LocalClassFieldTheory` and `import Batteries.Tactic.Lint`, compiled with `lean` directly
@@ -174,7 +191,7 @@ and `Existence.ArtinSchreierCounting` (76 declarations) CFT_clean-free.
 | `Compatibility` | 7 | 0 | 0 | 7 | no | local CFT |
 | `FormationModule` | 2 | 0 | 0 | 2 | no | local CFT |
 | `Existence.NormSubgroup` | 8 | 8 | 0 | 0 | yes | `Mathlib/NumberTheory/LocalField/` |
-| `Existence.Kummer` | 5 | 5 | 0 | 0 | no | `Mathlib/FieldTheory/KummerExtension.lean` + `…/LocalField/` |
+| `Existence.Kummer` | 5 | 5 | 0 | 0 | no | `Mathlib/NumberTheory/LocalField/` + `…/KummerExtension.lean` |
 | `Existence.ArtinSchreier` | 24 | 22 | 2 | 0 | no | `Mathlib/FieldTheory/ArtinSchreier.lean` *(new file)* |
 | `Existence.ArtinSchreierCounting` | 27 | 27 | 0 | 0 | no | `Mathlib/NumberTheory/LocalField/` |
 | `Existence.ArtinSchreierSymbol` | 11 | 1 | 8 | 2 | no | local CFT |
@@ -188,11 +205,10 @@ FiniteReciprocity}`.
 ### 2.3 Per-module declaration lists
 
 Each module lists its declarations by class, in source order. For (a), the Part IV entry that
-proposes the declaration, or retires it in favour of a Mathlib declaration, is named (M2–M12, M16
-and M17 as at `4a3f242`: lcft-u40 wrote M16 and M17 and rewrote M1–M3 and M8, lcft-u42 rewrote
-M5–M7 and M9). **M13 and M15 are pre-assigned numbers**, not yet in Part IV: lcft-u0 gave both
-to lcft-u41 (with M14).
-- M15 is M4's `normalBasis_equivFun_smul` bullet.
+proposes the declaration, or retires it in favour of a Mathlib declaration, is named. The entries
+are those at `02d66dd`, where M1–M17 are all written: lcft-u40 wrote M16 and M17 and rewrote
+M1–M3 and M8, lcft-u41 wrote M13–M15 and rewrote M4, and lcft-u42 rewrote M5–M7 and M9 (M10–M12
+are lcft-u43's). M1, M13 and M14 retire no declaration of this repository.
 - M13 upstreams the `Additive` instance for `groupCohomology.functor`, which CFT_clean has as
   `TateCohomology.groupCohomologyFunctor_additive`. lcft-u14 used that instance to retire
   `map_id_zsmul_apply`'s `change`, which made the lemma (b) until M13 lands.
@@ -204,7 +220,7 @@ to lcft-u41 (with M14).
   `LocalField.nodup_roots_X_pow_sub_X`) and `IsGalois.ker_le_range_powMonoidHom` (M10: its form
   is specific to reciprocity, not a Mathlib statement).
 
-"*No entry yet*" marks the 281 (a) declarations that no numbered entry proposes or retires: the
+"*No entry yet*" marks the 280 (a) declarations that no numbered entry proposes or retires: the
 input for lcft-u44, which numbers new candidates from M18 (the two above excepted, as their entries
 decided). Five of them are already written up as an unnumbered Part IV candidate (the lcft-u12
 review's `_apply` lemmas, `GroupCohomology.Galois`). After the class lists, *Simplified* names the
@@ -344,9 +360,9 @@ Destination: `RepresentationTheory/Homological/FiniteCyclic` [Mathlib] 4;
 `RepresentationTheory/Homological/GroupCohomology/Triviality/Galois` (new file) [CFT_clean] 2;
 `RepresentationTheory/Rep/Basic` [Mathlib] 1; `FieldTheory/Galois/NormalBasis` [Mathlib] 1.
 
-- (a) Mathlib only (10). M15 (now an M4 bullet): `IsGalois.normalBasis_equivFun_smul`. *No entry
-  yet* (the first five are the lcft-u12 review's unnumbered Part IV candidate, whose targets the
-  move list follows): `Rep.FiniteCyclicGroup.normHomCompSub_f_apply`,
+- (a) Mathlib only (10). M15: `IsGalois.normalBasis_equivFun_smul`. *No entry yet* (the first five
+  are the lcft-u12 review's unnumbered Part IV candidate, whose targets the move list follows):
+  `Rep.FiniteCyclicGroup.normHomCompSub_f_apply`,
   `Rep.FiniteCyclicGroup.normHomCompSub_g_apply`, `Rep.FiniteCyclicGroup.subCompNormHom_f_apply`,
   `Rep.FiniteCyclicGroup.subCompNormHom_g_apply`,
   `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`, `IsGalois.mem_unitsInvariants_iff`,
@@ -484,8 +500,8 @@ Destination: `NumberTheory/ClassFieldTheory/Local/InvariantMap/Basic` [local CFT
 
 - (a) Mathlib only (22). M16: `IntermediateField.sup_fieldRange_eq_top`,
   `IntermediateField.isGalois_sup_fieldRange`, `IntermediateField.finiteDimensional_sup_fieldRange`.
-  M8: `ValuativeExtension.trans`, `ValuativeExtension.refl`. *No entry yet*:
-  `groupCohomology.map_bijective_of_bijective`, `groupCohomology.galoisRestrictHom_self_apply`,
+  M4: `groupCohomology.map_bijective_of_bijective`. M8: `ValuativeExtension.trans`,
+  `ValuativeExtension.refl`. *No entry yet*: `groupCohomology.galoisRestrictHom_self_apply`,
   `groupCohomology.galoisRestrictHom_eq_one_iff`,
   `LocalField.isSplittingField_unramifiedOfDegree_of_isAlgClosed`,
   `LocalField.finrank_unramifiedOfDegree_of_isAlgClosed`,
@@ -693,7 +709,9 @@ extends an existing Mathlib file sits at that file's path, e.g. `CFT/Algebra/Exa
 directory). Three groups:
 
 1. **(a) → Mathlib:** at the path of the Mathlib file they extend, or a new file in the matching
-   directory, so that the upstream PR is a move.
+   directory, so that the upstream PR is a move. One exception: M10 keeps
+   `IsGalois.ker_le_range_powMonoidHom` out of Mathlib (its form is specific to reciprocity), so it
+   goes with its only user, a (c) declaration, to `Local/Existence`.
 2. **(b) → with CFT_clean:** at the path the material would have in CFT_clean's tree
    (`RepresentationTheory/Homological/{GroupCohomology,TateCohomology}/…`,
    `NumberTheory/ClassFieldTheory/…`). Upstreaming them *into* CFT_clean acts on another repository:
@@ -709,30 +727,40 @@ directory). Three groups:
    would take next to CFT_clean's `NumberTheory/ClassFieldTheory/{ClassFormations,
    FiniteReciprocity}` (and, eventually, Mathlib's).
 
-The move list (every declaration assigned, 441 in total; `r1/gen_s2.py`): helpers named in a Part
-IV entry go to that entry's target file; private helpers and the `G_K` notations go with their
-users; every other declaration goes to its module's default for its class. So 15 declarations sit
-outside their class's group: the 9 of the two exceptions above, and 6 private helpers that follow
-their users (2 (a) of `GroupCohomology.OrderBound` to the CFT_clean `TateCohomology/Galois`
-file; 2 (a) and 2 (b) of `InvariantMap.Unramified` to `Local/InvariantMap/Unramified`). By
-group: 320 declarations go to Mathlib paths, 40 to CFT_clean paths and 81 to local-CFT paths.
+The move list (every declaration assigned, 441 in total; `r1/gen_s2.py`): a declaration that a
+Part IV entry proposes or retires goes to the file where that entry puts its Mathlib form (the
+entries at `02d66dd`; M6's `IsLocalRing.pow_sub_pow_mem_pow_succ` is Mathlib's
+`SModEq.pow_add_one` already, so its row, `LinearAlgebra/SModEq/Pow`, is a deletion); private
+helpers and the `G_K` notations go with their users; every other declaration goes to its module's
+default for its class. So 16 declarations sit outside their class's group: the 10 of the three
+exceptions above, and 6 private helpers that follow their users (2 (a) of
+`GroupCohomology.OrderBound` to the CFT_clean `TateCohomology/Galois` file; 2 (a) and 2 (b) of
+`InvariantMap.Unramified` to `Local/InvariantMap/Unramified`). By group: 319 declarations go to
+Mathlib paths, 40 to CFT_clean paths and 82 to local-CFT paths.
 
 | target (proposed path) | group | decls | from (count) |
 |---|---|---:|---|
 | `Analysis/Normed/Unbundled/SpectralNorm` | Mathlib | 1 | Foundations.Basic (1) |
-| `RingTheory/Valuation/ValuativeRel/Basic` | Mathlib | 3 | Foundations.Basic (1), InvariantMap.Basic (2) |
+| `RingTheory/Valuation/ValuativeRel/Basic` | Mathlib | 2 | InvariantMap.Basic (2) |
+| `RingTheory/Valuation/Integral` | Mathlib | 1 | Foundations.Basic (1) |
 | `RingTheory/Valuation/Extension` | Mathlib | 2 | Foundations.Basic (2) |
 | `RingTheory/Ideal/Quotient/Basic` | Mathlib | 1 | UnitsCohomology.Basic (1) |
-| `RingTheory/Henselian` | Mathlib | 6 | Unramified.Basic (6) |
-| `RingTheory/AdicCompletion/Basic` | Mathlib | 1 | Existence.Kummer (1) |
+| `RingTheory/Teichmuller` | Mathlib | 2 | Unramified.Basic (2) |
+| `RingTheory/LocalRing/MaximalIdeal/Basic` | Mathlib | 1 | Unramified.Basic (1) |
+| `LinearAlgebra/SModEq/Pow` | Mathlib | 1 | Unramified.Basic (1) |
+| `RingTheory/AdicCompletion/Basic` | Mathlib | 2 | Existence.Kummer (1), Unramified.Basic (1) |
 | `GroupTheory/ArchimedeanDensely` | Mathlib | 1 | InvariantMap.Order (1) |
 | `GroupTheory/FiniteAbelian/Duality` | Mathlib | 1 | Existence.ArtinSchreierSymbol (1) |
-| `FieldTheory/Finite/Basic` | Mathlib | 1 | Unramified.MaximalUnramified (1) |
-| `FieldTheory/IntermediateField/Adjoin/Basic` | Mathlib | 3 | InvariantMap.Basic (3) |
+| `Data/ZMod/Basic` | Mathlib | 1 | Existence.ArtinSchreier (1) |
+| `FieldTheory/Finite/Basic` | Mathlib | 1 | Existence.ArtinSchreier (1) |
+| `FieldTheory/Separable` | Mathlib | 1 | Unramified.MaximalUnramified (1) |
+| `FieldTheory/IntermediateField/Adjoin/Defs` | Mathlib | 1 | InvariantMap.Basic (1) |
+| `FieldTheory/IntermediateField/Algebraic` | Mathlib | 1 | InvariantMap.Basic (1) |
+| `FieldTheory/Galois/Basic` | Mathlib | 1 | InvariantMap.Basic (1) |
 | `FieldTheory/Galois/NormalBasis` | Mathlib | 1 | GroupCohomology.Galois (1) |
 | `FieldTheory/Galois/Infinite` | Mathlib | 9 | Foundations.Layers (7), InvariantMap.Basic (2) |
-| `FieldTheory/KummerExtension` | Mathlib | 2 | Existence.Kummer (2) |
-| `FieldTheory/ArtinSchreier` (new) | Mathlib | 22 | Existence.ArtinSchreier (22) |
+| `FieldTheory/KummerExtension` | Mathlib | 1 | Existence.Kummer (1) |
+| `FieldTheory/ArtinSchreier` (new) | Mathlib | 20 | Existence.ArtinSchreier (20) |
 | `Algebra/Category/ModuleCat/Basic` | Mathlib | 1 | Foundations.Layers (1) |
 | `RepresentationTheory/Rep/Basic` | Mathlib | 1 | GroupCohomology.Galois (1) |
 | `RepresentationTheory/Subrepresentation` | Mathlib | 4 | GroupCohomology.Filtration (3), UnitsCohomology.Basic (1) |
@@ -743,7 +771,7 @@ group: 320 declarations go to Mathlib paths, 40 to CFT_clean paths and 81 to loc
 | `RepresentationTheory/Homological/GroupCohomology/Galois` (new) | Mathlib | 14 | Foundations.GaloisUnitsMap (3), Foundations.Layers (2), GroupCohomology.Galois (4), InvariantMap.Basic (2), Reciprocity (3) |
 | `NumberTheory/LocalField/Basic` | Mathlib | 21 | Existence.ArtinSchreierCounting (5), Existence.Kummer (2), Foundations.Basic (11), Reciprocity (1), UnitsCohomology.Basic (2) |
 | `NumberTheory/LocalField/Extension` (new) | Mathlib | 21 | Foundations.Basic (21) |
-| `NumberTheory/LocalField/Unramified` (new) | Mathlib | 31 | InvariantMap.Unramified (1), Unramified.Basic (30) |
+| `NumberTheory/LocalField/Unramified` (new) | Mathlib | 32 | InvariantMap.Unramified (1), Unramified.Basic (31) |
 | `NumberTheory/LocalField/MaximalUnramified` (new) | Mathlib | 48 | InvariantMap.Basic (12), Unramified.MaximalUnramified (36) |
 | `NumberTheory/LocalField/Units` (new) | Mathlib | 40 | UnitsCohomology.Basic (40) |
 | `NumberTheory/LocalField/NormalBasis` (new) | Mathlib | 39 | InvariantMap.Order (39) |
@@ -762,16 +790,17 @@ group: 320 declarations go to Mathlib paths, 40 to CFT_clean paths and 81 to loc
 | `NumberTheory/ClassFieldTheory/Local/Compatibility` | local CFT | 7 | Compatibility (7) |
 | `NumberTheory/ClassFieldTheory/Local/FormationModule` | local CFT | 2 | FormationModule (2) |
 | `NumberTheory/ClassFieldTheory/Local/Reciprocity` | local CFT | 17 | Reciprocity (17) |
-| `NumberTheory/ClassFieldTheory/Local/Existence` | local CFT | 19 | Existence.ArtinSchreierSymbol (10), Reciprocity (9) |
+| `NumberTheory/ClassFieldTheory/Local/Existence` | local CFT | 20 | Existence.ArtinSchreierSymbol (10), Existence.Kummer (1), Reciprocity (9) |
 
 Cost of the moves, measured: each module is imported by at most 3 other modules, plus the root;
-`dashboard/annotations.json` keys carry the dotted module name (9 keys at `a33fbcf`, 13 at
-`cd61bea`; Track A retires most); `TechDebt.md` names a project module file 518 times, Part III's
-history included (Python regexes, with `D` = `(?:Foundations|Unramified|GroupCohomology|`
-`UnitsCohomology|InvariantMap|Existence)`: 416 matches of `\bD/[A-Za-z0-9]+\.lean` and 102 of
+`dashboard/annotations.json` keys carry the dotted module name (8 keys at `02d66dd`, 13 at
+`cd61bea`; Track A retires most); `TechDebt.md` names a project module file 554 times on the
+merged tree, Part III's history included (Python regexes, with `D` =
+`(?:Foundations|Unramified|GroupCohomology|UnitsCohomology|InvariantMap|Existence)`: 444 matches
+of `\bD/[A-Za-z0-9]+\.lean` and 110 of
 `(?<![/\w])(?:Hilbert90|Compatibility|FormationModule|Reciprocity)\.lean`; at `cd61bea` plus the
 lcft-u30 ledger commit, 373 + 98 = 471; for comparison, `[A-Za-z0-9]+/[A-Za-z0-9]+\.lean` matches
-494 times, Mathlib and CFT_clean paths included);
+599 times, Mathlib and CFT_clean paths included);
 `content.tex` cites no module path. So the moves are proposed, not filed: the
 operator decides the policy, the reviewer each move. A smaller step that keeps the spine layout is
 to split only the mixed modules by class (R): `UnitsCohomology/Basic.lean` (44 (a) / 7 (b, c)),
@@ -964,7 +993,7 @@ comment and docstring), together with the words "blueprint" and "node":
   `Foundations.Layers` (3, L29–L32) and `Unramified.Basic` (3, L28–L31). And
   `InvariantMap/Order.lean` L26, "(blueprint `rem:lean-conventions`)".
 - **Declaration docstrings**, 3 sites:
-  - `InvariantMap/Basic.lean` L840–L842, `exists_galoisUnitsMap_fixedField_inf_eq`, ending
+  - `InvariantMap/Basic.lean` L836–L838, `exists_galoisUnitsMap_fixedField_inf_eq`, ending
     "(`thm:unramified-split`)";
   - `Reciprocity.lean` L485, `normResidueMulEquiv_unramified`, "blueprint
     `rem:sign-convention`";
@@ -989,7 +1018,7 @@ docstring mentions a task id (`lcft-`) or the ledger. The policy:
 4. **Blueprint jargon outside the `Blueprint …` lines** is rephrased by lcft-u36 into
    mathematics (the remark's or the node's content). There are 4 such sites: the module docstring
    at `InvariantMap/Order.lean` L26 and the 3 declaration-docstring sites above
-   (`InvariantMap/Basic.lean` L840–L842, `Reciprocity.lean` L485 and L281). With (3), these are
+   (`InvariantMap/Basic.lean` L836–L838, `Reciprocity.lean` L485 and L281). With (3), these are
    the only declaration-docstring edits lcft-u36 may make. Two further edits go with the rewrite:
    - the 10 node labels in the `## Main declarations` bullets go when those lists become
      `## Main definitions` / `## Main statements` (the `-- blueprint:` comments keep the
@@ -1085,7 +1114,7 @@ Conforms.
 
 Call sites, measured (`callsites.py`): *users* = project declarations whose type or value uses the
 constant (P1); *refs* = textual occurrences in `.lean` files, the declaration itself included;
-*lean* = `\lean{}` entries; *keys* = `dashboard/annotations.json` keys at `a33fbcf` (all
+*lean* = `\lean{}` entries; *keys* = `dashboard/annotations.json` keys at `02d66dd` (all
 unchanged from `cd61bea`).
 
 - **N1 (R) — the `inv` stem.** `LocalField.inv` (users 20, lean 1) and the 23 other declarations
@@ -1274,7 +1303,7 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
   - `InvariantMap/Basic.lean` L302–L313, `ValuativeExtension` (2): `trans`, `refl`.
   - `InvariantMap/Basic.lean` L320–L340, `IntermediateField` (3): `sup_fieldRange_eq_top`,
     `isGalois_sup_fieldRange`, `finiteDimensional_sup_fieldRange`.
-  - `InvariantMap/Basic.lean` L767–L816, `SeparableClosure` (3):
+  - `InvariantMap/Basic.lean` L767–L812, `SeparableClosure` (3):
     `quotientCohH2UnitsIso_inflationMap`, `exists_openNormalSubgroup_coe_eq`, `fixedField_inf`
     (lcft-u34 moves the last two to the Krull module first, leaving a single: keep it).
   - `InvariantMap/Order.lean` L671–L700, `groupCohomology` (3): `herbrandGDefined_of_finite`,
@@ -1294,7 +1323,7 @@ a foreign block inside the file's namespace. Proposal for **lcft-u37** (L; names
     the site); the `Ideal` lemma keeps its prefix or moves just before the block.
 - **Keep** the 6 isolated ones: `ValuativeExtension.isScalarTower_integer` (`Foundations/Basic.lean`
   L696), `groupCohomology.isIso_map_of_mulEquiv` and `ModuleCat.hom_apply_eq_of_inv_comp_eq`
-  (`Foundations/Layers.lean` L318, L462), `Ideal.Quotient.units_map_mk_eq_one_iff` and
+  (`Foundations/Layers.lean` L312, L456), `Ideal.Quotient.units_map_mk_eq_one_iff` and
   `Subrepresentation.subquotientEquivOfSurjective` (`UnitsCohomology/Basic.lean` L51, L310),
   `Polynomial.separable_X_pow_sub_X_of_isUnit` (`Unramified/MaximalUnramified.lean` L52).
 - **Rename into the object's namespace**: N9 and N10 (§4.3).
@@ -1376,7 +1405,7 @@ files; informational). Every `end` closes the block it names (`structure.py`); `
 
 ### 7.3 Length
 
-Largest files (`wc -l`): `Reciprocity.lean` 991 lines, `InvariantMap/Basic.lean` 979,
+Largest files (`wc -l`): `Reciprocity.lean` 988 lines, `InvariantMap/Basic.lean` 967,
 `InvariantMap/Order.lean` 899 (`linter.style.longFile` triggers at 1500: silent). 0 lines over 100
 codepoints (`linter.style.longLine` silent). Longest declarations (`r1/anchors.py`: from the
 keyword line to the last non-blank line before the next declaration's block, which starts at its
@@ -1384,7 +1413,8 @@ docstring, `-- blueprint:` comment, attributes or `omit … in`/`include … in`
 `end`/`namespace`/`section`/`variable`/`open` line; comments and docstrings stripped first):
 `LocalField.exists_tateTrivial_unitsSubgroup` 139 lines (`InvariantMap/Order.lean` L528); the
 private `injective_galoisUnitsMap_two_and_range_eq_ker` 116 (`InvariantMap/Basic.lean` L121);
-`LocalField.exists_isSplittingField_finrank_eq` 102 (`Unramified/MaximalUnramified.lean` L91);
+`LocalField.exists_isSplittingField_finrank_eq` 105 (`Unramified/MaximalUnramified.lean` L91,
+grown by lcft-u17);
 `IsGalois.ker_le_range_powMonoidHom` 102 (`Existence/Kummer.lean` L49);
 `ClassFieldTheory.hOneQModZIsoHom_finiteRec_H0Iso_inv` 98 (`Reciprocity.lean` L378);
 `groupCohomology.natCard_H2_dvd_of_cyclic_layers` 95;
@@ -1450,7 +1480,7 @@ None is wrong. Making them implicit changes how call sites apply the lemmas (R, 
 |---|---|:-:|---|---|
 | P1 | drop the 3 unused instance arguments (§8) | L | `GroupCohomology/Filtration`, `InvariantMap/Basic` | lcft-u31 (done) |
 | P2 | one `IsAdicComplete 𝓂[K] 𝒪[K]` lemma for the in-proof copies (Part IV) | L | 6 modules | lcft-u32 (done: the instance `LocalField.isAdicComplete_maximalIdeal`) |
-| P3 | drop the redundant `IsScalarTower K F_U F_V` lines (Part IV) | L | `Foundations/Layers`, `Reciprocity`, `InvariantMap/Basic` | lcft-u33 |
+| P3 | drop the redundant `IsScalarTower K F_U F_V` lines (Part IV) | L | `Foundations/Layers`, `Reciprocity`, `InvariantMap/Basic` | lcft-u33 (done) |
 | P4 | Krull module at `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean`; bridge helpers to `Layers` (§2.6) | L | new module, `Foundations/Layers`, `InvariantMap/Basic`, `Reciprocity`, `Existence/ArtinSchreier*` | lcft-u34 |
 | P5 | base-field unit API; `units_map_unitPart_of_addVal_eq_zero` (§4.3 N11) | L | `UnitsCohomology/Basic` + 4 site modules | lcft-u35 |
 | P6 | Mathlib-shaped module docstrings with §3.4's lists and §3.5's policy | L | 22 files | lcft-u36 |

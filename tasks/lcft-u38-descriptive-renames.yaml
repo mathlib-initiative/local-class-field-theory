@@ -17,7 +17,7 @@ description: |
   Track C fix task, filed by lcft-u30-mathlib-audit from a measurement (`UPSTREAM.md` §4.3, items
   N7 and N8; proposals table row P8).
 
-  ## Measured (main cd61bea, unchanged at a33fbcf; plain scratch probe importing the root)
+  ## Measured (main cd61bea, unchanged at 02d66dd; plain scratch probe importing the root)
   - `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` (`InvariantMap/Basic.lean` L53,
     anchored at `thm:unramified-res-zero`) and `LocalField.range_inf_unramifiedOfDegree_eq` (L262,
     `thm:unramified-split`) take `(hM : IsUnramified K M) (hdeg : finrank K M = finrank K L)` and
