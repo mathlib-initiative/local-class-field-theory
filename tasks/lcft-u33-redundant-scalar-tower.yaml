@@ -166,17 +166,28 @@ notes: |
      InvariantMap.Basic). In Layers each deleted `rfl` tower saved 7.6k-8.0k; the four towers
      of exists_galoisUnitsMap_fixedField_inf_eq saved 7.8k together. The one user whose text is
      unchanged, exists_inflationMap_inf_eq, goes 95,845 -> 97,919 (+2,074).
-  5. `\uses` audit: project constants of type + value, pristine vs final copy. Unchanged for
-     isGalois_fixedField_of_normal, layerIndex_eq_finrank, layerIndex_ne_zero and
-     brauerLayerInv_inflationMap. quotientCohH2UnitsIso_inflationMap,
-     exists_galoisUnitsMap_fixedField_inf_eq and exists_inflationMap_inf_eq gain only `_proof_i`
-     auxiliaries. `SeparableClosure.fixedFieldAlgebra._proof_1` is `fixedField_antitone h`, the
-     proof inside the abbrev that instance search unfolds (`fixedFieldAlgebra` was already
-     used). `unitsRepInvariantsEquiv._proof_5 : IsScalarTower K K (AlgebraicClosure K)` and
-     `unitsRepInvariantsEquivFixedField._proof_8 : IsScalarTower K K (SeparableClosure K)` are
-     aux-cache artifacts. Their owner nodes (thm:open-subgroup-fixed-field,
-     thm:units-invariants) are in the transitive `\uses` closure of thm:brauer-split anyway. No
-     edge added; blueprint unchanged.
+  5. `\uses` audit with lcft-u20's walk `scripts/blueprint_uses_walk.py` (landed on main after
+     cd61bea). I ran main's copy of it, `--deep`, from /tmp copies on a build of cd61bea and on
+     a build of b81a0c4, and classified both dumps against cd61bea's and against main's
+     content.tex. Real pairs are unchanged. On the cd61bea graph that is 17 reviewer / 22 deep,
+     all pre-existing and repaired by lcft-u20. On main's graph it is 0 / 0: BLUEPRINT USES WALK
+     PASS both before and after. Per declaration (`--decl`), the only new hits are three
+     `_proof_i` auxiliaries; no declaration is newly used and no hit disappears:
+     - `SeparableClosure.fixedFieldAlgebra._proof_1` is `fixedField_antitone h`, the proof
+       inside the abbrev that instance search now unfolds (`fixedFieldAlgebra` was already used).
+       It is new in all seven declarations: same-node or reachable-only.
+     - `unitsRepInvariantsEquiv._proof_5 : IsScalarTower K K (AlgebraicClosure K)` and
+       `unitsRepInvariantsEquivFixedField._proof_8 : IsScalarTower K K (SeparableClosure K)` are
+       foreign auxiliaries that Lean's aux-proof cache now shares into the new instance terms.
+       Owner node thm:units-invariants: reachable-only from thm:brauer-split and thm:brauer-iso.
+       From the Layers declarations it is unreachable. That gives one new aux-cache-artifact
+       pair, thm:layer-index -> thm:units-invariants (deep walk: also -> def:units-rep, via
+       `unitsRep._proof_1`). It also adds two carriers to the existing artifact pair
+       thm:open-subgroup-fixed-field -> thm:units-invariants.
+     Artifact counts on main's graph: reviewer 6 -> 7, deep 8 -> 10. Every carrier is a foreign
+     `_proof_i`, so these are artifacts, not missing edges (TechDebt Part II, *Aux-cache
+     artifacts*). No edge added; blueprint unchanged. (My first scratch probe missed the Layers
+     hits because it filtered same-file internal names. The walk sees all of them.)
   6. Observation for the reviewer (out of scope: not an IsScalarTower line, and this task keeps
      the proofs otherwise unchanged). I ablated the rest of the touched telescopes on b81a0c4.
      Every other setup line is load-bearing except seven `SeparableClosure.isGalois_fixedField`
@@ -193,4 +204,9 @@ notes: |
   (build green; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM
   SWEEP PASS, 924 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK;
   0 standard-linter notices on our modules). The commit after it adds only this task file,
-  which the gate does not read. Status: complete.
+  which the gate does not read. Merge check against main 4ecc80b (lcft-u31, lcft-u14 and
+  lcft-u20 merged since cd61bea), `git merge-tree`, nothing merged: conflict-free. Main's edits
+  to the shared Lean files are `-- blueprint:` re-anchors (u20) and dropped
+  `[FiniteDimensional K L]` arguments (u31), none of them in a touched declaration. In the
+  extracted merge tree, `dashboard/generate.py` is a no-op (fresh) and the census is 0 <=
+  baseline 0. Status: complete.
