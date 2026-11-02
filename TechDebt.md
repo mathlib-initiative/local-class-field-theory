@@ -47,7 +47,7 @@ forms measured as relocations, four Part II lessons and one unnumbered Part IV c
 Textual conflicts were only in this file (this header, the soft row of the table, the open-items
 list, and one reference that both sides had re-pointed: both sides kept, the figures re-taken on
 the merged tree) and in the generated `SUMMARY.md` (regenerated, not hand-merged); the Lean files
-and `annotations.json` merged cleanly. Outside the conflicts, three references that the merge
+and `annotations.json` merged cleanly. Outside the conflicts, three references that the merges
 re-pointed or left stale were updated (Part I §3 item 4; listed in the lcft-u12 task notes).
 **Census 0, baseline 0** (sorry-free since lcft-96). Soft 13 = 15 on `main@b4b7b7b` − 2
 (lcft-u12: GroupCohomology.Galois 2 → 0, files 6 → 5), i.e. 18 on the branch − 5 (lcft-u11:

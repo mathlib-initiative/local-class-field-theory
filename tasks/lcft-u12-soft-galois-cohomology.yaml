@@ -366,3 +366,83 @@ notes: |
   downstream module rebuilt; census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK;
   axiom sweep 927 project decls, 0 use sorryAx; anchors OK; naming OK; 0 standard-linter notices).
   The commit after e019656 changes only this task file. Status set to complete: deliverable met.
+
+  Revision 1: merge race (2026-11-02; orchestrator feedback, discussion turn 3). Merging 72df65b
+  (the lcft-u12 reviewer's ledger commit on 0479753) into main conflicted in TechDebt.md and
+  dashboard/SUMMARY.md. The task work was not redone. `git merge main` was run twice: first
+  main@30ba227 (lcft-u11, lcft-u20, lcft-u14, lcft-u31, lcft-u13 with its revision 1 and lcft-u43
+  since 3be5401), committed as merge 6da67b8; main then moved to b4b7b7b (lcft-u10 with its
+  revision 1) while that merge was being checked, merged as 5b5eb00; then this notes commit.
+  - Lean: no conflict at either merge. main touched no line of GroupCohomology/Galois.lean, and
+    this branch touches no other Lean file. The merged tree's Lean + annotations delta vs main is
+    exactly this branch's delta vs 3be5401 (checked by diffing the +/- lines). No blueprint,
+    script, baseline, lakefile or manifest change vs main.
+  - dashboard/annotations.json auto-merged both times, both sides' edits kept: main deleted five
+    keys (two Foundations.Layers, InvariantMap.Unramified, InvariantMap.Order, Foundations.Basic)
+    and extended the isDiscrete_unitsRep and unitsFiltrationGradedSuccIso notes; this branch
+    deleted the Galois key. Valid JSON.
+  - dashboard/SUMMARY.md: regenerated, not hand-merged, both times. Soft 13 = main's 15 − 2
+    (GroupCohomology.Galois 2 -> 0), 5 files; strict 0; sorries 0; 22 modules scanned (14 in 6
+    files on 6da67b8).
+  - TechDebt.md is the reviewer's. I only resolved its conflicts and wrote no ledger entry:
+    (1) the mirror header, re-synced on the merged tree (both merges described) and marked "to
+    be re-verified by the reviewer", as the lcft-u13 and lcft-u10 workers did at their merges;
+    (2) the soft row of the mirror table: 13, 5 files, the regenerated per-module breakdown;
+    (3) the open-items list: main's three "Settled at" paragraphs (lcft-u10, lcft-u11, lcft-u14)
+    as they are; the open-items paragraph with both sides' counts and audit runs merged
+    (0479753 placed after f18cfc0, by review date); the retired items newest first (lcft-u12,
+    then main's lcft-u10, lcft-u13, lcft-u14, lcft-u11). The lcft-u12 item now reads "soft 20 ->
+    18 on e019656 (15 -> 13 on the merge of main@b4b7b7b)";
+    (4) at the second merge, the one reference both sides had re-pointed (below): main's wording.
+    Part II, Part III and Part IV merged without conflict, both sides' blocks kept in full.
+    Part III: main's entries first, then the lcft-u12 review entry, unchanged.
+    Positional and branch references in the merged hunks were re-read (Part I §3 item 4). Four
+    no longer pointed where they did; three are updated here (lines outside the conflicts), and
+    lcft-u10 revision 1 had re-pointed the fourth the same way:
+    - InvariantMap.Order, the retired lcft-u13 item: "(first item of the list above)" would now
+      point at the lcft-u12 item. main reads "(the lcft-u13 item of the open-items list above)";
+      kept (6da67b8 had "... of the retired list above", the only line of conflict (4)).
+    - Part II, *Building a homomorphism …*, the "Landed at lcft-u13" note: "See *Soft debt*, the
+      bullet on `simp only` of `:= rfl` lemmas" became ambiguous, because *Soft debt* now also
+      holds this task's bullet *`simp only` with an `rfl` lemma is itself a crossing; `rw` with it
+      is not*. It now cites the lcft-u13 bullet by its title.
+    - The tateTrivial_units item: "the list outside InvariantMap.Order holds twelve sites under
+      nine keys on this branch (ten under seven with lcft-u11's two retirements on main)" now
+      reads nine sites under six keys (lcft-u11's two and lcft-u10's one came in with the
+      merges), keeping the branch figure.
+    - Part II, *`Additive`/`Rep` carriers*, the Rep.toAdditive bullet: "the lcft-u11 review (on
+      main)" now cites the bullet *Why `isDiscrete_unitsRep` keeps its `convert`* (lcft-u11,
+      above), which the merge brought into the same section.
+    Line-multiset checks against both parents, at each merge: of the lines either side added,
+    the only ones dropped are the superseded mirror headers, soft rows and open-items heads, the
+    lcft-u12 item's count sentence (re-flowed with the merge figure) and the references above.
+    Against main@b4b7b7b the merged TechDebt.md drops exactly 38 lines: main's header (24), soft
+    row, open-items head (11), the line of the re-classification list that the lcft-u12 review
+    itself edited, and the re-pointed *Soft debt* reference. Every line it adds is at most 100
+    characters.
+    For the reviewer (no change made): Part II *Soft debt* now holds two bullets on the same
+    mechanism, lcft-u13's *A `simp only` of `:= rfl` lemmas is a `change` in disguise* (the Lean
+    source account, `@[defeq]`) and lcft-u12's *`simp only` with an `rfl` lemma is itself a
+    crossing* (the two-line `Rep.applyAsHom_apply` test). They could be folded into one.
+  Checks on the merged tree (5b5eb00; one Lean job at a time):
+  - lake build: green, 5168 jobs, 0 errors, all 103 warnings in CFT/ (also green on 6da67b8).
+  - Census 0 = baseline 0 (`--set-baseline`: scripts/.sorry-baseline unchanged).
+  - Site↔key audit (RE_CHANGE + nearest_decl + load_annotations): 13 soft sites under 9 keys, no
+    site unannotated, no key orphaned, 3 removable:false keys over 4 sites (the idiomatic
+    `convert` closers), no strict site (14 under 10 on 6da67b8).
+  - Seam row of FiniteField.tateTrivial_units re-taken (seamprobe.probe, minimised, the whole
+    `needs` printed): FAIL, `captured: true`, `default-ok`, 45 s, s0 80, 15 needs, identical to
+    the e019656 after-row in the same order (MonoidHom.mk', Subsemiring.subtype, Equiv.trans,
+    MulEquiv.trans, Equiv.subtypeEquiv, MulEquiv.subgroupCongr,
+    IntermediateField.fixingSubgroupEquiv, Units.mk0, Equiv.subtypeEquivProp,
+    IntermediateField.subgroupEquivAlgEquiv, Function.Injective, Equiv.refl, Function.Surjective,
+    Units.map, Set.equivOfEq). No constant of either site's (i) is in it: the retirement stands
+    on the merged tree.
+  - `#print axioms` (plain probe under /tmp importing the root): FiniteField.tateTrivial_units,
+    the four complex lemmas and IsGalois.tateTrivial_ofAlgebraAut [propext, Classical.choice,
+    Quot.sound]; the action lemma [propext, Quot.sound]. The negative control
+    `(1 : ℕ) = 2 := rfl` fails.
+  - Blueprint: `scripts/blueprint_uses_walk.py` passes (acyclic, 0 undefined labels; reviewer
+    walk 6 pairs, all aux-cache artifacts, 0 real; 1936 edges, 75 unanchored = lcft-u20's 69, the
+    five helpers here and lcft-u13's subquotient_apply_mk). `--deep` passes (8 pairs, 0 real;
+    4142 edges). No \uses edge is needed; content.tex is unchanged.
