@@ -696,7 +696,8 @@ theorem IsUnramified.norm_units_surjective (h : IsUnramified K L) (u : 𝒪[K]ˣ
   rw [ContinuousCohomology.tateNormToInvariants_apply_coe, coe_toMul_integerUnitsRep_norm,
     Subtype.coe_mk, toMul_ofMul, Units.coe_map, MonoidHom.coe_ofClass,
     Valuation.HasExtension.val_algebraMap, SubmonoidClass.coe_finsetProd] at hw'
-  simp only [coe_integer_smul] at hw'
+  -- `-implicitDefEqProofs`: the rewrite enters the term as its lemma, not as a defeq cast
+  simp -implicitDefEqProofs only [coe_integer_smul] at hw'
   apply (algebraMap K L).injective
   rw [Algebra.norm_eq_prod_automorphisms, ← hw']
   -- the two products differ only in the enumeration of `Gal(L/K)`
