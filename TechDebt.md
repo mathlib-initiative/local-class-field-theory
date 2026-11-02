@@ -12378,7 +12378,8 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
   at the pin), directly after `groupCohomology.functor` (L534), in place of its
   `PreservesZeroMorphisms` instance (L543); no extra imports. The group-homology twin (below) goes
-  in `GroupHomology/Functoriality.lean` in the same directory, which also exists at the pin.
+  in `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`, which also
+  exists at the pin.
 - **Statement.** In the file's `variable (k G)` context, with no `set_option`:
   ```lean
   /-- The functor `Hⁿ(G, -)` is additive: it is `cochainsFunctor k G` followed by the `n`-th
@@ -12395,30 +12396,44 @@ other Mathlib users, not a PR of one of our theorems.*
   - The group-homology twin belongs in the same PR. `GroupHomology/Functoriality.lean` has only
     `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). The
     default `cat_disch`, which proves the cochain instance at L529, fails for `chainsMap`
-    (measured), so additivity is a lemma, after `chainsMap_zero` (L108):
+    (measured), so additivity is a lemma. Like `chainsMap_zero` (L108) it is general in `f`, and
+    it goes after it, in the file's L46–47 `variable` context (which supplies `f` and `φ`):
     ```lean
-    lemma chainsMap_id_add {A B : Rep k G} (φ ψ : A ⟶ B) :
-        chainsMap (MonoidHom.id G) (φ + ψ) =
-          chainsMap (MonoidHom.id G) φ + chainsMap (MonoidHom.id G) ψ := by
+    lemma chainsMap_add (ψ : A ⟶ res f B) :
+        chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ := by
       ext : 3
-      simp [lsingle_comp_chainsMap_f, Rep.add_hom]
+      simp [Rep.add_hom]
     ```
     The two instances follow in the `variable (k G)` context, the first after the `chainsFunctor`
-    instance (L826), the second in place of `functor`'s flagged one (L840–842):
+    instance (L826), the second in place of `functor`'s flagged one (L840–842). The first names
+    `MonoidHom.id G`, as the `PreservesZeroMorphisms` instance does: `chainsMap_add _ _ _` hits
+    the 200000-heartbeat limit there (measured).
     ```lean
     instance : (chainsFunctor k G).Additive where
-      map_add := chainsMap_id_add _ _
+      map_add := chainsMap_add (MonoidHom.id G) _ _
 
     /-- The functor `Hₙ(G, -)` is additive: it is `chainsFunctor k G` followed by the `n`-th
     homology functor, both additive. -/
     instance (n : ℕ) : (functor k G n).Additive :=
       inferInstanceAs (chainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
     ```
+    The PR adds no identity restatement. The file pairs `chainsMap_comp` with
+    `chainsMap_id_comp`, and `rw [chainsMap_comp]` fails on `chainsMap (MonoidHom.id G) (φ ≫ ψ)`.
+    By contrast `rw [chainsMap_add]` closes the `MonoidHom.id G` case, and only
+    `simp [chainsMap_add]` makes no progress there (all three measured). A `chainsMap_id_add` can
+    follow if a `simp` user needs one.
 - **Not already in Mathlib.** With both `Functoriality` modules imported, `infer_instance` fails on
   `(groupCohomology.functor k G n).Additive`, `(groupHomology.functor k G n).Additive` and
   `(groupHomology.chainsFunctor k G).Additive`. `#synth` finds `PreservesZeroMorphisms` for all
   three, and `Additive` only for `cochainsFunctor`. `grep` finds no other `Additive` instance for
-  either `functor` in `Mathlib/`.
+  either `functor` in `Mathlib/`. For the twin's lemma, `grep` finds no `chainsMap_add` and no
+  `cochainsMap_add` in `Mathlib/`. `exact?` fails on its statement and on its `MonoidHom.id G`
+  case, in a scratch importing only the homology target. The nearest existing proof is
+  `tateComplex.map_add` (`TateCohomology/Basic.lean`, L120), which shows the chain part
+  degreewise, in place, under `backward.isDefEq.respectTransparency false`. With `chainsMap_add`
+  its negative-degree branch is
+  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i`, with no flag
+  (measured): a follow-up, not part of this PR.
 - **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A `module` scratch importing the two
   target modules, with Mathlib's options and no flag, states the four declarations above as
   written, each inside a copy of its file's `universe`, `open` and `variable` lines. All four
