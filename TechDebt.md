@@ -1932,10 +1932,17 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     before-row's failing argument is the `rfl` of the old *statement-level* `haveI` of
     `exists_galoisUnitsMap_fixedField_inf_eq`, which reaches it through `obtain`. A `rfl` inside
     a statement exports its seam to every user.
-  - `quotientCohH2UnitsIso_inflationMap` and `exists_galoisUnitsMap_fixedField_inf_eq` carry
-    large seams of their own. Their unminimised superset rows are `FAIL` before and after
-    (115 → 116 and 73 → 73 needs), and both rows hold the two constants. The minimiser did not
-    finish in 25 minutes, so whether these two still cross `inclusion` is unsettled.
+  - `exists_galoisUnitsMap_fixedField_inf_eq` and `quotientCohH2UnitsIso_inflationMap` still
+    cross both constants, through other steps. Their minimised after-rows settle it (the module
+    probe took 26 minutes, 21 of them minimising the second):
+    - `exists_galoisUnitsMap_fixedField_inf_eq`: `FAIL`, 10 needs. The first failing site is
+      `hL : N.val.comp (IsScalarTower.toAlgHom K L N) = L.val := rfl` (and `hM'` beside it). That
+      is the next candidate for a named lemma (none checked).
+    - `quotientCohH2UnitsIso_inflationMap`: `FAIL`, 116 needs. The minimiser removed nothing
+      from the superset in 117 checks, so the row is the declaration's whole seam.
+    - Before (`cd61bea`, minimised): 10 and 115 needs, and in both the first failing argument is
+      a tower `fun x => rfl`. So the deletion moves the first failing site. It leaves the 10-set
+      unchanged and adds `LE.le` to the other (115 → 116; the gain is not traced).
   So a dead instance restatement can carry a seam that no scanned marker shows. Ablate it, then
   re-take the row.
 - **Removing a `Prop`-instance `haveI` from a statement (lcft-u33).** The elaborated type changes;
@@ -11681,10 +11688,17 @@ towers*).
     before-row's failing argument is the `rfl` of the old statement-level `haveI`, which reaches
     this proof through `obtain`. The `Function.Injective` left is a NOT-A-PI from
     `ModuleCat.mono_iff_injective`, unrelated to this task.
-  - `quotientCohH2UnitsIso_inflationMap` and `exists_galoisUnitsMap_fixedField_inf_eq`: the
-    minimised probe did not finish in 25 minutes. Their `superset`-mode (unminimised) rows are
-    `FAIL` before and after, with 115 → 116 and 73 → 73 needs, and both hold the two `inclusion`
-    constants. A superset settles only absences, so these two rows stay open (Part II).
+  - `exists_galoisUnitsMap_fixedField_inf_eq`, after: `FAIL`, 10 needs, both `inclusion`
+    constants among them. The first failing site is its own `hL : … = L.val := rfl`, not a
+    tower.
+  - `quotientCohH2UnitsIso_inflationMap`, after: `FAIL`, 116 needs, both constants among them.
+    The minimiser (117 checks, 21 minutes) removed nothing from the superset.
+  - So these two still cross `inclusion`, through other steps. The minimised after-rows came in
+    after this entry was first committed; this paragraph replaces its "unsettled".
+  - Their minimised before-rows: `exists_galoisUnitsMap_fixedField_inf_eq` has 10 needs (the
+    same set), and `quotientCohH2UnitsIso_inflationMap` has 115 (the after-row adds `LE.le`; the
+    gain is not traced). In both before-rows the first failing argument is a tower
+    `fun x => rfl`.
 - *`\uses` walk* (`main`'s `scripts/blueprint_uses_walk.py --deep` and `content.tex`, through a
   `lake` shim that runs `lean` with the hand-built path).
   - On the `cd61bea` overlay: reviewer 6 and deep 8 pairs, all aux-cache artifacts, the lcft-u20
@@ -11750,8 +11764,10 @@ towers*).
 **Debt added:** none. **Removed:** none (scanned). Unscanned:
 - 10 dead instance restatements (21 lines).
 - Seam rows: `FAIL` → `OK` for `layerIndex_eq_finrank`, `layerIndex_ne_zero` and
-  `brauerLayerInv_inflationMap`. `exists_inflationMap_inf_eq` goes from three needs to one. Two
-  rows are unsettled (above).
+  `brauerLayerInv_inflationMap`. `exists_inflationMap_inf_eq` goes from three needs to one.
+  `exists_galoisUnitsMap_fixedField_inf_eq` and `quotientCohH2UnitsIso_inflationMap` still cross
+  the two constants through other steps (above). One crossing is gained: `LE.le`, in
+  `quotientCohH2UnitsIso_inflationMap` (115 → 116 needs; not traced).
 - Heartbeats are down in all six touched declarations (worker; the reviewer reproduced the two
   in `InvariantMap/Basic`) and up 2,073 in the one unchanged user.
 - Newly recorded: 7 dead `isGalois_fixedField` `have`s (Part IV, not filed).
