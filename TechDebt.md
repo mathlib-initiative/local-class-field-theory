@@ -36,40 +36,41 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-02 by the lcft-u16 worker at the merge of `main@43bcafb` (lcft-u17 with
-its revisions 1 and 2, since `4a3f242`) into the lcft-u16 branch `9c6db6d` (the reviewer's ledger
-commit on `adacc2f`), to be re-verified by the reviewer. It replaces two reviewer syncs, both of
-which kept what the lcft-u12 revision 1 post-merge re-review of `3a9c0a9` records; what each of
-them records is kept below: the lcft-u17 revision 2 post-merge re-review of `bf28762`, on `main`
-(its merge verification and its merge note; with the lcft-u17 revision 1 post-merge re-review of
+*Last synced: 2026-11-02 by the lcft-u16 worker at the merge of `main@43bcafb` (lcft-u17 with its
+revisions 1 and 2, since `4a3f242`) into the lcft-u16 branch `9c6db6d` (the reviewer's ledger commit
+on `adacc2f`), and at the clean merge of `main@02d66dd` (lcft-u41 with its revisions 1–3) after it,
+which changes no dashboard figure and no annotation (`main`'s mirror section is byte-identical at
+`43bcafb` and `02d66dd`), to be re-verified by the reviewer. It replaces two reviewer syncs, both of
+which kept what the lcft-u12 revision 1 post-merge re-review of `3a9c0a9` records; what each of them
+records is kept below: the lcft-u17 revision 2 post-merge re-review of `bf28762`, on `main` (its
+merge verification and its merge note; with the lcft-u17 revision 1 post-merge re-review of
 `8ebee0d`, which moved both lcft-u17 log entries and cross-linked two Part II texts on `simp only`,
 and the lcft-u17 review of `3f4ecdd`: the retirement with its reviewer-reproduced seam rows, the
 isolation pair, the `simp only [rfl lemma]` trap, a pre-existing `DEFAULT-FAIL` row in Part II,
-*Seams on this repo's own definitions*), and the lcft-u16 revision 1 second post-merge re-review
-of `adacc2f`, on this branch (one sentence of Part I §3 item 4, the three lcft-u16 entries placed
-off the lcft-u41 anchor, and the *Merge note* that this resolution follows; with the lcft-u16
-revision 1 post-merge re-review of `7b30bd6`, the Part II overlap with lcft-u13 settled by
-measurement, and the lcft-u16 review of `b52c814`: the lcft-u16 retirement and the
-re-classification of `frobenius_restrict` as an idiomatic closer). As that note predicts, the
-textual conflicts were only in this file and in the generated `SUMMARY.md` (regenerated, not
-hand-merged): here six regions (seven in diff3 form), where both reviews rewrote the
-count-bearing lines: this header, the soft row of the table, the open-items head (both *Settled*
-paragraphs, the count sentence, the audit-run list and the first retired items, where the
-lcft-u16 item comes before lcft-u17's because lcft-u16 lands second), the intro of the list
-outside `InvariantMap.Order`, and that list's `frobenius_restrict` and `exists_pow…` items
-against lcft-u17's `exists_isSplittingField_finrank_eq` item. Each was resolved by keeping both
-sides, with the counts re-taken on the merged tree; outside them, the last line of the lcft-u12
-item of that list now gives the merged count too. The rest is git's automatic merge, Part III
-included, and both sides' *Placement* lines still describe where their entries sit. The Lean
-files and `annotations.json` merged cleanly (`annotations.json` is `main`'s file with the
-branch's two edits, 7 keys, checked by script). **Census 0, baseline 0** (sorry-free since
-lcft-96). Soft 11 = 12 on `main@43bcafb` − 1 (lcft-u16: Unramified.Basic 2 → 1), files 4; strict
-0. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on the
-merged tree: 11 soft sites under 7 keys in 4 files, no unannotated site, no orphan key, 4
-`removable:false` keys covering 5 sites, no strict site. Every row below was re-checked against
-the regenerated `SUMMARY.md`; modules scanned: 22. CFT_clean's ledger is unchanged since the last
-sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are the ones mirrored here.
-Unscanned items are unchanged.*
+*Seams on this repo's own definitions*), and the lcft-u16 revision 1 second post-merge re-review of
+`adacc2f`, on this branch (one sentence of Part I §3 item 4, the three lcft-u16 entries placed off
+the lcft-u41 anchor, and the *Merge note* that this resolution follows; with the lcft-u16 revision 1
+post-merge re-review of `7b30bd6`, the Part II overlap with lcft-u13 settled by measurement, and the
+lcft-u16 review of `b52c814`: the lcft-u16 retirement and the re-classification of
+`frobenius_restrict` as an idiomatic closer). As that note predicts, the textual conflicts were only
+in this file and in the generated `SUMMARY.md` (regenerated, not hand-merged): here six regions
+(seven in diff3 form), where both reviews rewrote the count-bearing lines: this header, the soft row
+of the table, the open-items head (both *Settled* paragraphs, the count sentence, the audit-run list
+and the first retired items, where the lcft-u16 item comes before lcft-u17's because lcft-u16 lands
+second), the intro of the list outside `InvariantMap.Order`, and that list's `frobenius_restrict`
+and `exists_pow…` items against lcft-u17's `exists_isSplittingField_finrank_eq` item. Each was
+resolved by keeping both sides, with the counts re-taken on the merged tree; outside them, the last
+line of the lcft-u12 item of that list now gives the merged count too. The rest is git's automatic
+merge, Part III included, and the lcft-u16 and lcft-u17 entries still sit where their *Placement*
+lines say. The Lean files and `annotations.json` merged cleanly (`annotations.json` is `main`'s file
+with the branch's two edits, 7 keys, checked by script). **Census 0, baseline 0** (sorry-free since
+lcft-96). Soft 11 = 12 on `main@02d66dd` (as on `43bcafb`) − 1 (lcft-u16: Unramified.Basic 2 → 1),
+files 4; strict 0. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on the merged tree: 11 soft sites under 7 keys in 4 files, no unannotated site,
+no orphan key, 4 `removable:false` keys covering 5 sites, no strict site. Every row below was
+re-checked against the regenerated `SUMMARY.md`; modules scanned: 22. CFT_clean's ledger is
+unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are
+the ones mirrored here. Unscanned items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
