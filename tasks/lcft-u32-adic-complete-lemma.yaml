@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u32-adic-complete-lemma
 title: "Upstream readiness (Track C): one IsAdicComplete 𝓂[K] 𝒪[K] lemma for the in-proof copies"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-u20-blueprint-uses-repair
@@ -110,3 +110,121 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session 1 (2026-11-02), branch point main b3b2dbf. Code commit c64221f.
+
+  ## What landed
+  - `Foundations/Basic.lean`, first declaration of `namespace LocalField` (before
+    `section Valuation`): a global instance, not a theorem,
+    `instance LocalField.isAdicComplete_maximalIdeal (K : Type*) [Field K] [ValuativeRel K]
+    [TopologicalSpace K] [IsNonarchimedeanLocalField K] : IsAdicComplete 𝓂[K] 𝒪[K]`, proved by
+    the two-line idiom + `infer_instance` (it applies at `L` as well as at `K`; `Type*`, so it is
+    not tied to the file's `K : Type`). Docstring says why it exists: Mathlib's instance
+    (`IsNonarchimedeanLocalField.instIsAdicCompleteSubtypeMemSubringIntegerValueGroupWithZero…
+    …ValuationMaximalIdeal`, `section UniformSpace` of `Mathlib/NumberTheory/LocalField/Basic.lean`)
+    assumes a compatible uniform structure that the statement does not mention.
+  - Anchored (optional step 3): `\lean{IsNonarchimedeanLocalField,
+    LocalField.isAdicComplete_maximalIdeal}` on `def:local-field`, whose prose already says
+    "$\OO_K$ is a complete discrete valuation ring"; the declaration carries
+    `-- blueprint: def:local-field`. Only that `\lean{}` line of content.tex changed (no prose,
+    `\label`, `\uses` or `\leanok` change; `\leanok` count 209 before and after).
+  - Five sites retired (proof-only; statements unchanged):
+    `InvariantMap.Order::exists_normalBasisLattice_limit` (main L249-250, plus the
+    `have hc : IsAdicComplete 𝓂[K] 𝒪[K] := inferInstance` restatement at L251: the call is now
+    `IsPrecomplete.prec' (I := 𝓂[K]) (fun j => a j τ) …`),
+    `Unramified.Basic::exists_pow_eq_self_sub_mem` (L242-243; the `by … exact` became a term),
+    `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration` (L514-515),
+    `Existence.Kummer::exists_forall_exists_pow_eq` (L273-274, with its comment line L272),
+    `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one` (L262-263).
+    At those sites no line is needed any more.
+  - Kept, three copies, all in `Foundations/Basic.lean` (main L261, L386, L493; L272, L397, L504
+    after this commit): `exists_spectralNorm_of_finite`, `isNonarchimedeanLocalField_of_finite`,
+    `exists_mul_repr_mem_integer`. They do not serve `IsAdicComplete`: they install the uniform
+    structure for `Valued K (ValueGroupWithZero K)` (the `RankOne` structure,
+    `Valued.toNontriviallyNormedField`, `Valued.instIsUltrametricDist`) and so for `CompleteSpace
+    K` and the spectral norm. That is Part IV M1 (lcft-u40), not this task.
+
+  ## Measured classification (scratch copies under /tmp, never committed)
+  - Retired sites, on main b3b2dbf with only the two lines deleted (one file at a time, `lean`
+    with the lakefile options): each fails only on the instance this task supplies.
+    Order: `failed to synthesize IsAdicComplete 𝓂[K] ↥𝒪[K]` at L251 (the `have hc`);
+    Unramified.Basic: `IsAdicComplete 𝓂[L] ↥𝒪[L]` at L244; UnitsCohomology.Basic:
+    `IsPrecomplete 𝓂[L] ↥𝒪[L]` at L522 (the `inferInstance` argument); Kummer:
+    `IsAdicComplete 𝓂[K] ↥𝒪[K]` at L303 (the `exists_eq_add_mul_eval` call) plus an `rcases`
+    cascade; ArtinSchreierCounting: the same at L271 plus the cascade. With the instance all five
+    compile with no line at all.
+  - Kept sites, with the instance in place and each pair deleted alone: first error
+    `failed to synthesize Valued K ?Γ` at the `RankOne` `let`, then
+    `Valued K (ValueGroupWithZero K)` (`Valued.toNontriviallyNormedField`, `Valued.v.RankOne`) and
+    the cascade (6, 14 and 11 error lines for the three sites). Load-bearing for the normed
+    structure.
+
+  ## Instance measurement (step 1; also for lcft-u40's M17)
+  Three trees: B = main b3b2dbf, I = this change (global instance, no line at the sites),
+  T = the theorem alternative (`theorem` + `have := isAdicComplete_maximalIdeal K` at the sites).
+  The instance can only affect Foundations.Basic and the 13 modules that import it (NormSubgroup,
+  Unramified.Basic, UnitsCohomology.Basic, MaximalUnramified, Kummer, InvariantMap.Unramified,
+  ArtinSchreierCounting, InvariantMap.Order, ArtinSchreierSymbol, InvariantMap.Basic,
+  Compatibility, FormationModule, Reciprocity); Hilbert90, Layers, GaloisUnitsMap,
+  GroupCohomology.* and Existence.ArtinSchreier do not import it. These 14 were measured.
+  - `lake build` (3 interleaved rounds B, I, T; the `.trace` of those modules and of the root
+    deleted before each round, so Lake re-elaborates all 15): wall median B 85.9 s [85.7-86.0],
+    I 85.6 s [85.6-89.0], T 86.1 s [85.9-86.2]; Lake's per-module medians agree to within one
+    unit of its display precision (0.1 s below 10 s, 1 s above) for every module (e.g.
+    InvariantMap.Order 8.5 / 8.6 / 8.6 s, Unramified.Basic 4.9 / 4.8 / 4.9, UnitsCohomology.Basic
+    6.4 / 6.3 / 6.3, InvariantMap.Basic 17 / 17 / 17, Compatibility 18 / 18 / 18, Reciprocity
+    21 / 20 / 20).
+  - Per module, `lean` + lakefile options + `-Dprofiler=true`, the 14 modules, 3 interleaved
+    rounds: sum of per-module median wall B 106.76 s, I 106.61 s, T 106.54 s; cumulative
+    `typeclass inference` B 83.16 s, I 82.76 s, T 82.96 s (per-round TC totals B 83.40 / 83.01 /
+    83.06, I 83.13 / 82.57 / 82.42, T 83.09 / 83.38 / 82.28). No module moves by more than the
+    run-to-run spread: no measurable slowdown.
+  - No loop: `trace.Meta.synthInstance` on `IsAdicComplete 𝓂[L] 𝒪[L]` lists three candidates
+    (`IsAdicComplete.of_subsingleton`, Mathlib's instance, this one), tries this one first and
+    closes it with the local `TopologicalSpace L` and `IsNonarchimedeanLocalField L`;
+    `IsPrecomplete 𝓂[L] 𝒪[L]` goes through `IsAdicComplete.toIsPrecomplete`. Negative control: for
+    `[Field F] [ValuativeRel F]` with no topology the query fails at once (no
+    `TopologicalSpace F`).
+  - Per use (`#count_heartbeats in example …`): `IsAdicComplete 𝓂[L] 𝒪[L] := inferInstance`
+    309, `IsPrecomplete 𝓂[L] 𝒪[L]` 326; the old idiom + `infer_instance` 414 (378 with
+    Mathlib's instance named explicitly).
+  - The walk's probe dump shows exactly five project constants whose terms mention the instance:
+    the five retired sites. No other constant picked it up.
+  M17 angle: the statement is uniform-structure-free, so Mathlib can move its instance from
+  `section UniformSpace` to `section TopologicalSpace` of `Mathlib/NumberTheory/LocalField/Basic.lean`
+  with the same `letI`/`haveI` wrapper that file already uses for `IsDiscreteValuationRing 𝒪[K]`
+  and `Finite 𝓀[K]`; then this repository instance is deleted. As a global instance here it
+  neither loops nor slows elaboration (numbers above).
+
+  ## Checks on c64221f
+  - `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (792 s): build green; census 0 <=
+    baseline 0; dashboard fresh, census agrees (0); aggregator OK; AXIOM SWEEP PASS, 925 project
+    decls (924 + the instance), 0 sorryAx; anchoring OK; naming lint OK; 0 own-module linter
+    notices.
+  - `lake build`: Build completed successfully (5168 jobs); no warning on an own module.
+  - `#print axioms` (probe importing the root): `LocalField.isAdicComplete_maximalIdeal` and the
+    five touched theorems -> [propext, Classical.choice, Quot.sound] (also the three kept-site
+    theorems, unchanged).
+  - Statements unchanged: `#check @…` under `pp.all` for the five touched theorems is
+    byte-identical on main b3b2dbf and on this branch.
+  - Markers: dashboard/SUMMARY.md regenerated byte-identical (0 sorries, strict 0, soft 18);
+    no `set_option`, `erw`, seam, `change` or `convert` added; annotations.json untouched;
+    census 0 = baseline 0 (`--set-baseline` rewrote 0).
+  - lcft-u20 walk, `--deep`: PASS. Reviewer walk 1931 -> 1935 edges (direct 738 -> 740,
+    reachable-only 518 -> 520, unanchored 69 -> 69, unreachable 30 -> 30); deep walk 4137 -> 4143
+    (same-node 565 -> 566, direct 979 -> 981, reachable-only 1230 -> 1233, unanchored 106 -> 106);
+    0 real unreachable pairs before and after (6 / 8 aux-cache artifacts, unchanged); acyclic;
+    `\lean{}` names 432 -> 433; probe 924 -> 925 constants. The new edges:
+    thm:units-pow-hensel and thm:artin-schreier-hensel reach def:local-field directly,
+    thm:units-cohomologically-trivial and thm:exists-tateTrivial-units-subgroup transitively;
+    `exists_pow_eq_self_sub_mem` is one of the 16 helpers whose `-- blueprint:` node does not
+    list it (lcft-u20 observation), so the deep walk checks it as an unanchored helper. Left
+    unanchored, the instance would have added 4 reviewer / 5 deep unanchored edges instead.
+  - PDF blueprint from a mktemp copy (`latexmk -pdf -interaction=nonstopmode -halt-on-error
+    print.tex`): exit 0, 32 pages, 0 "Undefined control sequence", no undefined reference.
+  - Merge check: main 7dc5689 (lcft-u31, lcft-u13, …) + this branch's diff applies with no
+    offset, builds green (no own-module warning), and its regenerated SUMMARY.md is byte-identical
+    to main's.
+  - For the reviewer (TechDebt.md is not edited here): Part II *Getting `IsAdicComplete 𝓂[L]
+    𝒪[L]` for a local field* and the Part IV repo-internal follow-up can now point at
+    `LocalField.isAdicComplete_maximalIdeal`; the three kept copies belong to M1.

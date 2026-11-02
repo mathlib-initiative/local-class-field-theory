@@ -269,9 +269,6 @@ polynomial `((1 + nπY)ⁿ - u) / (n²π) ≡ Y - t mod π` has a simple root mo
 -- blueprint: thm:units-pow-hensel
 theorem exists_forall_exists_pow_eq (n : ℕ) (hn : (n : K) ≠ 0) :
     ∃ m : ℕ, ∀ u : 𝒪[K], u - 1 ∈ 𝓂[K] ^ m → ∃ x : 𝒪[K], x ^ n = u := by
-  -- `𝒪[K]` is `𝓂[K]`-adically complete
-  let := IsTopologicalAddGroup.rightUniformSpace K
-  have := isUniformAddGroup_of_addCommGroup (G := K)
   have hn0 : n ≠ 0 := by rintro rfl; exact hn Nat.cast_zero
   obtain ⟨n', rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn0
   set N : 𝒪[K] := ((n' + 1 : ℕ) : 𝒪[K])
