@@ -233,10 +233,10 @@ notes: |
     shape, IsNilpotent.isUnit_add_left_of_commute (RingTheory/Nilpotent/Basic.lean L80, IsUnit
     (u + r)), has a left/right pair because it is for noncommutative rings with a Commute
     hypothesis; in a CommRing the right form is add_comm, so no _left. Universe: the lemma's level
-    params are [u] although the element is also named u (M6_jac_univ.lean; #check prints u_1 only
-    to avoid the clash). Generality, measured: CommRing is what the 5-line proof needs
-    (mem_jacobson_bot is in section CommRing); the statement also holds for any Ring
-    (M6_jac_ring.lean: exit 0, standard axioms, 15 proof lines, a Ring case of
+    params are [u] although the element is also named u (M6_jac_univ.lean; `#check @c` prints u_1
+    for every constant here, Mathlib's neighbours included). Generality, measured: CommRing is what
+    the 5-line proof needs (mem_jacobson_bot is in section CommRing); the statement also holds for
+    any Ring (M6_jac_ring.lean: exit 0, standard axioms, 15 proof lines: a Ring case of
     isUnit_of_sub_one_mem_jacobson_bot from exists_mul_sub_mem_of_sub_one_mem_jacobson (section
     Ring, L128) applied twice, then v + m = v * (↑v⁻¹ * m + 1)). That generalises the neighbour
     too, so the entry records it and leaves it to a separate PR.
@@ -302,7 +302,10 @@ notes: |
   read: LOCAL-CFT GATE PASS. Build green (cached, 5168 jobs); census 0 <= baseline 0; dashboard
   fresh (SUMMARY.md unchanged by the regeneration), 0 sorries, strict 0; aggregator OK; AXIOM
   SWEEP PASS, 924 project decls, 0 use sorryAx; anchoring OK; naming lint OK; 0 standard-linter
-  notices on our modules. `git merge-tree --write-tree main HEAD` against local main a33fbcf
+  notices on our modules. Re-run on d3ae434, the final TechDebt.md (`/tmp/lcft-u42-gate4.log`;
+  later commits change only this file): LOCAL-CFT GATE PASS, same figures (5168 jobs; census
+  0 <= 0; dashboard fresh; AXIOM SWEEP PASS, 924 decls, 0 sorryAx; anchoring and naming OK; 0
+  linter notices). `git merge-tree --write-tree main HEAD` against local main a33fbcf
   (lcft-u10, u12, u13, u32 and u43 merged since 4ecc80b): clean; on the merged tree the M5, M6, M7
   and M9 blocks equal the branch's. No PR opened, nothing pushed; every owned entry's Status reads
   "Not opened". Status complete.
