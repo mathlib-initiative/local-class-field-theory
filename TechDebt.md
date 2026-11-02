@@ -36,41 +36,37 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-02 by the lcft-u16 worker at the merge of `main@43bcafb` (lcft-u17 with its
-revisions 1 and 2, since `4a3f242`) into the lcft-u16 branch `9c6db6d` (the reviewer's ledger commit
-on `adacc2f`), and at the clean merge of `main@02d66dd` (lcft-u41 with its revisions 1–3) after it,
-which changes no dashboard figure and no annotation (`main`'s mirror section is byte-identical at
-`43bcafb` and `02d66dd`), to be re-verified by the reviewer. It replaces two reviewer syncs, both of
-which kept what the lcft-u12 revision 1 post-merge re-review of `3a9c0a9` records; what each of them
-records is kept below: the lcft-u17 revision 2 post-merge re-review of `bf28762`, on `main` (its
-merge verification and its merge note; with the lcft-u17 revision 1 post-merge re-review of
-`8ebee0d`, which placed both lcft-u17 log entries after the lcft-u20 entry and added a Part II
-cross-link on `simp only`, and the lcft-u17 review of `3f4ecdd`: the retirement with its
-reviewer-reproduced seam rows, the isolation pair, the `simp only [rfl lemma]` trap, a pre-existing
-`DEFAULT-FAIL` row in Part II, *Seams on this repo's own definitions*), and the lcft-u16 revision 1
-second post-merge re-review of `adacc2f`, on this branch (one sentence of Part I §3 item 4, the
-three lcft-u16 entries placed off the lcft-u41 anchor, and the *Merge note* that this resolution
-follows; with the lcft-u16 revision 1 post-merge re-review of `7b30bd6`, the Part II overlap with
-lcft-u13 settled by measurement, and the lcft-u16 review of `b52c814`: the lcft-u16 retirement and
-the re-classification of `frobenius_restrict` as an idiomatic closer). As that note predicts, the
-textual conflicts were only in this file and in the generated `SUMMARY.md` (regenerated, not
-hand-merged): here six regions (seven in diff3 form), where both reviews rewrote the count-bearing
-lines: this header, the soft row of the table, the open-items head (both *Settled* paragraphs, the
-count sentence, the audit-run list and the first retired items, where the lcft-u16 item comes before
-lcft-u17's because lcft-u16 lands second), the intro of the list outside `InvariantMap.Order`, and
-that list's `frobenius_restrict` and `exists_pow…` items against lcft-u17's
-`exists_isSplittingField_finrank_eq` item. Each was resolved by keeping both sides, with the counts
-re-taken on the merged tree; outside them, the last line of the lcft-u12 item of that list now gives
-the merged count too. The rest is git's automatic merge, Part III included, and the lcft-u16 and
-lcft-u17 entries still sit where their *Placement* lines say. The Lean files and `annotations.json`
-merged cleanly (`annotations.json` is `main`'s file with the branch's two edits, 7 keys, checked by
-script). **Census 0, baseline 0** (sorry-free since lcft-96). Soft 11 = 12 on `main@02d66dd` (as on
-`43bcafb`) − 1 (lcft-u16: Unramified.Basic 2 → 1), files 4; strict 0. The site↔key audit (the
-generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on the merged tree: 11 soft sites
-under 7 keys in 4 files, no unannotated site, no orphan key, 4 `removable:false` keys covering 5
-sites, no strict site. Every row below was re-checked against the regenerated `SUMMARY.md`; modules
-scanned: 22. CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime
-2026-10-30 09:37); its marker classes are the ones mirrored here. Unscanned items are unchanged.*
+*Last synced: 2026-11-02 by the reviewer at the lcft-u16 revision 1 third post-merge re-review, of
+`40de998`. At the start of the review `origin/main` and the local `main` were both `02d66dd`
+(through lcft-u41 revision 3), an ancestor of HEAD, so `origin/main...HEAD` is `02d66dd..40de998`:
+the branch approved at the second post-merge re-review (`9c6db6d`, the reviewer's ledger commit on
+`adacc2f`), the worker's merge of `main@43bcafb` (lcft-u17 with its revisions 1 and 2) at
+`f790629`, its clean merge of `main@02d66dd` (lcft-u41 with its revisions 1–3) at `92a2e9d`, and
+the header and notes commits `4a99620`, `7d8f92e`, `82c5a96` and `40de998`. This header replaces
+the worker's merge-time re-sync (marked "to be re-verified by the reviewer"; every figure in it
+checked out), which had replaced two reviewer syncs. What each of those reviews records stays
+below: the lcft-u17 revision 2 post-merge re-review of `bf28762`, on `main` (its merge
+verification and its merge note; with the lcft-u17 revision 1 post-merge re-review of `8ebee0d`,
+which placed both lcft-u17 log entries after the lcft-u20 entry and added a Part II cross-link on
+`simp only`, and the lcft-u17 review of `3f4ecdd`: the retirement with its reviewer-reproduced
+seam rows, the isolation pair, the `simp only [rfl lemma]` trap, a pre-existing `DEFAULT-FAIL`
+row in Part II, *Seams on this repo's own definitions*), and the lcft-u16 revision 1 second
+post-merge re-review of `adacc2f`, on this branch (one sentence of Part I §3 item 4, the three
+lcft-u16 entries placed off the lcft-u41 anchor, and the *Merge note* that the worker's merge of
+`main@43bcafb` follows; with the lcft-u16 revision 1 post-merge re-review of `7b30bd6`, the Part II
+overlap with lcft-u13 settled by measurement, and the lcft-u16 review of `b52c814`: the lcft-u16
+retirement and the re-classification of `frobenius_restrict` as an idiomatic closer). lcft-u41
+left the mirror unedited (`main`'s mirror section is byte-identical at `43bcafb` and `02d66dd`).
+The reviewer re-ran the full gate on `40de998` (`LOCAL-CFT GATE PASS`; 5168 jobs; all 103 build
+warnings in `CFT/`; `AXIOM SWEEP PASS — 930 project decls scanned, 0 use sorryAx`; 0 own-module
+notices) and regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since
+lcft-96). Soft 12 → 11 vs `main@02d66dd` (Unramified.Basic 2 → 1), files 4; strict 0. The
+site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on `40de998`:
+11 soft sites under 7 keys in 4 files, no unannotated site, no orphan key, 4 `removable:false`
+keys covering 5 sites, no strict site. Every row below was re-checked against the regenerated
+`SUMMARY.md`; modules scanned: 22. CFT_clean's ledger is unchanged since the last sync (commit
+`9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are the ones mirrored here. Unscanned
+items are unchanged.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -255,10 +251,11 @@ which the lcft-u12 worker audited first, as it did the merged tree of `main@b4b7
 (lcft-u16 revision 1, the merged tree of `main@ef5afae`, which the lcft-u16 worker audited
 first), `8ebee0d` with its trial merge into `a33fbcf` (lcft-u17 revision 1, the merged tree of
 `main@ef5afae`, which the lcft-u17 worker audited first), `bf28762` (lcft-u17 revision 2, the
-merged tree of `main@4a3f242`, which the lcft-u17 worker audited first) and `adacc2f` (lcft-u16
+merged tree of `main@4a3f242`, which the lcft-u17 worker audited first), `adacc2f` (lcft-u16
 revision 1, the merged tree of `main@4a3f242`, which the lcft-u16 worker audited first, as it did
-those of `main@a33fbcf` and `main@10e0293`); the lcft-u16 worker re-ran it on the merged tree of
-`main@43bcafb`. All runs got the same result.
+those of `main@a33fbcf` and `main@10e0293`) and `40de998` (lcft-u16 revision 1, the merged tree
+of `main@02d66dd`, which the lcft-u16 worker audited first, as it did that of `main@43bcafb`).
+All runs got the same result.
 The most recently retired items (lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13, lcft-u14,
 lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
 - *Retired (lcft-u16 `09e05bc`; reviewer-confirmed at `b52c814`):*
@@ -14085,6 +14082,158 @@ entries already written).
 **Debt added:** none. **Removed:** none in this revision (the lcft-u16 retirement is recorded at
 `b52c814`). **Net delta vs `main@4a3f242`:** strict 0 → 0, soft 13 → 12 (Unramified.Basic 2 →
 1); keys 9 → 8; idiomatic 4 sites under 3 keys → 5 under 4. Unscanned: none added or removed in
+this revision. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged by the reviewer.
+
+### 2026-11-02 — task lcft-u16-soft-unramified-basic, revision 1 (third post-merge re-review of `40de998`; verdict approve)
+
+*Placement.* Directly after the second post-merge re-review entry, so the four lcft-u16 entries
+sit between the lcft-u31 and lcft-u10 entries, where that entry's *Placement* line puts the first
+three. In-flight map (each worktree's `git diff -U0 02d66dd <head> -- TechDebt.md`, by the entry
+before each Part III hunk): lcft-u15 (`f64d7a4`) inserts after lcft-u43, lcft-u30 (`83a3714`)
+after lcft-u32; neither inserts here. On `main@02d66dd` lcft-u41's three entries sit between the
+lcft-u14 and lcft-u31 entries, where its first entry's *Placement* line puts them, so the lcft-u31
+entry's *Placement* line ("On `main` it reads after lcft-u14") no longer names its neighbour. That
+is `main`'s text and `main`'s order, left as written (as the lcft-u30 worker left lcft-u40's).
+
+**Scope.** The orchestrator's merge of `9c6db6d` (the reviewer's ledger commit on `adacc2f`) into
+`main` failed on conflicts in this file and in `SUMMARY.md` (discussion turn 9): lcft-u17 had
+landed (`main@43bcafb`) during the second post-merge re-review, as its *Merge note* said. The
+worker merged `main@43bcafb` at `f790629` and `main@02d66dd` (lcft-u41 with its revisions 1–3;
+clean, taken so that the tree that lands is the tested one) at `92a2e9d`, with the header commits
+`4a99620` and `7d8f92e` and the notes commits `82c5a96` and `40de998`. The task work was not
+redone. At the start of the review `origin/main` and the local `main` were both `02d66dd`, an
+ancestor of HEAD, so `origin/main...HEAD` is `02d66dd..40de998`, five files:
+`Unramified/Basic.lean` (+13/−8), `annotations.json` (+3/−15), `SUMMARY.md` (regenerated), this
+file and the task file. No blueprint, script, baseline or lakefile change.
+- *Lean.* The change lines of `02d66dd..40de998` in `LocalClassFieldTheory/` are those of
+  `3be5401..09e05bc`, line for line (checked by script). `main`'s only Lean change since
+  `4a3f242` is lcft-u17's proof edit in `Unramified/MaximalUnramified.lean`, which imports this
+  module and touches none of the three declarations; lcft-u41 changes only this file and its task
+  file.
+- *Merges.* The tree of `92a2e9d` equals `git merge-tree --write-tree` of its parents
+  (`f790629`, `02d66dd`). `f790629` differs from the automatic merge of its parents (`9c6db6d`,
+  `43bcafb`) only in its two conflicted files. `92a2e9d..40de998` changes only the mirror header
+  and the task file.
+- *`annotations.json`.* `main`'s file with the branch's two edits against the merge base
+  `4a3f242` applied (the `exists_pow…` key deleted, `frobenius_restrict` replaced by the reviewed
+  entry), checked by script: 7 keys, `main`'s order, `_README` unchanged, valid JSON. `main`'s own
+  delta is lcft-u17's deleted `exists_isSplittingField_finrank_eq` key. The `frobenius_restrict`
+  entry is byte-identical to `9c6db6d`'s.
+- *Task file.* Only `notes` and `status` differ from `main`; the notes of `9c6db6d` are a prefix
+  of the new ones. `tend-task verify tasks`: valid.
+- *This file.* `git merge-file --diff3` of `9c6db6d` and `main@43bcafb` over the base `4a3f242`
+  gives the seven diff3 regions (six conflicts) the worker names, all in the count-bearing places:
+  the mirror header, the soft row, the open-items head (both *Settled* paragraphs, the count
+  sentence, the audit-run list, the first retired items), the intro of the list outside
+  `InvariantMap.Order`, and that list's `frobenius_restrict`, `exists_isSplittingField_finrank_eq`
+  and `exists_pow…` items. Line-multiset check (base, both parents, result `f790629`), which
+  reproduces the worker's figures: of the 634 lines the branch added, 45 are not in the result; of
+  the 565 `main` added, 39; all are superseded count-bearing lines. No base line that both sides
+  kept is lost. Against branch + `main` − base the result has 64 extra lines and lacks 84. The 63
+  lines in neither parent nor the base are the resolution's own (the worker's header, the soft
+  row, the count sentence, the audit-run tail and retired-items line, the lcft-u16 count line, the
+  outside-sites intro, the last line of the lcft-u12 item), each at most 100 characters except the
+  table row. Both *Settled* paragraphs are kept verbatim in review order, both retired items
+  verbatim in landing order (lcft-u16 first).
+- *Cross-references* (Part I §3 item 4). The positional references in the merged hunks (`above`,
+  `below`, "its item below", "the head of the list, above", "see the retired list above and Part
+  II") point where they mean to, and the branch's own *Placement* lines hold. The re-flowed counts
+  match the live tree (audit below): outside `InvariantMap.Order`, seven sites under four keys,
+  six under three removable.
+
+**Gate**, re-run in full on `40de998`: `LOCAL-CFT GATE PASS`. Build green, 5168 jobs; 105
+`warning:` lines, 103 in `CFT/` and lake's two "mathlib: repository has local changes"; 0
+errors. Census 0 ≤ baseline 0; the dashboard is fresh and agrees, and the tree was clean after
+the gate (`SUMMARY.md` byte-identical after regeneration); aggregator OK; `AXIOM SWEEP PASS — 930
+project decls scanned, 0 use sorryAx` (`main@02d66dd`'s 929 and `coe_smul_integer`); anchoring
+and naming lint OK; 0 own-module notices.
+
+**Re-checked on the merged tree** (scratch under `/tmp/u16r3`, never committed). After the gate,
+one Lean job at a time: one `lake env printenv LEAN_PATH`, then plain `lean` with that path; the
+walk ran its own `lake env`, with no other `lake` call of this review beside it.
+- *Seam rows* (`seamprobe.render()`, minimised; 10 s): `frobenius_restrict` FAIL, `captured`,
+  `default-ok`, the 9 needs of `b52c814` in the same order (`MulEquiv.refl`, `RingEquiv.refl`,
+  `IsLocalRing.ResidueField`, `Function.Bijective`, `AlgHom.IsArithFrobAt`, `Function.Injective`,
+  `AlgEquiv.refl`, `Equiv.refl`, `Function.Surjective`), `needs_ours` empty, none of the site's
+  9; `exists_pow…` FAIL, `captured`, `default-ok`, `Nat.rawCast` (the untouched `h3` `ring`);
+  `coe_smul_integer` `OK`. Cross-check of lcft-u17's retirement, whose module imports this one
+  (35 s): `exists_isSplittingField_finrank_eq` FAIL, `captured`, `default-ok`, s0 85, 4 needs
+  (`Subsemiring.subtype`, `Valuation.integer`, `LocalField.inertiaDeg`, `Function.Injective`),
+  `needs_ours` empty: its after-row of `3f4ecdd`, in the same order.
+- *Axioms.* `#print axioms` of the three touched declarations (plain probe importing the root):
+  `[propext, Classical.choice, Quot.sound]`; the negative control (a `sorry` theorem) reports
+  `sorryAx`. `#check` shows the three signatures unchanged.
+- *Walk.* `scripts/blueprint_uses_walk.py --deep`: PASS, 135 nodes, 433 `\lean{}` names,
+  acyclic, 0 undefined labels, 930 project constants. Reviewer walk 1959 edges (same-node 576,
+  direct 740, reachable-only 532, unreachable 36, unanchored 75), 7 pairs (0 real); deep walk 4178
+  edges, 10 pairs (0 real): the figures of the second post-merge re-review, so the merges add no
+  edge. `--decl LocalField.frobenius_restrict`: every hit same-node, direct or reachable-only,
+  apart from the unanchored helper `natCard_residueField_eq_pow_inertiaDeg`; `coe_smul_integer`
+  is not a hit.
+- *Site↔key audit* (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`): 11 soft
+  sites under 7 keys in 4 files (Foundations.Layers 1, InvariantMap.Order 4,
+  UnitsCohomology.Basic 5, Unramified.Basic 1), no unannotated site, no orphan key, 4
+  `removable:false` keys covering 5 sites, no strict marker, no `set_option`, no `sorry`.
+- *In-flight probe* (Part I §3 item 4): the conflicted files of `git merge-tree` of each in-flight
+  head into `main@02d66dd`, into `40de998`, and into this commit (a scratch `commit-tree` of its
+  tree, re-run just before committing).
+  - lcft-u15 (`f64d7a4`: its worker's merge of `main@02d66dd` at `c049480`, then a notes commit;
+    it moved from `c049480` during the review, both heads measured): none; this file (4 regions:
+    the mirror header, the soft row, the open-items head, the intro of the list outside
+    `InvariantMap.Order`), `SUMMARY.md` (2), `annotations.json` (1) and `Unramified/Basic.lean`
+    (1, the duplicate `rfl` lemma of the second post-merge re-review); the same.
+  - lcft-u30 (`83a3714`, its worker's merge of `main@02d66dd`): none in all three. Its merge-time
+    note sits after the mirror header, an unchanged blank line between, and its audit-run edit
+    (`e60061a` inserted after `53a6eb0`) sits eight unchanged lines above this review's.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement changed, and `content.tex` is `main`'s.
+  `thm:unramified-compositum` was re-read: `frobenius_restrict` states its second half,
+  `Frob_{N/L}|_M = Frob_{M/K}^{f(L/K)}`. `coe_smul_integer` and `exists_pow…` are sorry-free
+  unanchored helpers.
+- Stack: PASS (n/a; no cohomology). Copying: PASS (n/a; nothing new).
+- Genuineness: PASS. Rows and axioms reproduce on the merged tree (above).
+- Quality: PASS. The Lean is the reviewed delta, and its nits stand (an optional `@[simp]` on
+  `coe_smul_integer`, for lcft-u30's audit; the `rfl` fits on the statement line). The merge
+  resolution follows the second post-merge re-review's *Merge note*, is documented region by
+  region, and loses nothing either side added.
+- Task protocol: PASS. The task was not redone; every figure of the notes that the reviewer
+  re-took reproduces; `status: complete` is right.
+- Debt ledger: updated and committed: the mirror header (re-synced as the reviewer's), the
+  audit-run list, this entry. `annotations.json` is not edited: the `frobenius_restrict` note
+  already records the merged-tree rows, which reproduce, and that entry sits between the two
+  `UnitsCohomology.Basic` keys lcft-u15 deletes, so an edit there would sit inside that branch's
+  one conflict region.
+
+**Merge note** (for whichever of lcft-u15 and lcft-u16 lands second; both merge cleanly into
+`main@02d66dd`). On a `/tmp` export of `git merge-tree --write-tree 40de998 c049480` (`f64d7a4`
+adds only lcft-u15's task notes), with `coe_smul_integer` kept, lcft-u15's one user of its
+duplicate (`simp -implicitDefEqProofs only [coe_integer_smul] at hw'` in `norm_units_surjective`)
+pointed at it, and `annotations.json` built from `main@02d66dd` with both branches' deltas (5
+keys), the generator gives soft 6 in 3 files (Foundations.Layers 1, InvariantMap.Order 4,
+Unramified.Basic 1), strict 0, census 0. The site↔key audit there gives 6 sites under 5 keys, no
+unannotated site, no orphan key, 4 `removable:false` keys covering 5 sites; outside
+`InvariantMap.Order`, two sites under two keys, one (`isDiscrete_unitsRep`) removable. The export
+was not built. To resolve:
+- `Unramified/Basic.lean`: keep the `rfl` lemma already on `main` under its name (the rule of the
+  second post-merge re-review), point the other branch's one user at it, rebuild, and re-take that
+  user's row (`norm_units_surjective`, or `frobenius_restrict`) with `seamprobe`;
+- `annotations.json`: `main`'s file with the second branch's delta applied (5 keys); `SUMMARY.md`:
+  regenerate;
+- in this file keep both sides of each of the four regions, with the counts re-taken on the
+  merged tree (six under five; outside `InvariantMap.Order`, two under two, one removable), and
+  mark the header as a worker merge-time sync. Part III needs nothing: lcft-u15's entries sit after
+  lcft-u43, the lcft-u16 entries between lcft-u31 and lcft-u10.
+
+**Lessons.** None new. The second post-merge re-review's *Merge note*, taken on a `/tmp` export
+of the predicted merge, named the six regions and every count the resolution needed, and the
+worker's resolution reproduces each one: the same note, taken for the next pair, is the *Merge
+note* above.
+
+**Debt added:** none. **Removed:** none in this revision (the lcft-u16 retirement is recorded at
+`b52c814`). **Net delta vs `main@02d66dd`:** strict 0 → 0, soft 12 → 11 (Unramified.Basic 2 →
+1); keys 8 → 7; idiomatic 4 sites under 3 keys → 5 under 4. Unscanned: none added or removed in
 this revision. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged by the reviewer.
 
 ### 2026-11-01 — task lcft-u10-soft-foundations-basic (review of `53a6eb0`; verdict approve)
