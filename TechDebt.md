@@ -11415,6 +11415,109 @@ unwrapped L16.
 soft 20 → 20 (17 → 17 on the merged tree). **Frontier:** 0 → 0 (sorry-free). `annotations.json`:
 unchanged (no key added, deleted or re-noted).
 
+---
+### 2026-11-02 — task lcft-u42-proposals-algebra, revision 1 (re-review of `8342dbd`; verdict approve)
+
+**Scope.** `dbeef71..8342dbd`, after the first review's ledger commit `dbeef71`: five worker
+commits (`3aeaa02`, `c648c87`, `dd04be0`, `d3ae434`, `8342dbd`). They rewrite the M6 unit
+companion and the M6 lines that depend on it, change one sentence of M5 (item 4, which the
+feedback invited although its scope line said "only M6") and extend the task notes. No Lean,
+blueprint, dashboard, baseline, script or annotation file changed. Part III (the first review's
+entry), the mirror, Parts I–II, M7, M9 and the repo-internal follow-ups are untouched. Every added
+line has at most 99 characters. `git merge-tree` onto `main@a33fbcf` (lcft-u10, u12, u13, u32 and
+u43 merged since `4ecc80b`) is clean; on the merged tree the M5, M6, M7 and M9 blocks equal the
+branch's.
+
+**Gate.** Re-run in full on `8342dbd`: `LOCAL-CFT GATE PASS`. Build green, 5168 jobs (all 103
+build warnings in `CFT/`, plus lake's two "mathlib: repository has local changes" lines); census
+0 ≤ 0; dashboard fresh, `SUMMARY.md` byte-identical after regeneration; aggregator OK;
+`AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`; anchoring and naming OK; 0
+own-module notices. `tend-task verify tasks`: valid.
+
+**The fixes, checked.** Independent reviewer probes under `/tmp/lcft-u42-review2`, against the
+pinned Mathlib `b5d0cc06` (every cited source pristine):
+1. *Nearest declarations (required).* All six are where the entry says:
+   `Ideal.isUnit_of_sub_one_mem_jacobson_bot` (`Jacobson/Ideal.lean` L282),
+   `Ideal.mem_jacobson_bot` (L288–296), `IsLocalRing.maximalIdeal_le_jacobson`
+   (`LocalRing/MaximalIdeal/Basic.lean` L97–99), `IsLocalRing.isUnit_one_sub_self_of_mem_nonunits`
+   and `IsLocalRing.isUnit_or_isUnit_of_isUnit_add` (`LocalRing/Basic.lean` L114 and L43), and the
+   inline `u = 1` derivation in `IsOpenUnits.of_isAdic` (`IsOpenUnits.lean` L91–92). The first
+   five are in the corollary target's closure (`#check`, importing only it). `IsOpenUnits.of_isAdic`
+   is not, and the entry does not claim it is.
+2. *Generality (required; option (a)).*
+   - `Ideal.isUnit_add_of_mem_jacobson_bot`: the entry's code block, placed in the context of
+     `Jacobson/Ideal.lean` (`universe u v`, `namespace Ideal`, `section Jacobson` and
+     `section CommRing` with its `[CommRing S] {I : Ideal R}`), compiles importing only that
+     module, with the 5-line proof, no warning and the standard axioms. `#check` shows no `S`
+     or `I` argument; the level params are `[u]`. An independent 3-line `convert` proof also
+     compiles.
+   - The corollary, the entry's code block verbatim in `LocalRing/MaximalIdeal/Basic.lean`'s
+     context with the Jacobson lemma restated in front, compiles importing only that module. Its
+     type is the repository declaration's (`rfl` between the two constants, importing
+     `Unramified.Basic`), so its five uses (`Unramified.Basic` 2, `MaximalUnramified` 1,
+     `UnitsCohomology.Basic` 2; the same on `main`) are unchanged.
+   - Verbatim copies of both Mathlib files, rebuilt by the reviewer from the pinned sources with
+     the pair inserted where the entry says, compile under Mathlib's own `leanOptions` with no
+     warning and the standard axioms. They match the worker's copies apart from one comment line.
+   - `exact?`, importing only `Jacobson.Ideal`, fails on the statement, on `m + u`, on `1 + m`, on
+     `m + 1` and on the `Ring.jacobson R` spelling.
+   - The worker's `Ring` scratch (15 proof lines) compiles. Keeping `CommRing`, the generality of
+     the section and of the neighbour, and recording the `Ring` form for a separate PR is right.
+3. *Placement (optional).* The corollary goes directly after `maximalIdeal_le_jacobson`, not
+   before it as the feedback said: it uses that lemma. The worker's correction is right.
+4. *Items 4–6 (optional).* `Nat.eventually_mul_pow_lt_factorial_sub` is at
+   `Order/Filter/AtTopBot/Finite.lean` L141, in `namespace Nat`. The stated pattern
+   `grep -E 'smul_eq_mul, (Ideal\.)?mul_top'` matches 14 lines in 9 files of `Mathlib/`, 5 of them
+   with `SModEq.sub_mem`, including `IsAdicComplete.le_jacobson_bot` (L903). `M7_context.lean`
+   now compiles with no warning.
+
+**One info item, not sent back.** `isLocalHom_of_le_jacobson_bot` (`Henselian.lean` L67: for
+`I ≤ jacobson ⊥`, `Ideal.Quotient.mk I` is a local hom) is one more nearest declaration. Importing
+`Mathlib.RingTheory.Henselian`, the Jacobson lemma is a 4-line corollary of it (`I := jacobson ⊥`,
+then `isUnit_map_iff` and `Ideal.Quotient.eq_zero_iff_mem`; measured), and `exact?` still fails on
+the statement there. It is in neither target's closure, so the 5-line lemma in
+`Jacobson/Ideal.lean` stays the right proposal. Whoever opens the PR should name it in the
+description.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (here: each proposed statement is correct, at Mathlib generality, and
+  retires the repository declarations as claimed): PASS. The unit companion is now stated for the
+  Jacobson radical of any `CommRing` in `Jacobson/Ideal.lean`, and the local form is its one-line
+  corollary, with the repository's name and type. M5's statement, M7 and M9 are as the first
+  review verified them.
+- Stack: PASS (n/a). Copying: PASS (no kbuzzard text). Genuineness: PASS (no repository proof
+  changed; the scratch proofs are complete).
+- Quality: PASS. The template shape is kept, and Target, Statement, Not already in Mathlib,
+  Verified, Retires and Depends agree with each other. The M6 heading (103 characters) is for
+  lcft-u44 to normalise.
+- Task protocol: PASS. Written only; Part IV and the task file only; every Status "Not opened".
+  Nothing was written to the shared Mathlib build: the five privately built modules still have no
+  `.olean` there.
+- Debt ledger: updated and committed (this entry).
+
+**Mirror.** Not edited (the branch changes no count).
+- The branch's `SUMMARY.md` (soft 20 in 8 files, strict 0) matches the mirror as synced at
+  `8ccb064`. The merged tree's (soft 13 in 5) is byte-identical to `main`'s and matches `main`'s
+  mirror (synced at the lcft-u12 revision 1 post-merge re-review of `3a9c0a9`).
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 20 sites
+  under 15 keys on the branch, 13 under 9 merged. Neither has an unannotated site, an orphan key
+  or a strict site, and 3 `removable:false` keys cover 4 sites in both.
+- CFT_clean's ledger is unchanged since the last sync (mtime 2026-10-30 09:37).
+
+**Lessons.**
+- Check a suggested placement against what the declaration uses before sending it. The first
+  review's "before `maximalIdeal_le_jacobson`" would not compile, since the corollary uses it.
+- A nearest-declaration search should also cover lemmas that give the result through a map, such
+  as a local-hom lemma for a quotient (`isLocalHom_of_le_jacobson_bot`). `exact?` cannot find them,
+  because the result needs a step through the quotient.
+- A feedback scope line should name every block its items may touch. Here "edit only M6" clashed
+  with the invited M5 edit; the worker flagged the clash and took the invitation.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@3be5401`:** strict 0 → 0,
+soft 20 → 20 (13 → 13 on the merged tree with `main@a33fbcf`). **Frontier:** 0 → 0
+(sorry-free). `annotations.json`: unchanged (no key added, deleted or re-noted).
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
