@@ -36,6 +36,14 @@ def subquotient (F₁ F₂ : Subrepresentation ρ) :
   F₁.toRepresentation.quotient (F₂.toSubmodule.comap F₁.toSubmodule.subtype)
     fun g _ hx => F₂.apply_mem_toSubmodule g hx
 
+/-- The subquotient action on the class of `y ∈ F₁` is the class of the action on `y`. -/
+-- blueprint: thm:complete-filtration
+@[simp]
+theorem subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G) (y : F₁.toSubmodule) :
+    F₁.subquotient F₂ g (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk (F₁.toRepresentation g y) :=
+  rfl
+
 /-- The subquotient `F₁ / (F₂ ∩ F₁)` as an object of `Rep A G`. -/
 -- blueprint: thm:complete-filtration
 abbrev subquotientRep {A G W : Type} [CommRing A] [Monoid G] [AddCommGroup W] [Module A W]
@@ -126,14 +134,12 @@ theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type} [CommRing k] [Group 
     exact sub_eq_zero.2 h1
   exact (Submodule.Quotient.mk_eq_zero N).1 key
 
-/-- **Vanishing for complete filtrations.** Let `G` be a finite group, `M` a `k`-linear
-`G`-module and
+/-- **Vanishing for complete filtrations.** Let `G` be a group, `M` a `k`-linear `G`-module and
 `F : ℕ → Subrepresentation M.ρ` a decreasing filtration with `F 0 = ⊤` which is separated
 (`⋂ᵢ Fᵢ = 0`) and complete (every sequence that is Cauchy for the filtration converges). If
 `n ≥ 1` and `Hⁿ(G, Fᵢ / Fᵢ₊₁) = 0` for every `i`, then `Hⁿ(G, M) = 0`. -/
 -- blueprint: thm:complete-filtration
-theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] [Finite G]
-    (M : Rep k G)
+theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] (M : Rep k G)
     (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
     (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
     (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
