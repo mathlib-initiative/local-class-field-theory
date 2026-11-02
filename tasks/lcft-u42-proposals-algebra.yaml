@@ -165,8 +165,9 @@ notes: |
     Mathlib/FieldTheory/Finite/GaloisField.lean (L57), not in Finite/Basic.lean (task text).
     Search: exact? fails with and without 1 < N in M7_exact.lean (imports GaloisField, whose
     closure contains the target); a grep finds only galois_poly_separable. Verified: M7.lean
-    (imports only Separable) and M7_context.lean (inside namespace Polynomial / section CommRing)
-    exit 0, no warning, axioms standard; the 1 < N hypothesis is dropped (cases 0, 1 and m + 2).
+    (imports only Separable) and M7_context.lean (inside namespace Polynomial / section CommRing;
+    its statement line wrapped in revision 1, see there) exit 0, no warning, axioms standard; the
+    1 < N hypothesis is dropped (cases 0, 1 and m + 2).
     M7_corollary.lean (imports only GaloisField): the one-line galois_poly_separable has Mathlib's
     type (rfl). M7_callsite.lean: separable_X_pow_card_pow_sub_X without hq compiles.
   - M9, target Mathlib/RingTheory/AdicCompletion/Basic.lean, after
@@ -208,3 +209,100 @@ notes: |
   the final commit 9e93cac (`/tmp/lcft-u42-gate2.log`): LOCAL-CFT GATE PASS, same figures (5168
   jobs; census 0 <= 0; dashboard fresh; AXIOM SWEEP PASS, 924 decls, 0 sorryAx; anchoring and
   naming OK; 0 linter notices). /tmp/lcft-u42/README.txt says how to re-run every scratch.
+  Revision 1 (2026-11-02; reviewer feedback on 3ca467f, discussion turn 2: the M6 unit companion,
+  items 1-2 required, 3-6 optional; all six done). Edited: TechDebt.md M6, one sentence of M5
+  (item 4, at the feedback's invitation) and these notes. Not touched: Part III (the reviewer's
+  ledger entry dbeef71), the mirror table, Parts I-III, M7, M9 and the repo-internal follow-ups;
+  no Lean, blueprint, dashboard or annotation change. Every added TechDebt.md line is at most 99
+  characters. Scratches (never committed) in /tmp/lcft-u42, run on dbeef71 (Lean files identical to
+  3be5401's) with run.sh (lakefile options plus autoImplicit=false) unless stated; README.txt lists
+  them. Nothing written to the shared Mathlib tree (run_mathlib.sh has no -o; Teichmuller.olean is
+  still absent there).
+  - Item 2 (generality), option (a). M6 now proposes the unit lemma at Jacobson-radical generality:
+    `Ideal.isUnit_add_of_mem_jacobson_bot {u m : R} (hu : IsUnit u)
+    (hm : m ∈ jacobson (⊥ : Ideal R)) : IsUnit (u + m)` in Mathlib/RingTheory/Jacobson/Ideal.lean
+    (namespace Ideal, section CommRing), directly after mem_jacobson_bot (L288-296), whose
+    y = ↑v⁻¹ case is its 5-line proof (v + m = v * (m * ↑v⁻¹ + 1); the reviewer's 6-line probe with
+    the `have` inlined). IsLocalRing.isUnit_add_of_mem_maximalIdeal (repository name and type) is
+    its one-line corollary `Ideal.isUnit_add_of_mem_jacobson_bot hu (maximalIdeal_le_jacobson ⊥ hm)`
+    in the existing section CommRing (L93-110) of LocalRing/MaximalIdeal/Basic.lean, placed directly
+    AFTER maximalIdeal_le_jacobson (L97-99) rather than at the start of the section as the feedback
+    put it: the one-liner uses that lemma. Name: conclusion, then of_ and the membership
+    hypothesis, like the neighbour isUnit_of_sub_one_mem_jacobson_bot, and the same shape as the
+    local name; a grep of Mathlib/ finds no isUnit_add_of_mem name (no clash). The nearest Mathlib
+    shape, IsNilpotent.isUnit_add_left_of_commute (RingTheory/Nilpotent/Basic.lean L80, IsUnit
+    (u + r)), has a left/right pair because it is for noncommutative rings with a Commute
+    hypothesis; in a CommRing the right form is add_comm, so no _left. Universe: the lemma's level
+    params are [u] although the element is also named u (M6_jac_univ.lean; #check prints u_1 only
+    to avoid the clash). Generality, measured: CommRing is what the 5-line proof needs
+    (mem_jacobson_bot is in section CommRing); the statement also holds for any Ring
+    (M6_jac_ring.lean: exit 0, standard axioms, 15 proof lines, a Ring case of
+    isUnit_of_sub_one_mem_jacobson_bot from exists_mul_sub_mem_of_sub_one_mem_jacobson (section
+    Ring, L128) applied twice, then v + m = v * (↑v⁻¹ * m + 1)). That generalises the neighbour
+    too, so the entry records it and leaves it to a separate PR.
+  - Item 1 (nearest declarations), now in M6's "Not already in Mathlib":
+    Ideal.isUnit_of_sub_one_mem_jacobson_bot (Jacobson/Ideal.lean L282, the u = 1 case),
+    Ideal.mem_jacobson_bot (L288, the proof), IsLocalRing.maximalIdeal_le_jacobson
+    (LocalRing/MaximalIdeal/Basic.lean L97), and in LocalRing/Basic.lean
+    IsLocalRing.isUnit_one_sub_self_of_mem_nonunits (L114, the local u = 1 case up to sign) and
+    IsLocalRing.isUnit_or_isUnit_of_isUnit_add (L43); plus IsOpenUnits.of_isAdic
+    (Topology/Algebra/IsOpenUnits.lean L91-92), which re-derives the u = 1 case inline from
+    mem_jacobson_bot. M6_unit_nearest.lean (imports only LocalRing.MaximalIdeal.Basic): all five
+    are in the corollary's closure, and both u = 1 derivations compile (exit 0).
+  - Verification, imports and results:
+    M6_jac.lean, imports only Mathlib.RingTheory.Jacobson.Ideal, in the file's own context
+    (universe u v; namespace Ideal; variable {R : Type u} {S : Type v}; section CommRing; variable
+    [CommRing R] [CommRing S] {I : Ideal R}): exit 0, no warning, axioms propext,
+    Classical.choice, Quot.sound; #check shows no S or I argument.
+    M6_jac_exact.lean, imports only the same target: exact? fails on the statement, on its
+    Ring.jacobson R spelling and on the u = 1 cases 1 + m and m + 1. The reviewer's
+    unit_exact.lean (imports LocalRing.MaximalIdeal.Basic) reproduces: both exact? fail.
+    M6_unit_cor.lean, imports only Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic, the Jacobson
+    lemma restated in front (stand-in for its PR), then the file's context (namespace IsLocalRing;
+    variable {R K : Type*}; section CommRing; variable [CommRing R] [IsLocalRing R]): exit 0, no
+    warning, standard axioms. M6_unit.lean (exact? on the local statement, same import) still fails.
+    M6_unit_repo.lean, imports LocalClassFieldTheory.Unramified.Basic: the corollary, restated as
+    Scratch.IsLocalRing.isUnit_add_of_mem_maximalIdeal, has the repository declaration's type
+    (`@Scratch.IsLocalRing.isUnit_add_of_mem_maximalIdeal =
+    @IsLocalRing.isUnit_add_of_mem_maximalIdeal := rfl` elaborates), so its five uses
+    (Unramified.Basic twice, MaximalUnramified once, UnitsCohomology.Basic twice; the same five on
+    main a33fbcf) are unchanged.
+    File copies, compiled with Mathlib's own leanOptions (run_mathlib.sh: autoImplicit=false,
+    maxSynthPendingDepth=3, the weak linter set with style.header, checkInitImports,
+    allScriptsDocumented, longFile=1500): M6_jac_filecopy.lean, a verbatim copy of
+    Jacobson/Ideal.lean with the lemma inserted after L296, and M6_unit_filecopy.lean, a verbatim
+    copy of LocalRing/MaximalIdeal/Basic.lean with the Jacobson lemma after `public section` (L20)
+    and the corollary after L99. Both exit 0, no warning, standard axioms. make_filecopies.sh
+    rebuilds them from the pinned sources (all cited Mathlib files pristine, git diff --quiet).
+  - Item 3 (placement wording): "in the existing `section CommRing` (L93–110), directly after
+    `IsLocalRing.maximalIdeal_le_jacobson` (L97), which it uses" (see item 2 for why after).
+  - Item 4 (M5): the Statement cites Nat.eventually_mul_pow_lt_factorial_sub
+    (Mathlib/Order/Filter/AtTopBot/Finite.lean L141, `∀ᶠ n in atTop, a * c ^ n < (n - d)!`)
+    instead of mul_pow_le_nat_floor_pow. FloorSemiring.eventually_mul_pow_lt_factorial_sub
+    (Order/Filter/AtTopBot/Floor.lean L25) is a second instance of the pattern.
+  - Item 5 (count): the entry now states the pattern. `grep -E 'smul_eq_mul, (Ideal\.)?mul_top'`
+    over Mathlib/ matches 14 lines in 9 files, 5 of them with SModEq.sub_mem on the line (the
+    companion's whole proof), e.g. IsAdicComplete.le_jacobson_bot (AdicCompletion/Basic.lean L903).
+    Adding the reversed and term-mode variants (`mul_top, ← smul_eq_mul` twice and
+    `Eq.trans (Ideal.smul_eq_mul _ _) (Ideal.mul_top _)` once) gives 17 lines in 12 files;
+    `Ideal.mul_top` alone gives 21 lines in 12 files. The old "17 times in 10 files" had no
+    recorded pattern.
+  - Item 6 (notes accuracy): M7_context.lean's L16 (112 characters) drew a linter.style.longLine
+    warning. It is now wrapped as in the entry (M7_context.lean.orig keeps the original) and was
+    re-run: exit 0, no warning, standard axioms. The M7 bullet above is amended. M5_final.lean,
+    M6.lean (private overlay), M7.lean and M9.lean were re-run too: exit 0, no warning.
+  - Rest of M6, made to match: Target names the three companion files (none needs an extra
+    import); Statement says "Three companions"; Verified covers the new scratches; Retires keeps
+    isUnit_add_of_mem_maximalIdeal (now through the corollary, same name and type, five uses
+    unchanged); Depends adds that the unit pair is independent of the rest (one PR; the corollary
+    needs the Jacobson lemma). The import-cost sentence now says "the Teichmüller pair", since
+    "the pair" alone became ambiguous.
+  Gate (`nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u42-gate3.log 2>&1 &`, polled), started
+  on 3aeaa02; c648c87, committed during the run, changes only TechDebt.md, which the gate does not
+  read: LOCAL-CFT GATE PASS. Build green (cached, 5168 jobs); census 0 <= baseline 0; dashboard
+  fresh (SUMMARY.md unchanged by the regeneration), 0 sorries, strict 0; aggregator OK; AXIOM
+  SWEEP PASS, 924 project decls, 0 use sorryAx; anchoring OK; naming lint OK; 0 standard-linter
+  notices on our modules. `git merge-tree --write-tree main HEAD` against local main a33fbcf
+  (lcft-u10, u12, u13, u32 and u43 merged since 4ecc80b): clean; on the merged tree the M5, M6, M7
+  and M9 blocks equal the branch's. No PR opened, nothing pushed; every owned entry's Status reads
+  "Not opened". Status complete.
