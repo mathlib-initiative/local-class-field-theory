@@ -11499,45 +11499,281 @@ other Mathlib users, not a PR of one of our theorems.*
 
 ### M10 — multi-generator Kummer theory *(proposed; lcft-95)*
 
-- **Change.** `Mathlib/FieldTheory/KummerExtension.lean` covers only `K(ⁿ√a)` (Galois group `≅ μₙ`).
-  Add the general statements, for `K` with `HasEnoughRootsOfUnity K n` and `L / K` finite Galois:
-  - existence: the splitting field of `∏ₐ (Xⁿ − a)` over a finite set of representatives is
-    Galois and contains every `ⁿ√a`;
-  - the Kummer pairing `(Kˣ ⊓ Lˣⁿ) / Kˣⁿ ≅ Hom(Gal(L/K), μₙ)`, for `Gal(L/K)` abelian of
-    exponent dividing `n`.
-
-  This repo's counting form (`ker r ≤ Kˣⁿ` for every surjection `r : Kˣ → Gal(L/K)ᵃᵇ`) would
-  then be a corollary.
-- **Retires here.** `exists_isGalois_forall_exists_pow_eq` and
-  `IsGalois.ker_le_range_powMonoidHom` (`Existence/Kummer.lean`), or shrinks them to corollaries.
-- **Status.** Not opened. Spotted in the lcft-95 review. Mathlib's module docstring also lists
-  Artin–Schreier theory as a TODO; lcft-96 produced the analogue (M11).
+- **Target.** `Mathlib/FieldTheory/KummerExtension.lean` (exists at the pin; it covers only
+  `K⟮ⁿ√a⟯`), at the end, after `isCyclic_tfae`. The nearest neighbour is the one-generator pairing
+  `autEquivRootsOfUnity`. Three PRs, in this order:
+  1. *existence*, no extra import;
+  2. *the Kummer map and its kernel*, extra import
+     `Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity` for `HasEnoughRootsOfUnity` (one module:
+     the import closure goes from 3675 to 3676 modules). The file states its one-generator results
+     with `hζ : (primitiveRoots n K).Nonempty`, which is equivalent for a field; that form needs no
+     import;
+  3. *surjectivity and the pairing*, no further import. Surjectivity is Hilbert 90 for a character,
+     proved by Dedekind independence (`linearIndependent_monoidHom` is in the closure). Using
+     Mathlib's cocycle form, `groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units`,
+     instead would import `…/GroupCohomology/Hilbert90.lean`: 524 more modules (3676 → 4200; no
+     import cycle).
+- **Statement.** PR 1, for `{K : Type u} [Field K]`:
+  ```lean
+  theorem Polynomial.separable_prod_X_pow_sub_C {n : ℕ} (hn : (n : K) ≠ 0) {s : Finset K}
+      (hs : 0 ∉ s) : (∏ a ∈ s, (X ^ n - C a)).Separable
+  theorem isGalois_of_isSplittingField_prod_X_pow_sub_C {L : Type*} [Field L] [Algebra K L]
+      {n : ℕ} (hn : (n : K) ≠ 0) {s : Finset K} (hs : 0 ∉ s)
+      [IsSplittingField K L (∏ a ∈ s, (X ^ n - C a))] : IsGalois K L
+  theorem exists_pow_eq_algebraMap_of_isSplittingField_prod_X_pow_sub_C {L : Type*} [Field L]
+      [Algebra K L] {n : ℕ} (hn : n ≠ 0) {s : Finset K}
+      [IsSplittingField K L (∏ a ∈ s, (X ^ n - C a))] {a : K} (ha : a ∈ s) :
+      ∃ α : L, α ^ n = algebraMap K L a
+  /-- **Kummer extensions.** If `n ≠ 0` in `K` and `Kˣ / Kˣⁿ` is finite, there is a finite Galois
+  extension `L / K` in which every element of `K` has an `n`-th root. -/
+  theorem exists_isGalois_forall_exists_pow_eq {n : ℕ} (hn : (n : K) ≠ 0)
+      [(powMonoidHom n : Kˣ →* Kˣ).range.FiniteIndex] :
+      ∃ (L : Type u) (_ : Field L) (_ : Algebra K L), FiniteDimensional K L ∧ IsGalois K L ∧
+        ∀ a : K, ∃ α : L, α ^ n = algebraMap K L a
+  ```
+  PRs 2–3, for `{K L : Type*} [Field K] [Field L] [Algebra K L] (n : ℕ) [NeZero n]
+  [HasEnoughRootsOfUnity K n]`. Below, `T` stands for `Kˣ ∩ Lˣⁿ`; the source writes it out as
+  `(powMonoidHom n : Lˣ →* Lˣ).range.comap (Units.map (algebraMap K L : K →* L))`.
+  ```lean
+  -- PR 2
+  theorem exists_algebraMap_eq_of_pow_eq_one {x : L} (hx : x ^ n = 1) :
+      ∃ c : K, algebraMap K L c = x
+  theorem apply_div_self_eq_of_pow_eq {α β : L} (hα : α ≠ 0) (h : β ^ n = α ^ n)
+      (σ : Gal(L/K)) : σ β / β = σ α / α
+  noncomputable def kummerChar (α : Lˣ) {a : K} (ha : (α : L) ^ n = algebraMap K L a) :
+      Gal(L/K) →* rootsOfUnity n K
+  noncomputable def kummerHom : T →* (Gal(L/K) →* rootsOfUnity n K)
+  theorem algebraMap_kummerHom_apply (a : T) {α : L}
+      (hα : α ^ n = algebraMap K L ((a : Kˣ) : K)) (σ : Gal(L/K)) :
+      algebraMap K L ((kummerHom n a σ : Kˣ) : K) = σ α / α
+  theorem ker_kummerHom [FiniteDimensional K L] [IsGalois K L] :
+      (kummerHom (K := K) (L := L) n).ker = (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf T
+  -- PR 3
+  theorem exists_apply_eq_algebraMap_mul [FiniteDimensional K L] (χ : Gal(L/K) →* Kˣ) :
+      ∃ β : Lˣ, ∀ σ : Gal(L/K), σ (β : L) = algebraMap K L (χ σ : K) * β
+  theorem kummerHom_surjective [FiniteDimensional K L] [IsGalois K L] :
+      Function.Surjective (kummerHom (K := K) (L := L) n)
+  /-- **Kummer theory.** For `L / K` finite Galois and `K` with enough `n`-th roots of unity,
+  `(Kˣ ∩ Lˣⁿ) / Kˣⁿ ≃* Hom(Gal(L/K), μₙ(K))`. -/
+  noncomputable def kummerEquiv [FiniteDimensional K L] [IsGalois K L] :
+      T ⧸ (powMonoidHom n : Kˣ →* Kˣ).range.subgroupOf T ≃* (Gal(L/K) →* rootsOfUnity n K)
+  ```
+  `kummerHom` is defined through the auxiliary `kummerHomFun` (a chosen root) and
+  `exists_pow_eq_of_mem_comap`. The pairing holds for every finite Galois `L / K`. "`Gal(L/K)`
+  abelian of exponent dividing `n`", which this entry used to require, only adds
+  `#(T / Kˣⁿ) = [L : K]`. The names are proposals; they sit in the root namespace, as the file's
+  `autEquivRootsOfUnity` does.
+- **Not already in Mathlib.** A `grep` of `Mathlib/` for `prod_X_pow_sub_C`, `kummerHom`,
+  `kummerChar`, `kummerEquiv` and "Kummer pairing" finds nothing. The file covers one generator
+  (`autEquivRootsOfUnity`, `isCyclic_tfae`). `RingTheory/DedekindDomain/SelmerGroup.lean` names
+  `Kˣ / Kˣⁿ ≅ H¹(K, μₙ)` only in its implementation notes. The nearest declarations are
+  `Polynomial.separable_X_pow_sub_C` and Hilbert 90 in cocycle form (above). `exact?`, in a scratch
+  file importing the target, finds nothing for `isGalois_of_…`, for
+  `exists_isGalois_forall_exists_pow_eq`, or for the injectivity of the pairing in elementary
+  form. On `separable_prod_X_pow_sub_C` it times out (`whnf`, 200000 heartbeats).
+- **Verified.** The scratch files import the target plus the import listed for each PR. The target
+  was built into a `/tmp` overlay, because the shared tree has no `KummerExtension.olean`. Every
+  PR 1–3 declaration is proved, with axioms `[propext, Classical.choice, Quot.sound]` and no
+  warning.
+  - PR 1 is the repository's proof, ported as it is, except that `s : Finset Kˣ` becomes
+    `s : Finset K` with `0 ∉ s`, and its separability and root blocks become the lemmas
+    `separable_prod_X_pow_sub_C` and
+    `exists_pow_eq_algebraMap_of_isSplittingField_prod_X_pow_sub_C`.
+  - PR 2 ports the repository's Kummer character (`κ` and the injectivity step of
+    `ker_le_range_powMonoidHom`), with the values moved into `μₙ(K)` by
+    `rootsOfUnityEquivOfPrimitiveRoots`.
+  - PR 3 is new.
+  - The repository's counting form, re-proved from `kummerHom` and `ker_kummerHom` (plus
+    `Mathlib.GroupTheory.FiniteAbelian.Duality`), is axiom-clean, and its proof drops from 102 to
+    61 lines.
+  - A dependency probe from the root: both repository declarations reach only `Init`,
+    `Batteries` and `Mathlib`.
+- **Retires here.** In `Existence/Kummer.lean`:
+  - `exists_isGalois_forall_exists_pow_eq` (root namespace) is deleted. The Mathlib theorem has
+    the same name and shape, and `K : Type u` covers the caller's `K : Type`
+    (`Reciprocity.lean`, `containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity`,
+    unchanged). The module's `Mathlib.FieldTheory.SplittingField.Construction` import, used only
+    by that theorem, gives way to `Mathlib.FieldTheory.KummerExtension` (for `kummerHom`).
+  - `IsGalois.ker_le_range_powMonoidHom` stays, as a corollary of `ker_kummerHom`. Its form (any
+    surjection `r`) is specific to reciprocity, not a Mathlib statement. Its proof loses `κ` and
+    the injectivity block; the counting tail stays.
+  - In the blueprint, `thm:kummer-extension` then cites the Mathlib theorem, and the proof of
+    `thm:kummer-counting` cites the pairing.
+- **Depends on / blocks.** No other entry. PR 2 does not need PR 1, and PR 3 needs PR 2; the
+  repository change needs PRs 1–2. M11 answers the same file's Artin–Schreier TODO, independently.
+- **Status.** Not opened.
 
 ### M11 — Artin–Schreier theory *(proposed; lcft-96)*
 
-- **Change.** `Mathlib/FieldTheory/KummerExtension.lean` lists Artin–Schreier theory as a TODO.
-  Add, for `K` of characteristic `p` (a new `Mathlib/FieldTheory/ArtinSchreier.lean`):
-  `X ^ p - X - C a` is separable, monic of degree `p`, splits once it has a root, and is
-  irreducible when `a ∉ ℘(K)`; for a root `β`, `K⟮β⟯` is its splitting field (finite Galois), and
-  `N_{K⟮β⟯/K}(β) = a`; the Artin–Schreier character `Gal(Kˢᵉᵖ/K) →* Multiplicative (ZMod p)` is
-  additive in `a` and trivial iff `a ∈ ℘(K)`. The cyclic Galois group `≅ ℤ/p` would complete it.
-- **Retires here.** Most of `Existence/ArtinSchreier.lean`: the `Polynomial.*_X_pow_sub_X_sub_C`
-  lemmas, `IntermediateField.*_adjoin_simple_of_pow_sub_eq`,
-  `CharP.exists_castHom_eq_sub_of_pow_sub_eq`, `map_zmodCastHom` and the
-  `SeparableClosure.artinSchreier*` API.
-- **Status.** Not opened. Spotted in the lcft-96 review; the worker flagged it as an upstream
-  candidate.
+- **Target.** A new file, `Mathlib/FieldTheory/ArtinSchreier.lean`. Its imports grow with each
+  PR, and every one was measured as needed (dropping it breaks the scratch file):
+  - PR 1: `Mathlib.FieldTheory.Finite.Basic` and `Mathlib.FieldTheory.SplittingField.Construction`;
+  - PR 2: `Mathlib.FieldTheory.Galois.Basic` replaces the latter, and
+    `Mathlib.RingTheory.Norm.Basic` and `Mathlib.Algebra.CharP.IntermediateField` are added;
+  - PR 3: `Mathlib.FieldTheory.Galois.Infinite` (which then implies `…Galois.Basic`) and
+    `Mathlib.FieldTheory.IsSepClosed` are added, and
+    `Mathlib.Topology.Algebra.Group.TopologicalAbelianization` for the optional item below. PR 3
+    may go in a file of its own if reviewers want PRs 1–2 light.
 
-### M12 — `CommGroup.card_monoidHom_multiplicative_zmod_le` *(proposed; lcft-96)*
+  PR 1 also adds one lemma to each of two existing files, beside a neighbour:
+  `Subfield.sub_mem_bot_iff_pow_sub_eq` beside `Subfield.mem_bot_iff_pow_eq_self` in
+  `Mathlib/FieldTheory/Finite/Basic.lean`, and `map_zmodCast` beside `ZMod.ringHom_map_cast` in
+  `Mathlib/Data/ZMod/Basic.lean`.
+- **Statement.** Variables `{K : Type*} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p]`, already
+  the repository's. The module `Existence/ArtinSchreier.lean` has 24 declarations; a probe lists 25
+  constants, the extra one being the generated `artinSchreierRoot.congr_simp`. 22 of the 24 use
+  only Mathlib.
+  - *Prerequisites* (both renamed):
+    ```lean
+    @[simp] theorem map_zmodCast {R S F : Type*} [NonAssocRing R] [NonAssocRing S]
+        [FunLike F R S] [RingHomClass F R S] (f : F) {n : ℕ} (i : ZMod n) :
+        f (i.cast : R) = (i.cast : S)
+    theorem Subfield.sub_mem_bot_iff_pow_sub_eq (F : Type*) [Field F] (p : ℕ) [Fact p.Prime]
+        [CharP F p] {x y : F} : x - y ∈ (⊥ : Subfield F) ↔ x ^ p - x = y ^ p - y
+    ```
+    `map_zmodCast` replaces the root-namespace `map_zmodCastHom`, named like `map_natCast` and
+    `map_intCast`. It needs no `CharP` and is in simp-normal form (`ZMod.castHom_apply` is
+    `@[simp]`); the repository statement is `map_zmodCast f i`, up to that `rfl`.
+  - *Name check of `CharP.exists_castHom_eq_sub_of_pow_sub_eq`.* Mathlib has no
+    `CharP.*castHom*` declaration. Its `ZMod.castHom` lemmas live in `ZMod` (`castHom_apply`,
+    `castHom_injective`, `fieldRange_castHom_eq_bot`), and it states prime-field membership with
+    `⊥ : Subfield F` (`Subfield.mem_bot_iff_pow_eq_self`, `mem_bot_iff_intCast`). So the lemma
+    becomes the iff above, and its existential is the term
+    `(ZMod.fieldRange_castHom_eq_bot p).ge ((Subfield.sub_mem_bot_iff_pow_sub_eq _ p).2 h)`. Its two
+    field-level uses (irreducibility, the splitting field) become `bot_le`, with no `ZMod` at
+    all.
+  - *PR 1, the polynomial facts* (names unchanged): `Polynomial.separable_X_pow_sub_X_sub_C` (needs
+    only `[CharP K p]`), `monic_…`, `natDegree_…`, `splits_…` and `irreducible_X_pow_sub_X_sub_C`.
+  - *PR 2, the extension.* The binders are `{E} [Field E] [Algebra K E] {β : E} {a : K}
+    (hβ : β ^ p - β = algebraMap K E a)`, plus `(ha : ∀ b : K, b ^ p - b ≠ a)` where marked *(ha)*.
+    - Unchanged: `IntermediateField.isSplittingField_adjoin_simple_of_pow_sub_eq`, `isGalois_…`,
+      `finiteDimensional_…` and `norm_adjoin_simple_gen_of_pow_sub_eq` *(ha)*.
+    - New: `minpoly.eq_X_pow_sub_X_sub_C` *(ha)* (factored out of the norm proof),
+      `IntermediateField.finrank_adjoin_simple_of_pow_sub_eq` *(ha)*, and the cyclic Galois group,
+      the analogue of `autEquivZmod`:
+    ```lean
+    noncomputable def IntermediateField.autEquivZModOfPowSubEq (hβ) (ha) :
+        Gal(K⟮β⟯/K) ≃* Multiplicative (ZMod p)
+    theorem IntermediateField.cast_autEquivZModOfPowSubEq_apply (hβ) (ha) (σ : Gal(K⟮β⟯/K)) :
+        ((Multiplicative.toAdd (autEquivZModOfPowSubEq p hβ ha σ)).cast : K⟮β⟯) =
+          σ (AdjoinSimple.gen K β) - AdjoinSimple.gen K β
+    theorem IntermediateField.isCyclic_of_pow_sub_eq (hβ) (ha) : IsCyclic Gal(K⟮β⟯/K)
+    ```
+    (with the auxiliary `exists_cast_eq_apply_gen_sub_of_pow_sub_eq`). A statement that mentions
+    `ZMod.castHom (dvd_refl p) K⟮β⟯` does not elaborate under `[CharP K p]` alone. Instance search
+    solves `CharP`'s characteristic as an out-parameter and commits to its first answer,
+    `CharP K⟮β⟯ (ringChar E)` (through `IntermediateField.charP'` and `ringChar.charP`), so
+    `IntermediateField.charP` is never tried (`trace.Meta.synthInstance`). That is why PR 2
+    states its values with `ZMod.cast`.
+  - *PR 3, the character on `Gal(Kˢᵉᵖ/K)`.* Names and statements unchanged:
+    `SeparableClosure.exists_pow_sub_eq`, `artinSchreierRoot`, `artinSchreierRoot_pow_sub`,
+    `artinSchreierChar`, `artinSchreierChar_apply_eq_one_iff`, `artinSchreierChar_add`,
+    `artinSchreierChar_eq_one_iff`, `fixingSubgroup_le_ker_artinSchreierChar` and
+    `isOpen_ker_artinSchreierChar`. Restated with `ZMod.cast`:
+    `exists_castHom_eq_apply_artinSchreierRoot_sub` becomes
+    `exists_cast_eq_apply_artinSchreierRoot_sub`, and `castHom_artinSchreierChar` becomes
+    `cast_artinSchreierChar_apply`. Neither is used outside the module. The character stays on
+    `SeparableClosure`. Mathlib's `Field.absoluteGaloisGroup` is `Gal(K̄/K)`, and for an imperfect
+    `K` its fixed field is the perfect closure, not `K`; `artinSchreierChar_eq_one_iff` uses
+    `InfiniteGalois.fixedField_bot`.
+  - *Not a Mathlib proposal.* `SeparableClosure.artinSchreierCharAb` and its `_mk` are typed on
+    CFT_clean's `ContinuousCohomology.profiniteAbelianization`. They are the only two of the 24
+    that reach `CFT` constants (`profiniteAbelianization`, `commutatorClosure`,
+    `instNormalCommutatorClosure`), and they stay here as the bridge.
 
-- **Change.** In `Mathlib/GroupTheory/FiniteAbelian/Duality.lean`, beside
-  `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`, add
-  `Nat.card (G →* Multiplicative (ZMod n)) ≤ Nat.card G` for a finite commutative group `G` and
-  `n ≠ 0` (with equality when `Monoid.exponent G ∣ n`). The proof embeds `ZMod n` into the units
-  of any field with enough roots of unity.
-- **Retires here.** `CommGroup.card_monoidHom_multiplicative_zmod_le`
-  (`Existence/ArtinSchreierSymbol.lean`).
-- **Status.** Not opened. Spotted in the lcft-96 review.
+    Optional in PR 3: the same `QuotientGroup.lift`, typed on Mathlib's
+    `TopologicalAbelianization Gal(Kˢᵉᵖ/K)`. That type is `rfl`-equal to CFT_clean's at default
+    transparency, but not under `with_reducible_and_instances`, because `commutatorClosure` is an
+    `@[implicit_reducible] def`. Measured on the repository: the body of `artinSchreierSymbol`
+    accepts the retyped character, and `rfl` proves the two symbols equal.
+  - *Also fits (the lcft-96 review's optional (d)).* `LocalField.artinSchreierRange` and
+    `mem_artinSchreierRange` (`Existence/ArtinSchreierCounting.lean`) are `℘(K)` for any field of
+    characteristic `p`, and the probe finds only Mathlib in them. They could join PR 1; not
+    drafted.
+- **Not already in Mathlib.** A `grep` of `Mathlib/` for
+  `ArtinSchreier|Artin-Schreier|Artin–Schreier|X_pow_sub_X_sub_C|X ^ p - X - C` finds only the
+  TODO in `KummerExtension.lean` (docstring, L54). `Mathlib/Data/ZMod/` has no `RingHomClass`
+  lemma; `ZMod.ringHom_map_cast` is about maps into `ZMod n`.
+
+  `exact?`, in a scratch file importing PR 3's five modules, finds nothing for the separability,
+  the irreducibility, `IsGalois`, the norm, the degree, the `IsCyclic` statement, or
+  `Subfield.sub_mem_bot_iff_pow_sub_eq`. On `map_zmodCast` it times out (`isDefEq`, 200000
+  heartbeats), and `simp` makes no progress.
+- **Verified.** A scratch draft of the whole file compiles: the repository's proofs adapted to the
+  names above, and the new declarations proved. It is axiom-clean
+  (`[propext, Classical.choice, Quot.sound]`; `map_zmodCast` has `[propext, Quot.sound]`) and
+  gives no warning.
+  - The draft was split into one scratch file per PR, each with exactly its PR's imports (PR 3
+    with and without the optional item), and all compile.
+  - Each prerequisite compiles against its target module alone.
+  - A dependency probe from the root: the 22 Mathlib-only declarations reach only `Init`,
+    `Mathlib` and constants of the module itself.
+- **Retires here.** `Existence/ArtinSchreier.lean` shrinks to `artinSchreierCharAb` and its `_mk`,
+  or goes entirely with the optional item; its imports shrink to match. Its callers in
+  `Existence/ArtinSchreierSymbol.lean` use only names that do not change. In the blueprint, the
+  `\lean{}` lists of `thm:artin-schreier-irreducible`, `thm:artin-schreier-extension`,
+  `def:artin-schreier-character` and `thm:artin-schreier-character` then cite Mathlib, with the
+  four renamed entries.
+- **Depends on / blocks.** PR 1 → PR 2 (`autEquivZModOfPowSubEq` uses `map_zmodCast`) → PR 3.
+  Independent of M10 and M12.
+- **Status.** Not opened.
+
+### M12 — `CommGroup.card_monoidHom_multiplicative_zmod_le` and the equality *(proposed; lcft-96)*
+
+- **Target.** `Mathlib/GroupTheory/FiniteAbelian/Duality.lean` (exists at the pin), beside
+  `CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity`. No extra import. The instance goes into
+  `Mathlib/RingTheory/RootsOfUnity/EnoughRootsOfUnity.lean`, beside
+  `instance : HasEnoughRootsOfUnity M 1`. One PR.
+- **Statement.**
+  ```lean
+  /-- `ℤ/n`, written multiplicatively, has enough `n`-th roots of unity. -/
+  instance ZMod.hasEnoughRootsOfUnity_multiplicative (n : ℕ) [NeZero n] :
+      HasEnoughRootsOfUnity (Multiplicative (ZMod n)) n
+  /-- A finite commutative group whose exponent divides `n ≠ 0` has exactly `Nat.card G`
+  homomorphisms to `ℤ/n`. -/
+  theorem CommGroup.card_monoidHom_multiplicative_zmod_of_exponent_dvd (G : Type*) [CommGroup G]
+      [Finite G] {n : ℕ} [NeZero n] (h : Monoid.exponent G ∣ n) :
+      Nat.card (G →* Multiplicative (ZMod n)) = Nat.card G
+  /-- A finite commutative group `G` has at most `Nat.card G` homomorphisms to `ℤ/n`. -/
+  theorem CommGroup.card_monoidHom_multiplicative_zmod_le (G : Type*) [CommGroup G] [Finite G]
+      (n : ℕ) : Nat.card (G →* Multiplicative (ZMod n)) ≤ Nat.card G
+  ```
+  - *The equality is proposed.* It is the neighbour applied to `M = Multiplicative (ZMod n)`,
+    through the instance and `MulEquiv.monoidHomCongrRight toUnits`.
+  - The inequality follows by factoring through `G ⧸ Gⁿ`, whose exponent divides `n`. Its
+    `[NeZero n]` is dropped, because for `n = 0` the only homomorphism `G →* Multiplicative ℤ` is
+    `1`.
+  - The iff, `= ↔ Monoid.exponent G ∣ n` for `n ≠ 0`, is true but not proposed, for want of a
+    user.
+  - The proof needs no field. The repository's proof embeds `ℤ/n` into `(ℚˢᵉᵖ)ˣ`, which needs
+    `Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed`, and `Duality.lean` does not import it.
+- **Not already in Mathlib.** No `ZMod`-valued dual is packaged.
+  - `AddChar.card_eq` (`Analysis/Fourier/FiniteAbelian/PontryaginDuality.lean` L102) is for `ℂ`
+    and `AddChar.card_addChar_le` (`…/Orthogonality.lean` L82) for an `RCLike` target. The
+    neighbour is for `Mˣ`, with `M` having enough roots of unity.
+  - No `Module.Dual (ZMod n)` statement exists. For `n` prime its ingredients do exist
+    (`AddCommGroup.zmodModule`, `AddMonoidHom.toZModLinearMapEquiv`, `Subspace.dual_finrank_eq`),
+    but there is no count. `ZMod.lift` is about maps out of `ZMod n`.
+  - A `grep` for `→* Multiplicative (ZMod` finds only
+    `IsDedekindDomain.HeightOneSpectrum.valuationOfNeZeroMod` and `CoxeterSystem.lengthParity`,
+    and one for `HasEnoughRootsOfUnity (Multiplicative` finds nothing.
+  - `exact?` (importing the target) finds nothing for the three statements.
+- **Verified.** A scratch file importing only the target proves all three, axiom-clean
+  (`[propext, Classical.choice, Quot.sound]`), with no warning. The instance also compiles against
+  `EnoughRootsOfUnity.lean` alone. A dependency probe from the root: the repository lemma reaches
+  only `Init` and `Mathlib`. The new proof replaces the repository's rather than porting it.
+- **Retires here.** `Existence/ArtinSchreierSymbol.lean` loses three things:
+  - `CommGroup.card_monoidHom_multiplicative_zmod_le`;
+  - the `have : NeZero p` at its only call site, in
+    `containsNormSubgroup_of_index_eq_charP_of_denseRange`;
+  - the module's `public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed`.
+
+  Measured in a scratch copy of the module with the Mathlib lemmas: it compiles without the import
+  and without the `have`. Without the import, the repository's own proof fails to find
+  `HasEnoughRootsOfUnity (SeparableClosure ℚ) n`. In the blueprint, `thm:card-monoidHom-zmod`
+  then cites Mathlib.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
 
 ### Repo-internal follow-up (not Mathlib): compile the PDF blueprint in the gate *(lcft-80 review)*
 
