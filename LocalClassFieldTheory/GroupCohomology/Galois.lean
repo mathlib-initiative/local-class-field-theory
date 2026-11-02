@@ -34,6 +34,38 @@ subgroup `H` and every `q ∈ ℤ`.
 
 open CategoryTheory IntermediateField
 
+namespace Rep.FiniteCyclicGroup
+
+universe u
+
+variable {k G : Type u} [CommRing k] [CommGroup G] [Fintype G] (A : Rep k G) (g : G)
+
+/-- The first map of the periodic complex `A --N--> A --(ρ(g) - 𝟙)--> A` (`normHomCompSub`) is
+the norm map. -/
+theorem normHomCompSub_f_apply (x : A) : (normHomCompSub A g).f x = A.ρ.norm x := rfl
+
+/-- The second map of the periodic complex `A --N--> A --(ρ(g) - 𝟙)--> A` (`normHomCompSub`) is
+`ρ(g) - 𝟙`. -/
+theorem normHomCompSub_g_apply (x : A) : (normHomCompSub A g).g x = A.ρ g x - x := rfl
+
+/-- The first map of the periodic complex `A --(ρ(g) - 𝟙)--> A --N--> A` (`subCompNormHom`) is
+`ρ(g) - 𝟙`. -/
+theorem subCompNormHom_f_apply (x : A) : (subCompNormHom A g).f x = A.ρ g x - x := rfl
+
+/-- The second map of the periodic complex `A --(ρ(g) - 𝟙)--> A --N--> A` (`subCompNormHom`) is
+the norm map. -/
+theorem subCompNormHom_g_apply (x : A) : (subCompNormHom A g).g x = A.ρ.norm x := rfl
+
+end Rep.FiniteCyclicGroup
+
+/-- The action on `Rep.ofMulDistribMulAction M G`, read through `Rep.toAdditive`:
+`g • ofMul a = ofMul (g • a)`. -/
+theorem Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm {M G : Type*} [Monoid M] [CommGroup G]
+    [MulDistribMulAction M G] (g : M) (a : G) :
+    (ofMulDistribMulAction M G).ρ g (toAdditive.symm (.ofMul a)) =
+      toAdditive.symm (.ofMul (g • a)) :=
+  rfl
+
 /-- For an extension of finite fields `ℓ / k`, the Galois module `ℓˣ` is Tate-trivial:
 `Ĥ^q(H, ℓˣ) = 0` for every subgroup `H ≤ Gal(ℓ/k)` and every `q ∈ ℤ`. -/
 -- blueprint: thm:finite-field-units-trivial
@@ -54,24 +86,43 @@ theorem FiniteField.tateTrivial_units (k ℓ : Type) [Field k] [Field ℓ] [Fini
       ((∏ h : H, (h : Gal(ℓ/k)) • y : ℓˣ) : ℓ) = algebraMap F ℓ (Algebra.norm F (y : ℓ)) := by
     rw [Algebra.norm_eq_prod_automorphisms, Units.coe_prod]
     exact Fintype.prod_equiv e.toEquiv _ _ (fun _ => rfl)
+  -- Read the `H`-module `ℓˣ` on `ℓˣ` itself, through
+  -- `Rep.toAdditive : Rep.ofMulDistribMulAction Gal(ℓ/k) ℓˣ ≃+ Additive ℓˣ`: there `h ∈ H` acts
+  -- as `h •` and the norm map is `∏_{h ∈ H} h •`.
+  rw [Rep.ofAlgebraAutOnUnits]
+  have hsurj (x : Rep.ofMulDistribMulAction Gal(ℓ/k) ℓˣ) :
+      ∃ x0 : ℓˣ, Rep.toAdditive.symm (Additive.ofMul x0) = x :=
+    ⟨(Rep.toAdditive x).toMul, by rw [ofMul_toMul, AddEquiv.symm_apply_apply]⟩
+  have hρ (h : H) (y : ℓˣ) :
+      (Rep.res H.subtype (Rep.ofMulDistribMulAction Gal(ℓ/k) ℓˣ)).ρ h
+          ((Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul y)) =
+        (Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul ((h : Gal(ℓ/k)) • y)) := by
+    rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply,
+      Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm]
+  have hN (y : ℓˣ) :
+      (Rep.res H.subtype (Rep.ofMulDistribMulAction Gal(ℓ/k) ℓˣ)).ρ.norm
+          ((Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul y)) =
+        (Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul (∏ h : H, (h : Gal(ℓ/k)) • y)) := by
+    rw [Representation.norm, LinearMap.sum_apply, ofMul_prod, map_sum]
+    exact Finset.sum_congr rfl fun h _ => hρ h y
   rcases Nat.even_or_odd n with he | ho
   · have : NeZero n := ⟨hn.ne'⟩
     refine (Rep.FiniteCyclicGroup.groupCohomologyIsoEven _ σ hσ n he).isZero_iff.2 ?_
     rw [← ShortComplex.exact_iff_isZero_homology, ShortComplex.moduleCat_exact_iff]
     intro x hx
-    obtain ⟨x0, rfl⟩ : ∃ x0 : ℓˣ, Additive.ofMul x0 = x := ⟨Additive.toMul (α := ℓˣ) x, rfl⟩
-    have hx' : Additive.ofMul ((σ : Gal(ℓ/k)) • x0) - Additive.ofMul x0 = 0 := hx
-    rw [sub_eq_zero] at hx'
+    obtain ⟨x0, rfl⟩ := hsurj x
+    rw [Rep.FiniteCyclicGroup.normHomCompSub_g_apply, hρ, sub_eq_zero] at hx
     obtain ⟨y, hy⟩ : ∃ y : ℓˣ, ∏ g : H, (g : Gal(ℓ/k)) • y = x0 := by
       -- `x0` is fixed by `σ`, hence by `H`, so it lies in `F`; it is a norm from `ℓ`.
       have hfix : ∀ h ∈ H, h (x0 : ℓ) = x0 := by
         have hσx : (σ : Gal(ℓ/k)) ∈ MulAction.stabilizer Gal(ℓ/k) x0 :=
-          Additive.ofMul.injective hx'
+          MulAction.mem_stabilizer_iff.2 <|
+            Additive.ofMul.injective (Rep.toAdditive.symm.injective hx)
         intro h hh
         obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 (hσ ⟨h, hh⟩)
         have : h • x0 = x0 := by
           have := (MulAction.stabilizer Gal(ℓ/k) x0).zpow_mem hσx m
-          rwa [← Subgroup.coe_zpow, hm] at this
+          rwa [← Subgroup.coe_zpow, hm, MulAction.mem_stabilizer_iff] at this
         exact congrArg Units.val this
       obtain ⟨y, hy⟩ := FiniteField.unitsMap_norm_surjective F ℓ
         (Units.mk0 ⟨(x0 : ℓ), (mem_fixedField_iff _ _).2 hfix⟩
@@ -80,26 +131,19 @@ theorem FiniteField.tateTrivial_units (k ℓ : Type) [Field k] [Field ℓ] [Fini
       rw [hprod]
       have := congrArg (fun u : Fˣ => ((u : F) : ℓ)) hy
       simpa using this
-    refine ⟨Additive.ofMul y, ?_⟩
-    change (∑ g : H, Representation.ofMulDistribMulAction Gal(ℓ/k) ℓˣ (g : Gal(ℓ/k)))
-      (Additive.ofMul y) = Additive.ofMul x0
-    rw [LinearMap.sum_apply]
-    simp only [Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul, ← ofMul_prod, hy]
+    refine ⟨(Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul y), ?_⟩
+    rw [Rep.FiniteCyclicGroup.normHomCompSub_f_apply, hN, hy]
   · refine (Rep.FiniteCyclicGroup.groupCohomologyIsoOdd _ σ hσ n ho).isZero_iff.2 ?_
     rw [← ShortComplex.exact_iff_isZero_homology, ShortComplex.moduleCat_exact_iff]
     intro x hx
-    obtain ⟨x0, rfl⟩ : ∃ x0 : ℓˣ, Additive.ofMul x0 = x := ⟨Additive.toMul (α := ℓˣ) x, rfl⟩
-    have hx' : (∑ g : H, Representation.ofMulDistribMulAction Gal(ℓ/k) ℓˣ (g : Gal(ℓ/k)))
-      (Additive.ofMul x0) = 0 := hx
-    rw [LinearMap.sum_apply] at hx'
-    have hx'' : ∏ g : H, (g : Gal(ℓ/k)) • x0 = 1 := by
-      simpa only [Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul, ← ofMul_prod,
-        ofMul_eq_zero] using hx'
+    obtain ⟨x0, rfl⟩ := hsurj x
+    rw [Rep.FiniteCyclicGroup.subCompNormHom_g_apply, hN, AddEquiv.map_eq_zero_iff,
+      ofMul_eq_zero] at hx
     obtain ⟨y, hy⟩ : ∃ y : ℓˣ, (σ : Gal(ℓ/k)) • y / y = x0 := by
       -- `N_F(x0) = 1`, so Hilbert 90 for the cyclic extension `ℓ / F` applies.
       have hnorm : Algebra.norm F (x0 : ℓ) = 1 := by
         apply (algebraMap F ℓ).injective
-        rw [← hprod, hx'', map_one, Units.val_one]
+        rw [← hprod, hx, map_one, Units.val_one]
       have hgen : ∀ g : Gal(ℓ/F), g ∈ Subgroup.zpowers (e σ) := by
         intro g
         obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 (hσ (e.symm g))
@@ -108,9 +152,8 @@ theorem FiniteField.tateTrivial_units (k ℓ : Type) [Field k] [Field ℓ] [Fini
       refine ⟨y⁻¹, Units.ext ?_⟩
       rw [← hy, smul_inv', inv_div_inv, Units.val_div_eq_div_val]
       rfl
-    refine ⟨Additive.ofMul y, ?_⟩
-    change Additive.ofMul ((σ : Gal(ℓ/k)) • y) - Additive.ofMul y = Additive.ofMul x0
-    rw [← ofMul_div, hy]
+    refine ⟨(Rep.toAdditive (M := Gal(ℓ/k)) (G := ℓˣ)).symm (.ofMul y), ?_⟩
+    rw [Rep.FiniteCyclicGroup.subCompNormHom_f_apply, hρ, ← map_sub, ← ofMul_div, hy]
 
 namespace IsGalois
 
