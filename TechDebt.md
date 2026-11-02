@@ -12199,14 +12199,17 @@ other Mathlib users, not a PR of one of our theorems.*
     isIso_map_of_bijective (MulEquiv.bijective _) _ n` instead, with `h` their
     `bijective_layerCoeffUnitsHom …` or `bijective_quotientUnitsHom …` argument. Measured: a
     scratch copy of the module with this change compiles, with the lakefile options and no
-    warning.
+    warning. The lemma is also the module's only failure under Mathlib's `autoImplicit = false`,
+    an auto-bound universe (Part II, *Lake / repository layout*): with the stand-in's universe
+    declared, as in Mathlib, the copy compiles under `-DautoImplicit=false` too.
   - `InvariantMap.Basic` / `groupCohomology.map_bijective_of_bijective` (13-line proof). Its two
     calls in `injective_galoisUnitsMap_two_and_range_eq_ker` become
     `ConcreteCategory.bijective_of_isIso` of `isIso_map_of_bijective`, or it shrinks to that line.
   - Both names leave the `\lean{}` lists of `thm:layer-coeff-iso` and `thm:unramified-split`.
   - In CFT_clean the same fact is proved three more times:
-    `TateCohomology.isIso_groupCohomology_map_symm_of_isIso` (`ContCohomology/TateConnecting.lean`),
-    the private `isIso_map_mulEquiv_id` (`ContCohomology/ResSylow.lean`), and inline in
+    `ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso`
+    (`ContCohomology/TateConnecting.lean`), the private
+    `ContinuousCohomology.isIso_map_mulEquiv_id` (`ContCohomology/ResSylow.lean`), and inline in
     `ContCohomology/LayerTransportTermKernel.lean`.
 - **Depends on / blocks.** None. M13 edits the same file; the two can share a PR.
 - **Status.** Not opened.
@@ -12225,30 +12228,48 @@ other Mathlib users, not a PR of one of our theorems.*
   ```
   - The `PreservesZeroMorphisms` instance it replaces sits under `set_option
     backward.isDefEq.respectTransparency false in`. `Functor.preservesZeroMorphisms_of_additive`
-    now provides it, so Mathlib loses one flag. Both classes are `Prop`, so any use accepts the
-    derived instance, and no Mathlib file names the generated
+    now provides it, so Mathlib loses one flag (the twin below removes a second). Both classes are
+    `Prop`, so any use accepts the derived instance, and no Mathlib file names either generated
     `instPreservesZeroMorphismsRepModuleCatFunctor` (grep). Mathlib's downstream files were not
     rebuilt.
   - The group-homology twin belongs in the same PR. `GroupHomology/Functoriality.lean` has only
-    `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). Add
-    `(chainsFunctor k G).Additive` through a four-line `chainsMap_id_add` (`ext`,
-    `lsingle_comp_chainsMap_f`, `Rep.add_hom`). The default `cat_disch`, which proves the cochain
-    instance at L529, fails for `chainsMap` (measured). Then add `(functor k G n).Additive` by the
-    same `inferInstanceAs`.
+    `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). The
+    default `cat_disch`, which proves the cochain instance at L529, fails for `chainsMap`
+    (measured), so additivity is a lemma, after `chainsMap_zero` (L108):
+    ```lean
+    lemma chainsMap_id_add {A B : Rep k G} (φ ψ : A ⟶ B) :
+        chainsMap (MonoidHom.id G) (φ + ψ) =
+          chainsMap (MonoidHom.id G) φ + chainsMap (MonoidHom.id G) ψ := by
+      ext : 3
+      simp [lsingle_comp_chainsMap_f, Rep.add_hom]
+    ```
+    The two instances follow in the `variable (k G)` context, the first after the `chainsFunctor`
+    instance (L826), the second in place of `functor`'s flagged one (L840–842):
+    ```lean
+    instance : (chainsFunctor k G).Additive where
+      map_add := chainsMap_id_add _ _
+
+    /-- The functor `Hₙ(G, -)` is additive: it is `chainsFunctor k G` followed by the `n`-th
+    homology functor, both additive. -/
+    instance (n : ℕ) : (functor k G n).Additive :=
+      inferInstanceAs (chainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
+    ```
 - **Not already in Mathlib.** With both `Functoriality` modules imported, `infer_instance` fails on
   `(groupCohomology.functor k G n).Additive`, `(groupHomology.functor k G n).Additive` and
   `(groupHomology.chainsFunctor k G).Additive`. `#synth` finds `PreservesZeroMorphisms` for all
   three, and `Additive` only for `cochainsFunctor`. `grep` finds no other `Additive` instance for
   either `functor` in `Mathlib/`.
-- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A scratch importing the two target
-  modules, with Mathlib's options and no flag: the three instances elaborate, and
-  `Functor.preservesZeroMorphisms_of_additive _` rebuilds the deleted instance. The repository's
-  `groupCohomology.map_id_zsmul_apply`, stated at Mathlib generality, elaborates over Mathlib alone
-  with its proof verbatim. Axioms clean. Two other flag-free proofs also elaborate: CFT_clean's
-  term (`congrArg (homologyMap · n)` of `(cochainsFunctor k G).map_add`, then `homologyMap_add`)
-  and the lcft-u0 reviewer's `Functor.additive_of_iso`. `simp`/`rw` proofs fail on the crossing
-  of the `obj` fields of the `@[simps]` functors (Part II, the lcft-u14 bullet), so the instance
-  carries that defeq, at the definition.
+- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A `module` scratch importing the two
+  target modules, with Mathlib's options and no flag, states the four declarations above as
+  written, each inside a copy of its file's `universe`, `open` and `variable` lines. All four
+  elaborate with no warning, and `Functor.preservesZeroMorphisms_of_additive _` rebuilds both
+  flagged instances. The repository's `groupCohomology.map_id_zsmul_apply`, stated at Mathlib
+  generality, elaborates over Mathlib alone with its proof verbatim. Axioms clean. Two other
+  flag-free proofs also elaborate: CFT_clean's term (`congrArg (homologyMap · n)` of
+  `(cochainsFunctor k G).map_add`, then `homologyMap_add`) and the lcft-u0 reviewer's
+  `Functor.additive_of_iso`. `simp`/`rw` proofs fail on the crossing of the `obj` fields of the
+  `@[simps]` functors (Part II, the lcft-u14 bullet), so the instance carries that defeq, at the
+  definition.
 - **Retires here.** Nothing directly. lcft-u14 (`bfb68e0`) retired the soft `change` in
   `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` through CFT_clean's copy of this
   instance, `TateCohomology.groupCohomologyFunctor_additive`
@@ -12268,11 +12289,11 @@ other Mathlib users, not a PR of one of our theorems.*
   constant).
 - **Statement.** `G` and `[Group G]` come from the namespace's `variable` (L223):
   ```lean
-  /-- If the coercion `Mˣ → M` is equivariant, then the stabiliser of a unit `u` is the
-  stabiliser of `(u : M)`. This covers `Units.mulAction'`, `Units.mulDistribMulActionRight` and
+  /-- If the coercion `Mˣ → M` is equivariant, then the stabilizer of a unit `u` is the
+  stabilizer of `(u : M)`. This covers `Units.mulAction'`, `Units.mulDistribMulActionRight` and
   the action of `A ≃ₐ[R] A` on `Aˣ`. -/
-  @[to_additive /-- If the coercion `AddUnits M → M` is equivariant, then the stabiliser of an
-  additive unit `u` is the stabiliser of `(u : M)`. -/]
+  @[to_additive /-- If the coercion `AddUnits M → M` is equivariant, then the stabilizer of an
+  additive unit `u` is the stabilizer of `(u : M)`. -/]
   theorem stabilizer_units_eq {M : Type*} [Monoid M] [MulAction G M] [MulAction G Mˣ]
       (h : ∀ (g : G) (u : Mˣ), ((g • u : Mˣ) : M) = g • (u : M)) (u : Mˣ) :
       stabilizer G u = stabilizer G (u : M) := by
@@ -12289,10 +12310,11 @@ other Mathlib users, not a PR of one of our theorems.*
   and `AlgEquiv` cases (scratch importing `Mathlib.GroupTheory.GroupAction.Basic` and
   `Mathlib.Algebra.Algebra.Equiv`). The nearest declaration is `SubMulAction.stabilizer_of_subMul`
   (`Mathlib/GroupTheory/GroupAction/SubMulAction.lean`), the same statement for a `SubMulAction`.
-- **Verified** (Mathlib `b5d0cc06`). A scratch importing only the target, with Mathlib's options:
-  the theorem and its `to_additive` twin `AddAction.stabilizer_addUnits_eq` elaborate; axioms
-  `propext`, `Quot.sound`. A second scratch (adding `Mathlib.Algebra.Algebra.Equiv`) checks the
-  three instantiations above.
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only the target, with Mathlib's
+  options, states the theorem as written inside a copy of the target's `variable` line (L223) and
+  `section Stabilizer`: it and its `to_additive` twin `AddAction.stabilizer_addUnits_eq` elaborate;
+  axioms `propext`, `Quot.sound`. A second scratch (adding `Mathlib.Algebra.Algebra.Equiv`)
+  checks the three instantiations above.
 - **Retires here.** Nothing by itself (lcft-u11, `0a06af7`). The `convert` in `Foundations.Layers`
   / `SeparableClosure.isDiscrete_unitsRep` identifies `{g | (unitsRep K).ρ g a = a}` with a
   stabiliser across the `Rep.ofAlgebraAutOnUnits` carrier. Through this lemma its seam row loses
@@ -12328,15 +12350,24 @@ other Mathlib users, not a PR of one of our theorems.*
 - **Not already in Mathlib.** `IsGalois.normalBasis` has no lemma besides `normalBasis_apply` and
   no user anywhere in `Mathlib/` (grep). `exact?` fails on both statements in a scratch importing
   the target.
-- **Verified** (Mathlib `b5d0cc06`). A scratch importing only
-  `Mathlib.FieldTheory.Galois.NormalBasis`, with Mathlib's options: the repository's proof
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only
+  `Mathlib.FieldTheory.Galois.NormalBasis`, with Mathlib's options, states both declarations as
+  written (`public`) inside a copy of the target's `variable` lines: the repository's proof
   (8 lines: `Fintype.sum_equiv (Equiv.mulLeft σ)` and `normalBasis_apply`) elaborates verbatim at
   `Type*`, and the `repr` form follows by `simpa`; axioms `propext`, `Classical.choice`,
   `Quot.sound`.
 - **Retires here.** `GroupCohomology.Galois` / `IsGalois.normalBasis_equivFun_smul`, deleted; it
-  leaves the `\lean{}` list of `thm:additive-trivial`. Its users
-  (`IsGalois.tateTrivial_ofAlgebraAut`; `LocalField.normalBasisLatticeCoord_algEquiv` and
-  `algEquiv_mem_normalBasisLattice` in `InvariantMap.Order`) keep the same name and statement.
+  leaves the `\lean{}` list of `thm:additive-trivial`, as no node mixes project and upstream names
+  (Part II, *Where a moved helper goes*). The Mathlib lemma has the same name and statement but
+  takes `K L` implicitly: the target has `variable {K L}`, the repository `variable (K L : Type)`.
+  - `IsGalois.tateTrivial_ofAlgebraAut` (same module) changes its one call, from
+    `exact normalBasis_equivFun_smul K L σ x τ` to `exact normalBasis_equivFun_smul σ x τ`.
+  - The two `rw` users in `InvariantMap.Order`, `LocalField.normalBasisLatticeCoord_algEquiv` and
+    `algEquiv_mem_normalBasisLattice`, are unchanged.
+  - Measured with the lakefile options. In a copy of `GroupCohomology/Galois.lean` whose lemma is
+    replaced by a stand-in with the Mathlib binders, the call fails as written (an application
+    type mismatch at `K`) and compiles after the edit. In a copy of `InvariantMap/Order.lean` such
+    a stand-in shadows the lemma: both `rw` lines compile unchanged, and their proofs use it.
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
