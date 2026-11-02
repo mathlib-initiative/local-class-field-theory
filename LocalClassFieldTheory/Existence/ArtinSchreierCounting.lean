@@ -259,8 +259,6 @@ variable (p : ℕ) [Fact p.Prime]
 -- blueprint: thm:artin-schreier-hensel
 theorem exists_pow_sub_eq_of_valuation_lt_one {y : K} (hy : valuation K y < 1) :
     ∃ b : K, valuation K b < 1 ∧ b ^ p - b = y := by
-  let := IsTopologicalAddGroup.rightUniformSpace K
-  have := isUniformAddGroup_of_addCommGroup (G := K)
   have hp1 := (Fact.out : p.Prime).one_lt
   set y₀ : 𝒪[K] := ⟨y, (Valuation.mem_integer_iff _ _).2 hy.le⟩
   have hy₀ : y₀ ∈ 𝓂[K] := by
