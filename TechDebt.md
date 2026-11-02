@@ -1211,6 +1211,17 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   - The fix is a `universe u` line in that file, a Lean change. After it, the lakefile could set
     `autoImplicit = false`, but that is an operator change: workers never edit `lakefile.toml`.
   - Until then, compile a file once with the flag before calling it upstream-ready.
+- **Stop your own gate by its process group, never by pattern (lcft-u41 revision 2).**
+  - What happened, measured by the worker: at 05:39:34 on 2026-11-02 another worktree's session
+    ran `pkill -f "local-cft-gate.sh"`. That signals every process whose command line contains
+    the string. It stopped this worktree's orchestrator validation (run log: exit −15), and it
+    matches agent sessions too, since a tend-agent carries its whole prompt in its argv.
+  - At the re-review, `ps -eo args` showed both of the reviewer's own processes matching. Even a
+    `grep` of `ps` output matches the shell that runs it.
+  - The fix: launch with `setsid bash scripts/local-cft-gate.sh > LOG 2>&1 &` and keep `$!`.
+    It is the process-group id, and `kill -TERM -<pgid>` stops the gate's whole group and
+    nothing else. Measured on a two-child stand-in, not on the gate; `dash`'s `kill` rejects
+    `--`.
 
 ### Writing a Part IV entry (Track D; lcft-u41 review)
 
@@ -1232,6 +1243,19 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   binders, silently and as intended.
 - **Use a `module` scratch for a target without `public section`.** The `public` modifiers are
   then exercised (M15's target, `FieldTheory/Galois/NormalBasis.lean`).
+- **Measure a reviewer-suggested statement as you measure your own (lcft-u41 re-review).**
+  - The first review offered M13's homology twin as `chainsMap_id_add`, at `MonoidHom.id G`
+    only, with an already-`@[simp]` lemma passed to `simp`. The worker adopted it verbatim.
+  - Its neighbour `chainsMap_zero` is general in `f`, and no Mathlib name ends in `_id_add`
+    (grep).
+  - Before fixing a statement, read its neighbours' generality and `grep` the name pattern. Then
+    compile the general form.
+- **A general `chainsMap f` lemma rewrites at `f = MonoidHom.id G` by `rw`, not by `simp`.**
+  - Measured on `chainsMap_add`: `rw` and the bare term close the identity goal. `simp only`
+    makes no progress there: the goal's `+` is on `A ⟶ B`, the lemma's on `A ⟶ res f B`.
+  - Mathlib's `chainsMap_id_comp` restates `chainsMap_comp` at the identity in the same way.
+  - In an instance field, give `f`: `map_add := chainsMap_add (MonoidHom.id G) _ _` elaborates,
+    while `chainsMap_add _ _ _` times out at `whnf`.
 
 ### Scaffolding: sorry-valued data must be *pinned*
 
@@ -12109,6 +12133,141 @@ Two optional nits went back with them:
 **Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
 17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). Unscanned: one auto-bound universe,
 pre-existing, recorded above. `annotations.json`: unchanged.
+
+### 2026-11-02 — task lcft-u41-proposals-group-cohomology, revisions 1–2 (re-review of `4b1f292`; verdict request_changes)
+
+*Placement.* Directly below this task's first review entry and above the rule that closes
+Part III, so the branch keeps a single insertion there. `git merge-tree` of the ledger commit
+onto `main@4a3f242` was re-checked; lcft-u33 landed there during this review, and `origin/main`
+is the same commit. On `main` both lcft-u41 entries read before the lcft-u31 entry.
+
+**Scope.** `627c73b..4b1f292`: four worker commits on top of the first review's ledger commit.
+- `11fba7c` and `18420d6` (revision 1) edit `TechDebt.md` Part IV, inside M4, M13, M14 and M15
+  only (+65/−33 in 11 hunks), and the task notes.
+- `d4f6d9e` and `4b1f292` (revision 2) change the task notes only. The orchestrator's validation
+  of `18420d6` had exited −15. That was a SIGTERM from another session's `pkill -f
+  local-cft-gate.sh` (Part II, *Lake / repository layout*), not a failed gate step.
+
+Against `b65f9a6`, the task file changes only `status:` (open → complete) and `notes:`. The
+worker changed no Lean, blueprint, dashboard, baseline, script, mirror or Part I–III text, and
+opened no PR and pushed nothing.
+- In the region every line has at most 100 characters, and the 12 fences balance.
+- One blank line precedes `### M5`, and every **Status** reads "Not opened".
+
+**Gate.** Re-run in full on `4b1f292`, finishing at 08:23: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. All 103 build warnings are in `CFT/`; the other two `warning:` lines
+  are lake's "mathlib: repository has local changes".
+- Census 0 ≤ baseline 0. The dashboard is fresh (22 modules, 0 sorries, strict 0), and
+  `git status` is clean after regeneration. The aggregator is OK.
+- `AXIOM SWEEP PASS — 924 project decls scanned, 0 use sorryAx`. Anchoring and naming OK; 0
+  own-module notices.
+
+**Independent measurements.**
+- Setup: the scratch files are in `/tmp/lcft-u41-rr` and are not committed. The toolchain's
+  `lean` ran directly with a captured `LEAN_PATH`, under the lakefile's options and under those
+  plus `-DautoImplicit=false`. Every unmodified control compiled under both.
+- *Fix 1, M4's CFT_clean names.* An environment probe that imports the root resolves both cited
+  names:
+  - `ContinuousCohomology.isIso_groupCohomology_map_symm_of_isIso`
+    (`…ContCohomology.TateConnecting`);
+  - `TateCohomology.groupCohomologyFunctor_additive` (`…TateCohomology.ChangeOfGroup`).
+
+  The old `TateCohomology.…` name is absent. The private lemma is
+  `_private.…ResSylow.0.ContinuousCohomology.isIso_map_mulEquiv_id`.
+- *Fix 2, M15's call site.* Re-measured on `main`'s copy of `GroupCohomology/Galois.lean`.
+  lcft-u12 moved the block down 43 lines, but the lemma, its `variable (K L : Type)` line and
+  the call are byte-identical.
+  - With the lemma's binders changed to the target's `{K L : Type*}`, the call fails at its `K`
+    (L185:34, "Application type mismatch") under both option sets.
+  - After the one-token edit, the copy compiles under both.
+  - In a copy of `InvariantMap/Order.lean`, a stand-in inside `namespace LocalField` shadows the
+    lemma. Both `rw` users compile unchanged. Their proof terms, read with
+    `value? (allowOpaque := true)`, use the stand-in and not the root lemma.
+- *M4's new `autoImplicit` sentence.*
+  - The byte-identical copy of `Foundations/Layers.lean` fails under `-DautoImplicit=false` only
+    at L318:67 ("unknown universe level `u`") and at the lemma's three users (unknown constant).
+  - The reviewer wrote a copy with a Mathlib-shaped `isIso_map_of_bijective.{w}` and the entry's
+    three call sites. Its proof is the reviewer's own: `obtain ⟨e, rfl⟩` from
+    `MulEquiv.ofBijective`, then the repository's `mapIso` argument. It compiles under both option
+    sets with no output.
+- *Optional items.*
+  - M14's docstrings now say "stabilizer". The theorem and its `to_additive` twin elaborate inside
+    the target's L223 `variable` and `section Stabilizer`; axioms `propext`, `Quot.sound`.
+  - M13's twin is written out. The code blocks, extracted mechanically from the entry, elaborate
+    verbatim with no warning, in a `module` scratch inside each file's `universe`, `open` and
+    `variable` lines.
+  - `#synth` finds the three new instances, and `preservesZeroMorphisms_of_additive` rebuilds
+    both flagged instances. The bare `where` fails for `chainsFunctor` (aesop).
+  - M4's and M15's statement blocks, unchanged since the first review, re-elaborate in their
+    targets' contexts.
+- *After the merge.*
+  - `git merge-tree` of `4b1f292` is clean onto `10e0293` and `3622742`, the heads when the
+    review began, and the ledger commit is clean onto `4a3f242`. The `### M4` to `### M5` region
+    is byte-identical in every merged tree.
+  - lcft-u33 (`4a3f242`) deletes only redundant `IsScalarTower` `have`s, in six declarations.
+    By the generator's `nearest_decl`, none of them is cited by M4, M13, M14, M15 or the
+    Candidates. On its copy of `Foundations/Layers.lean`, where the lemma is now at L312, the M4
+    measurements reproduce:
+    - the unmodified copy fails under `-DautoImplicit=false` only at L312:67 and at the three
+      users;
+    - the stand-in copy compiles under both option sets.
+  - There, Part IV's headings are unique, and no other Part IV entry names M4, M13, M14 or M15.
+  - All 30 repository declarations named by the Candidates paragraph and M4 exist on `main` in
+    the stated modules (grep).
+  - M4's two `map_bijective_of_bijective` calls are unchanged, and M14's `hfix` still ends in
+    `congrArg Units.val`.
+
+**Finding (sent back).** M13's homology-twin lemma is not at Mathlib generality. The text is the
+first review's own optional suggestion, which the worker adopted verbatim. The gap is the
+reviewer's.
+- `chainsMap_id_add` is stated for `MonoidHom.id G` only. Its neighbour `chainsMap_zero` (L108)
+  is general in `f`, like `cochainsMap_zero`, and no Mathlib name ends in `_id_add` (grep).
+- Measured: in the file's own L46–47 `variable` context,
+  `chainsMap_add (ψ : A ⟶ res f B) : chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ`
+  is proved by `ext : 3; simp [Rep.add_hom]` under Mathlib's options, with clean axioms.
+- The instance is then `map_add := chainsMap_add (MonoidHom.id G) _ _`. With
+  `chainsMap_add _ _ _` it times out at `whnf` (200000 heartbeats).
+- At the identity, `rw [chainsMap_add]` and the term close the goal, but `simp only
+  [chainsMap_add]` makes no progress. That can justify an identity restatement beside the
+  general lemma, as `chainsMap_id_comp` sits beside `chainsMap_comp`, but not instead of it.
+- `lsingle_comp_chainsMap_f` is `@[reassoc (attr := simp)]` (L72), and `simp [Rep.add_hom]`
+  alone closes the goal. So it is a redundant `simp` argument.
+
+Optional, sent with it: give the twin's full path. `GroupHomology/` and `GroupCohomology/` are
+sibling directories under `Homological/`, not one directory.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness (each proposed statement correct and at Mathlib generality): FAIL, on
+  one declaration, the M13 twin's lemma. Both required fixes of the first review are in, and
+  both hold.
+- Stack: PASS (n/a; no Lean change). Copying: PASS (the repository's own proofs, Mathlib API).
+- Genuineness: PASS (n/a). No repository proof changed, and the scratch proofs are complete and
+  axiom-clean.
+- Quality: PASS apart from the finding (template shape, placement, concision).
+- Task protocol: PASS. lcft-u44 may not change entry content beyond its step-5 consistency
+  fixes, so this generality fix belongs to this task.
+- Debt ledger: updated and committed (this entry, and Part II in two sections: *Lake /
+  repository layout* and *Writing a Part IV entry*).
+
+**Mirror.** Not edited: the branch changes no count.
+- The branch's `SUMMARY.md` (strict 0; soft 17 in 7 files) is byte-identical after
+  regeneration.
+- Site↔key audit (the generator's `RE_CHANGE`, `nearest_decl` and `load_annotations`): 17 soft
+  sites under 12 keys. No site is unannotated, no key is orphaned and there is no strict site;
+  3 `removable:false` keys cover 4 sites.
+- CFT_clean's ledger is unchanged since `9e25e90e9` (mtime 2026-10-30 09:37).
+
+**Lessons** (folded into Part II).
+- A statement a reviewer suggests gets the same generality measurement as the worker's own.
+- A general lemma about `chainsMap f` rewrites at `f = MonoidHom.id G` by `rw` but not by
+  `simp`. In an instance field, give `f` explicitly.
+- Stop your own gate by its process group, never by pattern: an agent's argv holds its prompt.
+- Re-learnt, not new: Part II's `value? (allowOpaque := true)` bullet (*Auditing a node's
+  `\uses{}`*) covers `value!` too, which panics on a theorem without the flag.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@b65f9a6`:** strict 0 → 0, soft
+17 → 17; keys 12 → 12. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
 
 ---
 
