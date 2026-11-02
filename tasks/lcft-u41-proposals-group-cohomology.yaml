@@ -416,3 +416,102 @@ notes: |
     PID, never by pattern. `pkill -f local-cft-gate.sh` stops every gate on the machine,
     including the orchestrator's validations.
   Status: complete. This revision's commit changes only this file, which no gate step reads.
+
+  Revision 3 (lcft-u41, 2026-11-02). Reviewer re-review of 4b1f292; the reviewer's ledger commit
+  15a0a83 is kept. There is one required fix (M13's homology-twin lemma at Mathlib generality)
+  and one optional fix (M13 Target). Changed: TechDebt.md Part IV, inside M13 only (f9b9359: its
+  Target, Statement and Not already in Mathlib bullets), and this file. M13's Verified bullet
+  still holds as written (re-run below), so it is unchanged. No Lean, blueprint, dashboard,
+  mirror-table or Part I-III change; no PR, no push. The M4-M5 region keeps every line at most
+  100 characters (counted with python: awk's `length` counts bytes here), 12 balanced fences, one
+  blank line before `### M5`, and four "Not opened" statuses. Scratch files are in
+  /tmp/lcft-u41/rev3/ (never committed). rev3/run.sh runs the toolchain's `lean` directly with
+  revision 1's captured LEAN_PATH, under the "mathlib" options unless "repo" is said (both as
+  defined in revision 1).
+  1. M13 twin lemma (required). The identity-only `chainsMap_id_add` is replaced by
+     `chainsMap_add (ψ : A ⟶ res f B) : chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ`, after
+     `chainsMap_zero` (L108) in the file's L46-47 `variable` context, proved by `ext : 3` and
+     `simp [Rep.add_hom]`. The chainsFunctor instance is
+     `map_add := chainsMap_add (MonoidHom.id G) _ _`. The `functor` instance and its docstring,
+     and the cohomology instance, are unchanged.
+     - gen.lean: the lemma elaborates with `simp [Rep.add_hom]`, and also with the old simp set.
+       Bare `simp` fails (L33:59, unsolved
+       `lsingle (⇑f ∘ g✝) ∘ₗ (Hom.hom (φ + ψ)).toLinearMap = …`).
+       So `Rep.add_hom` stays, and the already-`@[simp]` `lsingle_comp_chainsMap_f` goes.
+       `#check` shows `(f : G →* H) (φ ψ : A ⟶ Rep.res f B)` explicit. Axioms: [propext,
+       Classical.choice, Quot.sound].
+     - inst.lean: the instance with `MonoidHom.id G` elaborates, and `#synth` finds it.
+       instbad.lean, with `chainsMap_add _ _ _`, fails at L26:13 after 10 s: "(deterministic)
+       timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached". The
+       re-review saw the timeout at `whnf`. The entry says only "hits the 200000-heartbeat
+       limit", which holds for both.
+     - Identity restatement: dropped. The reviewer left the choice to the worker; the entry
+       gives the reason. ident.lean, at f = MonoidHom.id G:
+       - `rw [chainsMap_add]` closes the goal (d1), and so does the term `chainsMap_add _ _ _`
+         against the stated type (d2).
+       - `simp only [chainsMap_add]` (d3) and `simp [chainsMap_add]` (d4) both report
+         "`simp` made no progress".
+       - `simp only [chainsMap_id_add]` closes it (d5).
+       - `rw [chainsMap_comp]` on `chainsMap (MonoidHom.id G) (φ ≫ ψ)` fails (d6): "Did not
+         find an occurrence of the pattern".
+       - The existing general `@[simp] chainsMap_zero` does fire at the identity, under both
+         `simp only` and `rw` (d7, d8). So the `simp` gap is particular to `+`.
+     - Mathlib's one user at the identity decided it. tate.lean imports TateCohomology.Basic and
+       copies that file's L39 `variable` and L41 `open`.
+       - Control: `tateComplex.map_add`'s statement, with the file's own proof and flag,
+         elaborates (e0).
+       - With no flag, its negative-degree branch closes by `simp only
+         [CochainComplex.ConnectData.map_f, HomologicalComplex.add_f_apply]`, then
+         `rw [chainsMap_add]` and `rfl` (e1). It also closes by `exact
+         HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i` (e4).
+       - `simp [chainsMap_add]` leaves `(chainsMap (MonoidHom.id G) (f + g)).f i = …`, and
+         the unusedSimpArgs linter names `chainsMap_add` (e2).
+       - `simp [chainsMap_id_add]` leaves a goal `a + b = a + b` whose two sides differ in
+         hidden arguments (e3).
+       So the general lemma serves this user, and an identity restatement under `simp` would
+       not. The entry records e4 under Not already in Mathlib, as a follow-up: it touches a
+       third Mathlib file, and M13's Retires-here bullet is outside this revision's scope.
+     - Not already in Mathlib: `grep -rn "chainsMap_add\|cochainsMap_add"` exits 1 on
+       Mathlib/RepresentationTheory/Homological, and on Mathlib/, Archive/, Counterexamples/ and
+       MathlibTest/. No Mathlib name ends in `_id_add` (`grep -rnoE`, exit 1). search.lean is a
+       plain file importing only GroupHomology.Functoriality. There `exact?` could not close the
+       goal, either on the general statement (L16) or on the identity form (L22).
+     - Verified: M13twin.lean is built by a python script that extracts M13's three `lean`
+       blocks from TechDebt.md. Each block goes inside a copy of its file's universe, open and
+       variable lines (cohomology L33-39 and L518; homology L40-47 and L815). It was re-run on
+       the final text:
+       - every block is verbatim in the scratch (checked);
+       - exit 0 with no warning, under both option sets;
+       - `#synth` finds the three new instances, and preservesZeroMorphisms_of_additive
+         rebuilds both flagged instances.
+       The count stays four, so the Verified bullet stands as written. barewhere.lean
+       re-measures the Statement's "default `cat_disch` ... fails": "could not synthesize
+       default value for field 'map_add'", with the identity case as aesop's remaining goal.
+  2. M13 Target (optional, done): the twin's file is now written in full, as
+     `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`.
+  - For the reviewer (Part II is outside this task). The new Part II bullet *A general
+    `chainsMap f` lemma rewrites at `f = MonoidHom.id G` by `rw`, not by `simp`* differs from
+    these runs in two places:
+    - it puts the instance-field timeout "at `whnf`"; here it is at `isDefEq` (instbad.lean);
+    - it says `chainsMap_id_comp` restates `chainsMap_comp` "in the same way", but
+      `rw [chainsMap_comp]` fails at the identity (d6), where `rw [chainsMap_add]` succeeds.
+  - main is still 4a3f242 (lcft-u33). `git merge-tree --write-tree HEAD main` is clean (exit 0).
+    In the merged tree, the lines from `### M4` down to the blank line before `### M5` are
+    byte-identical to this branch's, and no Part IV number appears twice. So main was not merged
+    in.
+  Gate (revision 3), launched as the re-review asked: `setsid bash -c 'echo "[start ...]"; bash
+  scripts/local-cft-gate.sh; echo "[gate exit=$? end ...]"' > /tmp/lcft-u41-gate.rev3.log 2>&1 &`,
+  on the clean tree of f9b9359. `$!` was 726366, and `ps` showed PID = PGID = SID 726366, so
+  `kill -TERM -726366` would have stopped exactly this gate. It was never stopped, and no `pkill`
+  was used. Its Lean, blueprint, dashboard, annotations and scripts are those of b65f9a6: since
+  then only TechDebt.md and this file have changed, and no gate step reads either. Result:
+  LOCAL-CFT GATE PASS, exit 0, 789 s (09:49:29-10:02:38).
+  - Build green, 5168 jobs. There are 105 `warning:` lines: 103 are in CFT/, and two are lake's
+    "mathlib: repository has local changes".
+  - Census 0 <= baseline 0. Dashboard fresh (22 files, 0 sorries, strict 0), and the census
+    agrees; `git status` showed no change to dashboard/ after the regeneration.
+  - Aggregator OK. AXIOM SWEEP PASS, 924 project decls scanned, 0 use sorryAx.
+  - Blueprint anchoring OK; naming lint OK; 0 standard-linter notices on our modules.
+  Status: complete. The required fix and the optional one are in M13. Every owned entry (M4,
+  M13, M14, M15) is in the template shape with **Verified** filled in, and every Status reads
+  "Not opened". The final commit changes only this file, which no gate step reads.
