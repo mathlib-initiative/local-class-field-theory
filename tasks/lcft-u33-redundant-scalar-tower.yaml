@@ -210,3 +210,68 @@ notes: |
   `[FiniteDimensional K L]` arguments (u31), none of them in a touched declaration. In the
   extracted merge tree, `dashboard/generate.py` is a no-op (fresh) and the census is 0 <=
   baseline 0. Status: complete.
+
+  Revision 1 (merge race; worker, 2026-11-02). Tend's merge of b172943 into main failed on a
+  conflict in TechDebt.md. I merged main@a33fbcf into the branch (merge commit 9322698). The commit
+  after it adds only this task file. Since cd61bea, main has taken lcft-u20, u14, u31, u10 (and its
+  revision 1), u13 (and revision 1), u12 (and revision 1), u43 and u32.
+  - The conflict was in TechDebt.md only, Part II, *Fixed-field scalar towers*. main's lcft-u43
+    review added two sub-bullets (*Skip `lake` for scratch compiles*, *A Mathlib module with no
+    `.olean` in the shared tree*) to the bullet "Parallel `lake env` runs can fail before Lean
+    starts". This branch's review added the top-level bullet "Before-rows without `lake`
+    (lcft-u33)" at the same place. Both are kept verbatim: main's sub-bullets come first, so they
+    stay under their parent bullet, then the lcft-u33 bullet. No other ledger text was edited.
+    The branch's other hunks merged cleanly and are in place:
+    - the top-of-file lcft-u11 bullet;
+    - the Part II bullets and the heartbeat bullet;
+    - the Part III entry, which now follows lcft-u32's at the end of Part III;
+    - the two Part IV entries.
+    `git diff main HEAD -- TechDebt.md` is exactly the review's additions (6 hunks, 2 lines
+    replaced).
+  - For the reviewer: the merge made some ledger text stale. I did not edit it (the ledger is
+    yours).
+    - The lcft-u33 entry's *Placement* says "On `main` it reads after lcft-u31"; on the merged
+      tree it follows lcft-u32.
+    - Its *Mirror* and *Net delta* give the merged tree as soft 17 in 7 files. On a33fbcf it is
+      soft 13 in 5 files. The branch still changes no count.
+    - The lcft-u33 bullet and lcft-u43's two sub-bullets overlap: both say to capture
+      `LEAN_PATH` once and run `lean` directly, and that Lean resolves a package root to a single
+      search-path entry. They could be merged into one bullet.
+  - The Lean change set is intact after the merge.
+    - `git diff main HEAD -- LocalClassFieldTheory` is line for line `cd61bea..b81a0c4`: 21
+      deletions, 0 additions.
+    - main's edits to the touched files are the ones recorded at the review, none in a touched
+      declaration: three `-- blueprint:` re-anchors (u20) and three dropped
+      `[FiniteDimensional K L]` binders (u31). Nothing after 4ecc80b touched Layers,
+      InvariantMap/Basic or Reciprocity, and main never touched Compatibility.
+    - The task's grep finds no `IsScalarTower K (fixedField …)` line.
+    - The nine kept towers are at the same lines: Layers L210, L256, L448, L472, L484, L523,
+      L534; Compatibility L254, L294.
+    - The dashboard, `scripts/` and `blueprint/` are identical to main's.
+  - Checks on the merged tree. `lake build`, `generate.py` and the census ran before the gate.
+    The probe and the walk ran alongside it, with the toolchain `lean` and the hand-built
+    `LEAN_PATH`, so neither called `lake`.
+    - `lake build`: green, 5168 jobs, 0 errors and 0 warnings on our modules. The 103 Lean
+      warnings are in `CFT/`. The one other warning is lake's notice that the shared Mathlib
+      checkout has local changes: 89 deleted files, none `.lean` (read with `git
+      --no-optional-locks status`, so nothing was written there).
+    - `dashboard/generate.py`: a no-op, so `SUMMARY.md` equals main's (soft 13 in 5 files,
+      strict 0).
+    - Census: 0 = baseline 0. `--set-baseline` leaves `scripts/.sorry-baseline` unchanged.
+    - `#print axioms` (plain probe) of the six touched declarations and of the users
+      `exists_inflationMap_inf_eq`, `brauerInvCocone` and `brauer_split_unramified`:
+      [propext, Classical.choice, Quot.sound]. The types of the two changed statements, and all
+      seven proof terms, still contain `IsScalarTower.of_algHom` and no `of_algebraMap_eq`.
+    - `\uses` walk (`scripts/blueprint_uses_walk.py --deep`, through a `lake` shim that runs
+      `lean` with that path): BLUEPRINT USES WALK PASS (929 project constants, 433 `\lean{}`
+      names). The reviewer walk finds 7 pairs and the deep walk 10, all aux-cache artifacts and
+      none real. Both pair sets are identical to my pre-merge run on main@4ecc80b's graph (note
+      5): the merge adds no pair.
+    - The line numbers that the Part IV entry *drop the dead `isGalois_fixedField` haves* cites
+      (taken at 1a1f43b) still point at those haves: InvariantMap/Basic L773, L780–781, L848–849,
+      L860, L862, L865; Reciprocity L609–610.
+  Gate on 9322698 (`bash scripts/local-cft-gate.sh`, run in the background): LOCAL-CFT GATE PASS.
+  Build green (5168 jobs); census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK;
+  AXIOM SWEEP PASS, 929 project decls scanned, 0 use sorryAx; blueprint anchoring OK; naming lint
+  OK; 0 standard-linter notices on our modules. The commit after it adds only this task file,
+  which the gate does not read. Status: complete.
