@@ -103,7 +103,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
         Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
 /-- A unit of `Kˢᵉᵖ` fixed by a subgroup `H ≤ G_K` is (the image of) a unit of `F_H`. -/
--- blueprint: def:units-rep
+-- blueprint: thm:units-invariants
 theorem exists_units_fixedField_eq (H : Subgroup G_K) (v : (SeparableClosure K)ˣ)
     (hv : ∀ σ ∈ H, σ (v : SeparableClosure K) = v) :
     ∃ w : (fixedField H)ˣ, ((w : fixedField H) : SeparableClosure K) = v :=

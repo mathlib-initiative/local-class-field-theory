@@ -410,7 +410,7 @@ multiplicative group $L^\times$ (written additively). (Mathlib.)
 
 \begin{definition}[The module $(\Ksep)^\times$]
 \label{def:units-rep}
-\lean{SeparableClosure.unitsRep, SeparableClosure.exists_units_fixedField_eq}
+\lean{SeparableClosure.unitsRep}
 \leanok
 \uses{def:galois-group, def:galois-units-rep}
 $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $\GK$
@@ -429,7 +429,8 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
-\lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField}
+\lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
+  SeparableClosure.exists_units_fixedField_eq}
 \leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
