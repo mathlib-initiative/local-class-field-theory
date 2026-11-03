@@ -796,33 +796,6 @@ theorem _root_.SeparableClosure.quotientCohH2UnitsIso_inflationMap (F : Type) [F
   · ext y
     rfl
 
-/-- A finite Galois `E ⊆ Fˢᵉᵖ` is the fixed field of an open normal subgroup: its fixing
-subgroup. -/
--- blueprint: thm:open-subgroup-fixed-field
-theorem _root_.SeparableClosure.exists_openNormalSubgroup_coe_eq (F : Type) [Field F]
-    (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E] [IsGalois F E] :
-    ∃ U : OpenNormalSubgroup Gal(SeparableClosure F/F),
-      (U : Subgroup Gal(SeparableClosure F/F)) = E.fixingSubgroup :=
-  ⟨{ toSubgroup := E.fixingSubgroup
-     isOpen' := E.fixingSubgroup_isOpen
-     isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 ‹_› }, rfl⟩
-
-/-- `F_{U ⊓ V} = F_U F_V` for open subgroups `U, V ≤ G_F` (infinite Galois correspondence). -/
--- blueprint: thm:open-subgroup-fixed-field
-theorem _root_.SeparableClosure.fixedField_inf (F : Type) [Field F]
-    (U V : OpenSubgroup Gal(SeparableClosure F/F)) :
-    fixedField ((U : Subgroup Gal(SeparableClosure F/F)) ⊓ V) =
-      fixedField (U : Subgroup Gal(SeparableClosure F/F)) ⊔ fixedField (V : Subgroup _) := by
-  have h := InfiniteGalois.fixedField_fixingSubgroup
-    (fixedField (U : Subgroup Gal(SeparableClosure F/F)) ⊔
-      fixedField (V : Subgroup Gal(SeparableClosure F/F)))
-  have hU : (fixedField (U : Subgroup Gal(SeparableClosure F/F))).fixingSubgroup = U :=
-    InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup Gal(SeparableClosure F/F)), U.isClosed⟩
-  have hV : (fixedField (V : Subgroup Gal(SeparableClosure F/F))).fixingSubgroup = V :=
-    InfiniteGalois.fixingSubgroup_fixedField ⟨(V : Subgroup Gal(SeparableClosure F/F)), V.isClosed⟩
-  rw [IntermediateField.fixingSubgroup_sup, hU, hV] at h
-  exact h
-
 /-- An intermediate field equal to `Kₙ` (`n ≥ 1`) is unramified over `K`, for any compatible
 local-field structure. -/
 -- blueprint: thm:brauer-split

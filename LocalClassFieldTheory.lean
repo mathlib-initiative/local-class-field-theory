@@ -12,6 +12,7 @@ module
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
 public import LocalClassFieldTheory.Foundations.Basic
 public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
+public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Unramified.Basic
 public import LocalClassFieldTheory.Unramified.MaximalUnramified
@@ -50,8 +51,9 @@ so that the gate's honesty sweep sees the whole development. The spine follows t
 (`blueprint/src/content.tex`) chapter by chapter:
 
 * 0 Foundations: `Foundations.Basic` (local fields, finite extensions, `e`, `f`, unramified),
-  `Foundations.GaloisUnitsMap` (change-of-layer maps), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ` and the
-  layer bridge to CFT_clean);
+  `Foundations.GaloisUnitsMap` (change-of-layer maps), `FieldTheory.Galois.Infinite` (open
+  normal subgroups of `Gal(Kˢᵉᵖ/K)` and their fixed fields), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ`
+  and the layer bridge to CFT_clean);
 * 1 Unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
 * 2 Units cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
