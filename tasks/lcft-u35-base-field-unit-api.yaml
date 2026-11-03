@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u35-base-field-unit-api
 title: "Upstream readiness (Track C): a base-field unit API for Kˣ, retiring the inline copies"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-u13-soft-invariant-map-order
@@ -191,3 +191,167 @@ notes: |
   `LocalField.exists_sub_one_notMem_maximalIdeal_pow`,
   `Subgroup.isOpen_of_forall_valuation_sub_one_lt` (the `Subgroup.isOpen_of_mem_nhds` pattern)
   and `LocalField.valuation_eq_zpow_addVal`.
+
+  Worker session (lcft-u35, 2026-11-03), on main 0679619 (census 0 = baseline 0; soft 6 sites
+  in 3 files; strict 0). Work commit 15e1f24. Result: the base-field unit API is in place
+  (seven new declarations, sorry-free, axiom-clean, anchored), `valuation_eq_zpow_addVal` has
+  moved (name, statement and anchor unchanged), and every listed inline construction is retired;
+  the walk is clean. No new marker of any kind: soft 6 sites in 3 files (unchanged), strict 0,
+  census 0 = baseline 0, 23 modules scanned; `SUMMARY.md` and `annotations.json` regenerate /
+  stay byte-identical. No import line changed (the criterion's Mathlib dependencies,
+  `Subgroup.isOpen_of_mem_nhds` and `IsValuativeTopology.hasBasis_nhds'`, were already in
+  `Foundations.Basic`'s closure: probe with its eight imports). No statement of an existing
+  declaration changed. Probes are plain files under /tmp/lcft-u35 (never committed), compiled
+  with `lake env lean` and the lakefile options. "Hash" means `Expr.hash` of a constant's type
+  or value in the kernel environment (`env.checked`, `value? (allowOpaque := true)`), dumped for
+  every project constant before (0679619) and after (15e1f24).
+
+  1. The API: the five planned names (N11 applied) and two friends, each with a user.
+     - `Foundations/Basic.lean` (CFT-free; the two π-free items, both at `def:local-field`):
+       * `Subgroup.isOpen_of_forall_valuation_sub_one_lt` (L98-L112), in the root prelude just
+         before `namespace LocalField`, beside `ValuativeRel.vle_one_of_eval_eq_zero` (a dotted
+         top-level name, so no `_root_`). For `H : Subgroup G` with
+         `[SeparatelyContinuousMul G]` (the class of Mathlib's `Subgroup.isOpen_of_mem_nhds`),
+         a continuous `f : G → R` with `f 1 = 1` (`R` any ring with `[IsValuativeTopology R]`),
+         `γ ≠ 0` and `∀ g, valuation R (f g - 1) < γ → g ∈ H`: `H` is open. *Deviation from
+         "for Kˣ", measured.* Its two users are subgroups of different groups: `Kˣ`
+         (Reciprocity) and `𝒪[L]ˣ` (InvariantMap.Order). A `Kˣ`-only statement does not apply
+         to the second: it would need the image of the subgroup in `Lˣ`, the
+         ball-inside-`𝒪[L]ˣ` step and a preimage argument, longer than the inline copy. With
+         the map `f` (`Units.val`, resp. `Subtype.val ∘ Units.val`), one lemma retires both.
+         Its proof is Reciprocity's `hopen`, with `Units.continuous_val` replaced by `hf` and
+         `rw [Units.val_one]` by `rw [hf1]`.
+       * `LocalField.exists_sub_one_notMem_maximalIdeal_pow (K : Type*) … {u : 𝒪[K]ˣ}
+         (hu : u ≠ 1) : ∃ m : ℕ, (u : 𝒪[K]) - 1 ∉ 𝓂[K] ^ m` (L127-L137), right after
+         `isAdicComplete_maximalIdeal`, the other fact about `𝒪[K]` at that node (`Type*` and
+         the explicit `K` binder as there). The proof is the inline Krull step
+         (`Ideal.iInf_pow_eq_bot_of_isLocalRing`).
+     - `UnitsCohomology/Basic.lean`, right after `addVal_uniformizerUnit` (L181-L233; the
+       π-dependent items, five at `thm:units-split`):
+       * `LocalField.unitPart : Kˣ →* 𝒪[K]ˣ`, `y ↦ y π^{-v_K(y)}`, `π = uniformizerUnit K`:
+         the inline `ψ`/`ρ` (`MonoidHom.mk'`, `codRestrict` with the `ker_addVal` membership
+         proof, `(MonoidHom.ofInjective _).symm`) as one `def`;
+       * `units_map_unitPart (y) : Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K y) =
+         y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y))` (the inline `hρ`);
+       * `units_map_unitPart_of_addVal_eq_zero {y} (hy : addVal K (Additive.ofMul y) = 0) :
+         … = y` (the inline `hψ0`; N11's name);
+       * friend `units_map_unitPart_mul_zpow_addVal (y) : Units.map … (unitPart K y) *
+         uniformizerUnit K ^ addVal K (Additive.ofMul y) = y`, i.e.
+         `y = (y π^{-v(y)}) π^{v(y)}`. Three users: Kummer (in place of its `hy`),
+         `valuation_eq_zpow_addVal` and `index_higherUnitGroup_one_sup_le`;
+       * friend `unitPart_units_map (u : 𝒪[K]ˣ) : unitPart K (Units.map … u) = u` (`unitPart`
+         is a retraction). One user, Reciprocity, where it replaces
+         `hι ((hρ _).trans (hψ0 _ (hval u)))`. It proves `v_K(u) = 0` in one line from
+         `ker_addVal`, because `addVal_units_map_integer_subtype` (the same fact, for `𝒪[L]`)
+         is declared 92 lines further down the file (L313) and was not moved;
+       * the moved `valuation_eq_zpow_addVal` (item 3).
+     *Names.* The two friends follow the planned pattern (head `Units.map _ (unitPart _ _)`,
+     resp. `unitPart`; `zpow_addVal` is the power `^ addVal _`). Clash probe: no new name and no
+     proper suffix of one is a constant outside the project, so nothing is shadowed
+     (UPSTREAM.md §4.1). `#lint in LocalClassFieldTheory`: 0 errors in 454 declarations (plus
+     494 generated).
+     *The uniformiser as a parameter: considered, not taken.* Its only extra user would be
+     `IsUnramified.unitsRetraction`. Refactoring that is not proof-only: it is an additive
+     `def` (`Additive Lˣ →+ Additive 𝒪[L]ˣ`), so `(unitPart L π hπ).toAdditive` would change
+     its value and leave `IsUnramified.unitsSplitAux_mem` without a user. So `unitsRetraction`
+     is untouched, and at the five base-field sites (all with `π = uniformizerUnit K`) the
+     parameter would only add `(uniformizerUnit K) (addVal_uniformizerUnit K)` to each call.
+  2. Sites (lines at 0679619; the API used). Nothing listed is left, and no other declaration
+     was edited.
+     - `Reciprocity.lean`, `exists_subgroup_isOpen_finiteIndex_notMem` (83 -> 54 lines):
+       `hopen` L682-L690 -> `Subgroup.isOpen_of_forall_valuation_sub_one_lt` in both `refine`s
+       (`Units.continuous_val Units.val_one`); `ψ`/`ρ` L725-L741 (`ψ`, `hψapp`, `hψ`, `hψ0`,
+       `hι`, `ρ`, `hρ`) -> `unitPart K`, `units_map_unitPart_of_addVal_eq_zero` (in `hux`, ex
+       `hρx`) and `unitPart_units_map` (closing `rw`); the Krull step L743-L749 ->
+       `exists_sub_one_notMem_maximalIdeal_pow K hux`. `hball` and `hval` stay (`hval` serves
+       the `v(x) ≠ 0` branch). One fix while building: `γ` is implicit, so the argument
+       `(Valuation.ne_zero_iff _).2 hϖ0` became `(valuation K).ne_zero_iff.2 hϖ0`.
+     - `InvariantMap/Order.lean`, `exists_tateTrivial_unitsSubgroup` (139 -> 132): `hopen`
+       L552-L563 -> L552-L556, the criterion at `f = Subtype.val ∘ Units.val`,
+       `hf1 = rfl`, `γ = v_L(ϖ) ^ (N + k)` (`hr0` stays local to `hopen`; the
+       `Units.mk0`/`simpa` round trip is gone).
+     - `UnitsCohomology/Basic.lean`, `eq_zero_of_forall_mem_unitsFiltration` (7 -> 5): the
+       Krull step L560-L564 -> `by_contra h` and
+       `exists_sub_one_notMem_maximalIdeal_pow L (toMul_eq_one.not.2 h)`.
+     - `Existence/Kummer.lean`, `finiteIndex_range_powMonoidHom` (46 -> 31): `ψ`/`ρ` L316-L330
+       -> `unitPart K`; `hy` L350-L351 -> `units_map_unitPart_mul_zpow_addVal` in the closing
+       `rw`; `hun` now ends in `Units.map … (unitPart K y)` and loses its `← hρ`. Its
+       pre-existing `hx ▸` stays (only `ρ y` became `unitPart K y`).
+     - `Existence/ArtinSchreierCounting.lean`: `valuation_eq_zpow_addVal` L87-L103 leaves
+       (item 3); `index_higherUnitGroup_one_sup_le` (35 -> 28): the pointwise unit-part step
+       L625-L636 (`h`, `ker_addVal`, `obtain ⟨u, hu⟩`, `toMul_ofMul`) -> `unitPart K x` and
+       `units_map_unitPart_mul_zpow_addVal` (closing `rwa`).
+  3. `valuation_eq_zpow_addVal` now sits at `UnitsCohomology/Basic.lean` L226-L233, at the end
+     of the unit-part block rather than directly after `addVal_uniformizerUnit`, because its
+     new proof uses `units_map_unitPart_mul_zpow_addVal`. Name, statement (type hash
+     identical), docstring and anchor `def:artin-schreier-filtrations` are unchanged. That
+     node's prose states the fact ("The valuation is discrete: v(x)=v(π)^{v_K(x)}"), its one
+     user `artinSchreierRange_inf_poleSubgroup_succ_le` (`thm:artin-schreier-counting`)
+     reaches it directly, and its statement `\uses` contains `thm:units-split`, the node of
+     what the proof now uses. The proof is new (the declaration has 6 lines, ex 15). The old
+     one could not move verbatim: it used `valuation_uniformizerUnit_pos`, an
+     `ArtinSchreierCounting` constant that `UnitsCohomology.Basic` cannot see.
+  4. Hash dump, 0679619 -> 15e1f24: 936 -> 948 project constants. Added: the 7 declarations,
+     `unitPart._proof_1..4` and `unitPart.congr_simp`. Type changed: no pre-existing
+     declaration. Module changed: exactly `valuation_eq_zpow_addVal`. Value changed: the six
+     site declarations, `valuation_eq_zpow_addVal`, and `IsUnramified.unitsAddEquivProd`,
+     which was not edited. Its three proof auxiliaries are renumbered by Lean's aux cache
+     (`_proof_5/6/7` -> `_proof_3/4/5`, the only removed and added names besides the new
+     ones), with type and value hashes identical pairwise. Its value with the three names
+     mapped back hashes to the 0679619 value exactly (probe `RenameCheck.lean`). So that
+     change is a pure renaming of auxiliaries.
+  5. Axioms (`collectAxioms`, a probe importing the root): [propext, Classical.choice,
+     Quot.sound] for the 7 new declarations, the moved one, the six edited ones,
+     `unitsAddEquivProd`, `artinSchreierRange_inf_poleSubgroup_succ_le`, and downstream
+     `IsUnramified.tateTrivial_integerUnits`, `universalNormSubgroup_eq_bot` and
+     `localReciprocityMap_injective`.
+  6. Blueprint: `\lean{}` lists only (no prose, `\label`, `\uses` or `\leanok` change).
+     `def:local-field` gains `LocalField.exists_sub_one_notMem_maximalIdeal_pow` and
+     `Subgroup.isOpen_of_forall_valuation_sub_one_lt`; `thm:units-split` gains
+     `LocalField.unitPart`, `units_map_unitPart`, `units_map_unitPart_of_addVal_eq_zero`,
+     `units_map_unitPart_mul_zpow_addVal` and `unitPart_units_map`. Each new declaration has the
+     matching `-- blueprint:` line (387, ex 380). A mechanical check of every comment against
+     its node's `\lean{}` list finds the same 23 pre-existing comment-only helpers before and
+     after, and no mismatch among the new lines.
+     *Anchors.* The π-dependent items at `thm:units-split`, as the task says. Both π-free items
+     at `def:local-field`, i.e. option (1) for the criterion. Every user node reaches it
+     (measured: `thm:open-finite-index-separate`, `thm:units-cohomologically-trivial`,
+     `thm:exists-tateTrivial-units-subgroup`). The two items use Mathlib constants only. Its
+     prose is what they state ("`𝒪_K` is a complete discrete valuation ring with maximal ideal
+     `𝓂_K`"; "whose topology is the valuation topology"). Like lcft-u32's instance there, both
+     are Mathlib-shaped statements in a CFT-free module. No `\uses` edge was added: every new
+     hit is same-node, direct or reachable.
+     Walk (`--deep`; 135 nodes, 434 -> 441 `\lean{}` names, acyclic, 0 undefined labels),
+     0679619 -> 15e1f24. Reviewer walk: same-node 582 -> 596, direct 740 -> 746,
+     reachable-only 536 -> 547, unreachable 36 -> 36, unanchored 82 -> 82 (total 1976 ->
+     2007); the 7 unreachable pairs are the same aux-cache artifacts, 0 real. Deep walk:
+     same-node 575 -> 590, direct 983 -> 985, reachable-only 1236 -> 1255, unanchored 121 ->
+     121, aux same-node 870 -> 878, aux direct 207 -> 213, aux reachable-only 99 -> 105, aux
+     unreachable 111 -> 111 (total 4202 -> 4258); the same 10 artifact pairs, 0 real. PASS.
+     Per declaration (`--decl`): the unit-part sites (Reciprocity, Kummer, both
+     ArtinSchreierCounting ones) lose `ker_addVal` and `addVal_uniformizerUnit` (Reciprocity
+     also `uniformizerUnit`, `valuation_eq_zpow_addVal` also `valuation_uniformizerUnit_pos`)
+     and gain the API, all `direct`; `eq_zero_of_forall_mem_unitsFiltration` and
+     `exists_tateTrivial_unitsSubgroup` gain one `reachable-only` hit each, on
+     `def:local-field`. PDF: a
+     scratch copy builds with `latexmk -pdf` (rc 0, 32 pages), with the same warning multiset
+     as 0679619's `content.tex`.
+  7. Build: 5169 jobs, 0 warnings in our modules. Gate on 15e1f24 (08:35-08:50; the tree
+     differed from 15e1f24 only in this file's notes, which no gate step reads):
+     `LOCAL-CFT GATE PASS`. Build green, 5169 jobs; of the 105 `warning:` lines, 103 are in
+     `CFT/` and two are lake's "mathlib: repository has local changes". Census 0 <= baseline 0;
+     dashboard fresh and agreeing; aggregator OK; `AXIOM SWEEP PASS — 948 project decls
+     scanned, 0 use sorryAx` (936 + 12); anchoring OK; naming lint OK, 0 own-module notices.
+     `tend-task verify tasks`: valid.
+  Info for later tasks (not acted on):
+  - UPSTREAM.md is lcft-u30's measured snapshot and was not edited. Now stale: the §2.3 lists
+    of `Foundations.Basic` (+2), `UnitsCohomology.Basic` (+6: five new, one moved in) and
+    `Existence.ArtinSchreierCounting` (-1); §5.2, root-level declarations 13 -> 14 (the new
+    `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, a dotted object name like
+    `ValuativeRel.vle_one_of_eval_eq_zero`, measured by a namespace-stack scan that reproduces
+    the 13). `_root_` declarations: 36 -> 36.
+  - lcft-u36: no module docstring was edited (a concurrent task). `Foundations/Basic.lean`'s
+    "Main declarations" and `UnitsCohomology/Basic.lean`'s summary do not mention the API.
+  - `addVal_units_map_integer_subtype` (`thm:units-split`, stated for `𝒪[L]`) is used at
+    `L = K` by Reciprocity's `hval`, and `unitPart_units_map` re-derives that fact in one line.
+    Moving it above the unit-part block would let both use it; that is a reorder, so not done.
