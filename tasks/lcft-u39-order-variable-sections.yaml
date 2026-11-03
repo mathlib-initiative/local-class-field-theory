@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u39-order-variable-sections
 title: "Upstream readiness (Track C): a variable section for the omit run of InvariantMap.Order"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-u13-soft-invariant-map-order
@@ -127,3 +127,119 @@ notes: |
   `convert` closers under 3 keys stay. Re-checked on main c0ffefc: the file is unchanged (lcft-u15
   edited only `UnitsCohomology/Basic.lean`, whose 4 `omit`s are unchanged), the repository still
   has 65 `omit`s, and soft is 6 sites under 5 keys, this file's 4 under 3 keys among them.
+
+  Worker session (lcft-u39, 2026-11-03), on main 8e5dcc6 (census 0 = baseline 0; soft 6 sites
+  under 5 keys in 3 files; strict 0). Work commit bbc23f5 (Lean only), then this task file. DONE:
+  the run's `omit`s are gone but for 5 odd ones; no declaration, statement, proof, name or
+  docstring changed; no new marker. `dashboard/SUMMARY.md`, `dashboard/annotations.json` and
+  `scripts/.sorry-baseline` regenerate byte-identical (nothing to commit).
+
+  Structure (`InvariantMap/Order.lean`, lines at bbc23f5). The file's local-field `variable` lines
+  (old L137-L139: K and L local fields) move, textually unchanged, below the run (L605-L607,
+  directly after `end ExistsTateTrivialUnitsSubgroup`), where `exists_tateTrivial_unitsSubgroup`
+  and the five declarations after it use them. `section ExistsTateTrivialUnitsSubgroup`
+  (L137-L603) itself now declares only `variable (K : Type) [Field K] [ValuativeRel K]` (L139) and
+  `variable {K}` (L259; was `variable {K L}`). Inside it each block declares exactly the binders
+  its declarations keep, in the original binder order (K and its instances, then `L`,
+  `[Field L]`, `[ValuativeRel L]`, `[TopologicalSpace L] [IsNonarchimedeanLocalField L]`,
+  `[Algebra K L]`, `[ValuativeExtension K L]`, `[FiniteDimensional K L]`, `[IsGalois K L]`, then
+  `ϖ`, `k`):
+  - `variable … in` (L141): `valuation_algebraMap_le_iff`;
+  - `section ValuationAlgEquiv` (L148-L165): `algEquiv_vle_self`, `valuation_algEquiv` (K a local
+    field: `[TopologicalSpace K] [IsNonarchimedeanLocalField K]` before `L`);
+  - `section NormalBasisLattice` (L167-L187): `normalBasisLattice`, `mem_normalBasisLattice_iff`
+    (L only a finite Galois extension, no `[ValuativeRel L]`);
+  - `section NormalBasisLatticeBound` (L189-L209): `NormalBasisLatticeBound`,
+    `valuation_algebraMap_lt_one`;
+  - `variable … in` (L211-L213): `exists_normalBasisLatticeBound` (K and L local fields);
+  - `section NormalBasisLatticeCoord` (L261-L333): `integer_pow_dvd_iff` …
+    `symm_mem_normalBasisLattice` (9 declarations);
+  - `variable … in` (L335-L336): `exists_normalBasisLattice_limit` (K a local field);
+  - `section NormalBasisLatticeBound` (L376-L426, the name reopened): `.valuation_le` …
+    `.valuation_lt_one` (5), with `{ϖ : K} {k : ℕ}`;
+  - `variable … in` (L428-L429): `NormalBasisLatticeBound.eq_zero` (L a local field);
+  - `section NormalBasisUnits` (L438-L514): `exists_integerUnit_val_eq_of_valuation_eq_one` …
+    `algEquiv_mem_normalBasisUnits` (10), with `{ϖ : K} {k : ℕ}`;
+  - `variable … in` (L516-L517): `NormalBasisLatticeBound.exists_normalBasisUnits_limit` (K a
+    local field; `{k : ℕ}` only, as its `ϖ` is its own binder);
+  - `section NormalBasisLatticeCoord` (L559-L601, reopened): `normalBasisLatticeCoord_sub` …
+    `mk_normalBasisLatticeCoord_eq_zero_iff` (4).
+  `section Units` is gone: its only line was `variable {ϖ : K} {k : ℕ}`, which must follow the L
+  binders and so now sits in the blocks that use it. Why this many blocks: binder order is frozen,
+  and the binders that vary sit in the middle of it (`[TopologicalSpace K]
+  [IsNonarchimedeanLocalField K]` before `L`; `[ValuativeRel L]` and `[TopologicalSpace L]
+  [IsNonarchimedeanLocalField L]` before `[Algebra K L]`). A nested section can only append
+  binders at the end, so a block that needs one of them re-declares its whole L part. The run's
+  35 theorems keep 11 distinct binder sets, in 19 maximal runs, and the six that keep local-field
+  structure (`algEquiv_vle_self`, `valuation_algEquiv`, `exists_normalBasisLatticeBound`,
+  `exists_normalBasisLattice_limit`, `.eq_zero`, `.exists_normalBasisUnits_limit`) are scattered
+  through it. A single declaration gets `variable … in` (a one-declaration section; the
+  repository already writes `variable {K} in` at three sites) rather than a section of its own.
+  Every variable a block declares is used by at least one of its declarations. Line-multiset check
+  of the diff: only `omit`/`variable`/`section`/`end` lines, their continuation lines and blank
+  lines changed (removed: 34 `omit`, 5 `variable`, `section Units` and `end Units`, 27
+  continuation lines, 1 blank; added: 16 `variable` (5 of them `… in`, 3 the moved lines), 7
+  `section`, 7 `end`, 5 `omit`, 10 continuation lines, 19 blank). File 918 -> 914 lines.
+
+  Counts (`grep -n '^omit'`): file 35 -> 6, run 34 -> 5, repository 65 -> 36. The five left in the
+  run are declarations that need less than their block; dropping them would cost a block each:
+  - L201 `omit [FiniteDimensional K L] [IsGalois K L] in` on `valuation_algebraMap_lt_one` (a
+    lemma of any valuative extension). It shares `section NormalBasisLatticeBound` with the
+    definition, which needs `[FiniteDimensional K L] [IsGalois K L]` but not
+    `[ValuativeExtension K L]`.
+  - L381 `NormalBasisLatticeBound.valuation_le`, L458 `mem_normalBasisUnits`, L464
+    `one_mem_normalBasisUnits`, L506 `algEquiv_mem_normalBasisUnits`: `omit
+    [ValuativeExtension K L] in`. The other declarations of their blocks need
+    `[ValuativeExtension K L]`, which precedes `[FiniteDimensional K L] [IsGalois K L] {ϖ : K}
+    {k : ℕ}` in the binder order, so a block without it would re-declare all of those.
+  The sixth, L860 on `natCard_H2_units_dvd` (outside the run, under the moved local-field lines),
+  is unchanged.
+
+  Measured. Probes are plain files under /tmp/lcft-u39 (never committed), run with `lake env lean`
+  from the worktree. Before = main 8e5dcc6 built; after = bbc23f5 built. The before side was taken
+  first and re-taken later by stashing the change and rebuilding (same output).
+  1. The task's probe (every constant of `LocalClassFieldTheory.InvariantMap.Order`: name,
+     universe parameters, `toString info.type`, sorted by name): 88 constants before and after,
+     the same names and universe parameters. 41 lines are identical and 47 differ. Every
+     difference is in the hygiene counter of a macro-scoped binder name,
+     `inst._@.LocalClassFieldTheory.InvariantMap.Order.<ctx>._hygCtx._hyg.<k>` (the anonymous
+     instance binders). In each differing line pair the text outside these names is equal, the
+     renaming is a bijection, and `<ctx>` (derived from the declaration name) is unchanged; only
+     `<k>` moves (e.g. `[Field L]` 16 -> 10 in `valuation_algebraMap_le_iff`). `<k>` counts the
+     macro scopes spent elaborating every section variable in scope before that binder, the
+     omitted ones included (Lean re-elaborates all section variables for each declaration, then
+     drops the omitted ones). So it moves whenever an omitted variable leaves the scope, and
+     byte-identity of this raw form is impossible for any restructure that removes a variable
+     from a declaration's scope, i.e. for the deliverable itself. The 41 identical lines include
+     `exists_normalBasisLatticeBound` (its `variable … in` lists every binder) and everything from
+     `exists_tateTrivial_unitsSubgroup` on.
+  2. The same probe with every macro-scoped binder renamed to `<name>✝<binder depth>` (an
+     Expr-level rename; bound variables are de Bruijn indices): byte-identical before and after.
+     So the types are equal as expressions up to the names of the anonymous instance binders:
+     same binders, same order, same binder infos, same binder types.
+  3. `#check`-style signatures (`PrettyPrinter.ppSignature`, default options and `pp.all`), all
+     88 constants: byte-identical.
+  4. Kind, universe parameters and `Expr.hash` of type and value (theorem bodies included,
+     `value? (allowOpaque := true)`) for all 951 constants of the 23 project modules: identical.
+     No proof term changed, in this module or in the five rebuilt dependents.
+  5. `Lean.collectAxioms` for all 88 constants of the module: identical before and after, each
+     within {propext, Classical.choice, Quot.sound}.
+  6. lcft-u20's walk (`python3 scripts/blueprint_uses_walk.py --deep --dump`): sorted dump (7462
+     lines) and report identical before and after; PASS (135 nodes, 441 `\lean{}` names, 948
+     probe constants; reviewer walk 2007 edges with 7 unreachable pairs, deep walk 10, all
+     aux-cache artifacts). No declaration uses a new constant, so no `\uses` change.
+  7. Site<->key audit (generate.py's `nearest_decl` for every `change`/`convert`/
+     `respectTransparency` site, against `annotations.json`): 6 sites under 5 keys, all
+     annotated, no orphan key; identical before and after up to line numbers. The 4 idiomatic
+     `convert` closers of this file (`NormalBasisLatticeBound.mul_sub_mem`,
+     `.inv_mem_normalBasisUnits`, `.exists_normalBasisUnits_limit` twice) keep their keys.
+  8. Build: 0 warnings in our modules, before and after. 6 modules rebuild (this one,
+     `InvariantMap.Basic`, `Compatibility`, `FormationModule`, `Reciprocity`, the root).
+  Gate: `bash scripts/local-cft-gate.sh` on bbc23f5: LOCAL-CFT GATE PASS (build green; census
+  0 <= baseline 0; dashboard fresh and agreeing; aggregator OK; axiom sweep 948 project decls,
+  0 sorryAx; anchoring OK; naming lint OK; 0 standard-linter notices in our modules).
+
+  For the reviewer: the deliverable's "probe output byte-identical" holds for forms 2, 3 and 4,
+  not for the raw form 1, for the reason given in 1 (hygiene counters of inaccessible binder
+  names, which no user-visible signature shows). If the raw form is meant literally, no
+  restructure that takes a variable out of a declaration's scope can meet it.
