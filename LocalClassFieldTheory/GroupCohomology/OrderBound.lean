@@ -13,12 +13,33 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 /-!
 # Two facts about the cohomology of finite groups
 
-Blueprint `thm:h2-int-hom` and `thm:card-h2-dvd-abstract`.
-
 * `H²(G, ℤ) ≅ Hom(G, ℚ/ℤ)` for a finite group `G` (via the connecting map of
   `0 → ℤ → ℚ → ℚ/ℤ → 0`).
 * An order bound: if `H¹` vanishes on all subgroups and the cyclic layers satisfy
   `|H²(H/N, A^N)| ∣ [H : N]`, then `|H²(G, A)| ∣ |G|`.
+
+## Main definitions
+
+* `groupCohomology.H2TrivialIntAddEquiv`: `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)` for a finite group `G`.
+
+## Main statements
+
+* `groupCohomology.natCard_H2_dvd_of_cyclic_layers`: if `H¹(N, A) = 0` for every subgroup `N`
+  and `|H²(H/N, A^N)|` divides `[H : N]` for all subgroups `N ⊴ H ≤ G` with `H/N` cyclic, then
+  `|H²(G, A)|` divides `|G|`.
+
+## Implementation notes
+
+`groupCohomology.H2TrivialIntAddEquiv` is built from `TateCohomology.hTwoZIsoHOneQModZ`, so its
+connecting map `δ` is the one in the characterising identity
+`ClassFieldTheory.finrec_nakayama_map_spec` of the Nakayama map.
+
+This file formalises the blueprint nodes `thm:h2-int-hom` of chapter `chap:inv-unramified` and
+`thm:card-h2-dvd-abstract` of chapter `chap:inv-general`.
+
+## Tags
+
+group cohomology, finite group, cyclic group, connecting map
 -/
 
 @[expose] public section

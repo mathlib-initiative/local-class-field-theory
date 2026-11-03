@@ -11,12 +11,35 @@ public import LocalClassFieldTheory.GroupCohomology.OrderBound
 /-!
 # The unramified invariant map
 
-Blueprint chapter `chap:inv-unramified`.
-
 For `L / K` unramified of degree `n`, the invariant map is the composite
 `H²(G, Lˣ) → H²(G, ℤ) ≅ Hom(G, ℚ/ℤ) → (1/n)ℤ/ℤ`, the last map being evaluation at the
 Frobenius `Frob_{L/K}`. Its values are CFT_clean's cyclic targets
 `ClassFieldTheory.cyclicTarget n ⊆ ℚ/ℤ`.
+
+## Main definitions
+
+* `LocalField.invUnramified`: the unramified invariant map
+  `inv_{L/K} : H²(Gal(L/K), Lˣ) ≃+ (1/n)ℤ/ℤ`.
+
+## Main statements
+
+* `LocalField.coe_invUnramified_apply`: the value of `inv_{L/K}(x)` in `ℚ/ℤ` is the character
+  attached to `v_L(x)`, evaluated at `Frob_{L/K}`.
+* `LocalField.invUnramified_galoisUnitsMap`: for `M / K` and `N / L` unramified with `M ⊆ N`,
+  `inv_{N/L}(map_{M/K → N/L} x) = [L : K] · inv_{M/K}(x)`; in particular the unramified invariant
+  map is compatible with inflation.
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:inv-unramified`.
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XI, §3 (the normalisation of the invariant map)
+
+## Tags
+
+local field, invariant map, unramified extension, Frobenius, Galois cohomology
 -/
 
 @[expose] public section

@@ -13,8 +13,6 @@ public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
 /-!
 # Local reciprocity and Tate–Nakayama duality
 
-Blueprint chapter `chap:deliverables`.
-
 Feeding the local formation module `LocalField.formationModule K` to CFT_clean's abstract
 machinery gives:
 
@@ -24,6 +22,54 @@ machinery gives:
   Frobenius for `L / K` unramified;
 * the invariant map `Br(K) ≃+ ℚ/ℤ`;
 * local Tate–Nakayama duality (`ClassFieldTheory.nakayamaTateProfinite`).
+
+With the Kummer and Artin–Schreier steps, the file then proves the local existence theorem: every
+open subgroup of finite index of `Kˣ` contains a norm group. Hence the universal norms are trivial
+and `rec_K` is injective.
+
+## Main definitions
+
+* `LocalField.localReciprocityMap`: the local reciprocity map `rec_K : Kˣ →* G_Kᵃᵇ`.
+* `LocalField.universalNormSubgroup`: the universal norms `⋂_L N_{L/K}(Lˣ) ≤ Kˣ`, over the
+  finite Galois extensions `L / K` inside `Kˢᵉᵖ`.
+* `LocalField.normResidueMulEquiv`: finite local reciprocity, `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`
+  for `L / K` finite Galois.
+* `LocalField.brauerAddEquiv`: the local invariant map `inv_K : Br(K) ≃+ ℚ/ℤ`.
+* `LocalField.tateNakayamaDuality`: local Tate–Nakayama duality,
+  `Ĥⁱ(G_K, Hom(A, (Kˢᵉᵖ)ˣ)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨` for `A` finitely generated and `ℤ`-free.
+
+## Main statements
+
+* `LocalField.denseRange_localReciprocityMap`: `rec_K` has dense image.
+* `LocalField.localReciprocityMap_eq_one_iff`: `rec_K(x) = 1` iff `x` is a universal norm.
+* `LocalField.normResidueMulEquiv_unramified`: for `L / K` unramified, the class of `x ∈ Kˣ` is
+  sent to `Frob_{L/K} ^ v_K(x)`.
+* `LocalField.exists_range_units_map_norm_le`: the local existence theorem, every open subgroup
+  of finite index of `Kˣ` contains the norm group of a finite Galois extension.
+* `LocalField.universalNormSubgroup_eq_bot`: the universal norms of `K` are trivial.
+* `LocalField.localReciprocityMap_injective`: `rec_K` is injective.
+
+## Implementation notes
+
+`G_Kᵃᵇ` is the profinite abelianization `ContinuousCohomology.profiniteAbelianization` of
+`Gal(Kˢᵉᵖ/K)`, and `Br(K)` is `ContinuousCohomology.tateProfinite (SeparableClosure.unitsRep K) 2`.
+
+The sign in `LocalField.normResidueMulEquiv_unramified` is `+`: the Nakayama map `ρ` behind
+`ClassFieldTheory.finiteRec` is characterised by `χ(σ) = inv(ρ(σ) ∪ δχ)`
+(`ClassFieldTheory.finrec_nakayama_map_spec`), which is Serre's normalisation of the invariant
+map.
+
+This file formalises blueprint chapter `chap:deliverables`.
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XI, §3 (the normalisation, hence the sign)
+* J.-P. Serre, *Local Fields*, Chapter XIV (the local existence theorem)
+
+## Tags
+
+local class field theory, local reciprocity, norm residue isomorphism, local existence theorem,
+Brauer group, Tate–Nakayama duality
 -/
 
 @[expose] public section
@@ -34,7 +80,7 @@ namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
-/-- The **local reciprocity map** `rec_K : Kˣ → G_Kᵃᵇ`: CFT_clean's `recMul` for the local
+/-- The **local reciprocity map** `rec_K : Kˣ → G_Kᵃᵇ`: `ClassFieldTheory.recMul` for the local
 formation module, precomposed with `Kˣ ≅ C_K^{G_K}` (`SeparableClosure.unitsRepInvariantsEquiv`). -/
 -- blueprint: def:local-reciprocity
 noncomputable def localReciprocityMap :
@@ -44,7 +90,7 @@ noncomputable def localReciprocityMap :
   map_one' := by simp [recMul]
   map_mul' x y := by simp [recMul]
 
-/-- Unfolding `LocalField.localReciprocityMap`: `rec_K(x)` is CFT_clean's `recMul` at the
+/-- Unfolding `LocalField.localReciprocityMap`: `rec_K(x)` is `ClassFieldTheory.recMul` at the
 invariant `x ∈ C_K^{G_K}`. -/
 -- blueprint: def:local-reciprocity
 theorem localReciprocityMap_apply (x : Kˣ) :
@@ -206,7 +252,7 @@ namespace ClassFieldTheory
 
 variable (K : Type) [Field K]
 
-/-- The kernel of CFT_clean's `finiteRec` for the class module `Lˣ`, read on
+/-- The kernel of `ClassFieldTheory.finiteRec` for the class module `Lˣ`, read on
 `Kˣ ⊆ (Lˣ)^{Gal(L/K)}`: for `v ∈ (Lˣ)^{Gal(L/K)}` the image of `x ∈ Kˣ`, `rec(v) = 0` iff
 `x ∈ N_{L/K}(Lˣ)`. -/
 theorem finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff {L : Type} [Field L] [Algebra K L]
@@ -277,8 +323,10 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`. It is induced by CFT_clean's reciprocity homomorphism
 `ClassFieldTheory.finiteRec` of the class module `Lˣ` (`LocalField.isClassModule_units`) at a
 cocycle representing the fundamental class `u_{L/K}` (`LocalField.fundamentalClass`),
-precomposed with `Kˣ → (Lˣ)^{Gal(L/K)} = H⁰(Gal(L/K), Lˣ)`. That this map kills the norms and
-induces a bijection is the content of the node. -/
+precomposed with `Kˣ → (Lˣ)^{Gal(L/K)} = H⁰(Gal(L/K), Lˣ)`. This map kills the norms and
+induces a bijection: its kernel is exactly `N_{L/K}(Lˣ)`
+(`ClassFieldTheory.finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff`), and it is surjective
+because `ClassFieldTheory.finiteRec` is and `(Lˣ)^{Gal(L/K)} = Kˣ`. -/
 -- blueprint: thm:finite-local-reciprocity
 noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
     [IsGalois K L] :
@@ -372,7 +420,7 @@ open MonoidalCategory TateCohomology groupCohomology
 `G` with fundamental class `[c]`, and let `I : H²(G, C) → ℚ/ℤ` be additive with
 `I([c]) = 1/#G`. For `a ∈ Cᴳ` and a character `χ ∈ H¹(G, ℚ/ℤ)`,
 `χ(rec_G(a)) = I(f_a* (δχ))`, where `f_a : ℤ → C` is `m ↦ m • a` and `δ : H¹(G, ℚ/ℤ) ≅ H²(G, ℤ)`.
-This unwinds CFT_clean's characterising identity `finrec_nakayama_map_spec`
+This unwinds the characterising identity `ClassFieldTheory.finrec_nakayama_map_spec`
 (`χ(σ) = inv(ρ(σ) ∪ δχ)`): `ρ(rec_G(a))` is the class of `a = f_a*(1)` in `Ĥ⁰(G, C)`, and
 `f_a*(1) ∪ δχ = f_a*(1 ∪ δχ) = f_a*(δχ)` by functoriality and unitality of the cup product. -/
 theorem hOneQModZIsoHom_finiteRec_H0Iso_inv {G : Type} [Group G] [Finite G]
@@ -482,8 +530,9 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 
 /-- **Unramified normalisation**: for `L / K` unramified and `x ∈ Kˣ`, the norm residue
 isomorphism sends the class of `x` to `Frob_{L/K} ^ v_K(x)`; in particular a uniformiser maps to
-Frobenius. (Sign convention: blueprint `rem:sign-convention`; checked against
-`ClassFieldTheory.finrec_nakayama_map_spec`, the sign is `+`.) -/
+Frobenius. (Sign convention: the exponent is `+v_K(x)`, because the Nakayama map `ρ` is
+characterised by `χ(σ) = inv(ρ(σ) ∪ δχ)` (`ClassFieldTheory.finrec_nakayama_map_spec`), which is
+Serre's normalisation of the invariant map.) -/
 -- blueprint: thm:local-reciprocity-unramified
 theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L]
     [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
@@ -744,8 +793,8 @@ theorem brauerAddEquiv_apply_layer (U : OpenNormalSubgroup Gal(SeparableClosure 
 
 /-- **Local Tate–Nakayama duality**: for a finitely generated `ℤ`-free discrete `G_K`-module `A`
 and `i ∈ ℤ`, the topological isomorphism
-`Ĥⁱ(G_K, Hom(A, (Kˢᵉᵖ)ˣ)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨`: CFT_clean's `nakayamaTateProfinite` for the local
-formation module. -/
+`Ĥⁱ(G_K, Hom(A, (Kˢᵉᵖ)ˣ)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨`: `ClassFieldTheory.nakayamaTateProfinite` for the
+local formation module. -/
 -- blueprint: def:tate-nakayama-duality
 noncomputable def tateNakayamaDuality (A : Rep ℤ Gal(SeparableClosure K/K)) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : ContinuousCohomology.IsDiscrete A) (i : ℤ) :
@@ -896,8 +945,9 @@ theorem containsNormSubgroup_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
 
 /-- **The local reciprocity map on a finite layer.** For an open normal `U ≤ G_K`, `rec_K(x)`
 maps to `1` in `(G_K/U)ᵃᵇ` iff `x ∈ N_{F_U/K}(F_Uˣ)`: the image of `rec_K(x)` in `(G_K/U)ᵃᵇ` is
-CFT_clean's finite-layer reciprocity map `recLayerHom` at `x`, whose kernel is the layer norm
-group (`recLayerHom_eq_zero_iff`), read on `F_U` through the layer bridge. -/
+the finite-layer reciprocity map `ClassFieldTheory.recLayerHom` at `x`, whose kernel is the layer
+norm group (`ClassFieldTheory.recLayerHom_eq_zero_iff`), read on `F_U` through the layer
+bridge. -/
 -- blueprint: thm:local-reciprocity-layer
 theorem abelianizedProj_localReciprocityMap_eq_one_iff
     (U : OpenNormalSubgroup Gal(SeparableClosure K/K)) (x : Kˣ) :

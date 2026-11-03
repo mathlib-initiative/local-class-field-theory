@@ -17,24 +17,46 @@ public import Mathlib.RingTheory.Norm.Basic
 /-!
 # Artin–Schreier theory
 
-Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the Artin–Schreier
-step).
-
 Let `K` be a field of characteristic `p` and `℘(x) = x ^ p - x`, an additive endomorphism of `K`
-with kernel `𝔽_p`.
+with kernel `𝔽_p`. If `a ∉ ℘(K)`, the Artin–Schreier polynomial `X ^ p - X - a` is irreducible.
+It is always separable, and it splits as soon as it has a root `β`, its roots being `β + i`,
+`i ∈ 𝔽_p`. For `β ^ p - β = a ∈ K`, the extension `K⟮β⟯ / K` is finite Galois (the splitting
+field of `X ^ p - X - a`), and if `a ∉ ℘(K)` then `N_{K⟮β⟯/K}(β) = a`.
 
-* `Polynomial.irreducible_X_pow_sub_X_sub_C`: if `a ∉ ℘(K)`, the Artin–Schreier polynomial
-  `X ^ p - X - a` is irreducible. It is always separable (`Polynomial.separable_X_pow_sub_X_sub_C`),
-  and it splits as soon as it has a root `β`, its roots being `β + i`, `i ∈ 𝔽_p`
-  (`Polynomial.splits_X_pow_sub_X_sub_C`).
-* `IntermediateField.isGalois_adjoin_simple_of_pow_sub_eq`: for `β ^ p - β = a ∈ K`, the extension
-  `K⟮β⟯ / K` is finite Galois (the splitting field of `X ^ p - X - a`), and if `a ∉ ℘(K)` then
-  `N_{K⟮β⟯/K}(β) = a` (`IntermediateField.norm_adjoin_simple_gen_of_pow_sub_eq`).
-* `SeparableClosure.artinSchreierChar`: the **Artin–Schreier character**
-  `χ_a : G_K → 𝔽_p`, `σ ↦ σ(α) - α` for a root `α ∈ Kˢᵉᵖ` of `X ^ p - X - a`. It is a
-  homomorphism with open kernel, additive in `a` (`SeparableClosure.artinSchreierChar_add`), and
-  trivial exactly for `a ∈ ℘(K)` (`SeparableClosure.artinSchreierChar_eq_one_iff`). It factors
-  through the profinite abelianization `G_Kᵃᵇ` (`SeparableClosure.artinSchreierCharAb`).
+The **Artin–Schreier character** `χ_a : G_K → 𝔽_p`, `σ ↦ σ(α) - α` for a root `α ∈ Kˢᵉᵖ` of
+`X ^ p - X - a`, is a homomorphism with open kernel, additive in `a`, and trivial exactly for
+`a ∈ ℘(K)`. It factors through the profinite abelianization `G_Kᵃᵇ`.
+
+## Main definitions
+
+* `SeparableClosure.artinSchreierRoot`: a root `α ∈ Kˢᵉᵖ` of `X ^ p - X - a`.
+* `SeparableClosure.artinSchreierChar`: the Artin–Schreier character `χ_a : G_K → 𝔽_p`.
+* `SeparableClosure.artinSchreierCharAb`: `χ_a` on the profinite abelianization `G_Kᵃᵇ`.
+
+## Main statements
+
+* `Polynomial.irreducible_X_pow_sub_X_sub_C`: `X ^ p - X - a` is irreducible if `a ∉ ℘(K)`.
+* `Polynomial.separable_X_pow_sub_X_sub_C`: `X ^ p - X - a` is separable.
+* `Polynomial.splits_X_pow_sub_X_sub_C`: `X ^ p - X - a` splits over every extension containing
+  a root.
+* `IntermediateField.isGalois_adjoin_simple_of_pow_sub_eq`: `K⟮β⟯ / K` is Galois if
+  `β ^ p - β ∈ K`.
+* `IntermediateField.norm_adjoin_simple_gen_of_pow_sub_eq`: `N_{K⟮β⟯/K}(β) = a` if
+  `β ^ p - β = a` and `a ∉ ℘(K)`.
+* `SeparableClosure.artinSchreierChar_add`: `χ_{a + b} = χ_a + χ_b`.
+* `SeparableClosure.artinSchreierChar_eq_one_iff`: `χ_a` is trivial iff `a ∈ ℘(K)`.
+
+## Implementation notes
+
+The characters take values in `Multiplicative (ZMod p)`, so their additivity in `a` reads
+`χ_{a + b} = χ_a * χ_b` in Lean.
+
+This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
+(the Artin–Schreier step).
+
+## Tags
+
+Artin–Schreier theory, Artin–Schreier polynomial, Artin–Schreier character, characteristic p
 -/
 
 @[expose] public section

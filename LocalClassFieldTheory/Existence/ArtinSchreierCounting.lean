@@ -11,24 +11,47 @@ public import Mathlib.FieldTheory.Perfect
 /-!
 # Counting for the Artin–Schreier pairing
 
-Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the Artin–Schreier
-step).
-
 Let `K` be a local field of characteristic `p`, `π` its chosen uniformiser
 (`LocalField.uniformizerUnit`) and `℘(x) = x ^ p - x`. This file compares, for every `k`, the two
 finite groups that the Artin–Schreier pairing puts in duality:
 
-* `Kˣ / U_K^{(k+1)} Kˣᵖ`, where `U_K^{(n)} = 1 + 𝓂_K^n` (`LocalField.higherUnitGroup`);
-* `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))`, where `𝓂_K^{-k} = {a | v(a) ≤ v(π)^{-k}}`
-  (`LocalField.poleSubgroup`) and `℘(K)` is `LocalField.artinSchreierRange`.
+* `Kˣ / U_K^{(k+1)} Kˣᵖ`, where `U_K^{(n)} = 1 + 𝓂_K^n`;
+* `𝓂_K^{-k} / (𝓂_K^{-k} ∩ ℘(K))`, where `𝓂_K^{-k} = {a | v(a) ≤ v(π)^{-k}}`.
 
-The main result is `LocalField.index_higherUnitGroup_sup_le`: the first has at most as many
-elements as the second. Both sides are filtered by `k` with graded pieces of size `|𝓀_K|` or `1`:
-going from `k` to `k + 1`, the unit side grows by at most `[𝓂_K^{-k-1} : 𝓂_K^{-k}]`, and not at
-all if `p ∣ k + 1` (the residue field is perfect); the additive side grows by exactly that index if
-`p ∤ k + 1` (a pole of `℘(b)` has order divisible by `p`). Hensel's lemma for `℘`
-(`LocalField.exists_pow_sub_eq_of_valuation_lt_one`: `𝓂_K ⊆ ℘(K)`) makes the additive side
-finite, and the base case is `[Kˣ : U_K^{(1)} Kˣᵖ] ≤ p ≤ [𝒪_K : 𝒪_K ∩ ℘(K)]`.
+The main result is that the first has at most as many elements as the second. Both sides are
+filtered by `k` with graded pieces of size `|𝓀_K|` or `1`: going from `k` to `k + 1`, the unit
+side grows by at most `[𝓂_K^{-k-1} : 𝓂_K^{-k}]`, and not at all if `p ∣ k + 1` (the residue field
+is perfect); the additive side grows by exactly that index if `p ∤ k + 1` (a pole of `℘(b)` has
+order divisible by `p`). Hensel's lemma for `℘` (`𝓂_K ⊆ ℘(K)`) makes the additive side finite,
+and the base case is `[Kˣ : U_K^{(1)} Kˣᵖ] ≤ p ≤ [𝒪_K : 𝒪_K ∩ ℘(K)]`.
+
+## Main definitions
+
+* `LocalField.artinSchreierRange`: the image `℘(K)` of the Artin–Schreier map, an additive
+  subgroup of `K`.
+* `LocalField.higherUnitGroup`: the higher unit groups, `U_K^{(n)} = 1 + 𝓂_K^n` for `n ≥ 1` and
+  `U_K^{(0)} = 𝒪_Kˣ`.
+* `LocalField.poleSubgroup`: the additive subgroups `𝓂_K^{-k}` of elements with a pole of order
+  at most `k`.
+
+## Main statements
+
+* `LocalField.exists_pow_sub_eq_of_valuation_lt_one`: Hensel's lemma for `℘`, `𝓂_K ⊆ ℘(K)`.
+* `LocalField.index_higherUnitGroup_sup_le`: `[Kˣ : U_K^{(k+1)} Kˣᵖ]` is finite and at most
+  `[𝓂_K^{-k} : 𝓂_K^{-k} ∩ ℘(K)]`.
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
+(the Artin–Schreier step).
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XIV, §5
+
+## Tags
+
+Artin–Schreier theory, higher unit groups, local field, characteristic p
 -/
 
 @[expose] public section

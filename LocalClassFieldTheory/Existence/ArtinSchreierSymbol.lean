@@ -12,22 +12,50 @@ public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 /-!
 # The Artin–Schreier symbol and the Artin–Schreier step of the existence theorem
 
-Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the Artin–Schreier
-step).
-
 Let `K` be a field of characteristic `p` and `r : Kˣ → G_Kᵃᵇ` a homomorphism (later: the local
-reciprocity map). The **Artin–Schreier symbol** `[a, x) = χ_a(r(x)) ∈ 𝔽_p`
-(`LocalField.artinSchreierSymbol`), with `χ_a` the Artin–Schreier character, is additive in `a`
-and multiplicative in `x`. If `r` has dense image, `[a, ·)` is trivial only for `a ∈ ℘(K)`; if
-`r` kills the norms of the finite layers (`LocalField.KillsLayerNorms`), then `[a, ·)` kills
-`N_{L/K}(Lˣ)` for `L = K(℘⁻¹ a)`, so `[a, a) = 0`, and on a local field `[a, x) = 0` as soon as
-`v(a (x - 1)) < 1` (`LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one`, the
-conductor bound).
+reciprocity map). The **Artin–Schreier symbol** `[a, x) = χ_a(r(x)) ∈ 𝔽_p`, with `χ_a` the
+Artin–Schreier character, is additive in `a` and multiplicative in `x`. If `r` has dense image,
+`[a, ·)` is trivial only for `a ∈ ℘(K)`; if `r` kills the norms of the finite layers, then
+`[a, ·)` kills `N_{L/K}(Lˣ)` for `L = K(℘⁻¹ a)`, so `[a, a) = 0`, and on a local field
+`[a, x) = 0` as soon as `v(a (x - 1)) < 1` (the conductor bound).
 
-`LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange` then shows, by counting
-(`LocalField.index_higherUnitGroup_sup_le` and `CommGroup.card_monoidHom_multiplicative_zmod_le`),
-that every open subgroup `H ≤ Kˣ` of index `p` is the kernel of some `[a, ·)`, hence contains the
-norm group of `K(℘⁻¹ a)`. No Schmid formula is needed.
+Then, by counting (`LocalField.index_higherUnitGroup_sup_le` and
+`CommGroup.card_monoidHom_multiplicative_zmod_le`), every open subgroup `H ≤ Kˣ` of index `p` is
+the kernel of some `[a, ·)`, hence contains the norm group of `K(℘⁻¹ a)`. No Schmid formula is
+needed.
+
+## Main definitions
+
+* `LocalField.artinSchreierSymbol`: the Artin–Schreier symbol `[a, x) = χ_a(r(x))`.
+* `LocalField.KillsLayerNorms`: `r` kills the norms `N_{F_U/K}(F_Uˣ)` of the finite layers.
+
+## Main statements
+
+* `CommGroup.card_monoidHom_multiplicative_zmod_le`: a finite commutative group `G` has at most
+  `|G|` homomorphisms to `ℤ/n`.
+* `LocalField.artinSchreierSymbol_add`: `[a + b, ·) = [a, ·) + [b, ·)`.
+* `LocalField.artinSchreierSymbol_eq_one_iff`: if `r` has dense image, `[a, ·) = 0` iff
+  `a ∈ ℘(K)`.
+* `LocalField.artinSchreierSymbol_apply_self`: if `r` kills the layer norms, `[a, a) = 0` for
+  `a ≠ 0`.
+* `LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one`: the conductor bound; on a
+  local field, if `r` kills the layer norms then `[a, x) = 0` as soon as `v(a (x - 1)) < 1`.
+* `LocalField.containsNormSubgroup_of_index_eq_charP_of_denseRange`: on a local field, if `r` has
+  dense image and kills the layer norms, every open subgroup of `Kˣ` of index `p` contains a norm
+  subgroup.
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
+(the Artin–Schreier step).
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XIV, §5
+
+## Tags
+
+Artin–Schreier symbol, local field, characteristic p, conductor, local existence theorem
 -/
 
 @[expose] public section

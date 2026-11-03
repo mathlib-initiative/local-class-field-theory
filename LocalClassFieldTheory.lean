@@ -33,34 +33,67 @@ public import LocalClassFieldTheory.Existence.ArtinSchreierSymbol
 public import LocalClassFieldTheory.Reciprocity
 
 /-!
-# Local Class Field Theory
+# Local class field theory
 
-Root module for the local class field theory development.
+This is the root module of the development. It imports the class-formation machinery of
+`CFT_clean` (`CFT.NumberTheory.ClassFieldTheory.ClassFormations`) and every module listed below.
 
-This repository constructs the **local** class formation — for `G = Gal(K̄/K)` acting on `K̄ˣ`,
-with `K` a nonarchimedean local field — via the cohomological (Neukirch–Schmidt–Wingberg) route,
-and feeds it to the *abstract* class-formation machinery proved sorry-free in `CFT_clean`
-(`rec`, `recMul`, `nakayamaTate*`) to obtain the local reciprocity map and local Tate duality.
+For `K` a nonarchimedean local field and `G_K = Gal(Kˢᵉᵖ/K)` acting on `(Kˢᵉᵖ)ˣ`, the
+development constructs the local class formation by the cohomological route of
+Neukirch–Schmidt–Wingberg, and feeds it to the abstract class-formation machinery of `CFT_clean`
+(`ClassFieldTheory.rec`, `ClassFieldTheory.recMul`, `ClassFieldTheory.nakayamaTateProfinite`) to
+obtain the local reciprocity map and local Tate–Nakayama duality.
 
-The abstract core is reused read-only from CFT_clean; nothing here redefines it. Content modules
-are added under `LocalClassFieldTheory/` by the development swarm, blueprint-first.
+The modules, in the order of the argument:
 
-This root module re-exports the CFT_clean class-formations aggregator and every spine module,
-so that the gate's honesty sweep sees the whole development. The spine follows the blueprint
-(`blueprint/src/content.tex`) chapter by chapter:
-
-* 0 Foundations: `Foundations.Basic` (local fields, finite extensions, `e`, `f`, unramified),
+* foundations: `Foundations.Basic` (local fields, finite extensions, `e`, `f`, unramified),
   `Foundations.GaloisUnitsMap` (change-of-layer maps), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ` and the
   layer bridge to CFT_clean);
-* 1 Unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
-* 2 Units cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
+* the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
+* units are cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
-* 3 Unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
-* 4 General invariant map: `InvariantMap.Order`, `InvariantMap.Basic`;
-* 5 Hilbert 90: `Hilbert90`;
-* 6 Compatibility squares: `Compatibility`;
-* 7 The local formation module: `FormationModule`;
-* 8 Deliverables: `Reciprocity` (with the reduction, Kummer and Artin–Schreier steps of the
-  local existence theorem in `Existence.NormSubgroup`, `Existence.Kummer`,
-  `Existence.ArtinSchreier`, `Existence.ArtinSchreierCounting`, `Existence.ArtinSchreierSymbol`).
+* the unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
+* the general invariant map: `InvariantMap.Order`, `InvariantMap.Basic`;
+* Hilbert 90: `Hilbert90`;
+* compatibility squares: `Compatibility`;
+* the local formation module: `FormationModule`;
+* local reciprocity, the Brauer group and Tate–Nakayama duality: `Reciprocity` (with the
+  reduction, Kummer and Artin–Schreier steps of the local existence theorem in
+  `Existence.NormSubgroup`, `Existence.Kummer`, `Existence.ArtinSchreier`,
+  `Existence.ArtinSchreierCounting`, `Existence.ArtinSchreierSymbol`).
+
+## Main definitions
+
+This module declares nothing. The main definitions of the development are:
+
+* `LocalField.formationModule` (in `FormationModule`): the local formation module `(Kˢᵉᵖ)ˣ`.
+* `LocalField.localReciprocityMap` (in `Reciprocity`): the local reciprocity map
+  `rec_K : Kˣ → G_Kᵃᵇ`.
+* `LocalField.normResidueMulEquiv` (in `Reciprocity`): finite local reciprocity,
+  `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`.
+* `LocalField.brauerAddEquiv` (in `Reciprocity`): the invariant map `Br(K) ≃+ ℚ/ℤ`.
+* `LocalField.tateNakayamaDuality` (in `Reciprocity`): local Tate–Nakayama duality.
+
+## Main statements
+
+* `LocalField.exists_range_units_map_norm_le` (in `Reciprocity`): the local existence theorem,
+  every open subgroup of finite index of `Kˣ` contains the norm group of a finite Galois
+  extension.
+
+## Implementation notes
+
+The abstract class-formation machinery is `CFT_clean`'s; nothing here redefines it.
+
+The modules follow the chapters of the blueprint (`blueprint/src/content.tex`), from
+`chap:foundations` to `chap:deliverables`.
+
+## References
+
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*
+* J.-P. Serre, *Local Fields*, Chapters XII–XIII
+
+## Tags
+
+local class field theory, class formation, local reciprocity, Brauer group,
+Tate–Nakayama duality
 -/

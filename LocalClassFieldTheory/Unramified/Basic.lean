@@ -16,19 +16,45 @@ public import Mathlib.NumberTheory.LocalField.Basic
 /-!
 # The unramified layer
 
-Blueprint chapter `chap:unramified`.
-
 For a finite extension `L / K` of local fields, `Gal(L/K)` acts on `𝒪[L]` (every automorphism
 preserves the unique extended valuation), with invariants `𝒪[K]` when `L / K` is Galois. Reducing
 modulo `𝓂[L]` gives `Gal(L/K) → Gal(ℓ/k)`, an isomorphism when `L / K` is unramified; the
 Frobenius element (Mathlib's `arithFrobAt`) then generates `Gal(L/K)`.
 
-## Main declarations
+## Main definitions
 
-* `LocalField.galResidueHom`: reduction of automorphisms (`def:gal-residue-hom`).
-* `LocalField.frobenius`: the Frobenius element (`def:frobenius`).
-* `LocalField.IsUnramified.isCyclic`: unramified extensions are cyclic
-  (`thm:frobenius-generator`).
+* `LocalField.galResidueHom`: reduction of automorphisms `Gal(L/K) →* Gal(ℓ/k)`.
+* `LocalField.frobenius`: the Frobenius element `Frob_{L/K} ∈ Gal(L/K)`.
+
+## Main statements
+
+* `LocalField.IsUnramified.isSplittingField`, `LocalField.isUnramified_of_isSplittingField`:
+  `L / K` of degree `n` is unramified iff it is a splitting field of `X ^ (q ^ n) - X`,
+  `q = #k`.
+* `LocalField.IsUnramified.isGalois`: a finite unramified extension is Galois.
+* `LocalField.isInvariant_integer`: for `L / K` Galois, the `Gal(L/K)`-invariants of `𝒪[L]` are
+  `𝒪[K]`.
+* `LocalField.IsUnramified.galResidueHom_bijective`: for `L / K` unramified,
+  `Gal(L/K) → Gal(ℓ/k)` is an isomorphism.
+* `LocalField.IsUnramified.zpowers_frobenius`, `LocalField.IsUnramified.orderOf_frobenius`,
+  `LocalField.IsUnramified.isCyclic`: for `L / K` unramified of degree `n`, `Frob_{L/K}`
+  generates `Gal(L/K)` and has order `n`; so `Gal(L/K)` is cyclic.
+* `LocalField.IsUnramified.sup`: unramified base change, `LM / L` is unramified if `M / K` is.
+* `LocalField.frobenius_restrict`: `Frob_{N/L}|_M = Frob_{M/K} ^ f(L / K)` for `M / K` and
+  `N / L` unramified, `M ⊆ N`.
+
+## Implementation notes
+
+The Teichmüller lifts behind `LocalField.IsUnramified.isSplittingField` are proved for an
+arbitrary local ring, in the `IsLocalRing` namespace: for instance
+`IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` is Hensel's lemma for `X ^ N - X` in
+an `𝔪`-adically complete local ring with `N ∈ 𝔪`.
+
+This file formalises blueprint chapter `chap:unramified`.
+
+## Tags
+
+local field, unramified extension, Frobenius element, residue field, Teichmüller lift
 -/
 
 @[expose] public section

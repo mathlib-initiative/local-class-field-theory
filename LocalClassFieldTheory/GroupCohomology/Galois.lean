@@ -18,16 +18,39 @@ public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 /-!
 # Galois cohomology of fields: generalities
 
-Blueprint `thm:finite-field-units-trivial`, `thm:additive-trivial`, `thm:units-invariants-iso`.
-
-* For an extension of finite fields `ℓ / k`, `ℓˣ` is Tate-trivial (`FiniteField.tateTrivial_units`).
-* For `L / K` finite Galois, the additive Galois module `L` is Tate-trivial
-  (`IsGalois.tateTrivial_ofAlgebraAut`), by the normal basis theorem.
-* For `H ⊴ Gal(L/K)`, the `Gal(L/K)/H`-module `(Lˣ)ᴴ` is `(Lᴴ)ˣ` along
-  `Gal(L/K)/H ≃* Gal(Lᴴ/K)`, compatibly with inflation (`IsGalois.unitsRepInvariantsIso`).
+Three facts about the Galois cohomology of fields. For an extension of finite fields `ℓ / k`, the
+Galois module `ℓˣ` is Tate-trivial. For `L / K` finite Galois, the additive Galois module `L` is
+Tate-trivial, by the normal basis theorem. For `H ⊴ Gal(L/K)`, the `Gal(L/K)/H`-module `(Lˣ)ᴴ` is
+`(Lᴴ)ˣ` along `Gal(L/K)/H ≃* Gal(Lᴴ/K)`, compatibly with inflation.
 
 Tate-triviality is CFT_clean's `groupCohomology.TateTrivial`: `Ĥ^q(H, A) = 0` for every
 subgroup `H` and every `q ∈ ℤ`.
+
+## Main definitions
+
+* `IsGalois.unitsRepInvariantsIso`: for `H ⊴ Gal(L/K)`, the `Gal(L/K)/H`-module `(Lˣ)ᴴ` is the
+  `Gal(Lᴴ/K)`-module `(Lᴴ)ˣ`, along `Gal(L/K)/H ≃* Gal(Lᴴ/K)`.
+
+## Main statements
+
+* `FiniteField.tateTrivial_units`: for an extension of finite fields `ℓ / k`, `ℓˣ` is
+  Tate-trivial.
+* `IsGalois.tateTrivial_ofAlgebraAut`: for `L / K` finite Galois, the additive Galois module `L`
+  is Tate-trivial.
+* `IsGalois.normalBasis_equivFun_smul`: the coordinates in the normal basis intertwine the Galois
+  action on `L` with left translation on `Gal(L/K) → K`.
+* `IsGalois.unitsRepInvariantsIso_inflation`: `IsGalois.unitsRepInvariantsIso` carries inflation
+  `Hⁿ(Gal(L/K)/H, (Lˣ)ᴴ) → Hⁿ(Gal(L/K), Lˣ)` to the change-of-layer map `map_{Lᴴ/K → L/K}`.
+
+## Implementation notes
+
+This file formalises the blueprint nodes `thm:finite-field-units-trivial` and
+`thm:additive-trivial` of chapter `chap:units`, and `thm:units-invariants-iso` of chapter
+`chap:inv-general`.
+
+## Tags
+
+Galois cohomology, Tate cohomology, finite field, normal basis, units
 -/
 
 @[expose] public section
