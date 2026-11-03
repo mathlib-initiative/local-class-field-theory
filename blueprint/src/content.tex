@@ -1347,7 +1347,7 @@ $L^H$, which is a local field by Theorem~\ref{thm:finite-ext-local-field}.
 
 \begin{theorem}[Unramified classes of degree $n$ die in $L$]
 \label{thm:unramified-res-zero}
-\lean{LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero}
+\lean{LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq}
 \leanok
 \uses{thm:inv-unramified-map, thm:unramified-of-degree, thm:unramified-compositum}
 Let $n=[L:K]$ and $N = LK_n$. For every $y\in H^2(\Gal(K_n/K),K_n^\times)$,
@@ -1361,7 +1361,7 @@ $\inv_{K_n/K}(y)\in\cyc{n}$; $\inv_{N/L}$ is injective.
 
 \begin{theorem}[Every class is split by an unramified extension]
 \label{thm:unramified-split}
-\lean{LocalField.range_inf_unramifiedOfDegree_eq,
+\lean{LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq,
   groupCohomology.injective_galoisUnitsMap_two, groupCohomology.range_galoisUnitsMap_two_eq_ker,
   groupCohomology.map_bijective_of_bijective, groupCohomology.galoisRestrictHom_self_apply,
   groupCohomology.galoisRestrictHom_eq_one_iff}
