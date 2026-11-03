@@ -1280,6 +1280,11 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
    every `\uses{}` label into an invisible `\ref`, so this also checks the DAG edges. The gate
    does not compile the blueprint. An undefined `\Tr` from lcft-52 broke the PDF on `main` for
    39 merges, until lcft-80 found it.
+   **If the diff edits a docstring or renames a declaration, the reviewer also resolves every
+   backticked name in the docstrings involved.** Check them on the branch and on its merge with
+   the current local `main` (`git merge-tree --write-tree main HEAD`). Lean checks no name in a
+   docstring, and a rename merges without a conflict against a docstring that still cites the old
+   name (lcft-u36; Part IV, *resolve the names cited in docstrings*).
 4. The reviewer reads CFT_clean's `TechDebt.md` for the technique when a debt resembles one solved
    there, records any *new* debt this contribution introduces (with its reason, in
    `annotations.json` and — if it taught us something — Part II), and appends a dated Part III log
@@ -17352,6 +17357,150 @@ description.
 soft 20 → 20 (13 → 13 on the merged tree with `main@a33fbcf`). **Frontier:** 0 → 0
 (sorry-free). `annotations.json`: unchanged (no key added, deleted or re-noted).
 
+---
+
+### 2026-11-03 — task lcft-u36-module-docstrings (review of `6812979`; verdict request_changes)
+
+*Placement.* At the end of Part III. `origin/main` is `b47baeb`, the merge base, but the local
+`main` is `b2e832c`: lcft-u38 (`78bf636`) and its review, whose entry `git` places after the
+lcft-u30 revision 1 entry. The lcft-u40 and lcft-u42 entries stay as unchanged lines between the
+two insertions. The other heads in flight, lcft-u34 (`0edab5a`) and lcft-u44 (`b47baeb`), have no
+`TechDebt.md` hunk. The `git merge-tree` measurement is in *Merge check* below.
+
+**Scope.** `origin/main...HEAD` is `b47baeb..6812979`. It has three commits: `7e65834` (the
+docstrings), `0bdb5ca` (a precision fix to `Unramified.Basic`'s implementation note) and
+`6812979` (task notes, `status: complete`). Documentation only: the 22 Lean files (the root and
+the 21 content modules) +745/−181 and the task file +105/−1. No blueprint, dashboard, annotation,
+baseline or script file differs from `main@b47baeb`.
+
+**Gate.** Re-run in full on `6812979`: `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. Of the 105 `warning:` lines, 103 are in `CFT/` and 2 are lake's
+  "mathlib: repository has local changes"; none is in `LocalClassFieldTheory/`.
+- Census 0 ≤ baseline 0. The dashboard is fresh and `SUMMARY.md` byte-identical. Aggregator OK.
+- `AXIOM SWEEP PASS — 938 project decls scanned, 0 use sorryAx`. Anchoring and naming lint OK, 0
+  own-module notices.
+- `tend-task verify tasks`: valid.
+
+**Independent measurements** (scratch `/tmp/lcft-u36-review`, never committed).
+- *Code unchanged.* I used a stripper of my own, not the generator's `strip_comments` that the
+  worker used. It removes nested `/- -/` (including `/-!` and `/--`) and `--` line comments, and
+  is string-aware. The whitespace-normalised token streams of all 22 files equal `main`'s.
+- *Edits outside the module docstrings.* These are exactly the 13 declaration docstrings and one
+  proof comment that `UPSTREAM.md` §3.5 allows:
+  - policy item 4 (3): `exists_galoisUnitsMap_fixedField_inf_eq`, `normResidueMulEquiv`,
+    `normResidueMulEquiv_unramified`;
+  - item 3 (10): `layerCohH2UnitsIso_inf`, `layerCohH2UnitsIso_res`, `brauer_split_unramified`,
+    `isZero_layerCohH1_unitsRep`, `localReciprocityMap`, `localReciprocityMap_apply`,
+    `finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff`, `hOneQModZIsoHom_finiteRec_H0Iso_inv`,
+    `tateNakayamaDuality`, `abelianizedProj_localReciprocityMap_eq_one_iff`;
+  - the comment in `unitsRepInvariantsEquiv`.
+
+  The three rephrasings match `thm:unramified-split`, the `thm:finite-local-reciprocity` proof and
+  `rem:sign-convention`. The `InvariantMap.Order` note matches the `herbrandG` item of
+  `rem:lean-conventions`.
+- *Names.* The 22 module docstrings and the 13 edited declaration docstrings cite 210 backticked
+  identifiers. A probe importing the root (`env.contains`, `env.header.moduleNames`) resolves
+  them as follows:
+  - 180 are constants and 22 are modules;
+  - the other 8 are notation or prose (`G_K`, `C_K`, `F_U`, `Frob`, `rec_K`, `v_K`, `v_L`,
+    `CFT_clean`).
+
+  Each of the 162 `## Main …` bullet references of a content module names a constant defined in
+  that module (`getModuleIdxFor?`). The root's six "(in `X`)" attributions are right. No
+  backticked name of an old module docstring is dropped.
+- *Accuracy.* I printed the types of all 180 constants and read them against each bullet: every
+  one-line description matches the hypotheses and the conclusion. Where a type does not show a
+  claim, I traced it to a definition or to the declaration's own docstring:
+  - `fundamentalClass` is `inv⁻¹(cyclicGen [L : K])`;
+  - `inv` takes `Kₙ` and `unramifiedCompositum` inside `AlgebraicClosure L`;
+  - the indexing of `unitsFiltration` and of `higherUnitGroup`;
+  - the `n ≠ 0` of `brauer_split_unramified`;
+  - `H2TrivialIntAddEquiv` is built from `hTwoZIsoHOneQModZ`;
+  - the `1 + ϖᴺ M` of `exists_tateTrivial_unitsSubgroup`;
+  - axioms (I) and (II) are CFT_clean's `h1_trivial` and `inf_square`/`res_square`.
+
+  The `GroupCohomology.Filtration` correction ("a group", not "a finite group") is right:
+  `isZero_of_isComplete_filtration` takes `[Group G]` and no `Finite G`.
+- *Blueprint.*
+  - Every chapter named in a node-level sentence is that node's chapter in `content.tex`.
+  - Every `## References` entry is a pointer the blueprint gives, and none is invented: L22 (NSW;
+    Serre XII–XIII), L1063 (XII §3), L1804 (XI §3), L1889 (XIV), L2386 (XIV §5).
+  - The `-- blueprint:` lines number 380 on both `main` and the branch. Outside them, labels occur
+    only in the 22 "This file formalises …" sentences (37 occurrences).
+  - No `## Main declarations` section, `Blueprint …` line, "swarm", "sorry-free",
+    "blueprint-first" or task id is left.
+- *Shape and linters.*
+  - Section counts 19/22/1/22/9/22 (Main definitions, Main statements, Notation, Implementation
+    notes, References, Tags), in Mathlib's order in all 22 files.
+  - No line is over 100 codepoints.
+  - `linter.style.longLine`, `header` and `docString` are in `linter.mathlibStandardSet` at the
+    pin (`Mathlib/Init.lean`), switched on by `weak.linter.mathlibStandardSet`: 0 notices.
+  - The `docString` linter reads declaration docstrings (`declModifiers`), so it covers the 13
+    edited ones. The module blocks are checked by `longLine` and `header`.
+
+**Merge check (the blocking finding).**
+- lcft-u38 has landed (`78bf636`, on `main@b2e832c`). It renamed
+  `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` to
+  `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`, and
+  `LocalField.range_inf_unramifiedOfDegree_eq` to
+  `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`, with no alias.
+- This branch's `InvariantMap.Basic` `## Main statements` (L31, L33) cites both old names. Its
+  notes do so on purpose, assuming that lcft-u38 would land second and update them.
+- `git merge-tree --write-tree main 6812979` merges with no conflict (tree `7840afd`). In that tree,
+  L31 and L33 are the only occurrences of either old name: two dangling names that no build step
+  checks. The lcft-u38 review predicted this ("whichever branch merges second must switch those
+  two bullets").
+- Fix: the worker merges `main` and switches the two bullets.
+- In-flight heads, measured on a scratch commit of that merge (`git commit-tree`, no ref moved):
+  - lcft-u44 (`b47baeb`) merges cleanly into it.
+  - lcft-u34 (`0edab5a`) merges cleanly into plain `main`, but conflicts in
+    `LocalClassFieldTheory.lean` once this branch is in. Both rewrite the root docstring's
+    foundations item: lcft-u34 adds `FieldTheory.Galois.Infinite` (open normal subgroups of
+    `Gal(Kˢᵉᵖ/K)` and their fixed fields) to the old list, which this branch replaces.
+  - Whichever of the two lands second keeps lcft-u36's list and adds that module, with its
+    one-line description, to the foundations item. The lcft-u36 notes name this.
+  - Neither head conflicts in `TechDebt.md`.
+
+**Info items** (for the same revision):
+- `Reciprocity`, `LocalField.tateNakayamaDuality`: the bullet "for `A` finitely generated and
+  `ℤ`-free" drops the `hA : ContinuousCohomology.IsDiscrete A` hypothesis that the declaration
+  docstring states.
+- `Existence.ArtinSchreierSymbol` writes the symbol additively (`[a + b, ·) = [a, ·) + [b, ·)`,
+  `[a, ·) = 0`), as the declaration docstrings do, but its values lie in
+  `Multiplicative (ZMod p)`. In Lean, `artinSchreierSymbol_add` is a product and `_eq_one_iff`
+  reads `= 1`. `Existence.ArtinSchreier` has a one-sentence implementation note on this;
+  `ArtinSchreierSymbol` has none.
+- Accepted as the worker decided:
+  - References are plain text. Bib keys come at PR time: Mathlib's `docs/references.bib` has
+    `serre1968` (*Corps locaux*) and `Neukirch1992`, nothing for NSW, and its only *Local Fields*
+    is Cassels's.
+  - `Reciprocity` has no `## Notation` for its second `local notation "G_K"` (L147), which
+    lcft-u34 deletes along with its block. If lcft-u34 is dropped, that section is owed.
+
+**Mirror.** Not edited (lcft-u20 lesson: the branch changes no count).
+- The regenerated `SUMMARY.md` matches it row by row: soft 6 in 3 files, strict 0, frontier 0.
+- Site↔key audit on `6812979` (the generator's `RE_CHANGE`, `nearest_decl` and
+  `load_annotations`): the same 6 sites under 5 keys as on `main@b47baeb`. The docstrings moved
+  the lines, not the keys. There is no unannotated site and no orphan key, and 4
+  `removable:false` keys cover 5 sites.
+- CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
+
+**Lessons** (Part I §3; Part IV, *resolve the names cited in docstrings*):
+- *Prove a docs-only diff by comparing comment-stripped token streams*, with a stripper
+  independent of the worker's.
+- *Lean resolves no name in a docstring*; doc-gen4 only links it. A probe of about 5 s catches
+  every stale or misspelt name: extract the backticked dotted identifiers, `importModules` the
+  root, and check `env.contains` and `env.header.moduleNames`. `getModuleIdxFor?` also catches a
+  bullet listed under the wrong module.
+- *A landing-order assumption in task notes needs a check against the current local `main`.* Here
+  the order reversed: the "lcft-u38 updates them" note was true when written and false at review.
+- *Anchor `^/-!` at a line start* when extracting a module docstring by regex: the root mentions
+  `/-! -/` in a `--` comment above its imports.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@b47baeb`:** strict 0 → 0,
+soft 6 → 6; keys 5 → 5. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (no key
+added, deleted or re-noted).
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -18729,6 +18878,31 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   lcft-52's `\Tr_{L/K}` (`content.tex` L1272–1274, `17a71f6`) left `main`'s PDF build broken for
   39 merges, until lcft-80 added the macro.
 - **Retires here.** The manual reviewer step added to Part I §3.
+- **Status.** Open. The gate script is outside the reviewer's write scope, so this needs an
+  infrastructure task.
+
+### Repo-internal follow-up (not Mathlib): resolve the names cited in docstrings *(lcft-u36 review)*
+
+- **Change.** Add a gate step: a Lean probe run with `lake env lean --run` that imports the root.
+  It would:
+  - extract every backticked identifier containing a `.` from the `/-! … -/` and `/-- … -/`
+    blocks of the project's modules. Anchor `^/-!` at a line start: the root mentions `/-! -/` in
+    a `--` comment above its imports;
+  - fail on any identifier that is not a constant (`env.contains`), not a module
+    (`env.header.moduleNames`, with or without the `LocalClassFieldTheory.` prefix), and not on a
+    short allow-list of notation tokens (today `G_K`, `C_K`, `F_U`, `Frob`, `rec_K`, `v_K`,
+    `v_L`, `CFT_clean`);
+  - optionally, check that each `## Main definitions` and `## Main statements` bullet of a
+    content module names a constant defined in that module (`getModuleIdxFor?`).
+
+  Measured at the lcft-u36 review: 210 identifiers, about 5 s on a built tree.
+- **Why.** Lean resolves no name in a docstring (doc-gen4 only links it), and a rename merges with
+  no conflict against a branch whose docstring cites the old name. At the lcft-u36 review this
+  branch merged cleanly with `main@b2e832c` (lcft-u38's two renames, no alias). The merge left
+  `InvariantMap.Basic` L31 and L33 citing two constants that no longer exist. The lcft-u38 review
+  predicted it, and only a reviewer probe caught it. lcft-u34, lcft-u35 and lcft-u37 move or
+  rename more cited names.
+- **Retires here.** The manual name check that Part I §3 now asks of the reviewer.
 - **Status.** Open. The gate script is outside the reviewer's write scope, so this needs an
   infrastructure task.
 
