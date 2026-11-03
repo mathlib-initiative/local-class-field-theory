@@ -11,11 +11,26 @@ public import LocalClassFieldTheory.Hilbert90
 /-!
 # The local formation module
 
-Blueprint chapter `chap:formation`.
-
 For a nonarchimedean local field `K`, `C_K = (Kˢᵉᵖ)ˣ` is a formation module for
 `G_K = Gal(Kˢᵉᵖ/K)` in the sense of CFT_clean (`ClassFieldTheory.FormationModule`), with the
 layer invariant maps `LocalField.layerInv`; hence `(G_K, (Kˢᵉᵖ)ˣ)` is a class formation.
+
+## Main definitions
+
+* `LocalField.formationModule`: the formation module `(Kˢᵉᵖ)ˣ`, with Hilbert 90 on the layers as
+  axiom (I) and the inflation and restriction squares as axiom (II).
+
+## Main statements
+
+* `LocalField.isClassFormation`: `(G_K, (Kˢᵉᵖ)ˣ)` is a class formation.
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:formation`.
+
+## Tags
+
+local field, formation module, class formation
 -/
 
 @[expose] public section

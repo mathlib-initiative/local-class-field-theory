@@ -14,24 +14,49 @@ public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 /-!
 # The module `(Kˢᵉᵖ)ˣ` and the layer bridge
 
-Blueprint chapter `chap:foundations`, sections "The absolute Galois group and the module
-`(Kˢᵉᵖ)ˣ`" and "The layer bridge".
-
 For a field `K` let `G_K = Gal(Kˢᵉᵖ/K)` (with `Kˢᵉᵖ = SeparableClosure K` and the Krull topology)
 and `C_K = (Kˢᵉᵖ)ˣ`, written additively, as a `ℤ`-linear representation of `G_K`. For open
 subgroups `V ≤ U` of `G_K` with fixed fields `F_U ⊆ F_V`, CFT_clean's layer groups
-`Ĥⁿ(U/V, C_K^V)` (`ClassFieldTheory.layerCohH2`/`layerCohH1`) are identified with the Galois
-cohomology `Hⁿ(Gal(F_V/F_U), F_Vˣ)` of the finite subextension.
+`Ĥⁿ(U/V, C_K^V)` (`ClassFieldTheory.layerCohH2`, `ClassFieldTheory.layerCohH1`) are identified
+with the Galois cohomology `Hⁿ(Gal(F_V/F_U), F_Vˣ)` of the finite subextension.
+
+## Main definitions
+
+* `SeparableClosure.unitsRep`: the `G_K`-module `C_K = (Kˢᵉᵖ)ˣ`.
+* `SeparableClosure.unitsRepInvariantsEquiv`: `C_K^{G_K} ≃+ Kˣ`.
+* `SeparableClosure.layerMulEquiv`: `U/V ≃* Gal(F_V/F_U)`, induced by restriction, for open
+  `V ≤ U` with `V` normal in `U`.
+* `SeparableClosure.layerCohH2UnitsIso`, `SeparableClosure.layerCohH1UnitsIso`: the layer bridge
+  `Ĥⁿ(U/V, C_K^V) ≅ Hⁿ(Gal(F_V/F_U), F_Vˣ)` in degrees two and one.
+* `SeparableClosure.quotientCohH2UnitsIso`: the layer bridge
+  `H²(G_K/U, C_K^U) ≅ H²(Gal(F_U/K), F_Uˣ)` for the finite layer system whose colimit is `Br(K)`.
+
+## Main statements
+
+* `SeparableClosure.isDiscrete_unitsRep`: `C_K` is a discrete `G_K`-module.
+* `SeparableClosure.finiteDimensional_fixedField`, `SeparableClosure.isGalois_fixedField`: for
+  `U ≤ G_K` open, `F_U / K` is finite, and Galois if `U` is normal.
+* `SeparableClosure.layerIndex_eq_finrank`: `[U : V] = [F_V : F_U]`.
+* `SeparableClosure.layerCohH2UnitsIso_inf`, `SeparableClosure.layerCohH2UnitsIso_res`: the
+  layer bridge carries inflation and restriction on the layers (`ClassFieldTheory.layerInf`,
+  `ClassFieldTheory.layerRes`) to the change-of-layer maps of Galois cohomology.
+
+## Notation
+
+* `G_K`: the absolute Galois group `Gal(SeparableClosure K/K)` (local notation).
+
+## Implementation notes
 
 The fixed fields are intermediate fields of `Kˢᵉᵖ / K`; for `V ≤ U` the algebra structure
 `F_U → F_V` is the inclusion (`SeparableClosure.fixedFieldAlgebra`).
 
-## Main declarations
+This file formalises blueprint chapter `chap:foundations`, sections "The absolute Galois group and
+the module `(Kˢᵉᵖ)ˣ`" and "The layer bridge".
 
-* `SeparableClosure.unitsRep`: the `G_K`-module `C_K` (`def:units-rep`).
-* `SeparableClosure.layerMulEquiv`: `U/V ≃* Gal(F_V/F_U)` (`def:layer-galois-equiv`).
-* `SeparableClosure.layerCohH2UnitsIso`, `layerCohH1UnitsIso`: the layer bridge
-  (`thm:layer-coeff-iso`).
+## Tags
+
+absolute Galois group, separable closure, Galois cohomology, layer bridge, inflation,
+restriction
 -/
 
 @[expose] public section
@@ -86,7 +111,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
           SeparableClosure K)) h
       exact Additive.toMul.injective (Units.ext ((algebraMap K (SeparableClosure K)).injective h')),
     fun y => by
-      -- `Kˢᵉᵖ / K` is Galois, so a `G_K`-fixed element lies in `K` (`thm:krull-galois`)
+      -- `Kˢᵉᵖ / K` is Galois, so a `G_K`-fixed element lies in `K`
       obtain ⟨y, hy⟩ := y
       let v : (SeparableClosure K)ˣ := Additive.toMul y
       have hfix : ∀ σ : G_K, σ (v : SeparableClosure K) = v := fun σ =>
@@ -528,8 +553,8 @@ theorem _root_.ModuleCat.hom_apply_eq_of_inv_comp_eq {A B C D : ModuleCat ℤ} (
     J.hom.hom (f.hom x) = g.hom (I.hom.hom x) :=
   congr($(((CommSq.mk h).horiz_inv (f := I.symm) (i := J.symm)).w.symm).hom x)
 
-/-- The layer bridge carries CFT_clean's inflation `layerInf` to the Galois-cohomology inflation
-`map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/
+/-- The layer bridge carries the inflation `ClassFieldTheory.layerInf` to the Galois-cohomology
+inflation `map_{F_V/F_U → F_W/F_U}`, for open `W ≤ V ≤ U` normal in `U`. -/
 -- blueprint: thm:layer-coeff-iso-inf-res
 theorem layerCohH2UnitsIso_inf (U V W : OpenSubgroup G_K)
     (hWV : W ≤ V) (hVU : V ≤ U)
@@ -577,7 +602,7 @@ theorem layerCohH2UnitsIso_inf (U V W : OpenSubgroup G_K)
       rfl
   exact ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ key x
 
-/-- The layer bridge carries CFT_clean's restriction `layerRes` to the Galois-cohomology
+/-- The layer bridge carries the restriction `ClassFieldTheory.layerRes` to the Galois-cohomology
 restriction `map_{F_W/F_U → F_W/F_V}`, for open `W ≤ V ≤ U` with `V, W` normal in `U` and `W`
 normal in `V`. -/
 -- blueprint: thm:layer-coeff-iso-inf-res

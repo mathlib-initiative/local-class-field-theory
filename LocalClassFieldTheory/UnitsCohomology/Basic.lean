@@ -12,14 +12,54 @@ public import LocalClassFieldTheory.GroupCohomology.Galois
 /-!
 # Units are cohomologically trivial in unramified extensions
 
-Blueprint chapter `chap:units`.
+For `L / K` a finite extension of local fields, `𝒪[L]ˣ` is a `Gal(L/K)`-module and
+`0 → 𝒪[L]ˣ → Lˣ → ℤ → 0` is a short exact sequence of `Gal(L/K)`-modules. For `L / K` unramified
+the sequence splits, the unit filtration has graded pieces `ℓˣ` and `ℓ`, and `𝒪[L]ˣ` is
+Tate-trivial. Consequently `Hⁿ(G, Lˣ) ≅ Hⁿ(G, ℤ)` for `n ≥ 1`, and every unit of `𝒪[K]` is the
+norm of a unit of `𝒪[L]`.
 
-For `L / K` a finite extension of local fields, `𝒪[L]ˣ` is a `Gal(L/K)`-module
-(`LocalField.integerUnitsRep`) and `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0` is a short exact sequence of
-`Gal(L/K)`-modules (`LocalField.unitsShortComplex`). For `L / K` unramified the sequence splits,
-the unit filtration has graded pieces `ℓˣ` and `ℓ`, and `𝒪[L]ˣ` is Tate-trivial
-(`LocalField.IsUnramified.tateTrivial_integerUnits`). Consequently `Hⁿ(G, Lˣ) ≅ Hⁿ(G, ℤ)` for
-`n ≥ 1`.
+## Main definitions
+
+* `LocalField.integerUnitsRep`: the `Gal(L/K)`-module `𝒪[L]ˣ`, written additively.
+* `LocalField.unitsShortComplex`: the valuation sequence `0 → 𝒪[L]ˣ → Lˣ → ℤ → 0`.
+* `LocalField.unitsFiltration`: the unit filtration, `U_L^{(0)} = 𝒪[L]ˣ` and
+  `U_L^{(i)} = 1 + 𝓂[L]ⁱ` for `i ≥ 1`.
+* `LocalField.uniformizerUnit`: a chosen uniformiser `π` of `K`, as a unit of `K`.
+* `LocalField.IsUnramified.unitsRepIsoBiprod`: for `L / K` unramified, `Lˣ ≅ 𝒪[L]ˣ ⊕ ℤ` as
+  `Gal(L/K)`-modules, `x ↦ (x π^{-v_L(x)}, v_L(x))`.
+* `LocalField.IsUnramified.unitsFiltrationGradedZeroIso`,
+  `LocalField.IsUnramified.unitsFiltrationGradedSuccIso`: for `L / K` unramified,
+  `U_L^{(0)} / U_L^{(1)} ≅ ℓˣ` and `U_L^{(i)} / U_L^{(i+1)} ≅ ℓ` for `i ≥ 1`, compatibly with
+  `Gal(L/K) ≅ Gal(ℓ/k)`.
+* `LocalField.IsUnramified.groupCohomologyUnitsIso`: for `L / K` unramified and `n ≥ 1`,
+  `Hⁿ(Gal(L/K), Lˣ) ≅ Hⁿ(Gal(L/K), ℤ)`, induced by `v_L`.
+
+## Main statements
+
+* `LocalField.unitsShortComplex_shortExact`: the valuation sequence is short exact.
+* `groupCohomology.tateTrivial_of_isComplete_filtration`: a module with a complete and separated
+  filtration whose graded pieces are Tate-trivial is Tate-trivial.
+* `LocalField.IsUnramified.tateTrivial_integerUnits`: for `L / K` unramified, `𝒪[L]ˣ` is
+  Tate-trivial.
+* `LocalField.IsUnramified.norm_units_surjective`: for `L / K` unramified,
+  `N_{L/K}(𝒪[L]ˣ) = 𝒪[K]ˣ`.
+
+## Implementation notes
+
+The splitting and the graded pieces use the uniformiser `π = LocalField.uniformizerUnit K` of the
+base field. For `L / K` unramified it is a uniformiser of `L`, and it is fixed by `Gal(L/K)`,
+which makes `x ↦ x π^{-v_L(x)}` and `1 + πⁱ a ↦ ā` equivariant.
+
+This file formalises blueprint chapter `chap:units`.
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XII, §3
+
+## Tags
+
+local field, units, unit filtration, Tate cohomology, cohomologically trivial, unramified
+extension
 -/
 
 @[expose] public section

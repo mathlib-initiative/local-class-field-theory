@@ -11,11 +11,22 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 /-!
 # Hilbert 90 on the layers
 
-Blueprint chapter `chap:hilbert90`.
-
 Noether's Hilbert 90 (`groupCohomology.H1ofAutOnUnitsUnique`, Mathlib) transported along the layer
 bridge `SeparableClosure.layerCohH1UnitsIso`: for every field `K` and open subgroups `V ⊴ U` of
 `G_K`, `Ĥ¹(U/V, C_K^V) = 0`. This is axiom (I) of a formation module.
+
+## Main statements
+
+* `SeparableClosure.isZero_layerCohH1_unitsRep`: `Ĥ¹(U/V, C_K^V) = 0` for open `V ≤ U ≤ G_K`
+  with `V` normal in `U`.
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:hilbert90`.
+
+## Tags
+
+Hilbert 90, Galois cohomology, formation module
 -/
 
 @[expose] public section
@@ -27,7 +38,7 @@ namespace SeparableClosure
 variable (K : Type) [Field K]
 
 /-- **Hilbert 90 on the layers**: `Ĥ¹(U/V, C_K^V) = 0` for open `V ≤ U ≤ G_K` with `V` normal
-in `U` (CFT_clean's `layerCohH1`; axiom (I) of a formation module). -/
+in `U` (`ClassFieldTheory.layerCohH1`; axiom (I) of a formation module). -/
 -- blueprint: thm:layer-h1-zero
 theorem isZero_layerCohH1_unitsRep (U V : OpenSubgroup Gal(SeparableClosure K/K)) (hVU : V ≤ U)
     [((V : Subgroup Gal(SeparableClosure K/K)).subgroupOf

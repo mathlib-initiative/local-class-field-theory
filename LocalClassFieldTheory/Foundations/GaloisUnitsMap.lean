@@ -11,13 +11,32 @@ public import Mathlib.FieldTheory.Normal.Basic
 /-!
 # Change-of-layer maps in Galois cohomology of units
 
-Blueprint `def:galois-units-map`, `thm:galois-units-map-comp`.
-
 Let `K ⊆ L` and `K ⊆ M ⊆ N` be fields with `M / K` normal and `M ⊆ N` compatibly over `K`
 (scalar towers `K → L → N` and `K → M → N`). Restriction `Gal(N/L) → Gal(M/K)`,
 `σ ↦ σ|_M`, together with the inclusion `Mˣ ↪ Nˣ` is a compatible pair, and induces
 `Hⁿ(Gal(M/K), Mˣ) → Hⁿ(Gal(N/L), Nˣ)`. Inflation is the case `L = K`, restriction the case
 `M = N`.
+
+## Main definitions
+
+* `groupCohomology.galoisRestrictHom`: the restriction `Gal(N/L) →* Gal(M/K)`, `σ ↦ σ|_M`.
+* `groupCohomology.galoisUnitsMap`: the change-of-layer map
+  `Hⁿ(Gal(M/K), Mˣ) ⟶ Hⁿ(Gal(N/L), Nˣ)`.
+
+## Main statements
+
+* `groupCohomology.galoisUnitsMap_comp`: the change-of-layer maps compose,
+  `map_{N/L → N'/L'} ∘ map_{M/K → N/L} = map_{M/K → N'/L'}`; in particular inflation commutes
+  with restriction.
+
+## Implementation notes
+
+This file formalises the blueprint nodes `def:galois-units-map` and `thm:galois-units-map-comp`
+of chapter `chap:foundations`.
+
+## Tags
+
+Galois cohomology, units, inflation, restriction
 -/
 
 @[expose] public section
