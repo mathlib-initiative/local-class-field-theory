@@ -165,10 +165,11 @@ notes: |
   M1-M17 and the follow-ups (98 names): 96 resolve, each in the module its entry states. The
   two not found by name are private (LocalField.injective_galoisUnitsMap_two_and_range_eq_ker,
   InvariantMap/Basic.lean L121; CFT_clean's ContinuousCohomology.isIso_map_mulEquiv_id,
-  ResSylow.lean L112), as M4 says. No stale module path: no Track C move is on main (lcft-u31,
-  u32, u33 changed no name or module; lcft-u34 is not merged). lcft-u34 (in flight) moves
+  ResSylow.lean L112), as M4 says. No stale module path on b47baeb: no Track C move was on main
+  then (lcft-u31, u32, u33 changed no name or module). lcft-u34, then in flight, moves
   exists_openNormalSubgroup_coe_eq and fixedField_inf to FieldTheory.Galois.Infinite and the two
-  bridge helpers to Foundations.Layers; M28 and the one-home follow-up say so.
+  bridge helpers to Foundations.Layers; it landed during this session (see the merge paragraph
+  below, which re-runs this check on main@0679619 and fixes M28's paths).
 
   Method. Scratch files in /tmp/lcft-u44 (never committed), compiled by /tmp/lcft-u44/run.sh:
   the toolchain's lean with LEAN_PATH captured once from `lake env printenv LEAN_PATH` and
@@ -232,9 +233,47 @@ notes: |
   scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK; 0 standard-linter notices on
   our modules.
 
+  Merge of main@0679619 (after 5457daa; lcft-u34 and lcft-u38 landed, with their reviews).
+  `git merge-tree` against the new main reported one conflicted file, TechDebt.md, so main was
+  merged in (8f1d204). Two regions conflicted, both in the one-home follow-up: its heading (main
+  added "retired by lcft-u34"; kept lcft-u44's normalised heading) and its Status (kept main's
+  "Retired by lcft-u34 (6f20c8b, 7d441f1; reviewer-confirmed at 0edab5a …)", bold dropped as
+  for the other statuses; lcft-u44's "Owned by lcft-u34, open" dropped). Everything else
+  auto-merged; a line-multiset check (base b47baeb, ours 5457daa, theirs main) finds nothing
+  lost beyond those three replaced lines, and Parts I-III equal main's byte for byte.
+  Then 14d56dd brings Part IV up to the merged main:
+  - index: the one-home row reads "Retired by lcft-u34 (6f20c8b, 7d441f1)"; owners dated
+    main@0679619 (lcft-u35 still open there; lcft-u38 touched no Part IV name: grep for its two
+    old names in Part IV finds nothing);
+  - counts: lcft-u34 deleted Reciprocity's `G_K` notation (grep: the only `local notation
+    "G_K"` left is Foundations/Layers.lean L46), so main has 329 (a) declarations: 77 named by
+    M1-M28 and 252 under Not proposed (Local notation (1));
+  - M28: `exists_openNormalSubgroup_coe_eq` and `fixedField_inf` now live in
+    `FieldTheory.Galois.Infinite` (lcft-u34's module, which would empty and go with M28); the
+    Target answers the lcft-u34 review's upstream notes (its module also needs IsSepClosed for
+    SeparableClosure; M28's general statements need only the OpenSubgroup import);
+  - the dead-haves follow-up's line numbers (taken at 1a1f43b) are flagged stale: lcft-u34 moved
+    code out of InvariantMap/Basic.lean and Reciprocity.lean.
+  Re-measured on the merged tree (lake build: 5169 jobs, green): where.lean (the 96 names
+  resolve, the two moved Krull lemmas in LocalClassFieldTheory.FieldTheory.Galois.Infinite and
+  the two bridge helpers in Foundations.Layers, as the entries and follow-ups now say; no other
+  Retires-here module path changed), deps.lean (unchanged: only map_id_zsmul_apply reaches
+  CFT_clean), m27m28.lean, isgalois.lean, small.lean, and the repository-side copies of M18,
+  M19, M20, M21 (InvariantMap/Basic regenerated from the merged source; control and edited copy
+  rc 0), M27: all as before.
+
+  Gate on the merged tree: `nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u44-gate2.log 2>&1
+  &`, run on 14d56dd (Lean, blueprint, dashboard and scripts = main@0679619): LOCAL-CFT GATE
+  PASS, EXIT=0. Build green (5169 jobs); census 0 <= baseline 0; dashboard fresh (23 files
+  scanned, 0 sorries, strict 0; SUMMARY.md unchanged by the regeneration); aggregator OK; AXIOM
+  SWEEP PASS, 936 project decls scanned (938 before lcft-u34), 0 use sorryAx; blueprint
+  anchoring OK; naming lint OK; 0 standard-linter notices on our modules. The commit after it
+  changes only this file.
+
   Status complete: Part IV has its index, every candidate is numbered (M18-M28, each in the
   template shape with Verified filled in) or listed under Not proposed with a reason, the
   headings and order are normalised, every repo-internal follow-up names its owner, and every
-  Retires-here name was checked against main b47baeb. For the reviewer: the Part IV mirror of
-  UPSTREAM.md §2.3 ("No entry yet" for the 34 declarations M18-M28 name) is now stale in
-  UPSTREAM.md, which this task does not own; the Part IV cross-reference paragraph says so.
+  Retires-here name was checked against main b47baeb and again on the merged main@0679619. For
+  the reviewer: UPSTREAM.md §2.3 ("No entry yet" for the 34 declarations M18-M28 name, and
+  Reciprocity's deleted `G_K`) is now stale; this task does not own UPSTREAM.md, and the Part IV
+  cross-reference paragraph says so.
