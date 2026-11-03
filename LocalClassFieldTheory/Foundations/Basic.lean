@@ -60,12 +60,15 @@ and `Ideal.inertiaDeg` of `𝓂[L]` over `𝒪[K]`, and `Algebra.Unramified 𝒪
 `𝒪[K] → 𝒪[L]` is the one given by the valuative extension
 (`ValuativeExtension.hasExtension_valuation`).
 
-Two lemmas of the file do not involve local fields: `spectralNorm_pow_finrank` (over a complete
-nonarchimedean field, `‖x‖_sp ^ [L : K] = |N_{L/K}(x)|`) and `ValuativeRel.vle_one_of_eval_eq_zero`
-(the integers of a valuative relation are integrally closed). The instance
-`LocalField.isAdicComplete_maximalIdeal` gives `IsAdicComplete 𝓂[K] 𝒪[K]` for a bare
-`[TopologicalSpace K]`: Mathlib's instance assumes a compatible uniform structure, which the
-statement does not mention, so this instance can go once Mathlib's is stated without it.
+Three lemmas of the file do not involve local fields: `spectralNorm_pow_finrank` (over a complete
+nonarchimedean field, `‖x‖_sp ^ [L : K] = |N_{L/K}(x)|`), `ValuativeRel.vle_one_of_eval_eq_zero`
+(the integers of a valuative relation are integrally closed) and
+`Subgroup.isOpen_of_forall_valuation_sub_one_lt` (a subgroup containing every `g` with
+`v(f g - 1) < γ`, for some `γ ≠ 0` and a continuous `f` with `f 1 = 1` into a ring with a
+valuative topology, is open). The instance `LocalField.isAdicComplete_maximalIdeal` gives
+`IsAdicComplete 𝓂[K] 𝒪[K]` for a bare `[TopologicalSpace K]`: Mathlib's instance assumes a
+compatible uniform structure, which the statement does not mention, so this instance can go once
+Mathlib's is stated without it.
 
 This file formalises blueprint chapter `chap:foundations`, section "Local fields and their finite
 extensions".

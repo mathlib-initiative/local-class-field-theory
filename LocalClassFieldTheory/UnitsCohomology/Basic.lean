@@ -25,6 +25,7 @@ norm of a unit of `𝒪[L]`.
 * `LocalField.unitsFiltration`: the unit filtration, `U_L^{(0)} = 𝒪[L]ˣ` and
   `U_L^{(i)} = 1 + 𝓂[L]ⁱ` for `i ≥ 1`.
 * `LocalField.uniformizerUnit`: a chosen uniformiser `π` of `K`, as a unit of `K`.
+* `LocalField.unitPart`: the unit part `y ↦ y π^{-v_K(y)}`, a homomorphism `Kˣ →* 𝒪[K]ˣ`.
 * `LocalField.IsUnramified.unitsRepIsoBiprod`: for `L / K` unramified, `Lˣ ≅ 𝒪[L]ˣ ⊕ ℤ` as
   `Gal(L/K)`-modules, `x ↦ (x π^{-v_L(x)}, v_L(x))`.
 * `LocalField.IsUnramified.unitsFiltrationGradedZeroIso`,
