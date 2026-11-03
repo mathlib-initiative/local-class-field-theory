@@ -365,7 +365,7 @@ notes: |
   run; no annotation key names a `_root_` declaration now). lcft-u38 and lcft-u39 only gained
   the merges' figures, since their files are unchanged.
 
-  Final run (this session; `/tmp/u30/run9`, on 05680ca's tree, whose Lean is main@44e1951's).
+  Run at the fifth merge (`/tmp/u30/run9`, on 05680ca's tree, whose Lean is main@44e1951's).
   Every Lean probe's output is byte-identical to run8's: deps, lint, lint2, probe2-4, clash,
   clash2-5 and protected. So is every Python pass: analyze, structure, sigs, blueprint, anchors,
   univ, labels, gen_s2/gen_md and callsites, with namecheck flagging the same 12. Re-checked by
@@ -375,19 +375,127 @@ notes: |
     items b and c (`d_def` L134, `d_comp_d` L139, L1018, L1021);
   - the module counts of R7 (13) and R8 (15).
 
-  Checks for revision 1's final state:
-  - `tend-task verify tasks`: "task set is valid". The five task files this branch edits parse
-    (yaml.safe_load), and their notes have no line over 100 characters (lcft-u0's description
-    keeps its three).
+  Checks at the fifth merge (on 5752c2f):
+  - `tend-task verify tasks`: "task set is valid". The six task files this branch adds or edits
+    parse (yaml.safe_load), and their notes have no line over 100 characters (lcft-u0's title
+    and description keep their three).
   - UPSTREAM.md has no line over 100 codepoints outside tables.
   - No Lean, blueprint, dashboard, annotation, baseline or script file differs from main@44e1951
     (`git diff main HEAD --stat`: README.md, TechDebt.md, UPSTREAM.md and task files only).
-  Gate (setsid, on 5752c2f, the commit before these notes): LOCAL-CFT GATE PASS, exit 0.
+  Gate (setsid, on 5752c2f): LOCAL-CFT GATE PASS, exit 0.
   - Build green, 5168 jobs; the 103 build warnings are all in `CFT/`, besides lake's two
     "repository has local changes" lines.
   - Census 0 <= baseline 0; dashboard fresh, and SUMMARY.md is unchanged after the regeneration;
     aggregator OK.
   - AXIOM SWEEP PASS, 930 project decls scanned, 0 use sorryAx.
+  - Anchoring OK, naming lint OK, 0 standard-linter notices on our modules.
+
+  Sixth merge, 6266c40, of main@c0ffefc (lcft-u15 with its revisions 1-4). TechDebt.md conflicted
+  in one line, the open-items paragraph's list of audit runs, where both sides had inserted a run
+  (main `9eed5f2` for lcft-u15, the branch `e60061a`). Both are kept, in date order, and the line
+  is re-flowed. `run8/msetmerge.py` on 6266c40 finds only that line and the merge-time note, which
+  now names six merges and main@c0ffefc's figures. Re-run on the first five merges, it gives the
+  results listed above. Lean: `UnitsCohomology/Basic.lean` only. Main also brought one `\lean{}`
+  line in `content.tex`, the dashboard (soft 11 -> 6) and `annotations.json` (7 -> 5 keys).
+  `dashboard/generate.py` reproduced main's SUMMARY.md byte for byte. `lake build` was green
+  (5168 jobs), rebuilding `UnitsCohomology.Basic`, its 9 dependents and the root. Every probe
+  was re-run (`run10`).
+
+  UPSTREAM.md now cites main@c0ffefc (f050b72). What changed since 44e1951, all measured:
+  - P1: 448 = (a) 330 + (b) 49 + (c) 69. lcft-u15's six new declarations are all (a):
+    - the `LocalField` lemmas `coe_toMul_integerUnitsRep_ρ_apply`,
+      `coe_toMul_integerUnitsRep_norm` and `IsUnramified.unitsFiltrationGradedSuccHom_apply`
+      (anchored at `thm:units-filtration-graded`, the `\lean{}` line above);
+    - three `_root_` helpers: the def `Rep.ofAlgebraAutAddEquiv`,
+      `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` and
+      `Subrepresentation.coe_toRepresentation_apply`.
+  - The (a) split: 186 mention IsNonarchimedeanLocalField and 144 do not; 129 sit in the six
+    CFT-free modules; 43 are covered by a numbered entry and 287 are not. 47 (b) + 58 (c) direct
+    and 27 Mathlib-only statements, as before.
+  - P1 reads new constants for the two proofs lcft-u15 rewrote (`unitsFiltrationGradedSuccIso`,
+    `norm_units_surjective`), and the same kinds and classes for every declaration. With 490
+    auto-declarations (488 before), the axiom sweep covers 938.
+  - Move list. Part IV's numbered entries are unchanged since 02d66dd. The lcft-u15 review added
+    two unnumbered candidates for three of the new helpers, and the move list follows their
+    files, as it does the lcft-u12 review's:
+    - `RepresentationTheory/Rep/Basic` 1 -> 3;
+    - `RepresentationTheory/Subrepresentation` 4 -> 5;
+    - `NumberTheory/LocalField/Units` 40 -> 43.
+    Still 51 targets and 16 declarations outside their class's group; 326 / 40 / 82 by group.
+    `run11/cmp23.py` is run10's with whitespace-tolerant parsing, and with the doc's `G_K` and
+    `Additive` tokens mapped. It finds no difference between §2.3's lists or §2.5's table and the
+    generator output (21 modules, 51 rows).
+  - §5.3: 35 -> 38 `_root_`.
+    - `Rep.ofAlgebraAutAddEquiv` and `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (L467-L473)
+      are a 9th run to wrap (31 declarations in runs).
+    - `Subrepresentation.coe_toRepresentation_apply` (L496, directly above its one user) is a 7th
+      single, kept.
+    - The file's other `_root_` lines moved to L68, L327 and L598-L635.
+  - §4.4: `coe_smul_integer` now has one user, `norm_units_surjective`, whose `simp only` puts it
+    into the term (refs 3). New item on `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`. It drops
+    the `apply` of the `ρ_apply` spelling that two siblings use: lcft-u12's
+    `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` and Mathlib's
+    `Rep.ofDistribMulAction_ρ_apply_apply` (`Rep/Basic.lean` L364, L387). No rename: the lcft-u15
+    review's candidate replaces both declarations and leaves the names to lcft-u41.
+  - Other counts:
+    - simp candidates 34 -> 39 (R7: two defining lemmas, three `coe_*`);
+    - universes (R8): 76 polymorphic and 372 monomorphic, 368 of them with a `Type` binder;
+      108 forced, 250 (a) + 10 (c). `Type*` binders 38 -> 41;
+    - `-- blueprint:` lines 374 -> 380 (357 of 370 anchored, 23 unanchored helpers);
+      `\lean{}` names 435 (370 project);
+    - 362 proofs, 82 terms, 4 predicates; 446 headers;
+    - P3: 64 declarations with a project-predicate hypothesis, 45 in its namespace
+      (`IsUnramified.*` 32);
+    - linters: 0 errors in 448 (+490); lint2 32, the same findings;
+    - soft 6 sites under 5 keys;
+    - TechDebt.md names a module file 604 times (493 + 111; 651 for
+      `[A-Za-z0-9]+/[A-Za-z0-9]+\.lean`).
+  - Unchanged:
+    - the P2 clash lines, all P5 outputs and the 12 of the name check;
+    - for N1-N12, the users, refs, `\lean{}` entries and annotation keys. The only key naming
+      one of them is N5's, at 44e1951 as at c0ffefc. `callsites.py`'s raw substring count over
+      `annotations.json` drops for `inv` (4 -> 3) and `top` (1 -> 0), but that is not a key
+      count: the `norm_units_surjective` note that lcft-u15 deleted contained
+      `Representation.invariants` and `Subgroup.topEquiv`;
+    - the label sites of §3.5. CFT_clean appears 11 times in module docstrings and in 19
+      declaration docstrings;
+    - 13 root-level, 65 omit, 3 include, 74 variable.
+  Task files: lcft-u37 records the three new `_root_` declarations and the moved lines. lcft-u36,
+  lcft-u38 and lcft-u39 are re-checked: lcft-u15 edited none of the lines they cite, so their
+  lines and counts stand. lcft-u38 now cites 32 `IsUnramified.*` lemmas.
+
+  Final run (`/tmp/u30/run11`, on f050b72's tree, whose Lean is main@c0ffefc's).
+  - All 13 Lean probe outputs are byte-identical to run10's: deps, lint, lint2, probe2-4, clash,
+    clash2-5, protected and coesmul.
+  - So is every Python pass: analyze, structure, sigs, blueprint, anchors, univ, labels,
+    gen_s2/gen_md, callsites, namecheck and infwords. `users.json` is equal as JSON; only its key
+    order differs.
+  - Against run9, the P2 clash lines, all P5 outputs, coesmul, namecheck and the lint2 findings
+    are unchanged. probe3 gains the one new `IsUnramified` lemma, and labels changes only its
+    count of `-- blueprint:` lines (374 -> 380).
+  - Re-checked by hand on the tree:
+    - the 38 `_root_` lines;
+    - UPSTREAM.md's `UnitsCohomology/Basic` lines (L68, L327, L467-L473, L496, L598-L635);
+    - the Mathlib lines of the new §4.4 item;
+    - the `\lean{}` entry lcft-u15 added;
+    - the TechDebt.md path count.
+
+  Checks for revision 1's final state:
+  - `tend-task verify tasks`: "task set is valid".
+  - The six task files this branch adds or edits (this one and lcft-u35 to lcft-u39) parse
+    (yaml.safe_load), and their notes have no line over 100 characters. Longer lines occur only in
+    text lcft-u0 wrote (cabbed4): this file's title and two description lines, and one
+    description line of lcft-u35.
+  - UPSTREAM.md has no line over 100 codepoints outside tables.
+  - No Lean, blueprint, dashboard, annotation, baseline or script file differs from main@c0ffefc
+    (`git diff main HEAD --stat`: README.md, TechDebt.md, UPSTREAM.md and task files only).
+  Gate (setsid, on f050b72 with a clean tree, the commit before these notes): LOCAL-CFT GATE
+  PASS, exit 0.
+  - Build green, 5168 jobs; the 103 build warnings are all in `CFT/`, besides lake's two
+    "repository has local changes" lines.
+  - Census 0 <= baseline 0; dashboard fresh, and SUMMARY.md is unchanged after the regeneration;
+    aggregator OK.
+  - AXIOM SWEEP PASS, 938 project decls scanned, 0 use sorryAx.
   - Anchoring OK, naming lint OK, 0 standard-linter notices on our modules.
   Fixes 1-3 are in (§4.1 *Clashes* and N1/N2/R1/R2; §4.1 *Words*, N8/N12/R11 and lcft-u38;
   §3.5 and policy item 4), as are info items a-e. Status complete.
