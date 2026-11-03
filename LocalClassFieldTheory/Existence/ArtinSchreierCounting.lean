@@ -84,24 +84,6 @@ theorem valuation_lt_one_iff_le_valuation_uniformizerUnit (y : K) :
   rw [← SetLike.mem_coe, this] at hmem
   exact hmem
 
-/-- `v(x) = v(π) ^ v_K(x)` for `x ∈ Kˣ`: `x π^{-v_K(x)}` is a unit of `𝒪_K`. -/
--- blueprint: def:artin-schreier-filtrations
-theorem valuation_eq_zpow_addVal (x : Kˣ) :
-    valuation K (x : K) = valuation K (uniformizerUnit K : K) ^ addVal K (Additive.ofMul x) := by
-  set m := addVal K (Additive.ofMul x)
-  have h : Additive.ofMul (x * uniformizerUnit K ^ (-m)) ∈ (addVal K).ker := by
-    rw [AddMonoidHom.mem_ker, ofMul_mul, map_add, ofMul_zpow, map_zsmul, addVal_uniformizerUnit,
-      smul_eq_mul, mul_one, add_neg_cancel]
-  rw [ker_addVal] at h
-  obtain ⟨u, hu⟩ := h
-  rw [toMul_ofMul] at hu
-  have hu1 : valuation K ((x * uniformizerUnit K ^ (-m) : Kˣ) : K) = 1 := by
-    rw [← hu]
-    exact (Valuation.integer.integers _).valuation_unit u
-  rw [Units.val_mul, Units.val_zpow_eq_zpow_val, map_mul, map_zpow₀, zpow_neg, ← div_eq_mul_inv,
-    div_eq_one_iff_eq (zpow_ne_zero m (valuation_uniformizerUnit_pos K).ne')] at hu1
-  exact hu1
-
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- `1 + z ≠ 0` if `v(z) < 1`. -/
 -- blueprint: def:artin-schreier-filtrations
@@ -622,18 +604,11 @@ theorem index_higherUnitGroup_one_sup_le :
     obtain ⟨q, hq⟩ : (p : ℤ) ∣ addVal K (Additive.ofMul x) := by
       rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
       simpa [φ] using hx
-    -- `x = u (πᵠ)ᵖ` with `u ∈ 𝒪_Kˣ`
-    have h : Additive.ofMul (x * ((uniformizerUnit K ^ q) ^ p)⁻¹) ∈ (addVal K).ker := by
-      rw [AddMonoidHom.mem_ker, ofMul_mul, ofMul_inv, map_add, map_neg, ofMul_pow, map_nsmul,
-        ofMul_zpow, map_zsmul, addVal_uniformizerUnit, hq]
-      simp [mul_comm]
-    rw [ker_addVal] at h
-    obtain ⟨u, hu⟩ := h
-    rw [toMul_ofMul] at hu
-    have := mul_mem (units_map_mem_higherUnitGroup_one_sup K p u)
+    -- `x = u (πᵠ)ᵖ` with `u = x π^{-v_K(x)} ∈ 𝒪_Kˣ`
+    have := mul_mem (units_map_mem_higherUnitGroup_one_sup K p (unitPart K x))
       (Subgroup.mem_sup_right (MonoidHom.mem_range.2 ⟨uniformizerUnit K ^ q, rfl⟩ :
         (uniformizerUnit K ^ q) ^ p ∈ (powMonoidHom p : Kˣ →* Kˣ).range))
-    rwa [hu, inv_mul_cancel_right] at this
+    rwa [← zpow_natCast, ← zpow_mul, mul_comm q, ← hq, units_map_unitPart_mul_zpow_addVal] at this
   have hφ : φ.ker.index ≤ p := by
     rw [Subgroup.index_ker]
     calc Nat.card φ.range ≤ Nat.card (Multiplicative (ZMod p)) := Subgroup.card_le_card_group _

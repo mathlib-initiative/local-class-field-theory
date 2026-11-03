@@ -178,6 +178,60 @@ theorem addVal_uniformizerUnit : addVal K (Additive.ofMul (uniformizerUnit K)) =
   rw [IsDiscreteValuationRing.addVal_uniformizer hϖ] at h1
   exact h1
 
+/-- The unit part `y ↦ y π^{-v_K(y)}` of `Kˣ` (`π` the chosen uniformiser
+`LocalField.uniformizerUnit`), a homomorphism `Kˣ →* 𝒪[K]ˣ`: `v_K(y π^{-v_K(y)}) = 0`, so
+`y π^{-v_K(y)}` is a unit of `𝒪[K]` (`LocalField.ker_addVal`). It is the base-field analogue of
+`LocalField.IsUnramified.unitsRetraction`. -/
+-- blueprint: thm:units-split
+noncomputable def unitPart : Kˣ →* 𝒪[K]ˣ :=
+  (MonoidHom.ofInjective (f := Units.map (𝒪[K].subtype : 𝒪[K] →* K))
+      (Units.map_injective Subtype.val_injective)).symm.toMonoidHom.comp <|
+    (MonoidHom.mk' (fun y => y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)))
+      fun a b => by simp only [ofMul_mul, map_add, neg_add, zpow_add, mul_mul_mul_comm]).codRestrict
+      _ fun y => by
+        have h : Additive.ofMul (y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y))) ∈
+            (addVal K).ker := by
+          rw [AddMonoidHom.mem_ker, ofMul_mul, map_add, ofMul_zpow, map_zsmul,
+            addVal_uniformizerUnit, smul_eq_mul, mul_one, add_neg_cancel]
+        rwa [ker_addVal] at h
+
+/-- `LocalField.unitPart` followed by the inclusion `𝒪[K]ˣ → Kˣ` is `y ↦ y π^{-v_K(y)}`. -/
+-- blueprint: thm:units-split
+theorem units_map_unitPart (y : Kˣ) :
+    Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K y) =
+      y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)) :=
+  MonoidHom.apply_ofInjective_symm (Units.map_injective Subtype.val_injective) _
+
+/-- If `v_K(y) = 0`, then `y` is its own unit part: `y ∈ 𝒪[K]ˣ`. -/
+-- blueprint: thm:units-split
+theorem units_map_unitPart_of_addVal_eq_zero {y : Kˣ} (hy : addVal K (Additive.ofMul y) = 0) :
+    Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K y) = y := by
+  rw [units_map_unitPart, hy, neg_zero, zpow_zero, mul_one]
+
+/-- Every `y ∈ Kˣ` is its unit part times a power of the chosen uniformiser:
+`y = (y π^{-v_K(y)}) π^{v_K(y)}`. -/
+-- blueprint: thm:units-split
+theorem units_map_unitPart_mul_zpow_addVal (y : Kˣ) :
+    Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K y) *
+      uniformizerUnit K ^ addVal K (Additive.ofMul y) = y := by
+  rw [units_map_unitPart, mul_assoc, ← zpow_add, neg_add_cancel, zpow_zero, mul_one]
+
+/-- `LocalField.unitPart` is a retraction of the inclusion `𝒪[K]ˣ → Kˣ`. -/
+-- blueprint: thm:units-split
+theorem unitPart_units_map (u : 𝒪[K]ˣ) :
+    unitPart K (Units.map (𝒪[K].subtype : 𝒪[K] →* K) u) = u :=
+  Units.map_injective (f := (𝒪[K].subtype : 𝒪[K] →* K)) Subtype.val_injective <|
+    units_map_unitPart_of_addVal_eq_zero K <| AddMonoidHom.mem_ker.1 <| (ker_addVal K).ge ⟨u, rfl⟩
+
+/-- `v(x) = v(π) ^ v_K(x)` for `x ∈ Kˣ`: `x π^{-v_K(x)}` is a unit of `𝒪_K`. -/
+-- blueprint: def:artin-schreier-filtrations
+theorem valuation_eq_zpow_addVal (x : Kˣ) :
+    valuation K (x : K) = valuation K (uniformizerUnit K : K) ^ addVal K (Additive.ofMul x) := by
+  have hu : valuation K ((Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K x) : Kˣ) : K) = 1 :=
+    (Valuation.integer.integers _).valuation_unit (unitPart K x)
+  conv_lhs => rw [← units_map_unitPart_mul_zpow_addVal K x]
+  rw [Units.val_mul, map_mul, hu, one_mul, Units.val_zpow_eq_zpow_val, map_zpow₀]
+
 /-- For `L / K` unramified, a uniformiser of `K` stays a uniformiser of `L`: `v_L(π) = 1`. -/
 -- blueprint: thm:units-split
 theorem IsUnramified.addVal_uniformizerUnit (h : IsUnramified K L) :
@@ -557,11 +611,9 @@ theorem unitsFiltration_antitone : Antitone (unitsFiltration K L) := fun i j hij
 -- blueprint: thm:units-cohomologically-trivial
 theorem eq_zero_of_forall_mem_unitsFiltration (u : Additive 𝒪[L]ˣ)
     (hu : ∀ i, u ∈ unitsFiltration K L i) : u = 0 := by
-  have h : ((u.toMul : 𝒪[L]ˣ) : 𝒪[L]) - 1 ∈ ⨅ i : ℕ, 𝓂[L] ^ i :=
-    Submodule.mem_iInf _ |>.2 fun i => (mem_unitsFiltration_iff K L i u).1 (hu i)
-  rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (IsLocalRing.maximalIdeal.isMaximal _).ne_top,
-    Ideal.mem_bot, sub_eq_zero] at h
-  exact congrArg Additive.ofMul (Units.ext h)
+  by_contra h
+  obtain ⟨m, hm⟩ := exists_sub_one_notMem_maximalIdeal_pow L (toMul_eq_one.not.2 h)
+  exact hm ((mem_unitsFiltration_iff K L m u).1 (hu m))
 
 /-- The unit filtration is complete: a sequence `(uᵢ)` with `uⱼ uᵢ⁻¹ ∈ U_L^{(i)}` for `i ≤ j`
 converges, as `𝒪[L]` is `𝓂[L]`-adically complete. -/

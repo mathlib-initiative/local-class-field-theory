@@ -95,6 +95,22 @@ theorem ValuativeRel.vle_one_of_eval_eq_zero {L : Type*} [Field L] [ValuativeRel
     rw [map_mul, map_pow]
     exact mul_lt_of_le_one_of_lt ((v.vle_one_iff).mp (hc i)) (pow_lt_pow_right₀ h hi)
 
+/-- A subgroup `H` of a topological group `G` is open if it contains every `g` with
+`v(f g - 1) < γ`, for some `γ ≠ 0` and some continuous `f : G → R` with `f 1 = 1` (`R` a ring
+with a valuative topology): the ball `{z | v(z - 1) < γ}` is a neighbourhood of `1` in `R`. For
+`G = Kˣ` take `f = Units.val`; for `G = 𝒪[K]ˣ`, `u ↦ ((u : 𝒪[K]) : K)`. -/
+-- blueprint: def:local-field
+theorem Subgroup.isOpen_of_forall_valuation_sub_one_lt {G R : Type*} [Group G]
+    [TopologicalSpace G] [SeparatelyContinuousMul G] [Ring R] [ValuativeRel R]
+    [TopologicalSpace R] [IsValuativeTopology R] (H : Subgroup G) {f : G → R}
+    (hf : Continuous f) (hf1 : f 1 = 1) {γ : ValueGroupWithZero R} (hγ : γ ≠ 0)
+    (hH : ∀ g, valuation R (f g - 1) < γ → g ∈ H) : IsOpen (H : Set G) := by
+  refine H.isOpen_of_mem_nhds (g := 1) ?_
+  have hB : {z : R | valuation R (z - 1) < γ} ∈ nhds (f 1) := by
+    rw [hf1]
+    exact (IsValuativeTopology.hasBasis_nhds' (1 : R)).mem_of_mem hγ
+  exact Filter.mem_of_superset (hf.continuousAt.preimage_mem_nhds hB) fun g hg => hH g hg
+
 namespace LocalField
 
 /-- The ring of integers of a nonarchimedean local field is `𝓂[K]`-adically complete.
@@ -107,6 +123,18 @@ instance isAdicComplete_maximalIdeal (K : Type*) [Field K] [ValuativeRel K] [Top
   let := IsTopologicalAddGroup.rightUniformSpace K
   have := isUniformAddGroup_of_addCommGroup (G := K)
   infer_instance
+
+/-- **Krull's intersection theorem** for the units of `𝒪[K]`: a unit `u ≠ 1` is not congruent to
+`1` modulo every power of `𝓂[K]`, as `⋂ₘ 𝓂[K]ᵐ = 0` in the noetherian local ring `𝒪[K]`. -/
+-- blueprint: def:local-field
+theorem exists_sub_one_notMem_maximalIdeal_pow (K : Type*) [Field K] [ValuativeRel K]
+    [TopologicalSpace K] [IsNonarchimedeanLocalField K] {u : 𝒪[K]ˣ} (hu : u ≠ 1) :
+    ∃ m : ℕ, (u : 𝒪[K]) - 1 ∉ 𝓂[K] ^ m := by
+  by_contra! h
+  have h' : (u : 𝒪[K]) - 1 ∈ ⨅ m : ℕ, 𝓂[K] ^ m := Submodule.mem_iInf _ |>.2 h
+  rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (IsLocalRing.maximalIdeal.isMaximal _).ne_top,
+    Ideal.mem_bot, sub_eq_zero] at h'
+  exact hu (Units.ext h')
 
 section Valuation
 

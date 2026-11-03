@@ -550,17 +550,10 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
   let V : Subrepresentation (integerUnitsRep K L).ρ :=
     ⟨(Subgroup.toAddSubgroup (S 0)).toIntSubmodule, fun σ x hx => hSσ 0 σ x hx⟩
   have hopen : IsOpen (S 0 : Set 𝒪[L]ˣ) := by
-    refine Subgroup.isOpen_of_mem_nhds (S 0) (g := 1) ?_
     have hr0 : valuation L (algebraMap K L (ϖ : K)) ≠ 0 := by simp [hϖ0]
-    have hcont : Continuous fun u : 𝒪[L]ˣ => ((u : 𝒪[L]) : L) :=
-      continuous_subtype_val.comp Units.continuous_val
-    have hmem : {x : L | valuation L (x - 1) <
-        ((Units.mk0 _ (pow_ne_zero (N + k) hr0) : (ValueGroupWithZero L)ˣ) :
-          ValueGroupWithZero L)} ∈ nhds ((((1 : 𝒪[L]ˣ) : 𝒪[L]) : L)) :=
-      IsValuativeTopology.mem_nhds_iff'.2
-        ⟨Units.mk0 _ (pow_ne_zero (N + k) hr0), fun x hx => by simpa using hx⟩
-    refine Filter.mem_of_superset (hcont.continuousAt.preimage_mem_nhds hmem) fun u hu => ?_
-    exact hk.2 N _ (le_of_lt (by simpa using hu))
+    exact (S 0).isOpen_of_forall_valuation_sub_one_lt
+      (continuous_subtype_val.comp Units.continuous_val) rfl (pow_ne_zero (N + k) hr0)
+      fun u hu => hk.2 N _ hu.le
   refine ⟨V, hopen, ?_, ?_⟩
   · have : Finite (𝒪[L]ˣ ⧸ S 0) := Subgroup.quotient_finite_of_isOpen _ hopen
     have : (S 0).FiniteIndex := Subgroup.finiteIndex_of_finite_quotient

@@ -313,25 +313,10 @@ theorem finiteIndex_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
   have hn0 : n ≠ 0 := by rintro rfl; exact hn Nat.cast_zero
   have : NeZero n := ⟨hn0⟩
   obtain ⟨m, hm⟩ := exists_forall_exists_pow_eq K n hn
-  -- `ρ : Kˣ → 𝒪[K]ˣ`, `y ↦ y π^{-v_K(y)}`
-  let ψ : Kˣ →* Kˣ :=
-    MonoidHom.mk' (fun y => y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)))
-      fun a b => by simp only [ofMul_mul, map_add, neg_add, zpow_add, mul_mul_mul_comm]
-  have hψapp (y : Kˣ) : ψ y = y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)) := rfl
-  have hψ (y : Kˣ) : ψ y ∈ (Units.map (𝒪[K].subtype : 𝒪[K] →* K)).range := by
-    have h : Additive.ofMul (ψ y) ∈ (addVal K).ker := by
-      rw [AddMonoidHom.mem_ker, hψapp, ofMul_mul, map_add, ofMul_zpow, map_zsmul,
-        addVal_uniformizerUnit, smul_eq_mul, mul_one, add_neg_cancel]
-    rwa [ker_addVal] at h
-  have hι : Function.Injective (Units.map (𝒪[K].subtype : 𝒪[K] →* K)) :=
-    Units.map_injective Subtype.val_injective
-  let ρ : Kˣ →* 𝒪[K]ˣ := (MonoidHom.ofInjective hι).symm.toMonoidHom.comp (ψ.codRestrict _ hψ)
-  have hρ (y : Kˣ) : Units.map (𝒪[K].subtype : 𝒪[K] →* K) (ρ y) = ψ y :=
-    MonoidHom.apply_ofInjective_symm hι _
-  -- `φ : Kˣ → ℤ/n × (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`, `y ↦ (v_K(y), ρ(y))`, has finite target
+  -- `φ : Kˣ → ℤ/n × (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`, `y ↦ (v_K(y), y π^{-v_K(y)})`, has finite target
   let φ : Kˣ →* Multiplicative (ZMod n) × (𝒪[K] ⧸ 𝓂[K] ^ m)ˣ :=
     (AddMonoidHom.toMultiplicativeRight ((Int.castAddHom (ZMod n)).comp (addVal K))).prod
-      ((Units.map (Ideal.Quotient.mk (𝓂[K] ^ m) : 𝒪[K] →* 𝒪[K] ⧸ 𝓂[K] ^ m)).comp ρ)
+      ((Units.map (Ideal.Quotient.mk (𝓂[K] ^ m) : 𝒪[K] →* 𝒪[K] ⧸ 𝓂[K] ^ m)).comp (unitPart K))
   have := Subgroup.finiteIndex_ker φ
   -- its kernel consists of `n`-th powers
   refine Subgroup.finiteIndex_of_le (H := φ.ker) fun y hy => ?_
@@ -341,18 +326,18 @@ theorem finiteIndex_range_powMonoidHom (n : ℕ) (hn : (n : K) ≠ 0) :
   obtain ⟨k, hk⟩ : (n : ℤ) ∣ addVal K (Additive.ofMul y) := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     simpa using h1
-  -- `ρ(y) = uⁿ` for a unit `u` of `𝒪[K]`
+  -- `y π^{-v_K(y)} = uⁿ` for a unit `u` of `𝒪[K]`
   rw [MonoidHom.comp_apply, Ideal.Quotient.units_map_mk_eq_one_iff] at h2
   obtain ⟨x, hx⟩ := hm _ h2
-  have hxu : IsUnit x := (isUnit_pow_iff hn0).1 (hx ▸ (ρ y).isUnit)
+  have hxu : IsUnit x := (isUnit_pow_iff hn0).1 (hx ▸ (unitPart K y).isUnit)
   refine ⟨Units.map (𝒪[K].subtype : 𝒪[K] →* K) hxu.unit * uniformizerUnit K ^ k, ?_⟩
-  -- `y = ψ(y) π^{v(y)} = uⁿ π^{nk}`
-  have hy : y = ψ y * uniformizerUnit K ^ addVal K (Additive.ofMul y) := by
-    rw [hψapp, mul_assoc, ← zpow_add, neg_add_cancel, zpow_zero, mul_one]
-  have hun : Units.map (𝒪[K].subtype : 𝒪[K] →* K) hxu.unit ^ n = ψ y := by
-    rw [← hρ, ← map_pow]
+  -- `y = (y π^{-v(y)}) π^{v(y)} = uⁿ π^{nk}`
+  have hun : Units.map (𝒪[K].subtype : 𝒪[K] →* K) hxu.unit ^ n =
+      Units.map (𝒪[K].subtype : 𝒪[K] →* K) (unitPart K y) := by
+    rw [← map_pow]
     congr 1
     exact Units.ext (by simpa using hx)
-  rw [powMonoidHom_apply, mul_pow, hun, ← zpow_natCast, ← zpow_mul, mul_comm k, ← hk, ← hy]
+  rw [powMonoidHom_apply, mul_pow, hun, ← zpow_natCast, ← zpow_mul, mul_comm k, ← hk,
+    units_map_unitPart_mul_zpow_addVal]
 
 end LocalField

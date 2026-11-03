@@ -679,15 +679,6 @@ subgroup `H ≤ Kˣ` of finite index with `x ∉ H`. If `v_K(x) ≠ 0`, `H = {y 
 -- blueprint: thm:open-finite-index-separate
 theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
     ∃ H : Subgroup Kˣ, IsOpen (H : Set Kˣ) ∧ H.FiniteIndex ∧ x ∉ H := by
-  -- a subgroup containing a ball `{y | v(y - 1) < γ}` (`γ ≠ 0`) is open
-  have hopen (H : Subgroup Kˣ) (γ : ValueGroupWithZero K) (hγ : γ ≠ 0)
-      (hH : ∀ y : Kˣ, valuation K ((y : K) - 1) < γ → y ∈ H) : IsOpen (H : Set Kˣ) := by
-    refine Subgroup.isOpen_of_mem_nhds H (g := 1) ?_
-    have hB : {z : K | valuation K (z - 1) < γ} ∈ nhds ((1 : Kˣ) : K) := by
-      rw [Units.val_one]
-      exact (IsValuativeTopology.hasBasis_nhds' (1 : K)).mem_of_mem hγ
-    exact Filter.mem_of_superset (Units.continuous_val.continuousAt.preimage_mem_nhds hB)
-      fun y hy => hH y hy
   -- `y` with `v(y - 1) < 1` is a unit of `𝒪[K]`
   have hball (y : Kˣ) (hy : valuation K ((y : K) - 1) < 1) :
       ∃ u : 𝒪[K]ˣ, Units.map (𝒪[K].subtype : 𝒪[K] →* K) u = y := by
@@ -708,7 +699,8 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
     generalize hn : (addVal K (Additive.ofMul x)).natAbs = n
     let φ : Kˣ →* Multiplicative (ZMod (n + 1)) :=
       AddMonoidHom.toMultiplicativeRight ((Int.castAddHom (ZMod (n + 1))).comp (addVal K))
-    refine ⟨φ.ker, hopen _ 1 one_ne_zero fun y hy => ?_, inferInstance, fun hxH => ?_⟩
+    refine ⟨φ.ker, φ.ker.isOpen_of_forall_valuation_sub_one_lt Units.continuous_val Units.val_one
+      one_ne_zero fun y hy => ?_, inferInstance, fun hxH => ?_⟩
     · obtain ⟨u, rfl⟩ := hball y hy
       rw [MonoidHom.mem_ker]
       simp [φ, hval]
@@ -722,42 +714,21 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
   · -- `v(x) = 0`: `H = πᶻ U_K^{(m)}`, the kernel of `Kˣ → (𝒪[K] ⧸ 𝓂[K]ᵐ)ˣ`, `y ↦ y π^{-v(y)}`
     obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
     have hϖ0 : (ϖ : K) ≠ 0 := by simpa using hϖ.ne_zero
-    -- `ψ : y ↦ y π^{-v(y)}` takes values in `𝒪[K]ˣ`; `ρ` is `ψ` with this codomain
-    let ψ : Kˣ →* Kˣ :=
-      MonoidHom.mk' (fun y => y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)))
-        fun a b => by simp only [ofMul_mul, map_add, neg_add, zpow_add, mul_mul_mul_comm]
-    have hψapp (y : Kˣ) : ψ y = y * uniformizerUnit K ^ (-addVal K (Additive.ofMul y)) := rfl
-    have hψ (y : Kˣ) : ψ y ∈ (Units.map (𝒪[K].subtype : 𝒪[K] →* K)).range := by
-      have h : Additive.ofMul (ψ y) ∈ (addVal K).ker := by
-        rw [AddMonoidHom.mem_ker, hψapp, ofMul_mul, map_add, ofMul_zpow, map_zsmul,
-          addVal_uniformizerUnit, smul_eq_mul, mul_one, add_neg_cancel]
-      rwa [ker_addVal] at h
-    have hψ0 (y : Kˣ) (hy : addVal K (Additive.ofMul y) = 0) : ψ y = y := by
-      rw [hψapp, hy, neg_zero, zpow_zero, mul_one]
-    have hι : Function.Injective (Units.map (𝒪[K].subtype : 𝒪[K] →* K)) :=
-      Units.map_injective Subtype.val_injective
-    let ρ : Kˣ →* 𝒪[K]ˣ := (MonoidHom.ofInjective hι).symm.toMonoidHom.comp (ψ.codRestrict _ hψ)
-    have hρ (y : Kˣ) : Units.map (𝒪[K].subtype : 𝒪[K] →* K) (ρ y) = ψ y :=
-      MonoidHom.apply_ofInjective_symm hι _
-    have hρx : ρ x ≠ 1 := fun h => hx (by rw [← hψ0 x hv, ← hρ, h, map_one])
-    -- `ρ(x) ≢ 1 mod 𝓂[K]ᵐ` for some `m` (Krull's intersection theorem)
-    obtain ⟨m, hm⟩ : ∃ m : ℕ, ((ρ x : 𝒪[K]) - 1) ∉ 𝓂[K] ^ m := by
-      by_contra! h
-      have h' : ((ρ x : 𝒪[K]) - 1) ∈ ⨅ i : ℕ, 𝓂[K] ^ i := Submodule.mem_iInf _ |>.2 h
-      rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (IsLocalRing.maximalIdeal.isMaximal _).ne_top,
-        Ideal.mem_bot, sub_eq_zero] at h'
-      exact hρx (Units.ext h')
+    have hux : unitPart K x ≠ 1 := fun h =>
+      hx (by rw [← units_map_unitPart_of_addVal_eq_zero K hv, h, map_one])
+    -- `x π^{-v(x)} = x ≢ 1 mod 𝓂[K]ᵐ` for some `m` (Krull's intersection theorem)
+    obtain ⟨m, hm⟩ := exists_sub_one_notMem_maximalIdeal_pow K hux
     let φ : Kˣ →* (𝒪[K] ⧸ 𝓂[K] ^ m)ˣ :=
-      (Units.map (Ideal.Quotient.mk (𝓂[K] ^ m) : 𝒪[K] →* 𝒪[K] ⧸ 𝓂[K] ^ m)).comp ρ
-    refine ⟨φ.ker, hopen _ (valuation K (ϖ : K) ^ m)
-      (pow_ne_zero _ ((Valuation.ne_zero_iff _).2 hϖ0)) fun y hy => ?_, inferInstance,
+      (Units.map (Ideal.Quotient.mk (𝓂[K] ^ m) : 𝒪[K] →* 𝒪[K] ⧸ 𝓂[K] ^ m)).comp (unitPart K)
+    refine ⟨φ.ker, φ.ker.isOpen_of_forall_valuation_sub_one_lt Units.continuous_val Units.val_one
+      (pow_ne_zero m ((valuation K).ne_zero_iff.2 hϖ0)) fun y hy => ?_, inferInstance,
       fun hxH => hm ((Ideal.Quotient.units_map_mk_eq_one_iff _ _).1 hxH)⟩
-    -- `y` in the ball `v(y - 1) < v(ϖ)ᵐ` is a unit `u ≡ 1 mod 𝓂[K]ᵐ` with `ρ(y) = u`
+    -- `y` in the ball `v(y - 1) < v(ϖ)ᵐ` is a unit `u ≡ 1 mod 𝓂[K]ᵐ`, its own unit part
     obtain ⟨u, rfl⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
     have hmem : ((u : 𝒪[K]) - 1) ∈ ((𝓂[K] ^ m : Ideal 𝒪[K]) : Set 𝒪[K]) := by
       rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m]
       exact hy.le
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hι ((hρ _).trans (hψ0 _ (hval u))),
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, unitPart_units_map,
       Ideal.Quotient.units_map_mk_eq_one_iff]
     exact hmem
 
