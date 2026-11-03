@@ -410,7 +410,7 @@ multiplicative group $L^\times$ (written additively). (Mathlib.)
 
 \begin{definition}[The module $(\Ksep)^\times$]
 \label{def:units-rep}
-\lean{SeparableClosure.unitsRep, SeparableClosure.exists_units_fixedField_eq}
+\lean{SeparableClosure.unitsRep}
 \leanok
 \uses{def:galois-group, def:galois-units-rep}
 $C_K = (\Ksep)^\times$, written additively, as a $\Z$-linear representation of $\GK$
@@ -429,7 +429,8 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
-\lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField}
+\lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
+  SeparableClosure.exists_units_fixedField_eq}
 \leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
@@ -539,7 +540,8 @@ $M^\times\hookrightarrow N^\times\hookrightarrow N'^\times$ being $M^\times\hook
 
 \begin{theorem}[Layer bridge]
 \label{thm:layer-coeff-iso}
-\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.bijective_layerCoeffUnitsHom, SeparableClosure.bijective_quotientUnitsHom, groupCohomology.isIso_map_of_mulEquiv}
+\lean{SeparableClosure.layerCohH2UnitsIso, SeparableClosure.layerCohH1UnitsIso, SeparableClosure.layerCoeffUnitsHom, SeparableClosure.quotientUnitsHom, SeparableClosure.quotientCohH2UnitsIso, SeparableClosure.bijective_layerCoeffUnitsHom, SeparableClosure.bijective_quotientUnitsHom, groupCohomology.isIso_map_of_mulEquiv,
+  SeparableClosure.mem_normImage_unitsRep_iff, SeparableClosure.coe_layerNorm_quotientUnitsHom}
 \leanok
 \uses{def:units-rep, def:layer-galois-equiv, def:layer-cohomology, thm:units-invariants, def:galois-units-rep, thm:open-subgroup-fixed-field}
 For open $V \trianglelefteq U$ there are isomorphisms
@@ -1703,8 +1705,7 @@ $\Nm(K) = \bigcap_{L}\Nm_{L/K}(L^\times)\le K^\times$, over finite Galois $L/K$ 
 
 \begin{theorem}[Kernel of local reciprocity]
 \label{thm:local-reciprocity-ker}
-\lean{LocalField.localReciprocityMap_eq_one_iff, LocalField.mem_universalNormSubgroup_iff,
-  SeparableClosure.mem_normImage_unitsRep_iff, SeparableClosure.coe_layerNorm_quotientUnitsHom}
+\lean{LocalField.localReciprocityMap_eq_one_iff, LocalField.mem_universalNormSubgroup_iff}
 \leanok
 \uses{def:local-reciprocity, def:universal-norm-subgroup, def:rec-abstract, thm:layer-coeff-iso}
 $\rec_K(x)=1$ iff $x\in\Nm(K)$.
@@ -2304,7 +2305,7 @@ the layer norms (Definition~\ref{def:artin-schreier-symbol}). Then:
 \begin{proof}
 \leanok
 \uses{thm:artin-schreier-character, def:artin-schreier-character, thm:artin-schreier-extension,
-  thm:artin-schreier-hensel, thm:krull-galois}
+  thm:artin-schreier-hensel, thm:krull-galois, thm:open-subgroup-fixed-field}
 Additivity and $[\wp(b),\cdot)=0$ come from Theorem~\ref{thm:artin-schreier-character}.
 (1) The kernel of $\chi_a$ on $\GK^{\ab}$ is open, hence closed, and contains the dense image of $r$;
 so $\chi_a=0$, i.e.\ $a\in\wp(K)$. (2) For $U=\Gal(\Ksep/L)$, open and normal with fixed field $L$

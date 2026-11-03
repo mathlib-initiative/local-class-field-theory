@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u34-galois-helpers-home
 title: "Upstream readiness (Track C): one home for the Galois-correspondence and layer-bridge helpers"
-status: open
+status: complete
 priority: high
 depends_on:
   - lcft-u11-soft-foundations-layers
@@ -131,3 +131,140 @@ notes: |
   `-- blueprint:` comment to name its current node (review fix 1); a new step 6 keeps module
   docstrings in step with the moves (review info (c)); `blueprint/src/content.tex` is in the commit
   list (info (b)).
+
+  Worker session (lcft-u34, 2026-11-03), on main b47baeb. Work commits 6f20c8b (the moves) and
+  7d441f1 (one folded-in re-anchoring, item 7; revertible on its own). Result: the four helpers
+  are in their new homes under unchanged names, the inline witness and the second
+  `namespace SeparableClosure` block of `Reciprocity.lean` are gone, anchors are updated, and
+  the walk is clean. No new marker of any kind. Soft 6 sites in 3 files (unchanged), strict 0,
+  census 0 = baseline 0, 23 modules scanned. One deviation from the deliverable's wording, forced
+  and measured: the new module needs three Mathlib imports, not one (item 1). Probes are plain
+  files under /tmp/lcft-u34 (never committed), compiled with `lake env lean` and the lakefile
+  options. "Hash" below means `Expr.hash` of a constant's type or value in the kernel
+  environment (`env.checked`, `value? (allowOpaque := true)`, so theorem bodies are included),
+  dumped for all project constants before (b47baeb) and after.
+
+  1. Krull module `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean`, module
+     `LocalClassFieldTheory.FieldTheory.Galois.Infinite` (the UPSTREAM.md §2.6 path). It holds
+     `SeparableClosure.exists_openNormalSubgroup_coe_eq` and `SeparableClosure.fixedField_inf`,
+     moved from `InvariantMap/Basic.lean` (L799-L824 at b47baeb) inside
+     `namespace SeparableClosure`, so both `_root_.` prefixes are gone. Proof text is verbatim,
+     and `(F : Type)` becomes `(F : Type*)`. The module docstring is Mathlib-shaped (UPSTREAM.md
+     §3.3/§3.5): title, summary, Main statements, Implementation notes (the blueprint sentence),
+     Tags. It declares no `instance`, `@[simp]` or `attribute [`. It is wired into the root
+     (between `Foundations.GaloisUnitsMap` and `Foundations.Layers`; the root docstring's
+     chapter-0 bullet names it) and imported by `Foundations/Layers.lean` and
+     `Existence/ArtinSchreier.lean`. In `ArtinSchreier.lean` it replaces
+     `Mathlib.FieldTheory.Galois.Infinite`, which it re-exports.
+     *Deviation: three imports.* The module imports `Mathlib.FieldTheory.Galois.Infinite`,
+     `Mathlib.FieldTheory.IsSepClosed` and `Mathlib.Topology.Algebra.OpenSubgroup`. With
+     `Galois.Infinite` alone, the statements do not elaborate (`Unknown identifier
+     SeparableClosure`, `Unknown identifier OpenSubgroup`). Mathlib's `Galois/Infinite.lean`
+     closure does not contain `SeparableClosure` (it is defined in `FieldTheory/IsSepClosed.lean`
+     L350). `FieldTheory/KrullTopology.lean` imports `Topology.Algebra.OpenSubgroup` privately
+     (a plain `import`, not re-exported; TechDebt Part II, *A private `import` does not
+     re-export*). Drop-one compiles of the module (error lines): without
+     `Galois.Infinite`, 3 (no Krull topology on `Gal(SeparableClosure F/F)`:
+     synthInstanceFailed); without `IsSepClosed`, 9 (`SeparableClosure`); without
+     `OpenSubgroup`, 3 (`OpenNormalSubgroup`, `OpenSubgroup`); with all three, 0 (control). All
+     three were prebuilt (oleans of 2026-10-30), and `find -newer` finds nothing written to
+     /tmp/reshape-proof. All three were already in the import closure of `Foundations.Layers` and
+     `Existence.ArtinSchreier`, so each importer gains only the new module (item 3). Upstream
+     consequence (input for UPSTREAM.md §2.6 / lcft-u44, not acted on): the lemmas fit
+     `Mathlib/FieldTheory/Galois/Infinite.lean` only if that file also imports these two
+     modules, or after a restatement for a general Galois `K/k`, which still needs
+     `OpenSubgroup`.
+     *Statements.* Level parameters `[]` -> `[u_1]`. The type and value instantiated at universe
+     0 hash identically to the b47baeb constants. The four callers (`brauer_split_unramified`,
+     `brauerInv_surjective`, `mem_universalNormSubgroup_iff`,
+     `exists_galoisUnitsMap_fixedField_inf_eq`) changed only by the universe argument: with
+     `.{0}` erased, their values hash as before. Their source is unchanged (the import is
+     enough).
+  2. Inline witness retired: `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`
+     (`Existence/ArtinSchreierSymbol.lean`, the `let U` structure and `hU := rfl`, L145-L149)
+     now reads `obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K L`, and
+     its `hle` reads `hU ▸ SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar K p hL`.
+     The `▸` is syntactic: Mathlib's `Coe (OpenNormalSubgroup G) (Subgroup G)` is
+     `H.toOpenSubgroup.toSubgroup`, so `(U.toOpenSubgroup : Subgroup _)` and
+     `(U : Subgroup _)` are the same term. No `change`, `convert` or `erw`.
+  3. Bridge helpers: `SeparableClosure.coe_layerNorm_quotientUnitsHom` and
+     `SeparableClosure.mem_normImage_unitsRep_iff` move verbatim from `Reciprocity.lean`
+     (L103-L169 at b47baeb) to `Foundations/Layers.lean`, right after
+     `bijective_quotientUnitsHom` (now L425-L491). The second `namespace SeparableClosure`
+     block, with its `open IntermediateField`, `variable` and duplicate `local notation "G_K"`,
+     is deleted. The `end LocalField` / `namespace LocalField` / identical `variable` line that
+     it separated go too: `Reciprocity.lean` now opens `LocalField` three times (L33, L187,
+     L394; UPSTREAM.md §5.4 counted four), and `G_K` is declared only in `Layers.lean` (L46).
+     *Hilbert90.* Before, `Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90`
+     was not in `Layers`' closure (a probe importing `Foundations.Layers`: module absent,
+     `groupCohomology.norm_ofAlgebraAutOnUnits_eq` unknown). So `Layers.lean` now imports it
+     (`public import`, like every other import in the repository). A scratch copy with a
+     plain `import` instead also compiles (only its negative control fails): the statement
+     does not need it.
+     *Closure delta* (transitive closures from the root environment's module data, before and
+     after): the root goes 6807 -> 6808, plus the new module only. Every importer gains only
+     the new module, except `Foundations.Layers` (6731 -> 6737). That is the new module plus
+     Hilbert90's five: `GroupCohomology.FiniteCyclic`, `GroupCohomology.Hilbert90`,
+     `RingTheory.Discriminant`, `RingTheory.IntegralClosure.IntegralRestrict` and
+     `RingTheory.Localization.NormTrace`. All five were already in the closure of every module
+     downstream of `Layers`. The new module's closure (3777) is a subset of `Layers`' and
+     `ArtinSchreier`'s closures.
+     *Unchanged terms.* In the hash dump, every pre-existing `Layers` constant has identical
+     type and value hashes, so no instance path was re-routed by the import. Both moved bridge
+     helpers also hash identically (type and value) across the move.
+  4. Whole hash dump, b47baeb -> HEAD. 938 -> 936 project constants: the two removed are the
+     syntax and macro auxiliaries of the deleted `G_K` notation
+     (`_private.LocalClassFieldTheory.Reciprocity.0.SeparableClosure.termG_K` and its
+     `_aux_..._macroRules_...`). Module changed: exactly the four moved helpers. Type changed:
+     exactly the two generalised lemmas (universe only). Value changed: those two (universe
+     only), their four callers (universe argument only) and
+     `artinSchreierSymbol_apply_eq_one_of_mem_range_norm` (item 2). Everything else is
+     identical. Names are unchanged: no constant was renamed.
+  5. Axioms (`collectAxioms`, plain probe importing the root): [propext, Classical.choice,
+     Quot.sound] for the four moved helpers, the edited
+     `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`, and every project constant that
+     mentions one of them: `brauer_split_unramified`, `brauerInv_surjective`,
+     `mem_universalNormSubgroup_iff`, `exists_galoisUnitsMap_fixedField_inf_eq`,
+     `localReciprocityMap_eq_one_iff`, `abelianizedProj_localReciprocityMap_eq_one_iff`,
+     `artinSchreierSymbol_apply_self`, `containsNormSubgroup_of_index_eq_charP_of_denseRange`.
+     Gate sweep: 936 project decls, 0 sorryAx.
+  6. Blueprint (step 4). `coe_layerNorm_quotientUnitsHom` and `mem_normImage_unitsRep_iff`
+     move from `thm:local-reciprocity-ker` to `thm:layer-coeff-iso`, appended to its `\lean{}`
+     list, and both `-- blueprint:` lines now read `thm:layer-coeff-iso`.
+     `exists_openNormalSubgroup_coe_eq` and `fixedField_inf` were already at
+     `thm:open-subgroup-fixed-field` (lcft-u20); their comment lines travel with the code. *New
+     edge:* retiring the inline witness makes `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`
+     (`thm:artin-schreier-symbol`) use a constant anchored at `thm:open-subgroup-fixed-field`.
+     The walk reported it as the only real pair, "fix: add thm:open-subgroup-fixed-field to the
+     proof \uses of thm:artin-schreier-symbol". That edge is added; the target's closure is
+     {thm:krull-galois, def:galois-group}, so no cycle. Walk (`--deep`; 135 nodes, 434 `\lean{}`
+     names, acyclic, 0 undefined labels), before -> after 7d441f1: reviewer walk same-node
+     579 -> 582, direct 741 -> 740, reachable-only 537 -> 536, unreachable 36 -> 36, unanchored
+     82 -> 82. The 7 unreachable pairs are the same aux-cache artifacts as before, 0 real.
+     Deep walk: the same 10 artifact pairs, 0 real. PASS. `\leanok` 209 and 147 labels
+     unchanged, and no statement prose changed. The 380 `-- blueprint:` lines are unchanged in
+     number; each of the five re-anchored or moved declarations names the node that lists it
+     (checked mechanically). PDF: a scratch copy builds with `latexmk -pdf` (rc 0, 32 pages),
+     with the same warning multiset as main's `content.tex`.
+  7. Folded-in re-anchoring (7d441f1): `SeparableClosure.exists_units_fixedField_eq`,
+     `def:units-rep` -> `thm:units-invariants`, with its `-- blueprint:` line
+     (`Layers.lean` L106). TechDebt Part IV asked for this at the lcft-u20 review: the "one
+     home" entry's update and the `\uses` repair entry's *A better home for (b)*, "Fold it into
+     the next task that edits `content.tex` and `Layers.lean` together: lcft-u34". Its own walk
+     delta, 6f20c8b -> 7d441f1 (item 6's totals include it): same-node 581 -> 582, direct
+     741 -> 740. The hash dump is identical to 6f20c8b's.
+     Revert 7d441f1 alone if the reviewer prefers the task's literal scope.
+  8. Docstrings (step 6). No module docstring of a file the helpers leave or join cites them
+     (`InvariantMap/Basic.lean`, `Reciprocity.lean`, `Foundations/Layers.lean`), so no citation
+     moves. The new module and the root docstring are as in item 1. Declaration docstrings
+     moved verbatim.
+  9. Build: 5169 jobs (+1, the new module), 0 notices on our modules. Gate on 7d441f1, clean
+     tree: `LOCAL-CFT GATE PASS` (about 13 min).
+  Info for later tasks (not acted on):
+  - lcft-u37: the `_root_` declarations go 38 -> 36. `InvariantMap/Basic.lean`'s
+    `SeparableClosure` run is now the single `quotientCohH2UnitsIso_inflationMap`, as UPSTREAM.md
+    §5.3 anticipated.
+  - UPSTREAM.md is lcft-u30's measured snapshot and was not edited. Its §2.3 lists for
+    `Foundations.Layers` (+2), `InvariantMap.Basic` (-2) and `Reciprocity` (-2), the missing
+    entry for the new module, the §2.6 import sentence (item 1) and the §5.4 counts are now
+    stale.
