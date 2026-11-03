@@ -134,21 +134,22 @@ end groupCohomology
 
 namespace LocalField
 
-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-variable (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
-  [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
-
 section ExistsTateTrivialUnitsSubgroup
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [FiniteDimensional K L] in
+variable (K : Type) [Field K] [ValuativeRel K]
+
+variable (L : Type) [Field L] [ValuativeRel L] [Algebra K L] [ValuativeExtension K L] in
 /-- The valuation of `L` restricted to `K` induces the order of the valuation of `K`. -/
 theorem valuation_algebraMap_le_iff (a b : K) :
     valuation L (algebraMap K L a) ≤ valuation L (algebraMap K L b) ↔
       valuation K a ≤ valuation K b := by
   rw [← (valuation L).vle_iff_le, ← (valuation K).vle_iff_le, ValuativeExtension.vle_iff_vle]
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+section ValuationAlgEquiv
+
+variable [TopologicalSpace K] [IsNonarchimedeanLocalField K] (L : Type) [Field L] [ValuativeRel L]
+  [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
+
 /-- A `K`-automorphism of `L` preserves the valuation of every element (relation form). -/
 theorem algEquiv_vle_self (σ : Gal(L/K)) (x : L) : σ x ≤ᵥ x ∧ x ≤ᵥ σ x := by
   have h := valuativeRel_eq_valuativeRelOfFinite K L ‹ValuativeRel L› ‹ValuativeExtension K L›
@@ -156,13 +157,16 @@ theorem algEquiv_vle_self (σ : Gal(L/K)) (x : L) : σ x ≤ᵥ x ∧ x ≤ᵥ �
   rw [vle_valuativeRelOfFinite_iff, vle_valuativeRelOfFinite_iff, Algebra.norm_eq_of_algEquiv]
   exact ⟨vle_rfl, vle_rfl⟩
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- A `K`-automorphism of `L` preserves the valuation: `v(σ x) = v(x)`. -/
 theorem valuation_algEquiv (σ : Gal(L/K)) (x : L) : valuation L (σ x) = valuation L x :=
   le_antisymm ((valuation L).vle_iff_le.1 (algEquiv_vle_self K L σ x).1)
     ((valuation L).vle_iff_le.1 (algEquiv_vle_self K L σ x).2)
 
-variable [IsGalois K L]
+end ValuationAlgEquiv
+
+section NormalBasisLattice
+
+variable (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
 
 /-- The lattice `ϖⁿ M` of `L`, where `M = ⊕_σ 𝒪[K] σ(β)` is spanned by the normal basis
 `IsGalois.normalBasis K L`: the elements whose normal-basis coordinates all lie in `ϖⁿ 𝒪[K]`. -/
@@ -174,13 +178,18 @@ noncomputable def normalBasisLattice (ϖ : K) (n : ℕ) : AddSubgroup L where
   zero_mem' τ := by simp
   neg_mem' {x} hx τ := by simpa using hx τ
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- Membership in the lattice `ϖⁿ M` is a bound on every normal-basis coordinate. -/
 theorem mem_normalBasisLattice_iff (ϖ : K) (n : ℕ) (y : L) :
     y ∈ normalBasisLattice K L ϖ n ↔
       ∀ τ, valuation K ((IsGalois.normalBasis K L).equivFun y τ) ≤ valuation K ϖ ^ n :=
   Iff.rfl
+
+end NormalBasisLattice
+
+section NormalBasisLatticeBound
+
+variable (L : Type) [Field L] [ValuativeRel L] [Algebra K L] [ValuativeExtension K L]
+  [FiniteDimensional K L] [IsGalois K L]
 
 /-- `k` compares the coordinate lattices `ϖⁿ M` with the valuation of `L`. -/
 def NormalBasisLatticeBound (ϖ : K) (k : ℕ) : Prop :=
@@ -189,8 +198,7 @@ def NormalBasisLatticeBound (ϖ : K) (k : ℕ) : Prop :=
     (∀ n (y : L), valuation L y ≤ valuation L (algebraMap K L ϖ) ^ (n + k) →
       y ∈ normalBasisLattice K L ϖ n)
 
-omit [IsGalois K L] [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [FiniteDimensional K L] in
+omit [FiniteDimensional K L] [IsGalois K L] in
 /-- An element of `K` of valuation `< 1` keeps valuation `< 1` in `L`. -/
 theorem valuation_algebraMap_lt_one {ϖ : K} (hϖ1 : valuation K ϖ < 1) :
     valuation L (algebraMap K L ϖ) < 1 := by
@@ -198,6 +206,11 @@ theorem valuation_algebraMap_lt_one {ϖ : K} (hϖ1 : valuation K ϖ < 1) :
     lt_of_not_ge fun h => hϖ1.not_ge (by simpa using (valuation_algebraMap_le_iff K L 1 ϖ).1 h)
   simpa using this
 
+end NormalBasisLatticeBound
+
+variable [TopologicalSpace K] [IsNonarchimedeanLocalField K] (L : Type) [Field L] [ValuativeRel L]
+    [TopologicalSpace L] [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]
+    [FiniteDimensional K L] [IsGalois K L] in
 /-- The coordinate lattices `ϖⁿ M` and the balls of the valuation of `L` are cofinal in each other:
 some `k` satisfies `LocalField.NormalBasisLatticeBound`. The coordinates are traces against the
 trace-dual basis, and the trace does not increase the valuation. -/
@@ -243,9 +256,12 @@ theorem exists_normalBasisLatticeBound (ϖ : K) (hϖ1 : valuation K ϖ < 1) :
       _ ≤ r ^ n * 1 := by gcongr; exact hk₂ _ (le_max_right _ _)
       _ = r ^ n := mul_one _
 
-variable {K L}
+variable {K}
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+section NormalBasisLatticeCoord
+
+variable {L : Type} [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+
 /-- Divisibility by `ϖⁿ` in `𝒪[K]` in terms of the valuation. -/
 theorem integer_pow_dvd_iff (ϖ t : 𝒪[K]) (n : ℕ) :
     ϖ ^ n ∣ t ↔ valuation K (t : K) ≤ valuation K (ϖ : K) ^ n := by
@@ -260,16 +276,12 @@ noncomputable def normalBasisLatticeCoord (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) 
       div_le_one₀ (pow_pos (zero_lt_iff.2 ((valuation K).ne_zero_iff.2 hϖ)) _)]
     exact y.2 τ⟩
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- The value of `LocalField.normalBasisLatticeCoord` in `K`. -/
 theorem coe_normalBasisLatticeCoord (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
     (y : normalBasisLattice K L (ϖ : K) n) (τ : Gal(L/K)) :
     (normalBasisLatticeCoord ϖ hϖ n y τ : K) =
       (IsGalois.normalBasis K L).equivFun y τ / (ϖ : K) ^ n := rfl
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- `LocalField.normalBasisLatticeCoord` is additive. -/
 theorem normalBasisLatticeCoord_add (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
     (y z : normalBasisLattice K L (ϖ : K) n) (τ : Gal(L/K)) :
@@ -278,8 +290,6 @@ theorem normalBasisLatticeCoord_add (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : �
   apply Subtype.ext
   simp [coe_normalBasisLatticeCoord, add_div]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- `ϖᵐ` divides a reduced coordinate of `y ∈ ϖⁿ M` iff that coordinate of `y` lies in
 `ϖᵐ⁺ⁿ 𝒪[K]`. -/
 theorem normalBasisLatticeCoord_dvd_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n m : ℕ)
@@ -291,8 +301,6 @@ theorem normalBasisLatticeCoord_dvd_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n
   rw [integer_pow_dvd_iff, coe_normalBasisLatticeCoord, map_div₀, map_pow, div_le_iff₀ h0,
     pow_add]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- The reduced coordinates of `σ y` are those of `y`, translated by `σ⁻¹`. -/
 theorem normalBasisLatticeCoord_algEquiv (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
     (σ : Gal(L/K)) (y : normalBasisLattice K L (ϖ : K) n)
@@ -302,8 +310,6 @@ theorem normalBasisLatticeCoord_algEquiv (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (
   simp only [coe_normalBasisLatticeCoord]
   rw [← AlgEquiv.smul_def, IsGalois.normalBasis_equivFun_smul]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- The lattices `ϖⁿ M` are `Gal(L/K)`-stable. -/
 theorem algEquiv_mem_normalBasisLattice (ϖ : K) (n : ℕ) (σ : Gal(L/K)) {y : L}
     (hy : y ∈ normalBasisLattice K L ϖ n) : σ y ∈ normalBasisLattice K L ϖ n := by
@@ -311,15 +317,11 @@ theorem algEquiv_mem_normalBasisLattice (ϖ : K) (n : ℕ) (σ : Gal(L/K)) {y : 
   rw [← AlgEquiv.smul_def, IsGalois.normalBasis_equivFun_smul]
   exact hy _
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- The lattices `ϖⁿ M` decrease with `n`. -/
 theorem normalBasisLattice_antitone (ϖ : K) (hϖ : valuation K ϖ ≤ 1) :
     Antitone (normalBasisLattice K L ϖ) := fun _ _ hmn _ hy τ =>
   (hy τ).trans (pow_le_pow_right_of_le_one' hϖ hmn)
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- An element with coordinates in `ϖⁿ 𝒪[K]` lies in `ϖⁿ M`. -/
 theorem symm_mem_normalBasisLattice (ϖ : 𝒪[K]) (n : ℕ) (a : Gal(L/K) → 𝒪[K]) :
     (IsGalois.normalBasis K L).equivFun.symm (fun τ => (ϖ : K) ^ n * a τ) ∈
@@ -328,8 +330,10 @@ theorem symm_mem_normalBasisLattice (ϖ : 𝒪[K]) (n : ℕ) (a : Gal(L/K) → �
   rw [LinearEquiv.apply_symm_apply, map_mul, map_pow]
   exact mul_le_of_le_one_right' (a τ).2
 
-omit [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L] [ValuativeExtension K L]
-    in
+end NormalBasisLatticeCoord
+
+variable [TopologicalSpace K] [IsNonarchimedeanLocalField K] {L : Type} [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L] in
 /-- Completeness of the lattice filtration: a sequence which is Cauchy for the filtration `ϖⁱ⁺ᵐ M`
 converges for it (`𝒪[K]` is `𝓂[K]`-adically complete). -/
 theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m : ℕ) (y : ℕ → L)
@@ -369,20 +373,18 @@ theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m
   rw [heq, map_mul, map_pow, pow_add, mul_comm (_ ^ i)]
   exact mul_le_mul_right hb' _
 
-section Units
+section NormalBasisLatticeBound
 
-variable {ϖ : K} {k : ℕ}
+variable {L : Type} [Field L] [ValuativeRel L] [Algebra K L] [ValuativeExtension K L]
+  [FiniteDimensional K L] [IsGalois K L] {ϖ : K} {k : ℕ}
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+omit [ValuativeExtension K L] in
 /-- Elements of `ϖᵃ M` have valuation at most `v(ϖ)^(a - k)`. -/
 theorem NormalBasisLatticeBound.valuation_le (hk : NormalBasisLatticeBound K L ϖ k) {a : ℕ}
     (ha : k ≤ a) {x : L} (hx : x ∈ normalBasisLattice K L ϖ a) :
     valuation L x ≤ valuation L (algebraMap K L ϖ) ^ (a - k) :=
   hk.1 _ _ (by rwa [Nat.sub_add_cancel ha])
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- Elements of valuation at most `v(ϖ)^m` lie in `ϖᶜ M` for `c + k ≤ m`. -/
 theorem NormalBasisLatticeBound.mem_of_valuation_le (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ ≤ 1) {c m : ℕ} (hcm : c + k ≤ m) {x : L}
@@ -392,8 +394,6 @@ theorem NormalBasisLatticeBound.mem_of_valuation_le (hk : NormalBasisLatticeBoun
     simpa using (valuation_algebraMap_le_iff K L ϖ 1).2 (by simpa using hϖ)
   exact hk.2 _ _ (hx.trans (pow_le_pow_right_of_le_one' hr hcm))
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- `(ϖᵃ M)(ϖᵇ M) 𝒪[L] ⊆ ϖᶜ M` when `c + 3k ≤ a + b`. -/
 theorem NormalBasisLatticeBound.mul_mem (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ ≤ 1) {a b c : ℕ} (ha : k ≤ a) (hb : k ≤ b) (habc : c + 3 * k ≤ a + b)
@@ -407,8 +407,6 @@ theorem NormalBasisLatticeBound.mul_mem (hk : NormalBasisLatticeBound K L ϖ k)
         rw [mul_one]
         exact mul_le_mul' (hk.valuation_le ha hx) (hk.valuation_le hb hy)
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- `(ϖᵃ M) 𝒪[L] ⊆ ϖᶜ M` when `c + 2k ≤ a`. -/
 theorem NormalBasisLatticeBound.mul_mem_of_valuation_le_one
     (hk : NormalBasisLatticeBound K L ϖ k) (hϖ : valuation K ϖ ≤ 1) {a c : ℕ}
@@ -418,8 +416,6 @@ theorem NormalBasisLatticeBound.mul_mem_of_valuation_le_one
   rw [map_mul]
   exact (mul_le_mul_right hz _).trans ((mul_one _).le.trans (hk.valuation_le (by omega) hx))
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- Elements of `ϖᵃ M` have valuation `< 1` for `a > k`. -/
 theorem NormalBasisLatticeBound.valuation_lt_one (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ < 1) {a : ℕ} (ha : k + 1 ≤ a) {x : L}
@@ -427,7 +423,10 @@ theorem NormalBasisLatticeBound.valuation_lt_one (hk : NormalBasisLatticeBound K
   (hk.valuation_le (by omega) hx).trans_lt
     (pow_lt_one₀ zero_le (valuation_algebraMap_lt_one K L hϖ) (by omega))
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+end NormalBasisLatticeBound
+
+variable {L : Type} [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
+    [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsGalois K L] {ϖ : K} {k : ℕ} in
 /-- The lattice filtration is separated: `⋂ₙ ϖⁿ M = 0`. -/
 theorem NormalBasisLatticeBound.eq_zero (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ < 1) {x : L} (hx : ∀ n, x ∈ normalBasisLattice K L ϖ n) : x = 0 := by
@@ -436,14 +435,17 @@ theorem NormalBasisLatticeBound.eq_zero (hk : NormalBasisLatticeBound K L ϖ k)
     (Units.mk0 (valuation L x) ((valuation L).ne_zero_iff.2 h))
   exact (hk.1 n x (hx _)).not_gt (by simpa using hn)
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+section NormalBasisUnits
+
+variable {L : Type} [Field L] [ValuativeRel L] [Algebra K L] [ValuativeExtension K L]
+  [FiniteDimensional K L] [IsGalois K L] {ϖ : K} {k : ℕ}
+
 /-- An element of `L` of valuation `1` is a unit of `𝒪[L]`. -/
 theorem exists_integerUnit_val_eq_of_valuation_eq_one (x : L) (hx : valuation L x = 1) :
     ∃ u : 𝒪[L]ˣ, ((u : 𝒪[L]) : L) = x := by
   let y : 𝒪[L] := ⟨x, by rw [Valuation.mem_integer_iff, hx]⟩
   exact ⟨((Valuation.integer.integers (valuation L)).isUnit_of_one' (x := y) hx).unit, rfl⟩
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- `1 + x` is a unit of `𝒪[L]` when `v(x) < 1`. -/
 theorem exists_integerUnit_coe_eq_one_add (x : L) (hx : valuation L x < 1) :
     ∃ u : 𝒪[L]ˣ, ((u : 𝒪[L]) : L) = 1 + x :=
@@ -453,21 +455,17 @@ theorem exists_integerUnit_coe_eq_one_add (x : L) (hx : valuation L x < 1) :
 def normalBasisUnits (ϖ : K) (n : ℕ) : Set 𝒪[L]ˣ :=
   {u | ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n}
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+omit [ValuativeExtension K L] in
 /-- Membership in `1 + ϖⁿ M` is membership of `u - 1` in the lattice `ϖⁿ M`. -/
 theorem mem_normalBasisUnits {n : ℕ} {u : 𝒪[L]ˣ} :
     u ∈ normalBasisUnits ϖ n ↔ ((u : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L ϖ n :=
   Iff.rfl
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+omit [ValuativeExtension K L] in
 /-- `1 ∈ 1 + ϖⁿ M`. -/
 theorem one_mem_normalBasisUnits (n : ℕ) : (1 : 𝒪[L]ˣ) ∈ normalBasisUnits (L := L) ϖ n := by
   simp [normalBasisUnits, zero_mem]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- Modulo `ϖⁿ⁺¹ M`, multiplication on `1 + ϖⁿ M` is addition of `u - 1` (for `n > 3k`). -/
 theorem NormalBasisLatticeBound.mul_sub_mem (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ ≤ 1) {n : ℕ} (hn : 3 * k + 1 ≤ n) {u w : 𝒪[L]ˣ}
@@ -479,8 +477,6 @@ theorem NormalBasisLatticeBound.mul_sub_mem (hk : NormalBasisLatticeBound K L ϖ
   push_cast
   ring
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- `1 + ϖⁿ M` is closed under multiplication for `n > 3k`. -/
 theorem NormalBasisLatticeBound.mul_mem_normalBasisUnits (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ ≤ 1) {n : ℕ} (hn : 3 * k + 1 ≤ n) {u w : 𝒪[L]ˣ}
@@ -491,14 +487,11 @@ theorem NormalBasisLatticeBound.mul_mem_normalBasisUnits (hk : NormalBasisLattic
   have := add_mem h' (add_mem hu hw)
   simpa [normalBasisUnits] using this
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- `u * u⁻¹ = 1` for a unit of `𝒪[L]`, viewed in `L`. -/
 theorem integerUnit_mul_inv_val (u : 𝒪[L]ˣ) :
     ((u : 𝒪[L]) : L) * (((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L]) : L) = 1 := by
   rw [← Subring.coe_mul, Units.mul_inv, Subring.coe_one]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] in
 /-- `1 + ϖⁿ M` is closed under inversion for `n > 3k`. -/
 theorem NormalBasisLatticeBound.inv_mem_normalBasisUnits (hk : NormalBasisLatticeBound K L ϖ k)
     (hϖ : valuation K ϖ ≤ 1) {n : ℕ} (hn : 3 * k + 1 ≤ n) {u : 𝒪[L]ˣ}
@@ -510,8 +503,7 @@ theorem NormalBasisLatticeBound.inv_mem_normalBasisUnits (hk : NormalBasisLattic
   convert this using 1
   linear_combination (2 - ((u : 𝒪[L]) : L)) * integerUnit_mul_inv_val u
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+omit [ValuativeExtension K L] in
 /-- `1 + ϖⁿ M` is `Gal(L/K)`-stable. -/
 theorem algEquiv_mem_normalBasisUnits (σ : Gal(L/K)) {n : ℕ} {u w : 𝒪[L]ˣ}
     (hu : u ∈ normalBasisUnits ϖ n) (hw : ((w : 𝒪[L]) : L) = σ ((u : 𝒪[L]) : L)) :
@@ -519,7 +511,10 @@ theorem algEquiv_mem_normalBasisUnits (σ : Gal(L/K)) {n : ℕ} {u w : 𝒪[L]ˣ
   have := algEquiv_mem_normalBasisLattice ϖ n σ hu
   rwa [map_sub, map_one, ← hw] at this
 
-omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+end NormalBasisUnits
+
+variable [TopologicalSpace K] [IsNonarchimedeanLocalField K] {L : Type} [Field L] [ValuativeRel L]
+    [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsGalois K L] {k : ℕ} in
 /-- Completeness of the multiplicative filtration `1 + ϖᴺ⁺ⁱ M` (for `N > 3k`). -/
 theorem NormalBasisLatticeBound.exists_normalBasisUnits_limit {ϖ : 𝒪[K]} (hϖ : Irreducible ϖ)
     (hk : NormalBasisLatticeBound K L (ϖ : K) k) {N : ℕ} (hN : 3 * k + 1 ≤ N) (u : ℕ → 𝒪[L]ˣ)
@@ -561,8 +556,10 @@ theorem NormalBasisLatticeBound.exists_normalBasisUnits_limit {ϖ : 𝒪[K]} (h�
   have := hk.inv_mem_normalBasisUnits hϖle (by omega) key
   rwa [mul_inv_rev, inv_inv] at this
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
+section NormalBasisLatticeCoord
+
+variable {L : Type} [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+
 /-- `LocalField.normalBasisLatticeCoord` commutes with subtraction. -/
 theorem normalBasisLatticeCoord_sub (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
     (y z : normalBasisLattice K L (ϖ : K) n) (τ : Gal(L/K)) :
@@ -571,8 +568,6 @@ theorem normalBasisLatticeCoord_sub (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : �
   apply Subtype.ext
   simp [coe_normalBasisLatticeCoord, sub_div]
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- `LocalField.normalBasisLatticeCoord` only depends on the underlying element of `L`. -/
 theorem normalBasisLatticeCoord_congr (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ) {y z : L}
     (h : y = z) (hy : y ∈ normalBasisLattice K L (ϖ : K) n)
@@ -581,8 +576,6 @@ theorem normalBasisLatticeCoord_congr (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n :
   subst h
   rfl
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- Two elements of `ϖⁿ M` have the same reduced coordinates modulo `ϖ` iff their difference has
 coordinates in `ϖⁿ⁺¹ 𝒪[K]`. -/
 theorem mk_normalBasisLatticeCoord_eq_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
@@ -596,8 +589,6 @@ theorem mk_normalBasisLatticeCoord_eq_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) 
   rw [Ideal.Quotient.eq, Ideal.mem_span_singleton, ← normalBasisLatticeCoord_sub, h]
   rfl
 
-omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeRel L] [TopologicalSpace L]
-    [IsNonarchimedeanLocalField L] [ValuativeExtension K L] in
 /-- The reduced coordinates of `y ∈ ϖⁿ M` vanish modulo `ϖ` iff `y ∈ ϖⁿ⁺¹ M`. -/
 theorem mk_normalBasisLatticeCoord_eq_zero_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
     (y : normalBasisLattice K L (ϖ : K) n) (τ : Gal(L/K)) :
@@ -607,9 +598,13 @@ theorem mk_normalBasisLatticeCoord_eq_zero_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) �
   rw [pow_one, add_comm 1 n] at h
   rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton, h]
 
-end Units
+end NormalBasisLatticeCoord
 
 end ExistsTateTrivialUnitsSubgroup
+
+variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+variable (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
+  [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
 
 /-- For `L / K` finite Galois there is an open, finite-index, `Gal(L/K)`-stable subgroup
 `V ≤ 𝒪[L]ˣ` which is Tate-trivial: `Ĥ^q(H, V) = 0` for every subgroup `H ≤ Gal(L/K)` and every
