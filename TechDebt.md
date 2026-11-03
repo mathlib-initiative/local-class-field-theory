@@ -36,32 +36,38 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-03 by the reviewer at the lcft-u35-base-field-unit-api re-review, of
-`e4fa1fb`. At the start of the review `origin/main` was `4229602` (lcft-u44's review), which the
-branch had merged in (`0e34513`), so `origin/main...HEAD` is `4229602..e4fa1fb`: the worker's
-`15e1f24` and `d0f07e5`, the reviewer's ledger commit `8355098`, that merge, and the worker's
-merge notes `e4fa1fb`. The local `main` was already `047c0c0` (lcft-u36 and its review), which the
-branch does not contain (Part III, the lcft-u35 re-review entry, *Merge check*). Since the review
-of `d0f07e5` only `TechDebt.md` and two task files changed: every Lean, blueprint, dashboard,
-annotation, baseline, script and lake file is byte-identical, so no figure of the table moves.
-This header replaces the reviewer's sync at the lcft-u35 review of `d0f07e5`, which that merge had
-united with the one at the lcft-u44 review of `80f138e`; what those reviews record stays in
-Part III. The reviewer re-ran the full gate on `e4fa1fb` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105
-`warning:` lines, 103 in `CFT/` and lake's "mathlib: repository has local changes" twice; `AXIOM
-SWEEP PASS — 948 project decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the
-dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files,
-strict 0, as on `main@4229602`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `e4fa1fb`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
+*Last synced: 2026-11-03 by the reviewer at the lcft-u35-base-field-unit-api revision 2
+re-review, of `aebead6`. At the start of the review `origin/main` and the local `main` were both
+`09304a6` (the orchestrator merge of lcft-u37, after its review's ledger commit `0c8ff5c`), an
+ancestor of HEAD, so `origin/main...HEAD` is `09304a6..aebead6`. Since the re-review of
+`e4fa1fb` the branch has taken the reviewer's ledger commit `82eba2f`, the worker's conflict-free
+merges `c6b7202` (`main@047c0c0`, lcft-u36) and `2fcc428` (`main@09304a6`, lcft-u37), the
+module-docstring fix `afc10a3` and the notes `aebead6`. Against `main`, the Lean, blueprint,
+dashboard, annotation, baseline, script and lake files differ by exactly the reviewed diff of
+`d0f07e5` plus `afc10a3`'s two module-docstring hunks (reviewer diff of diffs, Part III), so no
+figure of the table moves. This header replaces the reviewer's sync at the re-review of
+`e4fa1fb`, and with it the lcft-u44 sync of `80f138e` that `main` still carried (the lcft-u36 and
+lcft-u37 reviews left the mirror alone); what those reviews record stays in Part III. The
+reviewer re-ran the full gate on `aebead6` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:`
+lines, 103 in `CFT/` and lake's "mathlib: repository has local changes" twice; `AXIOM SWEEP PASS
+— 948 project decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard:
+byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files, strict 0,
+as on `main@09304a6`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `aebead6`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
 orphan key, 4 `removable:false` keys covering 5 sites, no strict site, and no soft site in a
 declaration the branch touches. Every row below was re-checked against the regenerated
 `SUMMARY.md`; modules scanned: 23. CFT_clean's ledger is unchanged since the last sync (commit
 `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are the ones mirrored here. Unscanned
-items: the three `_root_` declarations added by lcft-u15, classified by `UPSTREAM.md` §5.3 and
-carried in lcft-u37's notes; the tree's 36 `_root_` declarations (re-counted on `e4fa1fb`; 38 at
-`b47baeb`, the figure `UPSTREAM.md` §5.3 measured); the two lcft-u34 info items (Part III, the
-lcft-u34 entry); `UPSTREAM.md`'s staleness against Part IV (Part III, the lcft-u44 entry); the
-lcft-u35 info items (Part III, the lcft-u35 entry); and the two module-docstring items of the
-merge check (Part III, the lcft-u35 re-review entry).*
+items: the tree's 8 `_root_` declarations (re-counted on `aebead6`; 36 before lcft-u37, 38 at
+`b47baeb`, the figure `UPSTREAM.md` §5.3 measured), which are §5.3's 7 kept singles and
+lcft-u34's `SeparableClosure` single (lcft-u15's `Subrepresentation.coe_toRepresentation_apply`
+is one of the 7, and lcft-u15's other two are in lcft-u37's `namespace Rep` block); the 14
+root-level declarations (13 on `main@09304a6`, lcft-u37's figure, plus this branch's dotted
+`Subgroup.isOpen_of_forall_valuation_sub_one_lt`); the two lcft-u34 info items (Part III, the
+lcft-u34 entry); `UPSTREAM.md`'s staleness against Part IV (Part III, the lcft-u44 entry) and
+against lcft-u37 (Part III, the lcft-u37 entry, *Left as they are*); and the lcft-u35 info items
+(Part III, the lcft-u35 entry). The two module-docstring items of the lcft-u35 re-review's merge
+check are fixed (`afc10a3`; Part III, the lcft-u35 revision 2 entry).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -269,8 +275,10 @@ merged tree of `main@02d66dd`, which the lcft-u16 worker audited first, as it di
 `main@43bcafb`), `f64d7a4` (lcft-u15 revision 3, the merged tree of `main@02d66dd`, which the
 lcft-u15 worker audited first), `170f05b` (lcft-u15 revision 4, the merged tree of
 `main@44e1951`, which the lcft-u15 worker audited first), `048f985` (lcft-u30 revision 1, the
-merged tree of `main@c0ffefc`), `0edab5a` (lcft-u34), `d0f07e5` (lcft-u35) and `e4fa1fb` (lcft-u35
-re-review, the merged tree of `main@4229602`).
+merged tree of `main@c0ffefc`), `0edab5a` (lcft-u34), `d0f07e5` (lcft-u35), `e4fa1fb` (lcft-u35
+re-review, the merged tree of `main@4229602`), `23b44a7` (lcft-u38), `80f138e` (lcft-u44),
+`6812979` and `0eb65c4` (lcft-u36), `f0bd770` (lcft-u37; those five reviews recorded their runs in
+Part III only) and `aebead6` (lcft-u35 revision 2, the merged tree of `main@09304a6`).
 All runs got the same result.
 The most recently retired items (lcft-u15, lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13,
 lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
@@ -1310,7 +1318,13 @@ Comments are stripped before counting (a `sorry` in a `--` line or `/- … -/` b
    backticked name in the docstrings involved.** Check them on the branch and on its merge with
    the current local `main` (`git merge-tree --write-tree main HEAD`). Lean checks no name in a
    docstring, and a rename merges without a conflict against a docstring that still cites the old
-   name (lcft-u36; Part IV, *resolve the names cited in docstrings*).
+   name (lcft-u36; Part IV, *resolve the names cited in docstrings*). **If the diff adds or moves
+   a declaration, the reviewer also re-reads the merged module docstring of every file it adds
+   to or leaves**, for a count ("two lemmas"), an "only" or an "every" that the change
+   falsifies, and for a `## Main …` list that misses a new `def` or still lists a moved one.
+   Measure a counted claim with a probe, not by eye. No name dangles, so the name check passes on
+   such a merge (lcft-u35 re-review; Part II, *A clean merge can falsify a counted claim in a
+   module docstring*).
 4. The reviewer reads CFT_clean's `TechDebt.md` for the technique when a debt resembles one solved
    there, records any *new* debt this contribution introduces (with its reason, in
    `annotations.json` and — if it taught us something — Part II), and appends a dated Part III log
@@ -2954,6 +2968,16 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     mapping the names back in the value (`Expr.replace` on `.const`, all three at once, since
     `_proof_5` is on both sides) and re-hashing: equal to the base value exactly. The unmapped value
     is the control.
+  - *Certify a re-review by a diff of diffs (lcft-u35 revision 2 re-review, `aebead6`).* After a
+    branch merges `main` and edits on, take `git diff <old base> <reviewed head>` and `git diff
+    main HEAD` over the code paths, strip the `index` and `@@` lines of both, and `diff` the two.
+    The residue is what changed since the review. Context lines that `main` changed next to a
+    hunk show up too, so read every residue line. At `aebead6` the residue was `afc10a3`'s two
+    module-docstring hunks, across two merges of `main` that edited the same files. This proves
+    the text unchanged, not the elaboration: a merge can change what surrounds an unchanged hunk
+    (an `open`, a `variable`, an instance moved above it; *Verifying a namespace move*). So grep
+    `main`'s side for such lines (`git diff <old base> main`), and fall back to the hash dump if
+    any is near a hunk.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -3722,6 +3746,13 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
     for a count ("two lemmas"), an "only" or an "every" that the new declarations break, and for a
     `## Main definitions` list that now misses a new `def`. Neither is a dangling name, so the
     name check cannot see it.
+  - *Fixed in lcft-u35 revision 2 (`afc10a3`), re-measured at its re-review (`aebead6`).* The
+    sentence now reads "Three lemmas …", with a gloss for the criterion, and the same probe gives
+    exactly those three (of 30 theorems; the two Prop-valued instances aside).
+    `UnitsCohomology.Basic`'s *Main definitions* lists `LocalField.unitPart`. A count stays
+    fragile: the next lemma without a local field falsifies it again on a clean merge. A list
+    without a number ("These lemmas do not involve local fields: …") does not break that way, so
+    prefer it in new docstrings.
 
 ---
 
@@ -16201,6 +16232,140 @@ site↔key audit holds).
 
 ---
 
+### 2026-11-03 — task lcft-u35-base-field-unit-api, revision 2 (re-review of `aebead6`, after the merges of `main@047c0c0` and `main@09304a6`; verdict approve)
+
+*Placement.* Directly after the lcft-u35 re-review entry, above the lcft-u43 entry, so the three
+lcft-u35 entries stay together. At the start of the review `origin/main` and the local `main`
+were both `09304a6` (lcft-u37 merged, after its review's ledger commit `0c8ff5c`), an ancestor of
+HEAD. No other worktree was in flight: the orchestrator's worktree directory holds only this
+one, and the one open task, lcft-u39, has none. So no hunk of this commit can conflict, and
+`git merge-tree --write-tree main HEAD` is clean (measured just before committing).
+
+**Scope.** `origin/main...HEAD` is `09304a6..aebead6`. New since the re-review of `e4fa1fb`: the
+reviewer's ledger commit `82eba2f`; the worker's merge `c6b7202` (of `main@047c0c0`: lcft-u36 and
+its review), the docstring commit `afc10a3`, the merge `2fcc428` (of `main@09304a6`: lcft-u37 and
+its review) and the notes `aebead6` (`status: complete`). Both merges were conflict-free.
+- *Diff of diffs* (Part II, *Certify a re-review by a diff of diffs*). With the `index` and `@@`
+  lines stripped, `git diff main HEAD` over the Lean, blueprint, script, dashboard and lake files
+  equals the reviewed `git diff 0679619 d0f07e5` plus exactly `afc10a3`'s two hunks. So the code
+  is the code approved at the review of `d0f07e5`, and `afc10a3` is docstring-only. No
+  `README.md` or `UPSTREAM.md` line differs from `main`.
+- *Elaboration context.* lcft-u37's blocks in two of the branch's files (`namespace Rep` and
+  `namespace groupCohomology` in `UnitsCohomology/Basic.lean`, `namespace groupCohomology` in
+  `InvariantMap/Order.lean`) sit before `namespace LocalField`. They hold `def`s and theorems
+  with no `instance` or `@[simp]` attribute. No `open`, `variable` or `namespace` line changed
+  around the branch's hunks (`git diff 0679619 main` on the six files). So every hunk elaborates
+  in the context reviewed at `d0f07e5`; the instance hazard of Part II, *Verifying a namespace
+  move*, does not arise.
+
+**The fix (`afc10a3`), checked.**
+- `Foundations/Basic.lean`, *Implementation notes*: "Three lemmas of the file do not involve local
+  fields", with `Subgroup.isOpen_of_forall_valuation_sub_one_lt` glossed as the re-review
+  proposed. Re-measured with a probe (Part II, *A clean merge can falsify a counted claim in a
+  module docstring*): of the file's 30 theorems (internal names, `eq_*` and `congr_simp`
+  skipped), five have a type without `IsNonarchimedeanLocalField`. They are the three named and
+  the two `instance`s `ValuativeExtension.hasExtension_valuation` and
+  `ValuativeExtension.isScalarTower_integer`, which a sentence about lemmas leaves out. The count
+  is exact.
+- `UnitsCohomology/Basic.lean`, *Main definitions*: a bullet for `LocalField.unitPart`, after
+  `LocalField.uniformizerUnit`. `getModuleIdxFor?` puts the constant in
+  `LocalClassFieldTheory.UnitsCohomology.Basic`.
+- Both passages keep lcft-u36's section shape. No line of the six files exceeds 100 codepoints.
+
+**Gate.** Re-run in full on `aebead6` (`nohup`, 12:08–12:22): `LOCAL-CFT GATE PASS`. 5169 jobs;
+105 `warning:` lines, 103 in `CFT/` and lake's two; census 0 ≤ 0; dashboard fresh, `SUMMARY.md`
+byte-identical, tree clean after the run; aggregator OK; `AXIOM SWEEP PASS — 948 project decls
+scanned, 0 use sorryAx`; anchoring and naming lint OK; 0 own-module notices. `tend-task verify
+tasks`: valid.
+
+**Independent measurements** (scratch `/tmp/lcft-u35-rev3-review`, never committed; `lean --run`
+probes that import the root as the axiom sweep does).
+- *Docstring names* (Part I §3, lcft-u36's rule). The extractor takes identifier-shaped
+  backticked spans whole, and the dotted tokens of longer spans.
+  - The two edited module docstrings: 43 spans, 34 constants, 0 dotted names missing. The other
+    9 are bound variables and notation (`K`, `L`, `f`, `g`, `v_K`, `v_L`, `π`, `ℓ`, `ℓˣ`).
+  - The module docstrings of the six touched files: 104 spans, 75 constants, 0 dotted missing.
+  - All 23 module docstrings: 264 spans, 185 constants, 24 modules, and one dotted non-name, the
+    path `content.tex`. The worker's 254 spans hold the same 185 constants and 24 modules; the
+    extractors differ only in undotted spans.
+  - The declaration docstrings of the six files (lcft-u37's renames landed after the last
+    check): 121 spans, 69 constants, 1 module. The one dotted miss is `b.repr`, a projection of
+    a bound basis (`Foundations/Basic.lean` L563, not on this branch).
+- *Axioms* (`collectAxioms`): `[propext, Classical.choice, Quot.sound]` for the 18 declarations
+  of the re-review of `e4fa1fb` (the seven new, the moved one, the five edited sites,
+  `IsUnramified.unitsAddEquivProd`, `artinSchreierRange_inf_poleSubgroup_succ_le`,
+  `IsUnramified.tateTrivial_integerUnits`, `universalNormSubgroup_eq_bot` and
+  `localReciprocityMap_injective`), each in the module the task notes give.
+- *Walk* (`--deep`): 135 nodes, 441 `\lean{}` names, acyclic, 0 undefined labels, 948 constants.
+  The reviewer walk gives 596/746/547/36/82 (2007) and the deep walk 4258, with 7 and 10
+  aux-cache pairs and 0 real ones: PASS, the figures of `d0f07e5` and `e4fa1fb`. The merged
+  `content.tex` holds lcft-u37's N9/N10 names at `thm:complete-filtration` and this branch's
+  seven `\lean{}` additions.
+- *PDF* (Part I §3; the diff touches `blueprint/src/`): `/tmp` copies of HEAD and of
+  `main@09304a6`, `latexmk -pdf`, rc 0 each, 32 pages, 3 runs, no undefined control sequence or
+  reference. The two warning multisets (digits normalised) are identical.
+- *`_root_` and root-level declarations* (a comment-stripped namespace-stack scan; lcft-u37's
+  review left them to the next sync). `main@09304a6`: 8 and 13, lcft-u37's figures. `aebead6`: 8
+  and 14. The extra root-level declaration is `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, a
+  dotted name of the kind `UPSTREAM.md` §5.2 keeps, as the lcft-u35 re-review entry predicted
+  (*For whichever of lcft-u35 and lcft-u37 lands second*).
+- *The retired watch item* (the mirror's *second line-for-line copy of lcft-94's unit-part
+  block*): still retired on the merged tree. Reviewer grep: `MonoidHom.ofInjective` + `codRestrict`
+  occurs only in `unitPart`, and `Ideal.iInf_pow_eq_bot_of_isLocalRing` only in Krull's lemma.
+  The remaining `ker_addVal` and `IsValuativeTopology.hasBasis_nhds'` hits are other arguments
+  (the valuation sequence's exactness, `exists_higherUnitGroup_le`, the norm's continuity).
+- *Site↔key audit*: as in the mirror header.
+
+**Checks.**
+- Gate: PASS (`aebead6`).
+- Statement faithfulness: PASS. The code is the reviewed code (diff of diffs), elaborated in the
+  reviewed context. The seven new statements and the moved one were verified at the two earlier
+  reviews (type hashes, and the moved statement re-elaborated in its old context).
+- Stack: PASS (n/a). Copying: PASS (n/a; no new content).
+- Genuineness: PASS (18 declarations axiom-clean).
+- Quality: PASS. The two module-docstring defects of the merge check are fixed and measured. The
+  four info items of the lcft-u35 entry stand. One more for the upstream PR, not requested: the
+  criterion's docstring says "a topological group `G`" but assumes only
+  `[SeparatelyContinuousMul G]` (Part IV, the base-field follow-up's *Upstream notes*).
+- Debt ledger: updated and committed (this entry).
+
+**Ledger edits at this re-review.**
+- The mirror header, re-synced at `aebead6`. It takes lcft-u37's `_root_` figure (36 → 8) and the
+  root-level figure (14), and drops the two fixed docstring items from the unscanned list. The
+  open-items audit list gains the runs that the lcft-u38, lcft-u44, lcft-u36 and lcft-u37 reviews
+  recorded in Part III only, and `aebead6`.
+- Part I §3: lcft-u36's docstring rule sharpened in place, as the re-review of `e4fa1fb` planned.
+  It also asks for the re-read of the merged module docstrings when a branch adds or moves
+  declarations, and cites the Part II bullet.
+- Part II: *A clean merge can falsify a counted claim in a module docstring* records the fix and
+  why a count stays fragile; *Certify a re-review by a diff of diffs* is new.
+- Part IV:
+  - *resolve the names cited in docstrings*: the blank line above its heading (owed since the
+    lcft-u36 revision 1 re-review), its **Status** brought up to date, and its **Why** updated for
+    lcft-u35 and lcft-u37;
+  - the owners table, re-checked at `aebead6` (every row stands);
+  - the base-field follow-up: the criterion's hypothesis stated exactly (it said "any topological
+    group"), and its *Upstream notes* updated (the root-level count after lcft-u37, the docstring
+    note above, the `UPSTREAM.md` owner re-check).
+- Not edited: `annotations.json` (no marker moved; the audit holds).
+
+**Lessons** (Part I §3; Part II, both bullets above).
+- *A re-review after merges is a diff of diffs, then a context check.* It shows in one command
+  that nothing but the requested hunks changed. Since a merge can move what surrounds an unchanged
+  hunk, also read `main`'s side for `open`, `variable`, `namespace` and attribute lines.
+- *A count in prose is a standing liability.* The fix is exact today and breaks at the next
+  local-field-free lemma in `Foundations/Basic.lean`; a list without a number would not.
+
+**For the next merge.** `main` is an ancestor of HEAD, so Tend's merge is clean; no in-flight
+head exists to measure. If one appears before the merge, re-run Part I §3's in-flight probe.
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@09304a6`:** strict 0 → 0, soft
+6 → 6, keys 5 → 5. Unscanned: `_root_` declarations 8 → 8; root-level declarations 13 → 14 (the
+criterion). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (the site↔key audit
+holds).
+
+---
+
 ### 2026-11-02 — task lcft-u43-proposals-field-theory (review of `9e3fea5`; verdict approve)
 
 *Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u20,
@@ -18911,7 +19076,7 @@ them. Every entry is a written proposal only: no PR is opened, nothing is pushed
 The entries follow in this order. After them come the repo-internal follow-ups, which change this
 repository only, with their owners:
 
-| repo-internal follow-up (not Mathlib) | owner (`main@0679619`; re-checked at the lcft-u35 re-review, `e4fa1fb`) |
+| repo-internal follow-up (not Mathlib) | owner (`main@0679619`; re-checked at the lcft-u35 revision 2 re-review, `aebead6`) |
 |---|---|
 | *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* | Retired by lcft-u32 (`c64221f`); upstream, M17 |
 | *`Subrepresentation.subquotient_apply_mk`* | Retired by lcft-u13 (`bae8064`); its `subquotientEquivOfSurjective` item is not filed |
@@ -20954,22 +21119,27 @@ each group with its reason.
   - `Foundations/Basic.lean`, at `def:local-field` (option 1 under *Anchoring*):
     `LocalField.exists_sub_one_notMem_maximalIdeal_pow`, after `isAdicComplete_maximalIdeal`; and
     `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, in the root prelude. The criterion is stated
-    for a subgroup of any topological group `G` with a continuous `f : G → R`, `f 1 = 1` (`R` with
-    a valuative topology), not for `Kˣ` only: its second user opens a subgroup of `𝒪[L]ˣ`. This is
-    a measured deviation, and the `Kˣ` statement is its instance at `f = Units.val`.
+    for a subgroup of any group `G` with `[SeparatelyContinuousMul G]` and a continuous
+    `f : G → R`, `f 1 = 1` (`R` with a valuative topology), not for `Kˣ` only: its second user
+    opens a subgroup of `𝒪[L]ˣ`. This is a measured deviation, and the `Kˣ` statement is its
+    instance at `f = Units.val`.
   - All six sites are retired, and no inline copy is left anywhere in the tree (reviewer grep).
   - *Not taken:* the uniformiser as a parameter. Re-defining the additive `def`
     `IsUnramified.unitsRetraction` through `unitPart` changes its value, so it is not proof-only.
     At the five base-field sites, all at `π = uniformizerUnit K`, the parameter would only add
     arguments.
   - *Upstream notes (input for the next refresh of `UPSTREAM.md` and of Part IV, not acted on;
-    lcft-u44 is complete, and no open task owns `UPSTREAM.md`, re-checked at the re-review of
-    `e4fa1fb`).* §2.3's lists of
+    lcft-u44 is complete, and no open task owns `UPSTREAM.md`, re-checked at the revision 2
+    re-review, `aebead6`: the one open task, lcft-u39, does not).* §2.3's lists of
     `Foundations.Basic` (+2), `UnitsCohomology.Basic` (+6) and `Existence.ArtinSchreierCounting`
-    (−1) and §5.2's root-level count (13 → 14, reviewer-reproduced) are now stale. Upstream,
+    (−1) and §5.2's root-level count are now stale. The count is 13 on `main@09304a6` (after
+    lcft-u37) and 14 with this branch (reviewer-reproduced at `aebead6`). Upstream,
     `unitPart` should take the uniformiser as a parameter (ours depends on the chosen
     `uniformizerUnit K`), and the criterion should write `𝓝` and close with `hH`, not
-    `fun g hg => hH g hg` (both measured to compile; Part III, the lcft-u35 entry).
+    `fun g hg => hH g hg` (both measured to compile; Part III, the lcft-u35 entry). Its docstring
+    should also not say "a topological group `G`": it assumes only `[SeparatelyContinuousMul G]`,
+    the class of Mathlib's `Subgroup.isOpen_of_mem_nhds` (Part III, the lcft-u35 revision 2
+    entry).
 
 ### Repo-internal follow-up: repair the pre-existing `\uses` edges *(lcft-96)*
 
@@ -21100,6 +21270,7 @@ each group with its reason.
     `IsUnramified.unitsFiltrationGradedSuccHom_apply`, is listed at `thm:units-filtration-graded`
     (Part II, *The committed walk*). Other tasks since lcft-u20 were not re-counted.
   - *The artifact pairs* owe no edge.
+
 ### Repo-internal follow-up: resolve the names cited in docstrings *(lcft-u36)*
 
 - **Change.** Add a gate step: a Lean probe, run with `lake env lean --run`, that imports the root.
@@ -21128,16 +21299,19 @@ each group with its reason.
     no longer exist. The lcft-u38 review predicted it, and only a reviewer probe caught it.
   - In revision 1 the worker's re-run of the probe found a third: the bare `layerCohH1` in the
     slash shorthand `ClassFieldTheory.layerCohH2`/`layerCohH1` of `Foundations.Layers`.
-  - lcft-u34's moves touched no cited name. lcft-u35 moves, and lcft-u37 may rename, more names.
+  - lcft-u34's moves touched no cited name, and neither did lcft-u35's move or lcft-u37's
+    renames. At the lcft-u35 revision 2 re-review (`aebead6`) the 23 module docstrings cite no
+    missing dotted name (the path `content.tex` aside). What the clean merge of lcft-u35 with
+    lcft-u36 broke was a counted claim, which this step cannot see (Part II, *A clean merge can
+    falsify a counted claim in a module docstring*).
 - **Retires here.** The manual name check that Part I §3 now asks of the reviewer.
 - **Status.** Not filed. Changing the gate is an operator decision, and the gate script is outside
   the reviewer's write scope, so this needs an infrastructure task. The owners table under
-  *Index* (lcft-u44) has no row for this follow-up yet. That table is not on this branch's merge
-  base, so the branch cannot add the row without a conflict. The next edit of Part IV adds the
-  row `*resolve the names cited in docstrings*` with the owner "Not filed: changing the gate is an
-  operator decision". It also adds the blank line above this heading. The revision 1 re-review
-  left that line out on purpose: a block that starts with a blank line slides onto `main`'s
-  `### Not proposed` hunk and conflicts (Part III, the lcft-u36 revision 1 entry).
+  *Index* (lcft-u44) has its row, "Not filed: changing the gate is an operator decision" (added
+  at the lcft-u35 re-review, `82eba2f`), and the blank line above this heading is in place (the
+  lcft-u35 revision 2 re-review). The lcft-u36 revision 1 re-review had left both out on
+  purpose: the table was not on its merge base, and a block that starts with a blank line slides
+  onto `main`'s `### Not proposed` hunk and conflicts (Part III, the lcft-u36 revision 1 entry).
 
 ### Not proposed
 
