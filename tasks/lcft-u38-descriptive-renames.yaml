@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u38-descriptive-renames
 title: "Upstream readiness (Track C): rename the two lemmas whose names cite unramifiedOfDegree"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-u20-blueprint-uses-repair
@@ -137,3 +137,86 @@ notes: |
   Re-checked by lcft-u30 revision 1 on main c0ffefc: `InvariantMap/Basic.lean` is unchanged since
   44e1951, and so are the two lemmas' lines, call sites and `\lean{}` entries (P3 now counts 32
   `IsUnramified.*` lemmas, above). Soft at c0ffefc: 6 sites under 5 keys, none in this file.
+
+  Worker session (lcft-u38, 2026-11-03), on main b47baeb; work commit 78bf636 (Lean and
+  blueprint), then this task file. DONE: the two lemmas renamed with unchanged statements and
+  proofs; every call site, both `\lean{}` entries and both citing docstrings updated; no
+  deprecated alias, no new declaration, no new marker. Census 0 = baseline 0; strict 0; soft 6
+  in 3 files (unchanged); `dashboard/SUMMARY.md`, `dashboard/annotations.json` and
+  `scripts/.sorry-baseline` byte-identical (regenerated, nothing to commit).
+
+  What changed (`git diff b47baeb 78bf636`: 2 files, +11/-10):
+  - `InvariantMap/Basic.lean`, inside `namespace LocalField` (so the full names are the
+    targets): L53 `theorem galoisUnitsMap_unramifiedOfDegree_eq_zero` ->
+    `theorem IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`; L262
+    `theorem range_inf_unramifiedOfDegree_eq` ->
+    `theorem IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` (97 columns). Their docstrings,
+    `omit … in` and `-- blueprint:` lines are untouched.
+  - Call sites, all in the same file as measured: L278 (in the second lemma) and L895
+    (`exists_galoisUnitsMap_fixedField_inf_eq`) use dot notation on the local hypothesis,
+    `hM.galoisUnitsMap_eq_zero_of_finrank_eq hdeg hN y` and
+    `(hMu.range_galoisUnitsMap_eq_of_finrank_eq hdeg hN).ge ⟨y, rfl⟩`. L509
+    (`range_galoisUnitsMap_unramifiedCompositum`) passes a compound term as `hM`, so it keeps
+    the application form, `refine IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq (…) (…) ?_`,
+    with arguments in the original order.
+  - Docstrings citing the second name, re-wrapped to 100 columns: `invOfRangeEq` (L397-L398;
+    one line more, so every later line of the file moves down by 1) and
+    `range_galoisUnitsMap_unramifiedCompositum` (L485-L486; still two lines). The module
+    docstring cites neither name (lcft-u36 has not landed).
+  - `blueprint/src/content.tex`: `\lean{}` of `thm:unramified-res-zero` (L1350) and the first
+    entry of `thm:unramified-split` (L1364). No prose and no `\uses` changed.
+  - Name check: both targets kept as filed, and neither contains `inf`. For the first I
+    considered `…_apply_eq_zero_of_finrank_eq` (the conclusion is
+    `(galoisUnitsMap K L M N 2).hom y = 0`) and kept the filed name. `∀ y, f y = 0` says
+    `f = 0`, and the project's names for statements about `(galoisUnitsMap …).hom` omit
+    `hom`/`apply` (`invUnramified_galoisUnitsMap`, `groupCohomology.injective_galoisUnitsMap_two`).
+    The project now has 34 `IsUnramified.*` declarations (32 before).
+
+  Measured (scratch probes under /tmp/lcft-u38, never committed). The probe is a plain file
+  importing the root, run with `lean` and the lakefile options under `lake env printenv
+  LEAN_PATH`: once on b47baeb before the edit, once on 78bf636 after it.
+  - Constants of `LocalClassFieldTheory.InvariantMap.Basic`: 76 before and 76 after (the module
+    header's list and an environment scan agree). The sorted lists differ by exactly the two
+    renames (2 lines out, 2 in). With the old-to-new map applied to the before list, the lists
+    are identical.
+  - Per constant: structural hashes of the kernel type and value (theorem bodies included),
+    after replacing the two constants by their new names. 76 rows, identical before and after,
+    so no statement or proof term of the module changed beyond the two names.
+  - `#check @` of the two lemmas, with the default options and with `pp.all true`: identical
+    before and after up to the names. This also covers binder names and binder info, which
+    `Expr.hash` ignores (checked in a scratch `#eval`).
+  - Users (project constants whose kernel type or value mentions the lemma), before and after:
+    1 for the first (the second lemma); 2 for the second
+    (`range_galoisUnitsMap_unramifiedCompositum`, `exists_galoisUnitsMap_fixedField_inf_eq`).
+    `#print axioms` on the two lemmas and on the three users gives
+    `[propext, Classical.choice, Quot.sound]`, before and after. After the edit the old names
+    are absent from the environment, and a probe `example` closes both statements by dot
+    notation, `hM.galoisUnitsMap_eq_zero_of_finrank_eq hdeg hN y` and
+    `hM.range_galoisUnitsMap_eq_of_finrank_eq hdeg hN`.
+  - lcft-u20's walk (`python3 scripts/blueprint_uses_walk.py --deep --dump`), before and after:
+    the report and the sorted dump (7371 lines) are identical up to the two names. Counts: 135
+    nodes, 434 `\lean{}` names, 938 project constants; reviewer walk 1975 edges, unreachable
+    pairs all aux-cache artifacts. Result: BLUEPRINT USES WALK PASS. No `\uses` edge is needed,
+    because no declaration uses a project constant it did not use before.
+  - `lake build` green (5168 jobs). It rebuilt InvariantMap.Basic, Compatibility,
+    FormationModule, Reciprocity and the root, with 0 warnings on own modules. No line of the
+    Lean file exceeds 100 codepoints. The diff adds no `set_option`, `erw`, `change`, `convert`
+    or reducibility seam.
+  - Gate on 78bf636 with a clean tree (`nohup bash scripts/local-cft-gate.sh`): LOCAL-CFT GATE
+    PASS, exit 0. Build green (5168 jobs); census 0 <= baseline 0; dashboard fresh; aggregator
+    OK; AXIOM SWEEP PASS (938 project decls, 0 use sorryAx); anchoring OK; naming lint OK;
+    0 own-module linter notices. This task file is the only later change, and no gate step
+    reads it.
+
+  Left for the reviewer (not in this task's file list):
+  - `UPSTREAM.md` is the lcft-u30 audit, measured at c0ffefc, and keeps the old names as its
+    record: §2.3 L555-L556, §2.4 L729, §3.4 L967-L969 (which already gives the new names "after
+    lcft-u38"), §4.3 N7, N8 and N12, and §9 P8. P8's owner cell could now read
+    "lcft-u38 (done)", as P1-P3's do; R11's "(5 after lcft-u38)" now holds.
+  - `TechDebt.md` (the ledger) and the historical notes of lcft-56, lcft-57, lcft-93 and
+    lcft-u30 also keep the old names.
+  - lcft-u36 (open): its module docstring for InvariantMap.Basic should cite the new names,
+    which UPSTREAM.md §3.4 lists.
+  - In-flight overlap checked on 2026-11-03: lcft-u34's branch (7d441f1) edits
+    `InvariantMap/Basic.lean` L796-L828 and five other `\lean{}`/`\uses` blocks of
+    `content.tex`. Its hunks are not adjacent to these.
