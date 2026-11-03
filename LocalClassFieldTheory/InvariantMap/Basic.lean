@@ -83,7 +83,7 @@ omit [IsGalois K L] in
 /-- **Unramified classes of degree `n` die in `L`.** Let `n = [L : K]`, `M = Kₙ` unramified of
 degree `n` and `N = LM`. Then `map_{M/K → N/L}(y) = 0` for every `y ∈ H²(Gal(M/K), Mˣ)`. -/
 -- blueprint: thm:unramified-res-zero
-theorem galoisUnitsMap_unramifiedOfDegree_eq_zero (hM : IsUnramified K M)
+theorem IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq (hM : IsUnramified K M)
     (hdeg : finrank K M = finrank K L)
     (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
       ⊤)
@@ -292,7 +292,7 @@ theorem _root_.groupCohomology.range_galoisUnitsMap_two_eq_ker (k F E : Type)
 of degree `n` and `N = LM` (finite Galois over `K`). Inside `H²(Gal(N/K), Nˣ)` the images of the
 (injective) inflations from `H²(Gal(M/K), Mˣ)` and from `H²(Gal(L/K), Lˣ)` coincide. -/
 -- blueprint: thm:unramified-split
-theorem range_inf_unramifiedOfDegree_eq [FiniteDimensional K N] [IsGalois K N]
+theorem IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq [FiniteDimensional K N] [IsGalois K N]
     (hM : IsUnramified K M) (hdeg : finrank K M = finrank K L)
     (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
       ⊤) :
@@ -308,7 +308,7 @@ theorem range_inf_unramifiedOfDegree_eq [FiniteDimensional K N] [IsGalois K N]
     rintro _ ⟨y, rfl⟩
     rw [LinearMap.mem_ker, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
       groupCohomology.galoisUnitsMap_comp]
-    exact galoisUnitsMap_unramifiedOfDegree_eq_zero hM hdeg hN y
+    exact hM.galoisUnitsMap_eq_zero_of_finrank_eq hdeg hN y
   -- orders: `|infl(H²(M/K))| = [M : K] = [L : K]` and `|infl(H²(L/K))|` divides `[L : K]`
   have hn : finrank K L ≠ 0 := finrank_pos.ne'
   have hcardL : Nat.card (LinearMap.range (groupCohomology.galoisUnitsMap K K L N 2).hom) =
@@ -427,7 +427,8 @@ theorem isUnramified_unramifiedOfDegree_of_isAlgClosed (Ω : Type) [Field Ω] [A
 variable {K} in
 /-- The composite `inv_{M/K} ∘ infl_{M → N}⁻¹ ∘ infl_{L → N} : H²(Gal(L/K), Lˣ) ≃+ (1/[L:K])ℤ/ℤ`
 for an unramified `M / K` of degree `[L : K]` and a finite Galois `N ⊇ L, M` in which the two
-(injective) inflations have the same image (`LocalField.range_inf_unramifiedOfDegree_eq`). -/
+(injective) inflations have the same image
+(`LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`). -/
 -- blueprint: def:inv
 noncomputable def invOfRangeEq (L : Type) [Field L] [Algebra K L]
     [IsGalois K L] {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M]
@@ -514,8 +515,8 @@ instance isGalois [IsGalois K L] : IsGalois K (unramifiedCompositum K L) := by
 end unramifiedCompositum
 
 /-- `L Kₙ` splits `H²(Gal(L/K), Lˣ)`: the inflations from `Kₙ` and from `L` have the same image
-(`LocalField.range_inf_unramifiedOfDegree_eq`, for the local-field structures extended from
-`K`). -/
+(`LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`, for the local-field structures
+extended from `K`). -/
 -- blueprint: def:inv
 theorem range_galoisUnitsMap_unramifiedCompositum (L : Type) [Field L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] :
@@ -538,7 +539,7 @@ theorem range_galoisUnitsMap_unramifiedCompositum (L : Type) [Field L] [Algebra 
   let := ValuativeRel.topologicalSpace (unramifiedCompositum K L)
   have := isNonarchimedeanLocalField_of_finite L (unramifiedCompositum K L)
   have := valuativeExtension_valuativeRelOfFinite L (unramifiedCompositum K L)
-  refine range_inf_unramifiedOfDegree_eq
+  refine IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq
     (isUnramified_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne')
     (finrank_unramifiedOfDegree_of_isAlgClosed K _ finrank_pos.ne') ?_
   exact IntermediateField.sup_fieldRange_eq_top _ _ _
@@ -925,7 +926,7 @@ theorem exists_galoisUnitsMap_fixedField_inf_eq (U V : OpenNormalSubgroup Gal(Se
     have hM' : N.val.comp (IsScalarTower.toAlgHom K M N) = M.val := rfl
     rw [hL, hM', IntermediateField.fieldRange_val, IntermediateField.fieldRange_val]
     exact (SeparableClosure.fixedField_inf K U.toOpenSubgroup V.toOpenSubgroup).symm
-  exact (range_inf_unramifiedOfDegree_eq hMu hdeg hN).ge ⟨y, rfl⟩
+  exact (hMu.range_galoisUnitsMap_eq_of_finrank_eq hdeg hN).ge ⟨y, rfl⟩
 
 /-- **Splitting on the layers** (colimit-system form): for open normal `U, V ⊴ G_K` with
 `F_V = Kₙ`, `n = [F_U : K]`, every class of `H²(G_K/U, C_K^U)` has the same inflation to the
