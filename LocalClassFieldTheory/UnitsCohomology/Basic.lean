@@ -67,6 +67,81 @@ extension
 
 open CategoryTheory ValuativeRel Module
 
+namespace Rep
+
+/-- The underlying additive group of `Rep.ofAlgebraAut R S` is `S` (the identity map; compare
+Mathlib's `Rep.toAdditive` for `Rep.ofMulDistribMulAction`). -/
+-- blueprint: thm:units-filtration-graded
+def ofAlgebraAutAddEquiv (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] :
+    Rep.ofAlgebraAut R S ≃+ S :=
+  AddEquiv.refl _
+
+/-- `S ≃ₐ[R] S` acts on `Rep.ofAlgebraAut R S` by evaluation. -/
+-- blueprint: thm:units-filtration-graded
+theorem ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm (R S : Type*) [CommRing R]
+    [CommRing S] [Algebra R S] (g : S ≃ₐ[R] S) (x : S) :
+    (Rep.ofAlgebraAut R S).ρ g ((Rep.ofAlgebraAutAddEquiv R S).symm x) =
+      (Rep.ofAlgebraAutAddEquiv R S).symm (g x) :=
+  rfl
+
+end Rep
+
+namespace groupCohomology
+
+/-- **Tate-triviality from a complete filtration.** Let `G` be finite and `M` a `G`-module with a
+decreasing filtration `F` by subrepresentations, `F 0 = ⊤`, which is separated and complete. If
+every graded piece `Fᵢ / Fᵢ₊₁` is Tate-trivial, then so is `M`: for each subgroup `H` the filtration
+restricts to `H`, so `Hⁿ(H, M) = 0` for `n ≥ 1` by
+`groupCohomology.isZero_of_isComplete_filtration`, and the vanishing criterion
+`groupCohomology.tateTrivial_of_groupCohomology_vanishing` concludes. -/
+-- blueprint: thm:exists-tateTrivial-units-subgroup
+theorem tateTrivial_of_isComplete_filtration {G : Type} [Group G]
+    [Finite G] (M : Rep ℤ G)
+    (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
+    (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
+    (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
+      ∃ x : M, ∀ i, f i - x ∈ F i)
+    (hgr : ∀ i, groupCohomology.TateTrivial ((F i).subquotientRep (F (i + 1)))) :
+    groupCohomology.TateTrivial M := by
+  refine groupCohomology.tateTrivial_of_groupCohomology_vanishing M fun H n hn => ?_
+  let FH : ℕ → Subrepresentation (Rep.res H.subtype M).ρ := fun i =>
+    ⟨(F i).toSubmodule, fun h _ hv => (F i).apply_mem_toSubmodule h hv⟩
+  have : NeZero n := ⟨hn.ne'⟩
+  refine groupCohomology.isZero_of_isComplete_filtration (Rep.res H.subtype M) FH ?_ ?_ hsep
+    hcomplete n hn fun i => ?_
+  · exact Subrepresentation.toSubmodule_injective
+      ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)
+  · intro i j hij
+    exact hF hij
+  · have := hgr i H n
+    exact this.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ n).symm
+
+/-- If `A` is Tate-trivial and `f : H →* G` is injective, then `Hⁿ(H, A) = 0` for `n ≥ 1`
+(`H ≅ f(H)` is a subgroup of `G`). -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem TateTrivial.isZero_groupCohomology_res {G : Type} [Group G]
+    [Finite G] {A : Rep ℤ G} (hA : groupCohomology.TateTrivial A) {H : Type} [Group H]
+    (f : H →* G) (hf : Function.Injective f) (n : ℕ) (hn : 0 < n) :
+    Limits.IsZero (groupCohomology (Rep.res f A) n) := by
+  have : NeZero n := ⟨hn.ne'⟩
+  have h := (hA f.range n).of_iso
+    (TateCohomology.tateCohomologyIsoGroupCohomology (Rep.res f.range.subtype A) n).symm
+  exact h.of_iso (groupCohomology.mapIso (MonoidHom.ofInjective hf) (LinearEquiv.refl ℤ _)
+    (fun _ => rfl) n)
+
+/-- Tate-triviality is transported along an injective group homomorphism `f : G →* G'` and an
+isomorphism `A ≅ f^* B`: if `B` is Tate-trivial, so is `A`. -/
+-- blueprint: thm:units-cohomologically-trivial
+theorem TateTrivial.of_iso_res {G G' : Type} [Group G] [Finite G]
+    [Group G'] [Finite G'] {B : Rep ℤ G'} (hB : groupCohomology.TateTrivial B) (f : G →* G')
+    (hf : Function.Injective f) {A : Rep ℤ G} (e : A ≅ Rep.res f B) :
+    groupCohomology.TateTrivial A :=
+  groupCohomology.tateTrivial_of_groupCohomology_vanishing A fun H n hn =>
+    (hB.isZero_groupCohomology_res (f.comp H.subtype) (hf.comp Subtype.val_injective) n hn).of_iso
+      ((groupCohomology.functor ℤ H n).mapIso ((Rep.resFunctor H.subtype).mapIso e))
+
+end groupCohomology
+
 namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -556,21 +631,6 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccHom (h : IsUnramified K 
     rw [hxy, eq_add_of_sub_eq ha, eq_add_of_sub_eq hb]
     ring).toIntLinearMap
 
-/-- The underlying additive group of `Rep.ofAlgebraAut R S` is `S` (the identity map; compare
-Mathlib's `Rep.toAdditive` for `Rep.ofMulDistribMulAction`). -/
--- blueprint: thm:units-filtration-graded
-def _root_.Rep.ofAlgebraAutAddEquiv (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] :
-    Rep.ofAlgebraAut R S ≃+ S :=
-  AddEquiv.refl _
-
-/-- `S ≃ₐ[R] S` acts on `Rep.ofAlgebraAut R S` by evaluation. -/
--- blueprint: thm:units-filtration-graded
-theorem _root_.Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm (R S : Type*) [CommRing R]
-    [CommRing S] [Algebra R S] (g : S ≃ₐ[R] S) (x : S) :
-    (Rep.ofAlgebraAut R S).ρ g ((Rep.ofAlgebraAutAddEquiv R S).symm x) =
-      (Rep.ofAlgebraAutAddEquiv R S).symm (g x) :=
-  rfl
-
 /-- `LocalField.IsUnramified.unitsFiltrationGradedSuccHom` is `1 + πⁱ a ↦ ā`
 (`LocalField.IsUnramified.unitsFiltrationGradedSuccFun`). The coercion is taken along the
 submodule's own `ℤ`-module structure `Submodule.module`, through which
@@ -680,58 +740,6 @@ theorem exists_forall_sub_mem_unitsFiltration (f : ℕ → Additive 𝒪[L]ˣ)
   refine ⟨Additive.ofMul hxu.unit, fun i => (key _ _ _).2 ?_⟩
   rw [toMul_ofMul, IsUnit.unit_spec, ← Ideal.smodEq_pow_smul_top_iff]
   exact hx i
-
-/-- **Tate-triviality from a complete filtration.** Let `G` be finite and `M` a `G`-module with a
-decreasing filtration `F` by subrepresentations, `F 0 = ⊤`, which is separated and complete. If
-every graded piece `Fᵢ / Fᵢ₊₁` is Tate-trivial, then so is `M`: for each subgroup `H` the filtration
-restricts to `H`, so `Hⁿ(H, M) = 0` for `n ≥ 1` by
-`groupCohomology.isZero_of_isComplete_filtration`, and the vanishing criterion
-`groupCohomology.tateTrivial_of_groupCohomology_vanishing` concludes. -/
--- blueprint: thm:exists-tateTrivial-units-subgroup
-theorem _root_.groupCohomology.tateTrivial_of_isComplete_filtration {G : Type} [Group G]
-    [Finite G] (M : Rep ℤ G)
-    (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
-    (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
-    (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
-      ∃ x : M, ∀ i, f i - x ∈ F i)
-    (hgr : ∀ i, groupCohomology.TateTrivial ((F i).subquotientRep (F (i + 1)))) :
-    groupCohomology.TateTrivial M := by
-  refine groupCohomology.tateTrivial_of_groupCohomology_vanishing M fun H n hn => ?_
-  let FH : ℕ → Subrepresentation (Rep.res H.subtype M).ρ := fun i =>
-    ⟨(F i).toSubmodule, fun h _ hv => (F i).apply_mem_toSubmodule h hv⟩
-  have : NeZero n := ⟨hn.ne'⟩
-  refine groupCohomology.isZero_of_isComplete_filtration (Rep.res H.subtype M) FH ?_ ?_ hsep
-    hcomplete n hn fun i => ?_
-  · exact Subrepresentation.toSubmodule_injective
-      ((congrArg Subrepresentation.toSubmodule hF0).trans rfl)
-  · intro i j hij
-    exact hF hij
-  · have := hgr i H n
-    exact this.of_iso (TateCohomology.tateCohomologyIsoGroupCohomology _ n).symm
-
-/-- If `A` is Tate-trivial and `f : H →* G` is injective, then `Hⁿ(H, A) = 0` for `n ≥ 1`
-(`H ≅ f(H)` is a subgroup of `G`). -/
--- blueprint: thm:units-cohomologically-trivial
-theorem _root_.groupCohomology.TateTrivial.isZero_groupCohomology_res {G : Type} [Group G]
-    [Finite G] {A : Rep ℤ G} (hA : groupCohomology.TateTrivial A) {H : Type} [Group H]
-    (f : H →* G) (hf : Function.Injective f) (n : ℕ) (hn : 0 < n) :
-    Limits.IsZero (groupCohomology (Rep.res f A) n) := by
-  have : NeZero n := ⟨hn.ne'⟩
-  have h := (hA f.range n).of_iso
-    (TateCohomology.tateCohomologyIsoGroupCohomology (Rep.res f.range.subtype A) n).symm
-  exact h.of_iso (groupCohomology.mapIso (MonoidHom.ofInjective hf) (LinearEquiv.refl ℤ _)
-    (fun _ => rfl) n)
-
-/-- Tate-triviality is transported along an injective group homomorphism `f : G →* G'` and an
-isomorphism `A ≅ f^* B`: if `B` is Tate-trivial, so is `A`. -/
--- blueprint: thm:units-cohomologically-trivial
-theorem _root_.groupCohomology.TateTrivial.of_iso_res {G G' : Type} [Group G] [Finite G]
-    [Group G'] [Finite G'] {B : Rep ℤ G'} (hB : groupCohomology.TateTrivial B) (f : G →* G')
-    (hf : Function.Injective f) {A : Rep ℤ G} (e : A ≅ Rep.res f B) :
-    groupCohomology.TateTrivial A :=
-  groupCohomology.tateTrivial_of_groupCohomology_vanishing A fun H n hn =>
-    (hB.isZero_groupCohomology_res (f.comp H.subtype) (hf.comp Subtype.val_injective) n hn).of_iso
-      ((groupCohomology.functor ℤ H n).mapIso ((Rep.resFunctor H.subtype).mapIso e))
 
 /-- **Units are cohomologically trivial**: for `L / K` finite unramified, `𝒪[L]ˣ` is
 Tate-trivial, i.e. `Ĥ^q(H, 𝒪[L]ˣ) = 0` for every subgroup `H ≤ Gal(L/K)` and every `q ∈ ℤ`. -/

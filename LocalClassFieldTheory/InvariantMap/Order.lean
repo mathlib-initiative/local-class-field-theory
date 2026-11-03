@@ -64,6 +64,74 @@ theorem exists_pow_mul_le_one {Γ : Type*} [LinearOrderedCommGroupWithZero Γ] [
     _ ≤ γ * γ⁻¹ := mul_le_mul_right (by simpa using hk.le) γ
     _ = 1 := mul_inv_cancel₀ hγ
 
+namespace groupCohomology
+
+/-- A finite `G`-module (`G` finite cyclic) has finite `Ĥ⁰` and `Ĥ⁻¹`: both are subquotients of
+the module, of positive order `herbrandIndex`. -/
+-- blueprint: thm:herbrand-units
+theorem herbrandGDefined_of_finite {G : Type} [CommGroup G] [Finite G]
+    (A : Rep ℤ G) [Finite A.V] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
+    groupCohomology.HerbrandGDefined A := by
+  have hpos : ∀ f g : A.V →+ A.V, groupCohomology.herbrandIndex f g ≠ 0 := fun _ _ =>
+    Nat.card_pos.ne'
+  refine ⟨Nat.finite_of_card_ne_zero ?_, Nat.finite_of_card_ne_zero ?_⟩
+  · rw [groupCohomology.natCard_tateCohomology_zero_eq A σ hσ]
+    exact hpos _ _
+  · rw [groupCohomology.natCard_tateCohomology_negOne_eq A σ hσ]
+    exact hpos _ _
+
+/-- A Tate-trivial `G`-module (`G` finite abelian) has `Ĥ⁰ = Ĥ⁻¹ = 0`, so its Herbrand quotient is
+defined and equal to `1`. -/
+-- blueprint: thm:herbrand-units
+theorem herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial {G : Type}
+    [CommGroup G] [Finite G] (A : Rep ℤ G) (hA : groupCohomology.TateTrivial A) :
+    groupCohomology.HerbrandGDefined A ∧ groupCohomology.herbrandG A = 1 := by
+  let : Fintype G := Fintype.ofFinite G
+  let : Fintype ↥(⊤ : Subgroup G) := Fintype.ofFinite _
+  have h0 := (hA ⊤ 0).of_iso (TateCohomology.tateCohomologyResTopIso A 0).symm
+  have h1 := (hA ⊤ (-1)).of_iso (TateCohomology.tateCohomologyResTopIso A (-1)).symm
+  have := ModuleCat.subsingleton_of_isZero h0
+  have := ModuleCat.subsingleton_of_isZero h1
+  refine ⟨⟨inferInstance, inferInstance⟩, ?_⟩
+  rw [groupCohomology.herbrandG, Nat.card_unique, Nat.card_unique]
+  simp
+
+/-- For `G` finite cyclic, `Ĥ⁰(G, ℤ) = ℤ/|G|` and `Ĥ⁻¹(G, ℤ) = 0`, so `h(ℤ) = |G|`. -/
+-- blueprint: thm:herbrand-units
+theorem herbrandGDefined_trivial_int_and_herbrandG_eq_card {G : Type}
+    [CommGroup G] [Finite G] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
+    groupCohomology.HerbrandGDefined (Rep.trivial ℤ G ℤ) ∧
+      groupCohomology.herbrandG (Rep.trivial ℤ G ℤ) = Nat.card G := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  -- `Ĥ⁰(G, ℤ) ≅ coker (N_G) ≅ ℤ/|G|`.
+  let e := TateCohomology.tateCohomologyIsoNormQuotient (Rep.trivial ℤ G ℤ) ≪≫
+    TateCohomology.cokernelTateH0NormTrivialIsoZMod G
+  have : NeZero (Nat.card G) := ⟨Nat.card_pos.ne'⟩
+  have hcard0 : Nat.card (tateCohomology (Rep.trivial ℤ G ℤ) 0) = Nat.card G := by
+    rw [Nat.card_congr e.toLinearEquiv.toEquiv, Nat.card_zmod]
+  -- `N_G` is multiplication by `|G|` on `ℤ`, so `ker N_G = 0` and `Ĥ⁻¹(G, ℤ) = 0`.
+  have hker : ∀ x : (groupCohomology.normEnd (Rep.trivial ℤ G ℤ)).ker, x = 0 := by
+    rintro ⟨x, hx⟩
+    rw [AddMonoidHom.mem_ker, groupCohomology.normEnd_apply] at hx
+    simp only [Representation.trivial_apply, Finset.sum_const, Finset.card_univ,
+      ← Nat.card_eq_fintype_card] at hx
+    have hx' : (Nat.card G : ℤ) * (x : ℤ) = 0 := by rw [← nsmul_eq_mul]; exact hx
+    exact Subtype.ext ((mul_eq_zero.1 hx').resolve_left (by exact_mod_cast Nat.card_pos.ne'))
+  have hcard1 : Nat.card (tateCohomology (Rep.trivial ℤ G ℤ) (-1)) = 1 := by
+    rw [groupCohomology.natCard_tateCohomology_negOne_eq _ σ hσ, groupCohomology.herbrandIndex,
+      Nat.card_eq_one_iff_unique]
+    refine ⟨⟨fun a b => ?_⟩, inferInstance⟩
+    induction a using QuotientAddGroup.induction_on with | H a => ?_
+    induction b using QuotientAddGroup.induction_on with | H b => ?_
+    rw [hker a, hker b]
+  refine ⟨⟨Nat.finite_of_card_ne_zero (by rw [hcard0]; exact Nat.card_pos.ne'),
+    Nat.finite_of_card_ne_zero (by rw [hcard1]; exact one_ne_zero)⟩, ?_⟩
+  rw [groupCohomology.herbrandG, hcard0, hcard1]
+  simp
+
+end groupCohomology
+
 namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -679,70 +747,6 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
     rw [hψ, hψ, ← normalBasisLatticeCoord_algEquiv ϖ hϖ0 n σ ⟨_, hmemF x⟩
       (algEquiv_mem_normalBasisLattice _ _ σ (hmemF x)),
       normalBasisLatticeCoord_congr ϖ hϖ0 n hσx]
-
-/-- A finite `G`-module (`G` finite cyclic) has finite `Ĥ⁰` and `Ĥ⁻¹`: both are subquotients of
-the module, of positive order `herbrandIndex`. -/
--- blueprint: thm:herbrand-units
-theorem _root_.groupCohomology.herbrandGDefined_of_finite {G : Type} [CommGroup G] [Finite G]
-    (A : Rep ℤ G) [Finite A.V] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
-    groupCohomology.HerbrandGDefined A := by
-  have hpos : ∀ f g : A.V →+ A.V, groupCohomology.herbrandIndex f g ≠ 0 := fun _ _ =>
-    Nat.card_pos.ne'
-  refine ⟨Nat.finite_of_card_ne_zero ?_, Nat.finite_of_card_ne_zero ?_⟩
-  · rw [groupCohomology.natCard_tateCohomology_zero_eq A σ hσ]
-    exact hpos _ _
-  · rw [groupCohomology.natCard_tateCohomology_negOne_eq A σ hσ]
-    exact hpos _ _
-
-/-- A Tate-trivial `G`-module (`G` finite abelian) has `Ĥ⁰ = Ĥ⁻¹ = 0`, so its Herbrand quotient is
-defined and equal to `1`. -/
--- blueprint: thm:herbrand-units
-theorem _root_.groupCohomology.herbrandGDefined_and_herbrandG_eq_one_of_tateTrivial {G : Type}
-    [CommGroup G] [Finite G] (A : Rep ℤ G) (hA : groupCohomology.TateTrivial A) :
-    groupCohomology.HerbrandGDefined A ∧ groupCohomology.herbrandG A = 1 := by
-  let : Fintype G := Fintype.ofFinite G
-  let : Fintype ↥(⊤ : Subgroup G) := Fintype.ofFinite _
-  have h0 := (hA ⊤ 0).of_iso (TateCohomology.tateCohomologyResTopIso A 0).symm
-  have h1 := (hA ⊤ (-1)).of_iso (TateCohomology.tateCohomologyResTopIso A (-1)).symm
-  have := ModuleCat.subsingleton_of_isZero h0
-  have := ModuleCat.subsingleton_of_isZero h1
-  refine ⟨⟨inferInstance, inferInstance⟩, ?_⟩
-  rw [groupCohomology.herbrandG, Nat.card_unique, Nat.card_unique]
-  simp
-
-/-- For `G` finite cyclic, `Ĥ⁰(G, ℤ) = ℤ/|G|` and `Ĥ⁻¹(G, ℤ) = 0`, so `h(ℤ) = |G|`. -/
--- blueprint: thm:herbrand-units
-theorem _root_.groupCohomology.herbrandGDefined_trivial_int_and_herbrandG_eq_card {G : Type}
-    [CommGroup G] [Finite G] (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
-    groupCohomology.HerbrandGDefined (Rep.trivial ℤ G ℤ) ∧
-      groupCohomology.herbrandG (Rep.trivial ℤ G ℤ) = Nat.card G := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  -- `Ĥ⁰(G, ℤ) ≅ coker (N_G) ≅ ℤ/|G|`.
-  let e := TateCohomology.tateCohomologyIsoNormQuotient (Rep.trivial ℤ G ℤ) ≪≫
-    TateCohomology.cokernelTateH0NormTrivialIsoZMod G
-  have : NeZero (Nat.card G) := ⟨Nat.card_pos.ne'⟩
-  have hcard0 : Nat.card (tateCohomology (Rep.trivial ℤ G ℤ) 0) = Nat.card G := by
-    rw [Nat.card_congr e.toLinearEquiv.toEquiv, Nat.card_zmod]
-  -- `N_G` is multiplication by `|G|` on `ℤ`, so `ker N_G = 0` and `Ĥ⁻¹(G, ℤ) = 0`.
-  have hker : ∀ x : (groupCohomology.normEnd (Rep.trivial ℤ G ℤ)).ker, x = 0 := by
-    rintro ⟨x, hx⟩
-    rw [AddMonoidHom.mem_ker, groupCohomology.normEnd_apply] at hx
-    simp only [Representation.trivial_apply, Finset.sum_const, Finset.card_univ,
-      ← Nat.card_eq_fintype_card] at hx
-    have hx' : (Nat.card G : ℤ) * (x : ℤ) = 0 := by rw [← nsmul_eq_mul]; exact hx
-    exact Subtype.ext ((mul_eq_zero.1 hx').resolve_left (by exact_mod_cast Nat.card_pos.ne'))
-  have hcard1 : Nat.card (tateCohomology (Rep.trivial ℤ G ℤ) (-1)) = 1 := by
-    rw [groupCohomology.natCard_tateCohomology_negOne_eq _ σ hσ, groupCohomology.herbrandIndex,
-      Nat.card_eq_one_iff_unique]
-    refine ⟨⟨fun a b => ?_⟩, inferInstance⟩
-    induction a using QuotientAddGroup.induction_on with | H a => ?_
-    induction b using QuotientAddGroup.induction_on with | H b => ?_
-    rw [hker a, hker b]
-  refine ⟨⟨Nat.finite_of_card_ne_zero (by rw [hcard0]; exact Nat.card_pos.ne'),
-    Nat.finite_of_card_ne_zero (by rw [hcard1]; exact one_ne_zero)⟩, ?_⟩
-  rw [groupCohomology.herbrandG, hcard0, hcard1]
-  simp
 
 /-- For `L / K` cyclic, the Herbrand quotient of `𝒪[L]ˣ` is defined and equal to `1`: for the
 Tate-trivial finite-index subgroup `V` of `LocalField.exists_tateTrivial_unitsSubgroup`,

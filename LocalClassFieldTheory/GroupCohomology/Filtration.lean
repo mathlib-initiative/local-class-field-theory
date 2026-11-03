@@ -79,7 +79,7 @@ abbrev subquotientRep {A G W : Type} [CommRing A] [Monoid G] [AddCommGroup W] [M
 
 end Subrepresentation
 
-namespace groupCohomology
+namespace inhomogeneousCochains
 
 /-- The inhomogeneous differential commutes with post-composition by a `G`-equivariant linear
 map. -/
@@ -88,16 +88,20 @@ theorem d_comp_linearMap {k G : Type} [CommRing k] [Group G] {A B : Rep k G} (φ
     (hφ : ∀ g x, φ (A.ρ g x) = B.ρ g (φ x)) (n : ℕ) (f : (Fin n → G) → A) :
     inhomogeneousCochains.d B n (φ ∘ f) = φ ∘ inhomogeneousCochains.d A n f := by
   funext g
-  simp [_root_.inhomogeneousCochains.d_hom_apply, hφ, map_sum]
+  simp [d_hom_apply, hφ, map_sum]
 
 /-- The inhomogeneous differential preserves cochains valued in a subrepresentation. -/
 -- blueprint: thm:complete-filtration
 theorem d_mem_of_forall_mem {k G : Type} [CommRing k] [Group G] {A : Rep k G}
     (F : Subrepresentation A.ρ) {n : ℕ} (f : (Fin n → G) → A) (hf : ∀ x, f x ∈ F)
     (g : Fin (n + 1) → G) : inhomogeneousCochains.d A n f g ∈ F := by
-  rw [_root_.inhomogeneousCochains.d_hom_apply]
+  rw [d_hom_apply]
   refine F.toSubmodule.add_mem (F.apply_mem_toSubmodule _ (hf _)) ?_
   exact F.toSubmodule.sum_mem fun j _ => F.toSubmodule.smul_mem _ (hf _)
+
+end inhomogeneousCochains
+
+namespace groupCohomology
 
 /-- `Hⁿ⁺¹(G, A) = 0` if and only if every inhomogeneous `(n+1)`-cocycle is a coboundary. -/
 -- blueprint: thm:complete-filtration
@@ -139,13 +143,13 @@ theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type} [CommRing k] [Group 
   have hf₁ : inhomogeneousCochains.d A₁ (m + 1) f₁ = 0 := by
     funext x
     apply Subtype.val_injective
-    have h := congrFun (d_comp_linearMap ι hι (m + 1) f₁) x
+    have h := congrFun (inhomogeneousCochains.d_comp_linearMap ι hι (m + 1) f₁) x
     have hcomp : ⇑ι ∘ f₁ = f := rfl
     rw [hcomp, hf] at h
     exact h.symm
   let fbar : (Fin (m + 1) → G) → Q := p ∘ f₁
   have hfbar : inhomogeneousCochains.d Q (m + 1) fbar = 0 := by
-    rw [d_comp_linearMap p hp, hf₁]
+    rw [inhomogeneousCochains.d_comp_linearMap p hp, hf₁]
     funext x
     exact map_zero p
   obtain ⟨cbar, hcbar⟩ := (isZero_groupCohomology_succ_iff Q m).1 hgr fbar hfbar
@@ -153,9 +157,9 @@ theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type} [CommRing k] [Group 
   refine ⟨fun x => (c₁ x : M), fun x => (c₁ x).2, fun x => ?_⟩
   have hc : (fun x => (c₁ x : M)) = ι ∘ c₁ := rfl
   have hpc : p ∘ c₁ = cbar := funext hc₁
-  rw [hc, d_comp_linearMap ι hι]
+  rw [hc, inhomogeneousCochains.d_comp_linearMap ι hι]
   have key : p (f₁ x - inhomogeneousCochains.d A₁ m c₁ x) = 0 := by
-    have h1 := congrFun (d_comp_linearMap p hp m c₁) x
+    have h1 := congrFun (inhomogeneousCochains.d_comp_linearMap p hp m c₁) x
     rw [hpc, hcbar] at h1
     rw [map_sub]
     exact sub_eq_zero.2 h1
@@ -218,7 +222,7 @@ theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] (M :
       abel
     rw [e]
     exact (F j).toSubmodule.add_mem ((seq j).2.2 x)
-      (d_mem_of_forall_mem (F j) _ (fun y => hlim y j) x)
+      (inhomogeneousCochains.d_mem_of_forall_mem (F j) _ (fun y => hlim y j) x)
   exact (sub_eq_zero.1 h0).symm
 
 end groupCohomology

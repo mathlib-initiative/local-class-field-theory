@@ -66,46 +66,12 @@ local field, invariant map, fundamental class, class module, Brauer group, unram
 
 open CategoryTheory CategoryTheory.Limits ValuativeRel Module ClassFieldTheory Polynomial
 
-namespace LocalField
-
-variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-
-section Split
-
-variable {K}
-variable {L : Type} [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
-  [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsGalois K L]
-variable {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]
-  [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M] [IsGalois K M]
-variable {N : Type} [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchimedeanLocalField N]
-  [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N]
-  [ValuativeExtension L N] [FiniteDimensional L N]
-
-omit [IsGalois K L] in
-/-- **Unramified classes of degree `n` die in `L`.** Let `n = [L : K]`, `M = Kₙ` unramified of
-degree `n` and `N = LM`. Then `map_{M/K → N/L}(y) = 0` for every `y ∈ H²(Gal(M/K), Mˣ)`. -/
--- blueprint: thm:unramified-res-zero
-theorem IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq (hM : IsUnramified K M)
-    (hdeg : finrank K M = finrank K L)
-    (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
-      ⊤)
-    (y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
-    (groupCohomology.galoisUnitsMap K L M N 2).hom y = 0 := by
-  -- `N / L` is unramified, so `inv_{N/L}` is injective and
-  -- `inv_{N/L}(map y) = [L : K] • inv_{M/K}(y) = 0`, as `inv_{M/K}(y) ∈ (1/[M:K])ℤ/ℤ`
-  have hLN : IsUnramified L N := IsUnramified.sup M N hM hN
-  refine (invUnramified L N hLN).injective (Subtype.ext ?_)
-  rw [map_zero, ZeroMemClass.coe_zero, invUnramified_galoisUnitsMap M N hM hLN y, ← hdeg]
-  obtain ⟨k, hk⟩ := (invUnramified K M hM y).2
-  rw [← hk, smul_comm, cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply,
-    ← QuotientAddGroup.mk_nsmul, nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr
-      finrank_pos.ne'), (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1),
-    smul_zero]
+namespace groupCohomology
 
 /-- `groupCohomology.map` along a bijective group homomorphism `f` and a bijective coefficient map
 `φ` is bijective: it is the `hom` of `groupCohomology.mapIso`. -/
 -- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.map_bijective_of_bijective {G H : Type} [Group G] [Group H]
+theorem map_bijective_of_bijective {G H : Type} [Group G] [Group H]
     {A : Rep ℤ H} {B : Rep ℤ G} (f : G →* H) (φ : Rep.res f A ⟶ B) (hf : Function.Bijective f)
     (hφ : Function.Bijective φ.hom) (n : ℕ) :
     Function.Bijective (groupCohomology.map f φ n).hom := by
@@ -126,7 +92,7 @@ theorem _root_.groupCohomology.map_bijective_of_bijective {G H : Type} [Group G]
 /-- For `k ⊆ F ⊆ E` with `E / k` normal, the restriction `Gal(E/F) → Gal(E/k)` of
 `groupCohomology.galoisRestrictHom` is the inclusion: `σ|_E = σ`. -/
 -- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.galoisRestrictHom_self_apply (k F E : Type) [Field k] [Field F]
+theorem galoisRestrictHom_self_apply (k F E : Type) [Field k] [Field F]
     [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k E]
     (σ : Gal(E/F)) (x : E) :
     groupCohomology.galoisRestrictHom k F E E σ x = σ x :=
@@ -135,7 +101,7 @@ theorem _root_.groupCohomology.galoisRestrictHom_self_apply (k F E : Type) [Fiel
 /-- For `k ⊆ F ⊆ E` with `F / k` normal, `σ ∈ Gal(E/k)` restricts to the identity of `F` iff it
 fixes `F` pointwise. -/
 -- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.galoisRestrictHom_eq_one_iff (k F E : Type) [Field k] [Field F]
+theorem galoisRestrictHom_eq_one_iff (k F E : Type) [Field k] [Field F]
     [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k F]
     (σ : Gal(E/k)) :
     groupCohomology.galoisRestrictHom k k F E σ = 1 ↔
@@ -273,7 +239,7 @@ private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
 /-- **Degree-two inflation for units is injective.** For `k ⊆ F ⊆ E` with `E / k` finite Galois
 and `F / k` normal, the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is injective. -/
 -- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.injective_galoisUnitsMap_two (k F E : Type)
+theorem injective_galoisUnitsMap_two (k F E : Type)
     [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
     [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
     Function.Injective (groupCohomology.galoisUnitsMap k k F E 2).hom :=
@@ -283,12 +249,106 @@ theorem _root_.groupCohomology.injective_galoisUnitsMap_two (k F E : Type)
 `F / k` normal, the image of the inflation `H²(Gal(F/k), Fˣ) → H²(Gal(E/k), Eˣ)` is the kernel of
 the restriction `H²(Gal(E/k), Eˣ) → H²(Gal(E/F), Eˣ)`. -/
 -- blueprint: thm:unramified-split
-theorem _root_.groupCohomology.range_galoisUnitsMap_two_eq_ker (k F E : Type)
+theorem range_galoisUnitsMap_two_eq_ker (k F E : Type)
     [Field k] [Field F] [Field E] [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E]
     [Normal k F] [FiniteDimensional k E] [IsGalois k E] :
     LinearMap.range (groupCohomology.galoisUnitsMap k k F E 2).hom =
       LinearMap.ker (groupCohomology.galoisUnitsMap k F E E 2).hom :=
   (injective_galoisUnitsMap_two_and_range_eq_ker k F E).2
+
+end groupCohomology
+
+namespace ValuativeExtension
+
+/-- Valuative extensions compose in towers `A → B → C`. -/
+-- blueprint: thm:inv-characterization
+theorem trans (A B C : Type*) [CommSemiring A] [CommSemiring B]
+    [Semiring C]
+    [ValuativeRel A] [ValuativeRel B] [ValuativeRel C] [Algebra A B] [Algebra B C] [Algebra A C]
+    [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
+    ValuativeExtension A C :=
+  ⟨fun a b => by
+    rw [IsScalarTower.algebraMap_apply A B C, IsScalarTower.algebraMap_apply A B C b,
+      ValuativeExtension.vle_iff_vle, ValuativeExtension.vle_iff_vle]⟩
+
+/-- A ring with a valuative relation is a valuative extension of itself. -/
+-- blueprint: thm:inv-characterization
+instance refl (A : Type*) [CommSemiring A] [ValuativeRel A] :
+    ValuativeExtension A A :=
+  ⟨fun _ _ => Iff.rfl⟩
+
+end ValuativeExtension
+
+namespace IntermediateField
+
+/-- If the images of `φ : A → C` and `ψ : B → C` generate `C ⊆ E` (as seen in `E`), then they
+generate `C`. -/
+-- blueprint: def:inv
+theorem sup_fieldRange_eq_top {F A B E : Type*} [Field F] [Field A]
+    [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] (C : IntermediateField F E)
+    (φ : A →ₐ[F] C) (ψ : B →ₐ[F] C)
+    (h : (C.val.comp φ).fieldRange ⊔ (C.val.comp ψ).fieldRange = C) :
+    φ.fieldRange ⊔ ψ.fieldRange = ⊤ := by
+  apply IntermediateField.map_injective C.val
+  rw [IntermediateField.map_sup, AlgHom.map_fieldRange, AlgHom.map_fieldRange, h,
+    ← AlgHom.fieldRange_eq_map, IntermediateField.fieldRange_val]
+
+/-- The compositum of the images of two Galois extensions is Galois. -/
+-- blueprint: thm:inv-characterization
+theorem isGalois_sup_fieldRange {F A B E : Type*} [Field F] [Field A]
+    [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] [IsGalois F A] [IsGalois F B]
+    (f : A →ₐ[F] E) (g : B →ₐ[F] E) : IsGalois F ↥(f.fieldRange ⊔ g.fieldRange) := by
+  have := IsGalois.of_algEquiv f.equivFieldRange
+  have := IsGalois.of_algEquiv g.equivFieldRange
+  infer_instance
+
+/-- The compositum of the images of two finite extensions is finite. -/
+-- blueprint: thm:inv-characterization
+theorem finiteDimensional_sup_fieldRange {F A B E : Type*} [Field F]
+    [Field A] [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] [FiniteDimensional F A]
+    [FiniteDimensional F B] (f : A →ₐ[F] E) (g : B →ₐ[F] E) :
+    FiniteDimensional F ↥(f.fieldRange ⊔ g.fieldRange) := by
+  have := f.equivFieldRange.toLinearEquiv.finiteDimensional
+  have := g.equivFieldRange.toLinearEquiv.finiteDimensional
+  infer_instance
+
+end IntermediateField
+
+namespace LocalField
+
+variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
+section Split
+
+variable {K}
+variable {L : Type} [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
+  [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsGalois K L]
+variable {M : Type} [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchimedeanLocalField M]
+  [Algebra K M] [ValuativeExtension K M] [FiniteDimensional K M] [IsGalois K M]
+variable {N : Type} [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchimedeanLocalField N]
+  [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N]
+  [ValuativeExtension L N] [FiniteDimensional L N]
+
+omit [IsGalois K L] in
+/-- **Unramified classes of degree `n` die in `L`.** Let `n = [L : K]`, `M = Kₙ` unramified of
+degree `n` and `N = LM`. Then `map_{M/K → N/L}(y) = 0` for every `y ∈ H²(Gal(M/K), Mˣ)`. -/
+-- blueprint: thm:unramified-res-zero
+theorem IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq (hM : IsUnramified K M)
+    (hdeg : finrank K M = finrank K L)
+    (hN : (IsScalarTower.toAlgHom K L N).fieldRange ⊔ (IsScalarTower.toAlgHom K M N).fieldRange =
+      ⊤)
+    (y : groupCohomology (Rep.ofAlgebraAutOnUnits K M) 2) :
+    (groupCohomology.galoisUnitsMap K L M N 2).hom y = 0 := by
+  -- `N / L` is unramified, so `inv_{N/L}` is injective and
+  -- `inv_{N/L}(map y) = [L : K] • inv_{M/K}(y) = 0`, as `inv_{M/K}(y) ∈ (1/[M:K])ℤ/ℤ`
+  have hLN : IsUnramified L N := IsUnramified.sup M N hM hN
+  refine (invUnramified L N hLN).injective (Subtype.ext ?_)
+  rw [map_zero, ZeroMemClass.coe_zero, invUnramified_galoisUnitsMap M N hM hLN y, ← hdeg]
+  obtain ⟨k, hk⟩ := (invUnramified K M hM y).2
+  rw [← hk, smul_comm, cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply,
+    ← QuotientAddGroup.mk_nsmul, nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr
+      finrank_pos.ne'), (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1),
+    smul_zero]
 
 /-- **Every class is split by an unramified extension.** Let `n = [L : K]`, `M = Kₙ` unramified
 of degree `n` and `N = LM` (finite Galois over `K`). Inside `H²(Gal(N/K), Nˣ)` the images of the
@@ -331,54 +391,6 @@ theorem IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq [FiniteDimensional K 
 end Split
 
 /-! ### Auxiliary field theory for the construction of `inv` -/
-
-/-- Valuative extensions compose in towers `A → B → C`. -/
--- blueprint: thm:inv-characterization
-theorem _root_.ValuativeExtension.trans (A B C : Type*) [CommSemiring A] [CommSemiring B]
-    [Semiring C]
-    [ValuativeRel A] [ValuativeRel B] [ValuativeRel C] [Algebra A B] [Algebra B C] [Algebra A C]
-    [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
-    ValuativeExtension A C :=
-  ⟨fun a b => by
-    rw [IsScalarTower.algebraMap_apply A B C, IsScalarTower.algebraMap_apply A B C b,
-      ValuativeExtension.vle_iff_vle, ValuativeExtension.vle_iff_vle]⟩
-
-/-- A ring with a valuative relation is a valuative extension of itself. -/
--- blueprint: thm:inv-characterization
-instance _root_.ValuativeExtension.refl (A : Type*) [CommSemiring A] [ValuativeRel A] :
-    ValuativeExtension A A :=
-  ⟨fun _ _ => Iff.rfl⟩
-
-/-- If the images of `φ : A → C` and `ψ : B → C` generate `C ⊆ E` (as seen in `E`), then they
-generate `C`. -/
--- blueprint: def:inv
-theorem _root_.IntermediateField.sup_fieldRange_eq_top {F A B E : Type*} [Field F] [Field A]
-    [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] (C : IntermediateField F E)
-    (φ : A →ₐ[F] C) (ψ : B →ₐ[F] C)
-    (h : (C.val.comp φ).fieldRange ⊔ (C.val.comp ψ).fieldRange = C) :
-    φ.fieldRange ⊔ ψ.fieldRange = ⊤ := by
-  apply IntermediateField.map_injective C.val
-  rw [IntermediateField.map_sup, AlgHom.map_fieldRange, AlgHom.map_fieldRange, h,
-    ← AlgHom.fieldRange_eq_map, IntermediateField.fieldRange_val]
-
-/-- The compositum of the images of two Galois extensions is Galois. -/
--- blueprint: thm:inv-characterization
-theorem _root_.IntermediateField.isGalois_sup_fieldRange {F A B E : Type*} [Field F] [Field A]
-    [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] [IsGalois F A] [IsGalois F B]
-    (f : A →ₐ[F] E) (g : B →ₐ[F] E) : IsGalois F ↥(f.fieldRange ⊔ g.fieldRange) := by
-  have := IsGalois.of_algEquiv f.equivFieldRange
-  have := IsGalois.of_algEquiv g.equivFieldRange
-  infer_instance
-
-/-- The compositum of the images of two finite extensions is finite. -/
--- blueprint: thm:inv-characterization
-theorem _root_.IntermediateField.finiteDimensional_sup_fieldRange {F A B E : Type*} [Field F]
-    [Field A] [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] [FiniteDimensional F A]
-    [FiniteDimensional F B] (f : A →ₐ[F] E) (g : B →ₐ[F] E) :
-    FiniteDimensional F ↥(f.fieldRange ⊔ g.fieldRange) := by
-  have := f.equivFieldRange.toLinearEquiv.finiteDimensional
-  have := g.equivFieldRange.toLinearEquiv.finiteDimensional
-  infer_instance
 
 /-- In an algebraically closed `Ω`, `Kₙ` is a splitting field of `X ^ (q ^ n) - X`. -/
 -- blueprint: def:inv
