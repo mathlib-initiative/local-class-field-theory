@@ -36,29 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-03 by the reviewer at the lcft-u34-galois-helpers-home review, of `0edab5a`.
-At the start of the review `origin/main` and the local `main` were both `b47baeb` (the lcft-u30
-revision 1 ledger commit), the merge base, so `origin/main...HEAD` is `b47baeb..0edab5a`: the
-worker's `6f20c8b` (the moves), `7d441f1` (the folded-in re-anchoring of
-`exists_units_fixedField_eq`) and `0edab5a` (task notes). During the review `main` took lcft-u38
-(`b2e832c`), which changes no count; the tree merged with it has the figures below too (measured).
-The branch adds one module (`FieldTheory.Galois.Infinite`) and no marker, so the one figure that
-moves is the module count, 22 → 23. This header replaces the reviewer's sync at the lcft-u30
-revision 1 re-review of `048f985` (on `main`); what that review records stays below. The reviewer
-re-ran the full gate on `0edab5a` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:` lines, 103 in
+*Last synced: 2026-11-03 by the reviewer at the lcft-u44-proposals-index review, of `80f138e`.
+At the start of the review `origin/main` and the local `main` were both `0679619` (the
+orchestrator merge of lcft-u34, after lcft-u38), which the branch had merged in (`8f1d204`), so
+`origin/main...HEAD` is `0679619..80f138e`: the worker's `f047e53`, `5457daa`, `14d56dd`,
+`80f138e` and that merge. The branch changes `TechDebt.md` Part IV and its task file only (no
+Lean, no module, no marker), so no figure moves. This header replaces the reviewer's sync at the
+lcft-u34 review of `0edab5a`; what that review records stays in Part III. The reviewer re-ran
+the full gate on `80f138e` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:` lines, 103 in
 `CFT/` and lake's "mathlib: repository has local changes" twice; `AXIOM SWEEP PASS — 936 project
-decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical.
-**Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files, strict 0, as on
-`main@b47baeb`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `0edab5a`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
+decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard:
+byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files, strict
+0, as on `main@0679619`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `80f138e`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
 orphan key, 4 `removable:false` keys covering 5 sites, no strict site. Every row below was
 re-checked against the regenerated `SUMMARY.md`; modules scanned: 23. CFT_clean's ledger is
 unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are
-the ones mirrored here. Unscanned items: the three `_root_` declarations added by lcft-u15, now
-classified by `UPSTREAM.md` §5.3 (the `Rep` pair a run for lcft-u37 to wrap,
-`Subrepresentation.coe_toRepresentation_apply` a single to keep) and carried in lcft-u37's notes;
-the tree has 36 `_root_` declarations since lcft-u34 (38 at `b47baeb`, the figure `UPSTREAM.md` §5.3
-measured); and the two lcft-u34 info items (Part III, the lcft-u34 entry).*
+the ones mirrored here. Unscanned items: the three `_root_` declarations added by lcft-u15,
+classified by `UPSTREAM.md` §5.3 and carried in lcft-u37's notes; the tree's 36 `_root_`
+declarations (re-counted on `80f138e`; 38 at `b47baeb`, the figure `UPSTREAM.md` §5.3 measured);
+the two lcft-u34 info items (Part III, the lcft-u34 entry); and `UPSTREAM.md`'s staleness
+against Part IV (Part III, the lcft-u44 entry).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -1578,6 +1576,25 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   about `@[simp]`. Measured afterwards: `@[simp] chainsMap_add` passes `#lint only simpNF` and
   fires for general `f` (not at the identity, as above). Decide the attribute in the entry, or
   say why not.
+- **Review a Part IV reordering by blocks, not lines (lcft-u44 review).** A consolidation that
+  moves whole entries shows as a 1,900-line diff. Split both versions at the `### ` headings, key
+  each block (the `M<n>`; a follow-up by its title, without the old "(not Mathlib)" prefix and
+  the trailing origin), and diff the bodies per key. At lcft-u44 that left the intended edits
+  only: headings, Status lines and three cross-references. Then account for every dropped block
+  fact by fact (each sentence of the absorbed candidate lists has a new home or a reason).
+- **Reconcile a count against its source list by script.** `UPSTREAM.md` §2.3 wraps one
+  backticked token across a line break (the "local notation" tag of `Foundations.Layers`'s
+  `G_K`), so a naive backtick parse counts 288 *No entry yet* where there are 287. Drop such tags,
+  then check the total module by module, not only overall.
+- **Resolve private names through `privateToUserName?`.** In a plain probe importing the root,
+  `env.getModuleIdxFor?` on a user-facing name finds nothing for a `private` declaration. Map
+  `env.constants.map₁` through `Lean.privateToUserName?` to the declaring module first; six of
+  the Not proposed names resolve only that way.
+- **Check that a control edit took effect before trusting its result.** To reproduce a `simpNF`
+  claim, add the attribute in a copy and run `#lint only simpNF`. At lcft-u44 a `sed` whose
+  alternation did not match left the M25 copy untagged, and the lint reported "All linting checks
+  passed!" for the wrong file. `grep -c '@\[simp\]'` on the copy caught it; the re-run with the
+  tags reproduced the entry's two rejections.
 
 ### Scaffolding: sorry-valued data must be *pinned*
 
@@ -1732,7 +1749,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `[Rep.norm]` and `[Rep.applyAsHom, Representation.IntertwiningMap.id]`, the maps the `change`s
   restated: the defeq moved out of the declaration into `rfl` `_apply` lemmas, the sanctioned
   place. Next time a proof meets such a complex, write the `_apply` lemmas first; their home is
-  beside the definitions in Mathlib (Part IV candidate).
+  beside the definitions in Mathlib (Part IV M25, not `@[simp]`: `simpNF` rejects the two
+  `ρ(g) - 𝟙` lemmas).
 - **A `simp only` of `:= rfl` lemmas is a `change` in disguise; `simp -implicitDefEqProofs only`
   is not (lcft-u13, measured; reviewer-reproduced at `45ccece`).**
   - *Mechanism (Lean v4.35 source).* Every theorem whose body is written `:= rfl` is tagged
@@ -1935,8 +1953,9 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     normal `E` with `[Algebra E K₁]` the step must unfold the Mathlib definition by its equation
     lemma, as Mathlib's own `restrictNormalHom_comp`/`restrictNormalHom_id` proofs do. A general
     `restrictNormalHom E σ = σ.restrictNormal E` (`rfl`) would make it one named step here and in
-    `galoisUnitsMap_comp`. Part IV candidate, not numbered here (numbers through M18 are reserved
-    by lcft-u40..u44, and lcft-u44 assigns them).
+    `galoisUnitsMap_comp`. Part IV M21 (numbered by lcft-u44) proposes the commuting form
+    `AlgEquiv.restrictNormalHom_commutes` (`@[simp]`, `simpNF` clean), which retires the step in
+    `frobenius_restrict` and `galoisUnitsMap_comp` (measured there).
 - **Seams on this repo's own definitions are measured, not counted (lcft-u0 revision 1 re-review,
   `8ccb064`).** The scanner counts seam *markers* (Part I §1), and seamcheck counts a constant as
   "ours" only when it is declared under `CFT`. A proof term that crosses one of our own plain `def`s
@@ -2212,7 +2231,10 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   Reusable shape: **raw function → `_div` spec on an arbitrary representative → `mk'`**.
 - Mathlib's `Ring.ordFrac` (`OrderOfVanishing`) would give the same map, but its `.olean` is not
   prebuilt in the shared package (worker note, lcft-10). It is a candidate for later
-  deduplication against Mathlib, Part IV.
+  deduplication against Mathlib. Part IV does not take it up (lcft-u44 review): its *Not
+  proposed* files `addVal` with the `Foundations.Basic` module move. Before that file moves,
+  measure `addVal` against `Ring.ordFrac 𝒪[K]` (`RingTheory/OrderOfVanishing/Basic.lean` L325,
+  a `K →*₀ ℤᵐ⁰`), since a Mathlib reviewer will ask.
 
 - **Unfolding a definition: use `rw [foo]`, and use the `apply_symm_apply` family for equivalence
   coercions.** lcft-14 added two soft `change`s, one of each kind. `change (V).relIndex U = _`
@@ -2331,7 +2353,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `LinearMap.range = ker` form. From there, the private `natCard_dvd_of_exact` turns
   `0 → X → Y → Z` into `|Y| ∣ |X|·|Z|` via `AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup`
   and `quotientKerEquivRange`. The reviewer found no Mathlib lemma of this shape at the pin. It is
-  a small Part IV candidate, but not a debt.
+  not a debt. Part IV lists it under *Not proposed* (a private helper that moves with its
+  CFT_clean-dependent users; lcft-u44).
 
 ### Group cohomology by hand (inhomogeneous cocycles)
 
@@ -17764,6 +17787,142 @@ description.
 **Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@3be5401`:** strict 0 → 0,
 soft 20 → 20 (13 → 13 on the merged tree with `main@a33fbcf`). **Frontier:** 0 → 0
 (sorry-free). `annotations.json`: unchanged (no key added, deleted or re-noted).
+
+---
+
+### 2026-11-03 — task lcft-u44-proposals-index (review of `80f138e`; verdict approve)
+
+**Scope.** `origin/main...HEAD` is `0679619..80f138e`: the worker's `f047e53` (Part IV index,
+M18–M28, *Not proposed*, headings, order, follow-up owners), `5457daa` (notes; the
+`isGalois_fixedField` measurement, M28 wording), the merge `8f1d204` of `main@0679619` (lcft-u34,
+lcft-u38 and their reviews; one `TechDebt.md` conflict, in the one-home follow-up), `14d56dd`
+(Part IV brought up to the merged `main`) and `80f138e` (notes). Net against `origin/main`:
+`TechDebt.md` below `# Part IV` (everything above is byte-identical to `origin/main`) and the task
+file (`status` and `notes` only; it parses). No Lean, blueprint, dashboard, baseline, script,
+mirror-table or annotation change. All 28 entries' Status reads "Not opened".
+
+**The merge of `main` into the branch** (the worker asked). Accepted. Tend's revision prompt asks
+for exactly this on a conflict, step 5 checks against the merged `main`, and the merge lost
+nothing: the branch differs from `origin/main` in the two files above only, and the block diff
+below finds only the intended edits in the conflicted follow-up (heading normalised, Status bold
+dropped).
+
+**Gate**, re-run on `80f138e`: `LOCAL-CFT GATE PASS`. 5169 jobs (cached); 105 `warning:` lines,
+103 in `CFT/` and lake's "mathlib: repository has local changes" twice (the shared checkout's 89
+pre-existing deletions of non-Lean files; nothing under `Mathlib/` changed, HEAD at the pin
+`b5d0cc06`). Census 0 ≤ baseline 0; dashboard regenerated byte-identical (23 files); aggregator
+OK; `AXIOM SWEEP PASS — 936 project decls scanned, 0 use sorryAx`; anchoring and naming lint OK;
+0 own-module notices.
+
+**Re-checked by the reviewer** (own probes under `/tmp/u44rev`; the worker's final scratch files
+`/tmp/lcft-u44/final`, re-run with a freshly captured `LEAN_PATH`, identical to the worker's, and
+the lakefile `-D` options plus `autoImplicit=false`):
+- *Block diff* (Part II, *Writing a Part IV entry*). M1–M17 and the eight follow-ups change only
+  as the notes say: 15 headings normalised (7 entries, 8 follow-ups; all now at most 100
+  characters, M6 was 103), M1's "It is M18", M13's "(M20)" and "Blocks M20", the IsAdicComplete
+  follow-up's *Upstream* bullet (now agreeing with M17's "the same instance with the same
+  proof"), and Status lines. The three absorbed candidate blocks (after M15, lcft-u12's,
+  lcft-u15's) lose no fact: `map_bijective_of_bijective` is in M4, the `simpNF` advice and the
+  `subCompNormHom` docstring fix in M25, the `Hilbert90` and `Normal/Defs` placements in M22,
+  `hom_apply_eq_of_inv_comp_eq` and `intHomOfInvariant` under *Not proposed*, and lcft-u41's
+  CFT_clean list is kept.
+- *Counts.* A script over `UPSTREAM.md` §2.3 gives 330 (a), 287 *No entry yet* and 43 named by
+  M1–M17. Module by module, the 34 names of M18–M28 and the eight *Not proposed* groups cover all
+  287 except the deleted `G_K` of `Reciprocity`: 34 + 252 = 286 = 287 − 1, and the 229 split
+  29/31/36/44/39/12/1/7/2/25/3 as listed. The index's retire counts sum to 43 for M1–M17 and to
+  34 + 1 (M20's (b) lemma) for M18–M28. Each row agrees with its entry's *Retires here* and
+  *Depends on* bullets.
+- *Names and modules.* A root-importing probe resolved the 285 named *No entry yet* declarations
+  (287 less the two `G_K` notations) and 11 users and CFT_clean-dependent names that M18–M28 and
+  *Not proposed* cite. All exist on HEAD. Six are private, resolved through
+  `privateToUserName?`, each in its stated module. The only module moves since §2.3 are
+  `exists_openNormalSubgroup_coe_eq` and `fixedField_inf`, now in `FieldTheory.Galois.Infinite`,
+  as M28 says. A second probe took every backticked token of every *Retires here* bullet (M1–M28
+  and follow-ups): 72 resolve to repository constants, and each lives in a module its own bullet
+  names (M14 names no module for `FiniteField.tateTrivial_units`, which it mentions in passing).
+  `G_K` is declared once (`Layers.lean` L46). The Krull module holds exactly the two lemmas,
+  with three imports and three importers.
+- *Verified bullets.* The twelve final scratches (M18–M28, M24 in two files) import exactly
+  their Target files and contain no `sorry`. Each compiles rc 0 with no warning. With
+  `#print axioms` appended for every named declaration, each prints only `propext`,
+  `Classical.choice`, `Quot.sound` (`[propext, Quot.sound]` for `coe_toRepresentation_apply` and
+  M26's three, as stated). Their statements are the ones printed in Part IV.
+- *Negative claims* (reviewer controls, each failing as stated): `inferInstance` for
+  `ContinuousSMul K L` (M18), for `(valuation A).HasExtension (valuation B)` (M27) and for
+  `FiniteDimensional k (fixedField U)` (M28); `simp` on M21's commutation goal ("no progress");
+  `exists_pow_lt₀` and `continuousSMul_of_algebraMap` unknown under `ValuativeTopology` alone
+  (M18's rejected home); `groupCohomology.map` and `infNatTrans` unknown under `Hilbert90` alone
+  (M22); `ShortComplex.moduleCat_exact_iff` unknown under `GroupCohomology.Basic` alone (M23);
+  `Representation.Equiv` unknown under `Subrepresentation` (M24). Positive: `inferInstance` gives
+  `IsGalois K (fixedField U)` for `U : OpenNormalSubgroup Gal(Kˢᵉᵖ/K)` from Mathlib alone, and
+  the one-term proof of `units_map_mk_eq_one_iff` elaborates (*Not proposed*).
+- *Attribute claims* (`#lint only simpNF` on tagged copies): M21's `@[simp]
+  restrictNormalHom_commutes` and M24's `@[simp, norm_cast] coe_toRepresentation_apply` pass.
+  With all four M25 lemmas tagged, exactly `normHomCompSub_g_apply` and `subCompNormHom_f_apply`
+  fail, through `ModuleCat.hom_ofHom`. M26's third lemma fails as stated (`ofAlgebraAut` is a
+  `@[simp] def`, `Rep/Basic.lean` L369).
+- *Mathlib line numbers*, re-read at the pin: `LocalField/Basic` L54 and L142, `δ_naturality`
+  L198, `Normal/Defs` L184, L195 and L198, `Hilbert90` L103 and L122, `GroupCohomology/Basic`
+  L216, `Subrepresentation` L60–67 and L109–118, `Intertwining` L459, `FiniteCyclic` L156 and
+  L164, `Rep/Basic` L369 and L387, `Valuation/Extension`'s `section integer` (L116–179; no file
+  imports it), `Galois/Infinite` L238 (and `KrullTopology`'s private `OpenSubgroup` import).
+- *Owners.* Every commit the follow-up statuses cite (`e822d01`, `c64221f`, `d39a170`,
+  `b81a0c4`, `1a1f43b`, `bae8064`, `45ccece`, `6f20c8b`, `7d441f1`, `0edab5a`, `cabbed4`,
+  `8ccb064`) is an ancestor of `main`. On `main`, lcft-u13, u20, u32, u33 and u34 are `complete`
+  and lcft-u35 is `open`.
+
+**For the operator and later tasks** (info only, no change requested):
+- `UPSTREAM.md` is stale against Part IV and `main@0679619`: §2.3's *No entry yet* still covers
+  the 34 names M18–M28 now carry and the deleted `Reciprocity` `G_K`. Also stale, per the
+  lcft-u34 review: §2.5's `FieldTheory/Galois/Infinite` row, §2.6's import sentence and §5.3/§5.4's
+  counts. No open task owns `UPSTREAM.md`; not filed.
+- Two repo-internal items stay unowned and unfiled: the dead `isGalois_fixedField` haves
+  (re-measure first: `1a1f43b`'s line numbers are stale) and the strict-row item of
+  `subquotientEquivOfSurjective`.
+- Part II's `Ring.ordFrac` note (lcft-10) is not taken up by Part IV, which files `addVal` with the
+  `Foundations.Basic` module move. Measure the two against each other before that file moves.
+- M26 proposes the `ofAlgebraAut`-specific carrier pair; the lcft-u15 review's general
+  `ofDistribMulAction` form was not measured (the entry says so). M23's specialised callers and
+  M28's call sites are not compiled against the Mathlib forms (the entries say so).
+
+**Ledger edits** (reviewer): the mirror header is re-synced to this review (no figure moves). Four
+Part II pointers that named unnumbered Part IV candidates now name their homes: M25 for the
+periodic-complex `_apply` lemmas, M21 for the `restrictNormalHom` gap, *Not proposed* for
+`natCard_dvd_of_exact`, and the `Ring.ordFrac` note as above. Part II, *Writing a Part IV entry*,
+gains the lessons below.
+
+**Lessons** (Part II, *Writing a Part IV entry*):
+- Review a reordering of Part IV by keyed blocks, not by lines, then account for each fact of
+  every absorbed block.
+- Reconcile a count against its source list by script, module by module. `UPSTREAM.md` §2.3 wraps
+  a backticked tag across lines, which a naive parse counts.
+- Resolve private names through `privateToUserName?` before calling one missing.
+- Check that a control edit took effect before trusting its result: a `sed` that did not match
+  gave this review a false `simpNF` pass on M25, which `grep -c` exposed.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No Lean declaration is added or changed. Each proposed statement
+  compiles at the stated generality, importing only its Target, and matches the printed text;
+  every count, owner and module path was re-measured.
+- Stack: PASS (n/a; no Lean change). Copying: PASS (the repository's own proofs and Mathlib API;
+  no kbuzzard text). Genuineness: PASS (no repository proof changed; the scratch proofs are
+  complete and axiom-clean).
+- Quality: PASS. The template shape holds in all 28 entries, headings are at most 100
+  characters, entries are ordered by number, and the index agrees with the entries.
+- Task protocol: PASS. Written only; Part IV and the task file only; every Status "Not opened";
+  the shared Mathlib checkout untouched; the merge of `main` accepted (above).
+- Debt ledger: updated and committed (this entry, the mirror header, Part II).
+
+**Mirror.** Header re-synced; no row changes (the branch changes no count). `SUMMARY.md`
+regenerates byte-identical: soft 6 in 3 files, strict 0, census 0. Site↔key audit on `80f138e`: 6
+soft sites under 5 keys, no unannotated site, no orphan key, no strict site, 4 `removable:false`
+keys covering 5 sites. CFT_clean's ledger is unchanged since the last sync (`9e25e90e9`, mtime
+2026-10-30 09:37).
+
+**Debt added:** none. **Removed:** none (scanned or unscanned). **Net delta vs `main@0679619`:**
+strict 0 → 0, soft 6 → 6. **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged (no
+key added, deleted or re-noted).
 
 # Part IV — Mathlib TODOs
 
