@@ -17361,16 +17361,71 @@ missing nine-lemma, a degree-general API — a change that removes a *class* of 
 other Mathlib users, not a PR of one of our theorems.*
 
 *Cross-reference (lcft-u30 review, `e60061a`; re-based at the revision 1 re-review, `048f985`, on
-`main@c0ffefc`).* `UPSTREAM.md` §2.3 lists, module by module, the Mathlib-only declarations that
-each numbered entry below names. With M1–M17 written, that is 43 of the 330 (a) declarations (44
-of 317 at `cd61bea`, when M13, M15 and M16 were numbers lcft-u0 had pre-assigned to lcft-u41 and
-lcft-u40). The other 287 are named by no numbered entry; they are the input for lcft-u44, which
-numbers new entries from M18. Eight of them are already written up in the unnumbered candidates of
-the lcft-u12 and lcft-u15 reviews, and two that an entry names but keeps here (M6's
-`IsLocalRing.isUnit_natCast_mul_pow_sub_one`, M10's `IsGalois.ker_le_range_powMonoidHom`) count as
-no entry. Keep the entry numbers stable: the audit cites them.
+`main@c0ffefc`; extended by lcft-u44).* `UPSTREAM.md` §2.3 lists, module by module, the
+Mathlib-only ((a)) declarations, with the numbered entry that names each. Its marks are those of
+M1–M17, which name 43 of the 330. M18–M28 (lcft-u44) name 34 more, and one (b) declaration (M20's
+`map_id_zsmul_apply`), so 77 of the 330 have an entry and §2.3's *No entry yet* is stale for those
+34. The other 253 are listed, by group and with a reason, under *Not proposed* at the end of
+Part IV. Two of them are named by an entry that keeps them here (M6's
+`IsLocalRing.isUnit_natCast_mul_pow_sub_one`, M10's `IsGalois.ker_le_range_powMonoidHom`). Keep
+the entry numbers stable: the audit cites them.
 
-### M1 — a `RankOne` instance for `Valued.v`: the normed structure of a local field *(proposed; lcft-11)*
+### Index
+
+*One row per numbered entry (lcft-u44). Paths are relative to `Mathlib/`, without `.lean`, and
+`…/` stands for `RepresentationTheory/Homological/`. "Retires" counts the repository declarations
+that the entry deletes; "shortens" counts proofs or statements it simplifies without deleting
+them. Every entry is a written proposal only: no PR is opened, nothing is pushed.*
+
+| entry | title | target Mathlib file | retires here | depends on | status |
+|---|---|---|---|---|---|
+| M1 | `RankOne` instance for `Valued.v` | `NumberTheory/LocalField/Basic` | 0 (shortens 3) | — | Not opened |
+| M2 | `spectralNorm_pow_finrank_eq_norm_norm` | `Analysis/Normed/Unbundled/SpectralNorm` | 1 | — | Not opened |
+| M3 | `Valuation.le_one_of_eval_eq_zero`, `ValuativeRel` form | `RingTheory/Valuation/Integral` | 1 | — | Not opened |
+| M4 | `groupCohomology.isIso_map_of_bijective`, `_of_mulEquiv` | `…/GroupCohomology/Functoriality` | 2 | — | Not opened |
+| M5 | `eventually_mul_pow_le_one` | `GroupTheory/ArchimedeanDensely` | 1 | — | Not opened |
+| M6 | Teichmüller representatives for `X ^ N - X` | `RingTheory/Teichmuller` (+3 files) | 5 | M9 (review order) | Not opened |
+| M7 | `Polynomial.separable_X_pow_sub_X_of_isUnit` | `FieldTheory/Separable` | 1 (shortens 1) | — | Not opened |
+| M8 | `ValuativeExtension.id`, `ValuativeExtension.comp` | `RingTheory/Valuation/ValuativeRel/Basic` | 2 | — | Not opened |
+| M9 | `IsAdicComplete.exists_eq_add_mul_eval` | `RingTheory/AdicCompletion/Basic` | 1 | — | Not opened |
+| M10 | multi-generator Kummer theory (3 PRs) | `FieldTheory/KummerExtension` | 1 (shortens 1) | — | Not opened |
+| M11 | Artin–Schreier theory (3 PRs) | `FieldTheory/ArtinSchreier` (new; +2 files) | 22 | — | Not opened |
+| M12 | `CommGroup.card_monoidHom_multiplicative_zmod_le` | `GroupTheory/FiniteAbelian/Duality` (+1 file) | 1 | — | Not opened |
+| M13 | `(groupCohomology.functor k G n).Additive` | `…/GroupCohomology/Functoriality` (+1 file) | 0 | — | Not opened |
+| M14 | `MulAction.stabilizer_units_eq` | `GroupTheory/GroupAction/Defs` | 0 | — | Not opened |
+| M15 | `IsGalois.normalBasis_equivFun_smul` | `FieldTheory/Galois/NormalBasis` | 1 | — | Not opened |
+| M16 | `IntermediateField.sup_fieldRange_eq_top_iff`; instances | `FieldTheory/IntermediateField/Adjoin/Defs` (+2 files) | 3 | — | Not opened |
+| M17 | `IsAdicComplete 𝓂[K] 𝒪[K]` without a uniformity | `NumberTheory/LocalField/Basic` | 1 | — | Not opened |
+| M18 | `ContinuousSMul K L` for local fields | `NumberTheory/LocalField/Basic` | 1 (shortens 1) | — | Not opened |
+| M19 | `groupCohomology.map_comp_δ` | `…/GroupCohomology/LongExactSequence` | 2 | — | Not opened |
+| M20 | `groupCohomology.map_id_zsmul_apply` | `…/GroupCohomology/Functoriality` | 1 | M13 | Not opened |
+| M21 | `AlgEquiv.restrictNormalHom_commutes`, `_eq_one_iff` | `FieldTheory/Normal/Defs` | 0 (shortens 3) | — | Not opened |
+| M22 | Galois cohomology of units | `…/GroupCohomology/Galois` (new) | 9 | — | Not opened |
+| M23 | `groupCohomology.isZero_of_isComplete_filtration` | `…/GroupCohomology/Basic` | 6 | M24 | Not opened |
+| M24 | subquotients of representations | `RepresentationTheory/Subrepresentation` (+1 file) | 4 | — | Not opened |
+| M25 | `_apply` lemmas for the periodic complexes | `…/FiniteCyclic` | 4 | — | Not opened |
+| M26 | `Rep` carrier lemmas | `RepresentationTheory/Rep/Basic` | 3 | — | Not opened |
+| M27 | `Valuation.HasExtension` from `ValuativeExtension` | `RingTheory/Valuation/Extension` | 2 | — | Not opened |
+| M28 | Krull correspondence for open subgroups | `FieldTheory/Galois/Infinite` | 3 | — | Not opened |
+
+The entries follow in this order. After them come the repo-internal follow-ups, which change this
+repository only, with their owners:
+
+| repo-internal follow-up (not Mathlib) | owner (`main@b47baeb`) |
+|---|---|
+| *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* | Retired by lcft-u32 (`c64221f`); upstream, M17 |
+| *`Subrepresentation.subquotient_apply_mk`* | Retired by lcft-u13 (`bae8064`); its `subquotientEquivOfSurjective` item is not filed |
+| *drop the redundant `IsScalarTower K F_U F_V` restatements* | Retired by lcft-u33 (`b81a0c4`) |
+| *drop the dead `isGalois_fixedField` haves* | Not filed: no task owns it |
+| *compile the PDF blueprint in the gate* | Not filed: changing the gate is an operator decision |
+| *one home for the Galois-correspondence and bridge helpers* | lcft-u34 (open) |
+| *a base-field unit API for `Kˣ`* | lcft-u35 (open) |
+| *repair the pre-existing `\uses` edges* | Retired by lcft-u20 (`e822d01`) |
+
+*Not proposed*, at the end of Part IV, lists the Mathlib-only declarations that no entry names,
+each group with its reason.
+
+### M1 — `RankOne` for `Valued.v`: the normed structure of a local field *(proposed; lcft-11)*
 
 - **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean`, beside the anonymous instance
   `(Valued.v (R := K) (Γ₀ := ValueGroupWithZero K)).Compatible` (L105–107), which does the same
@@ -17433,11 +17488,11 @@ no entry. Keep the entry numbers stable: the audit cites them.
     lines, and needs no `exists_norm_one_add_mul_eq`. It compiles with or without M1.
   - What that proof needs is `ContinuousSMul K L`, i.e. `Continuous (algebraMap K L)` for a
     valuative extension of local fields. Neither Mathlib nor this repository has it (18-line
-    scratch proof). It is an unnumbered candidate for lcft-u44.
+    scratch proof). It is M18.
 - **Depends on / blocks.** None. M17 is in the same file.
 - **Status.** Not opened.
 
-### M2 — `spectralNorm_pow_finrank_eq_norm_norm`: `‖x‖_sp ^ [L : K] = ‖N_{L/K}(x)‖` *(proposed; lcft-11)*
+### M2 — `spectralNorm_pow_finrank_eq_norm_norm`: `‖x‖_sp ^ [L : K] = ‖N(x)‖` *(proposed; lcft-11)*
 
 - **Target.** `Mathlib/Analysis/Normed/Unbundled/SpectralNorm.lean`, directly after
   `spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow`: after `end spectralNorm`, still in
@@ -17480,7 +17535,7 @@ no entry. Keep the entry numbers stable: the audit cites them.
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
-### M3 — `Valuation.le_one_of_eval_eq_zero` and `ValuativeRel.vle_one_of_eval_eq_zero` *(proposed; lcft-11)*
+### M3 — `Valuation.le_one_of_eval_eq_zero` and its `ValuativeRel` form *(proposed; lcft-11)*
 
 - **Target.** `Mathlib/RingTheory/Valuation/Integral.lean`, before
   `Valuation.Integers.isIntegral_iff_v_le_one`.
@@ -17599,226 +17654,6 @@ no entry. Keep the entry numbers stable: the audit cites them.
 - **Depends on / blocks.** None. M13 edits the same file; the two can share a PR.
 - **Status.** Not opened.
 
-### M13 — `(groupCohomology.functor k G n).Additive` *(proposed; lcft-u14)*
-
-- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
-  at the pin), directly after `groupCohomology.functor` (L534), in place of its
-  `PreservesZeroMorphisms` instance (L543); no extra imports. The group-homology twin (below) goes
-  in `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`, which also
-  exists at the pin.
-- **Statement.** In the file's `variable (k G)` context, with no `set_option`:
-  ```lean
-  /-- The functor `Hⁿ(G, -)` is additive: it is `cochainsFunctor k G` followed by the `n`-th
-  homology functor, both additive. -/
-  instance (n : ℕ) : (functor k G n).Additive :=
-    inferInstanceAs (cochainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
-  ```
-  - The `PreservesZeroMorphisms` instance it replaces sits under `set_option
-    backward.isDefEq.respectTransparency false in`. `Functor.preservesZeroMorphisms_of_additive`
-    now provides it, so Mathlib loses one flag (the twin below removes a second). Both classes are
-    `Prop`, so any use accepts the derived instance, and no Mathlib file names either generated
-    `instPreservesZeroMorphismsRepModuleCatFunctor` (grep). Mathlib's downstream files were not
-    rebuilt.
-  - The group-homology twin belongs in the same PR. `GroupHomology/Functoriality.lean` has only
-    `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). The
-    default `cat_disch`, which proves the cochain instance at L529, fails for `chainsMap`
-    (measured), so additivity is a lemma. Like `chainsMap_zero` (L108) it is general in `f`, and
-    it goes after it, in the file's L46–47 `variable` context (which supplies `f` and `φ`):
-    ```lean
-    lemma chainsMap_add (ψ : A ⟶ res f B) :
-        chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ := by
-      ext : 3
-      simp [Rep.add_hom]
-    ```
-    The two instances follow in the `variable (k G)` context, the first after the `chainsFunctor`
-    instance (L826), the second in place of `functor`'s flagged one (L840–842). The first names
-    `MonoidHom.id G`, as the `PreservesZeroMorphisms` instance does: `chainsMap_add _ _ _` hits
-    the 200000-heartbeat limit there (measured).
-    ```lean
-    instance : (chainsFunctor k G).Additive where
-      map_add := chainsMap_add (MonoidHom.id G) _ _
-
-    /-- The functor `Hₙ(G, -)` is additive: it is `chainsFunctor k G` followed by the `n`-th
-    homology functor, both additive. -/
-    instance (n : ℕ) : (functor k G n).Additive :=
-      inferInstanceAs (chainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
-    ```
-    The PR adds no identity restatement. The file pairs `chainsMap_comp` with
-    `chainsMap_id_comp`, and `rw [chainsMap_comp]` fails on `chainsMap (MonoidHom.id G) (φ ≫ ψ)`.
-    By contrast `rw [chainsMap_add]` closes the `MonoidHom.id G` case, and only
-    `simp [chainsMap_add]` makes no progress there (all three measured). A `chainsMap_id_add` can
-    follow if a `simp` user needs one.
-- **Not already in Mathlib.** With both `Functoriality` modules imported, `infer_instance` fails on
-  `(groupCohomology.functor k G n).Additive`, `(groupHomology.functor k G n).Additive` and
-  `(groupHomology.chainsFunctor k G).Additive`. `#synth` finds `PreservesZeroMorphisms` for all
-  three, and `Additive` only for `cochainsFunctor`. `grep` finds no other `Additive` instance for
-  either `functor` in `Mathlib/`. For the twin's lemma, `grep` finds no `chainsMap_add` and no
-  `cochainsMap_add` in `Mathlib/`. `exact?` fails on its statement and on its `MonoidHom.id G`
-  case, in a scratch importing only the homology target. The nearest existing proof is
-  `tateComplex.map_add` (`TateCohomology/Basic.lean`, L120), which shows the chain part
-  degreewise, in place, under `backward.isDefEq.respectTransparency false`. With `chainsMap_add`
-  its negative-degree branch is
-  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i`, with no flag
-  (measured): a follow-up, not part of this PR.
-- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A `module` scratch importing the two
-  target modules, with Mathlib's options and no flag, states the four declarations above as
-  written, each inside a copy of its file's `universe`, `open` and `variable` lines. All four
-  elaborate with no warning, and `Functor.preservesZeroMorphisms_of_additive _` rebuilds both
-  flagged instances. The repository's `groupCohomology.map_id_zsmul_apply`, stated at Mathlib
-  generality, elaborates over Mathlib alone with its proof verbatim. Axioms clean. Two other
-  flag-free proofs also elaborate: CFT_clean's term (`congrArg (homologyMap · n)` of
-  `(cochainsFunctor k G).map_add`, then `homologyMap_add`) and the lcft-u0 reviewer's
-  `Functor.additive_of_iso`. `simp`/`rw` proofs fail on the crossing of the `obj` fields of the
-  `@[simps]` functors (Part II, the lcft-u14 bullet), so the instance carries that defeq, at the
-  definition.
-- **Retires here.** Nothing directly. lcft-u14 (`bfb68e0`) retired the soft `change` in
-  `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` through CFT_clean's copy of this
-  instance, `TateCohomology.groupCohomologyFunctor_additive`
-  (`CFT/RepresentationTheory/Homological/TateCohomology/ChangeOfGroup.lean`), which CFT_clean would
-  then delete. That instance is the lemma's only CFT_clean constant (dependency probe), so the
-  lemma becomes Mathlib-only (a candidate below).
-- **Depends on / blocks.** Blocks the `map_id_zsmul_apply` candidate. Shares its file with M4.
-- **Status.** Not opened.
-
-### M14 — `MulAction.stabilizer_units_eq` *(proposed; lcft-13)*
-
-- **Target.** `Mathlib/GroupTheory/GroupAction/Defs.lean` (exists at the pin), at the end of
-  `section Stabilizer`, after `MulAction.stabilizer_mul_eq_right` (L557); no extra imports. The
-  recorded `Mathlib/Algebra/Group/Units/Action.lean` does not exist at the pin. The home of
-  `Units.mulAction'` and `Units.mulDistribMulActionRight`,
-  `Mathlib/Algebra/Group/Action/Units.lean`, cannot see `MulAction.stabilizer` (measured: unknown
-  constant).
-- **Statement.** `G` and `[Group G]` come from the namespace's `variable` (L223):
-  ```lean
-  /-- If the coercion `Mˣ → M` is equivariant, then the stabilizer of a unit `u` is the
-  stabilizer of `(u : M)`. This covers `Units.mulAction'`, `Units.mulDistribMulActionRight` and
-  the action of `A ≃ₐ[R] A` on `Aˣ`. -/
-  @[to_additive /-- If the coercion `AddUnits M → M` is equivariant, then the stabilizer of an
-  additive unit `u` is the stabilizer of `(u : M)`. -/]
-  theorem stabilizer_units_eq {M : Type*} [Monoid M] [MulAction G M] [MulAction G Mˣ]
-      (h : ∀ (g : G) (u : Mˣ), ((g • u : Mˣ) : M) = g • (u : M)) (u : Mˣ) :
-      stabilizer G u = stabilizer G (u : M) := by
-    ext g
-    rw [mem_stabilizer_iff, mem_stabilizer_iff, ← Units.val_inj, h]
-  ```
-  The compatibility is a hypothesis because the actions on `Mˣ` share no class.
-  `Units.mulAction'` supplies it by `Units.val_smul`, the local instance
-  `Units.mulDistribMulActionRight` by `Units.coe_smul`, and `A ≃ₐ[R] A` acting on `Aˣ`
-  (`smul := Units.map f`, the repository's case) by `rfl`. A `MulDistribMulAction G M` form would
-  cover only the second, an `abbrev` that Mathlib uses as a local instance, and lcft-u11 measured
-  that it does not match the `AlgEquiv` action.
-- **Not already in Mathlib.** `exact?` fails on the hypothesis form and on the `Units.mulAction'`
-  and `AlgEquiv` cases (scratch importing `Mathlib.GroupTheory.GroupAction.Basic` and
-  `Mathlib.Algebra.Algebra.Equiv`). The nearest declaration is `SubMulAction.stabilizer_of_subMul`
-  (`Mathlib/GroupTheory/GroupAction/SubMulAction.lean`), the same statement for a `SubMulAction`.
-- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only the target, with Mathlib's
-  options, states the theorem as written inside a copy of the target's `variable` line (L223) and
-  `section Stabilizer`: it and its `to_additive` twin `AddAction.stabilizer_addUnits_eq` elaborate;
-  axioms `propext`, `Quot.sound`. A second scratch (adding `Mathlib.Algebra.Algebra.Equiv`)
-  checks the three instantiations above.
-- **Retires here.** Nothing by itself (lcft-u11, `0a06af7`). The `convert` in `Foundations.Layers`
-  / `SeparableClosure.isDiscrete_unitsRep` identifies `{g | (unitsRep K).ρ g a = a}` with a
-  stabiliser across the `Rep.ofAlgebraAutOnUnits` carrier. Through this lemma its seam row loses
-  only `Units.map`, `Function.Injective` and `MonoidHom.mk'` (14 → 11 needs), and the proof gets no
-  shorter. Retiring the `convert` needs a carrier-typed API for `unitsRep` (Part II,
-  *`Additive`/`Rep` carriers*). The repository's other unit-stabiliser step (the `hfix` of
-  `FiniteField.tateTrivial_units`) is already a single `congrArg Units.val`.
-- **Depends on / blocks.** None.
-- **Status.** Not opened. General API with no user here: low priority.
-
-### M15 — `IsGalois.normalBasis_equivFun_smul` *(proposed; lcft-33)*
-
-- **Target.** `Mathlib/FieldTheory/Galois/NormalBasis.lean` (exists at the pin), after
-  `IsGalois.normalBasis_apply` (L128), where `variable {K L} [IsGalois K L]` is in force; no extra
-  imports. The file has no `public section`, so each declaration is marked `public`.
-- **Statement.** At the file's generality (`K L : Type*`, `[FiniteDimensional K L]`; the repository
-  has `(K L : Type)`):
-  ```lean
-  /-- The coordinates in the normal basis intertwine the Galois action on `L` with left
-  translation on `Gal(L/K) → K`: the `τ`-coordinate of `σ • x` is the `σ⁻¹ * τ`-coordinate
-  of `x`. -/
-  public theorem normalBasis_equivFun_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
-      (normalBasis K L).equivFun (σ • x) τ = (normalBasis K L).equivFun x (σ⁻¹ * τ)
-
-  /-- `Basis.repr` form of `normalBasis_equivFun_smul`. -/
-  public theorem normalBasis_repr_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
-      (normalBasis K L).repr (σ • x) τ = (normalBasis K L).repr x (σ⁻¹ * τ) := by
-    simpa only [Module.Basis.equivFun_apply] using normalBasis_equivFun_smul σ x τ
-  ```
-  It is the step to "`L ≅ Map(Gal(L/K), K)` as a `Gal(L/K)`-module". The repository builds that
-  isomorphism with `Rep.mkIso` in `IsGalois.tateTrivial_ofAlgebraAut`, onto CFT_clean's induced
-  module; an isomorphism onto Mathlib's `Rep.coind` would be a follow-up (not attempted).
-- **Not already in Mathlib.** `IsGalois.normalBasis` has no lemma besides `normalBasis_apply` and
-  no user anywhere in `Mathlib/` (grep). `exact?` fails on both statements in a scratch importing
-  the target.
-- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only
-  `Mathlib.FieldTheory.Galois.NormalBasis`, with Mathlib's options, states both declarations as
-  written (`public`) inside a copy of the target's `variable` lines: the repository's proof
-  (8 lines: `Fintype.sum_equiv (Equiv.mulLeft σ)` and `normalBasis_apply`) elaborates verbatim at
-  `Type*`, and the `repr` form follows by `simpa`; axioms `propext`, `Classical.choice`,
-  `Quot.sound`.
-- **Retires here.** `GroupCohomology.Galois` / `IsGalois.normalBasis_equivFun_smul`, deleted; it
-  leaves the `\lean{}` list of `thm:additive-trivial`, as no node mixes project and upstream names
-  (Part II, *Where a moved helper goes*). The Mathlib lemma has the same name and statement but
-  takes `K L` implicitly: the target has `variable {K L}`, the repository `variable (K L : Type)`.
-  - `IsGalois.tateTrivial_ofAlgebraAut` (same module) changes its one call, from
-    `exact normalBasis_equivFun_smul K L σ x τ` to `exact normalBasis_equivFun_smul σ x τ`.
-  - The two `rw` users in `InvariantMap.Order`, `LocalField.normalBasisLatticeCoord_algEquiv` and
-    `algEquiv_mem_normalBasisLattice`, are unchanged.
-  - Measured with the lakefile options. In a copy of `GroupCohomology/Galois.lean` whose lemma is
-    replaced by a stand-in with the Mathlib binders, the call fails as written (an application
-    type mismatch at `K`) and compiles after the edit. In a copy of `InvariantMap/Order.lean` such
-    a stand-in shadows the lemma: both `rw` lines compile unchanged, and their proofs use it.
-- **Depends on / blocks.** None.
-- **Status.** Not opened.
-
-**Candidates (unnumbered; lcft-u44 numbers them).** The repository's other group-cohomology
-helpers that depend only on Mathlib. Measured on `b65f9a6` by a dependency probe in the manner of
-lcft-u30 §2: a plain scratch with no `module` header imports the root and walks each declaration's
-type and value through `LocalClassFieldTheory.*` constants, listing the `CFT.*` constants it
-reaches. Positive control: the walk of `map_id_zsmul_apply` finds its proof-only CFT_clean
-instance. Absence from Mathlib is checked only where stated; lcft-u44 checks the rest when it
-writes the entries. `…/` abbreviates `Mathlib/RepresentationTheory/Homological/`; every target
-file exists at the pin.
-- `InvariantMap.Unramified` / `groupCohomology.cochainsMapShortComplexHom` and `map_comp_δ`: `δ` is
-  natural in the group (along `f : G' →* G`). → `…/GroupCohomology/LongExactSequence.lean`, beside
-  `groupCohomology.δ_naturality` (L198), which is naturality in the coefficients only.
-- `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` (`n • 𝟙 A` induces `n • ·`):
-  Mathlib-only once M13 lands (verified there; `exact?` finds nothing at the pin). →
-  `…/GroupCohomology/Functoriality.lean`, after M13's instance.
-- `Foundations.GaloisUnitsMap` / `groupCohomology.galoisRestrictHom` (`σ ↦ σ|_M`,
-  `Gal(N/L) →* Gal(M/K)`), with `InvariantMap.Basic` / `galoisRestrictHom_self_apply` and
-  `galoisRestrictHom_eq_one_iff`. → `Mathlib/FieldTheory/Normal/Defs.lean`, beside
-  `AlgEquiv.restrictNormalHom` (L195), in the `AlgEquiv` namespace.
-- `Foundations.GaloisUnitsMap` / `groupCohomology.galoisUnitsMap` and `galoisUnitsMap_comp` (change
-  of fields on `Hⁿ(Gal, units)`), and `GroupCohomology.Galois` / `IsGalois.mem_unitsInvariants_iff`,
-  `unitsInvariantsLinearEquiv`, `unitsRepInvariantsIso` and `unitsRepInvariantsIso_inflation`
-  (`(Lˣ)ᴴ ≅ (Lᴴ)ˣ`, compatibly with inflation). → `…/GroupCohomology/Hilbert90.lean`, beside
-  `groupCohomology.norm_ofAlgebraAutOnUnits_eq` (L122).
-- `GroupCohomology.Filtration` / `groupCohomology.isZero_of_isComplete_filtration` (Serre, *Local
-  Fields* XII §3), with `d_comp_linearMap`, `d_mem_of_forall_mem`, `isZero_groupCohomology_succ_iff`
-  and `exists_sub_d_mem_of_isZero_subquotient`. → `…/GroupCohomology/Basic.lean`. It is the
-  Mathlib-only core of the CFT_clean-dependent `tateTrivial_of_isComplete_filtration`. Its
-  subquotients (`Subrepresentation.subquotient` and `subquotientRep`, same module;
-  `subquotientEquivOfSurjective`, `UnitsCohomology.Basic`) →
-  `Mathlib/RepresentationTheory/Subrepresentation.lean`, beside `Subrepresentation.quotient` (L114;
-  no file of `Mathlib/RepresentationTheory` mentions a subquotient).
-- `Reciprocity` / `groupCohomology.ofAlgebraAutOnUnits_norm_apply`: Mathlib's
-  `norm_ofAlgebraAutOnUnits_eq` (`Hilbert90.lean` L122), read through `ρ.norm` and for any
-  `Fintype` instance. Better as a restatement of that lemma than as a new one.
-- `Reciprocity` / `Rep.intHomOfInvariant` (`Rep.trivial ℤ G ℤ ⟶ C` from `a ∈ Cᴳ`). The nearest
-  declaration is `Rep.invariantsAdjunction` (`Invariants.lean` L272); probably too small for a PR.
-
-Not Mathlib material: the probe finds CFT_clean constants in `H2TrivialIntAddEquiv_map` and
-`H2TrivialIntAddEquiv` (`QModZ`, `hTwoZIsoHOneQModZ`), in `injective_galoisUnitsMap_two` and
-`range_galoisUnitsMap_two_eq_ker` (`infResComplexHigher`), in the three `herbrandG*` lemmas
-(`HerbrandGDefined`, `herbrandG`), in `tateTrivial_of_isComplete_filtration`,
-`TateTrivial.isZero_groupCohomology_res` and `TateTrivial.of_iso_res` (`TateTrivial`), and in
-`natCard_H2_dvd_of_cyclic_layers`, `IsGalois.tateTrivial_ofAlgebraAut` and
-`TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`. They would go to CFT_clean. M4 covers
-`map_bijective_of_bijective`. `ModuleCat.hom_apply_eq_of_inv_comp_eq` (`Foundations.Layers`) is
-Mathlib-only but category theory, for lcft-u30's list.
-
 ### M5 — `eventually_mul_pow_le_one` *(proposed; lcft-52)*
 
 - **Target.** `Mathlib/GroupTheory/ArchimedeanDensely.lean` (exists at the pin), directly after
@@ -17856,7 +17691,7 @@ Mathlib-only but category theory, for lcft-u30's list.
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
-### M6 — Teichmüller representatives for `X ^ N - X` in an adically complete ring *(proposed; lcft-21)*
+### M6 — Teichmüller representatives for `X ^ N - X` *(proposed; lcft-21)*
 
 - **Target.** `Mathlib/RingTheory/Teichmuller.lean` (exists at the pin; it builds the Teichmüller
   map `Perfection.teichmuller : Perfection (R ⧸ I) p →* R`), a new section after
@@ -17978,160 +17813,6 @@ Mathlib-only but category theory, for lcft-u30's list.
   the Jacobson lemma).
 - **Status.** Not opened.
 
-### Repo-internal follow-up (not Mathlib): one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36 review)*
-
-- **Change.** In `Foundations/Basic.lean`, add
-  `theorem LocalField.isAdicComplete_maximalIdeal : IsAdicComplete 𝓂[K] 𝒪[K]`. Its proof is the
-  two-line `let := IsTopologicalAddGroup.rightUniformSpace K` /
-  `have := isUniformAddGroup_of_addCommGroup (G := K)` then `inferInstance`. It could be a scoped
-  instance if a global one loops.
-- **Retires here.** The six in-proof copies of that idiom (`Foundations.Basic`,
-  `InvariantMap.Order`, `Unramified.Basic`, `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
-  since lcft-95 `Existence.Kummer::exists_forall_exists_pow_eq`, and since lcft-96
-  `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one`).
-  The reviewer measured the lcft-36 copy as load-bearing: `IsPrecomplete 𝓂[L] ↥𝒪[L]` fails without it.
-  The lcft-95 copy is load-bearing too (measured at `dfa57af`): without its two lines,
-  `IsAdicComplete 𝓂[K] ↥𝒪[K]` fails to synthesize at L298. At `4c7a877` the two lines are
-  L273–274 (the revision's docstring moved them down two lines).
-  The lcft-96 copy (L280–281 at `43f5195`) is load-bearing as well: a scratch copy without the two
-  lines fails to synthesize `IsAdicComplete 𝓂[K] ↥𝒪[K]` at the `exists_eq_add_mul_eval` call
-  (L289). At `c8e4ca8` the two lines are L262–263: the revision's deletions moved them up 18
-  lines, and the proof is otherwise unchanged.
-- **Upstream angle.** Mathlib could ship this for `IsNonarchimedeanLocalField` directly (the
-  uniform structure is canonical), so that it becomes an instance.
-- **Status: landed** in lcft-u32 (`c64221f`; reviewer-confirmed at `d39a170`) as a global
-  `instance LocalField.isAdicComplete_maximalIdeal (K : Type*) [Field K] [ValuativeRel K]
-  [TopologicalSpace K] [IsNonarchimedeanLocalField K] : IsAdicComplete 𝓂[K] 𝒪[K]`, not a
-  theorem. It neither loops nor measurably slows elaboration: build timings worker-measured,
-  trace and per-use heartbeats reviewer-reproduced (Part II, *Hensel without
-  `Mathlib.RingTheory.Henselian`*).
-  - *Retired:* five copies, in `InvariantMap.Order::exists_normalBasisLattice_limit` (with its
-    `have hc … := inferInstance`), `Unramified.Basic::exists_pow_eq_self_sub_mem`,
-    `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
-    `Existence.Kummer::exists_forall_exists_pow_eq` and
-    `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one`. These proofs need
-    no line now.
-  - *Not retired:* the `Foundations.Basic` item of the list above. It is the idiom inside the
-    three spectral-norm blocks (`exists_spectralNorm_of_finite`,
-    `isNonarchimedeanLocalField_of_finite`, `exists_mul_repr_mem_integer`), which never served
-    completeness. No `Foundations.Basic` constant mentions the instance (walk probe dump), and
-    deleting each pair fails on `Valued K (ValueGroupWithZero K)`. They belong to M1.
-  - *Anchored* at `def:local-field`, whose prose says that `𝒪_K` is complete, with the matching
-    `-- blueprint:` line. That node is tagged "(Mathlib.)" and now also lists this stopgap.
-    Unanchored, the instance would add 4 / 5 unanchored edges to the reviewer / deep walk.
-  - *Upstream:* lcft-u40 writes this up as M17. Mathlib's instance can move from
-    `section UniformSpace` to `section TopologicalSpace` of `NumberTheory/LocalField/Basic.lean`,
-    with the `letI`/`haveI` wrapper that file already uses for `IsDiscreteValuationRing 𝒪[K]` and
-    `Finite 𝓀[K]`. When that lands, delete this instance and its `\lean{}` entry.
-
-### Repo-internal follow-up (not Mathlib): `Subrepresentation.subquotient_apply_mk`
-
-- **Change.** In `GroupCohomology/Filtration.lean`, beside `Subrepresentation.subquotient`, add
-  `@[simp] lemma subquotient_apply_mk (g) (y : F₁.toSubmodule) : F₁.subquotient F₂ g
-  (Submodule.Quotient.mk y) = Submodule.Quotient.mk (F₁.toRepresentation g y) := rfl`.
-- **Retires here.** The local `hsq` in the reviewer-verified fix for
-  `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
-  graded-piece isomorphism (lcft-35/36-style filtrations).
-- **Status: landed** in lcft-u13 (`bae8064`; reviewer-confirmed at `45ccece`) as
-  `@[simp] theorem Subrepresentation.subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G)
-  (y : F₁.toSubmodule) : … := rfl`, with a docstring. It is `@[defeq]`, its `simpNF` lint is
-  clean, `simp only [subquotient_apply_mk]` closes its own statement, and its seam row is `OK`.
-  The `hsq` was never added. The `InvariantMap.Order` site is retired, through
-  `simp -implicitDefEqProofs only`. Without that option the lemma leaves no trace in the stored
-  term (Part II, *Soft debt*).
-- **Still open: the constructor `Subrepresentation.subquotientEquivOfSurjective`**
-  (`UnitsCohomology/Basic.lean` L310, lcft-35; L327 since lcft-u15 inserted two lemmas above it).
-  Worker-measured at lcft-u13 (item 3 of its notes); the reviewer did not reproduce it.
-  - Its equivariance step `exact hequiv g x`, after `Submodule.linearMap_qext`, crosses
-    `subquotient` by unification, which the scanner does not count. The auxiliary `_proof_2`
-    fails the strict check with 29 needs, `Subrepresentation.subquotient`,
-    `Submodule.quotEquivOfEq`, `LinearMap.quotKerEquivOfSurjective` and `Submodule.mkQ` among
-    them.
-  - `simp -implicitDefEqProofs only [LinearMap.comp_apply, Submodule.mkQ_apply,
-    Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
-    Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk]` before the `exact`
-    leaves 3 needs: `LinearMap.ker`, `Set.singleton` and `Submodule.subtype`. All three come from
-    the separate `by ext x; exact (hker x).symm` step, a membership crossing of its own. Plain
-    `simp only` leaves 31.
-  - The three soft sites of `IsUnramified.unitsFiltrationGradedSuccIso` sit in the proofs of the
-    constructor's hypotheses (they restate `unitsFiltrationGradedSuccHom … x` and the
-    `integerUnitsRep` action on elements of `F₁`). They are not subquotient terms, so the lemma
-    does not touch them.
-  - For lcft-u15, which owns the file. It is unscanned and has no key of its own; the note of the
-    `unitsFiltrationGradedSuccIso` key points here.
-  - *Update (lcft-u15 revision 1 review, 2026-11-02): not taken by lcft-u15, and now unowned.* It
-    is not one of lcft-u15's five sites, and its revision 1 was a merge-race revision whose
-    protocol keeps edits to the named declarations (the worker's notes); the reviewer agrees it is
-    out of that task's scope. The `unitsFiltrationGradedSuccIso` key whose note pointed here is
-    deleted (its three sites are retired), so this item is the only record. **Not filed**: the
-    orchestrator should file it as a one-declaration follow-up (re-take the 29-need `_proof_2`
-    row with the `internalName`-lifted probe of Part II, *Measuring a `def`'s obligations*, then
-    apply the route above and measure the `ext x` step's 3 needs). lcft-u37 should know it is
-    pending: it may move this `_root_` declaration.
-
-### Repo-internal follow-up (not Mathlib): drop the redundant `IsScalarTower K F_U F_V` restatements *(lcft-72 post-merge review)*
-
-- **Change.** Delete each `have`/`haveI : IsScalarTower K (fixedField U) (fixedField V) :=
-  .of_algebraMap_eq fun _ => rfl` that follows a `let`/`letI := fixedFieldAlgebra K h`. Mathlib's
-  `IsScalarTower.of_algHom` instance supplies it (see the Part II note on fixed-field scalar
-  towers).
-- **Sites measured redundant.** The reviewer removed each line on its own in a scratch copy of its
-  file, compiled with the lakefile options, and got no errors and no warnings.
-  - *Tactic-level (proof-only changes):*
-    - `Foundations/Layers.lean` L164 (`isGalois_fixedField_of_normal`), L290
-      (`layerIndex_eq_finrank`) and L315 (`layerIndex_ne_zero`);
-    - `Reciprocity.lean` L487 (`brauerLayerInv_inflationMap`). It was L274 when measured at
-      `0a4130c`, and lcft-92 inserted lines above it. All six sites were re-located by `grep`
-      on `19be492`; the other five lines are unchanged.
-  - *Statement-level:* `InvariantMap/Basic.lean` L852 and L855
-    (`exists_galoisUnitsMap_fixedField_inf_eq`). These are `haveI`s in the theorem type, so
-    removing them changes the instance term in the statement. Re-check downstream users.
-  - Each line was measured only by itself and only against its own file. Run the full gate after
-    removing several at once.
-- **Retires here.** Six dead lines across three modules. The seventh, lcft-72 site
-  (`Compatibility.lean`, then L297, `layerInv_res`) was retired in lcft-72 revision 3 `c20a79c`.
-  The reviewer confirmed it at `19be492`.
-- **Status.** Done by lcft-u33 (`b81a0c4`; reviewer-confirmed at `1a1f43b`, 2026-11-02). It
-  deleted all six sites, plus four of the same pattern found by its step 4: ten restatements, 21
-  lines. The four are the statement-level `haveI` and the proof `have` of
-  `quotientCohH2UnitsIso_inflationMap`, and two `have`s in the proof of
-  `exists_galoisUnitsMap_fixedField_inf_eq`. The nine fixed-field towers left have other shapes
-  and are load-bearing (Part II, *Fixed-field scalar towers*).
-
-### Repo-internal follow-up (not Mathlib): drop the dead `isGalois_fixedField` haves *(lcft-u33)*
-
-- **Change.** Mathlib's `IsGalois.of_fixedField_normal_subgroup`
-  (`Mathlib/FieldTheory/Galois/Basic.lean`) is an `instance`: `[IsGalois K L] (H : Subgroup
-  Gal(L/K)) [H.Normal] : IsGalois K (fixedField H)`, with no finiteness hypothesis. For
-  `U : OpenNormalSubgroup G_K` it already supplies `IsGalois K (fixedField ↑U)`, which is what
-  `SeparableClosure.isGalois_fixedField K U` proves. Delete each instance `have` of it that a
-  measurement shows dead.
-- **Sites measured dead** (worker, lcft-u33; reviewer-reproduced at `1a1f43b`, whose line
-  numbers these are). Seven tactic-level `have`s, each deleted alone and then all together per
-  declaration, in scratch copies with the lakefile options (rc 0, no warnings):
-  - `InvariantMap/Basic.lean` L780–781 (`quotientCohH2UnitsIso_inflationMap`);
-  - `InvariantMap/Basic.lean` L860, L862 and L865 (`exists_galoisUnitsMap_fixedField_inf_eq`);
-  - `Reciprocity.lean` L609–610 (`brauerLayerInv_inflationMap`).
-  - The worker found them already dead on `cd61bea` (pristine build), so lcft-u33 did not cause
-    them.
-- **Statement-level candidates.** The reviewer also deleted the statement-level `haveI`s at
-  `InvariantMap/Basic.lean` L773 and L848–849, and the file compiles. Their user outside it,
-  `brauerLayerInv_inflationMap`, was not compiled. Treat them as lcft-u33 treated its
-  statement-level lines: the bare-application check (Part II), then every user.
-- **Unmeasured.**
-  - The other seven uses: `Reciprocity.lean` L86 (an explicit argument), L114, L572, L589, L674,
-    L698 and L736.
-  - Whether the theorem itself can become `inferInstance` or be deleted. It is
-    `\lean{}`-anchored in `thm:open-subgroup-fixed-field`, so deleting it is a blueprint edit.
-- **Retires here.** Up to 17 dead lines. It may also buy heartbeat headroom for
-  `exists_galoisUnitsMap_fixedField_inf_eq` (163,094 of 200,000 after lcft-u33).
-- **Status.** Not filed. lcft-u30 (the Mathlib audit) or a Track C sibling of lcft-u33 is the
-  natural owner. *Update (lcft-u30 revision 1 re-review, `048f985`):* lcft-u30 closed without
-  taking it (its deliverable is the conventions audit, and it changes no Lean), so the owner is a
-  Track C sibling of lcft-u33, still to be filed; it would edit `InvariantMap/Basic.lean` and
-  `Reciprocity.lean`, and must re-measure the sites first. Until then lcft-u44's step 4 should
-  list it as unowned.
-
 ### M7 — `Polynomial.separable_X_pow_sub_X_of_isUnit` *(proposed; lcft-23)*
 
 - **Target.** `Mathlib/FieldTheory/Separable.lean` (exists at the pin; it defines
@@ -18225,132 +17906,7 @@ Mathlib-only but category theory, for lcft-u30's list.
   retire both in one repository change.
 - **Status.** Not opened.
 
-### M16 — `IntermediateField.sup_fieldRange_eq_top_iff`, and `FiniteDimensional`/`IsGalois` instances for `AlgHom.fieldRange` *(proposed; lcft-58)*
-
-- **Target.** Three existing files, no extra imports:
-  - `Mathlib/FieldTheory/IntermediateField/Adjoin/Defs.lean`, beside `AlgHom.map_fieldRange`: the
-    iff. Its ingredients (`map_sup`, `AlgHom.fieldRange_eq_map`, `AlgHom.map_fieldRange`) live
-    there, upstream of `Adjoin/Basic.lean`.
-  - `Mathlib/FieldTheory/IntermediateField/Algebraic.lean`, beside
-    `IntermediateField.finiteDimensional_map`: `AlgHom.finiteDimensional_fieldRange`.
-  - `Mathlib/FieldTheory/Galois/Basic.lean`, beside `IsGalois.of_algEquiv`:
-    `AlgHom.isGalois_fieldRange`.
-- **Statement.** Binders are written out here; in the files, `F`, `E` (resp. `K`, `L`) are section
-  variables.
-  ```lean
-  /-- For `F`-algebra maps `φ : A →ₐ[F] C` and `ψ : B →ₐ[F] C` into an intermediate field `C` of
-  `E / F`, the images of `φ` and `ψ` generate `C` if and only if their images in `E` do. -/
-  theorem IntermediateField.sup_fieldRange_eq_top_iff {F A B E : Type*} [Field F] [Field A]
-      [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] {C : IntermediateField F E}
-      (φ : A →ₐ[F] C) (ψ : B →ₐ[F] C) :
-      φ.fieldRange ⊔ ψ.fieldRange = ⊤ ↔
-        (C.val.comp φ).fieldRange ⊔ (C.val.comp ψ).fieldRange = C := by
-    rw [← (map_injective C.val).eq_iff, map_sup, AlgHom.map_fieldRange, AlgHom.map_fieldRange,
-      ← AlgHom.fieldRange_eq_map, fieldRange_val]
-
-  /-- The image of a finite-dimensional extension under an algebra map is finite-dimensional. -/
-  instance AlgHom.finiteDimensional_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
-      [Algebra F A] [Algebra F E] [FiniteDimensional F A] (f : A →ₐ[F] E) :
-      FiniteDimensional F f.fieldRange :=
-    f.equivFieldRange.toLinearEquiv.finiteDimensional
-
-  /-- The image of a Galois extension under an algebra map is Galois. -/
-  instance AlgHom.isGalois_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
-      [Algebra F A] [Algebra F E] [IsGalois F A] (f : A →ₐ[F] E) : IsGalois F f.fieldRange :=
-    .of_algEquiv f.equivFieldRange
-  ```
-  - The repository's `isGalois_sup_fieldRange` and `finiteDimensional_sup_fieldRange` are not
-    proposed. With the two instances they become instance search, through
-    `IntermediateField.finiteDimensional_sup` and the `IsGalois k ↑(L₁ ⊔ L₂)` instance of
-    `Galois/GaloisClosure.lean`.
-  - The iff replaces the repository's implication, which is its `.mpr`.
-- **Not already in Mathlib.**
-  - `inferInstance` and `exact?` fail on `IsGalois F f.fieldRange`, on
-    `FiniteDimensional F f.fieldRange` and on `IsGalois F ↥(f.fieldRange ⊔ g.fieldRange)`. The
-    scratch imports `Galois.GaloisClosure` and `IntermediateField.Adjoin.Basic`.
-  - `exact?` on the implication times out (2·10⁶ heartbeats). grep finds no `fieldRange ⊔ … = ⊤`
-    lemma, only an inline special case in `IntermediateField.restrictNormalHomSupProd_injective`.
-  - Mathlib itself builds both instances inline (grep, not measured):
-    `normalClosure.is_finiteDimensional`, and `Galois/IsGaloisGroup.lean` for
-    `(IsScalarTower.toAlgHom K E L).fieldRange`.
-- **Verified** (`3be5401`, Mathlib `b5d0cc06`).
-  - Each declaration compiles in a scratch copy of its target module, at that position (rc 0, no
-    warning).
-  - With the two instances, a scratch proves the repository's two sup lemmas by `inferInstance`.
-- **Retires here.** Three `InvariantMap.Basic` declarations, and their names in the `\lean{}`
-  lists of `def:inv` and `thm:inv-characterization`:
-  - `_root_.IntermediateField.sup_fieldRange_eq_top`. Its four uses become
-    `(IntermediateField.sup_fieldRange_eq_top_iff _ _).mpr …`. They are
-    `LocalField.range_galoisUnitsMap_unramifiedCompositum`,
-    `LocalField.invUnramified_eq_of_galoisUnitsMap_eq` and
-    `LocalField.exists_galoisUnitsMap_fixedField_inf_eq` (`InvariantMap.Basic`), and
-    `LocalField.inv_res_of_inf_eq` (`Compatibility`).
-  - `_root_.IntermediateField.isGalois_sup_fieldRange` and
-    `_root_.IntermediateField.finiteDimensional_sup_fieldRange`, with their `have`s in
-    `LocalField.inv_eq_invUnramified_of_inf_eq` (`InvariantMap.Basic`) and `LocalField.inv_inf`
-    (`Compatibility`).
-
-  Scratch copies of both modules with these edits (and M8's) compile (rc 0, no warning).
-- **Depends on / blocks.** None: three independent PRs. See M8 for the repository side.
-- **Status.** Not opened.
-
-### M17 — `IsAdicComplete 𝓂[K] 𝒪[K]` for every `IsNonarchimedeanLocalField`, without a uniform structure *(proposed; lcft-36)*
-
-- **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean`. Move `instance : IsAdicComplete 𝓂[K]
-  𝒪[K]` (L177–189) from `section UniformSpace` to `section TopologicalSpace`, directly after
-  `instance : IsDiscreteValuationRing 𝒪[K]` (L109–113). No import change.
-- **Statement.** The same instance with the same proof. Its binders change from
-  `[UniformSpace K] [IsUniformAddGroup K] [IsNonarchimedeanLocalField K]` to
-  `(K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`.
-  - The statement never mentions the uniformity.
-  - The proof uses none either: only `IsNoetherianRing.isClosed_ideal` and the compactness of
-    `𝒪[K]`.
-  - So the move only generalises the instance.
-  - `CompleteSpace K` and `CompleteSpace 𝒪[K]` stay where they are. Their statements mention the
-    uniformity.
-- **Not already in Mathlib.** At the pin, the file's topological section has `CompactSpace 𝒪[K]`,
-  `IsDiscreteValuationRing 𝒪[K]` and `Finite 𝓀[K]`. Its uniform section has `CompleteSpace K`,
-  `CompleteSpace 𝒪[K]` and `IsAdicComplete 𝓂[K] 𝒪[K]`.
-  - The other `IsAdicComplete` instances (grep, multi-line heads included) are `AdicCompletion`
-    of a Noetherian local ring, Artinian local rings (`AdicCompletion/Noetherian.lean`), `ℤ_[p]`,
-    Witt vectors, power series in one or finitely many variables, `⊥` and subsingletons. None
-    applies to `𝒪[K]` (a DVR is not Artinian), and there is none for `Valued.integer` or a
-    complete DVR.
-  - For DVRs, Mathlib only has `IsHausdorff (maximalIdeal R) R`.
-  - Over a bare `[TopologicalSpace K]`, `IsAdicComplete 𝓂[K] ↥𝒪[K]` and `IsPrecomplete` fail to
-    synthesize (scratch). That is why the repository wrote the idiom, and now has lcft-u32's
-    instance (below).
-- **Verified** (main `a33fbcf`, Mathlib `b5d0cc06`).
-  - A scratch copy of the file with the instance moved compiles (rc 0, no warning). Both
-    topological and uniform contexts then find the instance.
-  - The instance can be global. The repository has had one with this statement since lcft-u32,
-    which measured no loop (`trace.Meta.synthInstance`) and no slowdown in the 14 modules that
-    see it.
-- **Retires here.** `LocalField.isAdicComplete_maximalIdeal` (`Foundations.Basic`), lcft-u32's
-  instance with the same statement, and its name in the `\lean{}` list of `def:local-field`.
-  Nothing else changes. Only instance search uses it, in the five declarations whose idiom
-  lcft-u32 retired:
-  - `LocalField.exists_normalBasisLattice_limit` (`InvariantMap.Order`);
-  - `LocalField.exists_pow_eq_self_sub_mem` (`Unramified.Basic`);
-  - `LocalField.exists_forall_sub_mem_unitsFiltration` (`UnitsCohomology.Basic`);
-  - `LocalField.exists_forall_exists_pow_eq` (`Existence.Kummer`);
-  - `LocalField.exists_pow_sub_eq_of_valuation_lt_one` (`Existence.ArtinSchreierCounting`).
-
-  Measured in scratch copies of the five modules. With
-  `attribute [-instance] LocalField.isAdicComplete_maximalIdeal`, each fails at its site
-  (`IsAdicComplete` or `IsPrecomplete` not synthesized). With an instance of this statement added
-  as well, each compiles (rc 0, no warning, control time). `Foundations.Basic` compiles without
-  the instance.
-
-  The idiom's three copies in `Foundations.Basic` stay, because deleting them fails: they build
-  `Valued K _`, the normed structure of M1. They are in `exists_spectralNorm_of_finite`,
-  `isNonarchimedeanLocalField_of_finite` and `exists_mul_repr_mem_integer`. The repo-internal
-  follow-up *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`*, which landed as that instance, is the
-  local counterpart.
-- **Depends on / blocks.** None. It supersedes lcft-u32's instance. M1 is in the same file.
-- **Status.** Not opened.
-
-### M9 — `IsAdicComplete.exists_eq_add_mul_eval` (fixed points of `y ↦ t + c h(y)`, `c ∈ I`) *(proposed; lcft-95)*
+### M9 — `IsAdicComplete.exists_eq_add_mul_eval`: solving `y = t + c h(y)` *(proposed; lcft-95)*
 
 - **Target.** `Mathlib/RingTheory/AdicCompletion/Basic.lean` (exists at the pin), at the end of
   `namespace IsAdicComplete`, after `IsAdicComplete.le_jacobson_bot` (the same limit argument). No
@@ -18690,26 +18246,1022 @@ Mathlib-only but category theory, for lcft-u30's list.
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
 
-### Candidate (unnumbered; lcft-u12 review): `_apply` lemmas for the periodic complexes and `ρ`
+### M13 — `(groupCohomology.functor k G n).Additive` *(proposed; lcft-u14)*
 
-For lcft-u41 / lcft-u44 to number and refine (Track D, written only). Both live here as `rfl`
-lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcft-u12 `e019656`).
-- `Rep.FiniteCyclicGroup.normHomCompSub_f_apply` / `_g_apply` and `subCompNormHom_f_apply` /
-  `_g_apply`: the maps of the two short complexes are `A.ρ.norm` and `A.ρ g x - x`. Target:
-  `Mathlib/RepresentationTheory/Homological/FiniteCyclic.lean`, beside the two `abbrev`s (L156
-  and L164 at the pin); check the `simpNF` linter before tagging them `@[simp]`, since the
-  left-hand side is a projection of an `abbrev`. The same patch can fix the docstring of
-  `subCompNormHom`, which repeats the shape of `normHomCompSub` (`A --N--> A --(ρ(g) - 𝟙)--> A`).
-- `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`: `(ofMulDistribMulAction M G).ρ g
-  (toAdditive.symm (.ofMul a)) = toAdditive.symm (.ofMul (g • a))`. Target:
-  `Mathlib/RepresentationTheory/Rep/Basic.lean`, beside `Rep.toAdditive` (L385). The existing
-  `ofMulDistribMulAction_ρ_apply_apply` and the `@[simps!]` `toAdditive_apply`/`_symm_apply` are
-  stated across the carrier (Part II, *`Additive`/`Rep` carriers*).
-- **Retires here.** The five local lemmas; the proof of `FiniteField.tateTrivial_units` is
-  unchanged with the Mathlib names.
-- **Status.** Not opened. Spotted in the lcft-u12 work (worker notes) and review.
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` (exists
+  at the pin), directly after `groupCohomology.functor` (L534), in place of its
+  `PreservesZeroMorphisms` instance (L543); no extra imports. The group-homology twin (below) goes
+  in `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`, which also
+  exists at the pin.
+- **Statement.** In the file's `variable (k G)` context, with no `set_option`:
+  ```lean
+  /-- The functor `Hⁿ(G, -)` is additive: it is `cochainsFunctor k G` followed by the `n`-th
+  homology functor, both additive. -/
+  instance (n : ℕ) : (functor k G n).Additive :=
+    inferInstanceAs (cochainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
+  ```
+  - The `PreservesZeroMorphisms` instance it replaces sits under `set_option
+    backward.isDefEq.respectTransparency false in`. `Functor.preservesZeroMorphisms_of_additive`
+    now provides it, so Mathlib loses one flag (the twin below removes a second). Both classes are
+    `Prop`, so any use accepts the derived instance, and no Mathlib file names either generated
+    `instPreservesZeroMorphismsRepModuleCatFunctor` (grep). Mathlib's downstream files were not
+    rebuilt.
+  - The group-homology twin belongs in the same PR. `GroupHomology/Functoriality.lean` has only
+    `PreservesZeroMorphisms` for `chainsFunctor` (L826) and for `functor` (L841, flagged). The
+    default `cat_disch`, which proves the cochain instance at L529, fails for `chainsMap`
+    (measured), so additivity is a lemma. Like `chainsMap_zero` (L108) it is general in `f`, and
+    it goes after it, in the file's L46–47 `variable` context (which supplies `f` and `φ`):
+    ```lean
+    lemma chainsMap_add (ψ : A ⟶ res f B) :
+        chainsMap f (φ + ψ) = chainsMap f φ + chainsMap f ψ := by
+      ext : 3
+      simp [Rep.add_hom]
+    ```
+    The two instances follow in the `variable (k G)` context, the first after the `chainsFunctor`
+    instance (L826), the second in place of `functor`'s flagged one (L840–842). The first names
+    `MonoidHom.id G`, as the `PreservesZeroMorphisms` instance does: `chainsMap_add _ _ _` hits
+    the 200000-heartbeat limit there (measured).
+    ```lean
+    instance : (chainsFunctor k G).Additive where
+      map_add := chainsMap_add (MonoidHom.id G) _ _
 
-### Repo-internal follow-up (not Mathlib): compile the PDF blueprint in the gate *(lcft-80 review)*
+    /-- The functor `Hₙ(G, -)` is additive: it is `chainsFunctor k G` followed by the `n`-th
+    homology functor, both additive. -/
+    instance (n : ℕ) : (functor k G n).Additive :=
+      inferInstanceAs (chainsFunctor k G ⋙ HomologicalComplex.homologyFunctor _ _ n).Additive
+    ```
+    The PR adds no identity restatement. The file pairs `chainsMap_comp` with
+    `chainsMap_id_comp`, and `rw [chainsMap_comp]` fails on `chainsMap (MonoidHom.id G) (φ ≫ ψ)`.
+    By contrast `rw [chainsMap_add]` closes the `MonoidHom.id G` case, and only
+    `simp [chainsMap_add]` makes no progress there (all three measured). A `chainsMap_id_add` can
+    follow if a `simp` user needs one.
+- **Not already in Mathlib.** With both `Functoriality` modules imported, `infer_instance` fails on
+  `(groupCohomology.functor k G n).Additive`, `(groupHomology.functor k G n).Additive` and
+  `(groupHomology.chainsFunctor k G).Additive`. `#synth` finds `PreservesZeroMorphisms` for all
+  three, and `Additive` only for `cochainsFunctor`. `grep` finds no other `Additive` instance for
+  either `functor` in `Mathlib/`. For the twin's lemma, `grep` finds no `chainsMap_add` and no
+  `cochainsMap_add` in `Mathlib/`. `exact?` fails on its statement and on its `MonoidHom.id G`
+  case, in a scratch importing only the homology target. The nearest existing proof is
+  `tateComplex.map_add` (`TateCohomology/Basic.lean`, L120), which shows the chain part
+  degreewise, in place, under `backward.isDefEq.respectTransparency false`. With `chainsMap_add`
+  its negative-degree branch is
+  `exact HomologicalComplex.congr_hom (chainsMap_add (MonoidHom.id G) f g) i`, with no flag
+  (measured): a follow-up, not part of this PR.
+- **Verified** (repository `b65f9a6`, Mathlib `b5d0cc06`). A `module` scratch importing the two
+  target modules, with Mathlib's options and no flag, states the four declarations above as
+  written, each inside a copy of its file's `universe`, `open` and `variable` lines. All four
+  elaborate with no warning, and `Functor.preservesZeroMorphisms_of_additive _` rebuilds both
+  flagged instances. The repository's `groupCohomology.map_id_zsmul_apply`, stated at Mathlib
+  generality, elaborates over Mathlib alone with its proof verbatim. Axioms clean. Two other
+  flag-free proofs also elaborate: CFT_clean's term (`congrArg (homologyMap · n)` of
+  `(cochainsFunctor k G).map_add`, then `homologyMap_add`) and the lcft-u0 reviewer's
+  `Functor.additive_of_iso`. `simp`/`rw` proofs fail on the crossing of the `obj` fields of the
+  `@[simps]` functors (Part II, the lcft-u14 bullet), so the instance carries that defeq, at the
+  definition.
+- **Retires here.** Nothing directly. lcft-u14 (`bfb68e0`) retired the soft `change` in
+  `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` through CFT_clean's copy of this
+  instance, `TateCohomology.groupCohomologyFunctor_additive`
+  (`CFT/RepresentationTheory/Homological/TateCohomology/ChangeOfGroup.lean`), which CFT_clean would
+  then delete. That instance is the lemma's only CFT_clean constant (dependency probe), so the
+  lemma becomes Mathlib-only (M20).
+- **Depends on / blocks.** Blocks M20. Shares its file with M4.
+- **Status.** Not opened.
+
+### M14 — `MulAction.stabilizer_units_eq` *(proposed; lcft-13)*
+
+- **Target.** `Mathlib/GroupTheory/GroupAction/Defs.lean` (exists at the pin), at the end of
+  `section Stabilizer`, after `MulAction.stabilizer_mul_eq_right` (L557); no extra imports. The
+  recorded `Mathlib/Algebra/Group/Units/Action.lean` does not exist at the pin. The home of
+  `Units.mulAction'` and `Units.mulDistribMulActionRight`,
+  `Mathlib/Algebra/Group/Action/Units.lean`, cannot see `MulAction.stabilizer` (measured: unknown
+  constant).
+- **Statement.** `G` and `[Group G]` come from the namespace's `variable` (L223):
+  ```lean
+  /-- If the coercion `Mˣ → M` is equivariant, then the stabilizer of a unit `u` is the
+  stabilizer of `(u : M)`. This covers `Units.mulAction'`, `Units.mulDistribMulActionRight` and
+  the action of `A ≃ₐ[R] A` on `Aˣ`. -/
+  @[to_additive /-- If the coercion `AddUnits M → M` is equivariant, then the stabilizer of an
+  additive unit `u` is the stabilizer of `(u : M)`. -/]
+  theorem stabilizer_units_eq {M : Type*} [Monoid M] [MulAction G M] [MulAction G Mˣ]
+      (h : ∀ (g : G) (u : Mˣ), ((g • u : Mˣ) : M) = g • (u : M)) (u : Mˣ) :
+      stabilizer G u = stabilizer G (u : M) := by
+    ext g
+    rw [mem_stabilizer_iff, mem_stabilizer_iff, ← Units.val_inj, h]
+  ```
+  The compatibility is a hypothesis because the actions on `Mˣ` share no class.
+  `Units.mulAction'` supplies it by `Units.val_smul`, the local instance
+  `Units.mulDistribMulActionRight` by `Units.coe_smul`, and `A ≃ₐ[R] A` acting on `Aˣ`
+  (`smul := Units.map f`, the repository's case) by `rfl`. A `MulDistribMulAction G M` form would
+  cover only the second, an `abbrev` that Mathlib uses as a local instance, and lcft-u11 measured
+  that it does not match the `AlgEquiv` action.
+- **Not already in Mathlib.** `exact?` fails on the hypothesis form and on the `Units.mulAction'`
+  and `AlgEquiv` cases (scratch importing `Mathlib.GroupTheory.GroupAction.Basic` and
+  `Mathlib.Algebra.Algebra.Equiv`). The nearest declaration is `SubMulAction.stabilizer_of_subMul`
+  (`Mathlib/GroupTheory/GroupAction/SubMulAction.lean`), the same statement for a `SubMulAction`.
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only the target, with Mathlib's
+  options, states the theorem as written inside a copy of the target's `variable` line (L223) and
+  `section Stabilizer`: it and its `to_additive` twin `AddAction.stabilizer_addUnits_eq` elaborate;
+  axioms `propext`, `Quot.sound`. A second scratch (adding `Mathlib.Algebra.Algebra.Equiv`)
+  checks the three instantiations above.
+- **Retires here.** Nothing by itself (lcft-u11, `0a06af7`). The `convert` in `Foundations.Layers`
+  / `SeparableClosure.isDiscrete_unitsRep` identifies `{g | (unitsRep K).ρ g a = a}` with a
+  stabiliser across the `Rep.ofAlgebraAutOnUnits` carrier. Through this lemma its seam row loses
+  only `Units.map`, `Function.Injective` and `MonoidHom.mk'` (14 → 11 needs), and the proof gets no
+  shorter. Retiring the `convert` needs a carrier-typed API for `unitsRep` (Part II,
+  *`Additive`/`Rep` carriers*). The repository's other unit-stabiliser step (the `hfix` of
+  `FiniteField.tateTrivial_units`) is already a single `congrArg Units.val`.
+- **Depends on / blocks.** None.
+- **Status.** Not opened. General API with no user here: low priority.
+
+### M15 — `IsGalois.normalBasis_equivFun_smul` *(proposed; lcft-33)*
+
+- **Target.** `Mathlib/FieldTheory/Galois/NormalBasis.lean` (exists at the pin), after
+  `IsGalois.normalBasis_apply` (L128), where `variable {K L} [IsGalois K L]` is in force; no extra
+  imports. The file has no `public section`, so each declaration is marked `public`.
+- **Statement.** At the file's generality (`K L : Type*`, `[FiniteDimensional K L]`; the repository
+  has `(K L : Type)`):
+  ```lean
+  /-- The coordinates in the normal basis intertwine the Galois action on `L` with left
+  translation on `Gal(L/K) → K`: the `τ`-coordinate of `σ • x` is the `σ⁻¹ * τ`-coordinate
+  of `x`. -/
+  public theorem normalBasis_equivFun_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
+      (normalBasis K L).equivFun (σ • x) τ = (normalBasis K L).equivFun x (σ⁻¹ * τ)
+
+  /-- `Basis.repr` form of `normalBasis_equivFun_smul`. -/
+  public theorem normalBasis_repr_smul (σ : Gal(L/K)) (x : L) (τ : Gal(L/K)) :
+      (normalBasis K L).repr (σ • x) τ = (normalBasis K L).repr x (σ⁻¹ * τ) := by
+    simpa only [Module.Basis.equivFun_apply] using normalBasis_equivFun_smul σ x τ
+  ```
+  It is the step to "`L ≅ Map(Gal(L/K), K)` as a `Gal(L/K)`-module". The repository builds that
+  isomorphism with `Rep.mkIso` in `IsGalois.tateTrivial_ofAlgebraAut`, onto CFT_clean's induced
+  module; an isomorphism onto Mathlib's `Rep.coind` would be a follow-up (not attempted).
+- **Not already in Mathlib.** `IsGalois.normalBasis` has no lemma besides `normalBasis_apply` and
+  no user anywhere in `Mathlib/` (grep). `exact?` fails on both statements in a scratch importing
+  the target.
+- **Verified** (Mathlib `b5d0cc06`). A `module` scratch importing only
+  `Mathlib.FieldTheory.Galois.NormalBasis`, with Mathlib's options, states both declarations as
+  written (`public`) inside a copy of the target's `variable` lines: the repository's proof
+  (8 lines: `Fintype.sum_equiv (Equiv.mulLeft σ)` and `normalBasis_apply`) elaborates verbatim at
+  `Type*`, and the `repr` form follows by `simpa`; axioms `propext`, `Classical.choice`,
+  `Quot.sound`.
+- **Retires here.** `GroupCohomology.Galois` / `IsGalois.normalBasis_equivFun_smul`, deleted; it
+  leaves the `\lean{}` list of `thm:additive-trivial`, as no node mixes project and upstream names
+  (Part II, *Where a moved helper goes*). The Mathlib lemma has the same name and statement but
+  takes `K L` implicitly: the target has `variable {K L}`, the repository `variable (K L : Type)`.
+  - `IsGalois.tateTrivial_ofAlgebraAut` (same module) changes its one call, from
+    `exact normalBasis_equivFun_smul K L σ x τ` to `exact normalBasis_equivFun_smul σ x τ`.
+  - The two `rw` users in `InvariantMap.Order`, `LocalField.normalBasisLatticeCoord_algEquiv` and
+    `algEquiv_mem_normalBasisLattice`, are unchanged.
+  - Measured with the lakefile options. In a copy of `GroupCohomology/Galois.lean` whose lemma is
+    replaced by a stand-in with the Mathlib binders, the call fails as written (an application
+    type mismatch at `K`) and compiles after the edit. In a copy of `InvariantMap/Order.lean` such
+    a stand-in shadows the lemma: both `rw` lines compile unchanged, and their proofs use it.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### M16 — `sup_fieldRange_eq_top_iff` and instances for `AlgHom.fieldRange` *(proposed; lcft-58)*
+
+- **Target.** Three existing files, no extra imports:
+  - `Mathlib/FieldTheory/IntermediateField/Adjoin/Defs.lean`, beside `AlgHom.map_fieldRange`: the
+    iff. Its ingredients (`map_sup`, `AlgHom.fieldRange_eq_map`, `AlgHom.map_fieldRange`) live
+    there, upstream of `Adjoin/Basic.lean`.
+  - `Mathlib/FieldTheory/IntermediateField/Algebraic.lean`, beside
+    `IntermediateField.finiteDimensional_map`: `AlgHom.finiteDimensional_fieldRange`.
+  - `Mathlib/FieldTheory/Galois/Basic.lean`, beside `IsGalois.of_algEquiv`:
+    `AlgHom.isGalois_fieldRange`.
+- **Statement.** Binders are written out here; in the files, `F`, `E` (resp. `K`, `L`) are section
+  variables.
+  ```lean
+  /-- For `F`-algebra maps `φ : A →ₐ[F] C` and `ψ : B →ₐ[F] C` into an intermediate field `C` of
+  `E / F`, the images of `φ` and `ψ` generate `C` if and only if their images in `E` do. -/
+  theorem IntermediateField.sup_fieldRange_eq_top_iff {F A B E : Type*} [Field F] [Field A]
+      [Field B] [Field E] [Algebra F A] [Algebra F B] [Algebra F E] {C : IntermediateField F E}
+      (φ : A →ₐ[F] C) (ψ : B →ₐ[F] C) :
+      φ.fieldRange ⊔ ψ.fieldRange = ⊤ ↔
+        (C.val.comp φ).fieldRange ⊔ (C.val.comp ψ).fieldRange = C := by
+    rw [← (map_injective C.val).eq_iff, map_sup, AlgHom.map_fieldRange, AlgHom.map_fieldRange,
+      ← AlgHom.fieldRange_eq_map, fieldRange_val]
+
+  /-- The image of a finite-dimensional extension under an algebra map is finite-dimensional. -/
+  instance AlgHom.finiteDimensional_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
+      [Algebra F A] [Algebra F E] [FiniteDimensional F A] (f : A →ₐ[F] E) :
+      FiniteDimensional F f.fieldRange :=
+    f.equivFieldRange.toLinearEquiv.finiteDimensional
+
+  /-- The image of a Galois extension under an algebra map is Galois. -/
+  instance AlgHom.isGalois_fieldRange {F A E : Type*} [Field F] [Field A] [Field E]
+      [Algebra F A] [Algebra F E] [IsGalois F A] (f : A →ₐ[F] E) : IsGalois F f.fieldRange :=
+    .of_algEquiv f.equivFieldRange
+  ```
+  - The repository's `isGalois_sup_fieldRange` and `finiteDimensional_sup_fieldRange` are not
+    proposed. With the two instances they become instance search, through
+    `IntermediateField.finiteDimensional_sup` and the `IsGalois k ↑(L₁ ⊔ L₂)` instance of
+    `Galois/GaloisClosure.lean`.
+  - The iff replaces the repository's implication, which is its `.mpr`.
+- **Not already in Mathlib.**
+  - `inferInstance` and `exact?` fail on `IsGalois F f.fieldRange`, on
+    `FiniteDimensional F f.fieldRange` and on `IsGalois F ↥(f.fieldRange ⊔ g.fieldRange)`. The
+    scratch imports `Galois.GaloisClosure` and `IntermediateField.Adjoin.Basic`.
+  - `exact?` on the implication times out (2·10⁶ heartbeats). grep finds no `fieldRange ⊔ … = ⊤`
+    lemma, only an inline special case in `IntermediateField.restrictNormalHomSupProd_injective`.
+  - Mathlib itself builds both instances inline (grep, not measured):
+    `normalClosure.is_finiteDimensional`, and `Galois/IsGaloisGroup.lean` for
+    `(IsScalarTower.toAlgHom K E L).fieldRange`.
+- **Verified** (`3be5401`, Mathlib `b5d0cc06`).
+  - Each declaration compiles in a scratch copy of its target module, at that position (rc 0, no
+    warning).
+  - With the two instances, a scratch proves the repository's two sup lemmas by `inferInstance`.
+- **Retires here.** Three `InvariantMap.Basic` declarations, and their names in the `\lean{}`
+  lists of `def:inv` and `thm:inv-characterization`:
+  - `_root_.IntermediateField.sup_fieldRange_eq_top`. Its four uses become
+    `(IntermediateField.sup_fieldRange_eq_top_iff _ _).mpr …`. They are
+    `LocalField.range_galoisUnitsMap_unramifiedCompositum`,
+    `LocalField.invUnramified_eq_of_galoisUnitsMap_eq` and
+    `LocalField.exists_galoisUnitsMap_fixedField_inf_eq` (`InvariantMap.Basic`), and
+    `LocalField.inv_res_of_inf_eq` (`Compatibility`).
+  - `_root_.IntermediateField.isGalois_sup_fieldRange` and
+    `_root_.IntermediateField.finiteDimensional_sup_fieldRange`, with their `have`s in
+    `LocalField.inv_eq_invUnramified_of_inf_eq` (`InvariantMap.Basic`) and `LocalField.inv_inf`
+    (`Compatibility`).
+
+  Scratch copies of both modules with these edits (and M8's) compile (rc 0, no warning).
+- **Depends on / blocks.** None: three independent PRs. See M8 for the repository side.
+- **Status.** Not opened.
+
+### M17 — `IsAdicComplete 𝓂[K] 𝒪[K]` without a uniform structure *(proposed; lcft-36)*
+
+- **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean`. Move `instance : IsAdicComplete 𝓂[K]
+  𝒪[K]` (L177–189) from `section UniformSpace` to `section TopologicalSpace`, directly after
+  `instance : IsDiscreteValuationRing 𝒪[K]` (L109–113). No import change.
+- **Statement.** The same instance with the same proof. Its binders change from
+  `[UniformSpace K] [IsUniformAddGroup K] [IsNonarchimedeanLocalField K]` to
+  `(K : Type*) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`.
+  - The statement never mentions the uniformity.
+  - The proof uses none either: only `IsNoetherianRing.isClosed_ideal` and the compactness of
+    `𝒪[K]`.
+  - So the move only generalises the instance.
+  - `CompleteSpace K` and `CompleteSpace 𝒪[K]` stay where they are. Their statements mention the
+    uniformity.
+- **Not already in Mathlib.** At the pin, the file's topological section has `CompactSpace 𝒪[K]`,
+  `IsDiscreteValuationRing 𝒪[K]` and `Finite 𝓀[K]`. Its uniform section has `CompleteSpace K`,
+  `CompleteSpace 𝒪[K]` and `IsAdicComplete 𝓂[K] 𝒪[K]`.
+  - The other `IsAdicComplete` instances (grep, multi-line heads included) are `AdicCompletion`
+    of a Noetherian local ring, Artinian local rings (`AdicCompletion/Noetherian.lean`), `ℤ_[p]`,
+    Witt vectors, power series in one or finitely many variables, `⊥` and subsingletons. None
+    applies to `𝒪[K]` (a DVR is not Artinian), and there is none for `Valued.integer` or a
+    complete DVR.
+  - For DVRs, Mathlib only has `IsHausdorff (maximalIdeal R) R`.
+  - Over a bare `[TopologicalSpace K]`, `IsAdicComplete 𝓂[K] ↥𝒪[K]` and `IsPrecomplete` fail to
+    synthesize (scratch). That is why the repository wrote the idiom, and now has lcft-u32's
+    instance (below).
+- **Verified** (main `a33fbcf`, Mathlib `b5d0cc06`).
+  - A scratch copy of the file with the instance moved compiles (rc 0, no warning). Both
+    topological and uniform contexts then find the instance.
+  - The instance can be global. The repository has had one with this statement since lcft-u32,
+    which measured no loop (`trace.Meta.synthInstance`) and no slowdown in the 14 modules that
+    see it.
+- **Retires here.** `LocalField.isAdicComplete_maximalIdeal` (`Foundations.Basic`), lcft-u32's
+  instance with the same statement, and its name in the `\lean{}` list of `def:local-field`.
+  Nothing else changes. Only instance search uses it, in the five declarations whose idiom
+  lcft-u32 retired:
+  - `LocalField.exists_normalBasisLattice_limit` (`InvariantMap.Order`);
+  - `LocalField.exists_pow_eq_self_sub_mem` (`Unramified.Basic`);
+  - `LocalField.exists_forall_sub_mem_unitsFiltration` (`UnitsCohomology.Basic`);
+  - `LocalField.exists_forall_exists_pow_eq` (`Existence.Kummer`);
+  - `LocalField.exists_pow_sub_eq_of_valuation_lt_one` (`Existence.ArtinSchreierCounting`).
+
+  Measured in scratch copies of the five modules. With
+  `attribute [-instance] LocalField.isAdicComplete_maximalIdeal`, each fails at its site
+  (`IsAdicComplete` or `IsPrecomplete` not synthesized). With an instance of this statement added
+  as well, each compiles (rc 0, no warning, control time). `Foundations.Basic` compiles without
+  the instance.
+
+  The idiom's three copies in `Foundations.Basic` stay, because deleting them fails: they build
+  `Valued K _`, the normed structure of M1. They are in `exists_spectralNorm_of_finite`,
+  `isNonarchimedeanLocalField_of_finite` and `exists_mul_repr_mem_integer`. The repo-internal
+  follow-up *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`*, which landed as that instance, is the
+  local counterpart.
+- **Depends on / blocks.** None. It supersedes lcft-u32's instance. M1 is in the same file.
+- **Status.** Not opened.
+
+### M18 — `ContinuousSMul K L` for a valuative extension of local fields *(proposed; lcft-u40)*
+
+- **Target.** `Mathlib/NumberTheory/LocalField/Basic.lean` (exists at the pin): the theorem after
+  `open scoped WithZero` (L54), before `namespace IsNonarchimedeanLocalField`; the instance at the
+  end of its `section TopologicalSpace`, after `instance : Finite 𝓀[K]` (L142). No extra import.
+  Not `Topology/Algebra/ValuativeRel/ValuativeTopology.lean`, the theorem's natural home:
+  `exists_pow_lt₀` and `continuousSMul_of_algebraMap` are not in its closure (measured: unknown
+  identifiers). They are in the target's.
+- **Statement.** The theorem needs no finiteness and no local field; the instance is its local-field
+  case (`IsNonarchimedeanLocalField L` gives `MulArchimedean` through `IsRankLeOne`):
+  ```lean
+  /-- The structure map of a valuative extension `K → L` is continuous for the valuative
+  topologies, if `K` is nontrivially valued and the value group of `L` is archimedean. -/
+  theorem ValuativeExtension.continuous_algebraMap (K L : Type*) [Field K] [ValuativeRel K]
+      [TopologicalSpace K] [IsValuativeTopology K] [ValuativeRel.IsNontrivial K] [Field L]
+      [ValuativeRel L] [TopologicalSpace L] [IsValuativeTopology L]
+      [MulArchimedean (ValueGroupWithZero L)] [Algebra K L] [ValuativeExtension K L] :
+      Continuous (algebraMap K L)
+
+  /-- A valuative extension of nonarchimedean local fields is a continuous scalar action. -/
+  instance (L : Type*) [Field L] [ValuativeRel L] [TopologicalSpace L]
+      [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] :
+      ContinuousSMul K L :=
+    continuousSMul_of_algebraMap K L (ValuativeExtension.continuous_algebraMap K L)
+  ```
+  The proof (19 lines) is lcft-u40's scratch proof, with its uniformiser replaced by any `ϖ` with
+  `0 < v(ϖ) < 1` (`IsNontrivial.exists_lt_one`, `valuation_surjective`): continuity at `0` through
+  `IsValuativeTopology.hasBasis_nhds_zero'`, `ValuativeExtension.vlt_iff_vlt` and
+  `exists_pow_lt₀` in `L`.
+- **Not already in Mathlib.** A grep of `Mathlib/Topology/Algebra/ValuativeRel/`,
+  `Mathlib/NumberTheory/LocalField/` and `Mathlib/RingTheory/Valuation/` finds no `ContinuousSMul`
+  and no `continuous_algebraMap`. In a scratch importing the target, `inferInstance` and `exact?`
+  fail on `ContinuousSMul K L`, and `exact?` on `Continuous (algebraMap K L)`, for local fields
+  `K`, `L`. Nearest: `continuousSMul_of_algebraMap` (the instance's one step) and
+  `IsValuativeTopology.of_isInducing`.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target, with
+  its `open` lines, compiles both with no warning; axioms `propext`, `Classical.choice`,
+  `Quot.sound`. `inferInstance` then finds `ContinuousSMul K L`.
+- **Retires here.** `Existence.NormSubgroup` / `LocalField.exists_norm_one_add_mul_eq` (46 lines),
+  whose only user is `LocalField.continuous_units_map_norm`. That proof drops from 38 lines to 9:
+  `Continuous.units_map` of `det ∘ Algebra.leftMulMatrix b`, by
+  `LinearMap.continuous_of_finiteDimensional`, `Continuous.matrix_det` and
+  `Algebra.norm_eq_matrix_det`, with M1's instance for the normed structure (13 lines with the
+  in-proof `let hr` block instead of M1). It is lcft-u40's proof route (M1, *Retires here*).
+  - Measured: a scratch copy of the module with stand-ins for M18 and M1, the helper deleted and
+    the short proof compiles (rc 0, no warning); so does the 13-line variant without M1. With
+    neither M1 nor `hr`, `Valued.v.RankOne` fails to synthesize.
+  - In the blueprint, `thm:norm-continuous` loses `exists_norm_one_add_mul_eq` from its `\lean{}`
+    list.
+- **Depends on / blocks.** None. The 9-line repository proof also uses M1 (same file).
+- **Status.** Not opened.
+
+### M19 — `groupCohomology.map_comp_δ`: `δ` is natural in the group *(proposed; lcft-41)*
+
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean`
+  (exists at the pin), after `groupCohomology.δ_naturality` (L198), which is naturality in the
+  coefficients only (at `MonoidHom.id G`). No extra import.
+- **Statement.** The repository's two declarations at `k`-generality (it has `ℤ` and
+  `G G' : Type`), in the file's context (`variable {k G : Type u} [CommRing k] [Group G]
+  {X : ShortComplex (Rep k G)} (hX : ShortExact X)`, `include hX`):
+  ```lean
+  omit hX in
+  /-- For `f : G' →* G` and a short complex `X` of `G`-representations, the cochain maps
+  `C^•(G, Xᵢ) ⟶ C^•(G', Res(f)(Xᵢ))` induced by `f` form a morphism of short complexes. -/
+  noncomputable def cochainsMapShortComplexHom {G' : Type u} [Group G'] (f : G' →* G)
+      (X : ShortComplex (Rep k G)) :
+      X.map (cochainsFunctor k G) ⟶ (X.map (Rep.resFunctor f)).map (cochainsFunctor k G')
+
+  /-- The connecting homomorphism is natural in the group: for `f : G' →* G`, the maps induced by
+  `f` commute with the connecting homomorphisms of a short exact sequence of `G`-representations
+  and of its restriction along `f`. -/
+  theorem map_comp_δ {G' : Type u} [Group G'] (f : G' →* G) (i j : ℕ) (hij : i + 1 = j) :
+      map f (𝟙 (Rep.res f X.X₃)) i ≫ δ ((Rep.shortExact_res f).2 hX) i j hij =
+        δ hX i j hij ≫ map f (𝟙 (Rep.res f X.X₁)) j
+  ```
+  The proofs are the repository's: the components are `cochainsMap f (𝟙 _)`, both squares close
+  by `ext; rfl`, and the theorem is `HomologicalComplex.HomologySequence.δ_naturality` of the
+  morphism. A form for any `φ : Res(f)(X) ⟶ Y`, which would subsume `δ_naturality`, is not
+  drafted.
+- **Not already in Mathlib.** A grep of `Mathlib/RepresentationTheory/` finds `δ_naturality` as
+  the only naturality lemma for `groupCohomology.δ`, and no morphism of short complexes of cochain
+  complexes along a group homomorphism. `exact?` on the theorem, in a scratch importing the
+  target, hits the 200000-heartbeat limit (inconclusive, as lcft-u41 found).
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target,
+  inside a copy of its `universe`, `open`, `variable` and `include` lines, compiles both with no
+  warning; axioms `propext`, `Classical.choice`, `Quot.sound`. Dependency probe: the repository's
+  proofs use only Mathlib.
+- **Retires here.** `InvariantMap.Unramified` / `groupCohomology.cochainsMapShortComplexHom` and
+  `groupCohomology.map_comp_δ`, and their names in the `\lean{}` list of `thm:inv-unramified-map`.
+  The one user, `groupCohomology.H2TrivialIntAddEquiv_map` (same module), is unchanged: a scratch
+  copy of the module with the two Mathlib-form stand-ins in place of the repository's compiles
+  (rc 0, no warning).
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### M20 — `groupCohomology.map_id_zsmul_apply` *(proposed; lcft-41)*
+
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`,
+  directly after M13's instance `(functor k G n).Additive`. No extra import.
+- **Statement.** In the file's context, with `variable {k G} in`; the repository has `Rep ℤ G`:
+  ```lean
+  /-- Multiplication by `n : ℤ` on a representation induces multiplication by `n` on its
+  cohomology. -/
+  theorem map_id_zsmul_apply {A : Rep k G} (n : ℤ) (i : ℕ) (z : groupCohomology A i) :
+      (map (MonoidHom.id G) (n • 𝟙 A) i).hom z = n • z := by
+    rw [← functor_map, Functor.map_zsmul, CategoryTheory.Functor.map_id]
+    rfl
+  ```
+- **Not already in Mathlib.** `exact?` fails on the statement in a scratch importing the target
+  (as for lcft-u41). A grep of `Mathlib/RepresentationTheory/Homological/` finds no `zsmul` or
+  `nsmul` lemma for `groupCohomology.map`.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target, with
+  M13's instance as M13 states it and the file's `universe`, `open` and `variable` lines, compiles
+  the lemma with the repository's proof: no warning; axioms `propext`, `Classical.choice`,
+  `Quot.sound`. Dependency probe: the repository's proof reaches one CFT_clean constant,
+  `TateCohomology.groupCohomologyFunctor_additive` (M13's instance), and otherwise only Mathlib.
+- **Retires here.** `InvariantMap.Unramified` / `groupCohomology.map_id_zsmul_apply` (class (b) in
+  `UPSTREAM.md`, through that instance only), and its name in the `\lean{}` list of
+  `thm:inv-unramified-map`. Its one call, in `LocalField.invUnramified_galoisUnitsMap`, is
+  unchanged: a scratch copy of the module with the Mathlib-form stand-in compiles, with M13's
+  instance and also without it (CFT_clean's instance then supplies `Additive`).
+- **Depends on / blocks.** M13.
+- **Status.** Not opened.
+
+### M21 — `AlgEquiv.restrictNormalHom_commutes` and `_eq_one_iff` *(proposed; lcft-u16)*
+
+- **Target.** `Mathlib/FieldTheory/Normal/Defs.lean` (exists at the pin), `section Restrict`, after
+  `AlgEquiv.restrictNormalHom_apply` (L198), which is stated for `L : IntermediateField F K₁` only.
+  No extra import.
+- **Statement.** With the section's `variable (E : Type*) [Field E] [Algebra F E] [Algebra E K₁] …
+  [IsScalarTower F E K₁] …`:
+  ```lean
+  /-- `AlgEquiv.restrictNormalHom E σ` is the restriction of `σ` to `E`: it commutes with the
+  embedding `E → K₁`. -/
+  @[simp]
+  theorem AlgEquiv.restrictNormalHom_commutes [Normal F E] (σ : Gal(K₁/F)) (x : E) :
+      algebraMap E K₁ (restrictNormalHom E σ x) = σ (algebraMap E K₁ x) :=
+    σ.restrictNormal_commutes E x
+
+  /-- The restriction of `σ` to a normal subextension `E` is trivial if and only if `σ` fixes the
+  image of `E`. -/
+  theorem AlgEquiv.restrictNormalHom_eq_one_iff [Normal F E] (σ : Gal(K₁/F)) :
+      restrictNormalHom E σ = 1 ↔ ∀ x : E, σ (algebraMap E K₁ x) = algebraMap E K₁ x := by
+    simp [AlgEquiv.ext_iff, ← (FaithfulSMul.algebraMap_injective E K₁).eq_iff]
+  ```
+  - The first is the lcft-u16 review's candidate (Part II, the
+    `rw [AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply]` bullet): `simp` cannot see
+    `restrictNormal_commutes` through `restrictNormalHom` (measured: no progress). It passes
+    `#lint only simpNF`.
+  - The second is `AlgEquiv.restrictNormal_eq_one_iff` (L184) for any normal `E` with
+    `[Algebra E K₁]`.
+  - The repository's `galoisRestrictHom` (`σ ↦ σ|_M` along a tower) and its two lemmas are M22's.
+- **Not already in Mathlib.** `exact?` fails on both statements in a scratch importing the target.
+  The file's `restrictNormalHom_id` and `restrictNormalHom_comp` unfold the definition in their
+  proofs (`dsimp only` and `simp only [restrictNormalHom, MonoidHom.mk'_apply, …]`), as the
+  repository does.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target, inside
+  a copy of its `variable` lines and `section Restrict`, compiles both with no warning; axioms
+  `propext`, `Classical.choice`, `Quot.sound` for the second.
+- **Retires here.** Nothing deleted; three proofs shorten. Scratch copies of the three modules with
+  the stand-ins compile (rc 0, no warning).
+  - `Unramified.Basic` / `LocalField.frobenius_restrict`: the closing
+    `rw [hτ, AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply, AlgEquiv.restrictNormal_commutes, …]`
+    becomes `rw [hτ, AlgEquiv.restrictNormalHom_commutes, …]`.
+  - `Foundations.GaloisUnitsMap` / `groupCohomology.galoisUnitsMap_comp`: the `simp only` set loses
+    `AlgEquiv.restrictNormalHom, MonoidHom.mk'_apply`, and its three `restrictNormal_commutes`
+    rewrites become `restrictNormalHom_commutes`.
+  - `InvariantMap.Basic` / `groupCohomology.galoisRestrictHom_eq_one_iff`: its 9-line proof
+    becomes `AlgEquiv.restrictNormalHom_eq_one_iff _`.
+- **Depends on / blocks.** None. M22 can use both.
+- **Status.** Not opened.
+
+### M22 — Galois cohomology of units: change of fields and invariants *(proposed; lcft-15, lcft-50)*
+
+- **Target.** A new file, `Mathlib/RepresentationTheory/Homological/GroupCohomology/Galois.lean`
+  (the target of `UPSTREAM.md` §2.5 for these declarations). It imports
+  `Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality` and
+  `Mathlib.FieldTheory.Galois.Basic`; both are needed (without the second, `IsGalois` is unknown).
+  - lcft-u41 suggested `…/GroupCohomology/Hilbert90.lean`, beside
+    `groupCohomology.norm_ofAlgebraAutOnUnits_eq`. Its closure lacks `groupCohomology.map` and
+    `infNatTrans` (measured: unknown constants). With `import …Functoriality` added (one more
+    module), the same scratch compiles there too. Hilbert 90 is not that material's topic, so the
+    new file is proposed.
+- **Statement.** The repository's nine declarations, names and statements unchanged. `K L : Type`
+  stays: `Rep ℤ Gal(L/K)` fixes the universe, as in `Hilbert90.lean` (L103).
+  - Change of fields (`Foundations.GaloisUnitsMap`, and two lemmas of `InvariantMap.Basic`), for
+    `K ⊆ L`, `K ⊆ M ⊆ N`, `M / K` normal, with `L ⊆ N` and `M ⊆ N` over `K`:
+    ```lean
+    noncomputable abbrev galoisRestrictHom : Gal(N/L) →* Gal(M/K) :=
+      (AlgEquiv.restrictNormalHom M).comp (AlgEquiv.restrictScalarsHom K)
+    noncomputable def galoisUnitsMap (n : ℕ) :
+        groupCohomology (Rep.ofAlgebraAutOnUnits K M) n ⟶
+          groupCohomology (Rep.ofAlgebraAutOnUnits L N) n
+    theorem galoisUnitsMap_comp (n : ℕ) :
+        galoisUnitsMap K L M N n ≫ galoisUnitsMap L L' N N' n = galoisUnitsMap K L' M N' n
+    theorem galoisRestrictHom_self_apply (k F E : Type) [Field k] [Field F] [Field E]
+        [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k E]
+        (σ : Gal(E/F)) (x : E) : galoisRestrictHom k F E E σ x = σ x
+    theorem galoisRestrictHom_eq_one_iff (k F E : Type) [Field k] [Field F] [Field E]
+        [Algebra k F] [Algebra k E] [Algebra F E] [IsScalarTower k F E] [Normal k F]
+        (σ : Gal(E/k)) :
+        galoisRestrictHom k k F E σ = 1 ↔ ∀ y : F, σ (algebraMap F E y) = algebraMap F E y
+    ```
+    They sit in `namespace groupCohomology`, under the repository's `variable` lines for
+    `K L M N` and then `L' N'`. `galoisUnitsMap` is `groupCohomology.map` along
+    `galoisRestrictHom K L M N` of the inclusion `Mˣ ↪ Nˣ`.
+  - Invariants (`GroupCohomology.Galois`): `(Lˣ)ᴴ ≅ (Lᴴ)ˣ`, compatibly with inflation:
+    ```lean
+    theorem IsGalois.mem_unitsInvariants_iff (H : Subgroup Gal(L/K)) (x : Additive Lˣ) :
+        x ∈ Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype) ↔
+          ((x.toMul : Lˣ) : L) ∈ fixedField H
+    noncomputable def IsGalois.unitsInvariantsLinearEquiv (H : Subgroup Gal(L/K)) :
+        Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp H.subtype) ≃ₗ[ℤ]
+          Additive (fixedField H)ˣ
+    noncomputable def IsGalois.unitsRepInvariantsIso (H : Subgroup Gal(L/K)) [H.Normal] :
+        Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits K L) H ≅
+          Rep.res (normalAutEquivQuotient H).toMonoidHom
+            (Rep.ofAlgebraAutOnUnits K (fixedField H))
+    theorem IsGalois.unitsRepInvariantsIso_inflation (H : Subgroup Gal(L/K)) [H.Normal]
+        [Normal K (fixedField H)] (n : ℕ) :
+        groupCohomology.map (normalAutEquivQuotient H).toMonoidHom
+            (unitsRepInvariantsIso K L H).inv n ≫
+          (groupCohomology.infNatTrans (k := ℤ) H n).app (Rep.ofAlgebraAutOnUnits K L) =
+          groupCohomology.galoisUnitsMap K K (fixedField H) L n
+    ```
+    The last two have `[FiniteDimensional K L] [IsGalois K L]`.
+  - A reviewer may ask to move `galoisRestrictHom` and its two lemmas out of `groupCohomology`
+    (they are about Galois groups). lcft-u41 suggested `FieldTheory/Normal/Defs.lean`, beside
+    `AlgEquiv.restrictNormalHom` (L195), in the `AlgEquiv` namespace. This entry keeps them with
+    their user `galoisUnitsMap`, and M21 puts the general lemmas there. With M21,
+    `galoisRestrictHom_eq_one_iff` is a one-line corollary.
+- **Not already in Mathlib.** A grep of `Mathlib/` finds `Rep.ofAlgebraAutOnUnits` used only by
+  `Hilbert90.lean` (`H¹ = 0`, `norm_ofAlgebraAutOnUnits_eq`, `exists_div_of_norm_eq_one`), and no
+  `galoisUnitsMap`, `unitsInvariants` or `galoisRestrict` name. `exact?` fails on
+  `mem_unitsInvariants_iff` and on `galoisRestrictHom_self_apply`, unfolded, in a scratch importing
+  the two modules.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the two modules
+  compiles the nine declarations with the repository's proofs verbatim: no warning; axioms
+  `propext`, `Classical.choice`, `Quot.sound`. Dependency probe: the repository's proofs use only
+  Mathlib.
+- **Retires here.** All of `Foundations.GaloisUnitsMap` (three declarations), the four
+  `GroupCohomology.Galois` declarations, and `InvariantMap.Basic` /
+  `groupCohomology.galoisRestrictHom_self_apply` and `galoisRestrictHom_eq_one_iff`.
+  - Names and statements are the Mathlib ones (the scratch copies them), so callers keep their
+    text. The importers of `Foundations.GaloisUnitsMap` (`Foundations.Layers`,
+    `GroupCohomology.Galois` and the root) import the Mathlib file instead.
+  - The names leave the `\lean{}` lists of `def:galois-units-map`, `thm:galois-units-map-comp`,
+    `thm:units-invariants-iso` and `thm:unramified-split`.
+- **Depends on / blocks.** None. M21 shortens two of the proofs.
+- **Status.** Not opened.
+
+### M23 — `groupCohomology.isZero_of_isComplete_filtration` *(proposed; lcft-34)*
+
+- **Target.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean` (exists at the
+  pin), after `groupCohomology.isZero_groupCohomology_succ_of_subsingleton` (L216). Extra import
+  `Mathlib.Algebra.Homology.ShortComplex.ModuleCat`, which adds one module to the closure (4483 →
+  4484). It is needed: without it `ShortComplex.moduleCat_exact_iff` is unknown and
+  `isZero_groupCohomology_succ_iff` fails. `Subrepresentation` is already in the closure.
+- **Statement.** The repository's six declarations (`GroupCohomology.Filtration`) at `Type u` (it
+  has `Type`), proofs unchanged; the four helpers are the steps of the theorem:
+  ```lean
+  /-- The subquotient `F₁ / (F₂ ∩ F₁)` as an object of `Rep A G`. -/
+  abbrev Subrepresentation.subquotientRep {A G W : Type u} [CommRing A] [Monoid G]
+      [AddCommGroup W] [Module A W] {ρ : Representation A G W} (F₁ F₂ : Subrepresentation ρ) :
+      Rep A G :=
+    Rep.of (F₁.subquotient F₂)
+
+  theorem d_comp_linearMap {k G : Type u} [CommRing k] [Group G] {A B : Rep k G}
+      (φ : A →ₗ[k] B) (hφ : ∀ g x, φ (A.ρ g x) = B.ρ g (φ x)) (n : ℕ) (f : (Fin n → G) → A) :
+      inhomogeneousCochains.d B n (φ ∘ f) = φ ∘ inhomogeneousCochains.d A n f
+  theorem d_mem_of_forall_mem {k G : Type u} [CommRing k] [Group G] {A : Rep k G}
+      (F : Subrepresentation A.ρ) {n : ℕ} (f : (Fin n → G) → A) (hf : ∀ x, f x ∈ F)
+      (g : Fin (n + 1) → G) : inhomogeneousCochains.d A n f g ∈ F
+  theorem isZero_groupCohomology_succ_iff {k G : Type u} [CommRing k] [Group G] (A : Rep k G)
+      (m : ℕ) :
+      Limits.IsZero (groupCohomology A (m + 1)) ↔
+        ∀ f : (Fin (m + 1) → G) → A, inhomogeneousCochains.d A (m + 1) f = 0 →
+          ∃ c : (Fin m → G) → A, inhomogeneousCochains.d A m c = f
+  theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type u} [CommRing k] [Group G]
+      {M : Rep k G} (F₁ F₂ : Subrepresentation M.ρ) (m : ℕ)
+      (hgr : Limits.IsZero (groupCohomology (F₁.subquotientRep F₂) (m + 1)))
+      (f : (Fin (m + 1) → G) → M) (hf : inhomogeneousCochains.d M (m + 1) f = 0)
+      (hmem : ∀ x, f x ∈ F₁) :
+      ∃ c : (Fin m → G) → M, (∀ x, c x ∈ F₁) ∧
+        ∀ x, f x - inhomogeneousCochains.d M m c x ∈ F₂
+
+  /-- **Vanishing for complete filtrations** (Serre, *Local Fields*, XII §3). If
+  `F : ℕ → Subrepresentation M.ρ` is decreasing, `F 0 = ⊤`, separated and complete, `0 < n` and
+  `Hⁿ(G, Fᵢ / Fᵢ₊₁) = 0` for all `i`, then `Hⁿ(G, M) = 0`. -/
+  theorem isZero_of_isComplete_filtration {k G : Type u} [CommRing k] [Group G] (M : Rep k G)
+      (F : ℕ → Subrepresentation M.ρ) (hF0 : F 0 = ⊤) (hF : Antitone F)
+      (hsep : ∀ x : M, (∀ i, x ∈ F i) → x = 0)
+      (hcomplete : ∀ f : ℕ → M, (∀ {i j}, i ≤ j → f j - f i ∈ F i) →
+        ∃ x : M, ∀ i, f i - x ∈ F i)
+      (n : ℕ) (hn : 0 < n)
+      (hgr : ∀ i, Limits.IsZero (groupCohomology ((F i).subquotientRep (F (i + 1))) n)) :
+      Limits.IsZero (groupCohomology M n)
+  ```
+  `d_comp_linearMap` is the degreewise commutation of `cochainsMap (MonoidHom.id G)` with `d`,
+  stated for a bare equivariant linear map, which is how the proof meets it.
+- **Not already in Mathlib.** No file of `Mathlib/RepresentationTheory/` mentions a filtration or a
+  subquotient (grep). `exact?` fails on `isZero_groupCohomology_succ_iff` and on
+  `d_comp_linearMap` in a scratch importing the target and the extra import. Nearest:
+  `isZero_groupCohomology_succ_of_subsingleton`.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target and
+  the extra import, with M24's `subquotient` restated in front, compiles the six at `Type u` with
+  the repository's proofs: no warning; axioms `propext`, `Classical.choice`, `Quot.sound`. Without
+  the extra import it fails as stated above. Dependency probe: Mathlib only.
+- **Retires here.** `GroupCohomology.Filtration`'s five `groupCohomology` declarations and
+  `Subrepresentation.subquotientRep`; with M24, the whole module. The users keep their text: the
+  CFT_clean-dependent `groupCohomology.tateTrivial_of_isComplete_filtration` and the graded-piece
+  isomorphisms of `UnitsCohomology.Basic` (the Mathlib statements specialise to the repository's
+  at `Type`; not compiled against the callers). `thm:complete-filtration` then cites Mathlib.
+- **Depends on / blocks.** M24.
+- **Status.** Not opened.
+
+### M24 — Subquotients of representations *(proposed; lcft-34, lcft-35)*
+
+- **Target.** Two existing files, no extra imports.
+  - `Mathlib/RepresentationTheory/Subrepresentation.lean`: `subquotient` and
+    `subquotient_apply_mk` in `section quotient`, after `Subrepresentation.quotient_apply_mk`
+    (L118); `coe_toRepresentation_apply` after `toRepresentation_apply_coe` (L65).
+  - `Mathlib/RepresentationTheory/Intertwining.lean`, after `Representation.Equiv.symm_trans`
+    (L459): `subquotientEquivOfSurjective`. `Representation.Equiv` is defined there;
+    `Subrepresentation.lean` cannot see it (measured: invalid field `Equiv`).
+  - M23 has the `Rep` form `subquotientRep`.
+- **Statement.** In `namespace Subrepresentation`, with the `quotient` section's
+  `variable {A G W : Type*} [Ring A] [Monoid G] [AddCommGroup W] [Module A W]` and
+  `{ρ : Representation A G W}`:
+  ```lean
+  /-- The subquotient representation `F₁ / (F₂ ∩ F₁)` of two subrepresentations of `ρ`. -/
+  def subquotient (F₁ F₂ : Subrepresentation ρ) :
+      Representation A G (F₁.toSubmodule ⧸ F₂.toSubmodule.comap F₁.toSubmodule.subtype) :=
+    F₁.toRepresentation.quotient (F₂.toSubmodule.comap F₁.toSubmodule.subtype)
+      fun g _ hx => F₂.apply_mem_toSubmodule g hx
+
+  @[simp]
+  theorem subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G) (y : F₁.toSubmodule) :
+      F₁.subquotient F₂ g (Submodule.Quotient.mk y) =
+        Submodule.Quotient.mk (F₁.toRepresentation g y) :=
+    rfl
+
+  /-- The action of a subrepresentation, on the underlying vector. -/
+  @[simp, norm_cast]
+  theorem coe_toRepresentation_apply {A G W : Type*} [Semiring A] [Monoid G] [AddCommMonoid W]
+      [Module A W] {ρ : Representation A G W} (F : Subrepresentation ρ) (g : G)
+      (v : F.toSubmodule) : (F.toRepresentation g v : W) = ρ g v :=
+    rfl
+
+  /-- An equivariant surjection `φ : F₁ → W'` whose kernel is `F₂ ∩ F₁` identifies the
+  subquotient `F₁ / F₂` with `W'`, as representations. -/
+  noncomputable def subquotientEquivOfSurjective {A G W W' : Type*} [Ring A] [Monoid G]
+      [AddCommGroup W] [Module A W] [AddCommGroup W'] [Module A W']
+      {ρ : Representation A G W} {ρ' : Representation A G W'} (F₁ F₂ : Subrepresentation ρ)
+      (φ : F₁.toSubmodule →ₗ[A] W') (hφ : Function.Surjective φ)
+      (hker : ∀ x : F₁.toSubmodule, φ x = 0 ↔ (x : W) ∈ F₂)
+      (hequiv : ∀ g x, φ (F₁.toRepresentation g x) = ρ' g (φ x)) :
+      (F₁.subquotient F₂).Equiv ρ'
+  ```
+  - The equivalence is `Submodule.quotEquivOfEq` followed by
+    `LinearMap.quotKerEquivOfSurjective`, as in the repository. It is stated at `[Ring A]`, where
+    the repository has `[CommRing A]` (measured: the proof needs only `Ring`).
+  - `@[simp, norm_cast]` on `coe_toRepresentation_apply` is the lcft-u15 review's proposal: the
+    attributes are accepted and `#lint only simpNF` passes. `subquotient_apply_mk` is `@[simp]`
+    in the repository already (lcft-u13: `simpNF` clean).
+- **Not already in Mathlib.** No file of `Mathlib/RepresentationTheory/` mentions a subquotient
+  (grep). The file's `toRepresentation_apply_mk` and `toRepresentation_apply_coe` (L60–67) are
+  `↔` forms; `simp only [toRepresentation_apply_coe]` makes no progress on the coercion equation
+  (measured).
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). Two `module` scratches compile with no warning:
+  one imports only `Subrepresentation` (the first three, inside a copy of the `quotient` section's
+  `variable` line), one only `Intertwining` (the equivalence, `subquotient` restated in front).
+  Axioms `propext`, `Classical.choice`, `Quot.sound` (`coe_toRepresentation_apply`: `propext`,
+  `Quot.sound`). Dependency probe: Mathlib only.
+- **Retires here.** `Subrepresentation.subquotient` and `subquotient_apply_mk`
+  (`GroupCohomology.Filtration`), and the `_root_` declarations
+  `Subrepresentation.subquotientEquivOfSurjective` and `coe_toRepresentation_apply`
+  (`UnitsCohomology.Basic`). Same names and statements (the `Ring` form specialises to the
+  repository's `CommRing` one), so the callers keep their text. The repo-internal follow-up
+  *`Subrepresentation.subquotient_apply_mk`* (below) then holds upstream, and its open
+  `subquotientEquivOfSurjective` item applies to the Mathlib constructor.
+- **Depends on / blocks.** Blocks M23.
+- **Status.** Not opened.
+
+### M25 — `_apply` lemmas for `Rep.FiniteCyclicGroup`'s periodic complexes *(proposed; lcft-u12)*
+
+- **Target.** `Mathlib/RepresentationTheory/Homological/FiniteCyclic.lean` (exists at the pin),
+  after `Rep.FiniteCyclicGroup.subCompNormHom` (L164), in its `variable (k : Type u) {G : Type u}
+  … (A : Rep k G) (g : G)` and `variable {k}` context. No extra import. The same PR can fix the
+  docstring of `subCompNormHom`, which repeats the shape of `normHomCompSub`
+  (`A --N--> A --(ρ(g) - 𝟙)--> A`).
+- **Statement.** The repository's four `rfl` lemmas (`GroupCohomology.Galois`, lcft-u12), verbatim:
+  ```lean
+  theorem normHomCompSub_f_apply (x : A) : (normHomCompSub A g).f x = A.ρ.norm x := rfl
+  theorem normHomCompSub_g_apply (x : A) : (normHomCompSub A g).g x = A.ρ g x - x := rfl
+  theorem subCompNormHom_f_apply (x : A) : (subCompNormHom A g).f x = A.ρ g x - x := rfl
+  theorem subCompNormHom_g_apply (x : A) : (subCompNormHom A g).g x = A.ρ.norm x := rfl
+  ```
+  Not `@[simp]`: `#lint only simpNF` rejects the two `ρ(g) - 𝟙` lemmas (their left side `dsimp`s
+  through `ModuleCat.hom_ofHom`; measured). They serve `rw`.
+- **Not already in Mathlib.** A grep finds no lemma about the two `abbrev`s' maps. `exact?` finds
+  `ModuleCat.ofHom_apply _ x` for the two norm lemmas, whose right side is then
+  `(Rep.Hom.hom A.norm.asHom).toLinearMap x`, not `A.ρ.norm x`. It finds nothing for the other two,
+  which `simp [Rep.sub_hom, Rep.applyAsHom]` proves (measured).
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target,
+  inside a copy of its `universe`, `open`, `namespace` and `variable` lines, compiles the four with
+  no warning.
+- **Retires here.** The four lemmas of `GroupCohomology.Galois`, same names and statements; the
+  proof of `FiniteField.tateTrivial_units` keeps its text.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### M26 — Carrier lemmas for two `Rep` constructions *(proposed; lcft-u12, lcft-u15)*
+
+- **Target.** `Mathlib/RepresentationTheory/Rep/Basic.lean` (exists at the pin): the first after
+  `Rep.ofMulDistribMulAction_ρ_apply_apply` (L387); the other two after `Rep.ofAlgebraAut`
+  (L369). No extra import.
+- **Statement.** The repository's three declarations, verbatim:
+  ```lean
+  /-- The action on `Rep.ofMulDistribMulAction M G`, read through `Rep.toAdditive`:
+  `g • ofMul a = ofMul (g • a)`. -/
+  @[simp]
+  theorem ofMulDistribMulAction_ρ_apply_toAdditive_symm (g : M) (a : G) :
+      (ofMulDistribMulAction M G).ρ g (toAdditive.symm (.ofMul a)) =
+        toAdditive.symm (.ofMul (g • a)) :=
+    rfl
+
+  /-- The carrier of `Rep.ofAlgebraAut R S` is `S` (compare `Rep.toAdditive`). -/
+  def ofAlgebraAutAddEquiv (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] :
+      ofAlgebraAut R S ≃+ S :=
+    AddEquiv.refl _
+
+  /-- `S ≃ₐ[R] S` acts on `Rep.ofAlgebraAut R S` by evaluation. -/
+  theorem ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm (R S : Type*) [CommRing R] [CommRing S]
+      [Algebra R S] (g : S ≃ₐ[R] S) (x : S) :
+      (ofAlgebraAut R S).ρ g ((ofAlgebraAutAddEquiv R S).symm x) =
+        (ofAlgebraAutAddEquiv R S).symm (g x) :=
+    rfl
+  ```
+  - They read the action across the carrier without unfolding it (Part II, *`Additive`/`Rep`
+    carriers*, and the carrier-equivalence pattern of *Soft debt*).
+  - The first can be `@[simp]` (`simpNF` clean). The third cannot: `ofAlgebraAut` is a
+    `@[simp] def`, so `simp` rewrites its left side to `ofDistribMulAction ℤ (S ≃ₐ[R] S) S`
+    (`simpNF`, measured).
+  - The lcft-u15 review also suggested the pair for `ofDistribMulAction` itself. Its `rw`
+    behaviour at the repository's `ofAlgebraAut` sites was not measured, so this entry proposes
+    the forms the repository uses.
+- **Not already in Mathlib.** `exact?` finds `(Rep.toAdditive_symm_apply _).symm` for the first
+  (the `@[simps!]` lemma, stated across the carrier), and `simp` makes no progress on it. It finds
+  no `ofAlgebraAut R S ≃+ S`. A grep finds no lemma about `ofAlgebraAut` besides its definition.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target,
+  inside a copy of its `universe`, `open` and `variable` lines (`section ring`), compiles the
+  three with no warning; axioms `propext`, `Quot.sound`.
+- **Retires here.** `GroupCohomology.Galois` / `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm`
+  (root-level) and `UnitsCohomology.Basic` / `Rep.ofAlgebraAutAddEquiv` and
+  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (`_root_`). Same names and statements; the users
+  (`FiniteField.tateTrivial_units`, `IsUnramified.unitsFiltrationGradedSuccHom_apply` and
+  `…GradedSuccIso`) keep their text.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### M27 — `Valuation.HasExtension` from `ValuativeExtension`; integer towers *(proposed; lcft-12)*
+
+- **Target.** `Mathlib/RingTheory/Valuation/Extension.lean` (exists at the pin): the tower instance
+  at the end of `section integer`, after `instIsLocalHomValuationInteger`; the `ValuativeExtension`
+  instance at the end of the file. Extra import `Mathlib.RingTheory.Valuation.ValuativeRel.Basic`
+  (`ValuativeExtension` lives there): it adds 19 modules to the closure (4431 → 4450), against 677
+  for the other direction (`ValuativeRel/Basic.lean` importing this file; measured).
+- **Statement.** The repository's tower instance is stated for `𝒪[K] = (valuation K).integer`; the
+  Mathlib form is its `Valuation`-level generalisation, which instance search applies there:
+  ```lean
+  /-- The integer rings of a tower `R → A → B` of valuation extensions form a scalar tower. -/
+  instance Valuation.HasExtension.isScalarTower_integer {R A B ΓR ΓA ΓB : Type*} [CommRing R]
+      [CommRing A] [Ring B] [LinearOrderedCommGroupWithZero ΓR]
+      [LinearOrderedCommGroupWithZero ΓA] [LinearOrderedCommGroupWithZero ΓB] [Algebra R A]
+      [Algebra A B] [Algebra R B] [IsScalarTower R A B] {vR : Valuation R ΓR}
+      {vA : Valuation A ΓA} {vB : Valuation B ΓB} [vR.HasExtension vA] [vA.HasExtension vB]
+      [vR.HasExtension vB] : IsScalarTower vR.integer vA.integer vB.integer :=
+    IsScalarTower.of_algebraMap_eq fun x => Subtype.ext (IsScalarTower.algebraMap_apply R A B x)
+
+  open ValuativeRel in
+  /-- A valuative extension `A → B` makes the canonical valuation of `B` an extension of the
+  canonical valuation of `A`. -/
+  instance ValuativeExtension.hasExtension_valuation (A B : Type*) [CommRing A] [Ring B]
+      [ValuativeRel A] [ValuativeRel B] [Algebra A B] [ValuativeExtension A B] :
+      (valuation A).HasExtension (valuation B) where
+    val_isEquiv_comap r s := by
+      simp only [Valuation.comap_apply, ← Valuation.vle_iff_le, ValuativeExtension.vle_iff_vle]
+  ```
+  The repository states the second for fields (`[Field K] [Field L]`), and the first as
+  `ValuativeExtension.isScalarTower_integer` for fields `K → L → M` with three
+  `ValuativeExtension`s.
+- **Not already in Mathlib.** No file of `Mathlib/` imports `RingTheory/Valuation/Extension.lean`
+  or mentions `HasExtension (valuation …)` (grep). The file's only integer tower is
+  `instIsScalarTowerInteger : IsScalarTower vR.integer vA.integer A`. `inferInstance` and `exact?`
+  fail on both statements in a scratch importing the two modules.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target and
+  the extra import compiles both with no warning; axioms `propext`, `Classical.choice`,
+  `Quot.sound`. `inferInstance` then finds `IsScalarTower (valuation K).integer
+  (valuation L).integer (valuation M).integer` for valuative extensions of fields.
+- **Retires here.** `Foundations.Basic` / `ValuativeExtension.hasExtension_valuation` and
+  `ValuativeExtension.isScalarTower_integer`, used by instance search only.
+  - A scratch copy of `Foundations.Basic` with both deleted and the Mathlib forms prepended
+    compiles (rc 0, no warning); `ramificationIdx_tower` and `inertiaDeg_tower` use the tower.
+  - A probe importing the root, with `attribute [-instance]
+    ValuativeExtension.isScalarTower_integer` and the general instance, synthesizes
+    `IsScalarTower 𝒪[K] 𝒪[L] 𝒪[M]`. The other modules were not compiled.
+  - The names leave the `\lean{}` lists of `def:extension-valuation` and `thm:ef-eq-n`.
+- **Depends on / blocks.** None. M8 (`ValuativeExtension.id`, `.comp`) edits `ValuativeRel/Basic`.
+- **Status.** Not opened.
+
+### M28 — Krull correspondence for open subgroups of `Gal(K/k)` *(proposed; lcft-14, lcft-93)*
+
+- **Target.** `Mathlib/FieldTheory/Galois/Infinite.lean` (exists at the pin), after
+  `InfiniteGalois.isOpen_iff_finite` (L238), in `namespace InfiniteGalois`. Extra import
+  `Mathlib.Topology.Algebra.OpenSubgroup`: without it `OpenSubgroup` and `OpenNormalSubgroup` are
+  unknown (measured). It adds no module to the closure (4554 = 4554): `KrullTopology.lean`
+  already imports it, privately. lcft-u34's module mirrors this file (`UPSTREAM.md` §2.6).
+- **Statement.** For any Galois `K / k` (the repository states them for `SeparableClosure F`):
+  ```lean
+  /-- The fixed field of an open subgroup of `Gal(K/k)` is a finite extension of `k`. -/
+  theorem finiteDimensional_fixedField [IsGalois k K] (U : OpenSubgroup Gal(K/k)) :
+      FiniteDimensional k (fixedField (U : Subgroup Gal(K/k)))
+
+  /-- A finite Galois subextension `E` of `K / k` is the fixed field of an open normal subgroup
+  of `Gal(K/k)`, namely its fixing subgroup. -/
+  theorem exists_openNormalSubgroup_coe_eq [IsGalois k K] (E : IntermediateField k K)
+      [FiniteDimensional k E] [IsGalois k E] :
+      ∃ U : OpenNormalSubgroup Gal(K/k), (U : Subgroup Gal(K/k)) = E.fixingSubgroup
+
+  /-- The fixed field of the intersection of two closed subgroups of `Gal(K/k)` is the
+  compositum of their fixed fields. -/
+  theorem fixedField_inf [IsGalois k K] {H₁ H₂ : Subgroup Gal(K/k)}
+      (h₁ : IsClosed (H₁ : Set Gal(K/k))) (h₂ : IsClosed (H₂ : Set Gal(K/k))) :
+      fixedField (H₁ ⊓ H₂) = fixedField H₁ ⊔ fixedField H₂
+  ```
+  The proofs are the repository's, through `isOpen_iff_finite`, `normal_iff_isGalois`,
+  `fixingSubgroup_fixedField` and `fixedField_fixingSubgroup`. `fixedField_inf` holds for closed
+  subgroups (the repository's are open). It is the dual of
+  `IntermediateField.fixingSubgroup_sup`.
+- **Not already in Mathlib.** At the pin, `Mathlib/FieldTheory/` mentions `OpenSubgroup` only in
+  `KrullTopology.lean` (its import and one proof; grep), and has no `fixedField_inf` and no
+  `finiteDimensional_fixedField`. In a scratch importing the target and the extra import,
+  `inferInstance` and `exact?` fail on the first, `exact?` fails on the second, and on the third
+  it hits the 200000-heartbeat limit.
+- **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target and
+  the extra import compiles the three with the proofs above: no warning; axioms `propext`,
+  `Classical.choice`, `Quot.sound`. A probe importing the root derives the repository's three
+  statements in one term each (`fixedField_inf U.isClosed V.isClosed` for the last).
+- **Retires here.** `Foundations.Layers` / `SeparableClosure.finiteDimensional_fixedField` and
+  `InvariantMap.Basic` / `SeparableClosure.exists_openNormalSubgroup_coe_eq` and
+  `SeparableClosure.fixedField_inf` (anchored at `thm:open-subgroup-fixed-field`).
+  - The Mathlib names take `k`, `K` implicitly, so calls such as `finiteDimensional_fixedField K U`
+    lose the field argument. The call sites were not edited.
+  - lcft-u34 (in flight) moves the last two to `FieldTheory.Galois.Infinite`, at `Type*`.
+  - The rest of the layer bridge stays: see *Not proposed* for the layer isomorphism and
+    `isGalois_fixedField`.
+- **Depends on / blocks.** None.
+- **Status.** Not opened.
+
+### Repo-internal follow-up: one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36)*
+
+- **Change.** In `Foundations/Basic.lean`, add
+  `theorem LocalField.isAdicComplete_maximalIdeal : IsAdicComplete 𝓂[K] 𝒪[K]`. Its proof is the
+  two-line `let := IsTopologicalAddGroup.rightUniformSpace K` /
+  `have := isUniformAddGroup_of_addCommGroup (G := K)` then `inferInstance`. It could be a scoped
+  instance if a global one loops.
+- **Retires here.** The six in-proof copies of that idiom (`Foundations.Basic`,
+  `InvariantMap.Order`, `Unramified.Basic`, `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
+  since lcft-95 `Existence.Kummer::exists_forall_exists_pow_eq`, and since lcft-96
+  `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one`).
+  The reviewer measured the lcft-36 copy as load-bearing: `IsPrecomplete 𝓂[L] ↥𝒪[L]` fails without it.
+  The lcft-95 copy is load-bearing too (measured at `dfa57af`): without its two lines,
+  `IsAdicComplete 𝓂[K] ↥𝒪[K]` fails to synthesize at L298. At `4c7a877` the two lines are
+  L273–274 (the revision's docstring moved them down two lines).
+  The lcft-96 copy (L280–281 at `43f5195`) is load-bearing as well: a scratch copy without the two
+  lines fails to synthesize `IsAdicComplete 𝓂[K] ↥𝒪[K]` at the `exists_eq_add_mul_eval` call
+  (L289). At `c8e4ca8` the two lines are L262–263: the revision's deletions moved them up 18
+  lines, and the proof is otherwise unchanged.
+- **Upstream angle.** Mathlib could ship this for `IsNonarchimedeanLocalField` directly (the
+  uniform structure is canonical), so that it becomes an instance.
+- **Status.** Retired by lcft-u32 (`c64221f`; reviewer-confirmed at `d39a170`); upstream, M17. It
+  landed as a global
+  `instance LocalField.isAdicComplete_maximalIdeal (K : Type*) [Field K] [ValuativeRel K]
+  [TopologicalSpace K] [IsNonarchimedeanLocalField K] : IsAdicComplete 𝓂[K] 𝒪[K]`, not a
+  theorem. It neither loops nor measurably slows elaboration: build timings worker-measured,
+  trace and per-use heartbeats reviewer-reproduced (Part II, *Hensel without
+  `Mathlib.RingTheory.Henselian`*).
+  - *Retired:* five copies, in `InvariantMap.Order::exists_normalBasisLattice_limit` (with its
+    `have hc … := inferInstance`), `Unramified.Basic::exists_pow_eq_self_sub_mem`,
+    `UnitsCohomology.Basic::exists_forall_sub_mem_unitsFiltration`,
+    `Existence.Kummer::exists_forall_exists_pow_eq` and
+    `Existence.ArtinSchreierCounting::exists_pow_sub_eq_of_valuation_lt_one`. These proofs need
+    no line now.
+  - *Not retired:* the `Foundations.Basic` item of the list above. It is the idiom inside the
+    three spectral-norm blocks (`exists_spectralNorm_of_finite`,
+    `isNonarchimedeanLocalField_of_finite`, `exists_mul_repr_mem_integer`), which never served
+    completeness. No `Foundations.Basic` constant mentions the instance (walk probe dump), and
+    deleting each pair fails on `Valued K (ValueGroupWithZero K)`. They belong to M1.
+  - *Anchored* at `def:local-field`, whose prose says that `𝒪_K` is complete, with the matching
+    `-- blueprint:` line. That node is tagged "(Mathlib.)" and now also lists this stopgap.
+    Unanchored, the instance would add 4 / 5 unanchored edges to the reviewer / deep walk.
+  - *Upstream:* M17 (lcft-u40). Mathlib's instance moves from `section UniformSpace` to
+    `section TopologicalSpace` of `NumberTheory/LocalField/Basic.lean` verbatim: M17 measured the
+    move with no `letI`/`haveI` wrapper, as the proof never uses the uniformity (this bullet used
+    to propose the wrapper). When that lands, delete this instance and its `\lean{}` entry.
+
+### Repo-internal follow-up: `Subrepresentation.subquotient_apply_mk` *(lcft-52)*
+
+- **Change.** In `GroupCohomology/Filtration.lean`, beside `Subrepresentation.subquotient`, add
+  `@[simp] lemma subquotient_apply_mk (g) (y : F₁.toSubmodule) : F₁.subquotient F₂ g
+  (Submodule.Quotient.mk y) = Submodule.Quotient.mk (F₁.toRepresentation g y) := rfl`.
+- **Retires here.** The local `hsq` in the reviewer-verified fix for
+  `InvariantMap.Order::change::exists_tateTrivial_unitsSubgroup`, and the same step in every later
+  graded-piece isomorphism (lcft-35/36-style filtrations).
+- **Status.** Retired by lcft-u13 (`bae8064`; reviewer-confirmed at `45ccece`). The item *Still
+  open* below is not filed and no task owns it; M24 proposes the lemma and the constructor
+  upstream. It landed as
+  `@[simp] theorem Subrepresentation.subquotient_apply_mk (F₁ F₂ : Subrepresentation ρ) (g : G)
+  (y : F₁.toSubmodule) : … := rfl`, with a docstring. It is `@[defeq]`, its `simpNF` lint is
+  clean, `simp only [subquotient_apply_mk]` closes its own statement, and its seam row is `OK`.
+  The `hsq` was never added. The `InvariantMap.Order` site is retired, through
+  `simp -implicitDefEqProofs only`. Without that option the lemma leaves no trace in the stored
+  term (Part II, *Soft debt*).
+- **Still open: the constructor `Subrepresentation.subquotientEquivOfSurjective`**
+  (`UnitsCohomology/Basic.lean` L310, lcft-35; L327 since lcft-u15 inserted two lemmas above it).
+  Worker-measured at lcft-u13 (item 3 of its notes); the reviewer did not reproduce it.
+  - Its equivariance step `exact hequiv g x`, after `Submodule.linearMap_qext`, crosses
+    `subquotient` by unification, which the scanner does not count. The auxiliary `_proof_2`
+    fails the strict check with 29 needs, `Subrepresentation.subquotient`,
+    `Submodule.quotEquivOfEq`, `LinearMap.quotKerEquivOfSurjective` and `Submodule.mkQ` among
+    them.
+  - `simp -implicitDefEqProofs only [LinearMap.comp_apply, Submodule.mkQ_apply,
+    Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk]` before the `exact`
+    leaves 3 needs: `LinearMap.ker`, `Set.singleton` and `Submodule.subtype`. All three come from
+    the separate `by ext x; exact (hker x).symm` step, a membership crossing of its own. Plain
+    `simp only` leaves 31.
+  - The three soft sites of `IsUnramified.unitsFiltrationGradedSuccIso` sit in the proofs of the
+    constructor's hypotheses (they restate `unitsFiltrationGradedSuccHom … x` and the
+    `integerUnitsRep` action on elements of `F₁`). They are not subquotient terms, so the lemma
+    does not touch them.
+  - For lcft-u15, which owns the file. It is unscanned and has no key of its own; the note of the
+    `unitsFiltrationGradedSuccIso` key points here.
+  - *Update (lcft-u15 revision 1 review, 2026-11-02): not taken by lcft-u15, and now unowned.* It
+    is not one of lcft-u15's five sites, and its revision 1 was a merge-race revision whose
+    protocol keeps edits to the named declarations (the worker's notes); the reviewer agrees it is
+    out of that task's scope. The `unitsFiltrationGradedSuccIso` key whose note pointed here is
+    deleted (its three sites are retired), so this item is the only record. **Not filed**: the
+    orchestrator should file it as a one-declaration follow-up (re-take the 29-need `_proof_2`
+    row with the `internalName`-lifted probe of Part II, *Measuring a `def`'s obligations*, then
+    apply the route above and measure the `ext x` step's 3 needs). lcft-u37 should know it is
+    pending: it may move this `_root_` declaration.
+
+### Repo-internal follow-up: drop the redundant `IsScalarTower K F_U F_V` restatements *(lcft-72)*
+
+- **Change.** Delete each `have`/`haveI : IsScalarTower K (fixedField U) (fixedField V) :=
+  .of_algebraMap_eq fun _ => rfl` that follows a `let`/`letI := fixedFieldAlgebra K h`. Mathlib's
+  `IsScalarTower.of_algHom` instance supplies it (see the Part II note on fixed-field scalar
+  towers).
+- **Sites measured redundant.** The reviewer removed each line on its own in a scratch copy of its
+  file, compiled with the lakefile options, and got no errors and no warnings.
+  - *Tactic-level (proof-only changes):*
+    - `Foundations/Layers.lean` L164 (`isGalois_fixedField_of_normal`), L290
+      (`layerIndex_eq_finrank`) and L315 (`layerIndex_ne_zero`);
+    - `Reciprocity.lean` L487 (`brauerLayerInv_inflationMap`). It was L274 when measured at
+      `0a4130c`, and lcft-92 inserted lines above it. All six sites were re-located by `grep`
+      on `19be492`; the other five lines are unchanged.
+  - *Statement-level:* `InvariantMap/Basic.lean` L852 and L855
+    (`exists_galoisUnitsMap_fixedField_inf_eq`). These are `haveI`s in the theorem type, so
+    removing them changes the instance term in the statement. Re-check downstream users.
+  - Each line was measured only by itself and only against its own file. Run the full gate after
+    removing several at once.
+- **Retires here.** Six dead lines across three modules. The seventh, lcft-72 site
+  (`Compatibility.lean`, then L297, `layerInv_res`) was retired in lcft-72 revision 3 `c20a79c`.
+  The reviewer confirmed it at `19be492`.
+- **Status.** Retired by lcft-u33 (`b81a0c4`; reviewer-confirmed at `1a1f43b`, 2026-11-02). It
+  deleted all six sites, plus four of the same pattern found by its step 4: ten restatements, 21
+  lines. The four are the statement-level `haveI` and the proof `have` of
+  `quotientCohH2UnitsIso_inflationMap`, and two `have`s in the proof of
+  `exists_galoisUnitsMap_fixedField_inf_eq`. The nine fixed-field towers left have other shapes
+  and are load-bearing (Part II, *Fixed-field scalar towers*).
+
+### Repo-internal follow-up: drop the dead `isGalois_fixedField` haves *(lcft-u33)*
+
+- **Change.** Mathlib's `IsGalois.of_fixedField_normal_subgroup`
+  (`Mathlib/FieldTheory/Galois/Basic.lean`) is an `instance`: `[IsGalois K L] (H : Subgroup
+  Gal(L/K)) [H.Normal] : IsGalois K (fixedField H)`, with no finiteness hypothesis. For
+  `U : OpenNormalSubgroup G_K` it already supplies `IsGalois K (fixedField ↑U)`, which is what
+  `SeparableClosure.isGalois_fixedField K U` proves. Delete each instance `have` of it that a
+  measurement shows dead.
+- **Sites measured dead** (worker, lcft-u33; reviewer-reproduced at `1a1f43b`, whose line
+  numbers these are). Seven tactic-level `have`s, each deleted alone and then all together per
+  declaration, in scratch copies with the lakefile options (rc 0, no warnings):
+  - `InvariantMap/Basic.lean` L780–781 (`quotientCohH2UnitsIso_inflationMap`);
+  - `InvariantMap/Basic.lean` L860, L862 and L865 (`exists_galoisUnitsMap_fixedField_inf_eq`);
+  - `Reciprocity.lean` L609–610 (`brauerLayerInv_inflationMap`).
+  - The worker found them already dead on `cd61bea` (pristine build), so lcft-u33 did not cause
+    them.
+- **Statement-level candidates.** The reviewer also deleted the statement-level `haveI`s at
+  `InvariantMap/Basic.lean` L773 and L848–849, and the file compiles. Their user outside it,
+  `brauerLayerInv_inflationMap`, was not compiled. Treat them as lcft-u33 treated its
+  statement-level lines: the bare-application check (Part II), then every user.
+- **Unmeasured.**
+  - The other seven uses: `Reciprocity.lean` L86 (an explicit argument), L114, L572, L589, L674,
+    L698 and L736.
+  - Whether the theorem itself can become `inferInstance` or be deleted. It is
+    `\lean{}`-anchored in `thm:open-subgroup-fixed-field`, so deleting it is a blueprint edit.
+- **Retires here.** Up to 17 dead lines. It may also buy heartbeat headroom for
+  `exists_galoisUnitsMap_fixedField_inf_eq` (163,094 of 200,000 after lcft-u33).
+- **Status.** Not filed: no upstream-prep task owns it (checked at lcft-u44 on `main@b47baeb`).
+  lcft-u30 (the Mathlib audit) or a Track C sibling of lcft-u33 was the natural owner. *Update
+  (lcft-u30 revision 1 re-review, `048f985`):* lcft-u30 closed without taking it (its deliverable
+  is the conventions audit, and it changes no Lean), so the owner is a Track C sibling of
+  lcft-u33, still to be filed; it would edit `InvariantMap/Basic.lean` and `Reciprocity.lean`, and
+  must re-measure the sites first.
+
+### Repo-internal follow-up: compile the PDF blueprint in the gate *(lcft-80)*
 
 - **Change.** Add a step to `scripts/local-cft-gate.sh` after step (4):
   - copy `blueprint/src` *as a subdirectory* of a `mktemp -d` directory `$T`
@@ -18729,10 +19281,10 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   lcft-52's `\Tr_{L/K}` (`content.tex` L1272–1274, `17a71f6`) left `main`'s PDF build broken for
   39 merges, until lcft-80 added the macro.
 - **Retires here.** The manual reviewer step added to Part I §3.
-- **Status.** Open. The gate script is outside the reviewer's write scope, so this needs an
-  infrastructure task.
+- **Status.** Not filed: changing the gate is an operator decision (lcft-u0 left it unfiled). The
+  gate script is outside the reviewer's write scope, so this needs an infrastructure task.
 
-### Repo-internal follow-up (not Mathlib): one home for the Galois-correspondence and bridge helpers *(lcft-90 review)*
+### Repo-internal follow-up: one home for the Galois-correspondence and bridge helpers *(lcft-90)*
 
 - **Change.** Move four helpers to `Foundations/Layers.lean`:
   - `SeparableClosure.exists_openNormalSubgroup_coe_eq` and `SeparableClosure.fixedField_inf`
@@ -18755,9 +19307,11 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   `mem_universalNormSubgroup_iff`, are in `Reciprocity.lean`.
 - **Retires here.** The two `_root_.` prefixes, and the second `namespace SeparableClosure` block
   in `Reciprocity.lean` together with its duplicate `G_K` local notation.
-- **Status.** Open, not requested (re-confirmed at the lcft-90 re-review of `ff2b416`). It is
-  cross-node (it moves proved declarations of lcft-93 and lcft-90), and the task protocol puts a
-  helper directly above its first user, so it needs its own task.
+- **Status.** Owned by lcft-u34 (filed by lcft-u0), open on `main@b47baeb`. Its branch
+  (`0edab5a`, status complete) is not merged there. It was not requested earlier (re-confirmed at
+  the lcft-90 re-review of `ff2b416`): it is cross-node (it moves proved declarations of lcft-93
+  and lcft-90), and the task protocol puts a helper directly above its first user, so it needed
+  its own task.
 - *Added at the lcft-96 re-review (`c8e4ca8`).*
   - **New site:** `Existence/ArtinSchreierSymbol.lean` L145–149, in
     `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`. It is an inline copy of the lemma's
@@ -18784,7 +19338,7 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   Lean move; the comment lines travel with the code. The `\uses` repair follow-up also proposes
   one more re-anchoring for lcft-u34 (`exists_units_fixedField_eq`, to `thm:units-invariants`).
 
-### Repo-internal follow-up (not Mathlib): a base-field unit API for `Kˣ` *(lcft-94 review)*
+### Repo-internal follow-up: a base-field unit API for `Kˣ` *(lcft-94)*
 
 - **Change.** In `UnitsCohomology/Basic.lean`, beside `uniformizerUnit` and
   `addVal_uniformizerUnit` (anchored at `thm:units-split`), add the base-field versions of facts
@@ -18857,14 +19411,14 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   the `hu ▸` cast in lcft-94's `v(x) = 0` branch. That cast is already gone: the revision
   `4a19807` substituted `y` with `obtain ⟨u, rfl⟩` (Part II, *Reusing the `L / K` units API at
   `L = K`*).
-- **Status.** Filed as `lcft-u35-base-field-unit-api` by lcft-u0 (`cabbed4`). Placement and
-  anchors were corrected at revision 1 (`8ccb064`); open. It was not requested before: the
+- **Status.** Owned by lcft-u35 (filed by lcft-u0, `cabbed4`), open on `main@b47baeb`. Placement
+  and anchors were corrected at revision 1 (`8ccb064`). It was not requested before: the
   lcft-94 re-review of `814fbcc` and the lcft-95 re-review of `4c7a877` both re-confirmed that. It
   moves code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
   (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
   lcft-94, so it needed its own task.
 
-### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review; retired by lcft-u20)*
+### Repo-internal follow-up: repair the pre-existing `\uses` edges *(lcft-96)*
 
 - **Finding.** The lcft-96 revision's notes reported, "for triage", about two dozen pre-existing
   node pairs where a declaration uses a constant anchored at a node outside its node's `\uses`
@@ -18937,7 +19491,7 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   How the misses got through: before lcft-94 no review walked proof terms. The lcft-90 revision
   added a call to `exists_openNormalSubgroup_coe_eq` and judged the step by its mathematics
   (Krull), not by the lemma's anchor (`thm:brauer-split`).
-- **Status.** **Retired by lcft-u20** (`e822d01`; reviewer-confirmed at its review). Filed in
+- **Status.** Retired by lcft-u20 (`e822d01`; reviewer-confirmed at its review). Filed in
   this ledger at the lcft-96 re-review, and as task lcft-u20 by lcft-u0. What landed:
   - the three re-anchorings, each with its `-- blueprint:` comment line:
     (a) `LocalField.finite_integer_quotient_maximalIdeal`, `def:frobenius → thm:isUnramified-iff`
@@ -18992,22 +19546,77 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
     (Part II, *The committed walk*). Other tasks since lcft-u20 were not re-counted.
   - *The artifact pairs* owe no edge.
 
-### Candidates from lcft-u15 (unnumbered; lcft-u41's sweep, lcft-u44 numbers them) *(proposed)*
+### Not proposed
 
-Both depend on Mathlib only (their statements mention no project or CFT_clean constant).
-- **`Subrepresentation.coe_toRepresentation_apply`.** In
-  `Mathlib/RepresentationTheory/Subrepresentation.lean`, beside `toRepresentation_apply_mk` and
-  `toRepresentation_apply_coe` (both `↔` forms):
-  `@[simp, norm_cast] lemma coe_toRepresentation_apply (ρ' : Subrepresentation ρ) (g : G)
-  (v : ρ'.toSubmodule) : (ρ'.toRepresentation g v : W) = ρ g v := rfl`. *Retires here:* the local
-  `_root_` copy in `UnitsCohomology/Basic.lean` (lcft-u15), used by the action obligation of
-  `IsUnramified.unitsFiltrationGradedSuccIso`.
-- **A carrier equivalence for `Rep.ofDistribMulAction`.** In
-  `Mathlib/RepresentationTheory/Rep/Basic.lean`, beside `Rep.toAdditive` (the same construction
-  for `ofMulDistribMulAction`): an `@[simps!]` equivalence `ofDistribMulAction k G A ≃+ A` (or
-  `≃ₗ[k]`) `:= AddEquiv.refl _`, with the `rfl` lemma
-  `(ofDistribMulAction k G A).ρ g (e.symm x) = e.symm (g • x)`. `Rep.ofAlgebraAut R S` is
-  `ofDistribMulAction ℤ (S ≃ₐ[R] S) S`, so it inherits both. The exact statement (`≃+` vs `≃ₗ[k]`,
-  name) is lcft-u41's to pin down. *Retires here:* `Rep.ofAlgebraAutAddEquiv` and
-  `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` (`UnitsCohomology/Basic.lean`, lcft-u15), whose
-  role is described in Part II, *Soft debt* (the carrier-equivalence pattern).
+*The Mathlib-only declarations of `UPSTREAM.md` §2.3 that no entry names (253 of the 330 (a)
+declarations; module names as on `main@b47baeb`), and the rest of the Track D candidate lists, by
+group, each with its reason (lcft-u44).*
+
+- **Kept by their entry (2).** `IsLocalRing.isUnit_natCast_mul_pow_sub_one` (`Unramified.Basic`):
+  too specific (M6). `IsGalois.ker_le_range_powMonoidHom` (`Existence.Kummer`): its form serves
+  reciprocity only (M10).
+- **Private helpers (6)**, which move with their users: `LocalField.dvrAddVal_ne_top` and
+  `LocalField.exists_div_eq` (`Foundations.Basic`, for `addVal`);
+  `groupCohomology.natCard_dvd_of_exact` and `resSubgroupOfIso` (`GroupCohomology.OrderBound`,
+  whose users depend on CFT_clean); `LocalField.eq_of_apply_generator` and
+  `exists_apply_generator_eq` (`InvariantMap.Unramified`, for `invUnramified`).
+- **Local notation (2).** The `G_K` notations of `Foundations.Layers` and `Reciprocity`.
+- **Already in Mathlib, or a restatement (4).**
+  - `SeparableClosure.isGalois_fixedField` (`Foundations.Layers`): Mathlib's instance
+    `IsGalois.of_fixedField_normal_subgroup`.
+  - `SeparableClosure.unitsRep` (`Foundations.Layers`): an `abbrev` for
+    `Rep.ofAlgebraAutOnUnits K (SeparableClosure K)`.
+  - `groupCohomology.ofAlgebraAutOnUnits_norm_apply` (`Reciprocity`): Mathlib's
+    `norm_ofAlgebraAutOnUnits_eq`, read through `ρ.norm` and for any `Fintype` instance.
+  - `Ideal.Quotient.units_map_mk_eq_one_iff` (`UnitsCohomology.Basic`): the term
+    `Units.ext_iff.trans (Ideal.Quotient.mk_eq_one_iff_sub_mem _)` proves it (measured).
+- **Too small or too specific (4).**
+  - `Rep.intHomOfInvariant` (`Reciprocity`): a `Rep.ofHom` of `LinearMap.toSpanSingleton`. The
+    `homEquiv` of `Rep.invariantsAdjunction` (`Invariants.lean` L272), the nearest declaration,
+    does not give it at `k = ℤ`: the invariants' `ℤ`-module instances differ
+    (`AddCommGroup.toIntModule` against `Submodule.module`; measured).
+  - `ModuleCat.hom_apply_eq_of_inv_comp_eq` (`Foundations.Layers`): one `CommSq.horiz_inv` step, at
+    `ModuleCat ℤ`.
+  - `SeparableClosure.exists_units_fixedField_eq` (`Foundations.Layers`): `mem_fixedField_iff` for
+    a unit and its inverse.
+  - `LocalField.units_map_integer_subtype_injective` (`UnitsCohomology.Basic`):
+    `Units.map_injective Subtype.val_injective` through `Additive` (a one-line term, measured).
+- **Waits for a design (4).** The layer isomorphism `U/V ≃* Gal(F_V/F_U)` of `Foundations.Layers`:
+  `SeparableClosure.fixedFieldAlgebra`, `isGalois_fixedField_of_normal`, `layerMulEquiv` and
+  `layerMulEquiv_mk_apply`. It rides on `fixedFieldAlgebra`, a `RingHom.toAlgebra` of an
+  inclusion used through `letI`. Mathlib has no algebra structure between the fixed fields of
+  nested subgroups, and choosing one is the real content of such a PR. Not drafted.
+- **Join M11 (2).** `LocalField.artinSchreierRange` and `mem_artinSchreierRange`
+  (`Existence.ArtinSchreierCounting`): `℘(K)` for any field of characteristic `p`. M11 lists them
+  under *Also fits*, for its PR 1 (not drafted there).
+- **The repository's local-field theory (229).** It becomes new Mathlib files under
+  `NumberTheory/LocalField/`, by moving the modules (`UPSTREAM.md` §2.5: the policy is an operator
+  decision, each move a reviewer one), not by Part IV PRs. By module, with §2.5's files:
+  - `Foundations.Basic` (29): `addVal`, finite extensions as local fields, `e`, `f`,
+    `IsUnramified`, `e f = n`, towers (`Extension`, `Basic`);
+  - `Unramified.Basic` (31): unramified extensions, `galResidueHom`, Frobenius (`Unramified`);
+  - `Unramified.MaximalUnramified` (36): `Kₙ`, `Kᵘʳ`, `Gal(Kᵘʳ/K) ≃ Ẑ` (`MaximalUnramified`);
+  - `UnitsCohomology.Basic` (44): the unit filtration, `Lˣ ≅ 𝒪[L]ˣ × ℤ`, graded pieces (`Units`,
+    `Basic`);
+  - `InvariantMap.Order` (39): normal-basis lattices and their units (`NormalBasis`);
+  - `InvariantMap.Basic` (12): `Kₙ` inside an algebraically closed field, `unramifiedCompositum`
+    (`MaximalUnramified`);
+  - `InvariantMap.Unramified` (1): `addVal_units_map_algebraMap_of_isUnramified` (`Unramified`);
+  - `Existence.NormSubgroup` (7): norm subgroups, and `continuous_units_map_norm`, which M18
+    shortens (`NormSubgroup`);
+  - `Existence.Kummer` (2): `exists_forall_exists_pow_eq`, `finiteIndex_range_powMonoidHom`
+    (`Basic`);
+  - `Existence.ArtinSchreierCounting` (25): higher unit groups and pole subgroups
+    (`HigherUnitGroup`, `Basic`);
+  - `Reciprocity` (3): `universalNormSubgroup`, `mem_universalNormSubgroup_iff`,
+    `exists_subgroup_isOpen_finiteIndex_notMem` (`NormSubgroup`, `Basic`).
+- **Depends on CFT_clean (not Mathlib material).** lcft-u41's sweep found CFT_clean constants in
+  `H2TrivialIntAddEquiv_map` and `H2TrivialIntAddEquiv` (`QModZ`, `hTwoZIsoHOneQModZ`),
+  `injective_galoisUnitsMap_two` and `range_galoisUnitsMap_two_eq_ker` (`infResComplexHigher`),
+  the three `herbrandG*` lemmas (`HerbrandGDefined`, `herbrandG`),
+  `tateTrivial_of_isComplete_filtration`, `TateTrivial.isZero_groupCohomology_res` and
+  `TateTrivial.of_iso_res` (`TateTrivial`), and `natCard_H2_dvd_of_cyclic_layers`,
+  `IsGalois.tateTrivial_ofAlgebraAut` and `TateCohomology.eq_of_hOneQModZIsoHom_apply_eq`. They
+  are classes (b) and (c) of `UPSTREAM.md` §2.3 and would go to CFT_clean, which acts on another
+  repository (an operator decision). The exception is `map_id_zsmul_apply`, which M13 makes
+  Mathlib-only (M20).
