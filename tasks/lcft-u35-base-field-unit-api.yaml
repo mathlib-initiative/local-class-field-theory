@@ -355,3 +355,40 @@ notes: |
   - `addVal_units_map_integer_subtype` (`thm:units-split`, stated for `𝒪[L]`) is used at
     `L = K` by Reciprocity's `hval`, and `unitPart_units_map` re-derives that fact in one line.
     Moving it above the unit-part block would let both use it; that is a reorder, so not done.
+  Merge of main@4229602 (2026-11-03, after the review's approval). Tend's merge of the review's
+  ledger commit 8355098 into main conflicted: main had taken lcft-u44 and its review
+  (0679619..4229602: TechDebt.md, i.e. Part IV and the review's mirror header, Part II and
+  Part III edits, and lcft-u44's task file; no Lean, blueprint, dashboard, annotation, baseline,
+  script or lake file). The task was not redone. Merge commit 0e34513 (parents 8355098 and
+  4229602).
+  - TechDebt.md conflicted in one paragraph, the mirror header's *Last synced*, which both
+    reviews rewrote, as the lcft-u35 review predicted (Part III, the lcft-u35 entry, *For the
+    next merge*). Resolved by its rule: the later review's sync is kept (lcft-u35's, 8355098 at
+    09:31, after 4229602 at 09:16), and the two *Unscanned items* lists are united (lcft-u44's
+    `UPSTREAM.md` staleness inserted before the lcft-u35 info items, in review order). One
+    clause goes beyond the rule, for the reviewer to keep or drop: the header also names the
+    lcft-u44 sync of 80f138e, which it replaces through this merge ("what those reviews record
+    stays in Part III"). No other line of the ledger was edited (the ledger is the reviewer's).
+  - Line-multiset check (base 0679619, parents 8355098 and 4229602). Outside that paragraph the
+    merged TechDebt.md has exactly the lines of the three-way merge, and
+    `git diff main 0e34513 -- TechDebt.md` adds and removes the same lines as the review's
+    `git diff 0679619 8355098 -- TechDebt.md`. The review's Part III entry sits after lcft-u34's
+    and before lcft-u43's, with lcft-u44's entry last in Part III, as the review planned; its
+    Part IV bullet sits in the base-field follow-up, after main's re-dated **Status**.
+  - `git diff d0f07e5 0e34513 --stat` lists only TechDebt.md and lcft-u44's task file: every
+    Lean, blueprint, dashboard, annotation, baseline, script and lake file is byte-identical to
+    d0f07e5's, so items 1-7 above hold for the merged tree as measured.
+  - Gate on 0e34513 (09:46-09:59): `LOCAL-CFT GATE PASS` (exit 0). Build green, 5169 jobs;
+    of the 105 `warning:` lines, 103 are in `CFT/` and two are lake's "mathlib: repository has
+    local changes"; census 0 <= baseline 0; dashboard fresh and agreeing (`SUMMARY.md`
+    byte-identical, tree clean after the run); aggregator OK; `AXIOM SWEEP PASS — 948 project
+    decls scanned, 0 use sorryAx`; anchoring OK; naming lint OK, 0 own-module notices.
+    `tend-task verify tasks`: valid.
+  For the reviewer (info, not acted on; TechDebt.md is yours): lcft-u44's Part IV is dated
+  main@0679619, before lcft-u35. Its index row for *a base-field unit API for `Kˣ`* reads
+  "lcft-u35 (open)" under "owner (`main@0679619`)". *Not proposed* (modules "of
+  `main@0679619`") counts `valuation_eq_zpow_addVal` in `Existence.ArtinSchreierCounting` (25:
+  `UPSTREAM.md` §2.3's 27 less M11's two) and none of the seven new declarations
+  (`Foundations.Basic` 29, `UnitsCohomology.Basic` 44). The review's Part IV bullet addresses its
+  *Upstream notes* to "lcft-u44 and `UPSTREAM.md`"; lcft-u44 is complete, and per its review no
+  open task owns `UPSTREAM.md`.
