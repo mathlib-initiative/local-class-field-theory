@@ -2370,7 +2370,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
   `m, m+1, m+2`, then `ShortComplex.moduleCat_exact_iff`. Mathlib (pin `b5d0cc06b3`) has only the
   one-way `isZero_groupCohomology_succ_of_subsingleton`. Reuse this lemma for any vanishing
   argument that must handle cocycles, e.g. the units-filtration graded pieces in `lcft-35`/`lcft-36`.
-- **Moving cochains along equivariant maps:** `groupCohomology.d_comp_linearMap` takes a plain
+- **Moving cochains along equivariant maps:** `inhomogeneousCochains.d_comp_linearMap`
+  (`groupCohomology.d_comp_linearMap` until lcft-u37, `UPSTREAM.md` §4.3 N9) takes a plain
   `k`-linear map with a pointwise equivariance hypothesis, not a `Rep` morphism. That lets one
   lemma cover the subrepresentation inclusion `F.toSubmodule.subtype` and the quotient `N.mkQ`,
   where both equivariance proofs are `rfl`. Packaging them as `Rep` homs in order to use
@@ -3572,6 +3573,40 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   - *Prose merges silently.* Another branch's docstring that cites the old name merges without a
     conflict, and nothing checks names inside docstrings. Grep the diff of every in-flight worktree
     (`git worktree list`) for the old names, and hand the hits to their reviews.
+- **Verifying a namespace move (lcft-u37 review, `f0bd770`).** Wrapping a run of `_root_`
+  declarations in a `namespace X … end X` block changes where the bodies elaborate. Know what the
+  move can change, then compare the kernel terms.
+  - *Where a `_root_.X.foo` body elaborates* (measured on v4.35 in a no-import scratch). Inside
+    `namespace N`, `theorem _root_.X.t : bar = 1 := rfl` takes the root `bar`, not `X.bar`, and an
+    unqualified `baz` resolves to `N.baz`. So, unlike a dotted name without `_root_` (previous
+    note), the `_root_` form does not open `X`, and `N` stays open. Wrapping the run flips both:
+    `X`'s short names now resolve, and `N`'s no longer do. That is why such runs spell
+    `groupCohomology.map` or `inhomogeneousCochains.d` in full. Inside the new block those
+    qualifications are redundant but harmless, and keeping them leaves every statement's text
+    unchanged.
+  - *`open X in` is not `namespace X`.* Under `open X in`, a short name that exists both at the
+    root and in `X` is an overload ("Ambiguous term" if both alternatives typecheck). Inside
+    `namespace X`, `X.foo` shadows the root `foo`. Drop an `open X in` that the block makes void,
+    but know that the resolution rule changes with it.
+  - *A `private` declaration that changes namespace changes its constant name*
+    (`_private.<module>.0.<namespace>.<name>`), and so do its auxiliaries (`_proof_1_1`,
+    `_simp_1_3`, …). Map them by prefix in the before/after comparison.
+  - *Compare every module, not only the edited ones.* A run moved to the file's start can put an
+    instance above declarations that used to precede it (`ValuativeExtension.refl` now precedes
+    the two `IsUnramified` lemmas of `InvariantMap/Basic.lean`). For every project constant,
+    compare kind, universe parameters and `Expr.hash` of type and value. Then compare a strict type
+    hash (binder names and binder infos), raw and with macro scopes erased. Expect raw differences
+    only in the moved declarations and their auxiliaries (the hygiene suffixes of anonymous
+    instance binders), and none after erasure.
+  - *Say which enumeration a count uses.* `env.header.moduleData[i].constNames` also lists the
+    equation lemmas of other packages' constants that the module realized (three CFT_clean
+    `….eq_1` lemmas here). So it counts 939 where `env.constants.map₁` filtered by
+    `getModuleIdxFor?` counts 936, the axiom sweep's figure.
+  - *A "before" build when `staging` has moved past the merge base.* Unpack `git archive <base>`
+    into a scratch directory, symlink its `.lake/packages` to the shared packages directory, and
+    run `lake build` there (90 s for the 23 project modules, with the packages built). The same
+    layout builds a `git merge-tree --write-tree` result, to check that the merge with `main`, or
+    with an in-flight branch, compiles.
 - **Run `#lint` before upstreaming; delete unused instance arguments (lcft-u31).** Mathlib CI
   runs the environment linters, and the gate does not. Run them from a plain scratch file (no
   `module` header) under `/tmp`: `import LocalClassFieldTheory`, `import Batteries.Tactic.Lint`,
@@ -17318,6 +17353,201 @@ soft 6 → 6; keys 5 → 5. Unscanned: the `inf`-for-inflation names (`UPSTREAM.
 5; nothing else changed. **Frontier:** 0 → 0 (sorry-free). **Mirror:** not edited (lcft-u20
 lesson: the branch changes no count); it matches the regenerated `SUMMARY.md` row by row.
 `annotations.json`: unchanged (no key added, deleted or re-noted).
+
+---
+
+### 2026-11-03 — task lcft-u37-namespace-hygiene (review of `f0bd770`; verdict approve)
+
+*Placement.* This entry goes directly after the lcft-u38 entry, not at the end of Part III,
+because both tasks apply lists from the lcft-u30 audit (`UPSTREAM.md` §4.3, §5).
+- At the start of the review `origin/main` was `4229602` (lcft-u44's ledger commit) and the local
+  `main` was `047c0c0` (lcft-u36 merged, with its ledger commit `b339503`). During the review
+  `origin/main` moved to `047c0c0` as well. The merge base stays `0679619`.
+- Their `TechDebt.md` hunks against the merge base `0679619` are the mirror header, Parts I–II at
+  L1293–L2337, and Parts III–IV from L17559 on. This entry and the two Part II edits of this
+  commit (L2345, and the new note after *Verifying a rename*) sit between unchanged lines.
+
+**Scope.** `origin/main...HEAD` is `0679619..f0bd770`: two worker commits, `cc3b133` (7 Lean files,
+`content.tex` +3/−3) and `f0bd770` (the task notes, `status: complete`). The diff does three
+things:
+- *Wraps the 8 runs of `_root_` declarations (28 declarations)* in namespace blocks at the start
+  of their files, names unchanged:
+  - `InvariantMap/Basic.lean`: `groupCohomology` (5), `ValuativeExtension` (2),
+    `IntermediateField` (3);
+  - `InvariantMap/Order.lean` and `InvariantMap/Unramified.lean`: `groupCohomology` (3 and 4);
+  - `UnitsCohomology/Basic.lean`: `Rep` (2) and `groupCohomology` (3);
+  - `Unramified/Basic.lean`: `IsLocalRing` (5), with `Ideal.smodEq_pow_smul_top_iff` as a
+    root-level dotted declaration just before the block. Its five `open IsLocalRing in` lines,
+    void inside the block, are dropped.
+
+  The private `injective_galoisUnitsMap_two_and_range_eq_ker`, between two lemmas of the first
+  run, joins its `groupCohomology` block (§5.3's "private rename" option).
+- *Folds* lcft-u12's `Rep.FiniteCyclicGroup` block and
+  `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` into one `namespace Rep` block (§5.2).
+- *Renames N9 and N10* (§4.3): `groupCohomology.d_comp_linearMap` and
+  `groupCohomology.d_mem_of_forall_mem` become `inhomogeneousCochains.d_comp_linearMap` and
+  `inhomogeneousCochains.d_mem_of_forall_mem`. They form a root `namespace inhomogeneousCochains`
+  block before the file's `namespace groupCohomology`. Their 5 call sites are updated, and so are
+  the `\lean{}` of `thm:complete-filtration` and its proof's `\texttt{}` citation of N10.
+
+No statement prose, `\uses`, `-- blueprint:` line, docstring, dashboard, annotation or baseline
+file changed. No alias was added (Part II, the no-alias policy). The old names are left only in
+`UPSTREAM.md`, task notes and earlier ledger entries (below).
+
+*Figures.* `_root_` declarations (lcft-u0's regex): 36 → 8. The 8 are the singles that §5.3
+keeps: its 7, plus the `SeparableClosure` single that lcft-u34 left. The only other `_root_.` in
+the tree is a term (`_root_.map_ne_zero`, `Existence/ArtinSchreier.lean`). Root-level
+declarations: 13 → 13. `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` is folded, and
+`Ideal.smodEq_pow_smul_top_iff` is now root-level, a dotted name like the 8 that §5.2 keeps.
+
+*Text* (reviewer scripts against `0679619`). The line multiset of each edited file differs
+exactly by:
+- the 28 headers (prefix dropped) and the 5 `open IsLocalRing in` lines;
+- the new `namespace`/`end` lines and blank lines;
+- the 2 N9/N10 proof lines (`_root_.inhomogeneousCochains.d_hom_apply` → `d_hom_apply`) and the
+  5 call sites.
+
+The declarations that did not move keep their relative order. In every file, the minimal set of
+out-of-order declarations is the moved run (in `InvariantMap/Basic.lean`, equivalently the two
+`IsUnramified` lemmas that the 11-declaration block now precedes).
+
+**Gate.** Re-run in full on `f0bd770` (`nohup`, 10:20–10:33, with the probes below beside it):
+`LOCAL-CFT GATE PASS`.
+- Build green, 5169 jobs. 105 `warning:` lines: 103 in `CFT/` and lake's "mathlib: repository has
+  local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees, and `SUMMARY.md` is byte-identical (the
+  tree was clean after the gate). Aggregator OK.
+- `AXIOM SWEEP PASS — 936 project decls scanned, 0 use sorryAx`. Anchoring and naming lint OK; 0
+  own-module notices.
+- `tend-task verify tasks`: valid. No line of the edited Lean files or of the task file exceeds 100
+  characters.
+
+**Independent measurements** (scratch `/tmp/lcft-u37-review`, never committed).
+
+*The "before" build is the reviewer's own.* `git archive 0679619` was unpacked with
+`.lake/packages` symlinked to the shared packages directory, then built with `lake build` (5169
+jobs, 90 s). `staging` was not usable this time: it is at `047c0c0`, whose Lean files carry
+lcft-u36's docstring edits.
+- *Constants.* One plain probe importing the root ran with each tree's `LEAN_PATH`. On the before
+  side it maps N9, N10 and the private helper with its auxiliaries (by prefix) to the new names.
+  - It takes every constant of a project module (`env.constants.map₁`, filtered by
+    `getModuleIdxFor?`): 936 before and 936 after, the same per module.
+  - Kind, universe parameters, and `Expr.hash` of the type and of the value (theorem bodies
+    included) are identical for all 936. So no statement or proof term changed, and every short
+    name in the moved bodies resolved to the same constant.
+- *Strict statements.* A memoised type hash that also covers binder names and binder infos
+  differs for 39 constants: the 28 moved declarations, the private helper, and 10 auxiliaries of
+  moved declarations (`_proof_*`, `_simp_*`). With macro scopes erased from the binder names, it
+  differs for none. So the differences are the hygiene suffixes of anonymous instance binders
+  (Part II, *Verifying a rename*). N9, N10 and the five `Rep` declarations of `Galois.lean` keep
+  identical strict hashes. The worker reports the same, except that its list of 28 leaves out the
+  private helper, whose namespace also changed. That is immaterial: after erasure it matches too.
+- *Counts.* The worker's 939 comes from `moduleData[i].constNames`. That list also holds three
+  CFT_clean equation lemmas realized in project modules (`ClassFieldTheory.qmod.eq_1`,
+  `cyclicGen.eq_1`, `qmodHom.eq_1`). Both counts cover the same 936 project constants, the axiom
+  sweep's figure.
+- *Axioms.* `collectAxioms` ran on 40 project declarations:
+  - the 28 moved, N9, N10 and their 2 users;
+  - the 5 `Rep` declarations of `Galois.lean`;
+  - the hard nodes `IsUnramified.tateTrivial_integerUnits`,
+    `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` and
+    `IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`.
+
+  It also ran on the private helper with its 5 auxiliaries. Every result is within `[propext,
+  Classical.choice, Quot.sound]`. The old names are absent, and so are the wrong targets
+  `groupCohomology.inhomogeneousCochains.d_comp_linearMap` and `…d_mem_of_forall_mem`.
+- *Target namespace.* Mathlib's `inhomogeneousCochains.d`, `d_eq` and `d_hom_apply` are in the root
+  `inhomogeneousCochains` (`…/GroupCohomology/Basic.lean` L77–L109); `d_def` and `d_comp_d` are in
+  `groupCohomology.inhomogeneousCochains` (L134, L139). The root target follows the object rule,
+  as the audit decided at revision 1.
+- *Walk.* `scripts/blueprint_uses_walk.py --deep --dump` ran on both trees, each from its own
+  root. Both PASS: 135 nodes, 434 `\lean{}` names, 936 constants; the reviewer walk has 1976
+  edges and 7 unreachable pairs, the deep walk 10, all aux-cache artifacts. The report and the
+  sorted 7370-line dump are identical under the rename map. No `\uses` edge is owed.
+- *Site↔key audit* (the generator's marker regexes + `nearest_decl` + `load_annotations`), on
+  both trees: 6 soft sites under 5 keys in 3 files; no unannotated site and no orphan key; 4
+  `removable:false` keys covering 5 sites; no strict site. Only line numbers move
+  (`InvariantMap.Order` +68, `Unramified.Basic` −1). No key names a moved declaration.
+- *Name resolution* (Part II, *Verifying a namespace move*). A `_root_.X.foo` body elaborates with
+  the enclosing namespace open and without `X`. That is why the runs' statements are
+  `groupCohomology.`-qualified; wrapping flips both scopes. The hash identity above shows that no
+  identifier changed constant.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No type changed (above). The 28 wrapped declarations and N9, N10
+  keep their nodes: their `-- blueprint:` lines moved verbatim, and `thm:complete-filtration`'s
+  `\lean{}` names the two new names. The walk confirms that every `\lean{}` name is a constant of
+  the environment.
+- Stack: PASS (n/a; no statement changed).
+- Copying: PASS (n/a; no new content).
+- Genuineness: PASS. No proof term changed (the value hashes are identical), so
+  `thm:units-cohomologically-trivial` and `thm:unramified-split` keep their axiom-clean proofs.
+- Quality: PASS.
+  - Each edited file now reads as its generic blocks (helpers above their users) and then one
+    `namespace LocalField` block. No namespace is re-opened, and no `variable` line is duplicated.
+  - The `Rep` fold is the one the lcft-u12 review asked for.
+  - Two info notes, not debt:
+    - The statements inside the new blocks keep their self-qualifications
+      (`inhomogeneousCochains.d` inside `namespace inhomogeneousCochains`, `groupCohomology.map`,
+      `Rep.ofAlgebraAut` and others). They are redundant but harmless, and the protocol's
+      "namespace moves only" keeps them, so every statement's text is unchanged. A Mathlib PR of
+      these declarations would drop them.
+    - In `InvariantMap/Basic.lean`, the heading `### Auxiliary field theory for the construction
+      of inv` no longer covers the `ValuativeExtension` and `IntermediateField` helpers it used to
+      introduce, which now open the file without a heading.
+- Task protocol: PASS. Edits are confined to the named declarations, their call sites and the two
+  `content.tex` lines. No ledger, lakefile, manifest or packages edit, and no new marker.
+  `status: complete` is right.
+- Debt ledger: updated and committed. This commit adds this entry and the Part II note *Verifying a
+  namespace move*, and points the Part II cochains note at N9's new name.
+
+**Left as they are.** These are outside this task's file list and outside the reviewer's write
+scope:
+- `UPSTREAM.md` is the lcft-u30 audit measured at `c0ffefc`. It keeps the old figures and names:
+  §2.3 L379–L380 (the `GroupCohomology.Filtration` list), §4.3 N9/N10, §5.2, §5.3 (38 `_root_`,
+  9 runs) and the §9 row P7. At the audit's next re-base, the figures are 8 `_root_` and 13
+  root-level declarations, N9/N10 are done, and P7's owner cell can read "lcft-u37 (done)".
+- lcft-u39 (open, `InvariantMap/Order.lean`) records line numbers of that file. From L45 on they
+  grow by 68 (`section ExistsTateTrivialUnitsSubgroup` L51 → L119). Its "keep clear of the
+  `_root_` run L671–L700" now means the `namespace groupCohomology` block at L45–L111.
+- Part IV's unfiled `_proof_2` follow-up on `Subrepresentation.subquotientEquivOfSurjective` is
+  unaffected. The declaration keeps its `_root_` prefix, now at `UnitsCohomology/Basic.lean` L402.
+- Some prose spells moved declarations with `_root_.`: Part II's *Reusing the `L / K` units API
+  at `L = K`* (`ValuativeExtension.refl`), and Part IV's *Retires here* lines for
+  `ValuativeExtension.trans`/`refl` and the three `IntermediateField` helpers (lcft-u44's curated
+  text on `main`). The full names are unchanged, so these still name the right constants; the
+  spelling records the source before lcft-u37.
+- The mirror header is not edited (lcft-u20 lesson): the branch changes no count, and `main` has
+  rewritten the header since `0679619`. Its *Unscanned items* `_root_` figure (36 on `main`)
+  becomes 8 when this branch merges, for the next sync to take.
+
+**For the next merge.**
+- `main` (`047c0c0`) is not an ancestor of HEAD, but `git merge-tree --write-tree main HEAD` is
+  clean, before this ledger commit and with it (the two merge trees differ in `TechDebt.md`
+  only). The merged tree builds green in a scratch copy (5169 jobs, 0 own-module warnings) and
+  has 8 `_root_` declarations. lcft-u36's module docstrings name none of the renamed names. The
+  `Unramified/Basic.lean` docstring's "proved for local rings, in the `IsLocalRing` namespace" now
+  holds literally.
+- lcft-u35 (`e4fa1fb`, in flight) edits `UnitsCohomology/Basic.lean` and
+  `InvariantMap/Order.lean` inside `namespace LocalField`, apart from this branch's hunks. The
+  merge of the two heads is clean, and the merged tree builds green (5169 jobs). Neither adds a
+  `_root_` declaration.
+
+**Lessons** (Part II, *Verifying a namespace move*):
+- *A `_root_.X.foo` inside `namespace N` elaborates in `N`, not in `X`.* Wrapping the run flips
+  which short names resolve. Measure it with the value hashes; a green build does not show it.
+- *A moved run can put an instance above declarations that preceded it.* Compare all modules,
+  not only the edited ones.
+- *`staging` is not always a "before" build.* When it has moved past the merge base, build the
+  base in a scratch copy with the shared packages (90 s here). The same layout checks a
+  `merge-tree` result.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@0679619`:** strict 0 → 0,
+soft 6 → 6; keys 5 → 5. Unscanned: `_root_` declarations 36 → 8; root-level declarations
+13 → 13. **Frontier:** 0 → 0 (sorry-free). **Mirror:** not edited (above); it matches the
+regenerated `SUMMARY.md` row by row. `annotations.json`: unchanged (no key added, deleted or
+re-noted).
 
 ---
 

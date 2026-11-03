@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u37-namespace-hygiene
 title: "Upstream readiness (Track C): namespace hygiene for _root_ and root-namespace declarations"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-u10-soft-foundations-basic
@@ -176,3 +176,160 @@ notes: |
   does not move it; re-find its line if the follow-up lands first. lcft-u15 is complete, so
   `UnitsCohomology/Basic.lean` is free to edit. None of the 5 annotation keys at c0ffefc names a
   `_root_` declaration, and the 13 root-level declarations are unchanged.
+
+  Worker session (lcft-u37, 2026-11-03), on main 0679619 (lcft-u34 and lcft-u38 merged); work
+  commit cc3b133 (Lean and blueprint), then this task file. DONE: the 8 runs of `_root_`
+  declarations wrapped in namespace blocks (full names unchanged), the lcft-u12 `Rep` helpers
+  folded into one `namespace Rep` block, and the two L-class renames N9 and N10 applied with their
+  call sites, `\lean{}` entries and the one blueprint proof line that cites N10. No deprecated
+  alias, no new declaration, no new marker. Census 0 = baseline 0; strict 0; soft 6 sites under 5
+  keys in 3 files (unchanged); `dashboard/SUMMARY.md`, `dashboard/annotations.json` and
+  `scripts/.sorry-baseline` byte-identical (regenerated, nothing to commit).
+
+  Counts (lcft-u0's regex): `_root_` declarations 36 -> 8. At 0679619 there were 36, not 38:
+  lcft-u34 had moved `SeparableClosure.exists_openNormalSubgroup_coe_eq` and `fixedField_inf` to
+  `FieldTheory/Galois/Infinite.lean`, so the `SeparableClosure` run of `InvariantMap/Basic.lean`
+  was already a single, and §5.3's 9 runs (31 declarations) were 8 runs (28, counting the `Ideal`
+  lemma inside the `IsLocalRing` run).
+
+  How. For every run I took the protocol's "move the run to the file's start" option. Wrapping a
+  run where it stood would have closed `namespace LocalField` (in `InvariantMap/Basic.lean` also
+  `section Split`) mid-file, and every later declaration needs the file's `variable` lines, so
+  they would have been re-declared after the block: K and L in `InvariantMap/Order.lean`,
+  `Unramified/Basic.lean` and twice in `UnitsCohomology/Basic.lean`; K, L, M, N and
+  `variable {K L}` in `InvariantMap/Unramified.lean`; K and Split's L, M, N in
+  `InvariantMap/Basic.lean`. No moved declaration uses a `variable`, an `include`/`omit`, a
+  `local notation`, an `open` other than the file-level one, or a declaration of its own file (the
+  moved blocks contain no such line, and the build elaborates them at the file's start). Each file
+  now starts with its generic blocks, in their original order, followed by its single
+  `namespace LocalField` block; no `variable` line is duplicated. Final lines:
+  - `InvariantMap/Basic.lean`: `namespace groupCohomology` L34-L224 (`map_bijective_of_bijective`,
+    `galoisRestrictHom_self_apply`, `galoisRestrictHom_eq_one_iff`, the private helper,
+    `injective_galoisUnitsMap_two`, `range_galoisUnitsMap_two_eq_ker`; was L70-L256, inside
+    `section Split`); `namespace ValuativeExtension` L226-L245 (`trans`, `refl`) and
+    `namespace IntermediateField` L247-L280 (`sup_fieldRange_eq_top`, `isGalois_sup_fieldRange`,
+    `finiteDimensional_sup_fieldRange`), which were L300-L346, after `end Split`. The heading
+    `### Auxiliary field theory for the construction of inv` stays above the `LocalField` lemmas
+    it also introduced.
+  - `InvariantMap/Order.lean`: `namespace groupCohomology` L45-L111 (the three Herbrand lemmas;
+    was L668-L730), after the root-level `exists_pow_mul_le_one`.
+  - `InvariantMap/Unramified.lean`: `namespace groupCohomology` L26-L123
+    (`cochainsMapShortComplexHom`, `map_comp_δ`, `H2TrivialIntAddEquiv_map`,
+    `map_id_zsmul_apply`; was L147-L240).
+  - `UnitsCohomology/Basic.lean`: `namespace Rep` L29-L46 (`ofAlgebraAutAddEquiv`,
+    `ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`; was L464-L477), then `namespace groupCohomology`
+    L48-L102 (`tateTrivial_of_isComplete_filtration`, `TateTrivial.isZero_groupCohomology_res`,
+    `TateTrivial.of_iso_res`; was L591-L641).
+  - `Unramified/Basic.lean`: `Ideal.smodEq_pow_smul_top_iff` L39-L44 as a root-level dotted
+    declaration just before the block (§5.3's second option; it sat between two `IsLocalRing`
+    lemmas, and its in-file user `exists_pow_eq_self_sub_mem_of_isAdicComplete` follows), then
+    `namespace IsLocalRing` L46-L149 (the five lemmas; was L117-L228). Their five
+    `open IsLocalRing in` lines are dropped, as they are void inside the namespace (the value
+    hashes below are unchanged).
+  - The private `LocalField.injective_galoisUnitsMap_two_and_range_eq_ker` (unanchored; its users
+    are the two `_root_` lemmas after it) joined the `groupCohomology` block, §5.3's "join the
+    block (a private rename)" option. It is now the private
+    `groupCohomology.injective_galoisUnitsMap_two_and_range_eq_ker`, and its five auxiliaries
+    (`_proof_1_1`, `_proof_1_2`, `_simp_1_3`-`_simp_1_5`) follow it. This is the only name change
+    besides N9 and N10.
+
+  Fold (§5.2). `GroupCohomology/Galois.lean` L37-L71 is now one `namespace Rep` block:
+  `namespace FiniteCyclicGroup` L39-L61 (the four lcft-u12 helpers, with `universe u` and the
+  `variable` line inside it as before), then `ofMulDistribMulAction_ρ_apply_toAdditive_symm`.
+  Every full name is unchanged.
+
+  Renames (§4.3 N9, N10): `groupCohomology.d_comp_linearMap` ->
+  `inhomogeneousCochains.d_comp_linearMap` and `groupCohomology.d_mem_of_forall_mem` ->
+  `inhomogeneousCochains.d_mem_of_forall_mem`. They were the first two declarations of
+  `Filtration.lean`'s `namespace groupCohomology`, and are now a root
+  `namespace inhomogeneousCochains` block (L55-L75) just before it. The full names are the root
+  ones, not `groupCohomology.inhomogeneousCochains.*` (constant list below). In their proofs
+  `_root_.inhomogeneousCochains.d_hom_apply` is now `d_hom_apply` (the same constant: value hashes
+  unchanged). The statements are textually unchanged; they keep `inhomogeneousCochains.d`, which
+  Mathlib would shorten to `d` inside the namespace. Call sites: 5, all in the same file and
+  inside `namespace groupCohomology`, now spelled `inhomogeneousCochains.…`. Four are in
+  `exists_sub_d_mem_of_isZero_subquotient` (L119, L125, L133, L135) and one is in
+  `isZero_of_isComplete_filtration` (L198). In `content.tex`: the `\lean{}` of
+  `thm:complete-filtration` (L1052), and its proof's `\texttt{}` citation of N10 (L1071-L1072,
+  re-wrapped to 100 columns). No statement prose and no `\uses` changed. No docstring and no
+  annotation key names either lemma.
+
+  The 8 `_root_` declarations left are the isolated singles that §5.3 keeps:
+  - `Foundations/Basic.lean` L696 `ValuativeExtension.isScalarTower_integer`;
+  - `Foundations/Layers.lean` L314 `groupCohomology.isIso_map_of_mulEquiv` and L526
+    `ModuleCat.hom_apply_eq_of_inv_comp_eq`;
+  - `InvariantMap/Basic.lean` L780 `SeparableClosure.quotientCohH2UnitsIso_inflationMap` (what
+    lcft-u34 left of the run);
+  - `UnitsCohomology/Basic.lean` L143 `Ideal.Quotient.units_map_mk_eq_one_iff`; L402
+    `Subrepresentation.subquotientEquivOfSurjective` (not moved; it was L327, and the unfiled
+    `_proof_2` follow-up of TechDebt Part IV finds it here); L556
+    `Subrepresentation.coe_toRepresentation_apply` (directly above its user, 154 lines below the
+    other `Subrepresentation` single);
+  - `Unramified/MaximalUnramified.lean` L52 `Polynomial.separable_X_pow_sub_X_of_isUnit`.
+  The only other `_root_.` in the tree is the term `(_root_.map_ne_zero _)` in
+  `Existence/ArtinSchreier.lean` L189, a disambiguation, not a declaration prefix.
+
+  Root-level declarations (declared outside any `namespace` block; scratch scan): 13 before and
+  13 after. `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` left the list (folded) and
+  `Ideal.smodEq_pow_smul_top_iff` joined it as a dotted name, a one-declaration namespace block
+  like the 8 dotted ones that §5.2 keeps. The 12 that §5.2 keeps are unchanged, and none of them
+  is renamed.
+
+  Measured (scratch under /tmp/lcft-u37, never committed). The before side is a scratch copy of
+  0679619 (`git archive` with its own `.lake/build`, rebuilt there); the after side is this branch
+  after `lake build`.
+  - Constant probe (a plain file importing the root). For every constant of the 23 project modules
+    (the module header's list; 939 constants, none in the root module) it prints the name, kind,
+    universe parameters, and the structural hashes of the kernel type and of the kernel value
+    (theorem bodies included). On the before side the old-to-new map is applied: N9, N10, and the
+    private helper with its auxiliaries by prefix. The before and after outputs are identical:
+    the same constants per module (no auxiliary changed owner), the same types and the same
+    values. So no statement and no proof term changed, and name resolution inside every moved
+    proof found the same constants.
+  - Binder names and binder infos, which `Expr.hash` ignores, were checked with a full hash of
+    the kernel type (binder names and infos included, pointer-memoised) for the 222 non-auxiliary
+    constants of the 7 edited modules. The hashes are identical except for the 28 moved
+    declarations. Their binder lists differ only in the hygiene suffix of anonymous instance
+    binders (`inst._@.<module>.<n>._hygCtx._hyg.<k>`), which depends on where the declaration
+    stands and on the `open … in` wrapper. With macro scopes erased, the full hashes of all 222
+    are identical. The 2 renamed lemmas and the 5 folded `Rep` declarations keep identical full
+    hashes.
+  - Line-multiset check of each edited file against 0679619. The only changed lines are:
+    - the 28 declaration headers (prefix dropped);
+    - the 5 `open IsLocalRing in` lines;
+    - the new `namespace`/`end` lines;
+    - the 2 N9/N10 proof lines and the 5 call sites.
+    Everything else moved verbatim.
+  - `#print axioms` on 38 declarations: the 28 moved, the 2 renamed, the 5 `Rep` declarations of
+    `Galois.lean`, the private helper and the 2 users of the renamed lemmas. Each is within
+    {propext, Classical.choice, Quot.sound}. The old N9 and N10 names are absent from the
+    environment.
+  - lcft-u20's walk (`python3 scripts/blueprint_uses_walk.py --deep --dump`), before and after.
+    The sorted dump (7370 lines) is identical after the rename map, and so is the report:
+    135 nodes, 434 `\lean{}` names, 936 probe constants, reviewer walk 1976 edges with 7
+    unreachable pairs, deep walk 10 unreachable pairs, all of them aux-cache artifacts.
+    BLUEPRINT USES WALK PASS. No declaration uses a constant it did not use before, so no `\uses`
+    edge is needed.
+  - Site↔key audit (the generator's marker regexes, `nearest_decl` and `annotations.json`),
+    identical before and after: 6 soft sites under 5 keys, 0 unannotated, 0 orphaned. No keyed site
+    is in a moved declaration, so no key is re-spelled.
+  - `lake build` green (5169 jobs), 0 warnings on own modules. No Lean line exceeds 100
+    codepoints. The diff adds no `set_option`, `erw`, `change`, `convert` or reducibility seam.
+  - Gate on cc3b133 (`nohup bash scripts/local-cft-gate.sh`; the tree was clean except for this
+    task file, which no gate step reads): LOCAL-CFT GATE PASS, exit 0. Build green (5169 jobs);
+    census 0 <= baseline 0; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS (936
+    project decls, 0 use sorryAx); anchoring OK; naming lint OK; 0 own-module linter notices.
+
+  Left for the reviewer (not in this task's file list):
+  - `UPSTREAM.md` (lcft-u30's snapshot, not edited, as lcft-u38 did) keeps the old figures and
+    names. These are §2.3 L379-L380 (the `GroupCohomology.Filtration` list), §4.3 N9/N10, §5.2,
+    §5.3 (38 `_root_`, 9 runs) and the §9 row P7. After this task: 8 `_root_` declarations,
+    13 root-level declarations, and N9/N10 done.
+  - lcft-u39 (open, `InvariantMap/Order.lean`): the file now starts with the 67-line
+    `groupCohomology` block, so every line number its task file records from L45 on grows by 68
+    (`section ExistsTateTrivialUnitsSubgroup` L51 -> L119). Its `variable` and `omit` lines are
+    untouched.
+  - In flight: main moved to 4229602 during this session (lcft-u44: `TechDebt.md` and its task
+    file only), so there is no overlap with this branch. TechDebt Part IV's unfiled `_proof_2`
+    follow-up on `Subrepresentation.subquotientEquivOfSurjective` is unaffected: the declaration
+    keeps its `_root_` prefix, now at `UnitsCohomology/Basic.lean` L402.
