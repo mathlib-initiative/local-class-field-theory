@@ -28,10 +28,12 @@ unramified extension.
 
 ## Main statements
 
-* `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero`: for `M / K` unramified of degree
-  `[L : K]` and `N = LM`, the change-of-layer map `H²(Gal(M/K), Mˣ) → H²(Gal(N/L), Nˣ)` is zero.
-* `LocalField.range_inf_unramifiedOfDegree_eq`: for such `M` and `N`, the inflations of
-  `H²(Gal(M/K), Mˣ)` and of `H²(Gal(L/K), Lˣ)` to `H²(Gal(N/K), Nˣ)` have the same image.
+* `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq`: for `M / K` unramified of
+  degree `[L : K]` and `N = LM`, the change-of-layer map `H²(Gal(M/K), Mˣ) → H²(Gal(N/L), Nˣ)`
+  is zero.
+* `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`: for such `M` and `N`, the
+  inflations of `H²(Gal(M/K), Mˣ)` and of `H²(Gal(L/K), Lˣ)` to `H²(Gal(N/K), Nˣ)` have the same
+  image.
 * `LocalField.inv_eq_invUnramified_of_inf_eq`: `inv_{L/K}(x) = inv_{M/K}(y)` in `ℚ/ℤ` whenever
   `x` and `y` have the same inflation to a finite Galois `N ⊇ L, M`, with `M / K` unramified.
 * `LocalField.inv_eq_invUnramified`: for `L / K` unramified, `inv_{L/K}` is the unramified
