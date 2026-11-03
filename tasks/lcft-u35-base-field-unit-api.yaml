@@ -392,3 +392,85 @@ notes: |
   (`Foundations.Basic` 29, `UnitsCohomology.Basic` 44). The review's Part IV bullet addresses its
   *Upstream notes* to "lcft-u44 and `UPSTREAM.md`"; lcft-u44 is complete, and per its review no
   open task owns `UPSTREAM.md`.
+  Revision 2 (2026-11-03; feedback on e4fa1fb, discussion turn 5: QUALITY FAIL on the merged
+  module docstrings only, the code approved as it stands). Docstring-only: no statement, proof,
+  declaration docstring, blueprint file or marker changed, and TechDebt.md was not edited.
+  - Merges. c6b7202 merges main@047c0c0 (lcft-u36 and its review) into the reviewer's ledger
+    commit 82eba2f, with no conflict (TechDebt.md merged cleanly, 82eba2f kept as is). main then
+    moved to 09304a6 during the session (lcft-u37 and its review, 0c8ff5c), so 2fcc428 merges
+    that too, after the docstring commit, again with no conflict (UnitsCohomology/Basic.lean,
+    InvariantMap/Order.lean, content.tex and TechDebt.md merged cleanly). Line-multiset check for
+    both merges, per file: each side's diff against the merge base (4229602, resp. 047c0c0) is
+    carried verbatim. lcft-u37 edits no module docstring: every hunk in its seven Lean files lies
+    outside the `/-! … -/` block, and those blocks are byte-identical on 047c0c0 and 09304a6.
+    `git diff main 2fcc428` lists only this task's files: the six Lean files, content.tex,
+    TechDebt.md and this file.
+  - Docstring commit afc10a3. Both files are byte-identical to c6b7202 outside the module
+    docstring (mechanical check).
+    * `Foundations/Basic.lean`, `## Implementation notes`, the paragraph at L63-L68 (now
+      L63-L71). "Two lemmas" -> "Three lemmas"; ") and `ValuativeRel.vle_one_of_eval_eq_zero`"
+      -> "), `ValuativeRel.vle_one_of_eval_eq_zero`"; "closed). The instance" -> "closed) and",
+      followed by `Subgroup.isOpen_of_forall_valuation_sub_one_lt` and the gloss "(a subgroup
+      containing every `g` with `v(f g - 1) < γ`, for some `γ ≠ 0` and a continuous `f` with
+      `f 1 = 1` into a ring with a valuative topology, is open)" (L66-L68). The words of the
+      instance sentence are unchanged: it is only rewrapped from "The instance" on (L68-L71;
+      `git diff --word-diff` shows no change there). Still one paragraph, the section shape
+      unchanged; widest line 97 codepoints.
+    * `UnitsCohomology/Basic.lean`, `## Main definitions`: a new bullet at L28, right after
+      `LocalField.uniformizerUnit`: "* `LocalField.unitPart`: the unit part
+      `y ↦ y π^{-v_K(y)}`, a homomorphism `Kˣ →* 𝒪[K]ˣ`." (89 codepoints).
+  - Name check (Part I §3, lcft-u36's rule) on 2fcc428. A probe importing the root checks the
+    identifier-shaped backticked spans and the dotted heads of longer spans; plain file under
+    /tmp/lcft-u35-rev3, run with `lake env lean` and the lakefile options.
+    * Module docstrings of the six touched files: 96 distinct spans. 74 are constants
+      (`env.contains`), 0 modules. The other 22 are undotted bound variables
+      (`A I K L M N R f g k n p x π ρ ℓ`), `letI` or notation (`rec_K v_K v_L ℘ ℤ`). 0 dotted
+      names missing. Every name in the two edited passages resolves:
+      `spectralNorm_pow_finrank`, `ValuativeRel.vle_one_of_eval_eq_zero`,
+      `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, `LocalField.isAdicComplete_maximalIdeal`
+      and `LocalField.unitPart`. `f`, `g` and `γ` are the criterion's binders.
+    * `## Main …` bullet subjects of the six: 51 in 46 bullets (50 before, plus
+      `LocalField.unitPart`). Each is a constant of its own module (`getModuleIdxFor?`), and
+      `LocalField.unitPart` is in `LocalClassFieldTheory.UnitsCohomology.Basic`.
+    * Extra, all 23 module docstrings: 254 distinct spans (185 constants, 24 modules, 45 undotted
+      others), 0 dotted missing. The 146 bullet subjects of the 22 content modules are in their
+      own modules, and the root's 6 in the module that each root bullet names.
+  - The counted claim, measured (Part II, *A clean merge can falsify a counted claim in a module
+    docstring*). Of the 30 theorems of `Foundations.Basic` (`getModuleIdxFor?`, `.thmInfo`,
+    neither internal nor `eq_*`/`congr_simp`), those whose type does not mention
+    `IsNonarchimedeanLocalField` are exactly `spectralNorm_pow_finrank`,
+    `Subgroup.isOpen_of_forall_valuation_sub_one_lt` and
+    `ValuativeRel.vle_one_of_eval_eq_zero`, plus the two Prop-valued instances
+    `ValuativeExtension.hasExtension_valuation` and `ValuativeExtension.isScalarTower_integer`,
+    which the docstring treats separately. So "Three lemmas" is exact.
+  - Re-read of the six merged module docstrings for a count, "only" or "every" claim that the
+    API breaks: a mechanical grep (one ... five, only, every, all, each, no, none, single, sole,
+    exactly, both, any), run on c6b7202 and again on 2fcc428, with every hit read. The only such
+    claim is the sentence fixed above. On 2fcc428 the one new hit is the gloss's own "every `g`"
+    (L66). The other hits are mathematical ("every unit of `𝒪[K]` is the norm …", "every open
+    subgroup of finite index …") or untouched by this branch (InvariantMap.Order: the
+    normal-basis lattices "serve only this proof"). The root docstring describes the two
+    modules without an exclusive claim, and no module docstring makes a namespace or root-level
+    claim.
+  - lcft-u37 (the review's *For whichever lands second*; lcft-u35 is second). `_root_`
+    declarations: 8 on main@09304a6 and 8 on 2fcc428 (this branch adds none). Root-level
+    declarations (the namespace-stack scan of this file's earlier notes): 13 on main@09304a6, 14
+    on 2fcc428. The +1 is `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, as the review
+    predicted. The ledger and `UPSTREAM.md` figures are the reviewer's.
+  - Build on 2fcc428: 5169 jobs, green; 103 warnings in `CFT/`, 1 lake notice, 0 in our modules.
+    `python3 dashboard/generate.py` leaves `SUMMARY.md` byte-identical (sorries 0, strict 0);
+    census 0, and `--set-baseline` leaves 0.
+    * Walk (`--deep`) on 2fcc428: 135 nodes, 441 names, acyclic, 0 undefined labels, 948
+      constants. Reviewer walk 596/746/547/36/82 (2007; 7 aux-cache pairs, 0 real); deep walk
+      4258 (10 aux-cache pairs, 0 real). PASS, with the d0f07e5 figures.
+    * PDF (scratch copy, latexmk): rc 0, 32 pages, 3 passes, 0 undefined control sequences or
+      references. Its warning multiset equals that of main@09304a6's content.tex (11 lines each).
+    * Axioms (`collectAxioms`) for the review's 18 declarations: [propext, Classical.choice,
+      Quot.sound].
+  - Gate on 2fcc428 (11:20-11:34): `LOCAL-CFT GATE PASS` (exit 0). Build green, 5169 jobs. Of
+    the 105 `warning:` lines, 103 are in `CFT/` and two are lake's "mathlib: repository has local
+    changes". Census 0 <= baseline 0; dashboard fresh and agreeing (`SUMMARY.md` byte-identical,
+    tree clean after the run); aggregator OK; `AXIOM SWEEP PASS — 948 project decls scanned, 0 use
+    sorryAx`; anchoring OK; naming lint OK, 0 own-module notices. An earlier run on afc10a3 was
+    stopped when main moved (steps 1-2c had passed). The notes commit after 2fcc428 changes only
+    this file, which no gate step reads. `tend-task verify tasks`: valid.
