@@ -45,10 +45,9 @@ Frobenius element (Mathlib's `arithFrobAt`) then generates `Gal(L/K)`.
 
 ## Implementation notes
 
-The Teichmüller lifts behind `LocalField.IsUnramified.isSplittingField` are proved for an
-arbitrary local ring, in the `IsLocalRing` namespace: for instance
-`IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete` is Hensel's lemma for `X ^ N - X` in
-an `𝔪`-adically complete local ring with `N ∈ 𝔪`.
+The Teichmüller lifts behind `LocalField.IsUnramified.isSplittingField` are proved for local
+rings, in the `IsLocalRing` namespace: `IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete`
+is Hensel's lemma for `X ^ N - X` in an `𝔪`-adically complete local ring with `N ∈ 𝔪`.
 
 This file formalises blueprint chapter `chap:unramified`.
 
