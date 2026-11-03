@@ -3706,6 +3706,44 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
     run `lake build` there (90 s for the 23 project modules, with the packages built). The same
     layout builds a `git merge-tree --write-tree` result, to check that the merge with `main`, or
     with an in-flight branch, compiles.
+- **Verifying a `variable` restructure (lcft-u39 review, `d7e7b82`).** Moving binders between
+  `variable` blocks, `section`s, `variable … in` and `omit … in` changes no constant if every
+  declaration keeps the same binders, in the same order, with the same binder infos. Check that,
+  not the raw printed type.
+  - *The raw type is not the check.* An anonymous instance binder is named
+    `inst._@.<module>.<h>._hygCtx._hyg.<k>`. `<h>` comes from the declaration name and moves with
+    a rename (*Verifying a rename*). `<k>` counts the macro scopes the declaration has spent so
+    far. Lean elaborates *every* section variable in scope, omitted ones included, before it
+    drops the omitted ones. So taking an omitted variable out of scope moves `<k>` on every
+    anonymous binder after it. Measured on v4.35 (no-import scratch, one theorem over
+    `(A : Type) [Inhabited A] (B : Type) [Inhabited B]`):
+    - with `[Nonempty A]` declared between them and omitted, `[Inhabited B]` is `_hyg.10`;
+    - with `[Nonempty A]` not declared, it is `_hyg.7`;
+    - with `[Nonempty A]` declared last and omitted, it is `_hyg.7`;
+    - with the binders given by `variable … in`, it is `_hyg.7`.
+
+    So the counter moves only when the removed variable precedes a kept anonymous binder. In
+    lcft-u39 every block removes such a variable (`[TopologicalSpace K]` precedes `[Field L]`),
+    and 47 of the 88 raw `toString info.type` lines of `InvariantMap.Order` differ, in `<k>` only.
+  - *What to compare.* Serialise each type with every binder's info written out and its name
+    passed through `Name.eraseMacroScopes`; the serialisations must be byte-identical. On the raw
+    lines, check three things: the text outside the hygienic names is equal, `<h>` is unchanged,
+    and the old→new name map is a bijection. Then compare kind, universe parameters and
+    `Expr.hash` of type and value for every project constant, dependents included.
+  - *Hash proof terms; never print them.* A recursive printer walks an `Expr` as a tree and loses
+    the DAG sharing. On the 88 values of `InvariantMap.Order` it ran for over 590 s, while the
+    types took seconds. `Expr.hash` is cached in the term, so a value hash costs nothing.
+  - *Auxiliaries copy binder names.* `simp only [← foo]` makes a private `_simp_…` lemma whose
+    type copies `foo`'s binder names. A raw difference can therefore show up in a declaration
+    whose text and binders did not change. In lcft-u39 this was
+    `exists_tateTrivial_unitsSubgroup._simp_1_7`, from `← normalBasisLatticeCoord_add`.
+  - *The frozen binder order decides the blocks.* A nested `section` can only append variables.
+    A block that needs a binder from the middle of the order re-declares every binder after it.
+    In lcft-u39 these were `[TopologicalSpace K] [IsNonarchimedeanLocalField K]` before `L`, and
+    `[ValuativeRel L]` before `[Algebra K L]`. A single declaration takes `variable … in`. Keep
+    an `omit` where dropping it would cost a block of its own.
+  - *Format.* Mathlib indents the continuation lines of a multi-line `variable … in` and
+    `omit … in` by 2 spaces (12 of 13 and 5 of 5 at the pin), as for a plain `variable`.
 - **Run `#lint` before upstreaming; delete unused instance arguments (lcft-u31).** Mathlib CI
   runs the environment linters, and the gate does not. Run them from a plain scratch file (no
   `module` header) under `/tmp`: `import LocalClassFieldTheory`, `import Batteries.Tactic.Lint`,
@@ -3726,7 +3764,9 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
     proof does not use it, `linter.unusedSectionVars` warns, and `omit [...] in` is the fix. A
     `def` or an `instance` includes it only if it uses it. That holds for a Prop-valued instance
     too, although it compiles to a theorem. So the `variable [FiniteDimensional K L]` of the
-    `unramifiedCompositum` block reaches only `unramifiedCompositum.finiteDimensional`.
+    `unramifiedCompositum` block reaches only `unramifiedCompositum.finiteDimensional`. A run of
+    `omit`s that drop the same binders means the block's `variable` line is wrong: split the
+    block instead (lcft-u39; *Verifying a `variable` restructure*).
   - *Prose.* A generalised statement can outgrow the text around it. A blueprint node that states
     the special case needs no edit. Fix the declaration's docstring in the same commit, and hand
     the module docstring to the task that owns it.
@@ -18105,6 +18145,189 @@ soft 6 → 6; keys 5 → 5. Unscanned: `_root_` declarations 36 → 8; root-leve
 13 → 13. **Frontier:** 0 → 0 (sorry-free). **Mirror:** not edited (above); it matches the
 regenerated `SUMMARY.md` row by row. `annotations.json`: unchanged (no key added, deleted or
 re-noted).
+
+---
+
+### 2026-11-03 — task lcft-u39-order-variable-sections (review of `d7e7b82`; verdict approve)
+
+*Placement.* This entry goes directly after the lcft-u37 entry, beside the lcft-u30 audit's other
+fix tasks (lcft-u37, lcft-u38). The audit filed this one too (`UPSTREAM.md` §7.1; row P9).
+`main` (local and `origin`) is `8e5dcc6`, the merge base. No other branch is in flight:
+`git worktree list` shows the clone at `main`, `staging` at `8e5dcc6`, and this worktree.
+
+**Scope.** `origin/main...HEAD` is `8e5dcc6..d7e7b82`: two worker commits, `bbc23f5`
+(`InvariantMap/Order.lean` +64/−69) and `d7e7b82` (the task notes, `status: complete`). Only
+`variable`, `section`, `end` and `omit` lines change:
+- *The local-field lines move.* The file's two local-field `variable` lines (K and L local
+  fields, `[FiniteDimensional K L]`) move word for word. They leave the top of
+  `namespace LocalField` and now sit directly after `end ExistsTateTrivialUnitsSubgroup`
+  (L605–L607), where `exists_tateTrivial_unitsSubgroup` and the five declarations after it use
+  them.
+- *The section gets its own variables.* `section ExistsTateTrivialUnitsSubgroup` now declares
+  `variable (K : Type) [Field K] [ValuativeRel K]` (L139) and `variable {K}` (L259; was
+  `variable {K L}`). Its 35 declarations sit in 7 sections and 5 `variable … in` blocks, each
+  declaring the binders its declarations keep, in the old order:
+  - the sections are `ValuationAlgEquiv`, `NormalBasisLattice`, `NormalBasisLatticeBound`
+    (twice), `NormalBasisLatticeCoord` (twice) and `NormalBasisUnits`;
+  - `section Units` is gone.
+
+No declaration, docstring, proof, `-- blueprint:` line, blueprint, dashboard, annotation or
+baseline file changed.
+
+*Figures* (reviewer counts of `^omit`, `^variable` and `^section` lines).
+- `omit … in`: 35 → 6 in the file, 34 → 5 in the run, 65 → 36 in the repository.
+  - The five left in the run each need less than their block, and dropping one would cost a
+    block: L201 (`omit [FiniteDimensional K L] [IsGalois K L] in`, `valuation_algebraMap_lt_one`)
+    and L381, L458, L464, L506 (`omit [ValuativeExtension K L] in`).
+  - The sixth, L860 (`natCard_H2_units_dvd`), is outside the run and unchanged.
+- `variable` lines: 5 → 16 in the file, 72 → 83 in the repository. `variable … in` blocks in
+  the repository: 3 → 8.
+- `section` lines in the file: 2 → 8.
+- The file goes from 918 to 913 lines. The notes say 914, but their own line counts give 913.
+
+*Text* (reviewer scripts against `8e5dcc6`).
+- The file's line multiset differs only in `omit`/`variable`/`section`/`end` lines, their
+  continuation lines, and blank lines (net +18).
+- The 769 remaining non-blank lines form the same sequence before and after.
+
+**Gate.** Re-run in full on `d7e7b82` (`nohup`, 14:33–14:47, with the probes below running
+beside it): `LOCAL-CFT GATE PASS`.
+- Build green, 5169 jobs. 105 `warning:` lines: 103 in `CFT/` and lake's "mathlib: repository
+  has local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees, and `SUMMARY.md` is byte-identical
+  (the tree was clean after the gate). Aggregator OK.
+- `AXIOM SWEEP PASS — 948 project decls scanned, 0 use sorryAx`. Anchoring and naming lint OK; 0
+  own-module notices.
+- `tend-task verify tasks`: valid. No line of the Lean file or of the task file exceeds 100
+  characters.
+
+**Independent measurements** (scratch `/tmp/review-u39`, never committed).
+- *Before build.* `git archive 8e5dcc6` was unpacked with `.lake/packages` symlinked to the
+  shared packages and the worktree's `.lake/build` copied in. `lake build` rebuilt
+  `InvariantMap.Order` and its five dependents, green (5169 jobs). `staging`, also at `8e5dcc6`,
+  would have served too (*Verifying a rename*).
+- *The task's probe, raw.* For every constant of `InvariantMap.Order`, sorted by name, it prints
+  the name, the universe parameters and `toString info.type`.
+  - There are 88 constants before and after, with the same names and universe parameters, and
+    47 lines differ.
+  - On each differing line, the text outside the hygienic binder names
+    `inst._@.LocalClassFieldTheory.InvariantMap.Order.<h>._hygCtx._hyg.<k>` is equal, `<h>` is
+    unchanged, and the old→new map is a bijection. Only `<k>` moves.
+  - 46 of the 47 lines are the run's declarations and their auxiliaries. The 47th is the
+    private `exists_tateTrivial_unitsSubgroup._simp_1_7`, the reversed-equation lemma of L693's
+    `simp only [… ← normalBasisLatticeCoord_add]`. Its type copies that lemma's binder names.
+    The notes say everything from `exists_tateTrivial_unitsSubgroup` on is identical; this
+    auxiliary is the one exception, and it is immaterial.
+- *Strict statements.* Each type was serialised with every binder's info written out and every
+  name passed through `Name.eraseMacroScopes`. The serialisations are byte-identical for all 88
+  constants, so every declaration keeps its binders, their order, their infos and their types.
+- *Values.* The 88 values (theorem bodies included) have identical `Expr.hash`es. The check also
+  ran on every constant of a `LocalClassFieldTheory` module (`env.constants.map₁` with
+  `getModuleIdxFor?`), 948 before and 948 after. Kind, universe parameters, type hash and value
+  hash are identical for all of them, so no proof term changed, in this module or in its
+  dependents. The worker's 951 comes from the `constNames` enumeration (*Verifying a namespace
+  move*).
+- *Why the raw form cannot match.* A no-import scratch measured the mechanism (Part II,
+  *Verifying a `variable` restructure*). The worker's account holds with one qualifier: `<k>`
+  moves when a variable declared *before* a kept anonymous binder leaves the scope.
+  - Every block of this run removes such a variable (`[TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]` precede `[Field L]`). So the raw probe can match only up to
+    these names, and no signature prints them.
+  - The reviewer accepts the worker's normalised forms as the deliverable's check. The task's
+    own sentence gives the intent: "same constants, same universe parameters, same types, so the
+    same binder order and binder infos".
+- *Walk.* `scripts/blueprint_uses_walk.py --deep --dump` on `d7e7b82`: PASS, with the worker's
+  figures.
+  - 135 nodes, 441 `\lean{}` names, 948 constants. The reviewer walk has 2007 edges and 7
+    unreachable pairs, the deep walk 10, all aux-cache artifacts. The dump has 7462 lines.
+  - No value changed, so no `\uses` edge is owed.
+- *Site↔key audit* (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`), run on
+  both trees:
+  - 6 soft sites under 5 keys in 3 files; no unannotated site and no orphan key;
+  - 4 `removable:false` keys, covering 5 sites; no strict site.
+
+  Only line numbers move: in `InvariantMap.Order`, L478/L510/L537/L558 become
+  L476/L503/L532/L553. The three `InvariantMap.Order` keys name declarations whose names did not
+  change, and their notes cite no line number.
+- *Style census* (continuation indent of multi-line commands).
+  - Mathlib at the pin: `variable … in` uses 2 spaces in 12 of 13 (one aligns at 9);
+    `omit … in` uses 2 in 5 of 5; a plain `variable` uses 2 in 4109 and 4 in 321.
+  - This repository: all 24 plain multi-line `variable` lines use 2.
+  - The branch's four multi-line `variable … in` blocks use 4, as the old `omit … in` lines of
+    this file did.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. No statement is new or changed (the strict serialisations are
+  identical). The file's nodes (`thm:exists-tateTrivial-units-subgroup`, `thm:herbrand-units`,
+  …) are untouched, and every declaration keeps its encoding.
+- Stack: PASS (n/a; no statement changed).
+- Copying: PASS (n/a; no new content).
+- Genuineness: PASS. No proof term changed (the value hashes are identical), so
+  `thm:exists-tateTrivial-units-subgroup` keeps its axiom-clean proof.
+- Quality: PASS. The run's `omit`s are gone except for five, each with its reason, and every
+  block declares only what its declarations use. Three info notes, not debt:
+  - The four multi-line `variable … in` blocks (L211–L213, L335–L336, L428–L429, L516–L517)
+    indent their continuation lines by 4. Mathlib and this repository's `variable` lines use 2
+    (census above). No linter checks it, and a later task that touches these lines can switch
+    to 2.
+  - Two section names are reopened (`NormalBasisLatticeBound`, `NormalBasisLatticeCoord`).
+    This is legal, and each block's declarations carry its name. The frozen declaration order
+    forces the split.
+  - Two slips in the notes: the file has 913 lines, not 914, and the private auxiliary above
+    is the one exception to the raw-identity claim.
+- Task protocol: PASS.
+  - Only `variable`/`section`/`end`/`omit` lines of the named file changed.
+  - No ledger, lakefile, manifest or packages edit, and no new marker.
+  - The four idiomatic `convert` closers are untouched and keep their keys.
+  - `status: complete` is right, with the raw-probe caveat accepted (above).
+- Debt ledger: updated and committed. This commit adds this entry, the Part II note *Verifying a
+  `variable` restructure*, and a pointer to it in the *Section variables* item of *Run `#lint`
+  before upstreaming*.
+
+**Left as they are.** These are outside this task's file list and outside the reviewer's write
+scope:
+- `UPSTREAM.md` is the lcft-u30 audit measured at `c0ffefc`, and three of its passages predate
+  this branch:
+  - §1 (L28) says "65 `omit … in` (35 in one file)";
+  - §7.1 counts 74 `variable` lines and 65 `omit … in`, 35 of them in
+    `InvariantMap/Order.lean`, and gives the range L53–L509;
+  - row P9 reads "lcft-u39 (new)".
+
+  At the audit's next re-base: 36 `omit … in` (`InvariantMap/Order.lean` 6;
+  `Foundations/Basic.lean`, with 9, is now the largest), 83 `variable` lines, and P9's owner
+  cell "lcft-u39 (done)".
+- The mirror header is not edited (lcft-u20 lesson): the branch changes no count, and `omit` is
+  not a dashboard class.
+
+**Reviewer process note.** Two hazards that Part II already records hit the reviewer's own
+probes:
+- Two `lake env lean` probes, on the before and after trees, ran at once and collided on a shared
+  package's `.git/config.lock`. The second died (`could not set 'remote.origin.url'`). `find`
+  showed no stale lock. The rerun called `lean` directly with each tree's `LEAN_PATH` (*Do not
+  run `lake` commands in parallel here*; *To run probes in parallel, bypass `lake`*).
+- To stop a probe stuck in a tree printer, the reviewer ran `pkill -f '<probe path>'`. It also
+  matched the shell that ran it (exit −15), but nothing else: the gate went on to PASS. Launch
+  long probes with `setsid` and stop them by process group (*Stop your own gate by its process
+  group, never by pattern*).
+
+**For the next merge.** `main` (`8e5dcc6`) is an ancestor of HEAD, so the merge is a
+fast-forward: `git merge-tree --write-tree main HEAD` gives HEAD's tree. No other branch is in
+flight.
+
+**Lessons** (Part II, *Verifying a `variable` restructure*):
+- *A `variable` restructure moves the hygiene counter `<k>`*, just as a rename moves `<h>`.
+  Compare types with macro scopes erased and binder infos written out, and compare values by
+  `Expr.hash`.
+- *Never print a proof term as a tree.* Hash it instead: `Expr.hash` is cached. A tree printer
+  ran for over 590 s on 88 values, while the types took seconds.
+- *An `omit` run means the block's `variable` line is wrong.* Split blocks along the frozen
+  binder order, and keep an `omit` where removing it would cost a block.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@8e5dcc6`:** strict 0 → 0,
+soft 6 → 6; keys 5 → 5. Unscanned: `omit … in` 65 → 36. **Frontier:** 0 → 0 (sorry-free).
+**Mirror:** not edited (above); it matches the regenerated `SUMMARY.md` row by row.
+`annotations.json`: unchanged (no key added, deleted or re-noted).
 
 ---
 
