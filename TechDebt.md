@@ -36,30 +36,29 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-03 by the reviewer at the lcft-u30-mathlib-audit revision 1 re-review, of
-`048f985`. At the start of the review `origin/main` and the local `main` were both `c0ffefc`
-(through lcft-u15 revision 4), the merge base, so `origin/main...HEAD` is `c0ffefc..048f985`: the
-first round `e60061a`, the first review's ledger commit `8e88ece`, the worker's revision 1 commits
-and its six merges of `main` (`bf87991` of `ef5afae`, `d5249b4` of `a33fbcf`, `ff561fb` of
-`4a3f242`, `83a3714` of `02d66dd`, `05680ca` of `44e1951`, `6266c40` of `c0ffefc`). No Lean,
-blueprint, dashboard, annotation, baseline or script file differs from `main@c0ffefc`, so every
-figure below is `main`'s. This header replaces the reviewer's sync at the lcft-u15 revision 4
-post-merge re-review of `170f05b` (on `main`, with the syncs it kept) and the worker's merge-time
-note under it (marked "to be re-verified by the reviewer"; every claim in it checked out, Part
-III, the lcft-u30 revision 1 entry). The header the lcft-u30 review wrote at `e60061a` had given
-way to `main`'s at the first merge. What each of those reviews records stays below. The reviewer
-re-ran the full gate on `048f985` (`LOCAL-CFT GATE PASS`; 5168 jobs; all 103 build warnings in
-`CFT/`; `AXIOM SWEEP PASS — 938 project decls scanned, 0 use sorryAx`; 0 own-module notices) and
-regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96).
-Soft 6 in 3 files, strict 0, as on `main@c0ffefc`. The site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `048f985`: 6 soft sites under 5 keys in 3
-files, no unannotated site, no orphan key, 4 `removable:false` keys covering 5 sites, no strict
-site. Every row below was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22.
-CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37);
-its marker classes are the ones mirrored here. Unscanned items: the three `_root_` declarations
-added by lcft-u15, now classified by `UPSTREAM.md` §5.3 (the `Rep` pair a run for lcft-u37 to
-wrap, `Subrepresentation.coe_toRepresentation_apply` a single to keep) and carried in lcft-u37's
-notes.*
+*Last synced: 2026-11-03 by the reviewer at the lcft-u34-galois-helpers-home review, of `0edab5a`.
+At the start of the review `origin/main` and the local `main` were both `b47baeb` (the lcft-u30
+revision 1 ledger commit), the merge base, so `origin/main...HEAD` is `b47baeb..0edab5a`: the
+worker's `6f20c8b` (the moves), `7d441f1` (the folded-in re-anchoring of
+`exists_units_fixedField_eq`) and `0edab5a` (task notes). During the review `main` took lcft-u38
+(`b2e832c`), which changes no count; the tree merged with it has the figures below too (measured).
+The branch adds one module (`FieldTheory.Galois.Infinite`) and no marker, so the one figure that
+moves is the module count, 22 → 23. This header replaces the reviewer's sync at the lcft-u30
+revision 1 re-review of `048f985` (on `main`); what that review records stays below. The reviewer
+re-ran the full gate on `0edab5a` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:` lines, 103 in
+`CFT/` and lake's "mathlib: repository has local changes" twice; `AXIOM SWEEP PASS — 936 project
+decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical.
+**Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files, strict 0, as on
+`main@b47baeb`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `0edab5a`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
+orphan key, 4 `removable:false` keys covering 5 sites, no strict site. Every row below was
+re-checked against the regenerated `SUMMARY.md`; modules scanned: 23. CFT_clean's ledger is
+unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are
+the ones mirrored here. Unscanned items: the three `_root_` declarations added by lcft-u15, now
+classified by `UPSTREAM.md` §5.3 (the `Rep` pair a run for lcft-u37 to wrap,
+`Subrepresentation.coe_toRepresentation_apply` a single to keep) and carried in lcft-u37's notes;
+the tree has 36 `_root_` declarations since lcft-u34 (38 at `b47baeb`, the figure `UPSTREAM.md` §5.3
+measured); and the two lcft-u34 info items (Part III, the lcft-u34 entry).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -266,8 +265,8 @@ those of `main@a33fbcf` and `main@10e0293`), `2ad690e` (lcft-u15 revision 2, the
 merged tree of `main@02d66dd`, which the lcft-u16 worker audited first, as it did that of
 `main@43bcafb`), `f64d7a4` (lcft-u15 revision 3, the merged tree of `main@02d66dd`, which the
 lcft-u15 worker audited first), `170f05b` (lcft-u15 revision 4, the merged tree of
-`main@44e1951`, which the lcft-u15 worker audited first) and `048f985` (lcft-u30 revision 1, the
-merged tree of `main@c0ffefc`).
+`main@44e1951`, which the lcft-u15 worker audited first), `048f985` (lcft-u30 revision 1, the
+merged tree of `main@c0ffefc`) and `0edab5a` (lcft-u34).
 All runs got the same result.
 The most recently retired items (lcft-u15, lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13,
 lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
@@ -461,7 +460,9 @@ Its revision retired four of them (the first two items below); one is left open:
   `congrArg … |>.trans` term (see the lcft-40 log entries), and their annotation keys are gone.
 
 - *Retired (lcft-57 revision):* `LocalClassFieldTheory.InvariantMap.Basic::change::range_inf_unramifiedOfDegree_eq`
-  (lcft-57, `b490152`; 1 site; retired in `b748467`, re-verified by the reviewer). In the closing order argument, `change Nat.card (LinearMap.range …) ≤ …`
+  (lcft-57, `b490152`; 1 site; retired in `b748467`, re-verified by the reviewer; the lemma is
+  `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` since lcft-u38, and the key keeps
+  the name it had). In the closing order argument, `change Nat.card (LinearMap.range …) ≤ …`
   restated the `AddSubgroup.eq_of_le_of_card_ge` goal (stated on `Submodule.toAddSubgroup`) on the
   submodule carrier so that `rw [hcardL, hcardM]` fired. **Reviewer-verified removable**; sent back
   (lcft-57 `request_changes`) and applied verbatim in the revision: the term
@@ -758,7 +759,8 @@ no duplicated content, so it has no `annotations.json` key.
 
 **Unscanned (info, lcft-96): an inline `OpenNormalSubgroup` literal for `L.fixingSubgroup` in
 `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`. It is not a re-built witness: measured at
-the re-review of `c8e4ca8`, not requested.** `Existence/ArtinSchreierSymbol.lean` L145–149 builds
+the re-review of `c8e4ca8`, not requested. Retired by lcft-u34 (`6f20c8b`); reviewer-confirmed at
+the review of `0edab5a`.** `Existence/ArtinSchreierSymbol.lean` L145–149 builds
 `{ toSubgroup := L.fixingSubgroup, isOpen' := L.fixingSubgroup_isOpen, isNormal' :=
 (InfiniteGalois.normal_iff_isGalois L).2 ‹_› }`, field for field the witness of the repo lemma
 `SeparableClosure.exists_openNormalSubgroup_coe_eq` (`InvariantMap/Basic.lean` L806). At lcft-90
@@ -775,6 +777,17 @@ it is not, for two reasons:
 
 So the literal is the debt-free route at this generality. Its retirement is the Part IV follow-up
 *one home for the Galois-correspondence and bridge helpers*, whose site list now includes it.
+- *Retired (lcft-u34, `6f20c8b`; measured at `0edab5a`).* The move removed both obstacles. The
+  lemma now lives in `FieldTheory/Galois/Infinite.lean`, which `Existence/ArtinSchreier.lean`
+  imports, so it is in `ArtinSchreierSymbol`'s closure, and it is stated for `(F : Type*)`. The
+  five lines `let U … := { … }` / `have hU … := rfl` became `obtain ⟨U, hU⟩ :=
+  SeparableClosure.exists_openNormalSubgroup_coe_eq K L`, and `hle` became `hU ▸
+  SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar K p hL`: the `rfl` had made the bare
+  application typecheck, and without the cast it fails (`Type mismatch`, measured). In the
+  whole-environment hash dump (Part III, the lcft-u34 entry) this declaration's value changes and
+  nothing that does not mention it. *Not requested:* the cast-free forms `hU.trans_le (…)` and
+  `hU.le.trans (…)` compile with the same axioms and no warning (Part II, *Cast-free forms for
+  term-mode `▸`*); apply one at the next edit of the declaration.
 
 **Unscanned (info, lcft-96): a `classical` that is not load-bearing. Measured at the re-review of
 `c8e4ca8`, not requested.** `Existence/ArtinSchreierSymbol.lean` L234, the first tactic of
@@ -2744,7 +2757,8 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
 - **Over budget? Split the proof instead of raising `maxHeartbeats`.** The worker kept the
   `thm:brauer-split` proof under the default heartbeat budget, with no `set_option`, by cutting it
   in two. The *field form* (`exists_galoisUnitsMap_fixedField_inf_eq`) installs the three
-  local-field structures and applies `range_inf_unramifiedOfDegree_eq`. The *colimit form*
+  local-field structures and applies `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`
+  (`range_inf_unramifiedOfDegree_eq` until lcft-u38). The *colimit form*
   (`exists_inflationMap_inf_eq`) only transports that across `quotientCohH2UnitsIso`. Each half
   elaborates in budget. If a half still runs over, first profile it with the per-tactic heartbeat
   method of CFT_clean Part II §15 to find the tactic that owns the cost. Do not reach for
@@ -2867,6 +2881,28 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
       returns with that `lean`. Its `probe()` puts `~/.elan/bin` first on `PATH`, which bypasses
       a shim, and writes the script into `./.lake` (lcft-u33 revision 1).
     - Measured at lcft-u33: three modules rebuilt in 70 s; the walk took 5 s per run.
+    - *A whole base tree, in parallel (lcft-u34 review).* No copy of the branch build is needed:
+      `git archive <base> LocalClassFieldTheory LocalClassFieldTheory.lean | tar -x -C <src>`,
+      put an empty `<build>` first on `LEAN_PATH` (then CFT_clean's and the packages' `lib/lean`,
+      never the branch's), and compile each module with `lean -R <src> -o <build>/<Mod>.olean` and
+      the lakefile options as soon as its project imports are built, 24 at a time. All 22
+      modules of `b47baeb` took about 100 s, run during the gate's axiom sweep. Plain `lean -o`
+      writes the module-system artefacts too (`.olean.private`, `.olean.server`, `.ir`), and a
+      plain probe imports the result like a lake build.
+  - *Certify a move by a whole-environment hash dump (lcft-u34 review).* One plain probe, run once
+    with the base build and once with the branch build on `LEAN_PATH`, prints for every constant
+    of a project module its module, its level parameters and the `Expr.hash` of its type and of
+    `value? (allowOpaque := true)`. Diff the two dumps. A pure move changes only the module column
+    of the moved declarations; every other changed line is a claim to check. At lcft-u34 those
+    were the two universe-generalised lemmas, their four callers, one edited proof and the two
+    auxiliaries of a deleted `local notation`. For a `Type` → `Type*` generalisation, compare
+    `instantiateTypeLevelParams [0]` and the value instantiated at `0`, and hash the callers'
+    values with the `.{0}` arguments erased (`Expr.replace`). An import reorder changes the module
+    load order, which can in principle change which of two same-priority instances wins. The dump
+    settles that constant by constant (at lcft-u34 no constant of `ArtinSchreier` changed). Without
+    a base build, statement identity alone is still cheap: re-elaborate the old text verbatim, in
+    its old `namespace`/`open`/`variable` context, under a fresh name, and compare `Expr ==`
+    (alpha-equivalence) against the moved constant, with a control that must differ.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -3187,6 +3223,22 @@ Use `rfl` patterns whenever the equation's other side is a local variable (a `fu
   Conversely, a Part IV lemma whose statement uses only constants already public in the target's
   closure needs only a plain `import` for its proof (M2: `Mathlib.RingTheory.Norm.Transitivity`,
   rc 0 both ways; without it only the proof fails).
+- **A re-exporting module can make an importer's import redundant (lcft-u34 review).** lcft-u34's
+  `FieldTheory/Galois/Infinite.lean` publicly imports `Galois.Infinite`, `IsSepClosed` and
+  `Topology.Algebra.OpenSubgroup`. `Existence/ArtinSchreier.lean` swapped its direct
+  `Galois.Infinite` import for the new module, but kept `public import
+  Mathlib.FieldTheory.IsSepClosed`. At `b47baeb` no other import of the file re-exported that one;
+  now the new module does. Measured: without the line the file compiles (rc 0; a `1 = 2` control
+  fails and `IsSepClosed.splits_codomain` still resolves), and without it and the new module it has
+  33 errors. The closure is unchanged, so it is harmless and was not requested; drop it at the next
+  edit of that import block. After adding a module that re-exports `X`, grep its importers for a
+  direct `import X`.
+- **A transit import is "unused" to the oracle (lcft-u34 review).** Neither importer that lcft-u34
+  named, `Foundations/Layers.lean` and `Existence/ArtinSchreier.lean`, uses a constant of the new
+  module. They import it so that their importers see it. Measured on `Layers`: the file compiles
+  without the import, and a `#check` of the lemma then fails. The users are `InvariantMap.Basic`,
+  `Reciprocity` and `ArtinSchreierSymbol`. An upstream PR should import such a lemma where it is
+  used, or put it in a Mathlib file that its users already import.
 
 ### Counting a class's instances in Mathlib (Part IV *Not already in Mathlib*, lcft-u40)
 
@@ -3447,7 +3499,8 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   it with `_root_.frobenius` to test the `simp` argument. Upstream, such a name takes the root
   lemma's short name away from every file that works in the namespace: `protected` is the
   cheapest remedy, a rename the other (`UPSTREAM.md` N1, N2, N12).
-- **`inf` means `⊓` in a Mathlib lemma name (lcft-u30 review; counts re-measured at revision 1).**
+- **`inf` means `⊓` in a Mathlib lemma name (lcft-u30 review; counts re-measured at revision 1;
+  six names → five at the lcft-u38 review).**
   The naming dictionary maps `⊓` to `inf`. At the pin, 1167 Mathlib declaration headers in 389
   files have `inf` as a snake_case name word (`UPSTREAM.md` §1 records the header regex), among
   them `Subrepresentation.coe_inf` and `toSubmodule_inf`, and none is in the two files that define
@@ -3456,14 +3509,41 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   declaration names with the word (`TateCohomology.inf`, `inf_res`, `cor_comp_inf`, …; the other
   two, `exists_openSubgroup_inf_eq_one` and `quotOfQuot_inf_corLayerSubgroup`, mean `⊓`) and in
   the structure field `FormationModule.inf_square`, beside `inflation`, `inflationMap` and `infl`.
-  This repo follows it in six names (`inv_inf`, `layerInv_inf`,
-  `SeparableClosure.layerCohH2UnitsIso_inf`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq`,
-  `range_inf_unramifiedOfDegree_eq`) and uses `inf` for `⊓` in four
-  (`SeparableClosure.fixedField_inf`, `artinSchreierRange_inf_poleSubgroup_succ_le`,
+  This repo follows it in five names (`inv_inf`, `layerInv_inf`,
+  `SeparableClosure.layerCohH2UnitsIso_inf`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq`;
+  a sixth, `range_inf_unramifiedOfDegree_eq`, is
+  `IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` since lcft-u38) and uses `inf` for `⊓` in
+  four (`SeparableClosure.fixedField_inf`, `artinSchreierRange_inf_poleSubgroup_succ_le`,
   `exists_galoisUnitsMap_fixedField_inf_eq`, `exists_inflationMap_inf_eq`), the last two in the
-  same file as the inflation ones. So a Mathlib reader parses the six as `⊓`. Do not mint a new
-  name with `inf` for inflation (lcft-u38's targets avoid it). The existing six are `UPSTREAM.md`
-  N12 (row R11), one decision with the `inv` stem (R1), since four of them carry that stem.
+  same file as the inflation ones. So a Mathlib reader parses the five as `⊓`. Do not mint a new
+  name with `inf` for inflation (lcft-u38's targets avoid it). The existing five are `UPSTREAM.md`
+  N12 (row R11: "6 names (5 after lcft-u38)"), one decision with the `inv` stem (R1), since four
+  of them carry that stem.
+- **Verifying a rename: where the body elaborates, what a kernel comparison shows, and a free
+  "before" build (lcft-u38 review, `23b44a7`).**
+  - *Where the body elaborates.* A dotted declaration name opens its prefix:
+    `theorem IsUnramified.foo` inside `namespace LocalField` is macro-expanded to
+    `namespace IsUnramified … end IsUnramified` (Lean's `expandNamespacedDeclaration`), so the
+    body's short names resolve in `LocalField.IsUnramified` first, and that namespace's `scoped`
+    entries apply. Check the namespace's short names against the body's identifiers before
+    calling a rename "names only".
+  - *What a kernel comparison shows.* For every constant of the module, compare `Expr.hash` of the
+    type and of the value (theorem bodies included) after mapping the new names back to the old
+    ones. `Expr.hash` ignores binder names and binder info, so also serialise the renamed types
+    with both. Expect exactly one difference: the anonymous instance binders
+    `inst._@.<module>.<h>._hygCtx._hyg.<k>` get a new hygiene-context hash `<h>` with the rename
+    (every `<k>` stays). Normalise `<h>`, and the serialisations must then be byte-identical.
+    `#check @` with `pp.all` prints these binders as `inst✝`, so it shows no difference.
+  - *A free "before" build.* If no Lean, lakefile or manifest file has changed on `main` since
+    `staging`'s last build (`git log --since=<olean mtime>` on those paths), use that build
+    read-only. Swap `staging/.lake/build/lib/lean` in for the worktree's entry of
+    `lake env printenv LEAN_PATH`, then run the same plain probe with `lean` directly and the
+    lakefile's `-D` options. Never run `lake` in `staging`. `scripts/blueprint_uses_walk.py` works
+    the same way: write its `PROBE` text with the old `content.tex`'s anchors and run it on the old
+    `LEAN_PATH`, then classify the output with `--from-dump` and `--content`.
+  - *Prose merges silently.* Another branch's docstring that cites the old name merges without a
+    conflict, and nothing checks names inside docstrings. Grep the diff of every in-flight worktree
+    (`git worktree list`) for the old names, and hand the hits to their reviews.
 - **Run `#lint` before upstreaming; delete unused instance arguments (lcft-u31).** Mathlib CI
   runs the environment linters, and the gate does not. Run them from a plain scratch file (no
   `module` header) under `/tmp`: `import LocalClassFieldTheory`, `import Batteries.Tactic.Lint`,
@@ -15492,6 +15572,180 @@ the last sync (`9e25e90e9`, mtime 2026-10-30 09:37).
 
 ---
 
+### 2026-11-03 — task lcft-u34-galois-helpers-home (review of `0edab5a`; verdict approve)
+
+*Placement.* Directly after the lcft-u33 revision 1 entry, the Track C task whose declarations
+this one moves next to, above the lcft-u43 entry. At the start of the review `main` (local and
+`origin`) was `b47baeb`, the merge base. During it `main` took lcft-u38 (`b2e832c`, with its
+ledger commit), whose ledger hunks are at L464, L2747, L3450–L3466 and after the lcft-u30
+revision 1 entry, so unchanged lines separate them from every hunk of this commit (the mirror
+header, the open-items audit list, the lcft-96 info item, two Part II groups, this entry, two Part
+IV entries). Still in flight: lcft-u36 (`6812979`), with no ledger edit.
+
+**Scope.** `origin/main...HEAD` is `b47baeb..0edab5a`, three worker commits.
+- `6f20c8b`, the moves:
+  - new module `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean` (`UPSTREAM.md` §2.6's
+    path) holding `SeparableClosure.exists_openNormalSubgroup_coe_eq` and
+    `SeparableClosure.fixedField_inf` from `InvariantMap/Basic.lean`, in `namespace
+    SeparableClosure` (no `_root_.`), `(F : Type)` → `(F : Type*)`, with a §3.3-shaped docstring;
+    wired into the root before `Foundations.Layers` (chapter-0 bullet updated), imported by
+    `Foundations/Layers.lean` and by `Existence/ArtinSchreier.lean`, where it replaces
+    `Mathlib.FieldTheory.Galois.Infinite`;
+  - `SeparableClosure.coe_layerNorm_quotientUnitsHom` and `mem_normImage_unitsRep_iff` from
+    `Reciprocity.lean` to `Foundations/Layers.lean`, after `bijective_quotientUnitsHom`.
+    `Reciprocity.lean`'s second `namespace SeparableClosure` block goes, with its `open`,
+    `variable` and duplicate `local notation "G_K"`, and so do the `end LocalField` / `namespace
+    LocalField` / `variable` lines around it. `Layers.lean` gains `public import
+    Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90`;
+  - the lcft-96 inline witness in `artinSchreierSymbol_apply_eq_one_of_mem_range_norm` becomes a
+    call of the lemma;
+  - `content.tex`: the bridge pair moves from `thm:local-reciprocity-ker` to
+    `thm:layer-coeff-iso`, and the proof `\uses` of `thm:artin-schreier-symbol` gains
+    `thm:open-subgroup-fixed-field`.
+- `7d441f1`: `exists_units_fixedField_eq` moves from `def:units-rep` to `thm:units-invariants`
+  (entry and comment), as Part IV's `\uses` repair follow-up asked (*A better home for (b)*).
+- `0edab5a`: the task notes, `status: complete`.
+
+Nothing is renamed or added. `SUMMARY.md` changes only in "Scanned 23 module(s)".
+
+**Gate.** Re-run in full on `0edab5a`: `LOCAL-CFT GATE PASS`.
+- Build green, 5169 jobs (+1); 105 `warning:` lines, 103 in `CFT/` and lake's "mathlib:
+  repository has local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ 0; dashboard fresh and agreeing, `SUMMARY.md` byte-identical; aggregator OK.
+- `AXIOM SWEEP PASS — 936 project decls scanned, 0 use sorryAx`; anchoring and naming lint OK; 0
+  own-module notices. `tend-task verify tasks`: valid.
+
+**Independent measurements** (scratch `/tmp/rev-u34`, never committed). Plain probes importing the
+root, compiled with the toolchain `lean`, the lakefile options and a hand-built `LEAN_PATH`. No
+`lake` call except the gate's; the walks ran through a `lake` shim.
+- *Text.* The moved blocks are verbatim: a `diff` of the old and new blocks shows only the two
+  `_root_.` prefixes and `Type` → `Type*` (Krull pair), and the two `-- blueprint:` labels (bridge
+  pair).
+- *Statements and values in the old context.* The `b47baeb` text of all four was re-elaborated
+  verbatim, under fresh names, in its old context (`InvariantMap/Basic`'s `namespace LocalField`
+  and `section BrauerSplit` with their `open`s; `Reciprocity`'s second `SeparableClosure` block
+  with its notation). Type and value are `Expr ==` to the moved constants, the Krull pair at
+  `.{0}`. Three controls differ: no level instantiation, swapped binder use, and a
+  `sup_comm`-flipped statement.
+- *Whole environment.* `b47baeb` was built from scratch (22 modules, plain `lean -o`, about 100 s;
+  Part II, *A whole base tree, in parallel*), then each side dumped every project constant
+  (module, level parameters, `Expr.hash` of type and value).
+  - 938 → 936 constants; the two removed are the `G_K` notation's `termG_K` and its `macroRules`
+    auxiliary.
+  - Module changed: exactly the four helpers. Level parameters and type changed: exactly the
+    Krull pair (`[]` → `[u_1]`).
+  - Value changed: the Krull pair, their four callers (`brauer_split_unramified`,
+    `brauerInv_surjective`, `mem_universalNormSubgroup_iff`,
+    `exists_galoisUnitsMap_fixedField_inf_eq`) and the Symbol lemma. With the `.{0}` erased the
+    callers hash as before, and the pair at `.{0}` hashes as before, type and value.
+  - Everything else is identical: the Hilbert90 import (every `Layers` constant), the namespace
+    merge (every `Reciprocity` constant) and `ArtinSchreier`'s import reorder (every one of its
+    constants) re-routed nothing. This reproduces the worker's item 4.
+- *Closure delta* (source headers; full and module-system-visible closures agree). Every importer
+  gains only the new module, except `Foundations.Layers`. It also gains Hilbert90's five:
+  `GroupCohomology.FiniteCyclic`, `GroupCohomology.Hilbert90`, `RingTheory.Discriminant`,
+  `RingTheory.IntegralClosure.IntegralRestrict` and `RingTheory.Localization.NormTrace`. My
+  counts omit `Init`/`Lean`/`Std`; the deltas agree with the worker's.
+- *The three-import deviation is forced.* Drop-one compiles of the new module: without
+  `Galois.Infinite`, 3 errors (`synthInstanceFailed`); without `IsSepClosed`, 9
+  (`SeparableClosure`); without `Topology.Algebra.OpenSubgroup`, 3 (`OpenNormalSubgroup`,
+  `OpenSubgroup`); control 0. The task's "imports only `Mathlib.FieldTheory.Galois.Infinite`" (and
+  `UPSTREAM.md` §2.6) was a wrong premise.
+- *Hilbert90.* Without the import, `Layers.lean` fails at one site, L453:
+  `groupCohomology.norm_ofAlgebraAutOnUnits_eq` is unknown.
+- *Axioms.* `[propext, Classical.choice, Quot.sound]` for 14 declarations: the five re-homed or
+  re-anchored ones, the Symbol lemma, `artinSchreierSymbol_apply_self`,
+  `containsNormSubgroup_of_index_eq_charP_of_denseRange`, the four callers,
+  `localReciprocityMap_eq_one_iff` and `abelianizedProj_localReciprocityMap_eq_one_iff`.
+- *Blueprint.*
+  - Prose is identical outside `\lean{}`/`\uses{}`; `\leanok` 209 and the 147 labels are
+    unchanged. The `\lean{}` multiset (435 entries) is a re-shuffle of exactly three entries, and
+    `\uses` gains exactly `thm:open-subgroup-fixed-field`.
+  - Walk (`--deep`), `b47baeb` → HEAD. Reviewer walk: same-node 579 → 582, direct 741 → 740,
+    reachable-only 537 → 536, unreachable 36 → 36, unanchored 82 → 82, with 7 artifact pairs and 0
+    real. Deep walk: the same 10 artifact pairs, 0 real; acyclic. `7d441f1` alone: 581/741 →
+    582/740.
+  - Control: without the new edge the walk fails on exactly one real pair,
+    `thm:artin-schreier-symbol → thm:open-subgroup-fixed-field`, carried by the Symbol lemma
+    (proof), with "fix: add … to the proof \uses".
+  - The 380 `-- blueprint:` lines are as on `b47baeb`: 356 name the node that lists their
+    declaration and 23 sit on unlisted helpers. All five touched declarations name their node.
+  - PDF (Part I §3), `b47baeb` and HEAD copies: rc 0, 32 pages, no undefined control sequence or
+    reference, identical warning multiset.
+- *The merge with `main@b2e832c`* (lcft-u38).
+  - `git merge-tree` is clean. The merged tree (`429c1d6`) builds from scratch, 23 modules.
+  - Its dump differs from HEAD's only by lcft-u38's two renames and the values of their two
+    callers (`exists_galoisUnitsMap_fixedField_inf_eq` and
+    `range_galoisUnitsMap_unramifiedCompositum`).
+  - The 14 axiom checks are clean. The walk passes with HEAD's figures, census 0, aggregator OK,
+    and `SUMMARY.md` is byte-identical to the branch's.
+  - Neither old lcft-u38 name occurs in this branch's diff.
+- *Counts for later tasks.* `_root_` declarations 38 → 36 (lcft-u37). `InvariantMap/Basic.lean`'s
+  `SeparableClosure` run is now the single `quotientCohH2UnitsIso_inflationMap`. `G_K` is declared
+  once (`Layers.lean` L46), and `Reciprocity.lean` opens `LocalField` three times (L33, L187,
+  L394). `UPSTREAM.md` (lcft-u30's snapshot, rightly not edited) is now stale in §2.3
+  (`Foundations.Layers` +2, `InvariantMap.Basic` −2, `Reciprocity` −2, no entry for the new
+  module), §2.5's `FieldTheory/Galois/Infinite` row, §2.6's import sentence, §5.3's 38 and §5.4's
+  counts: input for lcft-u44.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. The only statement change is the allowed universe generalisation,
+  measured identical at `.{0}`.
+  - The Krull pair keeps `thm:open-subgroup-fixed-field` (lcft-u20's anchor).
+  - The bridge pair now sits at `thm:layer-coeff-iso`, the node of the bridge `C_K^U = F_U^×`
+    through which it compares norms, as the task and Part IV prescribe. That node's prose, pinned
+    by the protocol, names only the cohomological half of the bridge, which is acceptable for two
+    helpers.
+  - `exists_units_fixedField_eq` is the surjective half of `unitsRepInvariantsEquivFixedField`,
+    which is `thm:units-invariants`' statement: a better fit than a definition node.
+- Stack: PASS (n/a; no cohomology group changed; the bridge pair keeps CFT_clean's `layerNorm` and
+  `normImage`).
+- Copying: PASS (n/a; repo-internal moves).
+- Genuineness: PASS. Every touched declaration and caller is axiom-clean; no new hole.
+- Quality: PASS. The module docstring has Mathlib's shape, `namespace SeparableClosure` replaces
+  the `_root_.` prefixes, and the duplicate notation and second block are gone. No new marker, no
+  long line, 0 own-module notices. Two info items, not requested (Part II and the mirror's lcft-96
+  item have the measurements):
+  1. `Existence/ArtinSchreier.lean` keeps `public import Mathlib.FieldTheory.IsSepClosed`, which the
+     new module now re-exports (*A re-exporting module can make an importer's import redundant*).
+  2. The new term-mode `hU ▸` in the Symbol lemma has cast-free forms, `hU.trans_le (…)` and
+     `hU.le.trans (…)` (*Cast-free forms for term-mode `▸`*).
+
+  The moved proofs are verbatim, as the task requires. `fixedField_inf`'s `rw … at h; exact h`
+  would read `rwa`; that is left for the upstream PR.
+- Task protocol: PASS. Edits stay in the named declarations, plus the re-anchoring the ledger
+  requested, in its own revertible commit. There is no lakefile, manifest, package or ledger edit
+  by the worker. `status: complete` is right.
+- Debt ledger: updated and committed (the hunks listed under *Placement*).
+
+**For the next merge.** `main@b2e832c` merges cleanly (above). lcft-u36 (`6812979`) rewrites the
+root module docstring, including the chapter-0 bullet that this branch edits. `git merge-tree` of
+it into this branch gives one conflict, in `LocalClassFieldTheory.lean`; into plain `main` it is
+clean. Whichever merges second resolves that conflict and keeps `FieldTheory.Galois.Infinite` in
+the new text. Its other hunks are separated from this branch's by unchanged lines.
+
+**Lessons** (Part II).
+- Certify a move with a whole-environment hash dump against a from-scratch build of the merge
+  base. Plain `lean -o` builds the base in about two minutes, so it can be done every time
+  (*Certify a move by a whole-environment hash dump*).
+- For a `Type` → `Type*` generalisation, compare the declaration at `.{0}` and erase the callers'
+  universe arguments before hashing.
+- After adding a module that re-exports `X`, check its importers for a direct `import X`. An
+  import that only passes a module on looks unused to the deletion oracle; upstream, import where
+  the lemma is used.
+- When `main` moves during a review, re-check the ledger hunks against `main`'s new ones and
+  trial-build the merged tree; with a scratch base build at hand, that costs another two minutes.
+
+**Debt added:** none (strict 0, soft 0). **Removed:** none counted. Unscanned: the lcft-96
+inline witness is retired, the duplicate `G_K` notation and the second `SeparableClosure` block
+are gone, and 2 `_root_` prefixes are gone; 2 info items are recorded (a redundant import, an
+optional cast). **Net delta vs `main@b47baeb`:** strict 0 → 0, soft 6 → 6, keys 5 → 5; the same
+on the merged tree with `main@b2e832c`. **Frontier:** 0 → 0 (sorry-free). `annotations.json`:
+unchanged.
+
+---
+
 ### 2026-11-02 — task lcft-u43-proposals-field-theory (review of `9e3fea5`; verdict approve)
 
 *Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u20,
@@ -16877,6 +17131,165 @@ head is in flight.
 **Debt added:** none. **Removed:** none. **Net delta vs `main@c0ffefc`:** strict 0 → 0, soft 6 → 6;
 keys 5 → 5. Unscanned: unchanged (the three lcft-u15 `_root_` declarations, now classified by the
 audit). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
+---
+
+### 2026-11-03 — task lcft-u38-descriptive-renames (review of `23b44a7`; verdict approve)
+
+*Placement.* This entry goes directly after the lcft-u30 revision 1 entry, not at the end of
+Part III, because that audit filed this task (`UPSTREAM.md` §4.3 N7, N8; row P8). `main` (local
+and `origin`) is `b47baeb`, the merge base. Two other heads are in flight from it: lcft-u34
+(`0edab5a`) and lcft-u36 (`0bdb5ca`). A third worktree has no commits yet. If their reviews append
+at the end of Part III, the lcft-u40 and lcft-u42 entries stay as unchanged lines between the
+insertions, so the merges stay clean (lcft-u20 lesson).
+
+**Scope.** `origin/main...HEAD` is `b47baeb..23b44a7`: two worker commits, `78bf636`
+(`InvariantMap/Basic.lean` +11/−10, `content.tex` +2/−2) and `23b44a7` (the task notes,
+`status: complete`). The diff renames two declarations and changes nothing else:
+- `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` →
+  `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq` (`thm:unramified-res-zero`).
+- `LocalField.range_inf_unramifiedOfDegree_eq` →
+  `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` (`thm:unramified-split`).
+- The three call sites are updated. L278 and L895 use dot notation (`hM.…`, `hMu.…`); L509 keeps
+  the application form because its `hM` is a compound term.
+- The two docstrings that cite the second name (`invOfRangeEq`,
+  `range_galoisUnitsMap_unramifiedCompositum`) are re-wrapped, one line longer in total.
+- The two `\lean{}` entries are updated.
+
+No prose, `\uses` or `-- blueprint:` line changed, and neither did any dashboard, annotation or
+baseline file. No alias was added (Part II, the no-alias policy). Neither old name is left in
+`LocalClassFieldTheory/`, the root, `blueprint/`, `dashboard/` or `scripts/`.
+
+**Gate.** Re-run in full on `23b44a7` (`nohup`, 06:57–07:10, with the probes below running beside
+it): `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs. 105 `warning:` lines: 103 in `CFT/` and lake's "mathlib: repository has
+  local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ baseline 0. The dashboard is fresh and agrees, and `SUMMARY.md` is byte-identical
+  (the tree was clean after the gate). Aggregator OK.
+- `AXIOM SWEEP PASS — 938 project decls scanned, 0 use sorryAx`. Anchoring and naming lint OK; 0
+  own-module notices.
+- `tend-task verify tasks`: valid. No line of the Lean file exceeds 100 codepoints, and no `notes:`
+  line exceeds 100 characters.
+
+**Independent measurements** (scratch `/tmp/lcft-u38-review`, never committed).
+
+The "before" build is `staging`'s, used read-only. `staging` is at `b47baeb`, and its
+`InvariantMap/Basic.olean` dates from 2026-11-02 18:10. No Lean, lakefile or manifest file has
+changed on `main` since `c0ffefc` (18:04).
+
+The probe is one plain file importing the root, compiled by `lean` with the lakefile's options. It
+ran twice: with this worktree's `LEAN_PATH`, and with `staging`'s build swapped in. In the new
+environment it maps the two new names, and any constant under them, back to the old ones before
+printing and hashing.
+- *Constants of `LocalClassFieldTheory.InvariantMap.Basic`.* 76 before and 76 after. The sorted
+  rows (name, kind, and `Expr.hash` of type and value, theorem bodies included) are
+  byte-identical. So no statement or proof term of the module changed beyond the two names. The
+  new environment has the new names and not the old ones; the old environment has the reverse.
+- *Strict statements.* `Expr.hash` ignores binder names and binder info, so the two types were
+  also serialised with both. They differ by 30 and 33 characters, all in one place: the
+  anonymous instance binders `inst._@.LocalClassFieldTheory.InvariantMap.Basic.<h>._hygCtx._hyg.<k>`
+  carry a hygiene-context hash `<h>` that changed with the rename (`3333521148` → `830778546` on
+  30 binders, `3941552874` → `434076870` on 33).
+  - Every `<k>`, every binder info and every named binder (`K L M N hM hdeg hN y`) is unchanged.
+  - With `<h>` normalised, both serialisations (50002 and 46308 characters after the rename) are
+    identical.
+  - These binders are inaccessible and print as `inst✝`. That is why the worker's
+    `#check @`/`pp.all` comparison found the statements identical. Any rename changes `<h>`, so
+    this is not a statement change (Part II, *Verifying a rename*).
+- *Name resolution.* The new names elaborate inside `namespace LocalField.IsUnramified` (the
+  `namespace` macro expansion of a dotted name), where a short name could capture an identifier
+  in the bodies. Of the namespace's 34 short names (`sup`, `isGalois`, `isCyclic`, …), only `sup`
+  occurs in either proof, as `IsUnramified.sup`, which resolves to the same constant. The
+  project's only `scoped` text is `open scoped Pointwise`. The hash identity above confirms that
+  nothing was captured.
+- *Users and axioms* (every project constant's type and value; 938 constants). Before and after,
+  the first lemma has 1 user (the second), and the second has 2
+  (`range_galoisUnitsMap_unramifiedCompositum`, `exists_galoisUnitsMap_fixedField_inf_eq`).
+  `collectAxioms` on the two lemmas and those two users gives `[propext, Classical.choice,
+  Quot.sound]`, before and after.
+- *Walk.* `scripts/blueprint_uses_walk.py --deep` on this tree: PASS. 135 nodes, 434 `\lean{}`
+  names, 938 constants; the reviewer walk has 1975 edges; 10 unreachable pairs, all aux-cache
+  artifacts.
+  - For the before side, the script's own `PROBE` text ran against `staging`'s build with `main`'s
+    `content.tex` anchors, and was classified with `--from-dump` and `--content` set to that file.
+  - The report and the sorted 7371-line dump are identical to this tree's up to the two names (10
+    raw lines differ, all renames). No `\uses` edge is owed.
+- *Site↔key audit* (the generator's `RE_CHANGE` + `nearest_decl` + `load_annotations`) on
+  `23b44a7`, 22 modules:
+  - 6 soft sites under 5 keys in 3 files;
+  - no unannotated site and no orphan key;
+  - 4 `removable:false` keys, covering 5 sites;
+  - no strict site.
+
+  No key names either lemma.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS. Both types are unchanged (above), and both still encode their
+  nodes; only the `\lean{}` lines of the nodes changed.
+  - `thm:unramified-res-zero`: `galoisUnitsMap K L M N 2 : H²(Gal(M/K), Mˣ) ⟶ H²(Gal(N/L), Nˣ)`
+    is `map_{K_n/K→N/L}`. `K_n` is represented by any unramified `M` of degree `[L:K]`, and
+    `N = LM` by `hN`.
+  - `thm:unramified-split`: `galoisUnitsMap K K M N 2` and `galoisUnitsMap K K L N 2` are the two
+    inflations into `H²(Gal(N/K), Nˣ)` that the node equates.
+- Stack: PASS (n/a). No statement changed; these are lcft-56's and lcft-57's finite-layer
+  `groupCohomology.galoisUnitsMap` statements.
+- Copying: PASS (n/a).
+- Genuineness: PASS. No proof term changed (the value hashes are identical), so the crux
+  `thm:unramified-split` keeps lcft-57's axiom-clean proof.
+- Quality: PASS.
+  - Both targets are the ones the audit filed (§4.3 N7, N8, after its revision 1). They name the
+    map that each statement is about and both hypotheses (`hM` through the namespace, `hdeg` as
+    `_of_finrank_eq`), and neither contains `inf`.
+  - Dot notation now works (`hM.…`).
+  - The worker's case against `_apply_eq_zero_of_finrank_eq` is sound: the project omits
+    `hom`/`apply` from names of statements about `(galoisUnitsMap …).hom`.
+  - The docstrings are re-wrapped within 100 columns.
+- Task protocol: PASS. The edits are confined to the two declarations, their call sites, the two
+  docstrings that cite them, and the `\lean{}` lines. No ledger, lakefile, manifest or packages
+  edit. `status: complete` is right.
+- Debt ledger: updated and committed. This commit adds this entry, edits three Part II passages
+  (the heartbeat-split note, the `inf` note, and the new *Verifying a rename* note), and adds a
+  rename pointer to the lcft-57 item of the retired list.
+
+**Left as they are.** These files are outside this task's file list and outside the reviewer's
+write scope:
+- `UPSTREAM.md` is the lcft-u30 audit measured at `c0ffefc`, and keeps the old names as its record
+  (§2.3, §2.4, §4.3 N7, N8, N12, §9 P8); §3.4 already gives the new names.
+  - At the audit's next re-base, P8's owner cell can read "lcft-u38 (done)", as P1–P3's do.
+  - R11's "(5 after lcft-u38)" now holds.
+- The task notes of lcft-56, lcft-57, lcft-93 and lcft-u30 keep the old names as history, and so
+  do the earlier Part III entries.
+
+**For the next merge.**
+- `main` is an ancestor of HEAD, so the merge is a fast-forward.
+- lcft-u36 (`0bdb5ca`, in flight) adds a `## Main statements` list to the module docstring of
+  `InvariantMap/Basic.lean`, and its L31 and L33 cite both **old** names.
+  - Its hunks are not adjacent to this branch's, so `git` merges the two branches without a
+    conflict. The build does not check names in docstrings either, so the stale names would land
+    silently.
+  - Whichever branch merges second must switch those two bullets to
+    `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq` and
+    `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq`. The lcft-u36 review should
+    check this.
+- lcft-u34 (`0edab5a`, in flight) deletes the block at L799–L825 of `InvariantMap/Basic.lean`
+  (L800–L826 on this branch) and uses neither name. It has no hunk adjacent to this branch's.
+
+**Lessons** (Part II, *Mathlib naming & linters*, *Verifying a rename*):
+- *An `Expr.hash` match is not a binder-name match, and a binder-name mismatch is not a statement
+  change.* A rename gives the anonymous instance binders a new hygiene-context hash. Normalise
+  that hash, then compare strictly.
+- *`staging` is a free "before" build* when no Lean, lakefile or manifest file has changed on
+  `main` since its last build. Swap it into `LEAN_PATH` and call `lean` directly; never run `lake`
+  there.
+- *Grep the in-flight branches for a renamed name.* A docstring that cites it merges without a
+  conflict.
+
+**Debt added:** none. **Removed:** none (scanned). **Net delta vs `main@b47baeb`:** strict 0 → 0,
+soft 6 → 6; keys 5 → 5. Unscanned: the `inf`-for-inflation names (`UPSTREAM.md` R11) go from 6 to
+5; nothing else changed. **Frontier:** 0 → 0 (sorry-free). **Mirror:** not edited (lcft-u20
+lesson: the branch changes no count); it matches the regenerated `SUMMARY.md` row by row.
+`annotations.json`: unchanged (no key added, deleted or re-noted).
 
 ---
 
@@ -19309,11 +19722,10 @@ each group with its reason.
   `mem_universalNormSubgroup_iff`, are in `Reciprocity.lean`.
 - **Retires here.** The two `_root_.` prefixes, and the second `namespace SeparableClosure` block
   in `Reciprocity.lean` together with its duplicate `G_K` local notation.
-- **Status.** Owned by lcft-u34 (filed by lcft-u0), open on `main@b47baeb`. Its branch
-  (`0edab5a`, status complete) is not merged there. It was not requested earlier (re-confirmed at
-  the lcft-90 re-review of `ff2b416`): it is cross-node (it moves proved declarations of lcft-93
-  and lcft-90), and the task protocol puts a helper directly above its first user, so it needed
-  its own task.
+- **Status.** Retired by lcft-u34 (`6f20c8b`, `7d441f1`; reviewer-confirmed at `0edab5a`; the
+  last bullet). Before that: open, not requested (re-confirmed at the lcft-90 re-review of
+  `ff2b416`). It is cross-node (it moves proved declarations of lcft-93 and lcft-90), and the task
+  protocol puts a helper directly above its first user, so it needed its own task.
 - *Added at the lcft-96 re-review (`c8e4ca8`).*
   - **New site:** `Existence/ArtinSchreierSymbol.lean` L145–149, in
     `artinSchreierSymbol_apply_eq_one_of_mem_range_norm`. It is an inline copy of the lemma's
@@ -19339,6 +19751,25 @@ each group with its reason.
   `thm:local-reciprocity-ker → thm:brauer-split` pair is gone. What is left for lcft-u34 is the
   Lean move; the comment lines travel with the code. The `\uses` repair follow-up also proposes
   one more re-anchoring for lcft-u34 (`exists_units_fixedField_eq`, to `thm:units-invariants`).
+- *Retired by lcft-u34 (review of `0edab5a`, Part III).* What landed, names unchanged:
+  - the Krull module `LocalClassFieldTheory/FieldTheory/Galois/Infinite.lean` (`UPSTREAM.md`
+    §2.6's path) with `exists_openNormalSubgroup_coe_eq` and `fixedField_inf`, in `namespace
+    SeparableClosure` and for `(F : Type*)`, imported by `Foundations/Layers.lean` and
+    `Existence/ArtinSchreier.lean`;
+  - the two bridge helpers in `Foundations/Layers.lean` after `bijective_quotientUnitsHom`, at
+    `thm:layer-coeff-iso`, with `public import …GroupCohomology.Hilbert90` (measured necessary);
+  - the second `namespace SeparableClosure` block of `Reciprocity.lean` and its `G_K` notation
+    gone, the lcft-96 inline witness retired (the mirror's info item), and
+    `exists_units_fixedField_eq` at `thm:units-invariants` (`7d441f1`).
+
+  *Upstream notes (measured; input for lcft-u44 and `UPSTREAM.md` §2.6, which still says "imports
+  only `Mathlib.FieldTheory.Galois.Infinite`").* The module needs three imports. Without
+  `Galois.Infinite` it has 3 errors (no Krull topology instance), without `IsSepClosed` 9
+  (`SeparableClosure`), without `Topology.Algebra.OpenSubgroup` 3 (Mathlib's `KrullTopology`
+  imports it privately). So the lemmas fit `Mathlib/FieldTheory/Galois/Infinite.lean` only with
+  those imports, or after a restatement for a general Galois `K/k`, which still needs
+  `OpenSubgroup`. Neither importer above uses the lemmas; their users are `InvariantMap.Basic`,
+  `Reciprocity` and `ArtinSchreierSymbol` (Part II, *A transit import is "unused" to the oracle*).
 
 ### Repo-internal follow-up: a base-field unit API for `Kˣ` *(lcft-94)*
 
@@ -19531,7 +19962,9 @@ each group with its reason.
     the six artifact pairs, deep 0 real. The change is that one `\lean{}` entry plus
     `-- blueprint: thm:units-invariants` at `Foundations/Layers.lean` L104. Fold it into the next
     task that edits `content.tex` and `Layers.lean` together: lcft-u34 does both and depends on
-    lcft-u20.
+    lcft-u20. *Done in lcft-u34* (`7d441f1`, its own commit; reviewer-confirmed at `0edab5a`):
+    that commit alone moves the walk from same-node 581, direct 741 to 582, 740 (`--from-dump`
+    over `6f20c8b`'s `content.tex`), both walks pass, and the comment line is at L106.
   - *Gate wiring* of `python3 scripts/blueprint_uses_walk.py --deep` after the build step (the
     worker's proposal, about 5 s; operator decision). Caveat (the worker's): the artifact rule
     relies on Lean's auxiliary names (`_proof_i`, `_simp_i`, `match_i`). A new shape would show
