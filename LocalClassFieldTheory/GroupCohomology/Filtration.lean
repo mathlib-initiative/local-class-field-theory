@@ -12,11 +12,38 @@ public import Mathlib.RepresentationTheory.Subrepresentation
 /-!
 # Cohomology of complete filtered modules
 
-Blueprint `thm:complete-filtration`.
+Let `G` be a group and `M` a `G`-module with a decreasing filtration `M = M⁰ ⊇ M¹ ⊇ ⋯` by
+subrepresentations which is complete and separated. If `Hⁿ(G, Mⁱ/Mⁱ⁺¹) = 0` for all `i` (and a
+fixed `n ≥ 1`), then `Hⁿ(G, M) = 0`: a cocycle is a coboundary `∂(c₀ + c₁ + ⋯)` with `cᵢ` valued
+in `Mⁱ`, the sum converging by completeness.
 
-Let `G` be a finite group and `M` a `G`-module with a decreasing filtration
-`M = M⁰ ⊇ M¹ ⊇ ⋯` by subrepresentations which is complete and separated. If `Hⁿ(G, Mⁱ/Mⁱ⁺¹) = 0`
-for all `i` (and a fixed `n ≥ 1`), then `Hⁿ(G, M) = 0` (Serre, *Local Fields*, XII §3).
+## Main definitions
+
+* `Subrepresentation.subquotient`: the subquotient representation `F₁ / (F₂ ∩ F₁)` of two
+  subrepresentations `F₁, F₂`.
+* `Subrepresentation.subquotientRep`: the subquotient `F₁ / (F₂ ∩ F₁)` as an object of `Rep A G`.
+
+## Main statements
+
+* `groupCohomology.isZero_of_isComplete_filtration`: for `n ≥ 1`, `Hⁿ(G, M) = 0` if `Hⁿ` of every
+  graded piece of a complete and separated filtration of `M` vanishes.
+
+## Implementation notes
+
+The filtration is `F : ℕ → Subrepresentation M.ρ`, antitone with `F 0 = ⊤`. That `M` is the
+limit of the `M / Mⁱ` is split into two hypotheses: separatedness (`⋂ᵢ Fᵢ = 0`) and completeness
+(every sequence that is Cauchy for the filtration converges). The graded pieces are
+`Subrepresentation.subquotientRep (F i) (F (i + 1))`.
+
+This file formalises the blueprint node `thm:complete-filtration` of chapter `chap:units`.
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XII, §3
+
+## Tags
+
+group cohomology, filtration, complete filtration, subquotient
 -/
 
 @[expose] public section

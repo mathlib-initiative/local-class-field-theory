@@ -10,12 +10,38 @@ public import LocalClassFieldTheory.InvariantMap.Basic
 /-!
 # Compatibility squares
 
-Blueprint chapter `chap:compat`.
-
 The local invariant map is compatible with inflation (`inv_{L'/K} ∘ infl = inv_{L/K}`) and with
 restriction (`inv_{L/K'} ∘ res = [K' : K] · inv_{L/K}`). Transported along the layer bridge, these
 give the layer invariant maps `LocalField.layerInv` on CFT_clean's layers together with the exact
 inflation and restriction squares of `ClassFieldTheory.FormationModule`.
+
+## Main definitions
+
+* `LocalField.layerInv`: the layer invariant map `inv_{U/V} : Ĥ²(U/V, C_K^V) ≃+ (1/[U:V])ℤ/ℤ`
+  for open `V ⊴ U ≤ G_K`.
+
+## Main statements
+
+* `LocalField.inv_inf`: `inv_{L'/K}(infl x) = inv_{L/K}(x)` in `ℚ/ℤ` for `K ⊆ L ⊆ L'` with
+  `L / K` and `L' / K` finite Galois.
+* `LocalField.inv_res`: `inv_{L/K'}(res x) = [K' : K] · inv_{L/K}(x)` in `ℚ/ℤ` for
+  `K ⊆ K' ⊆ L` with `L / K` finite Galois.
+* `LocalField.layerInv_inf`, `LocalField.layerInv_res`: the inflation and restriction squares on
+  the layers, in the exact shape of `ClassFieldTheory.FormationModule.inf_square` and
+  `ClassFieldTheory.FormationModule.res_square`.
+
+## Implementation notes
+
+`LocalField.layerInv` is `inv_{F_V/F_U}` transported along the layer bridge
+`SeparableClosure.layerCohH2UnitsIso` and `[U : V] = [F_V : F_U]`
+(`SeparableClosure.layerIndex_eq_finrank`); the finite extension `F_U / K` carries its unique
+local-field structure.
+
+This file formalises blueprint chapter `chap:compat`.
+
+## Tags
+
+local field, invariant map, inflation, restriction, formation module
 -/
 
 @[expose] public section

@@ -16,14 +16,36 @@ public import Mathlib.Topology.Algebra.Group.Units
 /-!
 # The order of `H²(Gal(L/K), Lˣ)`
 
-Blueprint chapter `chap:inv-general`, section "The order of `H²`".
-
 For `L / K` cyclic of degree `n`, the Herbrand quotients are `h(𝒪[L]ˣ) = 1` and `h(Lˣ) = n`, so
 `|H²(Gal(L/K), Lˣ)| = n`; for general finite Galois `L / K`, `|H²(Gal(L/K), Lˣ)|` divides `n`.
 
-CFT_clean's Herbrand quotient `groupCohomology.herbrandG` is stated for a `CommGroup`; for a
-cyclic Galois group the commutative structure is `IsCyclic.commGroup`, built from the existing
-`Group` instance (blueprint `rem:lean-conventions`).
+## Main statements
+
+* `LocalField.exists_tateTrivial_unitsSubgroup`: for `L / K` finite Galois, `𝒪[L]ˣ` has an open,
+  finite-index, `Gal(L/K)`-stable subgroup which is Tate-trivial.
+* `LocalField.herbrandG_integerUnits`, `LocalField.herbrandG_units`: for `L / K` cyclic of
+  degree `n`, `h(𝒪[L]ˣ) = 1` and `h(Lˣ) = n`.
+* `LocalField.natCard_H2_units_of_isCyclic`: for `L / K` cyclic, `|H²(Gal(L/K), Lˣ)| = [L : K]`.
+* `LocalField.natCard_H2_units_dvd`: for `L / K` finite Galois, `|H²(Gal(L/K), Lˣ)|` divides
+  `[L : K]`.
+
+## Implementation notes
+
+CFT_clean's Herbrand quotient `groupCohomology.herbrandG` is stated for a `CommGroup`. For a
+cyclic Galois group the statements assume `[IsCyclic Gal(L/K)]` and take the commutative structure
+`IsCyclic.commGroup` in a `letI` inside the statement. It is built from the existing `Group`
+instance, so `Rep.ofAlgebraAutOnUnits K L` is accepted unchanged.
+
+The Tate-trivial subgroup of `LocalField.exists_tateTrivial_unitsSubgroup` is `1 + ϖᴺ M` for a
+uniformiser `ϖ` of `K` and `N` large, where `M` is the `𝒪[K]`-lattice spanned by a normal basis
+of `L / K` (`LocalField.normalBasisLattice`, `LocalField.normalBasisUnits`). These lattices serve
+only this proof.
+
+This file formalises blueprint chapter `chap:inv-general`, section "The order of `H²`".
+
+## Tags
+
+local field, Herbrand quotient, cyclic extension, Galois cohomology, normal basis
 -/
 
 @[expose] public section

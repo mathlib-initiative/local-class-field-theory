@@ -16,22 +16,39 @@ public import Mathlib.Topology.Algebra.Group.Units
 /-!
 # Subgroups containing a norm subgroup
 
-Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the reduction
-steps).
+A subgroup `H ≤ Kˣ` *contains a norm subgroup* if `N_{L/K}(Lˣ) ≤ H` for some finite separable
+extension `L / K`. The local existence theorem (`LocalField.exists_range_units_map_norm_le`) says
+that every open subgroup of finite index of `Kˣ` contains a norm subgroup. This file proves the
+formal reduction steps of its proof.
 
-A subgroup `H ≤ Kˣ` *contains a norm subgroup* (`LocalField.ContainsNormSubgroup`) if
-`N_{L/K}(Lˣ) ≤ H` for some finite separable extension `L / K`. The local existence theorem
-(`LocalField.exists_range_units_map_norm_le`) says that every open subgroup of finite index of
-`Kˣ` contains a norm subgroup. This file proves the formal reduction steps of its proof:
+## Main definitions
+
+* `LocalField.ContainsNormSubgroup`: `H ≤ Kˣ` contains `N_{L/K}(Lˣ)` for some finite separable
+  extension `L / K`.
+
+## Main statements
 
 * `LocalField.ContainsNormSubgroup.exists_intermediateField`: the extension can be taken finite
-  Galois inside `Kˢᵉᵖ` (pass to the Galois closure);
-* `LocalField.ContainsNormSubgroup.of_comap_norm`: base change along a finite separable
-  `K' / K`, by transitivity of the norm;
+  Galois inside `Kˢᵉᵖ` (pass to the Galois closure).
+* `LocalField.ContainsNormSubgroup.of_comap_norm`: base change along a finite separable `K' / K`,
+  by transitivity of the norm.
 * `LocalField.continuous_units_map_norm`: the norm `Lˣ → Kˣ` of a finite extension of local
-  fields is continuous;
+  fields is continuous.
 * `LocalField.containsNormSubgroup_of_forall_index_prime`: reduction to open subgroups of prime
   index (over all local fields).
+
+## Implementation notes
+
+This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
+(the reduction steps).
+
+## References
+
+* J.-P. Serre, *Local Fields*, Chapter XIV
+
+## Tags
+
+local field, norm subgroup, local existence theorem, Galois closure, base change
 -/
 
 @[expose] public section

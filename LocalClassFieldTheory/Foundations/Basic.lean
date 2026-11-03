@@ -17,8 +17,6 @@ public import Mathlib.Topology.Algebra.Valued.NormedValued
 /-!
 # Local fields and their finite extensions
 
-Blueprint chapter `chap:foundations`, section "Local fields and their finite extensions".
-
 A nonarchimedean local field is `K : Type` with
 `[Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]` (Mathlib).
 A finite extension `L / K` is, throughout this development, a field `L` carrying its own
@@ -29,13 +27,53 @@ Such a structure always exists (`LocalField.valuativeRelOfFinite`,
 (`LocalField.valuativeRel_eq_valuativeRelOfFinite`), so stating results for an arbitrary
 compatible structure loses no generality.
 
-## Main declarations
+This file defines the normalised valuation, the ramification index, the inertia degree and
+unramified extensions, and proves the fundamental identity `e(L / K) f(L / K) = [L : K]`.
 
-* `LocalField.addVal`: the normalised valuation `v_K : Kˣ → ℤ` (`def:normalized-valuation`).
-* `LocalField.valuativeRelOfFinite`: the extension of the valuation to a finite extension
-  (`def:extension-valuation`).
-* `LocalField.ramificationIdx`, `LocalField.inertiaDeg`: `e(L/K)`, `f(L/K)` (`def:ram-inertia`).
-* `LocalField.IsUnramified`: unramified extensions (`def:unramified`).
+## Main definitions
+
+* `LocalField.addVal`: the normalised valuation `v_K : Kˣ → ℤ`.
+* `LocalField.valuativeRelOfFinite`: the extension of the valuation of `K` to a finite
+  extension `L`.
+* `LocalField.ramificationIdx`, `LocalField.inertiaDeg`: the ramification index `e(L / K)` and
+  the inertia degree `f(L / K)`.
+* `LocalField.IsUnramified`: `L / K` is unramified.
+
+## Main statements
+
+* `LocalField.addVal_surjective`, `LocalField.ker_addVal`: `v_K` is surjective, with kernel
+  `𝒪_Kˣ`.
+* `LocalField.valuativeRel_eq_valuativeRelOfFinite`: the extension of the valuation is unique.
+* `LocalField.isNonarchimedeanLocalField_of_finite`: a finite extension of a local field is a
+  local field.
+* `LocalField.ramificationIdx_mul_inertiaDeg`: `e(L / K) f(L / K) = [L : K]`.
+* `LocalField.addVal_algebraMap`: `v_L(x) = e(L / K) v_K(x)` for `x ∈ Kˣ`.
+* `LocalField.isUnramified_iff_ramificationIdx_eq_one`: `L / K` is unramified iff
+  `e(L / K) = 1`.
+
+## Implementation notes
+
+`LocalField.addVal`, `LocalField.ramificationIdx`, `LocalField.inertiaDeg` and
+`LocalField.IsUnramified` are defined from Mathlib's notions for the discrete valuation ring
+`𝒪[K]` and the algebra `𝒪[K] → 𝒪[L]`: `IsDiscreteValuationRing.addVal`, `Ideal.ramificationIdx`
+and `Ideal.inertiaDeg` of `𝓂[L]` over `𝒪[K]`, and `Algebra.Unramified 𝒪[K] 𝒪[L]`. The algebra
+`𝒪[K] → 𝒪[L]` is the one given by the valuative extension
+(`ValuativeExtension.hasExtension_valuation`).
+
+Two lemmas of the file do not involve local fields: `spectralNorm_pow_finrank` (over a complete
+nonarchimedean field, `‖x‖_sp ^ [L : K] = |N_{L/K}(x)|`) and `ValuativeRel.vle_one_of_eval_eq_zero`
+(the integers of a valuative relation are integrally closed). The instance
+`LocalField.isAdicComplete_maximalIdeal` gives `IsAdicComplete 𝓂[K] 𝒪[K]` for a bare
+`[TopologicalSpace K]`: Mathlib's instance assumes a compatible uniform structure, which the
+statement does not mention, so this instance can go once Mathlib's is stated without it.
+
+This file formalises blueprint chapter `chap:foundations`, section "Local fields and their finite
+extensions".
+
+## Tags
+
+local field, finite extension, normalised valuation, ramification index, inertia degree,
+unramified extension
 -/
 
 @[expose] public section

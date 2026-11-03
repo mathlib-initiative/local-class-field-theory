@@ -13,24 +13,38 @@ public import Mathlib.GroupTheory.FiniteAbelian.Duality
 /-!
 # Kummer theory for the local existence theorem
 
-Blueprint chapter `chap:deliverables`, section "The local existence theorem" (the Kummer step).
+For `n ≠ 0` in a local field `K`, Hensel's lemma makes the units close to `1` into `n`-th powers,
+so `Kˣⁿ` has finite index in `Kˣ`. For `n ≠ 0` in a field `K` with `Kˣ / Kˣⁿ` finite, some finite
+Galois `L / K` contains an `n`-th root of every element of `K`; if moreover `K` contains the
+`n`-th roots of unity, Kummer theory in counting form puts the kernel of every surjection
+`Kˣ → Gal(L/K)ᵃᵇ` inside `Kˣⁿ`. With the norm residue isomorphism this gives `N_{L/K}(Lˣ) ≤ Kˣⁿ`.
+
+## Main statements
 
 * `IsAdicComplete.exists_eq_add_mul_eval`: if `R` is `I`-adically complete and `c ∈ I`, then
   `y = t + c h(y)` has a solution for every `h ∈ R[X]` (a Hensel lemma with no monic polynomial).
+* `LocalField.exists_forall_exists_pow_eq`: for `n ≠ 0` in a local field `K`, the units close to
+  `1` are `n`-th powers.
+* `LocalField.finiteIndex_range_powMonoidHom`: for `n ≠ 0` in a local field `K`, `Kˣⁿ` has
+  finite index in `Kˣ`.
+* `exists_isGalois_forall_exists_pow_eq`: if `n ≠ 0` in a field `K` and `Kˣ / Kˣⁿ` is finite,
+  some finite Galois `L / K` contains an `n`-th root of every element of `K`.
+* `IsGalois.ker_le_range_powMonoidHom`: Kummer theory in counting form; if `K` contains the
+  `n`-th roots of unity and every element of `K` has an `n`-th root in `L`, every surjection
+  `Kˣ → Gal(L/K)ᵃᵇ` has kernel inside `Kˣⁿ`.
 
-For `n ≠ 0` in a local field `K`:
+## Implementation notes
 
-* `LocalField.exists_forall_exists_pow_eq`: Hensel's lemma makes the units close to `1` into
-  `n`-th powers;
-* `LocalField.finiteIndex_range_powMonoidHom`: hence `Kˣⁿ` has finite index in `Kˣ`.
+This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
+(the Kummer step).
 
-For `n ≠ 0` in a field `K`:
+## References
 
-* `exists_isGalois_forall_exists_pow_eq`: if `Kˣ / Kˣⁿ` is finite, some finite Galois `L / K`
-  contains an `n`-th root of every element of `K`;
-* `IsGalois.ker_le_range_powMonoidHom`: Kummer theory in counting form — if moreover `K` contains
-  the `n`-th roots of unity, then for such `L` every surjection `Kˣ → Gal(L/K)ᵃᵇ` has kernel
-  inside `Kˣⁿ`. With the norm residue isomorphism this gives `N_{L/K}(Lˣ) ≤ Kˣⁿ`.
+* J.-P. Serre, *Local Fields*, Chapter XIV
+
+## Tags
+
+Kummer theory, Hensel's lemma, local field, roots of unity, local existence theorem
 -/
 
 @[expose] public section
