@@ -15,8 +15,8 @@ public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 For a field `K` let `G_K = Gal(Kˢᵉᵖ/K)` (with `Kˢᵉᵖ = SeparableClosure K` and the Krull topology)
 and `C_K = (Kˢᵉᵖ)ˣ`, written additively, as a `ℤ`-linear representation of `G_K`. For open
 subgroups `V ≤ U` of `G_K` with fixed fields `F_U ⊆ F_V`, CFT_clean's layer groups
-`Ĥⁿ(U/V, C_K^V)` (`ClassFieldTheory.layerCohH2`/`layerCohH1`) are identified with the Galois
-cohomology `Hⁿ(Gal(F_V/F_U), F_Vˣ)` of the finite subextension.
+`Ĥⁿ(U/V, C_K^V)` (`ClassFieldTheory.layerCohH2`, `ClassFieldTheory.layerCohH1`) are identified
+with the Galois cohomology `Hⁿ(Gal(F_V/F_U), F_Vˣ)` of the finite subextension.
 
 ## Main definitions
 
