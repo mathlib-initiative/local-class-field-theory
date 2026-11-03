@@ -36,50 +36,30 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-02 by the reviewer at the lcft-u15 revision 4 post-merge re-review, of
-`170f05b`. At the start of the review `origin/main` and the local `main` were both `44e1951`
-(through lcft-u16 revision 1), the merge base, so `origin/main...HEAD` is `44e1951..170f05b`: the
-branch approved at the revision 3 re-review (`519b6b4`, the reviewer's ledger commit on
-`f64d7a4`), the worker's merge of `main@44e1951` at `b17c97e`, the audit-run list re-flow
-`224b572` and the notes commit `170f05b`. This header replaces the worker's merge-time re-sync
-(marked "to be re-verified by the reviewer"; every figure in it checked out), which had replaced
-two reviewer syncs. What each of those reviews records stays below: the lcft-u16 revision 1 third
-post-merge re-review of `40de998`, on `main` (with the syncs it kept, the lcft-u17 revision 2
-post-merge re-review of `bf28762` and the lcft-u16 revision 1 second post-merge re-review of
-`adacc2f`, and the reviews they kept), and the lcft-u15 revision 3 post-merge re-review of
-`f64d7a4`, on this branch (with the worker merge-time re-sync it re-verified, and the reviews it
-kept). The conflicts were the ones that review predicted (Part III, the lcft-u15 revision 3 entry,
-*For the next merge*), resolved as it said: lcft-u16's `coe_smul_integer` kept and this branch's
-`coe_integer_smul` dropped, with its one user in `norm_units_surjective` switched (Part III, the
-lcft-u15 revision 4 entry). The reviewer re-ran the full gate on `170f05b` (`LOCAL-CFT GATE
-PASS`; 5168 jobs; all 103 build warnings in `CFT/`; `AXIOM SWEEP PASS — 938 project decls
-scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical.
-**Census 0, baseline 0** (sorry-free since lcft-96). Soft 11 → 6 vs `main@44e1951`
-(UnitsCohomology.Basic 5 → 0), files 4 → 3; strict 0. The site↔key audit (the generator's
-`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `170f05b`: 6 soft sites under 5 keys in 3
+*Last synced: 2026-11-03 by the reviewer at the lcft-u30-mathlib-audit revision 1 re-review, of
+`048f985`. At the start of the review `origin/main` and the local `main` were both `c0ffefc`
+(through lcft-u15 revision 4), the merge base, so `origin/main...HEAD` is `c0ffefc..048f985`: the
+first round `e60061a`, the first review's ledger commit `8e88ece`, the worker's revision 1 commits
+and its six merges of `main` (`bf87991` of `ef5afae`, `d5249b4` of `a33fbcf`, `ff561fb` of
+`4a3f242`, `83a3714` of `02d66dd`, `05680ca` of `44e1951`, `6266c40` of `c0ffefc`). No Lean,
+blueprint, dashboard, annotation, baseline or script file differs from `main@c0ffefc`, so every
+figure below is `main`'s. This header replaces the reviewer's sync at the lcft-u15 revision 4
+post-merge re-review of `170f05b` (on `main`, with the syncs it kept) and the worker's merge-time
+note under it (marked "to be re-verified by the reviewer"; every claim in it checked out, Part
+III, the lcft-u30 revision 1 entry). The header the lcft-u30 review wrote at `e60061a` had given
+way to `main`'s at the first merge. What each of those reviews records stays below. The reviewer
+re-ran the full gate on `048f985` (`LOCAL-CFT GATE PASS`; 5168 jobs; all 103 build warnings in
+`CFT/`; `AXIOM SWEEP PASS — 938 project decls scanned, 0 use sorryAx`; 0 own-module notices) and
+regenerated the dashboard: byte-identical. **Census 0, baseline 0** (sorry-free since lcft-96).
+Soft 6 in 3 files, strict 0, as on `main@c0ffefc`. The site↔key audit (the generator's
+`RE_CHANGE` + `nearest_decl` + `load_annotations`) on `048f985`: 6 soft sites under 5 keys in 3
 files, no unannotated site, no orphan key, 4 `removable:false` keys covering 5 sites, no strict
 site. Every row below was re-checked against the regenerated `SUMMARY.md`; modules scanned: 22.
 CFT_clean's ledger is unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37);
-its marker classes are the ones mirrored here. Unscanned items: three `_root_` declarations added
-by lcft-u15 (lcft-u37's input).*
-
-*Worker's merge-time note (lcft-u30 revision 1, merges of `main@ef5afae`, `main@a33fbcf`,
-`main@4a3f242`, `main@02d66dd`, `main@44e1951` and `main@c0ffefc`; to be re-verified by the
-reviewer). The merged branch changes no Lean, blueprint, dashboard, annotation, baseline or script
-file, so the figures below are those of `main@c0ffefc`, the ledger commit of the re-review synced
-above (on `170f05b`). The sixth merge conflicted in one line, the open-items paragraph's list of
-audit runs, where both sides had inserted a run: both are kept, in date order (`9eed5f2`, then
-`e60061a`). `python3 dashboard/generate.py` on the merged tree reproduces main's `SUMMARY.md`
-byte for byte.
-The header written at the lcft-u30 review of `e60061a` (`main@cd61bea` plus one worker commit; 18
-soft sites under 13 keys then) gave way to main's in the first merge. What that review records
-stays below: the deprecated-alias reconciliation and two naming field notes in Part II (*Mathlib
-naming & linters*), the pointer from Part IV to `UPSTREAM.md` §2.3, `e60061a` in the open-items
-paragraph's list of audit runs (re-inserted where a merge rewrote it), and its Part III entry. In
-the third merge, `main`'s lcft-u40 and lcft-u42 entries had been appended where that entry ends
-Part III on the branch; it now sits between the lcft-u32 and lcft-u40 entries, text unchanged. So
-the lcft-u40 entry's *Placement* line ("On `main` it reads after lcft-u31"; after lcft-u32 at
-`4a3f242`) does not name its neighbour; it is left as written.*
+its marker classes are the ones mirrored here. Unscanned items: the three `_root_` declarations
+added by lcft-u15, now classified by `UPSTREAM.md` §5.3 (the `Rep` pair a run for lcft-u37 to
+wrap, `Subrepresentation.coe_toRepresentation_apply` a single to keep) and carried in lcft-u37's
+notes.*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -285,8 +265,9 @@ those of `main@a33fbcf` and `main@10e0293`), `2ad690e` (lcft-u15 revision 2, the
 `main@4a3f242`, which the lcft-u15 worker audited first), `40de998` (lcft-u16 revision 1, the
 merged tree of `main@02d66dd`, which the lcft-u16 worker audited first, as it did that of
 `main@43bcafb`), `f64d7a4` (lcft-u15 revision 3, the merged tree of `main@02d66dd`, which the
-lcft-u15 worker audited first) and `170f05b` (lcft-u15 revision 4, the merged tree of
-`main@44e1951`, which the lcft-u15 worker audited first).
+lcft-u15 worker audited first), `170f05b` (lcft-u15 revision 4, the merged tree of
+`main@44e1951`, which the lcft-u15 worker audited first) and `048f985` (lcft-u30 revision 1, the
+merged tree of `main@c0ffefc`).
 All runs got the same result.
 The most recently retired items (lcft-u15, lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13,
 lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
@@ -3439,29 +3420,50 @@ bridging `def` cleared it, and if not, exactly which spelling mismatch defeated 
   commit and adds no alias. CFT_clean renames the same way (its Part II §7). Mathlib's
   deprecation policy starts to apply once a declaration is in Mathlib.
 - **A project constant whose short name is a root Mathlib name shadows it inside the namespace
-  (lcft-u30 review, `e60061a`).** Measured with `LocalField.frobenius` (Mathlib's
-  `frobenius R p : R →+* R`) and `LocalField.inv_inf` (Mathlib's `inv_inf : (a ⊓ b)⁻¹ = a⁻¹ ⊔ b⁻¹`):
-  - inside `namespace LocalField`, where every module of this repo works, the short name means
-    the project constant even where only the root one typechecks: `frobenius R p : R →+* R` and
-    `inv_inf a b` fail to elaborate; `_root_.frobenius` and `_root_.inv_inf` work;
-  - under `open LocalField`, an application with an expected type succeeds by overload
-    resolution, but `rw [inv_inf]` fails ("did not find an occurrence of the pattern"),
-    `simp only [inv_inf]` makes no progress, and `#check @inv_inf` and `simp [frobenius]` are
-    "Ambiguous term".
+  (lcft-u30 review, `e60061a`; completed and corrected at the revision 1 re-review, `048f985`).**
+  Measured with `LocalField.frobenius` (Mathlib's `frobenius R p : R →+* R`) and
+  `LocalField.inv_inf` (Mathlib's `inv_inf : (a ⊓ b)⁻¹ = a⁻¹ ⊔ b⁻¹`):
+  - inside `namespace LocalField`, which 14 of the 21 content modules of this repo open, the
+    short name means the project constant even where only the root one typechecks:
+    `frobenius R p : R →+* R`, `inv_inf a b` and `exact inv_inf a b` fail to elaborate
+    ("Application type mismatch"), `rw [inv_inf]` fails, and `simp only [inv_inf]`,
+    `simp [inv_inf]` and `simp [frobenius]` make no progress; `_root_.frobenius` and
+    `_root_.inv_inf` work;
+  - under `open LocalField`, an application with an expected type and `exact` succeed by overload
+    resolution, and a plain `#check inv_inf` shows the project constant; but `rw [inv_inf]` fails
+    ("did not find an occurrence of the pattern"), `simp only [inv_inf]` and `simp [inv_inf]` make
+    no progress, and `#check @inv_inf`, `#check @frobenius`, `simp [frobenius]` and
+    `simp only [frobenius]` are "Ambiguous term";
+  - a `protected` declaration of the same short name (scratch namespace) frees the short name in
+    both settings; the project's own uses then need the qualified name (for
+    `LocalField.frobenius`: 34 code sites in 4 files).
 
   So test a suspected clash inside the namespace and with `rw`, `simp` and `@`, not with one
-  application: the application case hides it. Upstream, such a name takes the root lemma's short
-  name away from every file that works in the namespace.
-- **`inf` means `⊓` in a Mathlib lemma name (lcft-u30 review).** The naming dictionary maps `⊓`
-  to `inf` (`Subrepresentation.coe_inf`, `toSubmodule_inf`). Mathlib spells inflation only inside
-  camelCase compounds (`infNatTrans`, `HInfRes`, `H1InfRes`), and CFT_clean writes `infl`,
-  `inflation`, `inflationMap`. This repo uses `inf` for inflation in six names (`inv_inf`,
-  `layerInv_inf`, `SeparableClosure.layerCohH2UnitsIso_inf`, `inv_res_of_inf_eq`,
-  `inv_eq_invUnramified_of_inf_eq`, `range_inf_unramifiedOfDegree_eq`) and for `⊓` in four
+  application: the application case hides it. Give every cell a control that passes at the root
+  without `open`. Two traps (the reviewer's own first probes fell into both): `simp [frobenius]`
+  leaves `frobenius R p x = x ^ p` at the structure literal
+  (`{ toMonoidHom := powMonoidHom p, … } x = x ^ p`), so its control needs a closing `rfl`; and a
+  goal written with the bare name inside the namespace is ill-formed before `simp` runs, so state
+  it with `_root_.frobenius` to test the `simp` argument. Upstream, such a name takes the root
+  lemma's short name away from every file that works in the namespace: `protected` is the
+  cheapest remedy, a rename the other (`UPSTREAM.md` N1, N2, N12).
+- **`inf` means `⊓` in a Mathlib lemma name (lcft-u30 review; counts re-measured at revision 1).**
+  The naming dictionary maps `⊓` to `inf`. At the pin, 1167 Mathlib declaration headers in 389
+  files have `inf` as a snake_case name word (`UPSTREAM.md` §1 records the header regex), among
+  them `Subrepresentation.coe_inf` and `toSubmodule_inf`, and none is in the two files that define
+  group-(co)homology inflation, which spell it only inside camelCase compounds (`infNatTrans`,
+  `HInfRes`, `H1InfRes`, `coinfNatTrans`). CFT_clean does use `inf` for inflation: in 35 of its 37
+  declaration names with the word (`TateCohomology.inf`, `inf_res`, `cor_comp_inf`, …; the other
+  two, `exists_openSubgroup_inf_eq_one` and `quotOfQuot_inf_corLayerSubgroup`, mean `⊓`) and in
+  the structure field `FormationModule.inf_square`, beside `inflation`, `inflationMap` and `infl`.
+  This repo follows it in six names (`inv_inf`, `layerInv_inf`,
+  `SeparableClosure.layerCohH2UnitsIso_inf`, `inv_res_of_inf_eq`, `inv_eq_invUnramified_of_inf_eq`,
+  `range_inf_unramifiedOfDegree_eq`) and uses `inf` for `⊓` in four
   (`SeparableClosure.fixedField_inf`, `artinSchreierRange_inf_poleSubgroup_succ_le`,
   `exists_galoisUnitsMap_fixedField_inf_eq`, `exists_inflationMap_inf_eq`), the last two in the
-  same file as the inflation ones. Do not mint a new name with `inf` for inflation. The existing
-  six go with the `inv`-stem decision (`UPSTREAM.md` R1), since four of them carry that stem.
+  same file as the inflation ones. So a Mathlib reader parses the six as `⊓`. Do not mint a new
+  name with `inf` for inflation (lcft-u38's targets avoid it). The existing six are `UPSTREAM.md`
+  N12 (row R11), one decision with the `inv` stem (R1), since four of them carry that stem.
 - **Run `#lint` before upstreaming; delete unused instance arguments (lcft-u31).** Mathlib CI
   runs the environment linters, and the gate does not. Run them from a plain scratch file (no
   `module` header) under `/tmp`: `import LocalClassFieldTheory`, `import Batteries.Tactic.Lint`,
@@ -16677,6 +16679,207 @@ last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37).
 
 ---
 
+### 2026-11-03 — task lcft-u30-mathlib-audit, revision 1 (re-review of `048f985`; verdict approve)
+
+*Placement.* Directly after this task's first review entry, so both lcft-u30 entries sit together
+between the lcft-u32 and lcft-u40 entries, where the worker's third merge put the first one
+(`main`'s lcft-u40 and lcft-u42 entries had been appended where it ended Part III on the branch).
+The lcft-u40 entry's *Placement* line ("On `main` it reads after lcft-u31") was written before
+either move and is left as written. `main` (local and `origin`) is `c0ffefc`, the merge base, and
+no other head is in flight (`git worktree list`: the clone and `staging` at `c0ffefc`, and this
+worktree).
+
+**Scope.** The first review (`e60061a`, request_changes) asked for three fixes and five info
+items. `origin/main...HEAD` is `c0ffefc..048f985`: `e60061a`, that review's ledger commit
+`8e88ece`, the worker's revision 1 commits (`004e891`, the fixes, measured on the `e60061a` tree;
+then re-bases and notes) and six merges of `main`, each of which moved the audited tree: `bf87991`
+(`ef5afae`), `d5249b4` (`a33fbcf`), `ff561fb` (`4a3f242`), `83a3714` (`02d66dd`), `05680ca`
+(`44e1951`) and `6266c40` (`c0ffefc`). Documentation only. `git diff --numstat c0ffefc HEAD`:
+`UPSTREAM.md` +1596, `README.md` +1, the lcft-u30 task file +357/−1, lcft-u35 +9, lcft-u36 +20,
+lcft-u37 +53, lcft-u38 +139 and lcft-u39 +129 (new), this file +200/−2. No Lean, blueprint,
+dashboard, annotation, baseline or script file differs from `main`, so the audited tree is
+`main@c0ffefc`'s, which `UPSTREAM.md` now cites throughout.
+
+**Merge verification (this file).**
+- Against `main@c0ffefc`: two of `main`'s lines are rewritten, the `45ccece` line of the audit-run
+  list (now two lines, with `e60061a` inserted) and the last line of Part II's deprecated-alias
+  bullet (extended by the first review's reconciliation sentence). The +200 are this task's five
+  blocks: the worker's merge-time note (18 lines), the audit-run line, the two Part II field notes
+  with that sentence (29), the first review's Part III entry (145) and the Part IV
+  cross-reference (6).
+- Against the first review's ledger commit `8e88ece`: of its 199 added lines, 18 are not in HEAD.
+  15 are its mirror header, which gave way to `main`'s newer sync at the first merge; 3 belong to
+  the open-items paragraph, which `main` rewrote (the audit-run list, with `e60061a` re-inserted,
+  and the retired-items order). Nothing else is lost.
+- `git merge-file -p` of each merge's parents over its merge base gives 3, 1, 2, 1, 0 and 1
+  conflicts. At `6266c40` the committed file differs from that output only in the conflict (the
+  `45ccece` line: `main` inserted `9eed5f2`, the branch `e60061a`; both kept, in the order of both
+  parents) and in the rewritten merge-time note.
+- The worker's merge-time note (marked "to be re-verified by the reviewer") checked out claim by
+  claim: only allowed files differ; the sixth merge's one-line conflict and its resolution;
+  `SUMMARY.md` reproduced byte for byte (the gate's regeneration left the tree clean); the first
+  review's header superseded, its other blocks kept; the lcft-u40 *Placement* remark. Replaced by
+  the reviewer's sync; the remark moved to *Placement* above.
+
+**Gate.** Re-run in full on `048f985` (`setsid`, about 14 minutes, with the reviewer's probes
+running beside it): `LOCAL-CFT GATE PASS`.
+- Build green, 5168 jobs; 105 `warning:` lines, 103 in `CFT/` and lake's "mathlib: repository has
+  local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ baseline 0; dashboard fresh and agreeing, `SUMMARY.md` byte-identical; aggregator OK.
+- `AXIOM SWEEP PASS — 938 project decls scanned, 0 use sorryAx`. Anchoring and naming lint OK; 0
+  own-module notices.
+- `tend-task verify tasks`: valid. The six task files this branch adds or edits parse, and no
+  `notes:` line exceeds 100 characters. `UPSTREAM.md` has no line over 100 codepoints outside
+  tables.
+
+**Independent measurements** (scratch `/tmp/u30rev2`, never committed; plain probes importing the
+root, compiled by `lean` with the lakefile options and the `LEAN_PATH` that `lake env` gives).
+- *Fix 1, P5 (§4.1 Clashes, N1, N2, R1, R2).* Four probes, one cell per example, reproduce the
+  whole matrix of §4.1.
+  - Inside `namespace LocalField`: `frobenius R p`, `inv_inf a b` and `exact inv_inf a b` fail
+    ("Application type mismatch"); `rw [inv_inf]` fails ("did not find an occurrence");
+    `simp only [inv_inf]`, `simp [inv_inf]` and, on a goal stated with `_root_.frobenius`,
+    `simp [frobenius]` make no progress; the `_root_.` forms work.
+  - Under `open LocalField`: the applications and `exact` pass, `#check inv_inf` prints
+    `LocalField.inv_inf`, `rw` fails, `simp only`/`simp [inv_inf]` make no progress, and
+    `#check @inv_inf`, `#check @frobenius`, `simp [frobenius]` and `simp only [frobenius]` are
+    "Ambiguous term".
+  - Controls at the root without `open` pass (the `simp [frobenius]` ones with a closing `rfl`).
+    In a scratch namespace with a `protected` `frobenius` and `inv_inf`, the short names mean
+    Mathlib's both inside and under `open`.
+  - 14 of the 21 content modules open `namespace LocalField`, and the tree has no
+    `open LocalField`. `ArtinSchreierCounting` L295–L298 use `surjective_frobenius` and
+    `frobenius_def`. 35 bare `frobenius` tokens in code (the generator's `strip_comments`), in 4
+    files, minus the declaration: the 34 sites of N2's `protected` option.
+- *Fix 2, `inf` (§4.1 Words, N8, N12, R11, lcft-u38).* The reviewer's own header scan (§1's keyword
+  and modifier lists, plus `public`; a hit is a name with the word `inf` after splitting at `.`
+  and `_`):
+  - Mathlib 1167 headers in 389 files (1137 in 388 without `alias`, `opaque`,
+    `irreducible_def`); none in `GroupCohomology/Functoriality.lean` or
+    `GroupHomology/Functoriality.lean`; in `RepresentationTheory/` exactly
+    `Subrepresentation.coe_inf` (L88) and `toSubmodule_inf` (L95).
+  - CFT_clean 37: 35 mean inflation (`layerIndex_dvd_inf` included: its docstring calls it the
+    inclusion of the inflation square), 2 mean `⊓` (the private `exists_openSubgroup_inf_eq_one`
+    and `quotOfQuot_inf_corLayerSubgroup`). The field `FormationModule.inf_square` is used as
+    `fm.inf_square`.
+  - The project's 10: 6 inflation and 4 `⊓`, as N12 lists them. N12's users 2/1/1/3/2/1, refs
+    4/2/2/7/5/2, one `\lean{}` entry each. `inv_inf` and `inv_res` have the same left-side head
+    (`inv` of a `galoisUnitsMap` image), so naming the map cannot rename `inv_inf`, as stated.
+  - N7/N8's targets: in both lemmas `hM` is the first explicit argument (the section's `K`, `L`,
+    `M`, `N` are implicit), so after lcft-u38's renames dot notation `hM.…_of_finrank_eq` reaches
+    them. Neither target name exists yet, in the tree or at the Mathlib pin.
+- *Fix 3, §3.5.* The reviewer's own label scan (every comment and docstring; `thm:`, `def:`,
+  `rem:`, `chap:` and similar prefixes):
+  - module docstrings, 40 labels: the 21 `Blueprint …` lines (node labels in 5 of them), the 10
+    labels of the three `## Main declarations` lists (`Foundations/Basic.lean` L34–L38,
+    `Foundations/Layers.lean` L29–L32, `Unramified/Basic.lean` L28–L31) and
+    `InvariantMap/Order.lean` L26;
+  - declaration docstrings, 2 labels: `InvariantMap/Basic.lean` L838 (docstring L836–L838) and
+    `Reciprocity.lean` L485; the word "node" once, `Reciprocity.lean` L281;
+  - one `--` comment, `Foundations/Layers.lean` L87; and 380 `-- blueprint:` lines.
+  - "CFT_clean" appears 11 times in module docstrings (7 content modules, 4 in the root) and in
+    19 declaration docstrings. No docstring has a task id or a ledger reference.
+- *Info items (a)–(e)*: all in (§2.5's two exceptions for group (b) and its 6 private helpers;
+  N9/N10's namespace step; §4.1's `H1IsoOfIsTrivial`, L1018; §2.5's path regexes; N7/N8). The
+  path count on HEAD before this commit: 493 + 111 = 604, and 651 by the broad regex.
+- *The re-base to `main@c0ffefc`.*
+  - Split: the first review's `split.lean`/`classify.py`, re-run (74 s). 938 constants = 448
+    declarations + 490 auto-declarations; (a) 330 · (b) 49 · (c) 69; 186 (a) mention
+    `IsNonarchimedeanLocalField` and 144 do not; 47 (b) + 58 (c) use CFT_clean directly; 27
+    Mathlib-only statements (6 + 21). All 21 rows of §2.2 agree, as do the class of each of the 448
+    declarations in §2.3 and the names of §2.4. External roots: `Init`, `Mathlib`, `Batteries`.
+    Six CFT-free import closures (129 declarations); at most 3 importers per module.
+  - §2.3's entries: 43 (a) declarations under a numbered entry (M2 1, M3 1, M4 2, M5 1, M6 5, M7 1,
+    M8 2, M9 1, M10 1, M11 22, M12 1, M15 1, M16 3, M17 1) and 287 *No entry yet*. Spot-checked
+    against the *Retires here* bullets: M4 names both of its declarations, M6 its five, M10 keeps
+    `ker_le_range_powMonoidHom`, M11 shrinks `ArtinSchreier` to its 2 (b) declarations.
+  - Move list: 51 targets, 448 = 326 + 40 + 82; every *Destination* line sums to its module's row.
+  - Kinds 362 / 82 / 4. Universes: 76 polymorphic and 372 monomorphic, 368 of them with a `Type`
+    binder; 108 forced, 250 (a) + 10 (c). R8's 250 sit in 15 modules; R7's 39 simp candidates
+    all resolve to declarations of the tree, in 13 modules.
+  - `#lint`: "Found 0 errors in 448 declarations (plus 490 automatically generated ones)". With
+    `docBlameThm explicitVarsOfIff`: 32 = 4 + 28, the names of §8, 21 of them a field or `p`.
+  - Text: 38 `_root_` at §5.3's lines (9 runs of 31 declarations, 7 singles); 13 root-level; 74
+    `variable`, 3 `include`, 65 `omit` (`InvariantMap/Order.lean`'s 35 at lcft-u39's lines);
+    25 + 15 `open`; 75 `noncomputable` in 17 files, no `noncomputable section`; 1 `@[simp]`; 18
+    instances; 435 `\lean{}` names, 370 of them project declarations.
+  - §7.3's lengths by the stated rule (the reviewer's own implementation): the same top ten, 29
+    declarations above 50 lines, median 8.
+  - Users (split probe): N1 20, N2 22, N3–N6 1 each, N7 1, N8 2, N9 1, N10 1;
+    `coe_smul_integer` 1, `Rep.ofAlgebraAutAddEquiv` 3,
+    `Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm` 1.
+  - Mathlib at the pin: `Rep/Basic.lean` L364 and L387; `integralClosure.coe_smul` L278
+    (`@[simp]`; its instance L268); `𝒪[R]` L88; `Valuation.integer.v_irreducible_lt_one` L295;
+    `@[simp] AlgEquiv.smul_def`; the root `inhomogeneousCochains` block L77–L109, `d_def` L134 and
+    `d_comp_d` L139 inside `namespace groupCohomology` (L111–L178).
+  - Task files: lcft-u37's `Galois.lean` L37–L59 and L63 and its `Filtration.lean` block (the two
+    N9/N10 lemmas open it, L55); lcft-u38's L53 and L262; lcft-u39's sections L51–L522 and
+    L282–L520, `variable` lines L47–L49, L75 and L156, and its 35 `omit` lines.
+
+**Info, not required** (carried from the first version; neither changes a class, a proposal or a
+task scope):
+- (a) §5.3, "Mathlib has 3314 `_root_.`-prefixed declarations in 1039 files (same regex as
+  lcft-u0's)". No file records that regex (neither §1 nor lcft-u0's notes), and the reviewer's
+  variants give 2989–3594 declarations in 976–1088 files, by keyword set and modifier handling.
+  The conclusion (the prefix is idiomatic) holds for every variant. The next edit of §5.3 should
+  state the regex or write "about 3300".
+- (b) N2's "lean 2". `content.tex` has one `\lean{}` entry for `LocalField.frobenius` (L712) and
+  one `\texttt{}` mention in the prose of the conventions list (L105); the legend of §4.3 counts
+  `\lean{}` entries. A rename updates both.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS (n/a). No Lean or blueprint change. lcft-u38 still allows the two
+  renames only (new targets, statements pinned) and lcft-u39 only `variable`, `section` and
+  `omit` lines, each with a before/after probe.
+- Stack, copying, genuineness: PASS (n/a; nothing stated or proved).
+- Quality of the audit and the task files: PASS. Fixes 1–3 and info items (a)–(e) are in, and
+  every figure the reviewer re-took on `048f985` reproduces, apart from the two info items above.
+- Task protocol: PASS. Only `UPSTREAM.md`, `README.md` and task files changed outside merges;
+  this file only by the merge resolutions and the merge-time note marked for re-verification.
+  `status: complete` is right.
+- Debt ledger: updated and committed (below).
+
+**R and O items.** Not decided at this review either; no task is filed. With P5 corrected the
+evidence is complete: "keep" is out for `LocalField.inv_inf` (R1, R11) and `LocalField.frobenius`
+(R2). `protected` is the cheapest remedy for both and renames nothing (R2: 34 code sites written
+`LocalField.frobenius`; `inv_inf`: its 2 code uses). R1 and R11 are one decision: renaming either
+stem resolves the clash, and four of the five N12 names carry the `inv` stem.
+
+**Ledger curation in this commit.**
+- The mirror header (the worker's merge-time note re-verified; both paragraphs replaced by the
+  reviewer's sync) and the audit-run list (`048f985`).
+- Part II, the first review's two naming field notes, corrected where the worker measured them
+  wrong ("where every module of this repo works": 14 of 21; "CFT_clean writes `infl`,
+  `inflation`, `inflationMap`": CFT_clean uses `inf` for inflation in 35 of its 37 such names);
+  the P5 matrix completed (`exact`, plain `#check`, `simp [inv_inf]`, `simp only [frobenius]`,
+  `protected`), the two control traps added, and the six names pointed at N12 and R11.
+- Part IV, the cross-reference re-based on `c0ffefc` (43 of 330; 287 without an entry), and the
+  Status of the lcft-u33 follow-up *drop the dead `isGalois_fixedField` haves*, which named
+  lcft-u30 as a possible owner: the audit closed without it (its deliverable is conventions, no
+  Lean), so it is unowned until a Track C task is filed, and lcft-u44's step 4 should say so.
+
+**For the next merge.** `main` is an ancestor of HEAD, so the merge is a fast-forward. No other
+head is in flight.
+
+**Lessons.**
+- *Re-measure the reviewer's own field notes like any other claim.* The worker found two errors in
+  the first review's Part II bullets: "where every module works" (14 of 21) and a CFT_clean
+  spelling claim that a 37-name scan refutes. Each was a one-command check (`grep -L` over the
+  modules; a header scan of `CFT/`). Write the count, not the impression.
+- *Give every probe cell a control that passes.* The reviewer's first P5 controls failed for
+  reasons unrelated to the clash: a `simp [frobenius]` that needs a closing `rfl`, and a goal that
+  does not elaborate inside the namespace. The worker's probes avoided both (Part II).
+- *An irreproducible count is a provenance gap.* A grep count over Mathlib moves by more than 10%
+  with the keyword set and the modifier handling; record the regex with the figure (the audit's
+  own rule, *Measure, don't guess*).
+
+**Debt added:** none. **Removed:** none. **Net delta vs `main@c0ffefc`:** strict 0 → 0, soft 6 → 6;
+keys 5 → 5. Unscanned: unchanged (the three lcft-u15 `_root_` declarations, now classified by the
+audit). **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
+---
+
 ### 2026-11-02 — task lcft-u40-proposals-valuation (review of `e608af5`; verdict request_changes)
 
 *Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u11,
@@ -17157,11 +17360,15 @@ root-cause fixes behind our hardest `removable:false` annotations (§I.6): a red
 missing nine-lemma, a degree-general API — a change that removes a *class* of our flags and helps
 other Mathlib users, not a PR of one of our theorems.*
 
-*Cross-reference (lcft-u30 review, `e60061a`).* `UPSTREAM.md` §2.3 lists, module by module, the
-Mathlib-only declarations that each numbered entry below names. That is 44 of the 317 (a)
-declarations, counting M13, M15 and M16, the numbers lcft-u0 pre-assigned to lcft-u41 and
-lcft-u40. The other 273 are named by no entry yet; they are the input for lcft-u44, which numbers
-new entries from M18. Keep the entry numbers stable: the audit cites them.
+*Cross-reference (lcft-u30 review, `e60061a`; re-based at the revision 1 re-review, `048f985`, on
+`main@c0ffefc`).* `UPSTREAM.md` §2.3 lists, module by module, the Mathlib-only declarations that
+each numbered entry below names. With M1–M17 written, that is 43 of the 330 (a) declarations (44
+of 317 at `cd61bea`, when M13, M15 and M16 were numbers lcft-u0 had pre-assigned to lcft-u41 and
+lcft-u40). The other 287 are named by no numbered entry; they are the input for lcft-u44, which
+numbers new entries from M18. Eight of them are already written up in the unnumbered candidates of
+the lcft-u12 and lcft-u15 reviews, and two that an entry names but keeps here (M6's
+`IsLocalRing.isUnit_natCast_mul_pow_sub_one`, M10's `IsGalois.ker_le_range_powMonoidHom`) count as
+no entry. Keep the entry numbers stable: the audit cites them.
 
 ### M1 — a `RankOne` instance for `Valued.v`: the normed structure of a local field *(proposed; lcft-11)*
 
@@ -17919,7 +18126,11 @@ Mathlib-only but category theory, for lcft-u30's list.
 - **Retires here.** Up to 17 dead lines. It may also buy heartbeat headroom for
   `exists_galoisUnitsMap_fixedField_inf_eq` (163,094 of 200,000 after lcft-u33).
 - **Status.** Not filed. lcft-u30 (the Mathlib audit) or a Track C sibling of lcft-u33 is the
-  natural owner.
+  natural owner. *Update (lcft-u30 revision 1 re-review, `048f985`):* lcft-u30 closed without
+  taking it (its deliverable is the conventions audit, and it changes no Lean), so the owner is a
+  Track C sibling of lcft-u33, still to be filed; it would edit `InvariantMap/Basic.lean` and
+  `Reciprocity.lean`, and must re-measure the sites first. Until then lcft-u44's step 4 should
+  list it as unowned.
 
 ### M7 — `Polynomial.separable_X_pow_sub_X_of_isUnit` *(proposed; lcft-23)*
 
