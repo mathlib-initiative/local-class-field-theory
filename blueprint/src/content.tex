@@ -1049,7 +1049,7 @@ Both maps are $G$-equivariant along $G\to\Gal(\ell/k)$, as $\sigma(\pi)=\pi$.
 
 \begin{theorem}[Vanishing for complete filtrations]
 \label{thm:complete-filtration}
-\lean{groupCohomology.isZero_of_isComplete_filtration, Subrepresentation.subquotient, Subrepresentation.subquotientRep, groupCohomology.d_comp_linearMap, groupCohomology.d_mem_of_forall_mem, groupCohomology.isZero_groupCohomology_succ_iff, groupCohomology.exists_sub_d_mem_of_isZero_subquotient}
+\lean{groupCohomology.isZero_of_isComplete_filtration, Subrepresentation.subquotient, Subrepresentation.subquotientRep, inhomogeneousCochains.d_comp_linearMap, inhomogeneousCochains.d_mem_of_forall_mem, groupCohomology.isZero_groupCohomology_succ_iff, groupCohomology.exists_sub_d_mem_of_isZero_subquotient}
 \leanok
 For a finite group $G$, a $G$-module $M$ with a decreasing filtration
 $M = M^0\supseteq M^1\supseteq\cdots$ by $G$-submodules such that $M\to\varprojlim_i M/M^i$ is
@@ -1068,8 +1068,8 @@ $H^{m+1}$ to ``every inhomogeneous cocycle is a coboundary''; the one-step lemma
 \texttt{groupCohomology.exists\_sub\_d\_mem\_of\_isZero\_subquotient} pushes a cocycle valued in
 $M^i$ to one valued in $M^{i+1}$ (project to $M^i/M^{i+1}$, use $H^{m+1}=0$ there, lift the
 cochain); the partial sums of the $c_i$ are Cauchy for the filtration, so converge pointwise, and
-$f-\partial c$ lies in every $M^j$ (\texttt{groupCohomology.d\_mem\_of\_forall\_mem}), hence is $0$
-by separatedness.
+$f-\partial c$ lies in every $M^j$ (\texttt{inhomogeneousCochains.d\_mem\_of\_forall\_mem}), hence
+is $0$ by separatedness.
 \end{proof}
 
 \begin{theorem}[Units are cohomologically trivial]

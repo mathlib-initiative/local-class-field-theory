@@ -34,7 +34,9 @@ subgroup `H` and every `q ∈ ℤ`.
 
 open CategoryTheory IntermediateField
 
-namespace Rep.FiniteCyclicGroup
+namespace Rep
+
+namespace FiniteCyclicGroup
 
 universe u
 
@@ -56,15 +58,17 @@ theorem subCompNormHom_f_apply (x : A) : (subCompNormHom A g).f x = A.ρ g x - x
 the norm map. -/
 theorem subCompNormHom_g_apply (x : A) : (subCompNormHom A g).g x = A.ρ.norm x := rfl
 
-end Rep.FiniteCyclicGroup
+end FiniteCyclicGroup
 
 /-- The action on `Rep.ofMulDistribMulAction M G`, read through `Rep.toAdditive`:
 `g • ofMul a = ofMul (g • a)`. -/
-theorem Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm {M G : Type*} [Monoid M] [CommGroup G]
+theorem ofMulDistribMulAction_ρ_apply_toAdditive_symm {M G : Type*} [Monoid M] [CommGroup G]
     [MulDistribMulAction M G] (g : M) (a : G) :
     (ofMulDistribMulAction M G).ρ g (toAdditive.symm (.ofMul a)) =
       toAdditive.symm (.ofMul (g • a)) :=
   rfl
+
+end Rep
 
 /-- For an extension of finite fields `ℓ / k`, the Galois module `ℓˣ` is Tate-trivial:
 `Ĥ^q(H, ℓˣ) = 0` for every subgroup `H ≤ Gal(ℓ/k)` and every `q ∈ ℤ`. -/

@@ -36,6 +36,118 @@ Frobenius element (Mathlib's `arithFrobAt`) then generates `Gal(L/K)`.
 open ValuativeRel Module Polynomial
 open scoped Pointwise
 
+/-- Congruence modulo `I ^ n • ⊤` in `R` is congruence modulo the ideal `I ^ n`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem Ideal.smodEq_pow_smul_top_iff {R : Type*} [CommRing R] (I : Ideal R)
+    (n : ℕ) (x y : R) :
+    x ≡ y [SMOD (I ^ n • ⊤ : Submodule R R)] ↔ x - y ∈ I ^ n := by
+  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
+
+namespace IsLocalRing
+
+/-- In a local ring, a unit plus an element of the maximal ideal is a unit. -/
+-- blueprint: thm:unramified-splitting-field
+theorem isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R]
+    [IsLocalRing R] {u m : R} (hu : IsUnit u) (hm : m ∈ maximalIdeal R) : IsUnit (u + m) := by
+  by_contra hc
+  have := sub_mem ((mem_maximalIdeal _).mpr hc) hm
+  rw [add_sub_cancel_right] at this
+  exact (mem_maximalIdeal _).mp this hu
+
+/-- If `N ∈ 𝔪`, then `N x ^ (N - 1) - 1` (the derivative of `X ^ N - X` at `x`) is a unit. -/
+-- blueprint: thm:unramified-splitting-field
+theorem isUnit_natCast_mul_pow_sub_one {R : Type*} [CommRing R]
+    [IsLocalRing R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) (x : R) :
+    IsUnit ((N : R) * x ^ (N - 1) - 1) := by
+  rw [sub_eq_neg_add]
+  exact isUnit_add_of_mem_maximalIdeal isUnit_one.neg (Ideal.mul_mem_right _ _ hN)
+
+/-- If `N ∈ 𝔪`, two roots of `X ^ N - X` in a local domain which are congruent modulo `𝔪` are
+equal: the roots of `X ^ N - X` are simple modulo `𝔪`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem eq_of_pow_eq_self_of_sub_mem {R : Type*} [CommRing R]
+    [IsLocalRing R] [IsDomain R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) {r s : R}
+    (hr : r ^ N = r) (hs : s ^ N = s) (h : r - s ∈ maximalIdeal R) : r = s := by
+  obtain ⟨k, hk⟩ := (X ^ N - X : R[X]).binomExpansion s (r - s)
+  simp only [add_sub_cancel, eval_sub, eval_pow, eval_X, hr, hs, sub_self, derivative_sub,
+    derivative_X_pow, derivative_X, eval_mul, eval_C, eval_one, zero_add] at hk
+  have hmul : ((N : R) * s ^ (N - 1) - 1 + k * (r - s)) * (r - s) = 0 := by
+    linear_combination -hk
+  rcases mul_eq_zero.mp hmul with h0 | h0
+  · exact absurd h0 (isUnit_add_of_mem_maximalIdeal (isUnit_natCast_mul_pow_sub_one hN s)
+      (Ideal.mul_mem_left _ k h)).ne_zero
+  · exact sub_eq_zero.mp h0
+
+/-- If `N ∈ 𝔪` and `x ≡ y (mod 𝔪 ^ j)` with `j ≥ 1`, then `x ^ N ≡ y ^ N (mod 𝔪 ^ (j + 1))`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem pow_sub_pow_mem_pow_succ {R : Type*} [CommRing R] [IsLocalRing R] {N : ℕ}
+    (hN : (N : R) ∈ maximalIdeal R) {x y : R} {j : ℕ} (hj : 1 ≤ j)
+    (h : x - y ∈ maximalIdeal R ^ j) : x ^ N - y ^ N ∈ maximalIdeal R ^ (j + 1) := by
+  have hxy : x - y ∈ maximalIdeal R := Ideal.pow_le_self (by omega) h
+  have hr : residue R x = residue R y := by
+    rwa [← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
+  have hS : (∑ i ∈ Finset.range N, x ^ i * y ^ (N - 1 - i)) ∈ maximalIdeal R := by
+    rw [← residue_eq_zero_iff, map_sum]
+    calc ∑ i ∈ Finset.range N, residue R (x ^ i * y ^ (N - 1 - i))
+        = ∑ i ∈ Finset.range N, residue R y ^ (N - 1) :=
+          Finset.sum_congr rfl fun i hi => by
+            rw [map_mul, map_pow, map_pow, hr, ← pow_add]
+            congr 1
+            have := Finset.mem_range.mp hi
+            omega
+      _ = residue R (N : R) * residue R y ^ (N - 1) := by simp
+      _ = 0 := by rw [(residue_eq_zero_iff _).mpr hN, zero_mul]
+  rw [← geom_sum₂_mul, pow_succ, mul_comm (∑ i ∈ _, _)]
+  exact Ideal.mul_mem_mul h hS
+
+/-- Teichmüller lifts (Hensel's lemma for `X ^ N - X`): in an `𝔪`-adically complete local ring
+with `N ∈ 𝔪`, every `a` with `a ^ N ≡ a (mod 𝔪)` is congruent modulo `𝔪` to a root of
+`X ^ N - X`, namely `lim a ^ (N ^ k)`. -/
+-- blueprint: thm:unramified-splitting-field
+theorem exists_pow_eq_self_sub_mem_of_isAdicComplete {R : Type*}
+    [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R] {N : ℕ}
+    (hN : (N : R) ∈ maximalIdeal R) (a : R)
+    (ha : a ^ N - a ∈ maximalIdeal R) : ∃ x : R, x ^ N = x ∧ x - a ∈ maximalIdeal R := by
+  set f : ℕ → R := fun k => a ^ (N ^ k)
+  have hf : ∀ k, f (k + 1) - f k ∈ maximalIdeal R ^ (k + 1) := by
+    intro k
+    induction k with
+    | zero => simpa [f] using ha
+    | succ k ih =>
+      have := pow_sub_pow_mem_pow_succ hN (by omega) ih
+      simpa [f, ← pow_mul, pow_succ] using this
+  have hf' : ∀ m n, m ≤ n → f n - f m ∈ maximalIdeal R ^ m := by
+    intro m n hmn
+    induction n, hmn using Nat.le_induction with
+    | base => simp
+    | succ n hmn ih =>
+      rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]
+      exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih
+  obtain ⟨x, hx⟩ := IsPrecomplete.prec' (I := maximalIdeal R) f fun {m n} hmn => by
+    rw [Ideal.smodEq_pow_smul_top_iff, ← neg_sub]
+    exact neg_mem (hf' m n hmn)
+  simp only [Ideal.smodEq_pow_smul_top_iff] at hx
+  refine ⟨x, ?_, ?_⟩
+  · rw [← sub_eq_zero]
+    refine IsHausdorff.haus' (I := maximalIdeal R) _ fun n => ?_
+    rw [Ideal.smodEq_pow_smul_top_iff, sub_zero]
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    -- `x ^ N ≡ f n ^ N = f (n + 1) ≡ x`
+    have h1 := pow_sub_pow_mem_pow_succ hN hn (by rw [← neg_sub]; exact neg_mem (hx n))
+    have h2 := hx (n + 1)
+    have h3 : x ^ N - x = (x ^ N - f n ^ N) + (f (n + 1) - x) := by
+      simp only [f, pow_succ, pow_mul]
+      ring
+    rw [h3]
+    exact add_mem (Ideal.pow_le_pow_right (by omega) h1) (Ideal.pow_le_pow_right (by omega) h2)
+  · have h1 := hx 1
+    have h3 : x - a = -(f 1 - x) + (a ^ N - a) := by simp [f]
+    rw [h3, pow_one] at *
+    exact add_mem (neg_mem h1) ha
+
+end IsLocalRing
+
 namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -113,119 +225,6 @@ noncomputable def frobenius [IsGalois K L] : Gal(L/K) :=
 -- blueprint: def:frobenius
 theorem isArithFrobAt_frobenius [IsGalois K L] : IsArithFrobAt 𝒪[K] (frobenius K L) 𝓂[L] :=
   IsArithFrobAt.arithFrobAt 𝒪[K] Gal(L/K) 𝓂[L]
-
-open IsLocalRing in
-/-- In a local ring, a unit plus an element of the maximal ideal is a unit. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.IsLocalRing.isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R]
-    [IsLocalRing R] {u m : R} (hu : IsUnit u) (hm : m ∈ maximalIdeal R) : IsUnit (u + m) := by
-  by_contra hc
-  have := sub_mem ((mem_maximalIdeal _).mpr hc) hm
-  rw [add_sub_cancel_right] at this
-  exact (mem_maximalIdeal _).mp this hu
-
-open IsLocalRing in
-/-- If `N ∈ 𝔪`, then `N x ^ (N - 1) - 1` (the derivative of `X ^ N - X` at `x`) is a unit. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.IsLocalRing.isUnit_natCast_mul_pow_sub_one {R : Type*} [CommRing R]
-    [IsLocalRing R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) (x : R) :
-    IsUnit ((N : R) * x ^ (N - 1) - 1) := by
-  rw [sub_eq_neg_add]
-  exact isUnit_add_of_mem_maximalIdeal isUnit_one.neg (Ideal.mul_mem_right _ _ hN)
-
-open IsLocalRing in
-/-- If `N ∈ 𝔪`, two roots of `X ^ N - X` in a local domain which are congruent modulo `𝔪` are
-equal: the roots of `X ^ N - X` are simple modulo `𝔪`. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.IsLocalRing.eq_of_pow_eq_self_of_sub_mem {R : Type*} [CommRing R]
-    [IsLocalRing R] [IsDomain R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) {r s : R}
-    (hr : r ^ N = r) (hs : s ^ N = s) (h : r - s ∈ maximalIdeal R) : r = s := by
-  obtain ⟨k, hk⟩ := (X ^ N - X : R[X]).binomExpansion s (r - s)
-  simp only [add_sub_cancel, eval_sub, eval_pow, eval_X, hr, hs, sub_self, derivative_sub,
-    derivative_X_pow, derivative_X, eval_mul, eval_C, eval_one, zero_add] at hk
-  have hmul : ((N : R) * s ^ (N - 1) - 1 + k * (r - s)) * (r - s) = 0 := by
-    linear_combination -hk
-  rcases mul_eq_zero.mp hmul with h0 | h0
-  · exact absurd h0 (isUnit_add_of_mem_maximalIdeal (isUnit_natCast_mul_pow_sub_one hN s)
-      (Ideal.mul_mem_left _ k h)).ne_zero
-  · exact sub_eq_zero.mp h0
-
-open IsLocalRing in
-/-- If `N ∈ 𝔪` and `x ≡ y (mod 𝔪 ^ j)` with `j ≥ 1`, then `x ^ N ≡ y ^ N (mod 𝔪 ^ (j + 1))`. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.IsLocalRing.pow_sub_pow_mem_pow_succ {R : Type*} [CommRing R] [IsLocalRing R] {N : ℕ}
-    (hN : (N : R) ∈ maximalIdeal R) {x y : R} {j : ℕ} (hj : 1 ≤ j)
-    (h : x - y ∈ maximalIdeal R ^ j) : x ^ N - y ^ N ∈ maximalIdeal R ^ (j + 1) := by
-  have hxy : x - y ∈ maximalIdeal R := Ideal.pow_le_self (by omega) h
-  have hr : residue R x = residue R y := by
-    rwa [← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
-  have hS : (∑ i ∈ Finset.range N, x ^ i * y ^ (N - 1 - i)) ∈ maximalIdeal R := by
-    rw [← residue_eq_zero_iff, map_sum]
-    calc ∑ i ∈ Finset.range N, residue R (x ^ i * y ^ (N - 1 - i))
-        = ∑ i ∈ Finset.range N, residue R y ^ (N - 1) :=
-          Finset.sum_congr rfl fun i hi => by
-            rw [map_mul, map_pow, map_pow, hr, ← pow_add]
-            congr 1
-            have := Finset.mem_range.mp hi
-            omega
-      _ = residue R (N : R) * residue R y ^ (N - 1) := by simp
-      _ = 0 := by rw [(residue_eq_zero_iff _).mpr hN, zero_mul]
-  rw [← geom_sum₂_mul, pow_succ, mul_comm (∑ i ∈ _, _)]
-  exact Ideal.mul_mem_mul h hS
-
-/-- Congruence modulo `I ^ n • ⊤` in `R` is congruence modulo the ideal `I ^ n`. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.Ideal.smodEq_pow_smul_top_iff {R : Type*} [CommRing R] (I : Ideal R)
-    (n : ℕ) (x y : R) :
-    x ≡ y [SMOD (I ^ n • ⊤ : Submodule R R)] ↔ x - y ∈ I ^ n := by
-  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
-
-open IsLocalRing in
-/-- Teichmüller lifts (Hensel's lemma for `X ^ N - X`): in an `𝔪`-adically complete local ring
-with `N ∈ 𝔪`, every `a` with `a ^ N ≡ a (mod 𝔪)` is congruent modulo `𝔪` to a root of
-`X ^ N - X`, namely `lim a ^ (N ^ k)`. -/
--- blueprint: thm:unramified-splitting-field
-theorem _root_.IsLocalRing.exists_pow_eq_self_sub_mem_of_isAdicComplete {R : Type*}
-    [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R] {N : ℕ}
-    (hN : (N : R) ∈ maximalIdeal R) (a : R)
-    (ha : a ^ N - a ∈ maximalIdeal R) : ∃ x : R, x ^ N = x ∧ x - a ∈ maximalIdeal R := by
-  set f : ℕ → R := fun k => a ^ (N ^ k)
-  have hf : ∀ k, f (k + 1) - f k ∈ maximalIdeal R ^ (k + 1) := by
-    intro k
-    induction k with
-    | zero => simpa [f] using ha
-    | succ k ih =>
-      have := pow_sub_pow_mem_pow_succ hN (by omega) ih
-      simpa [f, ← pow_mul, pow_succ] using this
-  have hf' : ∀ m n, m ≤ n → f n - f m ∈ maximalIdeal R ^ m := by
-    intro m n hmn
-    induction n, hmn using Nat.le_induction with
-    | base => simp
-    | succ n hmn ih =>
-      rw [← sub_add_sub_cancel (f (n + 1)) (f n) (f m)]
-      exact add_mem (Ideal.pow_le_pow_right (by omega) (hf n)) ih
-  obtain ⟨x, hx⟩ := IsPrecomplete.prec' (I := maximalIdeal R) f fun {m n} hmn => by
-    rw [Ideal.smodEq_pow_smul_top_iff, ← neg_sub]
-    exact neg_mem (hf' m n hmn)
-  simp only [Ideal.smodEq_pow_smul_top_iff] at hx
-  refine ⟨x, ?_, ?_⟩
-  · rw [← sub_eq_zero]
-    refine IsHausdorff.haus' (I := maximalIdeal R) _ fun n => ?_
-    rw [Ideal.smodEq_pow_smul_top_iff, sub_zero]
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
-    -- `x ^ N ≡ f n ^ N = f (n + 1) ≡ x`
-    have h1 := pow_sub_pow_mem_pow_succ hN hn (by rw [← neg_sub]; exact neg_mem (hx n))
-    have h2 := hx (n + 1)
-    have h3 : x ^ N - x = (x ^ N - f n ^ N) + (f (n + 1) - x) := by
-      simp only [f, pow_succ, pow_mul]
-      ring
-    rw [h3]
-    exact add_mem (Ideal.pow_le_pow_right (by omega) h1) (Ideal.pow_le_pow_right (by omega) h2)
-  · have h1 := hx 1
-    have h3 : x - a = -(f 1 - x) + (a ^ N - a) := by simp [f]
-    rw [h3, pow_one] at *
-    exact add_mem (neg_mem h1) ha
 
 open IsLocalRing in
 /-- `q = #𝓀[K]` lies in `𝓂[L]`: the residue fields have characteristic dividing `q`. -/

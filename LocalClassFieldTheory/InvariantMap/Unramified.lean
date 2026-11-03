@@ -23,6 +23,105 @@ Frobenius `Frob_{L/K}`. Its values are CFT_clean's cyclic targets
 
 open CategoryTheory ValuativeRel Module ClassFieldTheory
 
+namespace groupCohomology
+
+/-- For `f : G' →* G` and a short complex `X` of `G`-modules, the cochain maps
+`C^•(G, Xᵢ) → C^•(G', f^* Xᵢ)` induced by `f` assemble into a morphism of short complexes of
+cochain complexes. -/
+-- blueprint: thm:inv-unramified-map
+noncomputable def cochainsMapShortComplexHom {G G' : Type} [Group G]
+    [Group G'] (f : G' →* G) (X : ShortComplex (Rep ℤ G)) :
+    X.map (groupCohomology.cochainsFunctor ℤ G) ⟶
+      (X.map (Rep.resFunctor f)).map (groupCohomology.cochainsFunctor ℤ G') where
+  τ₁ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₁))
+  τ₂ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₂))
+  τ₃ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₃))
+  comm₁₂ := by
+    ext n : 1
+    apply ModuleCat.hom_ext
+    ext x
+    rfl
+  comm₂₃ := by
+    ext n : 1
+    apply ModuleCat.hom_ext
+    ext x
+    rfl
+
+/-- The map on cohomology induced by a group homomorphism `f : G' →* G` commutes with the
+connecting maps of a short exact sequence of `G`-modules and of its pullback along `f`. -/
+-- blueprint: thm:inv-unramified-map
+theorem map_comp_δ {G G' : Type} [Group G] [Group G']
+    {X : ShortComplex (Rep ℤ G)} (hX : X.ShortExact) (f : G' →* G) (i j : ℕ) (hij : i + 1 = j) :
+    groupCohomology.map f (𝟙 (Rep.res f X.X₃)) i ≫
+        groupCohomology.δ ((Rep.shortExact_res f).2 hX) i j hij =
+      groupCohomology.δ hX i j hij ≫ groupCohomology.map f (𝟙 (Rep.res f X.X₁)) j :=
+  (HomologicalComplex.HomologySequence.δ_naturality
+    (groupCohomology.cochainsMapShortComplexHom f X)
+    (groupCohomology.map_cochainsFunctor_shortExact hX)
+    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res f).2 hX))
+      i j hij).symm
+
+/-- Naturality of `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)` in the group: for `f : G' →* G`, the map
+`H²(G, ℤ) → H²(G', ℤ)` induced by `f` corresponds to precomposition with `f`. -/
+-- blueprint: thm:inv-unramified-map
+theorem H2TrivialIntAddEquiv_map {G G' : Type} [Group G] [Finite G]
+    [Group G'] [Finite G'] (f : G' →* G) (x : groupCohomology (Rep.trivial ℤ G ℤ) 2) :
+    groupCohomology.H2TrivialIntAddEquiv G'
+        ((groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom x) =
+      (groupCohomology.H2TrivialIntAddEquiv G x).comp f.toAdditive := by
+  obtain ⟨y, rfl⟩ : ∃ y, (TateCohomology.hTwoZIsoHOneQModZ G).inv.hom y = x :=
+    ⟨(TateCohomology.hTwoZIsoHOneQModZ G).hom.hom x, by simp⟩
+  -- move `f` across the connecting map `δ : H¹(·, ℚ/ℤ) → H²(·, ℤ)`
+  have h := congrArg (fun φ => φ.hom y)
+    (groupCohomology.map_comp_δ (TateCohomology.qSES_shortExact G) f 1 2 rfl)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  rw [TateCohomology.hTwoZIsoHOneQModZ_inv]
+  have h' : (groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom
+      ((groupCohomology.δ (TateCohomology.qSES_shortExact G) 1 2 rfl).hom y) =
+      (groupCohomology.δ (TateCohomology.qSES_shortExact G') 1 2 rfl).hom
+        ((groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom y) := h.symm
+  rw [h']
+  -- on `H¹(·, ℚ/ℤ) = Hom(·, ℚ/ℤ)`, the map induced by `f` is precomposition with `f`
+  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (groupCohomology.H1π _)).1 inferInstance y
+  refine AddMonoidHom.ext fun g => ?_
+  have key : ∀ (H : Type) [Group H] [Finite H]
+      (z : groupCohomology (TateCohomology.QZMod (G := H)) 1) (g : Additive H),
+      groupCohomology.H2TrivialIntAddEquiv H
+          ((groupCohomology.δ (TateCohomology.qSES_shortExact H) 1 2 rfl).hom z) g =
+        QuotientAddGroup.quotientAddEquivOfEq
+          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))
+          ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom z g) := by
+    intro H _ _ z g
+    rw [← TateCohomology.hTwoZIsoHOneQModZ_inv]
+    simp only [groupCohomology.H2TrivialIntAddEquiv, TateCohomology.qSES_X₃,
+      TateCohomology.qSES_X₁, AddEquiv.trans_apply, AddEquiv.coe_mk,
+      Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
+      LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
+      Function.comp_apply, Iso.inv_hom_id_apply]
+    rfl
+  have e2 : (groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom
+      ((groupCohomology.H1π _).hom c) = (groupCohomology.H1π _).hom
+        (groupCohomology.mapCocycles₁ f (𝟙 (TateCohomology.QZMod (G := G'))) c) :=
+    congrArg (fun φ => φ.hom c) (groupCohomology.H1π_comp_map
+      (A := TateCohomology.QZMod (G := G)) f (𝟙 (TateCohomology.QZMod (G := G'))))
+  have e3 : ∀ {H : Type} [Group H]
+      (c' : groupCohomology.cocycles₁ (TateCohomology.QZMod (G := H))) (g : Additive H),
+      (groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom
+        ((groupCohomology.H1π _).hom c') g = c' g.toMul := fun c' g =>
+    congrArg (fun φ => φ.hom c' g) (groupCohomology.H1π_comp_H1IsoOfIsTrivial_hom _)
+  rw [AddMonoidHom.comp_apply, key, key, e2, e3, e3]
+  rfl
+
+/-- Multiplication by `n ∈ ℤ` on a `G`-module induces multiplication by `n` on cohomology. -/
+-- blueprint: thm:inv-unramified-map
+theorem map_id_zsmul_apply {G : Type} [Group G] {A : Rep ℤ G} (n : ℤ)
+    (i : ℕ) (z : groupCohomology A i) :
+    (groupCohomology.map (MonoidHom.id G) (n • 𝟙 A) i).hom z = n • z := by
+  rw [← groupCohomology.functor_map, Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  rfl
+
+end groupCohomology
+
 namespace LocalField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
@@ -143,101 +242,6 @@ variable (M : Type) [Field M] [ValuativeRel M] [TopologicalSpace M] [IsNonarchim
 variable (N : Type) [Field N] [ValuativeRel N] [TopologicalSpace N] [IsNonarchimedeanLocalField N]
   [Algebra K N] [Algebra L N] [Algebra M N] [IsScalarTower K L N] [IsScalarTower K M N]
   [ValuativeExtension L N] [FiniteDimensional L N]
-
-/-- For `f : G' →* G` and a short complex `X` of `G`-modules, the cochain maps
-`C^•(G, Xᵢ) → C^•(G', f^* Xᵢ)` induced by `f` assemble into a morphism of short complexes of
-cochain complexes. -/
--- blueprint: thm:inv-unramified-map
-noncomputable def _root_.groupCohomology.cochainsMapShortComplexHom {G G' : Type} [Group G]
-    [Group G'] (f : G' →* G) (X : ShortComplex (Rep ℤ G)) :
-    X.map (groupCohomology.cochainsFunctor ℤ G) ⟶
-      (X.map (Rep.resFunctor f)).map (groupCohomology.cochainsFunctor ℤ G') where
-  τ₁ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₁))
-  τ₂ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₂))
-  τ₃ := groupCohomology.cochainsMap f (𝟙 (Rep.res f X.X₃))
-  comm₁₂ := by
-    ext n : 1
-    apply ModuleCat.hom_ext
-    ext x
-    rfl
-  comm₂₃ := by
-    ext n : 1
-    apply ModuleCat.hom_ext
-    ext x
-    rfl
-
-/-- The map on cohomology induced by a group homomorphism `f : G' →* G` commutes with the
-connecting maps of a short exact sequence of `G`-modules and of its pullback along `f`. -/
--- blueprint: thm:inv-unramified-map
-theorem _root_.groupCohomology.map_comp_δ {G G' : Type} [Group G] [Group G']
-    {X : ShortComplex (Rep ℤ G)} (hX : X.ShortExact) (f : G' →* G) (i j : ℕ) (hij : i + 1 = j) :
-    groupCohomology.map f (𝟙 (Rep.res f X.X₃)) i ≫
-        groupCohomology.δ ((Rep.shortExact_res f).2 hX) i j hij =
-      groupCohomology.δ hX i j hij ≫ groupCohomology.map f (𝟙 (Rep.res f X.X₁)) j :=
-  (HomologicalComplex.HomologySequence.δ_naturality
-    (groupCohomology.cochainsMapShortComplexHom f X)
-    (groupCohomology.map_cochainsFunctor_shortExact hX)
-    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res f).2 hX))
-      i j hij).symm
-
-/-- Naturality of `H²(G, ℤ) ≃+ Hom(G, ℚ/ℤ)` in the group: for `f : G' →* G`, the map
-`H²(G, ℤ) → H²(G', ℤ)` induced by `f` corresponds to precomposition with `f`. -/
--- blueprint: thm:inv-unramified-map
-theorem _root_.groupCohomology.H2TrivialIntAddEquiv_map {G G' : Type} [Group G] [Finite G]
-    [Group G'] [Finite G'] (f : G' →* G) (x : groupCohomology (Rep.trivial ℤ G ℤ) 2) :
-    groupCohomology.H2TrivialIntAddEquiv G'
-        ((groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom x) =
-      (groupCohomology.H2TrivialIntAddEquiv G x).comp f.toAdditive := by
-  obtain ⟨y, rfl⟩ : ∃ y, (TateCohomology.hTwoZIsoHOneQModZ G).inv.hom y = x :=
-    ⟨(TateCohomology.hTwoZIsoHOneQModZ G).hom.hom x, by simp⟩
-  -- move `f` across the connecting map `δ : H¹(·, ℚ/ℤ) → H²(·, ℤ)`
-  have h := congrArg (fun φ => φ.hom y)
-    (groupCohomology.map_comp_δ (TateCohomology.qSES_shortExact G) f 1 2 rfl)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-  rw [TateCohomology.hTwoZIsoHOneQModZ_inv]
-  have h' : (groupCohomology.map f (𝟙 (Rep.trivial ℤ G' ℤ)) 2).hom
-      ((groupCohomology.δ (TateCohomology.qSES_shortExact G) 1 2 rfl).hom y) =
-      (groupCohomology.δ (TateCohomology.qSES_shortExact G') 1 2 rfl).hom
-        ((groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom y) := h.symm
-  rw [h']
-  -- on `H¹(·, ℚ/ℤ) = Hom(·, ℚ/ℤ)`, the map induced by `f` is precomposition with `f`
-  obtain ⟨c, rfl⟩ := (ModuleCat.epi_iff_surjective (groupCohomology.H1π _)).1 inferInstance y
-  refine AddMonoidHom.ext fun g => ?_
-  have key : ∀ (H : Type) [Group H] [Finite H]
-      (z : groupCohomology (TateCohomology.QZMod (G := H)) 1) (g : Additive H),
-      groupCohomology.H2TrivialIntAddEquiv H
-          ((groupCohomology.δ (TateCohomology.qSES_shortExact H) 1 2 rfl).hom z) g =
-        QuotientAddGroup.quotientAddEquivOfEq
-          (Submodule.span_singleton_toAddSubgroup_eq_zmultiples (1 : ℚ))
-          ((groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom z g) := by
-    intro H _ _ z g
-    rw [← TateCohomology.hTwoZIsoHOneQModZ_inv]
-    simp only [groupCohomology.H2TrivialIntAddEquiv, TateCohomology.qSES_X₃,
-      TateCohomology.qSES_X₁, AddEquiv.trans_apply, AddEquiv.coe_mk,
-      Iso.toLinearMap_toLinearEquiv, Iso.trans_hom, ModuleCat.hom_comp, AddHom.toFun_eq_coe,
-      LinearMap.coe_toAddHom, LinearMap.coe_comp, LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk,
-      Function.comp_apply, Iso.inv_hom_id_apply]
-    rfl
-  have e2 : (groupCohomology.map f (𝟙 (TateCohomology.QZMod (G := G'))) 1).hom
-      ((groupCohomology.H1π _).hom c) = (groupCohomology.H1π _).hom
-        (groupCohomology.mapCocycles₁ f (𝟙 (TateCohomology.QZMod (G := G'))) c) :=
-    congrArg (fun φ => φ.hom c) (groupCohomology.H1π_comp_map
-      (A := TateCohomology.QZMod (G := G)) f (𝟙 (TateCohomology.QZMod (G := G'))))
-  have e3 : ∀ {H : Type} [Group H]
-      (c' : groupCohomology.cocycles₁ (TateCohomology.QZMod (G := H))) (g : Additive H),
-      (groupCohomology.H1IsoOfIsTrivial TateCohomology.QZMod).hom.hom
-        ((groupCohomology.H1π _).hom c') g = c' g.toMul := fun c' g =>
-    congrArg (fun φ => φ.hom c' g) (groupCohomology.H1π_comp_H1IsoOfIsTrivial_hom _)
-  rw [AddMonoidHom.comp_apply, key, key, e2, e3, e3]
-  rfl
-
-/-- Multiplication by `n ∈ ℤ` on a `G`-module induces multiplication by `n` on cohomology. -/
--- blueprint: thm:inv-unramified-map
-theorem _root_.groupCohomology.map_id_zsmul_apply {G : Type} [Group G] {A : Rep ℤ G} (n : ℤ)
-    (i : ℕ) (z : groupCohomology A i) :
-    (groupCohomology.map (MonoidHom.id G) (n • 𝟙 A) i).hom z = n • z := by
-  rw [← groupCohomology.functor_map, Functor.map_zsmul, CategoryTheory.Functor.map_id]
-  rfl
 
 include K L in
 omit [FiniteDimensional K L] [IsGalois K M] in
