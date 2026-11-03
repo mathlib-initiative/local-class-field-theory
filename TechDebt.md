@@ -36,29 +36,27 @@ prose here cites "the dashboard", never a figure. The mirror table is re-synced 
 
 ### Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Last synced: 2026-11-03 by the reviewer at the lcft-u34-galois-helpers-home review, of `0edab5a`.
-At the start of the review `origin/main` and the local `main` were both `b47baeb` (the lcft-u30
-revision 1 ledger commit), the merge base, so `origin/main...HEAD` is `b47baeb..0edab5a`: the
-worker's `6f20c8b` (the moves), `7d441f1` (the folded-in re-anchoring of
-`exists_units_fixedField_eq`) and `0edab5a` (task notes). During the review `main` took lcft-u38
-(`b2e832c`), which changes no count; the tree merged with it has the figures below too (measured).
-The branch adds one module (`FieldTheory.Galois.Infinite`) and no marker, so the one figure that
-moves is the module count, 22 → 23. This header replaces the reviewer's sync at the lcft-u30
-revision 1 re-review of `048f985` (on `main`); what that review records stays below. The reviewer
-re-ran the full gate on `0edab5a` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:` lines, 103 in
-`CFT/` and lake's "mathlib: repository has local changes" twice; `AXIOM SWEEP PASS — 936 project
-decls scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical.
+*Last synced: 2026-11-03 by the reviewer at the lcft-u35-base-field-unit-api review, of `d0f07e5`.
+At the start of the review `origin/main` and the local `main` were both `0679619` (the
+orchestrator merge of lcft-u34, after lcft-u38), the merge base, so `origin/main...HEAD` is
+`0679619..d0f07e5`: the worker's `15e1f24` (the API and the six sites) and `d0f07e5` (task
+notes). `main` did not move during the review. The branch adds seven declarations and no marker,
+module or import, so no figure of the table moves. This header replaces the reviewer's sync at the
+lcft-u34 review of `0edab5a`; what that review records stays in Part III. The reviewer re-ran the
+full gate on `d0f07e5` (`LOCAL-CFT GATE PASS`; 5169 jobs; 105 `warning:` lines, 103 in `CFT/` and
+lake's "mathlib: repository has local changes" twice; `AXIOM SWEEP PASS — 948 project decls
+scanned, 0 use sorryAx`; 0 own-module notices) and regenerated the dashboard: byte-identical.
 **Census 0, baseline 0** (sorry-free since lcft-96). Soft 6 in 3 files, strict 0, as on
-`main@b47baeb`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
-`load_annotations`) on `0edab5a`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
-orphan key, 4 `removable:false` keys covering 5 sites, no strict site. Every row below was
-re-checked against the regenerated `SUMMARY.md`; modules scanned: 23. CFT_clean's ledger is
-unchanged since the last sync (commit `9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are
-the ones mirrored here. Unscanned items: the three `_root_` declarations added by lcft-u15, now
-classified by `UPSTREAM.md` §5.3 (the `Rep` pair a run for lcft-u37 to wrap,
-`Subrepresentation.coe_toRepresentation_apply` a single to keep) and carried in lcft-u37's notes;
-the tree has 36 `_root_` declarations since lcft-u34 (38 at `b47baeb`, the figure `UPSTREAM.md` §5.3
-measured); and the two lcft-u34 info items (Part III, the lcft-u34 entry).*
+`main@0679619`. The site↔key audit (the generator's `RE_CHANGE` + `nearest_decl` +
+`load_annotations`) on `d0f07e5`: 6 soft sites under 5 keys in 3 files, no unannotated site, no
+orphan key, 4 `removable:false` keys covering 5 sites, no strict site, and no soft site in a
+declaration the branch touches. Every row below was re-checked against the regenerated
+`SUMMARY.md`; modules scanned: 23. CFT_clean's ledger is unchanged since the last sync (commit
+`9e25e90e9`, mtime 2026-10-30 09:37); its marker classes are the ones mirrored here. Unscanned
+items: the three `_root_` declarations added by lcft-u15, classified by `UPSTREAM.md` §5.3 and
+carried in lcft-u37's notes; the tree's 36 `_root_` declarations (re-counted on `d0f07e5`; 38 at
+`b47baeb`, the figure `UPSTREAM.md` §5.3 measured); the two lcft-u34 info items (Part III, the
+lcft-u34 entry); and the lcft-u35 info items (Part III, the lcft-u35 entry).*
 
 | class | open | files | per-module breakdown | annotated not-removable |
 |---|---:|---:|---|---:|
@@ -266,7 +264,7 @@ merged tree of `main@02d66dd`, which the lcft-u16 worker audited first, as it di
 `main@43bcafb`), `f64d7a4` (lcft-u15 revision 3, the merged tree of `main@02d66dd`, which the
 lcft-u15 worker audited first), `170f05b` (lcft-u15 revision 4, the merged tree of
 `main@44e1951`, which the lcft-u15 worker audited first), `048f985` (lcft-u30 revision 1, the
-merged tree of `main@c0ffefc`) and `0edab5a` (lcft-u34).
+merged tree of `main@c0ffefc`), `0edab5a` (lcft-u34) and `d0f07e5` (lcft-u35).
 All runs got the same result.
 The most recently retired items (lcft-u15, lcft-u16, lcft-u17, lcft-u12, lcft-u10, lcft-u13,
 lcft-u14, lcft-u11, lcft-93, lcft-72, lcft-91) are listed first:
@@ -857,7 +855,8 @@ first lcft-95 review (`dfa57af`). The scanner counts no import, so this item nev
   `9c255be`.
 
 **Unscanned debt (a second line-for-line copy of lcft-94's unit-part block, lcft-95; watch
-item).** `LocalField.finiteIndex_range_powMonoidHom` (`Existence/Kummer.lean` L319–333 at
+item): retired by lcft-u35 (`15e1f24`); reviewer-confirmed at `d0f07e5`.**
+`LocalField.finiteIndex_range_powMonoidHom` (`Existence/Kummer.lean` L319–333 at
 `4c7a877`, L317–331 at `dfa57af`) re-builds, line for line, the 13-line `ψ`/`hψapp`/`hψ`/`hι`/`ρ`/`hρ` block of
 `exists_subgroup_isOpen_finiteIndex_notMem` (`Reciprocity.lean` L813–828, which also has a
 two-line `hψ0` that the copy does not need). The block builds `ρ : Kˣ →* 𝒪[K]ˣ`,
@@ -878,6 +877,14 @@ for `x ((π^q)^p)⁻¹`). Neither builds `ρ` (no `MonoidHom.mk'`, `codRestrict`
 Both are added to the Part IV site list. The new `LocalField.valuation_eq_zpow_addVal` (L89) is
 itself base-field unit API, which the follow-up should keep and move into the API (beside
 `addVal_uniformizerUnit`, not `ker_addVal`: placement corrected at the lcft-u0 review, Part IV).
+*Retired by lcft-u35 (`15e1f24`; review of `d0f07e5`, Part III).* The block is now one `def`,
+`LocalField.unitPart K : Kˣ →* 𝒪[K]ˣ` (`UnitsCohomology/Basic.lean`, at `thm:units-split`), with
+`units_map_unitPart`, `units_map_unitPart_of_addVal_eq_zero`,
+`units_map_unitPart_mul_zpow_addVal` and `unitPart_units_map`. Both copies of the block
+(Reciprocity, Kummer) and both pointwise steps (`valuation_eq_zpow_addVal`, which moved into the
+API, and `index_higherUnitGroup_one_sup_le`) call it. No unit-part construction
+(`MonoidHom.ofInjective` + `codRestrict`, or a `ker_addVal` membership step for `x π^{-m}`) is
+left outside the API (reviewer grep of the tree at `d0f07e5`), so the trigger is moot.
 
 **Unscanned debt (a re-built repo-lemma witness, lcft-90): retired in revision `ff2b416`;
 reviewer-confirmed at the re-review of `ff2b416`.** Found at the first lcft-90 review
@@ -2903,6 +2910,13 @@ the blueprint (task `lcft-00-blueprint`, checked with `#check` against the pinne
     a base build, statement identity alone is still cheap: re-elaborate the old text verbatim, in
     its old `namespace`/`open`/`variable` context, under a fresh name, and compare `Expr ==`
     (alpha-equivalence) against the moved constant, with a control that must differ.
+  - *An untouched declaration can change value (lcft-u35 review).* New declarations earlier in a
+    file can renumber a later declaration's proof auxiliaries. At lcft-u35 the dump showed
+    `IsUnramified.unitsAddEquivProd` (not edited) with a new value hash and its `_proof_5/6/7`
+    replaced by `_proof_3/4/5`, type and value hashes identical pairwise. Certify such a line by
+    mapping the names back in the value (`Expr.replace` on `.const`, all three at once, since
+    `_proof_5` is on both sides) and re-hashing: equal to the base value exactly. The unmapped value
+    is the control.
 - **Heartbeat headroom (lcft-72, `#count_heartbeats`).** `layerInv_res` is close to the default
   200,000, so a later Mathlib bump could force a `maxHeartbeats` bump (strict debt). Trim its
   setup before reaching for the option. Figures re-measured by the reviewer on `709d3a1`, against
@@ -3105,8 +3119,25 @@ error. One run takes about 5 s on a built tree. Measured and learned at the lcft
   `C_K` are `F_U^×`) is what the helper proves; both walks pass with it there (measured). Among
   the valid homes, prefer the node whose statement the helper serves. For a generic fact used
   across a subtree (`finite_integer_quotient_maximalIdeal`), prefer an upstream common ancestor
-  to one particular user. No node mixes project and upstream `\lean{}` names (27 nodes are
-  upstream-only at `e822d01`): keep it that way.
+  to one particular user. No node mixed project and upstream `\lean{}` names at `e822d01` (27
+  upstream-only nodes). Since lcft-u32 one does, `def:local-field` (tagged "(Mathlib.)"): beside
+  `IsNonarchimedeanLocalField` it lists three CFT-free, Mathlib-shaped project declarations,
+  lcft-u32's `isAdicComplete_maximalIdeal` (a stopgap that M17 retires) and lcft-u35's
+  `exists_sub_one_notMem_maximalIdeal_pow` and `Subgroup.isOpen_of_forall_valuation_sub_one_lt`
+  (an anchor its task offered). Measured at `d0f07e5`: 26 upstream-only nodes, 1 mixed node. Keep
+  the mixing to that node and to facts its prose states. Leaving a sorry-free helper unanchored is
+  the alternative that keeps a node upstream-only.
+- **Strip TeX comments before parsing `content.tex` by hand (lcft-u35 review).** The file's
+  header comment (L4–5: `% \begin{definition}/\begin{theorem}/\begin{lemma}/... carrying`, then
+  `%     \label{...}`) opens a phantom environment for a regex such as
+  `\\begin\{(definition|…)\}(.*?)\\end\{\1\}`. It runs to the first `\end{definition}`, so the first
+  node's `\lean{}` names (`def:local-field`) are attributed to the label `...`. The lcft-u34
+  review's ad-hoc `-- blueprint:` comment check counted 356 lines naming their node and 23 on
+  unlisted helpers, 379 of 380: the missing line is `isAdicComplete_maximalIdeal`'s, which the
+  same script run on `0679619` prints as a mismatch. With comments stripped it is 357 lines and 0
+  mismatches at `0679619`, and 364 and 0 at `d0f07e5` (387 comment lines; the same 23 sit on
+  unlisted helpers). `scripts/blueprint_uses_walk.py` already strips them
+  (`strip_tex_comments`): reuse it.
 - **Statement or proof `\uses`.** A carrier in a declaration's type or in a definition's body
   goes to the statement `\uses`, one met only in a proof to the proof `\uses`. A node without a
   proof environment (`def:inv`) takes it in the statement, because adding a proof environment
@@ -3161,6 +3192,42 @@ fix in scratch, and the gate re-verified it on `814fbcc`.
 Use `rfl` patterns whenever the equation's other side is a local variable (a `fun`/`∀` binder or an
 `obtain`ed witness). They do not apply when it is a `let`-bound name or a compound term. Then
 `subst` fails, and the bridge lemma (or a `▸`) is the honest form.
+
+**Superseded at lcft-u35 (`15e1f24`; review of `d0f07e5`): the base-field API exists; call it.**
+- `LocalField.unitPart K : Kˣ →* 𝒪[K]ˣ` (`y ↦ y π^{-v_K(y)}`, `π = uniformizerUnit K`) with
+  `units_map_unitPart`, `units_map_unitPart_of_addVal_eq_zero`,
+  `units_map_unitPart_mul_zpow_addVal` (`y = (y π^{-v_K(y)}) π^{v_K(y)}`) and `unitPart_units_map`
+  (a retraction of the inclusion), all at `thm:units-split`, with `valuation_eq_zpow_addVal`
+  beside them (`UnitsCohomology/Basic.lean`).
+- Krull, `LocalField.exists_sub_one_notMem_maximalIdeal_pow K : u ≠ 1 → ∃ m, (u : 𝒪[K]) - 1 ∉
+  𝓂[K] ^ m`, and the openness criterion `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, both in
+  `Foundations/Basic.lean` at `def:local-field`. Krull applies at `L` directly (no
+  `Gal(L/L)`-representation): `eq_zero_of_forall_mem_unitsFiltration` is now `by_contra h` and
+  two lines.
+- `IsUnramified.unitsRetraction` is unchanged and the `IsUnramified K K` obstruction above stands.
+  Re-defining the retraction as a π-parameterised `unitPart` would change the value of an
+  additive `def` and leave `unitsSplitAux_mem` without a user (worker-measured), so it is not the
+  proof-only refactor the task allowed.
+- *One lemma for two groups: parameterise by the map, not the group.* The two `hopen` copies
+  opened subgroups of different groups, `Kˣ` (Reciprocity) and `𝒪[L]ˣ` (InvariantMap.Order). A
+  `Kˣ`-only criterion would need the image in `Lˣ` and a preimage argument at the second site. The
+  criterion takes a continuous `f : G → R` with `f 1 = 1` instead (`Units.val` with
+  `Units.val_one`, resp. `Subtype.val ∘ Units.val` with `rfl`), so one statement retires both, and
+  the second copy's `Units.mk0`/`simpa` round trip goes with it.
+- *Rewriting `x` into a term that contains `x`.* `valuation_eq_zpow_addVal` now opens with
+  `conv_lhs => rw [← units_map_unitPart_mul_zpow_addVal K x]`. A plain `rw` also rewrites the `x`
+  inside the exponent `addVal K (Additive.ofMul x)` and the chain ends with an unsolved goal
+  (reviewer scratch at `d0f07e5`), so the `conv_lhs` is load-bearing.
+- *An extraction, measured by seam rows* (`seamprobe.render`, plain `lean`; base `0679619` built
+  from scratch). The six site declarations' minimised rows only lost constants (77 → 52 needs
+  summed; no row gained one): the `codRestrict`/`ofInjective`/`MulEquiv.toMonoidHom` unfolding of
+  the inline `ρ`, the `Units.mk0` of the old `hopen` and the `Set.Subset` of the inline closers
+  left the sites. The crossings now sit in the API's characterising lemmas: `unitPart_units_map`
+  7 needs (membership in `Subgroup.toAddSubgroup (Units.map …).range`, `ker_addVal`'s right side,
+  by `⟨u, rfl⟩`, and `Subtype.val_injective` at `Function.Injective ⇑↑𝒪[K].subtype`, the row's
+  first failing argument), `units_map_unitPart` 1 (`Subring.subtype`), the criterion
+  1 (`Set.Subset`); Krull and the other two unit-part lemmas are `OK`. That is the shape of an
+  honest extraction. A relocation would show a site row gaining a constant.
 
 ### Import hygiene: deleting the import is the only unused-import oracle (lcft-95)
 
@@ -15746,6 +15813,167 @@ unchanged.
 
 ---
 
+### 2026-11-03 — task lcft-u35-base-field-unit-api (review of `d0f07e5`; verdict approve)
+
+*Placement.* Directly after the lcft-u34 entry, the Track C task this one depends on, above the
+lcft-u43 entry. lcft-u36 (`0eb65c4`) and lcft-u44 (`4229602`) are in flight and both add their
+Part III entries at the end of Part III, so unchanged lines separate this entry from both. `main`
+(local and `origin`) was `0679619`, the merge base, throughout the review.
+
+**Scope.** `origin/main...HEAD` is `0679619..d0f07e5`, two worker commits.
+- `15e1f24`, the API and the six sites:
+  - `Foundations/Basic.lean` (+28): `Subgroup.isOpen_of_forall_valuation_sub_one_lt` in the root
+    prelude (before `namespace LocalField`, beside `ValuativeRel.vle_one_of_eval_eq_zero`), and
+    `LocalField.exists_sub_one_notMem_maximalIdeal_pow` after `isAdicComplete_maximalIdeal`, both
+    `-- blueprint: def:local-field`;
+  - `UnitsCohomology/Basic.lean` (+57/−5): after `addVal_uniformizerUnit`, `LocalField.unitPart`
+    (a `noncomputable def`), `units_map_unitPart`, `units_map_unitPart_of_addVal_eq_zero`,
+    `units_map_unitPart_mul_zpow_addVal` and `unitPart_units_map` (all `thm:units-split`), then the
+    moved `valuation_eq_zpow_addVal`; `eq_zero_of_forall_mem_unitsFiltration` 7 → 5 lines;
+  - the other sites: `exists_subgroup_isOpen_finiteIndex_notMem` (Reciprocity) 83 → 54 lines
+    (`hopen`, `ψ`/`ρ`, Krull), `exists_tateTrivial_unitsSubgroup` (InvariantMap.Order) 139 → 132
+    (`hopen`), `finiteIndex_range_powMonoidHom` (Kummer) 46 → 31 (`ψ`/`ρ`, `hy`),
+    `index_higherUnitGroup_one_sup_le` (ArtinSchreierCounting) 35 → 28, and
+    `valuation_eq_zpow_addVal` leaves ArtinSchreierCounting (15 → 6 lines at its new home);
+  - `content.tex`: `\lean{}` lists only, `def:local-field` +2 and `thm:units-split` +5.
+- `d0f07e5`: the task notes, `status: complete`.
+
+Lean +112/−108 lines over the six modules (reviewer-reproduced, as are all six per-declaration
+line counts of the notes). No import, `SUMMARY.md`, `annotations.json` or baseline change; the
+first two regenerate byte-identical.
+
+**Gate.** Re-run in full on `d0f07e5`: `LOCAL-CFT GATE PASS`.
+- Build green, 5169 jobs; 105 `warning:` lines, 103 in `CFT/` and lake's "mathlib: repository
+  has local changes" twice, none in `LocalClassFieldTheory/`.
+- Census 0 ≤ 0; dashboard fresh and agreeing, `SUMMARY.md` byte-identical; aggregator OK.
+- `AXIOM SWEEP PASS — 948 project decls scanned, 0 use sorryAx` (936 + 12); anchoring and naming
+  lint OK; 0 own-module notices. `tend-task verify tasks`: valid.
+
+**Independent measurements** (scratch `/tmp/rev-u35`, never committed). Plain `lean` with the
+lakefile options and a fixed `LEAN_PATH`; no `lake` call except the gate's; the walk ran through a
+`lake` shim.
+- *Base build.* `0679619` from scratch with plain `lean -o` (Part II, *A whole base tree, in
+  parallel*): 23 modules, 0 failures.
+- *Whole environment* (Part II, *Certify a move by a whole-environment hash dump*): 936 → 948
+  constants.
+  - Added: the seven declarations, `unitPart._proof_1..4`, `unitPart.congr_simp` and
+    `unitsAddEquivProd._proof_3/4`. Removed: `unitsAddEquivProd._proof_6/7`.
+  - Module changed: exactly `valuation_eq_zpow_addVal`. Level parameters: none changed. Type
+    changed: no declaration, only the renumbered auxiliary `unitsAddEquivProd._proof_5`.
+  - Value changed: the six site declarations, `valuation_eq_zpow_addVal`, and
+    `IsUnramified.unitsAddEquivProd` (not edited) with its `_proof_5`. Its `_proof_5/6/7` are the
+    new `_proof_3/4/5`, type and value hashes identical pairwise. Its value with the three names
+    mapped back hashes to the base value exactly (1631014504; unmapped 2683010008). This
+    reproduces the worker's item 4.
+- *Signatures* (`#check`, `pp.universes`): as the task planned, with N11's name. Krull is
+  `.{u_1}` (`K : Type*`), the criterion `.{u_1, u_2}`, the unit-part block at `K : Type` (the
+  section variable); no `L` variable leaks into a statement.
+- *Axioms* (`#print axioms`): `[propext, Classical.choice, Quot.sound]` for the 8 new or moved
+  declarations, the 5 other edited ones, `unitsAddEquivProd`,
+  `artinSchreierRange_inf_poleSubgroup_succ_le`, `IsUnramified.tateTrivial_integerUnits` and
+  `localReciprocityMap_injective`.
+- *No copy left.* A grep of the tree for `iInf_pow_eq_bot_of_isLocalRing`, `isOpen_of_mem_nhds`,
+  `hasBasis_nhds'`, `mem_nhds_iff'`, `MonoidHom.ofInjective`, `codRestrict`,
+  `apply_ofInjective_symm` and `ker_addVal` finds the API itself and unrelated arguments only (the
+  norm's continuity, `exists_higherUnitGroup_le`, the relative `unitsRetraction`, the SES).
+- *Seam rows* (`seamprobe.render` on both builds; minimised, all `captured`, `default-ok`). Every
+  site row shrank and none gained a constant: `exists_subgroup_isOpen_finiteIndex_notMem` 19 → 13
+  needs, `exists_tateTrivial_unitsSubgroup` 28 → 26, `finiteIndex_range_powMonoidHom` 12 → 6,
+  `index_higherUnitGroup_one_sup_le` 7 → 2, `valuation_eq_zpow_addVal` 9 → 4,
+  `eq_zero_of_forall_mem_unitsFiltration` 2 → 1. New rows: `unitPart_units_map` 7,
+  `units_map_unitPart` 1 (`Subring.subtype`), the criterion 1 (`Set.Subset`); Krull,
+  `units_map_unitPart_of_addVal_eq_zero` and `units_map_unitPart_mul_zpow_addVal` are `OK`.
+  Part II, *Reusing the `L / K` units API at `L = K`*, has the reading.
+- *Blueprint.*
+  - Walk (`--deep`), `0679619` → `d0f07e5`, the worker's figures exactly. Reviewer walk:
+    same-node 582 → 596, direct 740 → 746, reachable-only 536 → 547, unreachable 36 → 36,
+    unanchored 82 → 82 (1976 → 2007). Deep walk: 4202 → 4258. The 7 and 10 aux-cache artifact
+    pairs are the same lines before and after, 0 real; acyclic; PASS.
+  - Per declaration (`--decl`): the unit-part sites hit the API `direct`;
+    `eq_zero_of_forall_mem_unitsFiltration` and `exists_tateTrivial_unitsSubgroup` gain one
+    `reachable-only` hit each, on `def:local-field`. `unitPart` hits the shared auxiliaries
+    `integerUnitsRep._proof_1` (reachable) and `unitsShortComplex._proof_3/4` (direct).
+  - `-- blueprint:` comments: 380 → 387 lines; 357 → 364 name the node that lists their
+    declaration, 0 mismatches, the same 23 on unlisted helpers (TeX comments stripped; Part II,
+    *Strip TeX comments*).
+  - Upstream-only nodes 26 and mixed nodes 1, before and after; `def:local-field` goes from 1 to 3
+    project names (Part II, *Where a moved helper goes*).
+  - PDF, `0679619` and `d0f07e5` copies in separate parents (`latexmkrc` writes to `../print`):
+    rc 0, 32 pages, no undefined control sequence or reference, identical warning multiset.
+- *Lint and names.* `#lint in LocalClassFieldTheory`: 0 errors in 454 declarations (plus 494
+  generated), the worker's figure. No new name occurs in the Mathlib or CFT_clean sources. Every
+  line of the six files is at most 100 characters. `_root_` 36 → 36; root-level declarations
+  13 → 14 (the worker's scanner, re-run on both trees).
+- *Quality probes* (scratch; statement control by `rfl` against the tree's constant). The
+  criterion compiles with `𝓝` (`open Topology`) and with `hH` for `fun g hg => hH g hg`. In
+  `valuation_eq_zpow_addVal`, plain `rw` for `conv_lhs => rw` leaves an unsolved goal.
+
+**Checks.**
+- Gate: PASS.
+- Statement faithfulness: PASS.
+  - No existing statement changed (the dump: no type change outside a renumbered auxiliary).
+  - The seven new statements are the task's API, with N11's name. The criterion's generalisation
+    (`G`, `f`) is measured necessary for its second user, and the planned `Kˣ` statement is its
+    instance at `f = Units.val`. It is not vacuous: `γ ≠ 0` is what makes the ball a
+    neighbourhood.
+  - Anchors. The π-dependent items sit at `thm:units-split`, the node of `uniformizerUnit`, as the
+    task requires. The π-free items sit at `def:local-field` (option 1), whose prose states what
+    they use ("whose topology is the valuation topology"; "`𝒪_K` is a complete discrete valuation
+    ring with maximal ideal `𝓂_K`"). `valuation_eq_zpow_addVal` keeps
+    `def:artin-schreier-filtrations`, whose prose states it ("`v(x)=v(π)^{v_K(x)}`"). Walk clean.
+- Stack: PASS (n/a; no cohomology group or `FormationModule` statement touched).
+- Copying: PASS (an extraction of the repo's own inline code; nothing from
+  kbuzzard/ClassFieldTheory, no Lubin–Tate).
+- Genuineness: PASS. Every touched declaration and the downstream users checked are axiom-clean.
+  Of the hard nodes only `thm:units-cohomologically-trivial` is touched:
+  `eq_zero_of_forall_mem_unitsFiltration` now calls Krull through the API, with nothing assumed,
+  and `IsUnramified.tateTrivial_integerUnits` stays clean.
+- Quality: PASS. All seven declarations have docstrings and Mathlib names (lcft-u30's audit);
+  there is no long line and no new marker, `#lint` is clean, and the API's term-mode proofs are
+  its defining equations. Four info items, not requested:
+  1. The criterion: `nhds` → `𝓝` and `fun g hg => hH g hg` → `hH` (measured above; both are
+     inherited from Reciprocity's inline `hopen`).
+  2. `Units.map_injective Subtype.val_injective` is written three times in the block (`unitPart`,
+     `units_map_unitPart`, `unitPart_units_map`). A multiplicative sibling of
+     `units_map_integer_subtype_injective` (which is the `toAdditive` form, so it does not apply)
+     would name it.
+  3. The module docstrings (`Foundations/Basic.lean`'s "Main declarations",
+     `UnitsCohomology/Basic.lean`'s summary) do not mention the API. lcft-u36 rewrites both, so
+     the task rightly left them; whichever of the two merges second adds the items.
+  4. `def:local-field`, a "(Mathlib.)" node, now lists three project declarations (Part II).
+- Task protocol: PASS. Edits stay in the named declarations, and the new API sits beside the
+  definitions it is API for. Nothing else is reordered or reformatted. There is no lakefile,
+  manifest, package, import or ledger edit by the worker, and `status: complete` is right: the
+  gate passes on the final commit.
+- Debt ledger: updated and committed (the mirror header, the open-items audit list, the lcft-95
+  watch item, three Part II groups, this entry, the Part IV follow-up).
+
+**For the next merge.** `git merge-tree` of `d0f07e5` with lcft-u36 (`0eb65c4`) and with lcft-u44
+(`4229602`) is clean. lcft-u36 edits the module docstrings of all six touched Lean files, and no
+hunk overlaps. With this ledger commit on top, the merge with lcft-u36 stays clean. The merge with
+lcft-u44 has one conflict, in `TechDebt.md`: the mirror header's *Last synced* paragraph, which
+both reviews rewrite. Every other hunk of this commit, those inside lcft-u44's retitled Part IV
+entries included, merges cleanly. Resolve it by keeping the later review's sync and taking the
+union of the two *Unscanned items* lists (lcft-u44's `UPSTREAM.md` staleness, the lcft-u35 info
+items). The mirror table itself is not in conflict: neither side changes a row.
+
+**Lessons** (Part II).
+- Parameterise a shared openness criterion by a continuous map into the ring, not by the group:
+  one lemma then serves `Kˣ` and `𝒪[L]ˣ`.
+- Measure an extraction with seam rows at every site. An honest one only removes constants from
+  the site rows; the crossings move into the API's characterising lemmas.
+- A whole-environment dump can flag an untouched declaration whose auxiliaries were renumbered:
+  map the names back and re-hash.
+- Strip TeX comments before parsing `content.tex` by hand.
+
+**Debt added:** none (strict 0, soft 0). **Removed:** none counted. Unscanned: the lcft-95 watch
+item (two `ψ`/`ρ` copies), lcft-96's two pointwise unit-part steps, the two `hopen` copies and the
+two Krull steps are retired into one API; 4 info items are recorded. **Net delta vs
+`main@0679619`:** strict 0 → 0, soft 6 → 6, keys 5 → 5. **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged (no marker added or moved; the site↔key audit holds).
+
+---
+
 ### 2026-11-02 — task lcft-u43-proposals-field-theory (review of `9e3fea5`; verdict approve)
 
 *Placement.* The branch starts at `3be5401`. Since then `main` (`4ecc80b`) has taken lcft-u20,
@@ -19296,6 +19524,31 @@ lemmas above `FiniteField.tateTrivial_units` (`GroupCohomology/Galois.lean`, lcf
   moves code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
   (`eq_zero_of_forall_mem_unitsFiltration`), lcft-52 (`exists_tateTrivial_unitsSubgroup`) and
   lcft-94, so it needed its own task.
+- *Retired by lcft-u35 (`15e1f24`; review of `d0f07e5`, Part III). This supersedes the
+  **Status** above.* What landed, sorry-free and axiom-clean, with no new marker:
+  - `UnitsCohomology/Basic.lean`, after `addVal_uniformizerUnit`, at `thm:units-split`:
+    `LocalField.unitPart`, `units_map_unitPart`, `units_map_unitPart_of_addVal_eq_zero` (the name
+    of `UPSTREAM.md` §4.3 N11), and two friends, `units_map_unitPart_mul_zpow_addVal` and
+    `unitPart_units_map`. The moved `valuation_eq_zpow_addVal` ends the block (its new proof uses
+    the first friend); name, statement (type hash identical) and anchor
+    `def:artin-schreier-filtrations` are unchanged.
+  - `Foundations/Basic.lean`, at `def:local-field` (option 1 under *Anchoring*):
+    `LocalField.exists_sub_one_notMem_maximalIdeal_pow`, after `isAdicComplete_maximalIdeal`; and
+    `Subgroup.isOpen_of_forall_valuation_sub_one_lt`, in the root prelude. The criterion is stated
+    for a subgroup of any topological group `G` with a continuous `f : G → R`, `f 1 = 1` (`R` with
+    a valuative topology), not for `Kˣ` only: its second user opens a subgroup of `𝒪[L]ˣ`. This is
+    a measured deviation, and the `Kˣ` statement is its instance at `f = Units.val`.
+  - All six sites are retired, and no inline copy is left anywhere in the tree (reviewer grep).
+  - *Not taken:* the uniformiser as a parameter. Re-defining the additive `def`
+    `IsUnramified.unitsRetraction` through `unitPart` changes its value, so it is not proof-only.
+    At the five base-field sites, all at `π = uniformizerUnit K`, the parameter would only add
+    arguments.
+  - *Upstream notes (input for lcft-u44 and `UPSTREAM.md`, not acted on).* §2.3's lists of
+    `Foundations.Basic` (+2), `UnitsCohomology.Basic` (+6) and `Existence.ArtinSchreierCounting`
+    (−1) and §5.2's root-level count (13 → 14, reviewer-reproduced) are now stale. Upstream,
+    `unitPart` should take the uniformiser as a parameter (ours depends on the chosen
+    `uniformizerUnit K`), and the criterion should write `𝓝` and close with `hH`, not
+    `fun g hg => hH g hg` (both measured to compile; Part III, the lcft-u35 entry).
 
 ### Repo-internal follow-up (not Mathlib): repair the pre-existing `\uses` edges *(lcft-96 re-review; retired by lcft-u20)*
 
