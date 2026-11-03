@@ -17777,9 +17777,10 @@ other Mathlib users, not a PR of one of our theorems.*
 `main@c0ffefc`; extended by lcft-u44).* `UPSTREAM.md` §2.3 lists, module by module, the
 Mathlib-only ((a)) declarations, with the numbered entry that names each. Its marks are those of
 M1–M17, which name 43 of the 330. M18–M28 (lcft-u44) name 34 more, and one (b) declaration (M20's
-`map_id_zsmul_apply`), so 77 of the 330 have an entry and §2.3's *No entry yet* is stale for those
-34. The other 253 are listed, by group and with a reason, under *Not proposed* at the end of
-Part IV. Two of them are named by an entry that keeps them here (M6's
+`map_id_zsmul_apply`), so 77 have an entry and §2.3's *No entry yet* is stale for those 34.
+lcft-u34 (`6f20c8b`) has since deleted one of the 330, the `G_K` notation of `Reciprocity`, so
+`main@0679619` has 329. The other 252 are listed, by group and with a reason, under *Not
+proposed* at the end of Part IV. Two of them are named by an entry that keeps them here (M6's
 `IsLocalRing.isUnit_natCast_mul_pow_sub_one`, M10's `IsGalois.ker_le_range_powMonoidHom`). Keep
 the entry numbers stable: the audit cites them.
 
@@ -17824,14 +17825,14 @@ them. Every entry is a written proposal only: no PR is opened, nothing is pushed
 The entries follow in this order. After them come the repo-internal follow-ups, which change this
 repository only, with their owners:
 
-| repo-internal follow-up (not Mathlib) | owner (`main@b47baeb`) |
+| repo-internal follow-up (not Mathlib) | owner (`main@0679619`) |
 |---|---|
 | *one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]`* | Retired by lcft-u32 (`c64221f`); upstream, M17 |
 | *`Subrepresentation.subquotient_apply_mk`* | Retired by lcft-u13 (`bae8064`); its `subquotientEquivOfSurjective` item is not filed |
 | *drop the redundant `IsScalarTower K F_U F_V` restatements* | Retired by lcft-u33 (`b81a0c4`) |
 | *drop the dead `isGalois_fixedField` haves* | Not filed: no task owns it |
 | *compile the PDF blueprint in the gate* | Not filed: changing the gate is an operator decision |
-| *one home for the Galois-correspondence and bridge helpers* | lcft-u34 (open) |
+| *one home for the Galois-correspondence and bridge helpers* | Retired by lcft-u34 (`6f20c8b`, `7d441f1`) |
 | *a base-field unit API for `Kˣ`* | lcft-u35 (open) |
 | *repair the pre-existing `\uses` edges* | Retired by lcft-u20 (`e822d01`) |
 
@@ -19474,7 +19475,9 @@ each group with its reason.
   `InfiniteGalois.isOpen_iff_finite` (L238), in `namespace InfiniteGalois`. Extra import
   `Mathlib.Topology.Algebra.OpenSubgroup`: without it `OpenSubgroup` and `OpenNormalSubgroup` are
   unknown (measured). It adds no module to the closure (4554 = 4554): `KrullTopology.lean`
-  already imports it, privately. lcft-u34's module mirrors this file (`UPSTREAM.md` §2.6).
+  already imports it, privately. lcft-u34's repository module mirrors this file (`UPSTREAM.md`
+  §2.6) and also needs `Mathlib.FieldTheory.IsSepClosed`, for `SeparableClosure` (its measured
+  *Upstream notes*, in the one-home follow-up below); the general statements here do not.
 - **Statement.** For any Galois `K / k` (the repository states them for `SeparableClosure F`):
   ```lean
   /-- The fixed field of an open subgroup of `Gal(K/k)` is a finite extension of `k`. -/
@@ -19508,12 +19511,14 @@ each group with its reason.
   the repository's three statements in one term each (`fixedField_inf U.isClosed V.isClosed` for
   the last).
 - **Retires here.** `Foundations.Layers` / `SeparableClosure.finiteDimensional_fixedField` and
-  `InvariantMap.Basic` / `SeparableClosure.exists_openNormalSubgroup_coe_eq` and
+  `FieldTheory.Galois.Infinite` / `SeparableClosure.exists_openNormalSubgroup_coe_eq` and
   `SeparableClosure.fixedField_inf`, and their names in the `\lean{}` list of
   `thm:open-subgroup-fixed-field`.
   - The Mathlib names take `k`, `K` implicitly, so calls such as `finiteDimensional_fixedField K U`
     lose the field argument. The call sites were not edited.
-  - lcft-u34 (in flight) moves the last two to `FieldTheory.Galois.Infinite`, at `Type*`.
+  - lcft-u34 (`6f20c8b`) moved the last two there from `InvariantMap.Basic`, at `Type*`. They
+    are the module's only declarations, so it goes, and its importers (`Foundations.Layers`,
+    `Existence.ArtinSchreier` and the root) import the Mathlib file instead.
   - The rest of the layer bridge stays: see *Not proposed* for the layer isomorphism and
     `isGalois_fixedField`.
 - **Depends on / blocks.** None.
@@ -19669,12 +19674,13 @@ each group with its reason.
     `\lean{}`-anchored in `thm:open-subgroup-fixed-field`, so deleting it is a blueprint edit.
 - **Retires here.** Up to 17 dead lines. It may also buy heartbeat headroom for
   `exists_galoisUnitsMap_fixedField_inf_eq` (163,094 of 200,000 after lcft-u33).
-- **Status.** Not filed: no upstream-prep task owns it (checked at lcft-u44 on `main@b47baeb`).
+- **Status.** Not filed: no upstream-prep task owns it (checked at lcft-u44 on `main@0679619`).
   lcft-u30 (the Mathlib audit) or a Track C sibling of lcft-u33 was the natural owner. *Update
   (lcft-u30 revision 1 re-review, `048f985`):* lcft-u30 closed without taking it (its deliverable
   is the conventions audit, and it changes no Lean), so the owner is a Track C sibling of
   lcft-u33, still to be filed; it would edit `InvariantMap/Basic.lean` and `Reciprocity.lean`, and
-  must re-measure the sites first.
+  must re-measure the sites first (lcft-u34 has since moved code out of both files, so the line
+  numbers above, `1a1f43b`'s, are stale).
 
 ### Repo-internal follow-up: compile the PDF blueprint in the gate *(lcft-80)*
 
@@ -19844,7 +19850,7 @@ each group with its reason.
   the `hu ▸` cast in lcft-94's `v(x) = 0` branch. That cast is already gone: the revision
   `4a19807` substituted `y` with `obtain ⟨u, rfl⟩` (Part II, *Reusing the `L / K` units API at
   `L = K`*).
-- **Status.** Owned by lcft-u35 (filed by lcft-u0, `cabbed4`), open on `main@b47baeb`. Placement
+- **Status.** Owned by lcft-u35 (filed by lcft-u0, `cabbed4`), open on `main@0679619`. Placement
   and anchors were corrected at revision 1 (`8ccb064`). It was not requested before: the
   lcft-94 re-review of `814fbcc` and the lcft-95 re-review of `4c7a877` both re-confirmed that. It
   moves code across proved declarations of lcft-31 (`unitsRetraction`), lcft-36's node
@@ -19983,9 +19989,9 @@ each group with its reason.
 
 ### Not proposed
 
-*The Mathlib-only declarations of `UPSTREAM.md` §2.3 that no entry names (253 of the 330 (a)
-declarations; module names as on `main@b47baeb`), and the rest of the Track D candidate lists, by
-group, each with its reason (lcft-u44).*
+*The Mathlib-only declarations of `UPSTREAM.md` §2.3 that no entry names (252 of the 329 (a)
+declarations of `main@0679619`, with their modules there), and the rest of the Track D candidate
+lists, by group, each with its reason (lcft-u44).*
 
 - **Kept by their entry (2).** `IsLocalRing.isUnit_natCast_mul_pow_sub_one` (`Unramified.Basic`):
   too specific (M6). `IsGalois.ker_le_range_powMonoidHom` (`Existence.Kummer`): its form serves
@@ -19995,7 +20001,8 @@ group, each with its reason (lcft-u44).*
   `groupCohomology.natCard_dvd_of_exact` and `resSubgroupOfIso` (`GroupCohomology.OrderBound`,
   whose users depend on CFT_clean); `LocalField.eq_of_apply_generator` and
   `exists_apply_generator_eq` (`InvariantMap.Unramified`, for `invUnramified`).
-- **Local notation (2).** The `G_K` notations of `Foundations.Layers` and `Reciprocity`.
+- **Local notation (1).** The `G_K` notation of `Foundations.Layers`. lcft-u34 deleted the copy
+  in `Reciprocity` with its `namespace SeparableClosure` block.
 - **Already in Mathlib, or a restatement (4).**
   - `SeparableClosure.isGalois_fixedField` (`Foundations.Layers`): Mathlib's instance
     `IsGalois.of_fixedField_normal_subgroup` (measured: `inferInstance` finds it for
