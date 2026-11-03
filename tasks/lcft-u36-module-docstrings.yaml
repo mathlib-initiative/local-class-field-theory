@@ -120,7 +120,8 @@ notes: |
   module-docstring mentions), so the lines and counts stand.
 
   Worker session (2026-11-03) on main b47baeb (= c0ffefc's Lean and blueprint plus the lcft-u30
-  ledger commits). Documentation only.
+  ledger commits). Documentation only. Revision 1 (below) merged main twice (b2e832c: lcft-u38;
+  0679619: lcft-u34) and re-based every measured figure on main 0679619.
 
   Done. All 22 module docstrings (the root and the 21 content modules) rewritten to Mathlib's
   shape, from `UPSTREAM.md` §3.4 (per-module lists) and §3.5 (policy): `# Title` (the existing
@@ -134,18 +135,18 @@ notes: |
   gives the blueprint's pointers, and only those pointers: root NSW and Serre XII–XIII;
   `GroupCohomology.Filtration` and `UnitsCohomology.Basic` XII §3; `InvariantMap.Unramified` XI §3;
   `Existence.NormSubgroup` and `Existence.Kummer` XIV; `Existence.ArtinSchreierCounting` and
-  `Existence.ArtinSchreierSymbol` XIV §5; `Reciprocity` XI §3 and XIV); `## Tags` (22). The 148
-  declaration names of §3.4 that exist were checked to be constants of the modules they are
-  listed under (a plain probe importing the root, `env.getModuleIdxFor?`); the two post-lcft-u38
-  names do not exist yet, so the current names are used (below). All 175 dotted names in the new
-  module docstrings and the edited declaration docstrings are constants (`env.contains`).
+  `Existence.ArtinSchreierSymbol` XIV §5; `Reciprocity` XI §3 and XIV); `## Tags` (22). Every
+  name §3.4 gives for a module is cited in that module's docstring; since revision 1 this includes
+  the two post-lcft-u38 names §3.4 gives, in place of the old ones (the name checks are under
+  *Measured*).
   - Policy item 2: each `Blueprint …` line became the last paragraph of `## Implementation notes`,
     one sentence starting "This file formalises blueprint chapter `chap:…`" (the five node-level
     lines name their nodes and, checked against `content.tex`, their chapters:
     `GaloisUnitsMap`, `Filtration`, `Galois`, `OrderBound`, `MaximalUnramified`); the root says
     "The modules follow the chapters of the blueprint (`blueprint/src/content.tex`)". Outside the
-    380 `-- blueprint:` comments (count unchanged), blueprint labels now occur only in these 22
-    sentences.
+    380 `-- blueprint:` comments (count unchanged, also on main 0679619), blueprint labels occur
+    only in these 22 sentences and in the one of lcft-u34's `FieldTheory.Galois.Infinite` (39
+    occurrences in 23 files).
   - Policy item 4, the 4 jargon sites, rephrased: `InvariantMap/Order.lean`'s module docstring
     ("(blueprint `rem:lean-conventions`)" -> the remark's content: `[IsCyclic Gal(L/K)]`, the
     `letI := IsCyclic.commGroup` inside the statement, built from the existing `Group`
@@ -159,37 +160,67 @@ notes: |
     the remark's content: the exponent is `+v_K(x)` because the Nakayama map is characterised by
     `χ(σ) = inv(ρ(σ) ∪ δχ)`, `ClassFieldTheory.finrec_nakayama_map_spec`, Serre's normalisation).
     The 10 node labels of the three `## Main declarations` lists went with those lists; the
-    proof comment at `Foundations/Layers.lean` (L87 on main) dropped "(`thm:krull-galois`)".
-  - Policy item 3: of the 19 declaration docstrings that mention CFT_clean, the 10 that named an
-    unqualified constant after "CFT_clean's" now name it qualified (`ClassFieldTheory.layerInf`,
-    `layerRes`, `layerCohH1`, `recMul` (2), `finiteRec`, `finrec_nakayama_map_spec`,
-    `nakayamaTateProfinite`, `recLayerHom`/`recLayerHom_eq_zero_iff`,
+    proof comment at `Foundations/Layers.lean` (L87 on main b47baeb) dropped
+    "(`thm:krull-galois`)".
+  - Policy item 3: of the 19 declaration docstrings that mention CFT_clean (19 also on main
+    0679619), the 10 that named an unqualified constant after "CFT_clean's" now name it qualified
+    (`ClassFieldTheory.layerInf`, `layerRes`, `layerCohH1`, `recMul` (2), `finiteRec`,
+    `finrec_nakayama_map_spec`, `nakayamaTateProfinite`, `recLayerHom`/`recLayerHom_eq_zero_iff`,
     `ContinuousCohomology.tateProfinite`). The other 9 keep the word, as item 3 allows: they
     already give the qualified name (`layerCoeffUnitsHom`, `quotientUnitsHom`,
     `H2TrivialIntAddEquiv`, the private `injective_galoisUnitsMap_two_and_range_eq_ker`,
     `quotientCohH2UnitsIso_inflationMap`, `normResidueMulEquiv`) or say "CFT_clean's finite layer
     system" in prose (`quotientCohH2UnitsIso`, `brauerInvCocone`, `brauerAddEquiv_apply_layer`).
-    Module docstrings: 11 mentions before, 11 after (no new one; new text uses qualified names).
+    Module docstrings: 11 mentions before, 11 after (no new one; new text uses qualified names;
+    lcft-u34's adds none).
   - The root lost the project-process text ("swarm", "gate", "blueprint-first", "sorry-free");
-    no docstring contains "swarm", "gate", "sorry" or a task id.
+    no module docstring contains "swarm", "gate", "sorry" or a task id (23 checked).
   - One correction of fact: `GroupCohomology.Filtration`'s summary said "Let `G` be a finite
     group"; `groupCohomology.isZero_of_isComplete_filtration` holds for any group `G` (its
     signature and its own docstring), so the summary now says "a group".
 
-  Measured (scratch probes under /tmp, never committed).
-  - Comment-stripped code (`dashboard/generate.py`'s `strip_comments`, blank lines ignored) of all
-    22 changed files is identical to main: no declaration, statement or proof changed. Outside the
-    `/-! … -/` blocks `git diff main -- '*.lean'` has 47 changed lines, all in the 13 declaration
-    docstrings above (3 of item 4, 10 of item 3) and the one comment line.
-  - Lines: 0 over 100 characters in the 22 files (codepoints, URLs exempt). `lake build`: green,
-    0 notices on our modules (`grep -cE '^warning: LocalClassFieldTheory'`). The longLine linter
-    does read module docstrings here: a scratch copy of `Hilbert90.lean` with a 101-character line
-    in its module docstring, compiled with the lakefile's options, warns at that line.
+  Measured (scratch probes under /tmp, never committed), re-based in revision 1 on the merged
+  tree c609e1e = main 0679619 plus this branch.
+  - Code. Comment-stripped code is identical to main 0679619 in all 22 changed files, by two
+    strippers: a string- and char-literal-aware one with nested block comments (whitespace-split
+    token streams; a negative control detects a one-token code change and a string-literal change
+    and ignores a comment edit), and `dashboard/generate.py`'s `strip_comments` (non-blank
+    lines). No declaration, statement or proof changed. Outside the `/-! … -/` blocks,
+    `git diff main -- '*.lean'` has 47 changed lines (+26/−21) in 4 files (`Foundations.Layers`,
+    `Hilbert90`, `InvariantMap.Basic`, `Reciprocity`), all in the 13 declaration docstrings above
+    (3 of item 4, 10 of item 3; extracted mechanically as the `/-- … -/` blocks that differ from
+    main) and the one comment line. Branch diff against main: 22 Lean files +755/−183,
+    `TechDebt.md` +174 (the reviewer's f905df8) and this file.
+  - Names. A probe importing the root (4 s) resolved every identifier-shaped backticked span of
+    the 22 module docstrings and the 13 edited declaration docstrings. There are 262, counting
+    the 4 dotted heads of longer spans such as `Rep.ofAlgebraAutOnUnits K L`. 184 are constants
+    (`env.contains`; 178 dotted). 23 are modules (`env.header.moduleNames`, with or without the
+    `LocalClassFieldTheory.` prefix): the 22 the root lists, `FieldTheory.Galois.Infinite`
+    included, and `CFT.NumberTheory.ClassFieldTheory.ClassFormations`. The other 55 are notation
+    or prose, all undotted (`K`, `Kˣ`, `G_K`, `C_K`, `F_U`, `Kₙ`, `Frob`, `rec_K`, `v_K`, `𝔽_p`,
+    `CFT_clean`, `letI`, …), except `content.tex`, a fragment of the path
+    `blueprint/src/content.tex`. 0 dotted identifiers are missing. With lcft-u34's module
+    docstring added (23 module docstrings) there are 267 spans: 186 constants, 24 modules and 0
+    dotted missing. The first session counted 175 dotted names, all constants; the probe that
+    found the bare `layerCohH1` (398d13e) is this one.
+  - Main lists. The 136 `## Main definitions`/`## Main statements` bullets of the 22 docstrings (6
+    in the root, 130 in the content modules) name 149 subjects. Each is a constant of the module it
+    is listed under (`env.getModuleIdxFor?`; for a root bullet, of the module the bullet names).
+    Every name §3.4 gives for a module is cited in that module's docstring (153 occurrences over
+    its 22 items); the two pre-lcft-u38 names are replaced by the post-lcft-u38 names §3.4 gives.
+    The sections, in Mathlib order, are: Main definitions 19, Main statements 22, Notation 1,
+    Implementation notes 22, References 9, Tags 22.
+  - Lines: 0 over 100 codepoints in the 22 files (URLs exempt). The longLine linter does read
+    module docstrings here: a scratch copy of `Hilbert90.lean` with a 101-character line in its
+    module docstring, compiled with the lakefile's options, warns at that line.
+  - `lake build` on c609e1e: 5169 jobs (+1, lcft-u34's module), green, 0 notices on our modules
+    (`grep -cE '^warning: LocalClassFieldTheory'`; the 103 warnings are all in CFT/).
   - `#print axioms` on the 13 declarations whose docstrings changed and on
     `SeparableClosure.unitsRepInvariantsEquiv` (whose proof comment changed): `propext`,
-    `Classical.choice`, `Quot.sound` only; `findDocString?` returns the new text.
+    `Classical.choice`, `Quot.sound` only; `findDocString?` returns a docstring for all 14.
   - `dashboard/SUMMARY.md` regenerated byte-identical (docstrings are stripped); census 0 =
-    baseline 0; soft 6, strict 0, unchanged. No marker, no `annotations.json` or blueprint change.
+    baseline 0; soft 6 (3 files) and strict 0, as on main 0679619. No marker, no `annotations.json`
+    or blueprint change.
 
   Decisions for the reviewer.
   - References are plain text (`* J.-P. Serre, *Local Fields*, Chapter XII, §3`), no bib keys:
@@ -198,27 +229,71 @@ notes: |
     becomes a `[…][key]` link (and the bib entries are added). Modules for which §3.4 gives no
     pointer have no `## References` section (§3.4: "and nothing else"); the route reference (NSW,
     Serre XII–XIII) is on the root only.
-  - `Reciprocity.lean` has a second `local notation "G_K"`, inside the `namespace
-    SeparableClosure` block that lcft-u34 deletes (its two helpers move to `Foundations.Layers`,
-    which has the notation and now documents it); its module docstring has no `## Notation`.
+  - `Reciprocity.lean`'s second `local notation "G_K"`, inside its `namespace SeparableClosure`
+    block, is gone. lcft-u34 deleted the block and moved its two helpers to `Foundations.Layers`,
+    which has the notation and documents it in `## Notation`. lcft-u34 is merged here
+    (c609e1e), so `Reciprocity`'s module docstring owes no `## Notation` section. The reviewer
+    said the section is owed if lcft-u34 is dropped, which did not happen.
 
-  Interplay with the open Track C tasks (names in module docstrings are not checked by Lean).
-  - lcft-u38: `InvariantMap.Basic`'s Main statements name
+  Interplay with the other Track C tasks (names in module docstrings are not checked by Lean).
+  - lcft-u38 landed first (78bf636, main b2e832c). It renamed
     `LocalField.galoisUnitsMap_unramifiedOfDegree_eq_zero` and
-    `LocalField.range_inf_unramifiedOfDegree_eq` (current names; §3.4 gives both); lcft-u38's
-    step 2 updates them. No declaration docstring cites them (the rephrased
-    `exists_galoisUnitsMap_fixedField_inf_eq` docstring states the fact instead).
+    `LocalField.range_inf_unramifiedOfDegree_eq` with no alias. Merging it (f5f78f2) gave no
+    conflict but left `InvariantMap.Basic`'s Main statements citing the old names. This branch
+    switched the two bullets to `LocalField.IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq` and
+    `LocalField.IsUnramified.range_galoisUnitsMap_eq_of_finrank_eq` at 28a4ec8 (descriptions
+    kept, rewrapped). No `.lean` file names either old name now. No declaration docstring cited
+    them: the rephrased `exists_galoisUnitsMap_fixedField_inf_eq` docstring states the fact
+    instead.
   - lcft-u37: `Existence.Kummer` names `exists_isGalois_forall_exists_pow_eq` and
     `Foundations.Basic` names `spectralNorm_pow_finrank` (both root-level); if lcft-u37 renames
     them, its step 2 covers the docstrings.
-  - lcft-u34: none of its four moved helpers is cited by a module docstring. Its new module
-    `LocalClassFieldTheory.FieldTheory.Galois.Infinite` should be added to the root docstring's
-    module list (the foundations item) when it is wired into the root.
+  - lcft-u34 landed during revision 1 (0679619) and is merged at c609e1e. The root docstring
+    conflicted in the foundations item, as the review predicted. This branch's list is kept, and
+    `FieldTheory.Galois.Infinite` is added between `Foundations.GaloisUnitsMap` and
+    `Foundations.Layers` (the import order), with lcft-u34's description "open normal subgroups
+    of `Gal(Kˢᵉᵖ/K)` and their fixed fields". No module docstring of a file the four helpers left
+    or joined (`InvariantMap.Basic`, `Reciprocity`, `Foundations.Layers`) cites any of them, so no
+    citation moves. The two bridge helpers now in `Foundations.Layers` are not their node's first
+    `\lean{}` entry: `thm:layer-coeff-iso` starts with `SeparableClosure.layerCohH2UnitsIso`,
+    which is already listed. So §3.4's rule does not add them to that module's Main lists.
+    lcft-u34's own module docstring is Mathlib-shaped and its names resolve (*Measured*).
   - lcft-u35: under its alternative placement `LocalField.uniformizerUnit` moves to
     `Foundations.Basic`; its bullet in `UnitsCohomology.Basic`'s Main definitions then moves too.
 
-  Gate. `bash scripts/local-cft-gate.sh` printed LOCAL-CFT GATE PASS on 7e65834 (the docstring
-  commit; build green, census 0 <= 0, dashboard fresh, aggregator OK, axiom sweep 938 project
-  decls with 0 sorryAx, anchoring OK, naming lint OK, 0 standard-linter notices on our modules)
-  and again on 0bdb5ca (7e65834 plus a one-paragraph precision fix in `Unramified.Basic`'s
-  implementation note), the Lean tree of the final commit. Status complete.
+  Revision 1 (2026-11-03), on the review of 6812979. The review requested changes: the two names
+  lcft-u38 renamed (no gate step checks docstring names) and two accuracy nits. Commits, in order:
+  - f5f78f2: merge of main b2e832c (lcft-u38 and its review), no conflict. The reviewer's ledger
+    commit f905df8 is kept as is: on `TechDebt.md`, the merge minus main is exactly f905df8's
+    delta.
+  - 28a4ec8: the two lcft-u38 names (*Interplay*).
+  - 7de0974: two accuracy fixes. `Reciprocity`'s `LocalField.tateNakayamaDuality` bullet now
+    reads "for `A` discrete, finitely generated and `ℤ`-free"; the declaration takes
+    `hA : ContinuousCohomology.IsDiscrete A`. `Existence.ArtinSchreierSymbol`'s implementation
+    notes open with the sentence that `Existence.ArtinSchreier` has for the characters. The
+    symbol takes values in `Multiplicative (ZMod p)`, so in Lean its additivity in `a` is a
+    product (`LocalField.artinSchreierSymbol_add`). Its vanishing statements `[a, ·) = 0`,
+    `[a, a) = 0` and `[a, x) = 0` read `= 1` (`_eq_one_iff`, `_apply_self`,
+    `_apply_eq_one_of_valuation_lt_one`, named in full there). Declaration docstrings untouched.
+  - 398d13e: the re-verification probe found one name-shaped span that resolves to nothing.
+    `Foundations.Layers`'s summary cited `ClassFieldTheory.layerCohH2`/`layerCohH1`, and doc-gen
+    would not link the bare `layerCohH1` from a module docstring either. It now reads
+    `ClassFieldTheory.layerCohH2`, `ClassFieldTheory.layerCohH1`.
+  - c609e1e: merge of main 0679619 (lcft-u34 and its review, which landed during this revision).
+    Two conflicts. `LocalClassFieldTheory.lean`: see *Interplay*; lcft-u34's import line merged
+    cleanly. `TechDebt.md`: both sides kept, first the reviewer's lcft-u36 Part IV follow-up
+    ("resolve the names cited in docstrings"), then lcft-u34's retitled "one home" heading.
+    Checked: the merge minus HEAD is exactly lcft-u34's `TechDebt.md` delta (309 changed lines),
+    and the merge minus main exactly this branch's (174). `TechDebt.md` is not otherwise edited.
+
+  Gate. First session: `bash scripts/local-cft-gate.sh` printed LOCAL-CFT GATE PASS on 7e65834
+  (the docstring commit; build green, census 0 <= 0, dashboard fresh, aggregator OK, axiom sweep
+  938 project decls with 0 sorryAx, anchoring OK, naming lint OK, 0 standard-linter notices on
+  our modules) and again on 0bdb5ca (7e65834 plus a one-paragraph precision fix in
+  `Unramified.Basic`'s implementation note). Revision 1: LOCAL-CFT GATE PASS on c609e1e with a
+  clean tree. Build 5169 jobs, green; census 0 <= 0; dashboard fresh, census agrees; aggregator
+  OK; axiom sweep 936 project decls, 0 sorryAx (938 -> 936 is lcft-u34's: the deleted `G_K`
+  notation's two constants); anchoring OK; naming lint OK; 0 standard-linter notices on our
+  modules. The commit after c609e1e changes only this file, which no gate step reads. A run on
+  398d13e was stopped in the axiom sweep when lcft-u34 reached main (its build, census, dashboard
+  and aggregator steps had passed); c609e1e supersedes it. Status complete.
