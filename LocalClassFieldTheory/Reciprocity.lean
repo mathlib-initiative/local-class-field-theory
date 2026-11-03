@@ -36,7 +36,7 @@ and `rec_K` is injective.
   for `L / K` finite Galois.
 * `LocalField.brauerAddEquiv`: the local invariant map `inv_K : Br(K) ≃+ ℚ/ℤ`.
 * `LocalField.tateNakayamaDuality`: local Tate–Nakayama duality,
-  `Ĥⁱ(G_K, Hom(A, (Kˢᵉᵖ)ˣ)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨` for `A` finitely generated and `ℤ`-free.
+  `Ĥⁱ(G_K, Hom(A, (Kˢᵉᵖ)ˣ)) ≃ Ĥ²⁻ⁱ(G_K, A)^∨` for `A` discrete, finitely generated and `ℤ`-free.
 
 ## Main statements
 

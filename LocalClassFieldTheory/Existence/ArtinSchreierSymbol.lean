@@ -46,6 +46,12 @@ needed.
 
 ## Implementation notes
 
+The symbol takes values in `Multiplicative (ZMod p)`, so in Lean its additivity in `a` reads
+`[a + b, ·) = [a, ·) * [b, ·)` (`LocalField.artinSchreierSymbol_add`), and the vanishing
+statements `[a, ·) = 0`, `[a, a) = 0` and `[a, x) = 0` read `= 1`
+(`LocalField.artinSchreierSymbol_eq_one_iff`, `LocalField.artinSchreierSymbol_apply_self`,
+`LocalField.artinSchreierSymbol_apply_eq_one_of_valuation_lt_one`).
+
 This file formalises blueprint chapter `chap:deliverables`, section "The local existence theorem"
 (the Artin–Schreier step).
 
