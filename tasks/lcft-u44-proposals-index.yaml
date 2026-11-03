@@ -1,7 +1,7 @@
 schema_version: "1"
 id: lcft-u44-proposals-index
 title: "Mathlib proposals (Track D, written only): Part IV index, numbering and statuses"
-status: open
+status: complete
 priority: default
 depends_on:
   - lcft-u30-mathlib-audit
@@ -100,3 +100,141 @@ notes: |
   axiom-clean (census 0 = baseline 0; reviewer axiom sweep 924 decls, 0 sorryAx); soft 20 sites
   under 15 keys (4 sites under 3 keys idiomatic, InvariantMap.Order); strict 0. No worker
   session yet.
+
+  Worker session (2026-11-03, on main b47baeb = this branch's base; HEAD = main when the session
+  started, so no merge). Documentation only: TechDebt.md Part IV and this file. No Lean,
+  blueprint, dashboard, script, mirror-table or Part I-III change (checked: everything above
+  `# Part IV` is byte-identical to b47baeb). No PR, no push; every Status reads "Not opened".
+
+  What changed in Part IV (commit f047e53).
+  1. Index: a table after the introduction, one row per entry M1-M28 (title, target file,
+     declarations retired / shortened, depends on, status "Not opened"), and a second table for
+     the eight repo-internal follow-ups with their owners.
+  2. New entries M18-M28, numbered in Part IV order: the candidate in M1 (M18), the lcft-u41
+     sweep after M15 (M19-M24, bullet by bullet; lcft-u15's coe_toRepresentation_apply joins the
+     subquotients, M24), the lcft-u12 review's block (M25, and its rho lemma in M26 with the
+     lcft-u15 carrier pair), then the audit's no-entry declarations in UPSTREAM.md §2.3 module
+     order (M27 Foundations.Basic, M28 Foundations.Layers / InvariantMap.Basic). The lcft-u16
+     review's restrictNormalHom_apply candidate (Part II) is M21.
+     - M18 ContinuousSMul K L (new lemma, general: IsValuativeTopology + IsNontrivial K +
+       MulArchimedean (ValueGroupWithZero L)); retires exists_norm_one_add_mul_eq.
+     - M19 cochainsMapShortComplexHom, map_comp_δ (k-general); M20 map_id_zsmul_apply
+       (k-general, needs M13); M21 restrictNormalHom_commutes (@[simp]) and
+       restrictNormalHom_eq_one_iff; M22 nine Galois-units declarations (new file
+       GroupCohomology/Galois); M23 the complete-filtration theorem and its four helpers plus
+       subquotientRep (GroupCohomology/Basic + ShortComplex.ModuleCat, +1 module); M24
+       subquotient, subquotient_apply_mk, coe_toRepresentation_apply (Subrepresentation) and
+       subquotientEquivOfSurjective (Intertwining, at [Ring A]); M25 the four periodic-complex
+       rfl lemmas (not simp); M26 the three Rep carrier lemmas; M27 the HasExtension instance and
+       a Valuation-level integer-tower instance (Valuation/Extension + ValuativeRel.Basic, +19
+       modules); M28 finiteDimensional_fixedField, exists_openNormalSubgroup_coe_eq,
+       fixedField_inf at Galois generality (Galois/Infinite + OpenSubgroup, +0 modules).
+  3. Not proposed: one closing block, by group with a one-line reason, covering the other 253 of
+     the 330 (a) declarations: 2 kept by M6/M10, 6 private helpers, 2 local notations, 4 already
+     in Mathlib or restatements, 4 too small, 4 waiting for a design (the layer isomorphism), 2
+     joining M11, 229 local-field theory by module (UPSTREAM.md §2.5 file moves, operator
+     decision); plus lcft-u41's CFT_clean-dependent list. 43 (M1-M17) + 34 (M18-M28) + 253 = 330
+     (script over UPSTREAM.md §2.3's "No entry yet" lists: 287 = 34 + 253).
+  4. Headings: history parentheticals dropped ("retired by lcft-u20"), every heading at most 100
+     characters (M1, M2, M3, M6, M9, M16, M17 and five follow-ups were longer), follow-ups as
+     "Repo-internal follow-up: <title> *(<origin>)*" with the italic titles other text cites kept.
+     Order: M1-M28 by number, then the follow-ups in their old relative order, then Not
+     proposed. Blocks moved whole; a per-block diff shows only the heading, Status and the
+     edits below changed (script, against b47baeb).
+  5. Follow-up statuses: \uses repair Retired by lcft-u20 (e822d01); IsAdicComplete lemma
+     Retired by lcft-u32 (c64221f), upstream M17; IsScalarTower Retired by lcft-u33 (b81a0c4);
+     subquotient_apply_mk Retired by lcft-u13 (bae8064), its subquotientEquivOfSurjective item
+     not filed; Galois helpers home owned by lcft-u34 (open on main; its branch 0edab5a is not
+     merged); base-field unit API owned by lcft-u35 (open); PDF blueprint "not filed: changing
+     the gate is an operator decision"; dead isGalois_fixedField haves not filed, no owner. All
+     four commits are ancestors of main (git merge-base --is-ancestor).
+  Consistency edits outside the new entries (each a cross-reference, none a content change):
+  M1's "It is an unnumbered candidate for lcft-u44" -> "It is M18"; M13's "(a candidate below)"
+  -> "(M20)" and "Blocks the map_id_zsmul_apply candidate" -> "Blocks M20"; the IsAdicComplete
+  follow-up's *Upstream* bullet now says M17 moves the instance verbatim with no letI/haveI
+  wrapper (the lcft-u40 review hand-off asked to reconcile the two); the Part IV
+  cross-reference paragraph re-counted (77 named, 253 not proposed). The candidate blocks of
+  the lcft-u12 and lcft-u15 reviews and the candidates paragraph after M15 are absorbed into
+  M19-M26 and Not proposed (no fact dropped: targets, simpNF advice, docstring fix, the
+  Normal/Defs and Hilbert90 placements are discussed in the entries). The Verified dates of
+  M1-M17 (3be5401 / a33fbcf / b65f9a6) are left as their tasks wrote them: all are Mathlib-side
+  measurements at the same pin.
+
+  Step 5 (Retires here against main b47baeb). /tmp/lcft-u44/probe/where.lean imports the root
+  and prints the module of every repository declaration named in the Retires-here bullets of
+  M1-M17 and the follow-ups (98 names): 96 resolve, each in the module its entry states. The
+  two not found by name are private (LocalField.injective_galoisUnitsMap_two_and_range_eq_ker,
+  InvariantMap/Basic.lean L121; CFT_clean's ContinuousCohomology.isIso_map_mulEquiv_id,
+  ResSylow.lean L112), as M4 says. No stale module path: no Track C move is on main (lcft-u31,
+  u32, u33 changed no name or module; lcft-u34 is not merged). lcft-u34 (in flight) moves
+  exists_openNormalSubgroup_coe_eq and fixedField_inf to FieldTheory.Galois.Infinite and the two
+  bridge helpers to Foundations.Layers; M28 and the one-home follow-up say so.
+
+  Method. Scratch files in /tmp/lcft-u44 (never committed), compiled by /tmp/lcft-u44/run.sh:
+  the toolchain's lean with LEAN_PATH captured once from `lake env printenv LEAN_PATH` and
+  -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3
+  -Dweak.linter.mathlibStandardSet=true -Dpp.unicode.fun=true. Every target module is prebuilt
+  in the shared tree (checked; no overlay needed). Mathlib b5d0cc06, checkout untouched.
+  Closure sizes by `env.header.moduleNames.size` (with `import Lean`). The final entry code is
+  /tmp/lcft-u44/final/M18..M28.lean: all compile, rc 0, no warning, axioms within propext,
+  Classical.choice, Quot.sound.
+  - M18: exact?/inferInstance fail; NormSubgroup copy with M18+M1 stand-ins, helper deleted,
+    9-line proof: rc 0; 13-line variant without M1: rc 0; neither M1 nor hr: RankOne fails.
+  - M19, M20: InvariantMap/Unramified copy with both stand-ins (k-general, universe u): rc 0,
+    also without M13's instance. exact? on map_comp_δ: heartbeat timeout; on
+    map_id_zsmul_apply: fails.
+  - M21: exact? fails on both, simp no progress on the first, simpNF clean; copies of
+    Unramified/Basic (frobenius_restrict), GaloisUnitsMap (galoisUnitsMap_comp) and
+    InvariantMap/Basic (galoisRestrictHom_eq_one_iff as a term): rc 0.
+  - M22: Hilbert90 alone lacks groupCohomology.map/infNatTrans; Functoriality alone lacks
+    IsGalois; Functoriality + Galois.Basic (4870 modules) or Hilbert90 + Functoriality (4918 ->
+    4919) compile the nine verbatim.
+  - M23: without ShortComplex.ModuleCat, moduleCat_exact_iff is unknown; with it (4483 -> 4484)
+    all six compile at Type u. exact? fails on isZero_groupCohomology_succ_iff and
+    d_comp_linearMap.
+  - M24: Subrepresentation cannot see Representation.Equiv (invalid field); Intertwining can;
+    subquotientEquivOfSurjective compiles at [Ring A]. simpNF clean for
+    coe_toRepresentation_apply with @[simp, norm_cast].
+  - M25: simpNF rejects @[simp] on normHomCompSub_g_apply and subCompNormHom_f_apply; exact?
+    finds ModuleCat.ofHom_apply for the norm pair, nothing for the other two, which
+    simp [Rep.sub_hom, Rep.applyAsHom] proves.
+  - M26: simpNF clean for the toAdditive lemma, rejects the ofAlgebraAut one (ofAlgebraAut is a
+    @[simp] def); exact? finds (Rep.toAdditive_symm_apply _).symm for the first.
+  - M27: Extension + ValuativeRel.Basic 4450 modules (Extension alone 4431, ValuativeRel.Basic
+    alone 3773); Foundations/Basic copy with both instances replaced by the general ones: rc 0;
+    root probe with the repository's tower instance erased synthesizes IsScalarTower 𝒪[K] 𝒪[L]
+    𝒪[M] from the general one.
+  - M28: without OpenSubgroup, OpenSubgroup/OpenNormalSubgroup are unknown; closure 4554 with
+    and without it; exact? fails (third: heartbeat timeout); root probe derives the three
+    repository statements in one term each.
+  - Not proposed, measured items: units_map_mk_eq_one_iff by
+    Units.ext_iff.trans (Ideal.Quotient.mk_eq_one_iff_sub_mem _); intHomOfInvariant through
+    Rep.invariantsAdjunction fails (AddCommGroup.toIntModule vs Submodule.module);
+    units_map_integer_subtype_injective by a one-line Units.map_injective term.
+  - Dependency probe /tmp/lcft-u44/probe/deps.lean (plain file importing the root, walks type
+    and value through LocalClassFieldTheory constants): all 43 declarations it lists reach no
+    CFT constant except map_id_zsmul_apply (TateCohomology.groupCohomologyFunctor_additive, the
+    positive control).
+  Incident: four early scratch outputs (c_*.lean.out) landed in the worktree root because a
+  relative path was passed to the runner that cds there; deleted before the commit (git status
+  clean apart from TechDebt.md).
+  Later edits (commit after f047e53, TechDebt.md prose only): the Not proposed line on
+  isGalois_fixedField records its measurement (/tmp/lcft-u44/probe/isgalois.lean: inferInstance
+  finds IsGalois K (fixedField U) for U : OpenNormalSubgroup, rc 0), and M28's Verified and
+  Retires-here bullets were reworded (the proofs are the repository's, read for K / k; the
+  thm:open-subgroup-fixed-field \lean{} list). No gate step reads TechDebt.md or this file
+  (scripts/local-cft-gate.sh mentions TechDebt.md only in an echo).
+
+  Gate: `nohup bash scripts/local-cft-gate.sh > /tmp/lcft-u44-gate.log 2>&1 &`, run on f047e53
+  (Lean, blueprint, dashboard and scripts = b47baeb): LOCAL-CFT GATE PASS, EXIT=0. Build green
+  (5168 jobs); census 0 <= baseline 0; dashboard fresh (22 files scanned, 0 sorries, strict 0;
+  SUMMARY.md unchanged by the regeneration); aggregator OK; AXIOM SWEEP PASS, 938 project decls
+  scanned, 0 use sorryAx; blueprint anchoring OK; naming lint OK; 0 standard-linter notices on
+  our modules.
+
+  Status complete: Part IV has its index, every candidate is numbered (M18-M28, each in the
+  template shape with Verified filled in) or listed under Not proposed with a reason, the
+  headings and order are normalised, every repo-internal follow-up names its owner, and every
+  Retires-here name was checked against main b47baeb. For the reviewer: the Part IV mirror of
+  UPSTREAM.md §2.3 ("No entry yet" for the 34 declarations M18-M28 name) is now stale in
+  UPSTREAM.md, which this task does not own; the Part IV cross-reference paragraph says so.

@@ -19090,12 +19090,14 @@ each group with its reason.
   `inferInstance` and `exact?` fail on the first, `exact?` fails on the second, and on the third
   it hits the 200000-heartbeat limit.
 - **Verified** (`b47baeb`, Mathlib `b5d0cc06`). A `module` scratch importing only the target and
-  the extra import compiles the three with the proofs above: no warning; axioms `propext`,
-  `Classical.choice`, `Quot.sound`. A probe importing the root derives the repository's three
-  statements in one term each (`fixedField_inf U.isClosed V.isClosed` for the last).
+  the extra import compiles the three with the repository's proofs, read for `K / k`: no
+  warning; axioms `propext`, `Classical.choice`, `Quot.sound`. A probe importing the root derives
+  the repository's three statements in one term each (`fixedField_inf U.isClosed V.isClosed` for
+  the last).
 - **Retires here.** `Foundations.Layers` / `SeparableClosure.finiteDimensional_fixedField` and
   `InvariantMap.Basic` / `SeparableClosure.exists_openNormalSubgroup_coe_eq` and
-  `SeparableClosure.fixedField_inf` (anchored at `thm:open-subgroup-fixed-field`).
+  `SeparableClosure.fixedField_inf`, and their names in the `\lean{}` list of
+  `thm:open-subgroup-fixed-field`.
   - The Mathlib names take `k`, `K` implicitly, so calls such as `finiteDimensional_fixedField K U`
     lose the field argument. The call sites were not edited.
   - lcft-u34 (in flight) moves the last two to `FieldTheory.Galois.Infinite`, at `Type*`.
@@ -19563,7 +19565,8 @@ group, each with its reason (lcft-u44).*
 - **Local notation (2).** The `G_K` notations of `Foundations.Layers` and `Reciprocity`.
 - **Already in Mathlib, or a restatement (4).**
   - `SeparableClosure.isGalois_fixedField` (`Foundations.Layers`): Mathlib's instance
-    `IsGalois.of_fixedField_normal_subgroup`.
+    `IsGalois.of_fixedField_normal_subgroup` (measured: `inferInstance` finds it for
+    `U : OpenNormalSubgroup`).
   - `SeparableClosure.unitsRep` (`Foundations.Layers`): an `abbrev` for
     `Rep.ofAlgebraAutOnUnits K (SeparableClosure K)`.
   - `groupCohomology.ofAlgebraAutOnUnits_norm_apply` (`Reciprocity`): Mathlib's
