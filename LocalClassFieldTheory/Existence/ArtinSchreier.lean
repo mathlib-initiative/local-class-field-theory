@@ -8,11 +8,11 @@ module
 public import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
 public import Mathlib.Algebra.CharP.IntermediateField
 public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IsSepClosed
 public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.RingTheory.Norm.Basic
+public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
 
 /-!
 # Artin–Schreier theory

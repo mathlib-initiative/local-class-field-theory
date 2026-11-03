@@ -7,6 +7,8 @@ module
 
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
 public import Mathlib.FieldTheory.Galois.Profinite
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
+public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
 public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
 
 /-!
@@ -126,7 +128,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
         Subtype.ext <| Additive.toMul.injective <| Units.ext ha⟩⟩).symm
 
 /-- A unit of `Kˢᵉᵖ` fixed by a subgroup `H ≤ G_K` is (the image of) a unit of `F_H`. -/
--- blueprint: def:units-rep
+-- blueprint: thm:units-invariants
 theorem exists_units_fixedField_eq (H : Subgroup G_K) (v : (SeparableClosure K)ˣ)
     (hv : ∀ σ ∈ H, σ (v : SeparableClosure K) = v) :
     ∃ w : (fixedField H)ˣ, ((w : fixedField H) : SeparableClosure K) = v :=
@@ -444,6 +446,74 @@ theorem bijective_quotientUnitsHom (U : OpenNormalSubgroup G_K) :
       congrArg (fun z : Additive (SeparableClosure K)ˣ => ((Additive.toMul z : _) :
           SeparableClosure K)) (hy ⟨σ, hσ⟩)
     exact ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext hw⟩
+
+/-- The layer norm `N_{G_K/U}` of the image of `w ∈ F_Uˣ` in `C_K^U` (the layer bridge
+`SeparableClosure.quotientUnitsHom`), for an open normal `U ⊴ G_K`, is `N_{F_U/K}(w) ∈ Kˣ`. -/
+-- blueprint: thm:layer-coeff-iso
+theorem coe_layerNorm_quotientUnitsHom (U : OpenNormalSubgroup G_K)
+    (w : (fixedField (U : Subgroup G_K))ˣ) :
+    ((layerNorm (unitsRep K) U ((quotientUnitsHom K U).hom (Additive.ofMul w)) :
+        Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K)) : unitsRep K) =
+      Additive.ofMul (Units.map (algebraMap K (SeparableClosure K) : K →* SeparableClosure K)
+        (Units.map (Algebra.norm K : fixedField (U : Subgroup G_K) →* K) w)) := by
+  have : FiniteDimensional K (fixedField (U : Subgroup G_K)) :=
+    finiteDimensional_fixedField K U.toOpenSubgroup
+  have := isGalois_fixedField K U
+  -- `quotientUnitsHom` is equivariant, so it carries the norm of the `G_K/U`-module `F_Uˣ` to the
+  -- layer norm
+  have h1 : layerNorm (unitsRep K) U ((quotientUnitsHom K U).hom (Additive.ofMul w)) = _ :=
+    Rep.norm_comm_apply (quotientUnitsHom K U) (Additive.ofMul w)
+  -- the norm of the `G_K/U`-module `F_Uˣ` is that of the `Gal(F_U/K)`-module `F_Uˣ`, reindexed
+  -- along `G_K/U ≃* Gal(F_U/K)`
+  have h2 : (Rep.res (InfiniteGalois.normalAutEquivQuotient
+      (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toMonoidHom
+        (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K)))).ρ.norm =
+      (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))).ρ.norm :=
+    (InfiniteGalois.normalAutEquivQuotient
+      (⟨(U : Subgroup G_K), U.toOpenSubgroup.isClosed⟩ : ClosedSubgroup G_K)).toEquiv.sum_comp
+        fun σ => (Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))).ρ σ
+  -- `∏_σ σ(w) = N_{F_U/K}(w)`
+  have h3 : ((Additive.toMul ((Rep.ofAlgebraAutOnUnits K (fixedField (U : Subgroup G_K))).ρ.norm
+      (Additive.ofMul w)) : (fixedField (U : Subgroup G_K))ˣ) : fixedField (U : Subgroup G_K)) =
+        algebraMap K _ (Algebra.norm K (w : fixedField (U : Subgroup G_K))) :=
+    groupCohomology.norm_ofAlgebraAutOnUnits_eq w
+  -- `quotientUnitsHom` is the inclusion `F_Uˣ ⊆ (Kˢᵉᵖ)ˣ`
+  have h4 : ∀ z, ((Additive.toMul (((quotientUnitsHom K U).hom z :
+      Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K)) : unitsRep K) :
+        (SeparableClosure K)ˣ) : SeparableClosure K) =
+      (((Additive.toMul z : (fixedField (U : Subgroup G_K))ˣ) : fixedField (U : Subgroup G_K)) :
+        SeparableClosure K) := fun _ => rfl
+  refine (congrArg (fun z : Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K) =>
+    (z : unitsRep K)) h1).trans ?_
+  apply Additive.toMul.injective
+  apply Units.ext
+  refine (h4 _).trans ?_
+  refine (congrArg (fun f => (((Additive.toMul (f (Additive.ofMul w)) :
+    (fixedField (U : Subgroup G_K))ˣ) : fixedField (U : Subgroup G_K)) : SeparableClosure K))
+      h2).trans ?_
+  refine (congrArg (fun y : fixedField (U : Subgroup G_K) => (y : SeparableClosure K)) h3).trans ?_
+  rfl
+
+/-- An invariant `v ∈ C_K^{G_K} = Kˣ` is a norm from the layer `C_K^U` of an open normal
+`U ⊴ G_K` iff it is a norm from the fixed field: `N_{G_K/U}(C_K^U) ∩ Kˣ = N_{F_U/K}(F_Uˣ)`. -/
+-- blueprint: thm:layer-coeff-iso
+theorem mem_normImage_unitsRep_iff (U : OpenNormalSubgroup G_K) (v : classInv (unitsRep K)) :
+    (v : unitsRep K) ∈ normImage (unitsRep K) U ↔
+      Additive.toMul (unitsRepInvariantsEquiv K v) ∈
+        (Units.map (Algebra.norm K : fixedField (U : Subgroup G_K) →* K)).range := by
+  obtain ⟨x, rfl⟩ : ∃ x : Kˣ, (unitsRepInvariantsEquiv K).symm (Additive.ofMul x) = v :=
+    ⟨Additive.toMul (unitsRepInvariantsEquiv K v), by simp⟩
+  rw [AddEquiv.apply_symm_apply, toMul_ofMul, normImage, Submodule.mem_map]
+  constructor
+  · rintro ⟨_, ⟨y, rfl⟩, hy⟩
+    -- `y ∈ C_K^U` is the image of some `w ∈ F_Uˣ`, and its layer norm is `N_{F_U/K}(w)`
+    obtain ⟨w, rfl⟩ := (bijective_quotientUnitsHom K U).2 y
+    refine ⟨Additive.toMul w, Units.ext <| (algebraMap K (SeparableClosure K)).injective ?_⟩
+    exact congrArg (fun z : unitsRep K => ((Additive.toMul z : (SeparableClosure K)ˣ) :
+      SeparableClosure K)) ((coe_layerNorm_quotientUnitsHom K U (Additive.toMul w)).symm.trans hy)
+  · rintro ⟨w, rfl⟩
+    exact ⟨_, ⟨(quotientUnitsHom K U).hom (Additive.ofMul w), rfl⟩,
+      coe_layerNorm_quotientUnitsHom K U w⟩
 
 /-- **Layer bridge for the colimit system**: for an open normal `U ⊴ G_K`, the layer
 `H²(G_K/U, C_K^U)` of CFT_clean's finite layer system (whose colimit is

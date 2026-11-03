@@ -176,11 +176,7 @@ theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm (hr : KillsLayerNorms
     (hx : x ∈ (Units.map (Algebra.norm K : L →* K)).range) :
     artinSchreierSymbol p r a x = 1 := by
   -- the layer `U = Gal(Kˢᵉᵖ/L)`, open and normal, with fixed field `L`
-  let U : OpenNormalSubgroup Gal(SeparableClosure K/K) :=
-    { toSubgroup := L.fixingSubgroup
-      isOpen' := L.fixingSubgroup_isOpen
-      isNormal' := (InfiniteGalois.normal_iff_isGalois L).2 ‹_› }
-  have hU : (U : Subgroup Gal(SeparableClosure K/K)) = L.fixingSubgroup := rfl
+  obtain ⟨U, hU⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K L
   have hx' : x ∈ (Units.map (Algebra.norm K :
       fixedField (U : Subgroup Gal(SeparableClosure K/K)) →* K)).range := by
     rw [hU, InfiniteGalois.fixedField_fixingSubgroup L]
@@ -188,7 +184,7 @@ theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm (hr : KillsLayerNorms
   -- `χ_a` factors through `G_Kᵃᵇ → (G_K/U)ᵃᵇ`, which kills `r(x)`
   have hle : (U.toOpenSubgroup : Subgroup Gal(SeparableClosure K/K)) ≤
       (SeparableClosure.artinSchreierChar K p a).ker :=
-    SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar K p hL
+    hU ▸ SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar K p hL
   let χU : Abelianization (Gal(SeparableClosure K/K) ⧸
       (U.toOpenSubgroup : Subgroup Gal(SeparableClosure K/K))) →* Multiplicative (ZMod p) :=
     Abelianization.lift (QuotientGroup.lift _ (SeparableClosure.artinSchreierChar K p a) hle)

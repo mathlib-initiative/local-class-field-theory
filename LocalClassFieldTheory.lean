@@ -12,6 +12,7 @@ module
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations
 public import LocalClassFieldTheory.Foundations.Basic
 public import LocalClassFieldTheory.Foundations.GaloisUnitsMap
+public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Unramified.Basic
 public import LocalClassFieldTheory.Unramified.MaximalUnramified
@@ -47,8 +48,9 @@ obtain the local reciprocity map and local Tate–Nakayama duality.
 The modules, in the order of the argument:
 
 * foundations: `Foundations.Basic` (local fields, finite extensions, `e`, `f`, unramified),
-  `Foundations.GaloisUnitsMap` (change-of-layer maps), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ` and the
-  layer bridge to CFT_clean);
+  `Foundations.GaloisUnitsMap` (change-of-layer maps), `FieldTheory.Galois.Infinite` (open
+  normal subgroups of `Gal(Kˢᵉᵖ/K)` and their fixed fields), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ`
+  and the layer bridge to CFT_clean);
 * the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
 * units are cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
