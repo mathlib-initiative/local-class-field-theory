@@ -9,10 +9,6 @@ the local invariant map `inv : Ĥ²(Gal(L/K), Lˣ) ≃ (1/[L:K])ℤ/ℤ`, assemb
 `FormationModule`, and feeds it to CFT_clean's `rec` / `nakayamaTate*` to obtain the **local
 reciprocity map** and **local Tate duality**.
 
-It stays in **cohomology of number fields** throughout — it *references* but does not copy
-[kbuzzard/ClassFieldTheory](https://github.com/kbuzzard/ClassFieldTheory), which takes the
-Lubin–Tate route.
-
 ## Method
 
 - **Blueprint-first.** The mathematical spine is laid out in `blueprint/` (leanblueprint) as a
