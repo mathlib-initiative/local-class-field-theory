@@ -185,9 +185,9 @@ theorem artinSchreierSymbol_apply_eq_one_of_mem_range_norm (hr : KillsLayerNorms
   have hle : (U.toOpenSubgroup : Subgroup Gal(SeparableClosure K/K)) ≤
       (SeparableClosure.artinSchreierChar K p a).ker :=
     hU ▸ SeparableClosure.fixingSubgroup_le_ker_artinSchreierChar K p hL
-  let χU : Abelianization (Gal(SeparableClosure K/K) ⧸
+  let χU : Group.Abelianization (Gal(SeparableClosure K/K) ⧸
       (U.toOpenSubgroup : Subgroup Gal(SeparableClosure K/K))) →* Multiplicative (ZMod p) :=
-    Abelianization.lift (QuotientGroup.lift _ (SeparableClosure.artinSchreierChar K p a) hle)
+    Group.Abelianization.lift (QuotientGroup.lift _ (SeparableClosure.artinSchreierChar K p a) hle)
   have hfac (y : profiniteAbelianization Gal(SeparableClosure K/K)) :
       SeparableClosure.artinSchreierCharAb K p a y =
         χU (profiniteAbelianization.abelianizedProj _ U y) := by
@@ -283,7 +283,7 @@ theorem containsNormSubgroup_of_index_eq_charP_of_denseRange
       calc valuation K (a : K) * valuation K ((x : K) - 1)
           ≤ valuation K (uniformizerUnit K : K) ^ (-(k : ℤ)) *
               valuation K (uniformizerUnit K : K) ^ (k + 1) :=
-            mul_le_mul' ((mem_poleSubgroup K).1 a.2) hx'
+            mul_le_mul' ((mem_poleSubgroup K).1 a.property) hx'
         _ = valuation K (uniformizerUnit K : K) := by
           rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', show -(k : ℤ) + ((k + 1 : ℕ) : ℤ) = 1 by omega,
             zpow_one]

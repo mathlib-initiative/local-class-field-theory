@@ -177,7 +177,7 @@ theorem finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff {L : Type} [Field L]
     (hγ : TateCohomology.IsFundamentalClass (Rep.ofAlgebraAutOnUnits K L)
       (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits K L) c))
     (x : Kˣ) (v : (Rep.ofAlgebraAutOnUnits K L).ρ.invariants)
-    (hv : v.1 = (Additive.ofMul (Units.map (algebraMap K L : K →* L) x) : Additive Lˣ)) :
+    (hv : v.val = (Additive.ofMul (Units.map (algebraMap K L : K →* L) x) : Additive Lˣ)) :
     (finiteRec _ c hC hγ).hom ((groupCohomology.H0Iso _).inv.hom v) = 0 ↔
       x ∈ (Units.map (Algebra.norm K : L →* K)).range := by
   have hinj : Function.Injective (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom :=
@@ -207,7 +207,7 @@ theorem finiteRec_ofAlgebraAutOnUnits_H0Iso_inv_eq_zero_iff {L : Type} [Field L]
     have hval := congrArg Subtype.val (hinj hz)
     rw [TateCohomology.normCoinvariantsToInvariants_coinvariantsMk] at hval
     refine ⟨Additive.toMul y, Units.ext <| (algebraMap K L).injective ?_⟩
-    have hx : algebraMap K L x = ((Additive.toMul (v.1 : Additive Lˣ) : Lˣ) : L) := by
+    have hx : algebraMap K L x = ((Additive.toMul (v.val : Additive Lˣ) : Lˣ) : L) := by
       rw [hv]; rfl
     rw [hx, ← hval]
     let : Fintype Gal(L/K) := Fintype.ofFinite _
@@ -245,7 +245,7 @@ because `ClassFieldTheory.finiteRec` is and `(Lˣ)^{Gal(L/K)} = Kˣ`. -/
 -- blueprint: thm:finite-local-reciprocity
 noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L]
     [IsGalois K L] :
-    Kˣ ⧸ (Units.map (Algebra.norm K : L →* K)).range ≃* Abelianization Gal(L/K) :=
+    Kˣ ⧸ (Units.map (Algebra.norm K : L →* K)).range ≃* Group.Abelianization Gal(L/K) :=
   letI : DecidableEq Gal(L/K) := Classical.decEq _
   -- a cocycle `c` representing `u_{L/K}`
   have hc := (ModuleCat.epi_iff_surjective
@@ -263,7 +263,7 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
       map_add' := fun _ _ =>
         Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) }
   -- `Kˣ → (Lˣ)^{Gal(L/K)} ≅ H⁰(Gal(L/K), Lˣ) → Gal(L/K)ᵃᵇ`
-  let rec_L : Additive Kˣ →+ Additive (Abelianization Gal(L/K)) :=
+  let rec_L : Additive Kˣ →+ Additive (Group.Abelianization Gal(L/K)) :=
     ((finiteRec (Rep.ofAlgebraAutOnUnits K L) hc.choose (isClassModule_units K L)
       hγ).hom.toAddMonoidHom.comp
         (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom.toAddMonoidHom).comp ι
@@ -281,12 +281,12 @@ noncomputable def normResidueMulEquiv (L : Type) [Field L] [Algebra K L] [Finite
           (isClassModule_units K L) hγ (Additive.ofMul a)
         generalize hw : (groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).hom.hom h = w
         obtain ⟨k, hk⟩ := (IsGalois.mem_range_algebraMap_iff_fixed
-          ((Additive.toMul (w.1 : Additive Lˣ) : Lˣ) : L)).2 fun σ =>
-            congrArg (fun u : Additive Lˣ => ((Additive.toMul u : Lˣ) : L)) (w.2 σ)
+          ((Additive.toMul (w.val : Additive Lˣ) : Lˣ) : L)).2 fun σ =>
+            congrArg (fun u : Additive Lˣ => ((Additive.toMul u : Lˣ) : L)) (w.property σ)
         have hk0 : k ≠ 0 := by
           rintro rfl
           rw [map_zero] at hk
-          exact (Additive.toMul (w.1 : Additive Lˣ)).ne_zero hk.symm
+          exact (Additive.toMul (w.val : Additive Lˣ)).ne_zero hk.symm
         refine ⟨QuotientGroup.mk (Units.mk0 k hk0), ?_⟩
         have hι : ι (Additive.ofMul (Units.mk0 k hk0)) = w :=
           Subtype.ext <| Additive.toMul.injective <| Units.ext hk
@@ -304,19 +304,19 @@ action). -/
 noncomputable def Rep.intHomOfInvariant {G : Type} [Group G] (C : Rep.{0} ℤ G)
     (a : C.ρ.invariants) : Rep.trivial ℤ G ℤ ⟶ C :=
   Rep.ofHom
-    { toLinearMap := LinearMap.toSpanSingleton ℤ C a.1
+    { toLinearMap := LinearMap.toSpanSingleton ℤ C a.val
       isIntertwining' := fun g => by
         ext
-        simp [a.2 g] }
+        simp [a.property g] }
 
 /-- Characters `H¹(G, ℚ/ℤ) = Hom(Gᵃᵇ, ℚ/ℤ)` separate the points of `Gᵃᵇ`. -/
 theorem TateCohomology.eq_of_hOneQModZIsoHom_apply_eq {G : Type} [Group G]
-    {σ₀ σ₁ : Additive (Abelianization G)}
+    {σ₀ σ₁ : Additive (Group.Abelianization G)}
     (h : ∀ χ : groupCohomology (TateCohomology.QZMod (G := G)) 1,
       (hOneQModZIsoHom G).hom.hom χ σ₀ = (hOneQModZIsoHom G).hom.hom χ σ₁) : σ₀ = σ₁ := by
   rw [← sub_eq_zero]
   refine CharacterModule.eq_zero_of_character_apply fun c' => ?_
-  let ψ : Additive (Abelianization G) →ₗ[ℤ] ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
+  let ψ : Additive (Group.Abelianization G) →ₗ[ℤ] ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
     qModAddCircleEquiv.symm.toLinearMap ∘ₗ c'.toIntLinearMap
   have hψ := h ((hOneQModZIsoHom G).inv.hom ψ)
   rw [Iso.inv_hom_id_apply] at hψ
@@ -453,7 +453,7 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
     [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
     [IsGalois K L] (h : IsUnramified K L) (x : Kˣ) :
     normResidueMulEquiv K L (QuotientGroup.mk x) =
-      Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x)) := by
+      Group.Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x)) := by
   let : DecidableEq Gal(L/K) := Classical.decEq _
   -- `ℚ ⧸ span ℤ {1} ≃+ ℚ/ℤ`
   let E := QuotientAddGroup.quotientAddEquivOfEq
@@ -468,7 +468,7 @@ theorem normResidueMulEquiv_unramified (L : Type) [Field L] [ValuativeRel L] [To
         (TateCohomology.tateClassOfCocycle (Rep.ofAlgebraAutOnUnits K L) c)),
       (finiteRec (Rep.ofAlgebraAutOnUnits K L) c (isClassModule_units K L) hγ).hom
           ((groupCohomology.H0Iso (Rep.ofAlgebraAutOnUnits K L)).inv.hom a) =
-        Additive.ofMul (Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x))) := by
+        Additive.ofMul (Group.Abelianization.of (frobenius K L ^ addVal K (Additive.ofMul x))) := by
     intro c hc hγ
     -- `I = inv_{L/K}`, read in `ℚ ⧸ span ℤ {1}`
     let I : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2 →+ ℚ ⧸ Submodule.span ℤ {(1 : ℚ)} :=
@@ -773,7 +773,7 @@ theorem exists_subgroup_isOpen_finiteIndex_notMem {x : Kˣ} (hx : x ≠ 1) :
       (pow_ne_zero m ((valuation K).ne_zero_iff.2 hϖ0)) fun y hy => ?_, inferInstance,
       fun hxH => hm ((Ideal.Quotient.units_map_mk_eq_one_iff _ _).1 hxH)⟩
     -- `y` in the ball `v(y - 1) < v(ϖ)ᵐ` is a unit `u ≡ 1 mod 𝓂[K]ᵐ`, its own unit part
-    obtain ⟨u, rfl⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.2))
+    obtain ⟨u, rfl⟩ := hball y (hy.trans_le (pow_le_one₀ zero_le ϖ.property))
     have hmem : ((u : 𝒪[K]) - 1) ∈ ((𝓂[K] ^ m : Ideal 𝒪[K]) : Set 𝒪[K]) := by
       rw [Irreducible.maximalIdeal_pow_eq_setOfPred_le_v_coe_pow (valuation K) hϖ m]
       exact hy.le
@@ -795,7 +795,7 @@ theorem containsNormSubgroup_range_powMonoidHom_of_hasEnoughRootsOfUnity (n : �
   -- the Kummer extension `L = K(ⁿ√Kˣ)`
   obtain ⟨L, _, _, hfin, hgal, hL⟩ := exists_isGalois_forall_exists_pow_eq n hn
   -- the norm residue map `Kˣ → Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`: surjective, with kernel the norms
-  let r : Kˣ →* Abelianization Gal(L/K) :=
+  let r : Kˣ →* Group.Abelianization Gal(L/K) :=
     (normResidueMulEquiv K L).toMonoidHom.comp (QuotientGroup.mk' _)
   have hr : Function.Surjective r :=
     (normResidueMulEquiv K L).surjective.comp (QuotientGroup.mk'_surjective _)

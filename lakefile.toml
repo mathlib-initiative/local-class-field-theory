@@ -12,17 +12,18 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 # --- Dependency on CFT_clean (the abstract class-formations core this repo instantiates) ---
-# Local-path require: on this box, CFT_clean is checked out and *already built* at /tmp/reshape-proof
-# (== `mathlib-initiative/CFT_clean @ main`), so the whole Tate/profinite-cohomology dependency is
-# reused in place — no re-clone, no re-build. CFT_clean is a PRIVATE repo; the portable form for a
-# fresh checkout elsewhere is the git require (SSH, needs repo access):
-#   [[require]]
-#   name = "cft"
-#   git  = "git@github.com:mathlib-initiative/CFT_clean.git"
-#   rev  = "main"
+# Git require, pinned by `lake-manifest.json` to an exact CFT_clean `main` commit, so a fresh
+# checkout anywhere reproduces the same dependency tree. CFT_clean is a PRIVATE repo (SSH, needs
+# repo access); `lake update cft` moves the pin to the current `main`. Mathlib and the other
+# transitive dependencies are NOT required here directly: `lake update` takes their revisions from
+# CFT_clean's manifest, which keeps this repo on exactly the Mathlib CFT_clean was built against.
+# (Until 2026-11-20 this was a box-local path require of an already-built CFT_clean checkout at
+# `/tmp/reshape-proof`; that checkout is frozen at the pre-v4.36.0 `main`, so the portable form is
+# now the real one.)
 [[require]]
 name = "cft"
-path = "/tmp/reshape-proof"
+git = "git@github.com:mathlib-initiative/CFT_clean.git"
+rev = "main"
 
 [[lean_lib]]
 name = "LocalClassFieldTheory"

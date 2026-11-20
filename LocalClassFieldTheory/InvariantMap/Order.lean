@@ -273,8 +273,8 @@ noncomputable def normalBasisLatticeCoord (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) 
     (y : normalBasisLattice K L (ϖ : K) n) (τ : Gal(L/K)) : 𝒪[K] :=
   ⟨(IsGalois.normalBasis K L).equivFun y τ / (ϖ : K) ^ n, by
     rw [Valuation.mem_integer_iff, map_div₀, map_pow,
-      div_le_one₀ (pow_pos (zero_lt_iff.2 ((valuation K).ne_zero_iff.2 hϖ)) _)]
-    exact y.2 τ⟩
+      div_le_one₀ (pow_pos (pos_iff_ne_zero.2 ((valuation K).ne_zero_iff.2 hϖ)) _)]
+    exact y.property τ⟩
 
 /-- The value of `LocalField.normalBasisLatticeCoord` in `K`. -/
 theorem coe_normalBasisLatticeCoord (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n : ℕ)
@@ -297,7 +297,7 @@ theorem normalBasisLatticeCoord_dvd_iff (ϖ : 𝒪[K]) (hϖ : (ϖ : K) ≠ 0) (n
     ϖ ^ m ∣ normalBasisLatticeCoord ϖ hϖ n y τ ↔
       valuation K ((IsGalois.normalBasis K L).equivFun y τ) ≤ valuation K (ϖ : K) ^ (m + n) := by
   have h0 : 0 < valuation K (ϖ : K) ^ n :=
-    pow_pos (zero_lt_iff.2 ((valuation K).ne_zero_iff.2 hϖ)) _
+    pow_pos (pos_iff_ne_zero.2 ((valuation K).ne_zero_iff.2 hϖ)) _
   rw [integer_pow_dvd_iff, coe_normalBasisLatticeCoord, map_div₀, map_pow, div_le_iff₀ h0,
     pow_add]
 
@@ -328,7 +328,7 @@ theorem symm_mem_normalBasisLattice (ϖ : 𝒪[K]) (n : ℕ) (a : Gal(L/K) → �
       normalBasisLattice K L (ϖ : K) n := by
   intro τ
   rw [LinearEquiv.apply_symm_apply, map_mul, map_pow]
-  exact mul_le_of_le_one_right' (a τ).2
+  exact mul_le_of_le_one_right' (a τ).property
 
 end NormalBasisLatticeCoord
 
@@ -351,7 +351,7 @@ theorem exists_normalBasisLattice_limit (ϖ : 𝒪[K]) (hϖ : Irreducible ϖ) (m
     obtain ⟨b, hb⟩ := IsPrecomplete.prec' (I := 𝓂[K]) (fun j => a j τ) fun {i j} hij => by
       rw [SModEq.sub_mem, hmax, Ideal.mem_span_singleton, ← dvd_neg, neg_sub]
       have hij' : y j - y i ∈ normalBasisLattice K L (ϖ : K) m :=
-        normalBasisLattice_antitone (ϖ : K) ϖ.2 (Nat.le_add_left m i) (hy i j hij)
+        normalBasisLattice_antitone (ϖ : K) ϖ.property (Nat.le_add_left m i) (hy i j hij)
       have : a j τ - a i τ = normalBasisLatticeCoord ϖ hϖ0 m ⟨y j - y i, hij'⟩ τ := by
         apply Subtype.ext
         simp only [AddSubgroupClass.coe_sub, coe_normalBasisLatticeCoord, a, map_sub, Pi.sub_apply]
@@ -497,7 +497,7 @@ theorem NormalBasisLatticeBound.inv_mem_normalBasisUnits (hk : NormalBasisLattic
     (hϖ : valuation K ϖ ≤ 1) {n : ℕ} (hn : 3 * k + 1 ≤ n) {u : 𝒪[L]ˣ}
     (hu : u ∈ normalBasisUnits ϖ n) : u⁻¹ ∈ normalBasisUnits ϖ n := by
   have h := hk.mul_mem hϖ (by omega) (by omega) (c := n) (by omega) hu hu
-    (z := ((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) (u⁻¹ : 𝒪[L]ˣ).1.2
+    (z := ((u⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) (u⁻¹ : 𝒪[L]ˣ).val.property
   have := add_mem (neg_mem hu) h
   rw [mem_normalBasisUnits]
   convert this using 1
@@ -528,7 +528,7 @@ theorem NormalBasisLatticeBound.exists_normalBasisUnits_limit {ϖ : 𝒪[K]} (h�
   have hy : ∀ i j, i ≤ j → y j - y i ∈ normalBasisLattice K L (ϖ : K) (i + m) := by
     intro i j hij
     have h := hk.mul_mem_of_valuation_le_one hϖle (a := N + i) (c := i + m) (by omega)
-      (hu i j hij) (z := y i) (u i).1.2
+      (hu i j hij) (z := y i) (u i).val.property
     convert h using 1
     have h1 := integerUnit_mul_inv_val (u i)
     simp only [hy_def, Units.val_mul, Subring.coe_mul]
@@ -547,7 +547,7 @@ theorem NormalBasisLatticeBound.exists_normalBasisUnits_limit {ϖ : 𝒪[K]} (h�
   have key : w * (u i)⁻¹ ∈ normalBasisUnits (ϖ : K) (N + i) := by
     have h1 := hu i (i + 2 * N) (by omega)
     have h2 := hk.mul_mem_of_valuation_le_one hϖle (a := i + 2 * N + m) (c := N + i)
-      (by omega) (neg_mem (hz (i + 2 * N))) (z := (((u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) ((u i)⁻¹).1.2
+      (by omega) (neg_mem (hz (i + 2 * N))) (z := (((u i)⁻¹ : 𝒪[L]ˣ) : 𝒪[L])) ((u i)⁻¹).val.property
     have := add_mem h1 h2
     rw [mem_normalBasisUnits]
     convert this using 1
@@ -637,7 +637,7 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
   have hopen : IsOpen (S 0 : Set 𝒪[L]ˣ) := by
     have hr0 : valuation L (algebraMap K L (ϖ : K)) ≠ 0 := by simp [hϖ0]
     exact (S 0).isOpen_of_forall_valuation_sub_one_lt
-      (continuous_subtype_val.comp Units.continuous_val) rfl (pow_ne_zero (N + k) hr0)
+      (continuous_subtypeVal.comp Units.continuous_val) rfl (pow_ne_zero (N + k) hr0)
       fun u hu => hk.2 N _ hu.le
   refine ⟨V, hopen, ?_, ?_⟩
   · have : Finite (𝒪[L]ˣ ⧸ S 0) := Subgroup.quotient_finite_of_isOpen _ hopen
@@ -645,14 +645,14 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
     exact ⟨Subgroup.index_toAddSubgroup.trans_ne Subgroup.FiniteIndex.index_ne_zero⟩
   let F : ℕ → Subrepresentation (Rep.of V.toRepresentation).ρ := fun s =>
     ⟨(Subgroup.toAddSubgroup (S s)).toIntSubmodule.comap V.toSubmodule.subtype,
-      fun σ x hx => hSσ s σ x.1 hx⟩
-  let toU : Rep.of V.toRepresentation → 𝒪[L]ˣ := fun x => Additive.toMul (x.1 : Additive 𝒪[L]ˣ)
+      fun σ x hx => hSσ s σ x.val hx⟩
+  let toU : Rep.of V.toRepresentation → 𝒪[L]ˣ := fun x => Additive.toMul (x.val : Additive 𝒪[L]ˣ)
   have hmemFU : ∀ s x, x ∈ (F s).toSubmodule ↔ toU x ∈ normalBasisUnits (ϖ : K) (N + s) :=
     fun _ _ => Iff.rfl
   have hsub : ∀ x y, toU (x - y) = toU x * (toU y)⁻¹ := fun x y => div_eq_mul_inv (toU x) (toU y)
   refine groupCohomology.tateTrivial_of_isComplete_filtration _ F ?_ ?_ ?_ ?_ ?_
   · apply Subrepresentation.toSubmodule_injective
-    exact Submodule.eq_top_iff'.2 fun x => x.2
+    exact Submodule.eq_top_iff'.2 fun x => x.property
   · intro s t hst x hx
     exact hSanti hst hx
   · intro x hx
@@ -670,7 +670,7 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
         have h : toU (f j - f i) ∈ normalBasisUnits (ϖ : K) (N + i) := hf hij
         rwa [hsub] at h
     have hw0 : w ∈ S 0 := by
-      have h0 : toU (f 0) ∈ S 0 := (f 0).2
+      have h0 : toU (f 0) ∈ S 0 := (f 0).property
       have := (S 0).mul_mem ((S 0).inv_mem (hw 0)) h0
       rwa [mul_inv_rev, inv_inv, inv_mul_cancel_right] at this
     let x : Rep.of V.toRepresentation := ⟨Additive.ofMul w, hw0⟩
@@ -684,7 +684,7 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
     set n := N + s with hn
     let A := 𝒪[K] ⧸ Ideal.span {ϖ}
     have hmemF : ∀ x : (F s).toSubmodule,
-        ((toU x.1 : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L (ϖ : K) n := fun x => x.2
+        ((toU x.val : 𝒪[L]) : L) - 1 ∈ normalBasisLattice K L (ϖ : K) n := fun x => x.property
     let ψ0 : (F s).toSubmodule → (Gal(L/K) → A) := fun x τ =>
       Ideal.Quotient.mk _ (normalBasisLatticeCoord ϖ hϖ0 n ⟨_, hmemF x⟩ τ)
     have hadd : ∀ x y, ψ0 (x + y) = ψ0 x + ψ0 y := by
@@ -718,7 +718,7 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
       let x0 : Rep.of V.toRepresentation := ⟨Additive.ofMul w, hw0⟩
       let x : (F s).toSubmodule := ⟨x0, hwS⟩
       refine ⟨x, funext fun τ => ?_⟩
-      have hxw : toU x.1 = w := rfl
+      have hxw : toU x.val = w := rfl
       rw [hψ, ← ha τ]
       congr 1
       apply Subtype.ext
@@ -735,8 +735,8 @@ theorem exists_tateTrivial_unitsSubgroup [IsGalois K L] :
       Subrepresentation.subquotient_apply_mk, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
       Submodule.quotEquivOfEq_mk, LinearMap.quotKerEquivOfSurjective_apply_mk,
       TateCohomology.indRep_apply, Representation.trivial_apply]
-    have hσx : ((toU ((F s).toRepresentation σ x).1 : 𝒪[L]) : L) - 1 =
-        σ (((toU x.1 : 𝒪[L]) : L) - 1) := by
+    have hσx : ((toU ((F s).toRepresentation σ x).val : 𝒪[L]) : L) - 1 =
+        σ (((toU x.val : 𝒪[L]) : L) - 1) := by
       rw [map_sub, map_one]
       rfl
     rw [hψ, hψ, ← normalBasisLatticeCoord_algEquiv ϖ hϖ0 n σ ⟨_, hmemF x⟩
@@ -763,7 +763,7 @@ theorem herbrandGDefined_and_herbrandG_eq_one_integerUnits [IsGalois K L] [IsCyc
       X₃ := Rep.quotient (integerUnitsRep K L) V.toSubmodule hle
       f := Rep.ofHom ⟨V.toSubmodule.subtype, fun _ => rfl⟩
       g := Rep.mkQ (integerUnitsRep K L) V.toSubmodule hle
-      zero := by ext x; exact (Submodule.Quotient.mk_eq_zero _).2 x.2 }
+      zero := by ext x; exact (Submodule.Quotient.mk_eq_zero _).2 x.property }
   have hS : S.ShortExact :=
     { exact := (forget₂ (Rep ℤ Gal(L/K)) (ModuleCat ℤ)).reflects_exact_of_faithful _ <|
         (ShortComplex.moduleCat_exact_iff _).2
@@ -893,7 +893,7 @@ theorem natCard_H2_units_dvd [IsGalois K L] :
       · rintro hx ⟨τ, hτ⟩
         obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hτ
         exact hx ⟨h, hh⟩
-      · exact fun hx g => hx ⟨eH g.1, Subgroup.mem_map_of_mem _ g.2⟩
+      · exact fun hx g => hx ⟨eH g.val, Subgroup.mem_map_of_mem _ g.property⟩
     let e' : (Rep.quotientToInvariants (Rep.res H.subtype (Rep.ofAlgebraAutOnUnits K L)) N').V ≃ₗ[ℤ]
         (Rep.quotientToInvariants (Rep.ofAlgebraAutOnUnits F L) N'').V :=
       LinearEquiv.ofEq _ _ hinv

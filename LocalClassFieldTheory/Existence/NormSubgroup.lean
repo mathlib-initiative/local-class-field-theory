@@ -217,7 +217,7 @@ theorem continuous_units_map_norm (L : Type) [Field L] [ValuativeRel L] [Topolog
     obtain ⟨d, hd⟩ := exists_norm_one_add_mul_eq K L (ϖ ^ M) u (hcoeff u hu)
     rw [hxu, hd, add_sub_cancel_left, map_mul]
     calc valuation K ((ϖ ^ M : 𝒪[K]) : K) * valuation K (d : K)
-        ≤ valuation K ((ϖ ^ M : 𝒪[K]) : K) := mul_le_of_le_one_right' d.2
+        ≤ valuation K ((ϖ ^ M : 𝒪[K]) : K) := mul_le_of_le_one_right' d.property
       _ < γ := by simpa using hM
   -- hence `Units.map N` is continuous at `1`, and so continuous
   refine continuous_of_continuousAt_one _ ?_

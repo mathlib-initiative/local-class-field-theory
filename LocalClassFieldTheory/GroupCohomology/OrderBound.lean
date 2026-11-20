@@ -200,15 +200,16 @@ theorem natCard_H2_dvd_of_cyclic_layers {G : Type} [Group G] [Finite G] (A : Rep
   -- `H²(G, A)` embeds into `∏_{p ∣ |G|} H²(P_p, A)`, hence is finite.
   have hfin : Finite (groupCohomology A 2) := by
     let φ : groupCohomology A 2 → ∀ q : (Nat.card G).primeFactors,
-        groupCohomology (Rep.res (P q (Nat.prime_of_mem_primeFactors q.2)).subtype A) 2 :=
+        groupCohomology (Rep.res (P q (Nat.prime_of_mem_primeFactors q.property)).subtype A) 2 :=
       fun x q => (TateCohomology.res A _ 2).hom x
     have : ∀ q : (Nat.card G).primeFactors, Finite
-        (groupCohomology (Rep.res (P q (Nat.prime_of_mem_primeFactors q.2)).subtype A) 2) :=
+        (groupCohomology (Rep.res (P q (Nat.prime_of_mem_primeFactors q.property)).subtype A) 2) :=
       fun q => hfinC _ _
     refine Finite.of_injective φ fun x y hxy => ?_
     rw [← sub_eq_zero]
     let K : AddSubgroup (groupCohomology A 2) := ⨅ q : (Nat.card G).primeFactors,
-      (TateCohomology.res A (P q (Nat.prime_of_mem_primeFactors q.2)) 2).hom.toAddMonoidHom.ker
+      (TateCohomology.res A (P q (Nat.prime_of_mem_primeFactors q.property))
+          2).hom.toAddMonoidHom.ker
     have hxy' : x - y ∈ K := by
       refine AddSubgroup.mem_iInf.mpr fun q => ?_
       simp only [AddMonoidHom.mem_ker, LinearMap.toAddMonoidHom_coe, map_sub, sub_eq_zero]
@@ -222,7 +223,7 @@ theorem natCard_H2_dvd_of_cyclic_layers {G : Type} [Group G] [Finite G] (A : Rep
       obtain ⟨k, hk⟩ := AddCommGroup.mem_primaryComponent.mp hz
       refine Subtype.ext (hPinj q hq z ?_ ?_)
       · exact AddCommGroup.mem_primaryComponent.mpr ⟨k, congrArg Subtype.val hk⟩
-      · exact AddSubgroup.mem_iInf.mp z.2 ⟨q, hqm⟩
+      · exact AddSubgroup.mem_iInf.mp z.property ⟨q, hqm⟩
   have hB0 : Nat.card (groupCohomology A 2) ≠ 0 := Nat.card_pos.ne'
   refine (Nat.factorization_prime_le_iff_dvd hB0 hn).mp fun p hp => ?_
   have : Fact p.Prime := ⟨hp⟩
@@ -234,7 +235,7 @@ theorem natCard_H2_dvd_of_cyclic_layers {G : Type} [Group G] [Finite G] (A : Rep
       (TateCohomology.res A (P p hp) 2).hom.toAddMonoidHom.comp Bp.subtype
     have hr : Function.Injective r := by
       rw [injective_iff_map_eq_zero]
-      exact fun z hz => Subtype.ext (hPinj p hp z z.2 hz)
+      exact fun z hz => Subtype.ext (hPinj p hp z z.property hz)
     rw [Nat.card_congr (AddMonoidHom.ofInjective hr).toEquiv]
     exact AddSubgroup.card_addSubgroup_dvd_card _
   -- `p ∤ |B / B(p)|` (Cauchy).

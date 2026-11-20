@@ -107,7 +107,7 @@ noncomputable def unitsRepInvariantsEquiv : classInv (unitsRep K) ≃+ Additive 
       Additive Kˣ →+ classInv (unitsRep K))
     ⟨fun x y h => by
       have h' := congrArg (fun z : classInv (unitsRep K) =>
-        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.val) : (SeparableClosure K)ˣ) :
           SeparableClosure K)) h
       exact Additive.toMul.injective (Units.ext ((algebraMap K (SeparableClosure K)).injective h')),
     fun y => by
@@ -147,14 +147,14 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K) :
           SeparableClosure K) x.toMul), fun σ => by
             apply Additive.toMul.injective
             apply Units.ext
-            exact (mem_fixedField_iff U _).1 (x.toMul : fixedField U).2 σ σ.2⟩
+            exact (mem_fixedField_iff U _).1 (x.toMul : fixedField U).property σ σ.property⟩
        map_zero' := Subtype.ext <| Additive.toMul.injective <| Units.ext (map_one _)
        map_add' := fun _ _ =>
         Subtype.ext <| Additive.toMul.injective <| Units.ext (map_mul _ _ _) } :
       Additive (fixedField U)ˣ →+ classInv (Rep.res U.subtype (unitsRep K)))
     ⟨fun x y h => by
       have h' := congrArg (fun z : classInv (Rep.res U.subtype (unitsRep K)) =>
-        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.val) : (SeparableClosure K)ˣ) :
           SeparableClosure K)) h
       exact Additive.toMul.injective (Units.ext (Subtype.ext h')),
     fun y => by
@@ -205,17 +205,18 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
     rw [← map_inv, ← map_mul, ← map_mul]
     rw [IntermediateField.mem_fixingSubgroup_iff, coe_fixingSubgroupEquiv_apply] at hσ ⊢
     -- `σ ∈ V` (it fixes `F_V`) and `τ ∈ U`, so `τστ⁻¹ ∈ V` as `V ⊴ U`: it fixes `F_V`
-    have hσV : σ.1 ∈ (V : Subgroup G_K) := by
+    have hσV : σ.val ∈ (V : Subgroup G_K) := by
       rw [← hV]
       exact (IntermediateField.mem_fixingSubgroup_iff _ _).2 hσ
-    have hconj := Subgroup.Normal.conj_mem ‹_› ⟨σ.1, hVU hσV⟩
-      (Subgroup.mem_subgroupOf.2 hσV) ⟨τ.1, hU.le τ.2⟩
+    have hconj := Subgroup.Normal.conj_mem ⟨σ.val, hVU hσV⟩
+      (Subgroup.mem_subgroupOf.2 hσV) ⟨τ.val, hU.le τ.property⟩
     rw [Subgroup.mem_subgroupOf] at hconj
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hconj ⊢
-    exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 (((le_iff_le _ _).1 le_rfl) hconj)
+    exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 (((le_fixedField_iff_le_fixingSubgroup _
+        _).1 le_rfl) hconj)
   exact IsGalois.of_algEquiv
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl
@@ -242,12 +243,12 @@ noncomputable def layerMulEquiv (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     (QuotientGroup.lift ((V : Subgroup G_K).subgroupOf (U : Subgroup G_K))
       ((AlgEquiv.restrictNormalHom (fixedField (V : Subgroup G_K))).comp
         ((fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).toMonoidHom.comp
-          (Subgroup.inclusion ((le_iff_le _ _).1 le_rfl))))
+          (Subgroup.inclusion ((le_fixedField_iff_le_fixingSubgroup _ _).1 le_rfl))))
       fun σ hσ => by
         rw [MonoidHom.mem_ker]
         refine AlgEquiv.ext fun x => Subtype.ext ?_
         exact (AlgEquiv.restrictNormal_commutes _ _ x).trans
-          ((mem_fixedField_iff _ _).1 x.2 σ (Subgroup.mem_subgroupOf.1 hσ)))
+          ((mem_fixedField_iff _ _).1 x.property σ (Subgroup.mem_subgroupOf.1 hσ)))
     ⟨(injective_iff_map_eq_one _).2 fun q hq => by
       induction q using QuotientGroup.induction_on with | H σ => ?_
       rw [QuotientGroup.lift_mk] at hq
@@ -257,16 +258,17 @@ noncomputable def layerMulEquiv (U V : OpenSubgroup G_K) (hVU : V ≤ U)
         ((IntermediateField.mem_fixingSubgroup_iff _ _).2 fun x hx => ?_)
       have h := AlgEquiv.restrictNormal_commutes
         ((fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).toMonoidHom.comp
-          (Subgroup.inclusion ((le_iff_le _ _).1 le_rfl)) σ) (fixedField (V : Subgroup G_K))
+          (Subgroup.inclusion ((le_fixedField_iff_le_fixingSubgroup _ _).1 le_rfl)) σ) (fixedField
+              (V : Subgroup G_K))
           ⟨x, hx⟩
       rw [show AlgEquiv.restrictNormal _ (fixedField (V : Subgroup G_K)) = 1 from hq] at h
       exact h.symm,
     fun τ => by
       obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (SeparableClosure K) τ
       obtain ⟨σ', rfl⟩ := (fixingSubgroupEquiv (fixedField (U : Subgroup G_K))).surjective σ
-      have hσ' : σ'.1 ∈ (U : Subgroup G_K) :=
-        (InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩).le σ'.2
-      exact ⟨QuotientGroup.mk ⟨σ'.1, hσ'⟩, rfl⟩⟩
+      have hσ' : σ'.val ∈ (U : Subgroup G_K) :=
+        (InfiniteGalois.fixingSubgroup_fixedField ⟨(U : Subgroup G_K), U.isClosed⟩).le σ'.property
+      exact ⟨QuotientGroup.mk ⟨σ'.val, hσ'⟩, rfl⟩⟩
 
 /-- The layer coefficient inclusion `F_Vˣ ↪ C_K^V` (`Kˢᵉᵖ ⊇ F_V`), as a morphism of
 `U/V`-representations from the restriction of `F_Vˣ` along `SeparableClosure.layerMulEquiv`
@@ -291,7 +293,8 @@ noncomputable def layerCoeffUnitsHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
         fun (x : Additive (fixedField (V : Subgroup G_K))ˣ) σ =>
           Additive.toMul.injective <| Units.ext <|
             (mem_fixedField_iff _ _).1 ((Additive.toMul x : (fixedField (V : Subgroup G_K))ˣ) :
-              fixedField (V : Subgroup G_K)).2 σ.1.1 (Subgroup.mem_subgroupOf.1 σ.2)
+              fixedField (V : Subgroup G_K)).property σ.val.val (Subgroup.mem_subgroupOf.1
+                  σ.property)
       isIntertwining' := fun g => by
         induction g using QuotientGroup.induction_on with | H σ => ?_
         ext x
@@ -357,7 +360,7 @@ theorem bijective_layerCoeffUnitsHom (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     Function.Bijective (layerCoeffUnitsHom K U V hVU).hom := by
   refine ⟨fun x y h => ?_, fun y => ?_⟩
   · have h' := congrArg (fun z : layerCoeff (unitsRep K) U V =>
-        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.val) : (SeparableClosure K)ˣ) :
           SeparableClosure K)) h
     exact Additive.toMul.injective (Units.ext (Subtype.ext h'))
   · obtain ⟨y, hy⟩ := y
@@ -425,7 +428,7 @@ noncomputable def quotientUnitsHom (U : OpenNormalSubgroup G_K) :
         fun (x : Additive (fixedField (U : Subgroup G_K))ˣ) σ =>
           Additive.toMul.injective <| Units.ext <|
             (mem_fixedField_iff _ _).1 ((Additive.toMul x : (fixedField (U : Subgroup G_K))ˣ) :
-              fixedField (U : Subgroup G_K)).2 σ.1 σ.2
+              fixedField (U : Subgroup G_K)).property σ.val σ.property
       isIntertwining' := fun g => by
         induction g using QuotientGroup.induction_on with | H σ => ?_
         ext x
@@ -438,7 +441,7 @@ theorem bijective_quotientUnitsHom (U : OpenNormalSubgroup G_K) :
     Function.Bijective (quotientUnitsHom K U).hom := by
   refine ⟨fun x y h => ?_, fun y => ?_⟩
   · have h' := congrArg (fun z : Rep.quotientToInvariants (unitsRep K) (U : Subgroup G_K) =>
-        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.1) : (SeparableClosure K)ˣ) :
+        ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.val) : (SeparableClosure K)ˣ) :
           SeparableClosure K)) h
     exact Additive.toMul.injective (Units.ext (Subtype.ext h'))
   · obtain ⟨y, hy⟩ := y
@@ -538,7 +541,7 @@ theorem layerMulEquiv_mk_apply (U V : OpenSubgroup G_K) (hVU : V ≤ U)
     (y : fixedField (V : Subgroup G_K)) :
     letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
     ((layerMulEquiv K U V hVU (QuotientGroup.mk σ) y : fixedField (V : Subgroup G_K)) :
-      SeparableClosure K) = σ.1 (y : SeparableClosure K) :=
+      SeparableClosure K) = σ.val (y : SeparableClosure K) :=
   letI := fixedFieldAlgebra K (show (V : Subgroup G_K) ≤ U from hVU)
   haveI : IsScalarTower (fixedField (U : Subgroup G_K)) (fixedField (V : Subgroup G_K))
       (SeparableClosure K) := .of_algebraMap_eq fun _ => rfl
@@ -640,7 +643,7 @@ theorem layerCohH2UnitsIso_res (U V W : OpenSubgroup G_K)
       (groupCohomology.map_congr ?_ ?_ 2)).trans (groupCohomology.map_comp _ _ _ _ 2)
     · refine QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => AlgEquiv.ext fun y =>
         Subtype.ext ?_)
-      have h1 := layerMulEquiv_mk_apply K U W (hWV.trans hVU) ⟨σ.1, hVU σ.2⟩ y
+      have h1 := layerMulEquiv_mk_apply K U W (hWV.trans hVU) ⟨σ.val, hVU σ.property⟩ y
       have h2 := layerMulEquiv_mk_apply K V W hWV σ y
       have h3 := AlgEquiv.restrictNormal_commutes
         (AlgEquiv.restrictScalars (fixedField (U : Subgroup G_K))

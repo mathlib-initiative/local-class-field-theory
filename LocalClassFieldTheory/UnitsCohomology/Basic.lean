@@ -539,8 +539,8 @@ noncomputable def IsUnramified.unitsFiltrationGradedZeroIso (_h : IsUnramified K
       obtain ⟨u, hu⟩ := units_map_residue_surjective L w.toMul
       exact ⟨⟨Additive.ofMul u, (mem_unitsFiltration_iff K L 0 _).2 (by simp)⟩,
         congrArg Additive.ofMul hu⟩)
-    (fun x => (Ideal.Quotient.units_map_mk_eq_one_iff _ ((@Additive.toMul 𝒪[L]ˣ) x.1)).trans
-      (by rw [← pow_one 𝓂[L]]; exact (mem_unitsFiltration_iff K L 1 x.1).symm))
+    (fun x => (Ideal.Quotient.units_map_mk_eq_one_iff _ ((@Additive.toMul 𝒪[L]ˣ) x.val)).trans
+      (by rw [← pow_one 𝓂[L]]; exact (mem_unitsFiltration_iff K L 1 x.val).symm))
     (fun _ _ => rfl)
 
 /-- The chosen uniformiser `π` of `K` (the one of `LocalField.uniformizerUnit`), as an element
@@ -583,9 +583,9 @@ theorem IsUnramified.maximalIdeal_pow_eq_span (h : IsUnramified K L) (i : ℕ) :
 -- blueprint: thm:units-filtration-graded
 theorem IsUnramified.exists_sub_one_eq_uniformizerInteger_pow_mul (h : IsUnramified K L) {i : ℕ}
     (x : (unitsFiltration K L i).toSubmodule) :
-    ∃ a : 𝒪[L], (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) - 1 =
+    ∃ a : 𝒪[L], (((@Additive.toMul 𝒪[L]ˣ) x.val) : 𝒪[L]) - 1 =
       uniformizerInteger K L ^ i * a := by
-  have hx := (mem_unitsFiltration_iff K L i x.1).1 x.2
+  have hx := (mem_unitsFiltration_iff K L i x.val).1 x.property
   rw [h.maximalIdeal_pow_eq_span, Ideal.mem_span_singleton'] at hx
   obtain ⟨a, ha⟩ := hx
   exact ⟨a, by rw [← ha, mul_comm]⟩
@@ -602,7 +602,7 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccFun (h : IsUnramified K 
 -- blueprint: thm:units-filtration-graded
 theorem IsUnramified.unitsFiltrationGradedSuccFun_eq (h : IsUnramified K L) {i : ℕ}
     (x : (unitsFiltration K L i).toSubmodule) (a : 𝒪[L])
-    (ha : (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) - 1 =
+    (ha : (((@Additive.toMul 𝒪[L]ˣ) x.val) : 𝒪[L]) - 1 =
       uniformizerInteger K L ^ i * a) :
     h.unitsFiltrationGradedSuccFun K L i x = Ideal.Quotient.mk 𝓂[L] a := by
   have hc := (h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x).choose_spec
@@ -625,9 +625,9 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccHom (h : IsUnramified K 
       h.unitsFiltrationGradedSuccFun_eq K L (x + y) (a + b + uniformizerInteger K L ^ i * a * b),
       map_add, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mul_mem_right _ _
         (Ideal.mul_mem_right _ _ hϖ)), add_zero]
-    have hxy : (((@Additive.toMul 𝒪[L]ˣ) (x + y).1) : 𝒪[L]) =
-        (((@Additive.toMul 𝒪[L]ˣ) x.1) : 𝒪[L]) *
-          (((@Additive.toMul 𝒪[L]ˣ) y.1) : 𝒪[L]) := rfl
+    have hxy : (((@Additive.toMul 𝒪[L]ˣ) (x + y).val) : 𝒪[L]) =
+        (((@Additive.toMul 𝒪[L]ˣ) x.val) : 𝒪[L]) *
+          (((@Additive.toMul 𝒪[L]ˣ) y.val) : 𝒪[L]) := rfl
     rw [hxy, eq_add_of_sub_eq ha, eq_add_of_sub_eq hb]
     ring).toIntLinearMap
 
@@ -681,7 +681,7 @@ noncomputable def IsUnramified.unitsFiltrationGradedSuccIso (h : IsUnramified K 
       obtain ⟨a, ha⟩ := h.exists_sub_one_eq_uniformizerInteger_pow_mul K L x
       rw [h.unitsFiltrationGradedSuccHom_apply, AddEquiv.map_eq_zero_iff,
         h.unitsFiltrationGradedSuccFun_eq K L x a ha, Ideal.Quotient.eq_zero_iff_mem]
-      refine Iff.trans ?_ (mem_unitsFiltration_iff K L (i + 1) x.1).symm
+      refine Iff.trans ?_ (mem_unitsFiltration_iff K L (i + 1) x.val).symm
       rw [ha, h.maximalIdeal_pow_eq_span, h.maximalIdeal_eq_span_uniformizerInteger,
         Ideal.mem_span_singleton, Ideal.mem_span_singleton, pow_succ,
         mul_dvd_mul_iff_left (pow_ne_zero i (uniformizerInteger_ne_zero K L))])

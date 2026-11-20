@@ -189,7 +189,7 @@ theorem exists_isSplittingField_finrank_eq {n : ℕ} (hn : n ≠ 0) :
       (fun i => ?_) hθF
     rw [coeff_map, coeff_map, ← map_one (algebraMap K L), ValuativeExtension.vle_iff_vle,
       (valuation K).vle_one_iff]
-    exact (f.coeff i).2
+    exact (f.coeff i).property
   set x : 𝒪[L] := ⟨_, hθ⟩
   have hx : aeval x f = 0 := by
     have hcomp : (𝒪[L]).subtype.comp (algebraMap 𝒪[K] 𝒪[L]) =
@@ -287,10 +287,10 @@ theorem unramifiedOfDegree_le_iff {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
     rwa [finrank_unramifiedOfDegree K Ω hm, finrank_unramifiedOfDegree K Ω hn] at this
   · rintro ⟨k, rfl⟩
     refine IntermediateField.adjoin.mono _ _ _ fun x hx => ?_
-    rw [mem_rootSet_of_ne (FiniteField.X_pow_card_pow_sub_X_ne_zero K hm hq), map_sub, map_pow,
-      aeval_X, sub_eq_zero] at hx
-    rw [mem_rootSet_of_ne (FiniteField.X_pow_card_pow_sub_X_ne_zero K hn hq), map_sub, map_pow,
-      aeval_X, sub_eq_zero]
+    rw [mem_rootSet_of_ne (Polynomial.X_pow_sub_X_ne_zero (R := K) (Nat.one_lt_pow hm hq)),
+      map_sub, map_pow, aeval_X, sub_eq_zero] at hx
+    rw [mem_rootSet_of_ne (Polynomial.X_pow_sub_X_ne_zero (R := K) (Nat.one_lt_pow hn hq)),
+      map_sub, map_pow, aeval_X, sub_eq_zero]
     clear hn
     induction k with
     | zero => simp
@@ -555,7 +555,7 @@ theorem exists_le_unramifiedOfDegree (E : IntermediateField K (maximalUnramified
   have hb : ∀ i, ∃ n, (((b i : E) : maximalUnramified K Ω) : Ω) ∈ unramifiedOfDegree K Ω n :=
     fun i => Set.mem_iUnion.mp <| by
       rw [← IntermediateField.coe_iSup_of_directed (directed_unramifiedOfDegree K Ω)]
-      exact ((b i : E) : maximalUnramified K Ω).2
+      exact ((b i : E) : maximalUnramified K Ω).property
   choose N hN using hb
   obtain ⟨z, hz⟩ := (directed_unramifiedOfDegree K Ω).finset_le (Finset.univ.image N)
   obtain ⟨n, hn, hzn⟩ : ∃ n ≠ 0, unramifiedOfDegree K Ω z ≤ unramifiedOfDegree K Ω n := by
@@ -655,7 +655,7 @@ theorem zHatToGalMaximalUnramified_injective :
     zHatToGalMaximalUnramified K Ω ⁻¹' (F.fixingSubgroup : Set _)
   have hU : IsOpen U := by
     refine IsOpen.inter ?_ ?_
-    · exact (isOpen_discrete _).preimage ((continuous_apply H).comp continuous_subtype_val)
+    · exact (isOpen_discrete _).preimage ((continuous_apply H).comp continuous_subtypeVal)
     · exact F.fixingSubgroup_isOpen.preimage (zHatToGalMaximalUnramified K Ω).continuous
   have hzU : z ∈ U := ⟨rfl, by simp [hz]⟩
   obtain ⟨k, hkH, hkF⟩ := (denseRange (GrpCat.of (Multiplicative ℤ))).exists_mem_open hU ⟨z, hzU⟩
@@ -670,7 +670,7 @@ theorem zHatToGalMaximalUnramified_injective :
     rw [← zpow_frobeniusMaximalUnramified_apply K Ω hn]
     have := (IntermediateField.mem_fixingSubgroup_iff _ _).mp hkF
       (IntermediateField.inclusion (le_iSup (unramifiedOfDegree K Ω) n) x)
-      ((IntermediateField.mem_restrict _ _).mpr x.2)
+      ((IntermediateField.mem_restrict _ _).mpr x.property)
     rw [this]
     rfl
   have h2 := orderOf_dvd_iff_zpow_eq_one.mpr h1

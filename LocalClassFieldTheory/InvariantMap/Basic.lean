@@ -168,7 +168,7 @@ private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
           (Units.map (algebraMap F E : F →* E)).toAdditive.toIntLinearMap fun c h => by
             apply Additive.toMul.injective
             apply Units.ext
-            exact (hH h.1).1 h.2 _
+            exact (hH h.val).1 h.property _
         isIntertwining' := fun q => by
           induction q using QuotientGroup.induction_on with
           | H σ =>
@@ -179,15 +179,15 @@ private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
   have hφ : Function.Bijective φ.hom := by
     refine ⟨fun x y hxy => ?_, fun z => ?_⟩
     · have := congrArg (fun z : (Rep.quotientToInvariants A H).V =>
-        ((Additive.toMul (α := Eˣ) z.1 : Eˣ) : E)) hxy
+        ((Additive.toMul (α := Eˣ) z.val : Eˣ) : E)) hxy
       exact Additive.toMul.injective (Units.ext ((algebraMap F E).injective this))
     · obtain ⟨y, hy⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := F)
-          ((Additive.toMul (α := Eˣ) z.1 : Eˣ) : E)).2 fun g => by
+          ((Additive.toMul (α := Eˣ) z.val : Eˣ) : E)).2 fun g => by
         have hg : g.restrictScalars k ∈ H := (hH _).2 fun y => g.commutes y
-        exact congrArg (fun w : Additive Eˣ => ((Additive.toMul w : Eˣ) : E)) (z.2 ⟨_, hg⟩)
+        exact congrArg (fun w : Additive Eˣ => ((Additive.toMul w : Eˣ) : E)) (z.property ⟨_, hg⟩)
       have hy0 : y ≠ 0 := by
         rintro rfl
-        exact (Additive.toMul (α := Eˣ) z.1).ne_zero (hy.symm.trans (map_zero _))
+        exact (Additive.toMul (α := Eˣ) z.val).ne_zero (hy.symm.trans (map_zero _))
       refine ⟨Additive.ofMul (Units.mk0 y hy0), ?_⟩
       apply Subtype.ext
       apply Additive.toMul.injective
@@ -209,7 +209,8 @@ private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
       simp only [j, MonoidHom.codRestrict_apply] at this
       rwa [groupCohomology.galoisRestrictHom_self_apply,
         groupCohomology.galoisRestrictHom_self_apply] at this
-    · refine ⟨AlgEquiv.ofRingEquiv (f := (τ : Gal(E/k)).toRingEquiv) fun y => (hH _).1 τ.2 y, ?_⟩
+    · refine ⟨AlgEquiv.ofRingEquiv (f := (τ : Gal(E/k)).toRingEquiv) fun y => (hH _).1 τ.property y,
+        ?_⟩
       ext x
       exact groupCohomology.galoisRestrictHom_self_apply k F E _ x
   let ψ : Rep.res j (Rep.res H.subtype A) ⟶ Rep.ofAlgebraAutOnUnits F E :=
@@ -267,15 +268,15 @@ theorem trans (A B C : Type*) [CommSemiring A] [CommSemiring B]
     [ValuativeRel A] [ValuativeRel B] [ValuativeRel C] [Algebra A B] [Algebra B C] [Algebra A C]
     [IsScalarTower A B C] [ValuativeExtension A B] [ValuativeExtension B C] :
     ValuativeExtension A C :=
-  ⟨fun a b => by
-    rw [IsScalarTower.algebraMap_apply A B C, IsScalarTower.algebraMap_apply A B C b,
+  ⟨fun {a b} => by
+    rw [IsScalarTower.algebraMap_apply A B C a, IsScalarTower.algebraMap_apply A B C b,
       ValuativeExtension.vle_iff_vle, ValuativeExtension.vle_iff_vle]⟩
 
 /-- A ring with a valuative relation is a valuative extension of itself. -/
 -- blueprint: thm:inv-characterization
 instance refl (A : Type*) [CommSemiring A] [ValuativeRel A] :
     ValuativeExtension A A :=
-  ⟨fun _ _ => Iff.rfl⟩
+  ⟨fun {_ _} => Iff.rfl⟩
 
 end ValuativeExtension
 
@@ -344,7 +345,7 @@ theorem IsUnramified.galoisUnitsMap_eq_zero_of_finrank_eq (hM : IsUnramified K M
   have hLN : IsUnramified L N := IsUnramified.sup M N hM hN
   refine (invUnramified L N hLN).injective (Subtype.ext ?_)
   rw [map_zero, ZeroMemClass.coe_zero, invUnramified_galoisUnitsMap M N hM hLN y, ← hdeg]
-  obtain ⟨k, hk⟩ := (invUnramified K M hM y).2
+  obtain ⟨k, hk⟩ := (invUnramified K M hM y).property
   rw [← hk, smul_comm, cyclicGen, qmod, qmodHom, QuotientAddGroup.mk'_apply,
     ← QuotientAddGroup.mk_nsmul, nsmul_eq_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr
       finrank_pos.ne'), (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples 1),
@@ -797,7 +798,7 @@ theorem isFundamentalClass_fundamentalClass :
   intro y _
   set i := TateCohomology.tateCohomologyIsoGroupCohomology (Rep.ofAlgebraAutOnUnits K L) 2
   -- `i y = k • u_{L/K}`, read off from `inv_{L/K}(i y) ∈ (1/[L:K])ℤ/ℤ = ⟨1/[L:K]⟩`
-  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (inv K L (i.hom.hom y)).2
+  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (inv K L (i.hom.hom y)).property
   refine AddSubgroup.mem_zmultiples_iff.2 ⟨k, ?_⟩
   have hx : k • fundamentalClass K L = i.hom.hom y := by
     rw [fundamentalClass, ← map_zsmul, AddEquiv.symm_apply_eq]
