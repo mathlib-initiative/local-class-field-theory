@@ -154,7 +154,7 @@ theorem exists_sub_d_mem_of_isZero_subquotient {k G : Type} [CommRing k] [Group 
     exact map_zero p
   obtain ⟨cbar, hcbar⟩ := (isZero_groupCohomology_succ_iff Q m).1 hgr fbar hfbar
   choose c₁ hc₁ using fun x => N.mkQ_surjective (cbar x)
-  refine ⟨fun x => (c₁ x : M), fun x => (c₁ x).2, fun x => ?_⟩
+  refine ⟨fun x => (c₁ x : M), fun x => (c₁ x).property, fun x => ?_⟩
   have hc : (fun x => (c₁ x : M)) = ι ∘ c₁ := rfl
   have hpc : p ∘ c₁ = cbar := funext hc₁
   rw [hc, inhomogeneousCochains.d_comp_linearMap ι hι]
@@ -184,20 +184,21 @@ theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] (M :
   let C : ℕ → Type := fun i => {φ : (Fin (m + 1) → G) → M //
     inhomogeneousCochains.d M (m + 1) φ = 0 ∧ ∀ x, φ x ∈ F i}
   have step : ∀ i (φ : C i), ∃ c : (Fin m → G) → M, (∀ x, c x ∈ F i) ∧
-      ∀ x, φ.1 x - inhomogeneousCochains.d M m c x ∈ F (i + 1) := fun i φ =>
-    exists_sub_d_mem_of_isZero_subquotient (F i) (F (i + 1)) m (hgr i) φ.1 φ.2.1 φ.2.2
+      ∀ x, φ.val x - inhomogeneousCochains.d M m c x ∈ F (i + 1) := fun i φ =>
+    exists_sub_d_mem_of_isZero_subquotient (F i) (F (i + 1)) m (hgr i) φ.val φ.property.1
+        φ.property.2
   choose c hc hc' using step
   have hdd : ∀ b : (Fin m → G) → M,
       inhomogeneousCochains.d M (m + 1) (inhomogeneousCochains.d M m b) = 0 := fun b => by
     simpa using ConcreteCategory.congr_hom (inhomogeneousCochains.d_comp_d (A := M) (n := m)) b
   -- successive approximation: `seq (i+1) = seq i - d (c i (seq i))`.
   let seq : ∀ i, C i := fun i => Nat.rec (motive := C) ⟨f, hf, fun x => by rw [hF0]; trivial⟩
-    (fun i φ => ⟨φ.1 - inhomogeneousCochains.d M m (c i φ),
-      by rw [map_sub, φ.2.1, hdd, sub_zero], hc' i φ⟩) i
+    (fun i φ => ⟨φ.val - inhomogeneousCochains.d M m (c i φ),
+      by rw [map_sub, φ.property.1, hdd, sub_zero], hc' i φ⟩) i
   let cs : ℕ → (Fin m → G) → M := fun i => c i (seq i)
   have hcs : ∀ i x, cs i x ∈ F i := fun i => hc i (seq i)
   let s : ℕ → (Fin m → G) → M := fun j => ∑ i ∈ Finset.range j, cs i
-  have hs : ∀ j, f - inhomogeneousCochains.d M m (s j) = (seq j).1 := by
+  have hs : ∀ j, f - inhomogeneousCochains.d M m (s j) = (seq j).val := by
     intro j
     induction j with
     | zero => simp [s, seq]
@@ -216,12 +217,12 @@ theorem isZero_of_isComplete_filtration {k G : Type} [CommRing k] [Group G] (M :
   have h0 : f x - inhomogeneousCochains.d M m lim x = 0 := by
     refine hsep _ fun j => ?_
     have e : f x - inhomogeneousCochains.d M m lim x =
-        (seq j).1 x + inhomogeneousCochains.d M m (s j - lim) x := by
+        (seq j).val x + inhomogeneousCochains.d M m (s j - lim) x := by
       rw [← hs j, map_sub]
       simp only [Pi.sub_apply]
       abel
     rw [e]
-    exact (F j).toSubmodule.add_mem ((seq j).2.2 x)
+    exact (F j).toSubmodule.add_mem ((seq j).property.2 x)
       (inhomogeneousCochains.d_mem_of_forall_mem (F j) _ (fun y => hlim y j) x)
   exact (sub_eq_zero.1 h0).symm
 

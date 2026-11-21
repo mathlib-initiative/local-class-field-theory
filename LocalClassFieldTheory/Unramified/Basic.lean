@@ -186,7 +186,7 @@ noncomputable instance integerMulSemiringAction : MulSemiringAction Gal(L/K) �
   smul σ x := ⟨σ x, by
     rw [Valuation.mem_integer_iff, ← (valuation L).vle_one_iff, ← map_one σ,
       algEquiv_vle_iff K L σ, (valuation L).vle_one_iff]
-    exact x.2⟩
+    exact x.property⟩
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
   smul_zero σ := Subtype.ext (map_zero σ)
@@ -213,7 +213,7 @@ instance isInvariant_integer [IsGalois K L] : Algebra.IsInvariant 𝒪[K] 𝒪[L
     have hint : a ∈ 𝒪[K] := by
       rw [Valuation.mem_integer_iff, ← Valuation.HasExtension.val_map_le_one_iff
         (vR := valuation K) (vA := valuation L), ha]
-      exact x.2
+      exact x.property
     exact ⟨⟨a, hint⟩, Subtype.ext ha⟩
 
 /-- Every `σ ∈ Gal(L/K)` preserves the maximal ideal `𝓂[L]`. -/
@@ -352,7 +352,7 @@ theorem IsUnramified.isSplittingField (h : IsUnramified K L) :
     rw [splits_iff_card_roots]
     refine le_antisymm (card_roots' P) ?_
     have hPdeg : P.natDegree = Nat.card 𝓀[L] := by
-      rw [hP, FiniteField.X_pow_card_sub_X_natDegree_eq _ hN1, hcardL]
+      rw [hP, Polynomial.natDegree_X_pow_sub_X hN1, hcardL]
     rw [hPdeg]
     have hinj : Function.Injective (fun a : 𝓀[L] => (⟨_, hroots a⟩ : P.roots.toFinset)) := by
       intro a b hab
@@ -422,20 +422,21 @@ theorem isUnramified_of_isSplittingField
   have hP : P = X ^ (q ^ n) - X := by simp [P]
   have hsplit : P.Splits := h.splits
   have hcard : P.roots.card = q ^ n := by
-    rw [splits_iff_card_roots.mp hsplit, hP, FiniteField.X_pow_card_sub_X_natDegree_eq _ hN1]
+    rw [splits_iff_card_roots.mp hsplit, hP, Polynomial.natDegree_X_pow_sub_X hN1]
   have hnodup : P.roots.Nodup := hP ▸ nodup_roots_X_pow_sub_X L hN1 hN
   have hroot : ∀ x ∈ P.roots.toFinset, x ^ (q ^ n) = x := by
     intro x hx
     rw [Multiset.mem_toFinset, hP, mem_roots'] at hx
     simpa [sub_eq_zero] using hx.2
   let φ : P.roots.toFinset → 𝓀[L] := fun x =>
-    residue 𝒪[L] ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.2)⟩
+    residue 𝒪[L] ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.property)⟩
   have hφ : Function.Injective φ := by
     intro x y hxy
     have h' := eq_of_pow_eq_self_of_sub_mem hN
-      (r := ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.2)⟩)
-      (s := ⟨y, mem_integer_of_pow_eq_self L hN1 (hroot y y.2)⟩)
-      (Subtype.ext (by simpa using hroot x x.2)) (Subtype.ext (by simpa using hroot y y.2))
+      (r := ⟨x, mem_integer_of_pow_eq_self L hN1 (hroot x x.property)⟩)
+      (s := ⟨y, mem_integer_of_pow_eq_self L hN1 (hroot y y.property)⟩)
+      (Subtype.ext (by simpa using hroot x x.property))
+      (Subtype.ext (by simpa using hroot y y.property))
       (by rw [← residue_eq_zero_iff, map_sub]; exact sub_eq_zero.mpr hxy)
     exact Subtype.ext (congrArg (fun z : 𝒪[L] => (z : L)) h')
   have hle : q ^ n ≤ q ^ inertiaDeg K L := by
@@ -686,7 +687,7 @@ theorem algebraMap_mem_integer_of_mem_integer {x : M} (hx : x ∈ 𝒪[M]) :
   · rw [coeff_map, RingHom.comp_apply, IsScalarTower.algebraMap_apply K L N,
       ← map_one (algebraMap L N), ValuativeExtension.vle_iff_vle, ← map_one (algebraMap K L),
       ValuativeExtension.vle_iff_vle, (valuation K).vle_one_iff]
-    exact (p.coeff n).2
+    exact (p.coeff n).property
   · have h := congrArg ((algebraMap M N).comp (𝒪[M]).subtype) hpx
     rw [hom_eval₂, map_zero] at h
     rw [eval_map, ← h]
@@ -701,13 +702,14 @@ omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] [FiniteDimensional K L]
 whose image lies in `𝓂[N]` lies in `𝓂[M]` (units of `𝒪[M]` map to units of `𝒪[N]`). -/
 -- blueprint: thm:unramified-compositum
 theorem mem_maximalIdeal_of_algebraMap_mem {y : 𝒪[M]}
-    (hy : (⟨algebraMap M N y, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N y.2⟩ :
+    (hy : (⟨algebraMap M N y, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N
+        y.property⟩ :
       𝒪[N]) ∈ 𝓂[N]) : y ∈ 𝓂[M] := by
   by_contra h
   have hu : IsUnit y := by simpa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using h
   obtain ⟨z, hz⟩ := hu.exists_right_inv
   refine (IsLocalRing.mem_maximalIdeal _).mp hy (IsUnit.of_mul_eq_one
-    ⟨algebraMap M N z, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N z.2⟩ ?_)
+    ⟨algebraMap M N z, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N z.property⟩ ?_)
   apply Subtype.ext
   simp only [MulMemClass.mk_mul_mk, OneMemClass.coe_one, ← map_mul, ← MulMemClass.coe_mul, hz,
     map_one]
@@ -741,7 +743,7 @@ theorem frobenius_restrict (hM : IsUnramified K M) (_hN : IsUnramified L N) [IsG
   rw [hF, galResidueHom_apply_mk, ← map_pow, Ideal.Quotient.eq]
   apply mem_maximalIdeal_of_algebraMap_mem (K := K) (L := L) M N
   have h := isArithFrobAt_frobenius L N
-    ⟨algebraMap M N x, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N x.2⟩
+    ⟨algebraMap M N x, algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N x.property⟩
   rw [← Ideal.over_def 𝓂[N] 𝓂[L]] at h
   have hq : Nat.card (𝒪[L] ⧸ 𝓂[L]) = q ^ inertiaDeg K L :=
     natCard_residueField_eq_pow_inertiaDeg K L

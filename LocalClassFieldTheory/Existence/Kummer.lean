@@ -63,7 +63,7 @@ so `ker r · Kˣⁿ = Kˣⁿ`. -/
 theorem ker_le_range_powMonoidHom {K L : Type*} [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] (n : ℕ) [NeZero n] [HasEnoughRootsOfUnity K n]
     (hL : ∀ a : K, ∃ α : L, α ^ n = algebraMap K L a)
-    (r : Kˣ →* Abelianization Gal(L/K)) (hr : Function.Surjective r) :
+    (r : Kˣ →* Group.Abelianization Gal(L/K)) (hr : Function.Surjective r) :
     r.ker ≤ (powMonoidHom n : Kˣ →* Kˣ).range := by
   classical
   set P := (powMonoidHom n : Kˣ →* Kˣ).range
@@ -100,7 +100,7 @@ theorem ker_le_range_powMonoidHom {K L : Type*} [Field K] [Field L] [Algebra K L
         field_simp }
   have hκ (a : Kˣ) (σ : Gal(L/K)) : ((κ a σ : Lˣ) : L) = σ (α a) / α a := rfl
   -- `φ a = κ a ∘ r : Kˣ → Lˣ` kills `S = ker r · Kˣⁿ`
-  let φ (a : Kˣ) : Kˣ →* Lˣ := (Abelianization.lift (κ a)).comp r
+  let φ (a : Kˣ) : Kˣ →* Lˣ := (Group.Abelianization.lift (κ a)).comp r
   have hφn (a x : Kˣ) : φ a x ^ n = 1 := by
     obtain ⟨σ, hσ⟩ := QuotientGroup.mk_surjective (r x)
     simp only [φ, MonoidHom.comp_apply, ← hσ]
@@ -123,7 +123,7 @@ theorem ker_le_range_powMonoidHom {K L : Type*} [Field K] [Field L] [Algebra K L
     set b := q'.out
     -- the Kummer characters of `a` and `b` agree
     have hab (σ : Gal(L/K)) : κ a σ = κ b σ := by
-      obtain ⟨x, hx⟩ := hr (Abelianization.of σ)
+      obtain ⟨x, hx⟩ := hr (Group.Abelianization.of σ)
       have := congrArg (fun f => f (x : Kˣ ⧸ S)) hqq'
       simpa [Φ, φ, QuotientGroup.lift_mk, hx] using this
     -- so `α b / α a` is fixed by `Gal(L/K)`, hence `= c ∈ K`, and `a⁻¹ b = cⁿ`
@@ -141,7 +141,7 @@ theorem ker_le_range_powMonoidHom {K L : Type*} [Field K] [Field L] [Algebra K L
     rw [powMonoidHom_apply, Units.val_pow_eq_pow_val, Units.val_mk0, map_pow, hc, div_pow, hα, hα,
       Units.val_mul, map_mul, Units.val_inv_eq_inv_val, map_inv₀, div_eq_inv_mul]
   -- counting: `[Kˣ : Kˣⁿ] ≤ #(Kˣ / S →* Lˣ) = [Kˣ : S]`
-  have : Finite (Abelianization Gal(L/K)) :=
+  have : Finite (Group.Abelianization Gal(L/K)) :=
     Finite.of_surjective _ (QuotientGroup.mk_surjective (s := commutator Gal(L/K)))
   have : r.ker.FiniteIndex := Subgroup.finiteIndex_ker r
   have : S.FiniteIndex := Subgroup.finiteIndex_of_le le_sup_left

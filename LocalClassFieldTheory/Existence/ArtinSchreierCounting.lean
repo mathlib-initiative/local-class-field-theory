@@ -222,7 +222,7 @@ theorem relIndex_poleSubgroup_succ_ne_zero (k : ℕ) :
     rw [Valuation.mem_integer_iff, map_mul, map_pow]
     calc valuation K π ^ (k + 1) * valuation K (a : K)
         ≤ valuation K π ^ (k + 1) * valuation K π ^ (-((k + 1 : ℕ) : ℤ)) :=
-          (mul_le_mul_iff_right₀ (pow_pos hγ0 _)).2 ((mem_poleSubgroup K).1 a.2)
+          (mul_le_mul_iff_right₀ (pow_pos hγ0 _)).2 ((mem_poleSubgroup K).1 a.property)
       _ = 1 := by rw [← zpow_natCast, ← zpow_add₀ hγ0.ne', add_neg_cancel, zpow_zero]
   let f : poleSubgroup K (k + 1) →+ 𝓀[K] :=
     { toFun a := IsLocalRing.residue 𝒪[K] ⟨_, hmem a⟩
@@ -275,7 +275,7 @@ theorem exists_pow_sub_eq_of_valuation_lt_one {y : K} (hy : valuation K y < 1) :
     (c := y₀ ^ (p - 1)) (Ideal.pow_mem_of_mem _ hy₀ _ (by omega))
   refine ⟨y * d, ?_, ?_⟩
   · rw [map_mul]
-    exact (mul_le_of_le_one_right' d.2).trans_lt hy
+    exact (mul_le_of_le_one_right' d.property).trans_lt hy
   · simp only [eval_pow, eval_X] at hd
     have hd' : (d : K) = -1 + y ^ (p - 1) * (d : K) ^ p := by
       simpa [y₀] using congrArg Subtype.val hd
@@ -313,7 +313,7 @@ theorem le_relIndex_artinSchreierRange_poleSubgroup_zero :
   have hp1 := (Fact.out : p.Prime).one_lt
   have hmem (a : poleSubgroup K 0) : (a : K) ∈ 𝒪[K] := by
     rw [Valuation.mem_integer_iff]
-    simpa using (mem_poleSubgroup K).1 a.2
+    simpa using (mem_poleSubgroup K).1 a.property
   -- reduction `V_0 = 𝒪_K → 𝓀_K`, with kernel `𝓂_K ⊆ ℘(K)` (Hensel)
   let f : poleSubgroup K 0 →+ 𝓀[K] :=
     { toFun a := IsLocalRing.residue 𝒪[K] ⟨_, hmem a⟩
@@ -346,7 +346,7 @@ theorem le_relIndex_artinSchreierRange_poleSubgroup_zero :
   obtain ⟨c, rfl⟩ := IsLocalRing.residue_surjective c
   have hc0 : (c : K) ∈ poleSubgroup K 0 := by
     rw [mem_poleSubgroup, Nat.cast_zero, neg_zero, zpow_zero]
-    exact (Valuation.mem_integer_iff _ _).1 c.2
+    exact (Valuation.mem_integer_iff _ _).1 c.property
   have hcA : (c : K) ∉ A := by
     rintro ⟨b, hb⟩
     have hb' : b ^ p - b = c := hb
@@ -357,7 +357,7 @@ theorem le_relIndex_artinSchreierRange_poleSubgroup_zero :
         exact lt_self_pow₀ hb1 hp1
       have h2 := (valuation K).map_sub_eq_of_lt_left hlt
       rw [hb', map_pow] at h2
-      have h3 : valuation K (c : K) ≤ 1 := c.2
+      have h3 : valuation K (c : K) ≤ 1 := c.property
       rw [h2] at h3
       exact absurd h3 (not_le.2 (one_lt_pow₀ hb1 (Fact.out : p.Prime).ne_zero))
     apply hc (IsLocalRing.residue 𝒪[K] ⟨b, hb1⟩)
@@ -448,7 +448,7 @@ theorem relIndex_higherUnitGroup_sup_le (k : ℕ) :
   -- for `a ∈ V_{k+1}`, `x_a = 1 + π^{2k+2} a ∈ U_K^{(k+1)}`
   have hx (a : poleSubgroup K (k + 1)) :
       valuation K (π ^ (2 * k + 2) * a) ≤ valuation K π ^ (k + 1) := by
-    have := valuation_pow_mul_le_of_mem_poleSubgroup K (by omega : k + 1 ≤ 2 * k + 2) a.2
+    have := valuation_pow_mul_le_of_mem_poleSubgroup K (by omega : k + 1 ≤ 2 * k + 2) a.property
     rwa [show 2 * k + 2 - (k + 1) = k + 1 by omega] at this
   have hx1 (a : poleSubgroup K (k + 1)) : valuation K (π ^ (2 * k + 2) * a) < 1 :=
     (hx a).trans_lt (pow_lt_one₀ hγ0.le hγ1 k.succ_ne_zero)
@@ -547,7 +547,7 @@ theorem higherUnitGroup_sup_le_succ (k : ℕ) (hk : p ∣ k + 1) :
   -- `w = 1 + π^j d`, so `wᵖ = 1 + π^{k+1} dᵖ`
   have hw : valuation K (π ^ j * d) < 1 := by
     rw [map_mul, map_pow]
-    exact (mul_le_of_le_one_right' d.2).trans_lt (pow_lt_one₀ hγ0.le hγ1 hj0)
+    exact (mul_le_of_le_one_right' d.property).trans_lt (pow_lt_one₀ hγ0.le hγ1 hj0)
   have hwv : valuation K (1 + π ^ j * d) = 1 := (valuation K).map_one_add_of_lt hw
   have hw0 : 1 + π ^ j * (d : K) ≠ 0 := one_add_ne_zero_of_valuation_lt_one K hw
   set w : Kˣ := Units.mk0 _ hw0

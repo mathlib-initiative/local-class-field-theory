@@ -418,7 +418,7 @@ noncomputable def artinSchreierCharAb (a : K) :
     ContinuousCohomology.profiniteAbelianization Gal(SeparableClosure K/K) →*
       Multiplicative (ZMod p) :=
   QuotientGroup.lift _ (artinSchreierChar K p a)
-    ((commutator _).topologicalClosure_minimal (Abelianization.commutator_subset_ker _)
+    ((commutator _).topologicalClosure_minimal (Group.Abelianization.commutator_le_ker _)
       (Subgroup.isClosed_of_isOpen _ (isOpen_ker_artinSchreierChar K p a)))
 
 /-- `χ_a` on `G_Kᵃᵇ` is `χ_a` on representatives. -/

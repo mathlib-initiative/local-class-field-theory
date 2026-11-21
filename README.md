@@ -25,16 +25,19 @@ reciprocity map** and **local Tate duality**.
 
 ## Building
 
-This repository depends on CFT_clean, a **private** repository. On a machine with CFT_clean checked
-out and built, `lakefile.toml` resolves it by local path for speed; the portable form (git over SSH,
-needs repo access) is documented in `lakefile.toml`.
+This repository depends on CFT_clean, a **private** repository, required over git (SSH, needs repo
+access) and pinned by `lake-manifest.json` to an exact CFT_clean `main` commit; Mathlib and the other
+transitive dependencies are taken from CFT_clean's manifest, so this repo always builds against
+exactly the Mathlib CFT_clean was built against. `lake exe cache get` fetches the Mathlib oleans;
+CFT_clean itself is compiled from source into `.lake/packages/cft` (a few minutes on a large box).
 
 ```
 lake build
 ```
 
-- Toolchain: `leanprover/lean4:v4.35.0`
-- Mathlib: `b5d0cc06b31c729ed3eb5c7fc55d7b767f8be9c7`
+- Toolchain: `leanprover/lean4:v4.36.0`
+- CFT_clean: `e73f1a875292af6fb881aaaf89bbb1dad9bec878` (`main`, 2026-11-20)
+- Mathlib: `6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9` (master 2026-11-19, the last `v4.36.0`-toolchain commit)
 
 ## Status
 

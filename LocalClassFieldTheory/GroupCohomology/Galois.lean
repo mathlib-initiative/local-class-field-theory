@@ -223,7 +223,7 @@ theorem mem_unitsInvariants_iff (H : Subgroup Gal(L/K)) (x : Additive Lˣ) :
     have := congr_arg (fun y : Additive Lˣ => ((y.toMul : Lˣ) : L)) this
     simpa using this
   · intro hx h
-    exact Additive.toMul.injective (Units.ext (hx h.1 h.2))
+    exact Additive.toMul.injective (Units.ext (hx h.val h.property))
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- The `H`-invariant units of `L` are the units of the fixed field `Lᴴ`: the `ℤ`-linear
@@ -234,12 +234,12 @@ noncomputable def unitsInvariantsLinearEquiv (H : Subgroup Gal(L/K)) :
       Additive (fixedField H)ˣ :=
   AddEquiv.toIntLinearEquiv
   { toFun x := Additive.ofMul <|
-      Units.mk0 ⟨((Additive.toMul (x.1 : Additive Lˣ) : Lˣ) : L),
-        (mem_unitsInvariants_iff K L H _).1 x.2⟩ fun h => by
+      Units.mk0 ⟨((Additive.toMul (x.val : Additive Lˣ) : Lˣ) : L),
+        (mem_unitsInvariants_iff K L H _).1 x.property⟩ fun h => by
           simpa using congr_arg Subtype.val h
     invFun u := ⟨Additive.ofMul (Units.map (algebraMap (fixedField H) L : fixedField H →* L)
       u.toMul), (mem_unitsInvariants_iff K L H _).2
-      ((Additive.toMul u : (fixedField H)ˣ) : fixedField H).2⟩
+      ((Additive.toMul u : (fixedField H)ˣ) : fixedField H).property⟩
     left_inv x := by
       apply Subtype.ext
       apply (Additive.toMul : Additive Lˣ ≃ Lˣ).injective
@@ -267,7 +267,7 @@ noncomputable def unitsRepInvariantsIso (H : Subgroup Gal(L/K)) [H.Normal] :
       apply Units.ext
       apply Subtype.ext
       exact (AlgEquiv.restrictNormal_commutes σ (fixedField H)
-        ⟨_, (mem_unitsInvariants_iff K L H _).1 x.2⟩).symm
+        ⟨_, (mem_unitsInvariants_iff K L H _).1 x.property⟩).symm
 
 /-- The identification `IsGalois.unitsRepInvariantsIso` carries inflation
 `Hⁿ(Gal(L/K)/H, (Lˣ)ᴴ) → Hⁿ(Gal(L/K), Lˣ)` to the change-of-layer map

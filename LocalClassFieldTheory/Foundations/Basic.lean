@@ -399,7 +399,7 @@ theorem valuativeExtension_valuativeRelOfFinite :
     ValuativeExtension K L := by
   let := valuativeRelOfFinite K L
   obtain ⟨f, -, -, -, -, -, hf, halg, -⟩ := exists_spectralNorm_of_finite K L
-  exact ⟨fun a b => (hf _ _).trans (halg a b)⟩
+  exact ⟨fun {a b} => (hf _ _).trans (halg a b)⟩
 
 /-- Uniqueness of the extension: every valuative relation on a finite extension `L` of `K`
 extending that of `K` is `LocalField.valuativeRelOfFinite K L`. -/
@@ -409,7 +409,7 @@ theorem valuativeRel_eq_valuativeRelOfFinite (R : ValuativeRel L)
   obtain ⟨f, hf0, hfz, hf1, hmul, -, hf, halg, hcoeff, π, hπ0, hπ1⟩ :=
     exists_spectralNorm_of_finite K L
   have halg1 : ∀ a : K, algebraMap K L a ≤ᵥ 1 ↔ a ≤ᵥ 1 := fun a => by
-    simpa using ValuativeExtension.vle_iff_vle (A := K) (B := L) a 1
+    simpa using ValuativeExtension.vle_iff_vle (A := K) (B := L) (a := a) (b := 1)
   have hinv : ∀ y : L, y ≠ 0 → f y⁻¹ = (f y)⁻¹ := fun y hy =>
     eq_inv_of_mul_eq_one_left (by rw [← hmul, inv_mul_cancel₀ hy, hf1])
   have hpow : ∀ (x : L) (m : ℕ), f (x ^ m) = f x ^ m := fun x m => by
@@ -440,7 +440,8 @@ theorem valuativeRel_eq_valuativeRelOfFinite (R : ValuativeRel L)
       have := mul_vle_mul (by simpa using pow_vle_pow hu m) h1
       rwa [← mul_pow, mul_inv_cancel₀ hu0, one_pow, one_mul] at this
     have h3 : (1 : K) ≤ᵥ π := by
-      simpa using (ValuativeExtension.vle_iff_vle (A := K) (B := L) 1 π).mp (by simpa using h2)
+      simpa using
+        (ValuativeExtension.vle_iff_vle (A := K) (B := L) (a := 1) (b := π)).mp (by simpa using h2)
     have := (halg 1 π).mpr h3
     rw [map_one, hf1] at this
     linarith
@@ -615,7 +616,7 @@ instance moduleFinite_integer : Module.Finite 𝒪[K] 𝒪[L] := by
   let b := Module.Free.chooseBasis K L
   obtain ⟨c, hc0, hc⟩ := exists_mul_repr_mem_integer K L b
   let f : 𝒪[L] →ₗ[𝒪[K]] (Module.Free.ChooseBasisIndex K L → 𝒪[K]) :=
-    { toFun x i := ⟨c * b.repr x i, hc x x.2 i⟩
+    { toFun x i := ⟨c * b.repr x i, hc x x.property i⟩
       map_add' x y := by ext i; simp [mul_add]
       map_smul' r x := by
         ext i

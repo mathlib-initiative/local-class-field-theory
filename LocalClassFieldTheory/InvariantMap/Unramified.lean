@@ -282,10 +282,10 @@ theorem addVal_units_map_algebraMap_of_isUnramified (hM : IsUnramified K M)
     intro u
     let w : 𝒪[N]ˣ :=
       ⟨⟨algebraMap M N (u.toMul : 𝒪[M]),
-          algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N (u.toMul : 𝒪[M]).2⟩,
+          algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N (u.toMul : 𝒪[M]).property⟩,
         ⟨algebraMap M N ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]),
           algebraMap_mem_integer_of_mem_integer (K := K) (L := L) M N
-            ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]).2⟩,
+            ((u.toMul⁻¹ : 𝒪[M]ˣ) : 𝒪[M]).property⟩,
         Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul]),
         Subtype.ext (by simp [← map_mul, ← MulMemClass.coe_mul, ← Units.val_mul])⟩
     rw [← AddMonoidHom.mem_ker, ker_addVal]
