@@ -16,6 +16,7 @@ public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Unramified.Basic
 public import LocalClassFieldTheory.Unramified.MaximalUnramified
+public import LocalClassFieldTheory.Unramified.Kummer
 public import LocalClassFieldTheory.GroupCohomology.Filtration
 public import LocalClassFieldTheory.GroupCohomology.Galois
 public import LocalClassFieldTheory.GroupCohomology.OrderBound
@@ -51,7 +52,8 @@ The modules, in the order of the argument:
   `Foundations.GaloisUnitsMap` (change-of-layer maps), `FieldTheory.Galois.Infinite` (open
   normal subgroups of `Gal(Kˢᵉᵖ/K)` and their fixed fields), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ`
   and the layer bridge to CFT_clean);
-* the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`;
+* the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`, `Unramified.Kummer`
+  (unramified Kummer extensions);
 * units are cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
 * the unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
