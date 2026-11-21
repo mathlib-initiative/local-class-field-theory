@@ -2113,7 +2113,8 @@ contains a norm subgroup of $L$, and base change
 
 \begin{theorem}[Hensel's lemma for $n$-th roots]
 \label{thm:units-pow-hensel}
-\lean{LocalField.exists_forall_exists_pow_eq, IsAdicComplete.exists_eq_add_mul_eval}
+\lean{LocalField.exists_forall_exists_pow_eq, IsAdicComplete.exists_eq_add_mul_eval,
+  one_add_mul_pow_succ}
 \leanok
 \uses{def:local-field}
 Let $n\ge1$ with $n\ne0$ in $K$. There is $m$ such that every $u\in\OO_K$ with $u\equiv1\bmod
@@ -2147,6 +2148,45 @@ $K^\times\to\Z/n\times(\OO_K/\mm_K^m)^\times$, $y\mapsto(v_K(y)\bmod n,\ y\pi^{-
 \mm_K^m)$ has finite target. Its kernel lies in $K^{\times n}$: if $v_K(y)=nk$ and
 $u=y\pi^{-nk}\equiv1\bmod\mm_K^m$, then $u=x^n$ and $y=(\pi^kx)^n$. So $K^{\times n}$ contains a
 subgroup of finite index.
+\end{proof}
+
+\begin{theorem}[The index of $K^{\times n}$]
+\label{thm:pow-subgroup-index}
+\lean{LocalField.index_range_powMonoidHom,
+  LocalField.index_range_powMonoidHom_eq_mul_index_integerUnits,
+  LocalField.index_range_powMonoidHom_integerUnits, LocalField.natCard_rootsOfUnity_integer,
+  Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker,
+  IsDiscreteValuationRing.natCard_quotient_span_singleton}
+\leanok
+\uses{def:local-field, def:normalized-valuation}
+Let $n\ge1$ with $n\ne0$ in $K$, and let $q$ be the order of the residue field. Then
+\[[K^\times:K^{\times n}]=n\cdot\#\mu_n(K)\cdot q^{v_K(n)},\]
+i.e.\ $n\cdot\#\mu_n(K)/\lvert n\rvert_K$ for the normalised absolute value
+$\lvert n\rvert_K=q^{-v_K(n)}$. (In characteristic $p$ the hypothesis says $p\nmid n$, so
+$v_K(n)=0$.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:units-pow-hensel, thm:addVal-surjective-ker, thm:units-split, def:units-filtration}
+For an endomorphism $f$ of a group $G$ and a normal subgroup $H$ of finite index with
+$f(H)\le H$, comparing $[G:f(H)]=[G:f(G)]\,[f(G):f(H)]$ with $[G:f(H)]=[G:H]\,[H:f(H)]$ and
+$[f(G):f(H)]=[G:H\ker f]$ gives $[G:f(G)]=[H:f(H)]\,[\ker f:\ker f\cap H]$; for the $n$-th power
+map of an abelian group this is the invariance of the Herbrand quotient $[G:G^n]/\#G[n]$ under
+passage to a subgroup of finite index.
+
+First, $[K^\times:K^{\times n}]=n\,[\OO_K^\times:\OO_K^{\times n}]$: the power group $K^{\times n}$ is
+the intersection of the kernels of $y\mapsto v_K(y)\bmod n$ and of
+$y\mapsto y\pi^{-v_K(y)}\bmod\OO_K^{\times n}$; the first is onto $\Z/n$, and the second maps its
+kernel onto $\OO_K^\times/\OO_K^{\times n}$. Next let $c=n\pi$ and $V=1+c\OO_K$, a subgroup of finite
+index of $\OO_K^\times$ (the kernel of $\OO_K^\times\to(\OO_K/c\OO_K)^\times$, and $\OO_K/c\OO_K$ is finite).
+By the binomial theorem $(1+cy)^n=1+nc\,(y+\pi h(y))$ with $h(y)\in y^2\OO_K$. So
+$V\cap\mu_n=1$ (if $y+\pi h(y)=0$ then $y(1+\pi y g(y))=0$, so $y=0$), the $n$-th power map sends
+$V$ into $W=1+nc\OO_K$, and onto $W$ by Hensel's lemma (Theorem~\ref{thm:units-pow-hensel}:
+$y=t-\pi h(y)$ is solvable). Finally $1+cy\mapsto y\bmod n$ is a homomorphism $V\to\OO_K/n\OO_K$
+(as $(1+ca)(1+cb)=1+c(a+b+cab)$ and $c\in n\OO_K$), onto, with kernel $W$. Hence
+$[\OO_K^\times:\OO_K^{\times n}]=[V:W]\cdot\#\mu_n(\OO_K)=\#(\OO_K/n\OO_K)\cdot\#\mu_n(K)$, the
+roots of unity of $K$ being units. As $n\OO_K=\mm_K^{v_K(n)}$ and
+$\#(\OO_K/\mm_K^k)=q^k$ (\texttt{cardQuot\_pow\_of\_prime}), $\#(\OO_K/n\OO_K)=q^{v_K(n)}$.
 \end{proof}
 
 \begin{theorem}[Kummer extensions]
