@@ -858,6 +858,45 @@ $\phi^{-1}$, and $\phi^{-1}(\Frob)$ is the image of $1\in\Z$
 (\texttt{galMaximalUnramifiedEquivZHat\_frobenius}).
 \end{proof}
 
+\begin{theorem}[Unramified Kummer extensions]
+\label{thm:kummer-unramified}
+\lean{LocalField.isUnramified_iff_of_pow_eq_of_adjoin_eq_top,
+  LocalField.isUnramified_of_pow_eq_of_adjoin_eq_top, LocalField.IsUnramified.dvd_addVal_of_pow_eq,
+  LocalField.mem_sup_range_powMonoidHom_iff_dvd_addVal,
+  IntermediateField.adjoin_simple_eq_bot_iff_mem_range_powMonoidHom}
+\leanok
+\uses{def:unramified, def:normalized-valuation}
+Let $n$ be invertible in $k$ (i.e.\ $v(n) = 1$), let $K$ contain the $n$-th roots of unity, and let
+$L = K(\alpha)$ be a finite extension with $\alpha^n = a \in K^\times$. Then $L/K$ is unramified iff
+$a \in \OO_K^\times K^{\times n}$ (\texttt{isUnramified\_iff\_of\_pow\_eq\_of\_adjoin\_eq\_top}), and
+$L = K$ iff $a \in K^{\times n}$ (\texttt{IntermediateField.adjoin\_simple\_eq\_bot\_iff\_mem\_range\_powMonoidHom},
+for any field $K$ containing the $n$-th roots of unity). Along the way: $a \in \OO_K^\times K^{\times n}$
+iff $n \mid v_K(a)$, and if $L/K$ is unramified (and $n$ arbitrary), every $a\in K^\times$ with an
+$n$-th root in $L$ has $n \mid v_K(a)$. In Lean, $\OO_K^\times K^{\times n}$ is the subgroup
+$(\OO_K^\times \to K^\times).\mathrm{range} \sqcup (x \mapsto x^n).\mathrm{range}$ of $K^\times$, and
+$L = K(\alpha)$ is encoded by $\alpha^n = a$ and $K(\alpha) = L$, as in Mathlib's
+\texttt{isSplittingField\_X\_pow\_sub\_C\_of\_root\_adjoin\_eq\_top}.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:isUnramified-iff, thm:addVal-surjective-ker, thm:addVal-algebraMap, thm:ef-eq-n,
+  def:gal-residue-hom, thm:gal-residue-bijective, thm:integer-isInvariant, def:extension-valuation}
+If $L/K$ is unramified, $v_L$ restricts to $v_K$ on $K^\times$ (Theorem~\ref{thm:addVal-algebraMap}
+with $e = 1$), so $v_K(a) = v_L(\alpha^n) = n\,v_L(\alpha)$; and if $v_K(a) = nk$, then
+$a = (a\pi^{-nk})\,(\pi^k)^n$ with $a\pi^{-nk} \in \OO_K^\times$ (Theorem~\ref{thm:addVal-surjective-ker}).
+Conversely let $a = ub^n$ with $u \in \OO_K^\times$ and put $\beta = \alpha/b$, so that $L = K(\beta)$
+and $\beta^n = u$. Since $K$ contains the $n$-th roots of unity, $L$ is the splitting field of the
+separable polynomial $X^n - u$, hence Galois over $K$, and $\beta$ is a unit of $\OO_L$. If
+$\sigma \in \Gal(L/K)$ acts trivially on $\ell$, then $\sigma\beta \equiv \beta$, so
+$S = \sum_{i<n} (\sigma\beta)^i\beta^{n-1-i} \equiv n\beta^{n-1}$ is a unit of $\OO_L$, and
+$S\,(\sigma\beta - \beta) = (\sigma\beta)^n - \beta^n = 0$ gives $\sigma\beta = \beta$, i.e.\ $\sigma = 1$.
+So $\Gal(L/K) \to \Gal(\ell/k)$ is injective and $[L:K] \le \#\Gal(\ell/k) = f(L/K) \le [L:K]$
+(Theorems~\ref{thm:gal-residue-bijective} and~\ref{thm:ef-eq-n}): $L/K$ is unramified
+(Theorem~\ref{thm:isUnramified-iff}). Finally, if $a = b^n$ with $b \in K$, then $\alpha/b$ is an
+$n$-th root of unity, hence a power of a primitive one in $K$, so $\alpha \in K$; conversely
+$\alpha = c \in K$ gives $a = c^n$.
+\end{proof}
+
 % =====================================================================================
 \chapter{Units are cohomologically trivial}
 \label{chap:units}
