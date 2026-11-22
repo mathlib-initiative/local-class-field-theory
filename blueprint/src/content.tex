@@ -22,7 +22,8 @@ $(\Ksep)^\times$ in the sense of CFT\_clean (Definition~\ref{def:formation-modul
 cohomological route of Neukirch--Schmidt--Wingberg (and Serre, \emph{Local Fields}, Ch.~XII--XIII):
 \begin{enumerate}
   \item[0.] \textbf{Foundations} (Chapter~\ref{chap:foundations}): local fields, finite
-    extensions, the profinite group $\GK$, the discrete module $(\Ksep)^\times$, and the bridge
+    extensions, completions of Dedekind domains with finite quotients (which are local fields),
+    the profinite group $\GK$, the discrete module $(\Ksep)^\times$, and the bridge
     identifying CFT\_clean's open-subgroup layers $\hat H^n(U/V, C^V)$ with Galois cohomology
     $H^n(\Gal(F_V/F_U), F_V^\times)$ of finite subextensions.
   \item[1.] \textbf{The unramified layer} (Chapter~\ref{chap:unramified}): unramified extensions
@@ -379,6 +380,89 @@ is formally unramified. For this local homomorphism,
 separable (automatic for finite fields) and $\mm_K\OO_L=\mm_L$. As
 $\mm_K\OO_L=\mm_L^{e(L/K)}$ (\texttt{map\_maximalIdeal\_eq\_pow}) and the powers of $\mm_L$ are
 distinct, this is $e=1$. The second equivalence is $ef=n$.
+\end{proof}
+
+\section{Completions of Dedekind domains}
+
+The completions of a global field at its finite places are local fields, so everything in this
+blueprint applies to them. Nothing in this section is specific to class field theory.
+
+\begin{definition}[Adic completions of Dedekind domains]
+\label{def:adic-completion}
+\lean{IsDedekindDomain.HeightOneSpectrum.adicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap, Ring.HasFiniteQuotients}
+\leanok
+Let $R$ be a Dedekind domain with fraction field $K$ and let $v$ be a height-one prime of $R$. The
+completion $K_v$ of $K$ for the $v$-adic valuation carries Mathlib's valuative relation and its
+valuation topology, $\OO_v\subseteq K_v$ is its valuation ring, and $K$ is dense in $K_v$. The ring
+$R$ \emph{has finite quotients} if $R/I$ is finite for every nonzero ideal $I$; the rings of
+integers of number fields and of global function fields do. (Mathlib.)
+\end{definition}
+
+\begin{theorem}[Compactness criterion for valuation rings]
+\label{thm:compactness-criterion}
+\lean{Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField}
+\leanok
+For a field with a rank-one valuation, the valuation ring is compact iff it is complete, a discrete
+valuation ring, and has finite residue field. (Mathlib.)
+\end{theorem}
+
+\begin{theorem}[The residue field of a completion]
+\label{thm:adic-residue-finite}
+\lean{IsDedekindDomain.HeightOneSpectrum.ker_residue_comp_algebraMap_adicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.residue_comp_algebraMap_adicCompletionIntegers_surjective,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion,
+  IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletion_mk,
+  IsDedekindDomain.HeightOneSpectrum.finite_residueField_adicCompletionIntegers}
+\leanok
+\uses{def:adic-completion}
+The map $R\to\OO_v$ induces an isomorphism $R/v\cong\OO_v/\mm_v$. In particular the residue field
+of $\OO_v$ is finite if $R$ has finite quotients.
+\end{theorem}
+\begin{proof}
+\leanok
+The composite $R\to\OO_v\to\OO_v/\mm_v$ has kernel $v$: an element of $R$ is a non-unit of $\OO_v$
+iff its $v$-adic valuation is $<1$, iff it lies in $v$. It is surjective: for $x\in\OO_v$, the
+density of $K$ gives $k\in K$ with $|k-x|_v<1$, so $|k|_v\le1$, and approximation in $K$ gives
+$a\in R$ with $|a-k|_v<1$; then $a\equiv x\bmod\mm_v$. Finally $v\ne0$, so $R/v$ is finite if $R$
+has finite quotients.
+\end{proof}
+
+\begin{theorem}[Completions are locally compact]
+\label{thm:adic-locally-compact}
+\lean{IsDedekindDomain.HeightOneSpectrum.instCompactSpaceAdicCompletionIntegers,
+  IsDedekindDomain.HeightOneSpectrum.instLocallyCompactSpaceAdicCompletion}
+\leanok
+\uses{def:adic-completion}
+If $R$ has finite quotients, then $\OO_v$ is compact and $K_v$ is locally compact.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:adic-residue-finite, thm:compactness-criterion}
+$\OO_v$ is closed in the complete field $K_v$, hence complete. The value group of $K_v$ is that of
+the $v$-adic valuation, which is cyclic, so the valuation of $K_v$ is discrete and $\OO_v$ is a
+discrete valuation ring; any rank-one normalisation of the valuation feeds the compactness
+criterion (Theorem~\ref{thm:compactness-criterion}), and the residue field is finite
+(Theorem~\ref{thm:adic-residue-finite}). So $\OO_v$ is compact, and it is an open neighbourhood of
+$0$ in $K_v$.
+\end{proof}
+
+\begin{theorem}[Completions are local fields]
+\label{thm:adic-is-local-field}
+\lean{IsDedekindDomain.HeightOneSpectrum.instIsNonarchimedeanLocalFieldAdicCompletion}
+\leanok
+\uses{def:local-field, def:adic-completion}
+If $R$ has finite quotients, then $K_v$, with Mathlib's valuative relation and valuation topology,
+is a nonarchimedean local field. In particular the completions of a global field at its finite
+places are local fields.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:adic-locally-compact}
+The topology of $K_v$ is its valuation topology (Mathlib), and $K_v$ is locally compact
+(Theorem~\ref{thm:adic-locally-compact}). The valuation is nontrivial: a uniformiser of $v$ has
+valuation $\exp(-1)$, which is neither $0$ nor $1$.
 \end{proof}
 
 \section{The absolute Galois group and the module $(\Ksep)^\times$}
