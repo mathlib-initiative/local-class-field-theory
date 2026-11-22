@@ -19303,6 +19303,96 @@ strict 974 → 792, respectTransparency 544 → 431); its marker classes are sti
 strict 0 → 0, soft 6 → 6. **Frontier:** 0 → 0 (sorry-free; `AXIOM SWEEP` PASS — 948 decls, 0 `sorryAx`).
 `annotations.json`: unchanged.
 
+### 2026-11-22 — PR from global-class-field-theory (proposal `upstream/local-cft/0001-adic-completion-local-field`): completions of Dedekind domains with finite quotients are local fields
+
+*Placement.* At the end of Part III, after the 2026-11-20 dependency-bump entry and above
+`# Part IV`, as Part I §3 step 4 asks. The Part IV hunks are one sentence in the cross-reference
+paragraph, a new index row after M28's and a new entry M29 between M28 and the repo-internal
+follow-ups. The series is cut against
+`3a963635f`. On local-cft's `main` at the time of writing (`f6463bf`, the merge of PR #2, which
+was global-class-field-theory's proposal 0002 and does not touch this file) Part III ends at the
+same entry and M28 is still the last entry, so the series also applies there with
+`git am --3way` (checked). There `dashboard/SUMMARY.md` must then be regenerated: PR #2's module
+already took the scanned-module count to 24, so the 3-way merge takes this series' 23 → 24 as
+applied, and the generator writes 25 (measured; nothing else moves). Another entry appended at
+the same point, for example the ledger entry
+of the in-flight proposal `upstream/local-cft/0003-local-pow-index`, conflicts with this one as
+text only: keep both, newest last. If another proposal also takes the number M29, renumber the
+later one.
+
+**Scope.** A dependency-change PR from global-class-field-theory (task gcft-113). Its blueprint
+node `thm:adic-is-local-field` ("the gateway") needs `IsNonarchimedeanLocalField (v.adicCompletion
+K)`: no result of this repository applies at a completion of a global field before it. Two
+commits: the feature commit (`LocalClassFieldTheory/Foundations/AdicCompletion.lean`, new, 194
+lines; `LocalClassFieldTheory.lean` +3 −1; `blueprint/src/content.tex` +85 −1;
+`dashboard/SUMMARY.md` one line) and this ledger entry. Eight declarations, all proved, in
+namespace `IsDedekindDomain.HeightOneSpectrum`, for `R` a Dedekind domain with fraction field `K`
+(`Type*`) and `v` a height-one prime:
+- `ker_residue_comp_algebraMap_adicCompletionIntegers` and
+  `residue_comp_algebraMap_adicCompletionIntegers_surjective`: `R → 𝒪_v → κ(𝒪_v)` has kernel `v`
+  and is surjective (density of `K` in `K_v`, then `exists_valuation_sub_lt_of_integer`);
+- `residueFieldEquivAdicCompletion : R ⧸ v.asIdeal ≃+* IsLocalRing.ResidueField
+  (v.adicCompletionIntegers K)` and its `rfl` simp lemma `residueFieldEquivAdicCompletion_mk`;
+- under `[Ring.HasFiniteQuotients R]`: `finite_residueField_adicCompletionIntegers`, and the
+  instances `instCompactSpaceAdicCompletionIntegers` (Mathlib's
+  `Valued.integer.compactSpace_iff_completeSpace_and_isDiscreteValuationRing_and_finite_residueField`),
+  `instLocallyCompactSpaceAdicCompletion` and `instIsNonarchimedeanLocalFieldAdicCompletion`
+  (Mathlib's `IsValuativeTopology` instance, the local compactness, and a uniformiser of `v` for
+  `ValuativeRel.IsNontrivial`).
+
+The file imports three Mathlib modules (`NumberTheory.LocalField.Basic`,
+`RingTheory.DedekindDomain.AdicValuation.Completion`, `RingTheory.Valuation.Discrete.RankOne`)
+and is imported by the root only, so the import closure of every other module is unchanged.
+Blueprint: a new section "Completions of Dedekind domains" closes the first section of
+`chap:foundations`, with two Mathlib reuse nodes (`def:adic-completion`,
+`thm:compactness-criterion`) and three nodes `\leanok` on statement and proof
+(`thm:adic-residue-finite`, `thm:adic-locally-compact`, `thm:adic-is-local-field`); item 0 of the
+overview names it. The module docstring of the root lists the new module.
+
+In global-class-field-theory the eight declarations exist with the same names and statements
+(the first seven proved, the gateway an anchored `sorry`): the elaborated types, and the value of
+the one `def`, serialise identically once the hygienic names of anonymous instance binders are
+erased, and the attributes agree (`@[simp]` on `residueFieldEquivAdicCompletion_mk`, three
+instances of default priority). Same-named declarations cannot be imported together, so its
+adoption at the pin bump deletes its copies.
+
+**Gate.** Run by global-class-field-theory's `scripts/upstream_check.sh`: a scratch clone at
+`3a963635f`, `git am --3way` of the series, then this repository's `scripts/local-cft-gate.sh`.
+`LOCAL-CFT GATE PASS`: build green (10457 jobs); census 0 ≤ baseline 0; dashboard fresh,
+census agrees; aggregator OK; `AXIOM SWEEP PASS — 963 project decls scanned, 0 use
+sorryAx`; blueprint anchoring OK; naming lint OK; 0 own-module standard-linter notices. The
+statement-change detector (`3a96363..HEAD`, `*.lean`) lists 8 lines, the `+` headers of the eight
+new declarations, and no `-` line. `#print axioms` gives `[propext, Classical.choice, Quot.sound]`
+for the eight. `#lint in LocalClassFieldTheory`: 0 errors in 462 declarations. Part I §3 step 3
+checks: the PDF blueprint builds (33 pages, was 32) with no undefined control sequence or
+reference (the two `OMS/cmtt` font warnings are the base's);
+`scripts/blueprint_uses_walk.py --deep` passes, and every edge of the new names is `same-node` or
+`direct`; the declaration names backticked in the new docstrings resolve; the root's module list
+still holds. A root-importing probe gets `IsNonarchimedeanLocalField (v.adicCompletion K)` by
+`inferInstance` for `v` a height-one prime of the ring of integers of a number field, and
+`LocalField.addVal_surjective` applies at that completion.
+
+**Mirror.** No row moves. `dashboard/SUMMARY.md` regenerates with one changed line, the
+scanned-module count 23 → 24 (25 on top of PR #2), which the feature commit carries (the gate's
+check (2b) fails on any other difference): soft 6 in 3 files, strict 0, census 0. The 2026-11-03
+sync note above the table says "modules scanned: 23"; the next reviewer sync reads the new count.
+
+**Debt added:** none. No `change`, `convert`, `erw`, `set_option`, `attribute` or `sorry` on an
+added line. The three new instances are `Prop`-valued (no data diamond) and their conclusions
+mention `adicCompletion`, so they fire on no type of this repository; the root is their only
+importer here. Two measured items, not counted: (i) the proof of
+`instCompactSpaceAdicCompletionIntegers` restates, as a proof-local `have`, Mathlib's instance
+`IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)`, whose three-line proof
+Mathlib keeps in `NumberTheory/NumberField/Completion/FinitePlace.lean` although it holds for
+every Dedekind domain (that file is not imported: its closure is the number-field library), and
+installs a `RankOne` normalisation as a proof-local `let` (no data leaves the proof; Part II,
+*Local fields as complete normed fields*); M29 retires both; (ii) `Ring.HasFiniteQuotients`
+reaches the file publicly through `AdicValuation.Completion` (via
+`Topology.Algebra.Valued.WithVal → NumberTheory.NumberField.Basic`), so the file has no import of
+its own for it (measured by the deletion oracle of Part II, *Import hygiene*). **Removed:** none
+(scanned or unscanned). **Net delta vs `main@3a96363`:** strict 0 → 0, soft 6 → 6.
+**Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+
 # Part IV — Mathlib TODOs
 
 *The Mathlib changes this repo wants: the exact change, where it goes, what it retires here. Curate
@@ -19321,8 +19411,10 @@ lcft-u34 (`6f20c8b`) has since deleted one of the 330, the `G_K` notation of `Re
 proposed* at the end of Part IV. Two of them are named by an entry that keeps them here (M6's
 `IsLocalRing.isUnit_natCast_mul_pow_sub_one`, M10's `IsGalois.ker_le_range_powMonoidHom`).
 lcft-u35 (`15e1f24`) adds seven (a) declarations, which no entry names, and moves one (a)
-declaration between modules (reviewer probe at its re-review, `e4fa1fb`; *Not proposed*). Keep
-the entry numbers stable: the audit cites them.
+declaration between modules (reviewer probe at its re-review, `e4fa1fb`; *Not proposed*). M29
+(the 2026-11-22 PR from global-class-field-theory) names the eight (a) declarations of the new
+module `Foundations.AdicCompletion`, which `UPSTREAM.md` §2.3 predates. Keep the entry numbers
+stable: the audit cites them.
 
 ### Index
 
@@ -19361,6 +19453,7 @@ them. Every entry is a written proposal only: no PR is opened, nothing is pushed
 | M26 | `Rep` carrier lemmas | `RepresentationTheory/Rep/Basic` | 3 | — | Not opened |
 | M27 | `Valuation.HasExtension` from `ValuativeExtension` | `RingTheory/Valuation/Extension` | 2 | — | Not opened |
 | M28 | Krull correspondence for open subgroups | `FieldTheory/Galois/Infinite` | 3 | — | Not opened |
+| M29 | completions of Dedekind domains are local fields | `RingTheory/DedekindDomain/AdicValuation/LocalField` (new; +2 files) | 8 | — | Not opened |
 
 The entries follow in this order. After them come the repo-internal follow-ups, which change this
 repository only, with their owners:
@@ -21064,6 +21157,60 @@ each group with its reason.
     `isGalois_fixedField`.
 - **Depends on / blocks.** None.
 - **Status.** Not opened.
+
+### M29 — completions of Dedekind domains are local fields *(proposed; gcft-113)*
+
+- **Target.** A new `Mathlib/RingTheory/DedekindDomain/AdicValuation/LocalField.lean`, importing
+  `RingTheory/DedekindDomain/AdicValuation/Completion`, `NumberTheory/LocalField/Basic` and
+  `RingTheory/Valuation/Discrete/RankOne`. Not `AdicValuation/Completion.lean` itself: importing
+  `LocalField/Basic` there adds 177 modules to the closure of a file that much of the adèle library
+  imports (measured on the pin's import graph; no cycle either way). With it, one prerequisite move:
+  the anonymous instance `IsRankOneDiscrete (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)` from
+  `NumberTheory/NumberField/Completion/FinitePlace.lean` (it is stated for every Dedekind domain)
+  to `AdicValuation/Completion.lean`, after `adicCompletion_valueGroup_eq`, which is its proof.
+- **Statement.** The eight declarations of `Foundations/AdicCompletion.lean`, verbatim, in
+  Mathlib's own `variable {R : Type*} [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K]
+  [Algebra R K] [IsFractionRing R K] (v : HeightOneSpectrum R)`:
+  ```lean
+  theorem ker_residue_comp_algebraMap_adicCompletionIntegers :
+      RingHom.ker ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
+        (algebraMap R (v.adicCompletionIntegers K))) = v.asIdeal
+  theorem residue_comp_algebraMap_adicCompletionIntegers_surjective :
+      Function.Surjective ((IsLocalRing.residue (v.adicCompletionIntegers K)).comp
+        (algebraMap R (v.adicCompletionIntegers K)))
+  def residueFieldEquivAdicCompletion :
+      R ⧸ v.asIdeal ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)
+  @[simp] theorem residueFieldEquivAdicCompletion_mk (r : R) :
+      residueFieldEquivAdicCompletion K v (Ideal.Quotient.mk v.asIdeal r) =
+        IsLocalRing.residue (v.adicCompletionIntegers K) (algebraMap R _ r)
+  theorem finite_residueField_adicCompletionIntegers [Ring.HasFiniteQuotients R] :
+      Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K))
+  instance instCompactSpaceAdicCompletionIntegers [Ring.HasFiniteQuotients R] :
+      CompactSpace (v.adicCompletionIntegers K)
+  instance instLocallyCompactSpaceAdicCompletion [Ring.HasFiniteQuotients R] :
+      LocallyCompactSpace (v.adicCompletion K)
+  instance instIsNonarchimedeanLocalFieldAdicCompletion [Ring.HasFiniteQuotients R] :
+      IsNonarchimedeanLocalField (v.adicCompletion K)
+  ```
+  In Mathlib `finite_residueField_adicCompletionIntegers` can be an instance. After the
+  prerequisite move the compactness proof loses its proof-local `IsRankOneDiscrete` `have`.
+- **Not already in Mathlib.** With `import Mathlib` at the pin, `inferInstance` fails on
+  `Finite (IsLocalRing.ResidueField (v.adicCompletionIntegers K))`,
+  `CompactSpace (v.adicCompletionIntegers K)`, `LocallyCompactSpace (v.adicCompletion K)` and
+  `IsNonarchimedeanLocalField (v.adicCompletion K)`, both for a general `R` with
+  `[Ring.HasFiniteQuotients R]` and for `v` a height-one prime of `𝓞 F`, `F` a number field;
+  `IsValuativeTopology (v.adicCompletion K)` succeeds (control). The completion files have no
+  `ResidueField` lemma (grep).
+- **Verified** (the PR's tree, Mathlib `6c9a0a07`). `Foundations/AdicCompletion.lean` is itself the
+  scratch: a `module` importing only the three target imports, compiled with this repository's
+  lakefile options, with no warning; axioms `propext`, `Classical.choice`, `Quot.sound`.
+- **Retires here.** The whole module `Foundations.AdicCompletion` (eight declarations) and its
+  import in the root; the three nodes of the blueprint section "Completions of Dedekind domains"
+  become Mathlib reuse nodes. No other declaration of this repository uses it. In
+  global-class-field-theory the same Mathlib change is its Part IV entry M1 (suggestions S2–S4).
+- **Depends on / blocks.** None (the `IsRankOneDiscrete` move is part of the same PR).
+- **Status.** Not opened. Filed with the module, by the PR from global-class-field-theory's task
+  gcft-113 (its proposal `upstream/local-cft/0001-adic-completion-local-field`).
 
 ### Repo-internal follow-up: one lemma for `IsAdicComplete 𝓂[K] 𝒪[K]` *(lcft-36)*
 
