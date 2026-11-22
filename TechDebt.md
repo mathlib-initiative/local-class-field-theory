@@ -19392,6 +19392,67 @@ reaches the file publicly through `AdicValuation.Completion` (via
 its own for it (measured by the deletion oracle of Part II, *Import hygiene*). **Removed:** none
 (scanned or unscanned). **Net delta vs `main@3a96363`:** strict 0 → 0, soft 6 → 6.
 **Frontier:** 0 → 0 (sorry-free). `annotations.json`: unchanged.
+### 2026-11-22 — PR from global-class-field-theory (proposal `upstream/local-cft/0003-local-pow-index`): the index of `n`-th powers, `[Kˣ : Kˣⁿ] = n · #μ_n(K) · q^{v_K(n)}`
+
+*Placement.* At the end of Part III, after the 2026-11-20 dependency-bump entry and above
+`# Part IV`, as Part I §3 step 4 asks. The series is cut against `3a963635f`. On local-cft's
+`main` at the time of writing (`f6463bf`, the merge of PR #2, global-class-field-theory's
+proposal 0002, which does not touch this file) Part III ends at the same entry, and the series
+also applies there with `git am --3way`. Another entry appended at this point, for example a
+ledger entry for PR #2, conflicts with this one as text only: keep both, newest last.
+
+**Scope.** A dependency-change PR from global-class-field-theory (task gcft-227), which needs the
+exact index for Chevalley's algebraic proof of the second inequality. Two commits: the feature
+commit (`LocalClassFieldTheory/Existence/Kummer.lean` +273 −17, `blueprint/src/content.tex`
++41 −1) and this ledger entry. Seven theorems are added, all proved:
+- `LocalField.index_range_powMonoidHom`: `[Kˣ : Kˣⁿ] = n · #μ_n(K) · q^{v_K(n)}` for
+  `(n : K) ≠ 0`, `q = #𝓀[K]`. It sharpens `LocalField.finiteIndex_range_powMonoidHom`.
+- `LocalField.index_range_powMonoidHom_eq_mul_index_integerUnits`:
+  `[Kˣ : Kˣⁿ] = n · [𝒪_Kˣ : 𝒪_Kˣⁿ]`.
+- `LocalField.index_range_powMonoidHom_integerUnits`:
+  `[𝒪_Kˣ : 𝒪_Kˣⁿ] = #(𝒪_K / n𝒪_K) · #μ_n(𝒪_K)`.
+- `LocalField.natCard_rootsOfUnity_integer`: `#μ_n(𝒪_K) = #μ_n(K)`.
+- `Subgroup.index_range_eq_relIndex_map_mul_relIndex_ker`:
+  `[G : f(G)] = [H : f(H)] · [ker f : ker f ⊓ H]` for an endomorphism `f` of `G` and a normal
+  finite-index `H` with `f(H) ≤ H`.
+- `IsDiscreteValuationRing.natCard_quotient_span_singleton`: `#(R / xR) = #𝓀^{v(x)}`.
+- `one_add_mul_pow_succ`: `(1 + c y)ⁿ⁺¹ = 1 + (n + 1) c y + c² h(y)`. This is the `have hbinom`
+  that `exists_forall_exists_pow_eq` proved inline; that proof now calls the lemma, and its
+  header is unchanged.
+
+Blueprint: the new node `thm:pow-subgroup-index` (`\leanok` on statement and proof) anchors the
+first six; `one_add_mul_pow_succ` joins the `\lean{}` list of `thm:units-pow-hensel`. The module
+docstring lists the new main statement and gains an implementation note. No file is added, no
+import changes, and no existing statement or signature changes. In global-class-field-theory the
+node `thm:local-pow-index` holds a sorried copy of `LocalField.index_range_powMonoidHom` with this
+exact statement (the two elaborated types are `==` as `Expr`s); its adoption at the pin bump
+deletes that copy. Its users are the Chevalley index computation `thm:s-ideles-pow-index` and the
+second-inequality nodes after it.
+
+**Gate.** Run by global-class-field-theory's `scripts/upstream_check.sh`: a scratch clone at
+`3a963635f`, `git am --3way` of the series, then this repository's `scripts/local-cft-gate.sh`.
+`LOCAL-CFT GATE PASS`: build green (10453 jobs); census 0 ≤ baseline 0; dashboard fresh, census
+agrees; aggregator OK; `AXIOM SWEEP PASS — 956 project decls scanned, 0 use sorryAx`; blueprint
+anchoring OK; naming lint OK; 0 own-module standard-linter notices. The statement-change detector
+(`3a96363..HEAD`, `*.lean`) lists 7 lines, the `+theorem` headers of the seven new theorems, and
+no `-` line. `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for the seven, for
+`exists_forall_exists_pow_eq` and for `finiteIndex_range_powMonoidHom`. Part I §3 step 3 checks:
+the PDF blueprint builds (33 pages, was 32) with no undefined control sequence or reference;
+`scripts/blueprint_uses_walk.py` passes (every edge of the new names is `same-node` or `direct`);
+the declaration names backticked in the new docstrings are the PR's own theorems and resolve; and
+the module docstring's lists still hold.
+
+**Mirror.** No row moves. `dashboard/SUMMARY.md` regenerates byte-identical (soft 6 in 3 files,
+strict 0, census 0). The gate's check (2b) regenerates it and fails on any difference, so its PASS
+on the untouched file proves this; the series carries no `SUMMARY.md` hunk.
+
+**Debt added:** none. No `change`, `convert`, `erw`, `set_option`, `attribute`, instance, import
+or `sorry` on an added line. The Hensel step calls `IsAdicComplete.exists_eq_add_mul_eval` at
+`𝓂[K]` through the global instance `LocalField.isAdicComplete_maximalIdeal`
+(`Foundations/Basic.lean`), not a new copy of the uniform-space idiom (Part II, *Getting
+`IsAdicComplete 𝓂[L] 𝒪[L]` for a local field: it is an instance*). **Removed:** none (scanned or
+unscanned). **Net delta vs `main@3a96363`:** strict 0 → 0, soft 6 → 6. **Frontier:** 0 → 0
+(sorry-free). `annotations.json`: unchanged.
 
 # Part IV — Mathlib TODOs
 
