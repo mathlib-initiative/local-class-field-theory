@@ -46,4 +46,4 @@ A `respectTransparency` flag is **removable** debt by default. It becomes **just
 | LocalClassFieldTheory.InvariantMap.Order | 0 | 0 | 0 | 0 | 0 | 4 |
 | LocalClassFieldTheory.Unramified.Basic | 0 | 0 | 0 | 0 | 0 | 1 |
 
-_Scanned 24 module(s)._
+_Scanned 25 module(s)._
