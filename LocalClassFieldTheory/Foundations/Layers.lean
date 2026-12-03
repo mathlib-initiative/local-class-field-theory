@@ -221,7 +221,9 @@ theorem isGalois_fixedField_of_normal (U V : OpenSubgroup G_K)
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl
       map_add' := fun _ _ => rfl
-      commutes' := fun _ => rfl :
+      -- v4.37.0-rc1: `AlgEquiv` dropped `commutes'`; the base-scalar compatibility is now
+      -- carried by `map_smul'`. The maps are identity subtype coercions, so still `rfl`.
+      map_smul' := fun _ _ => rfl :
         L ≃ₐ[fixedField (U : Subgroup G_K)] fixedField (V : Subgroup G_K) }
 
 /-- For open `V ≤ U` with `V` normal in `U`, restriction `σ ↦ σ|_{F_V}` induces a group

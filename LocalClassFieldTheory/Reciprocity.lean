@@ -107,7 +107,14 @@ theorem denseRange_localReciprocityMap : DenseRange (localReciprocityMap K) := b
   have hs : Function.Surjective fun x : Kˣ =>
       (SeparableClosure.unitsRepInvariantsEquiv K).symm (Additive.ofMul x) :=
     (SeparableClosure.unitsRepInvariantsEquiv K).symm.surjective.comp Additive.ofMul.surjective
-  rw [DenseRange, funext (localReciprocityMap_apply K), ← Function.comp_def, hs.range_comp]
+  -- v4.37.0-rc1: rewriting `← Function.comp_def` under `Set.range` now yields an ill-typed motive
+  -- (the codomain's `CommSemiring` instance depends on the abstracted term). State the composition
+  -- form directly (defeq to `localReciprocityMap_apply`) so the `rw` motive stays type-correct.
+  have hcomp : localReciprocityMap K =
+      recMul (formationModule K) ∘
+        fun x : Kˣ => (SeparableClosure.unitsRepInvariantsEquiv K).symm (Additive.ofMul x) :=
+    funext (localReciprocityMap_apply K)
+  rw [DenseRange, hcomp, hs.range_comp]
   exact rec_denseRange (formationModule K)
 
 /-- The **universal norms** `N(K) = ⋂_L N_{L/K}(Lˣ) ≤ Kˣ`, over the finite Galois extensions
@@ -322,7 +329,7 @@ theorem TateCohomology.eq_of_hOneQModZIsoHom_apply_eq {G : Type} [Group G]
   rw [Iso.inv_hom_id_apply] at hψ
   have : c' σ₀ = c' σ₁ := by
     have := congrArg qModAddCircleEquiv hψ
-    simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply] at this
     exact this
   rw [map_sub, this, sub_self]

@@ -35,9 +35,9 @@ CFT_clean itself is compiled from source into `.lake/packages/cft` (a few minute
 lake build
 ```
 
-- Toolchain: `leanprover/lean4:v4.36.0`
-- CFT_clean: `e73f1a875292af6fb881aaaf89bbb1dad9bec878` (`main`, 2026-11-20)
-- Mathlib: `6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9` (master 2026-11-19, the last `v4.36.0`-toolchain commit)
+- Toolchain: `leanprover/lean4:v4.37.0-rc1`
+- CFT_clean: `cf9c176ef394422a155aa9c4930c065e0feedce3` (`main`, 2026-12-03, its `v4.37.0-rc1` bump)
+- Mathlib: `b87ed347d44f50490f192d846ee639f90941fbac` (master, the last `v4.37.0-rc1`-toolchain commit)
 
 ## Status
 

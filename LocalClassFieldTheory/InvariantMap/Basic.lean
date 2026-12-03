@@ -209,7 +209,9 @@ private theorem injective_galoisUnitsMap_two_and_range_eq_ker (k F E : Type)
       simp only [j, MonoidHom.codRestrict_apply] at this
       rwa [groupCohomology.galoisRestrictHom_self_apply,
         groupCohomology.galoisRestrictHom_self_apply] at this
-    · refine ⟨AlgEquiv.ofRingEquiv (f := (τ : Gal(E/k)).toRingEquiv) fun y => (hH _).1 τ.property y,
+    · -- v4.37.0-rc1: `AlgEquiv.ofRingEquiv (f := e) h` → `AlgEquiv.ofCommutes e h` (param renamed,
+      -- now positional). Same construction: the ring equiv + its algebra-map compatibility proof.
+      refine ⟨AlgEquiv.ofCommutes (τ : Gal(E/k)).toRingEquiv (fun y => (hH _).1 τ.property y),
         ?_⟩
       ext x
       exact groupCohomology.galoisRestrictHom_self_apply k F E _ x

@@ -93,7 +93,7 @@ equal: the roots of `X ^ N - X` are simple modulo `𝔪`. -/
 theorem eq_of_pow_eq_self_of_sub_mem {R : Type*} [CommRing R]
     [IsLocalRing R] [IsDomain R] {N : ℕ} (hN : (N : R) ∈ maximalIdeal R) {r s : R}
     (hr : r ^ N = r) (hs : s ^ N = s) (h : r - s ∈ maximalIdeal R) : r = s := by
-  obtain ⟨k, hk⟩ := (X ^ N - X : R[X]).binomExpansion s (r - s)
+  obtain ⟨k, hk⟩ := (X ^ N - X : R[X]).binom_expansion s (r - s)
   simp only [add_sub_cancel, eval_sub, eval_pow, eval_X, hr, hs, sub_self, derivative_sub,
     derivative_X_pow, derivative_X, eval_mul, eval_C, eval_one, zero_add] at hk
   have hmul : ((N : R) * s ^ (N - 1) - 1 + k * (r - s)) * (r - s) = 0 := by
