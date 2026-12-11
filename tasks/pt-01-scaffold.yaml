@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-01-scaffold
 title: "Lay down the blueprint-anchored sorried Lean scaffold for Poitou–Tate Stages 0, 2, and 3"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-00-blueprint
@@ -70,3 +70,84 @@ notes: |
   `cartierDual_eq_hom_rootsOfUnity` is the FiniteCoeffFiniteness spec-correction reconciliation lemma
   (the naive Hom(−,ℤ) dual is false for torsion; Hom(finite, C_K) lands in μ ⊂ Gm) — it must be a real
   lemma, proven later, not assumed.
+
+  ## pt-01 worker session (scaffold landed; gate PASS)
+
+  Census 1 -> 7 (six anchored scaffold sorries); scripts/.sorry-baseline raised to 7; dashboard
+  regenerated (strict debt unchanged at 1: no set_option / erw / maxHeartbeats / seam introduced).
+  One module per node, so the proof tasks do not share files; all six wired into the root
+  aggregator `LocalClassFieldTheory.lean` (docstring lists them).
+
+  Per-decl sorry counts (frontier handoff):
+    1  SeparableClosure.cyclotomicCharacter_rootsOfUnityRep  Cyclotomic/CyclotomicCharacter.lean  -> pt-20
+    0  LocalField.cartierDual (real def: noncomputable abbrev := TateCohomology.homRep A (unitsRep K))
+    1  LocalField.cartierDual_eq_hom_rootsOfUnity           TateDuality/CartierDual.lean          -> pt-21
+    1  LocalField.finite_tateProfinite_of_finite            TateDuality/Finiteness.lean           -> pt-22
+    1  LocalField.isZero_tateProfinite_of_three_le          TateDuality/CohomologicalDimension.lean -> pt-23
+    1  LocalField.tateProfiniteZeroIso                      TateDuality/DegreeZero.lean           -> pt-30
+    1  LocalField.localTatePairing                          TateDuality/Pairing.lean              -> pt-31
+    1  LocalField.h2CohMuIso (seed, unchanged)              Cyclotomic/H2Cyclotomic.lean          -> pt-11
+
+  Signatures (K explicit, the repository convention; G_K = Gal(SeparableClosure K/K);
+  "local field" = [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]):
+  - cyclotomicCharacter_rootsOfUnityRep (K) [Field K] (n : ℕ) [NeZero n] [NeZero (n : K)] (g : G_K)
+      (ζ : rootsOfUnityRep K n) : (rootsOfUnityRep K n).ρ g ζ =
+      (modularCyclotomicCharacter (SeparableClosure K)
+        (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n) g : ZMod n).val • ζ
+  - cartierDual_eq_hom_rootsOfUnity (K) [Field K] (A : Rep ℤ G_K) [Finite A] :
+      IsIso (X := homRep A (rootsOfUnityRep K (Nat.card A))) (Y := cartierDual K A)
+        ((Rep.ihom A).map (kernel.ι (nPowMap K (Nat.card A))))
+    (the canonical comparison map Hom(A, μ_#A) → Hom(A, C_K) is an iso; true over any field)
+  - finite_tateProfinite_of_finite (K) [local field] (A) [Finite A] [NeZero (Nat.card A : K)]
+      (hA : IsDiscrete A) (i : ℤ) : Finite (tateProfinite A i)
+  - isZero_tateProfinite_of_three_le (K) [local field] (A) [Finite A] (hA : IsDiscrete A)
+      {i : ℤ} (hi : 3 ≤ i) : IsZero (tateProfinite A i)
+  - tateProfiniteZeroIso (K) [Field K] [local field binders on the def] (A) [Finite A]
+      (hA : IsDiscrete A) : tateProfinite A 0 ≅ (Rep.invariantsFunctor ℤ G_K).obj A
+  - localTatePairing (K) [Field K] [local field binders on the def] (A) [Finite A] (i : ℤ) :
+      ↥(tateProfinite (cartierDual K A) i) →+ ↥(tateProfinite A (2 - i)) →+ QModZ
+    (checked: TateCohomology.dualityPairing A (unitsRep K) (formationModule K)
+     (isDiscrete_unitsRep K) i hi typechecks against this type for i ≤ 0).
+
+  STATEMENT CORRECTION, surfaced for review: finite_tateProfinite_of_finite carries the extra
+  instance [NeZero (Nat.card A : K)] (#A prime to char K; automatic in characteristic 0), as in
+  NSW VII §2 / Serre GC II.5.2. The spec'd statement (all finite discrete A) is FALSE for local
+  fields of characteristic p > 0: H¹(G_K, ℤ/p) ≅ K/℘(K) (Artin–Schreier) is infinite. Scaffolding
+  a false sorried theorem is not an honest hole, so the hypothesis is the faithful statement, not a
+  weakening; blueprint thm:finite-cohomology-finite (and the chapter intro, Stage 4/5 remarks) now
+  states it. The other five nodes hold for every finite A, in every characteristic (cd_p ≤ 1 in
+  characteristic p), and are as spec'd. The blueprint's old proof sketch ("the colimit over finite
+  layers stabilises once A is fixed by an open subgroup") was wrong: finiteness in degrees 1, 2 is
+  arithmetic. The node now has a proof sketch with proof-level \uses{thm:tate-profinite-zero-invariants,
+  thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence}: degrees < 0 vanish (deflation transitions
+  factor through N_{U/V} = [U:V], eventually divisible by #A), degree 0 is A^{G_K}, degrees ≥ 3
+  vanish (cd two), degrees 1, 2 by dévissage to A killed by ℓ ≠ char K, restriction to the preimage
+  of an ℓ-Sylow of G_K/U (injective: cor ∘ res = index prime to ℓ), over which A is an iterated
+  extension of μ_ℓ ≅ ℤ/ℓ, and Kummer theory over the fixed field K'. So pt-22 in fact depends on
+  pt-23 (and pt-30, pt-11); its task text ("the layer cohomology stabilises") should be corrected;
+  splitting it by degree is natural.
+
+  SEED FINDING (pt-11's node, not edited here to avoid a conflict with pt-11 in H2Cyclotomic.lean):
+  the elaborated signature of LocalField.h2CohMuIso is `(K : Type) [Field K] (n : ℕ) [NeZero (n : K)]`
+  — the local-field section instances are dropped, because a def takes only the section variables
+  its type or body mentions and the body is `sorry`. As sorried it is false for general fields
+  (separably closed K: Ĥ² = 0 but cyclicTarget n ≠ 0). It self-corrects once the body uses
+  brauerAddEquiv, but the robust fix is explicit instance binders on the def. The two new sorried
+  defs here (tateProfiniteZeroIso, localTatePairing) carry their local-field instances as explicit
+  def binders for exactly this reason (documented in their module docstrings): keep them when
+  filling the bodies. (Theorems include such instance variables automatically.)
+
+  Design notes for the proof tasks: IsDiscrete is an explicit hypothesis `hA` (CFT_clean style) where
+  truth or the route needs it (finiteness, cd two, degree zero); the pairing def needs only
+  Module.Finite ℤ A (from [Finite A] via the instance Module.Finite.of_finite) and the Cartier
+  reconciliation needs no discreteness. pt-31: CFT_clean's dualityPairing / dualityPairing₁ /
+  dualityPairing₂ use invG (Classical.choose of FormationModule.invMap_exists), not brauerAddEquiv;
+  either build from the cup products (exists_profiniteCupPairing, exists_profiniteCupPairingPos,
+  profiniteCupSwapped) composed with brauerAddEquiv, or prove invG = brauerAddEquiv (both are the
+  layer invariants on the colimit). pt-30: CFT_clean's
+  ContinuousCohomology.tateProfinite_zero_addEquiv_invLim gives Ĥ⁰ = lim_V A^G / N_{G/V} A^V.
+
+  Also: blueprint \Sha macro defined in macros/common.tex (the PDF build failed on pt-00's \Sha);
+  latexmk -pdf print.tex now builds clean (all \uses refs resolve). blueprint_uses_walk.py: graph
+  acyclic, 0 undefined labels (its Lean probe fails for toolchain reasons, as pt-00 recorded).
+  README "Status" no longer claims the repository is sorry-free (the track is in progress).
