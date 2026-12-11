@@ -1,0 +1,37 @@
+schema_version: "1"
+id: pt-21-cartier-dual
+title: "Stage 2: prove the Cartier-dual reconciliation (LocalField.cartierDual_eq_hom_rootsOfUnity)"
+status: open
+priority: default
+depends_on:
+  - pt-01-scaffold
+summary: >
+  Fill the Stage 2 node def:cartier-dual: for a finite discrete G_K-module A, the Cartier dual
+  cartierDual A = homRep A (unitsRep K) agrees with Hom(A, μ) with no torsion loss, because every
+  homomorphism from a finite module to C_K lands in the roots of unity. Ratchet the baseline down.
+description: |
+  Realise `LocalField.cartierDual_eq_hom_rootsOfUnity` (scaffolded in pt-01). `cartierDual A` is the
+  reducible alias `homRep A (unitsRep K)`; prove that for finite `A` it coincides with `Hom(A, μ)`.
+
+  ## Approach (FiniteCoeffFiniteness spec correction)
+  The naive `Hom(−, ℤ)` dual perfectness is false for torsion modules — but for `C = unitsRep K`, every
+  `φ : A → C_K` from a finite `A` has image in the torsion of `C_K`, i.e. in the roots of unity
+  `μ ⊂ Gm` (a finite-order element maps to a finite-order element). So `homRep A (unitsRep K)` lands
+  entirely in `Hom(A, μ)` with no torsion loss. This is the reconciliation lemma that makes CFT_clean's
+  existing `dualityPairing` the correct local-Tate pairing for finite `A`.
+
+  ## Deliverables
+  1. Node proved, statement/signature unchanged; sorry gone. `#print axioms` clean (no sorryAx).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If Mathlib/CFT_clean forces a signature change, STOP and surface it in notes.
+  - If genuinely out of reach within budget, leave sorried with the obstruction in notes.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. This is the load-bearing reconciliation lemma
+  flagged in the plan (homRep M (unitsRep K) = Hom(M,μ) for finite M) — it MUST be a real proof, not
+  assumed, or the FiniteCoeffFiniteness guard-rail bites. It is a \uses-dependency of the Stage 3
+  pairing (def:local-tate-pairing → pt-31). Off critical path (priority default).

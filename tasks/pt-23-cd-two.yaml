@@ -1,0 +1,45 @@
+schema_version: "1"
+id: pt-23-cd-two
+title: "Stage 2 (HARD): prove cohomological dimension ≤ 2 (LocalField.isZero_tateProfinite_of_three_le)"
+status: open
+priority: high
+depends_on:
+  - pt-01-scaffold
+  - pt-11-h2-cyclotomic
+summary: >
+  Fill the Stage 2 node thm:cd-two: for a finite discrete G_K-module A and 3 ≤ i, tateProfinite A i = 0
+  (cd(G_K) ≤ 2). Dimension-shift from the degree-2 top (thm:h2-coh-mu-iso) along the Kummer and
+  Cartier-dual resolutions; the prime-to-p part uses the μ_n top, the p-part the explicit G_K structure.
+  Hard node — split into sub-lemmas. Ratchet the baseline down for whatever lands.
+description: |
+  Realise `LocalField.isZero_tateProfinite_of_three_le` (scaffolded in pt-01): for `A` finite discrete
+  and `3 ≤ i`, `IsZero (tateProfinite A i)`. This is the hard Stage 2 node and a prerequisite for Stage 4
+  perfectness.
+
+  ## Approach (break into sub-lemmas)
+  - Reduce to A = ℤ/ℓ (ℓ prime) by multiplicativity / dévissage in short exact sequences of finite
+    modules (the Tate LES, `ContinuousDimensionShiftLES.lean`).
+  - Prime-to-p part (ℓ ≠ residue char): use the μ_ℓ top — `h2CohMuIso` (pt-11) gives Ĥ²(μ_ℓ) and the
+    dimension shift kills i ≥ 3 via the Kummer resolution.
+  - p-part (ℓ = residue char): the explicit G_K structure (the p-cohomological dimension of a local
+    field is ≤ 2; Artin–Schreier / the existing p-torsion vanishing nodes
+    `PrimeToPTorsionTateVanish`, `PrimeToOrderVanishing` in CFT_clean may apply).
+  - If the full node is out of budget, land the sub-lemmas that build (e.g. the prime-to-p part, or the
+    dévissage scaffold) and leave the residual sorried with the obstruction in notes — ratchet the
+    baseline down by whatever is cleared.
+
+  ## Deliverables
+  1. Node (or its sub-lemmas) proved, statement/signature unchanged; `#print axioms` clean for whatever
+     lands (no sorryAx on a decl claimed proved).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If Mathlib/CFT_clean forces a signature change, STOP and surface it in notes.
+  - Record the sub-lemma decomposition and per-sub-lemma status in notes.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. One of the two largest Stage-2/4 nodes; depends
+  on the degree-2 anchor (pt-11). On the critical path to Stage 4 perfectness (priority high). Expect
+  to split and land incrementally over several worker budgets.

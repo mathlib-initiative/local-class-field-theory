@@ -1,0 +1,72 @@
+schema_version: "1"
+id: pt-01-scaffold
+title: "Lay down the blueprint-anchored sorried Lean scaffold for Poitou–Tate Stages 0, 2, and 3"
+status: open
+priority: high
+depends_on:
+  - pt-00-blueprint
+summary: >
+  Create the sorried Lean signatures for the Stage 0 / 2 / 3 nodes of chap:poitou-tate, each named
+  exactly as its \lean{} blueprint node, with the blueprint-faithful statement and a sorry body. Wire
+  the new module(s) into the root aggregator, build green with sorries, raise the census baseline to
+  the new total, regenerate + commit the dashboard. No proofs — this is the scaffold that opens the
+  Stage 0/2/3 proof frontier. Stage 1 is already realised in the seed; do NOT re-scaffold it.
+description: |
+  The blueprint DAG (pt-00) fixes the Stage 0/2/3 statements and Lean decl names. Realise them as a
+  typechecking sorried scaffold, in NEW declarations under `LocalClassFieldTheory/Cyclotomic/` (or a
+  sibling dir), reusing the seed modules `RootsOfUnityRep.lean` / `H2Cyclotomic.lean`.
+
+  ## Scaffold these decls (EXACT names = their \lean{} nodes), each statement faithful, body `sorry`:
+  Stage 0:
+    - `SeparableClosure.cyclotomicCharacter_rootsOfUnityRep`   (thm:cyclotomic-character-roots-of-unity-rep)
+        the G_K-action on `rootsOfUnityRep K n` equals mult. by `modularCyclotomicCharacter`.
+  Stage 2:
+    - `LocalField.cartierDual`                                  (def:cartier-dual)
+        `cartierDual (A : Rep ℤ G_K) : Rep ℤ G_K := homRep A (unitsRep K)` (a reducible/def alias).
+    - `LocalField.cartierDual_eq_hom_rootsOfUnity`              (def:cartier-dual)
+        for finite `A`, `cartierDual A` agrees with `Hom(A, μ)` (no torsion loss).
+    - `LocalField.finite_tateProfinite_of_finite`              (thm:finite-cohomology-finite)
+        for finite discrete `A` and all `i`, `Finite (tateProfinite A i)`.
+    - `LocalField.isZero_tateProfinite_of_three_le`            (thm:cd-two)
+        for finite discrete `A` and `3 ≤ i`, `IsZero (tateProfinite A i)`.
+  Stage 3:
+    - `LocalField.tateProfiniteZeroIso`                         (thm:tate-profinite-zero-invariants)
+        for finite discrete `A`, `tateProfinite A 0 ≅ A^{G_K}` (ordinary invariants).
+    - `LocalField.localTatePairing`                             (def:local-tate-pairing)
+        for finite discrete `A` and `i : ℤ`, the cup pairing
+        `tateProfinite (cartierDual A) i × tateProfinite A (2-i) → QModZ`.
+
+  ## Deliverables
+  1. The decls above, with faithful TYPES and `sorry` bodies (a `def` whose VALUE is the deliverable
+     may use `sorry` as its value; keep the type exact). Fully-qualified name = the `\lean{}` node.
+  2. Each sorried decl carries a `-- blueprint:<label>` comment anchoring it (blueprint_anchor.py
+     matches on the SHORT name, but keep the comment for humans).
+  3. Wire every new module into the root `LocalClassFieldTheory.lean` (so none escapes the axiom
+     sweep; `scripts/aggregator_check.py` must pass).
+  4. `lake build` green (sorries are well-typed holes — no `^error:`). Then:
+       python3 dashboard/generate.py
+       python3 scripts/sorry_census.py --set-baseline     # raise the baseline to the new scaffold total
+     and commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  5. `bash scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS`.
+
+  ## Honesty rules (binding)
+  - `sorry` is the ONLY placeholder. No `native_decide`/`admit`/raw `axiom`/`unsafe`/`@[implemented_by]`,
+    no `set_option linter.* false`, no `maxHeartbeats` bump to mask a loop.
+  - Do NOT make any statement vacuous / type-degenerate to typecheck trivially. The type must be the
+    real theorem. If Mathlib/CFT_clean forces a signature change, STOP and surface it in `notes` — do
+    not weaken the statement.
+  - Mathlib naming, no umbrella namespace (`scripts/naming_lint.py`).
+  - Signatures live over `Rep ℤ Gal(SeparableClosure K/K)` / CFT_clean's profinite `tateProfinite`
+    stack, reusing `unitsRep`, `homRep`, `brauerAddEquiv`, `rootsOfUnityRep` — NOT `TopRep`.
+
+  ## Frontier handoff
+  Do NOT attempt proofs here. Report per-decl sorry counts in `notes` so the proof tasks
+  (pt-20/21/22/23/30/31, already filed) stay aligned. This task is complete when the scaffold builds
+  green and the gate passes with the raised baseline.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. This is the ONLY PT task permitted to RAISE
+  the census baseline (from 1 to the Stage 0/2/3 scaffold total). Every later proof task ratchets it
+  DOWN. Keep node granularity aligned with the blueprint so critical-path depth stays measurable.
+  `cartierDual_eq_hom_rootsOfUnity` is the FiniteCoeffFiniteness spec-correction reconciliation lemma
+  (the naive Hom(−,ℤ) dual is false for torsion; Hom(finite, C_K) lands in μ ⊂ Gm) — it must be a real
+  lemma, proven later, not assumed.

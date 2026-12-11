@@ -1,0 +1,39 @@
+schema_version: "1"
+id: pt-30-tate-zero-invariants
+title: "Stage 3: pin the degree-0 Tate group of a finite module (LocalField.tateProfiniteZeroIso)"
+status: open
+priority: default
+depends_on:
+  - pt-01-scaffold
+summary: >
+  Fill the Stage 3 node thm:tate-profinite-zero-invariants: for a finite discrete G_K-module A,
+  tateProfinite A 0 ≅ A^{G_K} (NSW's ordinary H⁰, not the norm-modified Tate branch). This is the
+  degree-0 pin required before the i≥1 continuousCohomology bridge applies in Stage 6. Ratchet down.
+description: |
+  Realise `LocalField.tateProfiniteZeroIso` (scaffolded in pt-01): for `A` finite discrete,
+  `tateProfinite A 0 ≅ A^{G_K}` (ordinary invariants).
+
+  ## Approach
+  The degree-0 profinite Tate group is a limit/norm-modified branch; for a discrete module over the
+  profinite G_K the relevant object is the ordinary invariants `A^{G_K}` (NSW uses ordinary H⁰ in the
+  duality statement, not the Tate-modified Ĥ⁰). Pin the iso through the layer colimit at degree 0
+  (`tateProfinite` degree-0 branch) and the invariants functor. Watch the limit-vs-colimit orientation
+  at degree 0.
+
+  ## Deliverables
+  1. Node proved, statement/signature unchanged; sorry gone. `#print axioms` clean (no sorryAx).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If the degree-0 branch is Tate-modified and NOT ≅ A^{G_K}, STOP and surface it in notes
+    (the statement may need the ordinary group-cohomology H⁰, to be clarified with the operator) —
+    do NOT weaken or fudge the iso.
+  - If genuinely out of reach within budget, leave sorried with the obstruction in notes.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. Risk flagged in the plan: the i≥1
+  tateProfiniteContCohomologyIso bridge does not cover degree 0, so the degree-0 group must be pinned
+  explicitly before Stages 3–4. A \uses-dependency of the Stage 3 pairing (pt-31). Off critical path
+  (priority default).

@@ -1981,8 +1981,9 @@ isomorphism $\hat H^i(\GK,\Hom(A,(\Ksep)^\times))\cong\hat H^{2-i}(\GK,A)^\vee$,
 \begin{remark}
 \label{rem:finite-tate-duality}
 Local Tate duality for \emph{finite} modules ($H^i(K,A)\times H^{2-i}(K,\Hom(A,\mu))\to\QZ$) is
-not covered by CFT\_clean's Tate--Nakayama theorem (which needs $A$ to be $\Z$-free) and is out
-of scope for this blueprint; it is not anchored to any Lean declaration.
+not covered by CFT\_clean's Tate--Nakayama theorem (which needs $A$ to be $\Z$-free). It is
+developed as its own track in Chapter~\ref{chap:poitou-tate} (the Poitou--Tate prerequisite),
+reusing the local invariant $\inv_K$ (Theorem~\ref{thm:brauer-iso}) and the profinite Tate stack.
 \end{remark}
 
 \begin{lemma}[Open subgroups of finite index separate points]
@@ -2634,3 +2635,223 @@ contradiction. So $\Nm(K)=1$. Then $\rec_K$ is injective, as its kernel is $\Nm(
 using $\bigcap_m(K^\times)^m=1$: in characteristic $p$ the subgroup $(K^\times)^p$ is not open, so
 the existence theorem does not apply to it.)
 \end{proof}
+
+\chapter{Local Tate duality for finite modules (Poitou--Tate prerequisite)}
+\label{chap:poitou-tate}
+
+This chapter develops local Tate duality for \emph{finite} Galois modules
+(Neukirch--Schmidt--Wingberg VII~7.2.6) and the local Euler--Poincar\'e characteristic (VII~7.3.1),
+the first prerequisite track towards global Poitou--Tate duality (NSW VIII~\S6). It supersedes
+Remark~\ref{rem:finite-tate-duality}: finite-module duality is \emph{not} covered by CFT\_clean's
+Tate--Nakayama theorem (which needs a $\Z$-free module), and is built here, reusing the local
+invariant $\inv_K\colon\Br(K)\cong\QZ$ (Theorem~\ref{thm:brauer-iso}), the profinite Tate stack, and
+the cohomologically-trivial units of Chapter~\ref{chap:deliverables}.
+
+The track is built over the abelian category of discrete $\GK$-modules
+($\Z$-linear representations of $\GK=\Gal(\Ksep/K)$), \emph{not} \texttt{TopRep} over
+\texttt{Field.absoluteGaloisGroup}, so it plugs directly into \texttt{SeparableClosure.unitsRep} and
+\texttt{brauerAddEquiv}; the bridge back to the \texttt{continuousCohomology} /
+\texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
+(Remark~\ref{rem:pt-stage6-bridge}).
+
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved in the seed scaffold
+(\texttt{LocalClassFieldTheory/Cyclotomic/}); the degree-2 anchor
+Theorem~\ref{thm:h2-coh-mu-iso} is realised with a sorried proof body (the open frontier); the
+remaining Stage 0/2/3 nodes are pinned signatures the swarm realises as sorried scaffold and then
+fills. Stages 4--6 are prose stubs
+(Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
+nodes once Stage 3 lands.
+
+%% ----- Stage 1: mu_n, the Kummer sequence, and the degree-2 cyclotomic anchor (seed) ------------
+
+\begin{definition}[The $n$-th power map]
+\label{def:n-pow-map}
+\lean{SeparableClosure.nPowMap, SeparableClosure.nPowMap_hom_apply}
+\leanok
+\uses{def:units-rep}
+The $n$-th power map on $C_K=(\Ksep)^\times$, written additively as $n\cdot\mathrm{id}$ in the
+category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
+\end{definition}
+
+\begin{definition}[Roots of unity $\mu_n$]
+\label{def:roots-of-unity-rep}
+\lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.isDiscrete_rootsOfUnityRep}
+\leanok
+\uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
+$\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
+$n\cdot\mathrm{id}$ on $C_K$; it is a discrete $\GK$-module (the stabiliser of a root of unity
+contains the open stabiliser of its image in the discrete module $C_K$).
+\end{definition}
+
+\begin{theorem}[$n$-th powers are surjective]
+\label{thm:surjective-n-pow-map}
+\lean{SeparableClosure.surjective_nPowMap}
+\leanok
+\uses{def:n-pow-map}
+For $n$ nonzero in $K$ (so $n$ prime to the residue characteristic), the $n$-th power map on
+$(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by separable closedness.
+\end{theorem}
+
+\begin{definition}[The Kummer sequence]
+\label{def:kummer-sequence}
+\lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact}
+\leanok
+\uses{def:roots-of-unity-rep, thm:surjective-n-pow-map}
+The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules (the
+kernel inclusion followed by the $n$-th power map); short exact by \texttt{kernelSequence\_exact}
+together with surjectivity (Theorem~\ref{thm:surjective-n-pow-map}).
+\end{definition}
+
+\begin{theorem}[The $n$-torsion of $\QZ$]
+\label{thm:cyclic-target-torsion}
+\lean{ClassFieldTheory.mem_cyclicTarget_iff_nsmul_eq_zero, ClassFieldTheory.nsmul_cyclicGen_self}
+\leanok
+\uses{def:cyclic-target}
+For $n\ne0$, the $n$-torsion of $\QZ$ is $\cyc{n}=(1/n)\Z/\Z$: $q\in\cyc{n}\iff n\cdot q=0$, and the
+generator $1/n$ is killed by $n$.
+\end{theorem}
+
+\begin{definition}[Degree-1 whole-group layer isomorphism]
+\label{def:whole-group-layer-iso-one}
+\lean{ClassFieldTheory.wholeGroupLayerIsoOne}
+\leanok
+\uses{def:units-rep}
+The degree-1 reindexing isomorphism $\hat H^1(\top/V,C^V)\cong H^1(G/V,C^V)$, bridging CFT\_clean's
+substrate $\top$-layer \texttt{layerCohH1} onto the finite-layer object
+\texttt{groupCohomology (Rep.quotientToInvariants A V) 1}; the degree-1 twin of the degree-2
+\texttt{wholeGroupLayerIso}.
+\end{definition}
+
+\begin{theorem}[Layerwise Hilbert 90 for $C_K$]
+\label{thm:h1-units-layer-vanish}
+\lean{SeparableClosure.isZero_groupCohomology_quotientToInvariants_unitsRep_one}
+\leanok
+\uses{def:whole-group-layer-iso-one, thm:hilbert90}
+Each finite layer of global $\hat H^1$ vanishes: $H^1(\GK/V,C_K^V)=0$ for $V\trianglelefteq\GK$ open
+normal, transported from layerwise Hilbert 90 through
+Definition~\ref{def:whole-group-layer-iso-one}.
+\end{theorem}
+
+\begin{theorem}[Global Hilbert 90]
+\label{thm:global-hilbert90}
+\lean{SeparableClosure.isZero_h1_unitsRep_profinite}
+\leanok
+\uses{thm:h1-units-layer-vanish, def:brauer-group}
+$\hat H^1(\GK,C_K)=0$: the degree-1 profinite Tate group of $C_K=(\Ksep)^\times$ is the filtered
+colimit of the finite layers $H^1(\GK/V,C_K^V)$, each of which vanishes
+(Theorem~\ref{thm:h1-units-layer-vanish}), so the colimit is zero.
+\end{theorem}
+
+\begin{theorem}[Degree-2 cyclotomic anchor: $\hat H^2(\GK,\mu_n)\cong(1/n)\Z/\Z$]
+\label{thm:h2-coh-mu-iso}
+\lean{LocalField.h2CohMuIso}
+\uses{def:kummer-sequence, thm:global-hilbert90, thm:brauer-iso, thm:cyclic-target-torsion,
+  def:roots-of-unity-rep, def:cyclic-target}
+For $K$ a nonarchimedean local field and $n$ nonzero in $K$: an additive isomorphism
+$\hat H^2(\GK,\mu_n)\cong\cyc{n}=(1/n)\Z/\Z$. The profinite Tate long exact sequence on the Kummer
+sequence (Definition~\ref{def:kummer-sequence}) in degree 2 reads
+$\hat H^1(C_K)\xrightarrow{\,\delta\,}\hat H^2(\mu_n)\xrightarrow{\mathrm{incl}}\hat H^2(C_K)
+\xrightarrow{\,n\,}\hat H^2(C_K)$; global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
+$\hat H^1(C_K)=0$, so $\delta=0$ and the inclusion is injective with image
+$\ker(n\cdot\colon\Br(K)\to\Br(K))=\Br(K)[n]$, which the local invariant
+$\inv_K=\texttt{brauerAddEquiv}$ (Theorem~\ref{thm:brauer-iso}) carries to the $n$-torsion $\cyc{n}$
+(Theorem~\ref{thm:cyclic-target-torsion}). \emph{Seed frontier node: realised with a sorried proof
+body along this route (three obstacles recorded in task \texttt{pt-11-h2-cyclotomic}).}
+\end{theorem}
+
+%% ----- Stage 0: the cyclotomic character (lcft tie-in; upstream TopRep model is Stage 6) --------
+
+\begin{theorem}[The cyclotomic character on $\mu_n$]
+\label{thm:cyclotomic-character-roots-of-unity-rep}
+\lean{SeparableClosure.cyclotomicCharacter_rootsOfUnityRep}
+\uses{def:roots-of-unity-rep}
+The $\GK$-action on $\mu_n$ is multiplication by the modular cyclotomic character
+\texttt{modularCyclotomicCharacter} of $\Ksep$ (a continuous homomorphism $\GK\to(\Z/n)^\times$).
+This identifies $\mu_n$ as the Tate-twist coefficient module and is the hook for comparison with the
+\texttt{TopRep} model over \texttt{absoluteGaloisGroup} (Remark~\ref{rem:pt-stage6-bridge}).
+\end{theorem}
+
+%% ----- Stage 2: finiteness of the cohomology of a finite module, and cd(G_K) <= 2 ---------------
+
+\begin{definition}[Cartier dual]
+\label{def:cartier-dual}
+\lean{LocalField.cartierDual, LocalField.cartierDual_eq_hom_rootsOfUnity}
+\uses{def:roots-of-unity-rep, def:units-rep}
+For a finite discrete $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}). Because
+$\Hom(\text{finite},C_K)$ lands in the roots of unity, $A'$ agrees with $\Hom(A,\mu)$ with no torsion
+loss (\texttt{cartierDual\_eq\_hom\_rootsOfUnity}); this is the local-Tate dualising object,
+reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
+\end{definition}
+
+\begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
+\label{thm:finite-cohomology-finite}
+\lean{LocalField.finite_tateProfinite_of_finite}
+\uses{def:units-rep, thm:open-subgroup-fixed-field}
+For $A$ a finite discrete $\GK$-module and all $i$, $\hat H^i(\GK,A)$ is finite: the colimit over
+finite layers stabilises once $A$ is fixed by an open subgroup, reducing to the finite-$G$ finiteness
+of \texttt{FiniteCoeffFiniteness} lifted to the profinite $\GK$.
+\end{theorem}
+
+\begin{theorem}[Cohomological dimension $\le 2$]
+\label{thm:cd-two}
+\lean{LocalField.isZero_tateProfinite_of_three_le}
+\uses{thm:h2-coh-mu-iso, thm:brauer-iso, def:kummer-sequence}
+For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$: dimension-shifting from the
+degree-2 top (Theorem~\ref{thm:h2-coh-mu-iso}) along the Kummer and Cartier-dual resolutions. The
+prime-to-$p$ part uses the $\mu_n$ top; the $p$-part uses the explicit $\GK$-structure. (Hard node.)
+\end{theorem}
+
+%% ----- Stage 3: the pairing for a finite module (assembly; perfectness is Stage 4) --------------
+
+\begin{theorem}[Degree-0 Tate group of a finite module]
+\label{thm:tate-profinite-zero-invariants}
+\lean{LocalField.tateProfiniteZeroIso}
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module, $\hat H^0(\GK,A)\cong A^{\GK}$ (NSW's ordinary $H^0$, not the
+norm-modified Tate branch): the degree-0 pin required before the $i\ge1$
+\texttt{tateProfiniteContCohomologyIso} bridge applies in Stage 6.
+\end{theorem}
+
+\begin{definition}[Local Tate pairing for finite modules]
+\label{def:local-tate-pairing}
+\lean{LocalField.localTatePairing}
+\uses{def:cartier-dual, thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants,
+  def:nakayama-tate-abstract}
+For a finite discrete $\GK$-module $A$ and $i\in\Z$, the cup-product pairing
+$\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\hat H^2(\GK,C_K)=\Br(K)\xrightarrow{\inv_K}\QZ$,
+assembled from CFT\_clean's \texttt{dualityPairing} at $C=C_K$ and $A'=\Hom(A,C_K)$
+(Definition~\ref{def:cartier-dual}), both sides finite (Theorem~\ref{thm:finite-cohomology-finite}).
+Perfectness is Stage 4.
+\end{definition}
+
+%% ----- Stages 4-6: prose stubs (pinned as anchored nodes once Stage 3 lands) --------------------
+
+\begin{remark}[Stage 4 --- perfectness, NSW VII~7.2.6]
+\label{rem:pt-stage4-perfectness}
+The core of local Tate duality: the pairing (Definition~\ref{def:local-tate-pairing}) is perfect,
+i.e.\ the adjoint $\hat H^i(\GK,A')\to\hat H^{2-i}(\GK,A)^\vee$ is an isomorphism. Proof by
+d\'evissage: a five-lemma / exactness scaffold on the adjoint across the long exact sequence; the
+$\mu_n$ base case anchored on Theorem~\ref{thm:h2-coh-mu-iso} (the pairings $H^0\times H^2$ and
+$H^1\times H^1$); d\'evissage reducing a finite $A$ to $\Z/p$ and $\mu_{p^k}$, reusing
+\texttt{nakayamaTateProfinite} as the $\Z$-free engine for the resolution steps. The single hardest
+stage; to be pinned as anchored nodes once Stage 3 lands.
+\end{remark}
+
+\begin{remark}[Stage 5 --- local Euler--Poincar\'e characteristic, NSW VII~7.3.1]
+\label{rem:pt-stage5-euler-poincare}
+For a finite $\GK$-module $A$, $\chi(\GK,A)=\#\hat H^0\cdot\#\hat H^2/\#\hat H^1$ equals the inverse
+normalised module norm $\lVert\#A\rVert_K^{-1}$. Multiplicativity in short exact sequences reduces to
+$A=\Z/p$; the tame case ($p\ne\mathrm{char}$ residue) is a direct count reusing the finite-cyclic
+Herbrand machinery, the wild case $p=\mathrm{char}$ brings in $\lVert p\rVert_K$. To be pinned after
+Stage 4.
+\end{remark}
+
+\begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
+\label{rem:pt-stage6-bridge}
+To make the result consumable by Mathlib's \texttt{ContinuousCohomology.tateShafarevich}: the type
+isomorphism $\texttt{absoluteGaloisGroup}\,K\cong\Gal(\Ksep/K)$ (equal for perfect $K$; char-$0$
+local fields are perfect), transport of modules and cohomology, and chaining \texttt{bridgeG} /
+\texttt{tateProfiniteContCohomologyIso} so the duality (stated in \texttt{tateProfinite}) restates in
+\texttt{continuousCohomology}. Needs the profinite / \texttt{CompactSpace} instance on
+\texttt{absoluteGaloisGroup} (Stage 0d, upstream Mathlib). To be pinned after Stage 5.
+\end{remark}

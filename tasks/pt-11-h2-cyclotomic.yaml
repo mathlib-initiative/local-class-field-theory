@@ -1,0 +1,62 @@
+schema_version: "1"
+id: pt-11-h2-cyclotomic
+title: "Discharge the degree-2 cyclotomic anchor Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ (LocalField.h2CohMuIso)"
+status: open
+priority: high
+depends_on:
+  - pt-00-blueprint
+summary: >
+  Fill the single seed sorry at LocalField.h2CohMuIso (blueprint thm:h2-coh-mu-iso) along the route
+  already written in the file's docstring and SCAFFOLD comment: run the profinite Tate LES on the
+  Kummer sequence in degree 2, kill Ĥ¹(C_K) by global Hilbert 90, identify the image with Br(K)[n],
+  and transport through brauerAddEquiv to the n-torsion cyclicTarget n. The route is ~90% complete;
+  three concrete obstacles remain (recorded below). Ratchet the census baseline back DOWN by 1 and
+  keep the gate green.
+description: |
+  The seed file `LocalClassFieldTheory/Cyclotomic/H2Cyclotomic.lean` carries one sorry, at
+  `LocalField.h2CohMuIso (n : ℕ) [NeZero (n : K)] : tateProfinite (rootsOfUnityRep K n) 2 ≃+ cyclicTarget n`.
+  Everything it needs is already proved in the same file / the seed:
+    - `SeparableClosure.kummerSequence` / `kummerSequence_shortExact` (the Kummer SES `0→μ_n→C_K→ⁿC_K→0`),
+    - `SeparableClosure.isZero_h1_unitsRep_profinite` (global Hilbert 90, `Ĥ¹(C_K)=0`),
+    - `ClassFieldTheory.mem_cyclicTarget_iff_nsmul_eq_zero` / `nsmul_cyclicGen_self` (the n-torsion of ℚ/ℤ),
+    - `LocalField.brauerAddEquiv : tateProfinite (unitsRep K) 2 ≃+ QModZ` (the local invariant).
+
+  ## The route (from the file docstring — follow it)
+  Instantiate the profinite Tate LES (`tateProfiniteLES_exact₁_pos_general` at n=1,
+  `tateProfiniteLES_exact₂_pos_general` at n=2) on `kummerSequence`. In degree 2 the stretch is
+  `Ĥ¹(C_K) →ᵟ Ĥ²(μ_n) →^{incl} Ĥ²(C_K) →^{n·} Ĥ²(C_K)`. Global Hilbert 90 gives `Ĥ¹(C_K)=0`, so δ=0 and
+  `incl` is injective; middle exactness identifies its image with `ker(n· : Ĥ²(C_K) → Ĥ²(C_K))`, which
+  `tateProfiniteMap_nsmul` shows is multiplication by n. Hence `Ĥ²(μ_n) ≅ Br(K)[n]`. The additive
+  `brauerAddEquiv` carries `Br(K)[n] = ker(n·)` onto `ker(n· : QModZ→QModZ) = cyclicTarget n` (via
+  `mem_cyclicTarget_iff_nsmul_eq_zero`), assembled as the final `≃+`.
+
+  ## The three remaining obstacles (from the SCAFFOLD comment)
+  1. `hmem` X₂/X₃ heterogeneity: the membership predicates for the two kernels (Ĥ²(C_K) side vs the
+     QModZ side) live in heterogeneous types; align them before transporting the kernel.
+  2. `map_nsmul` rewrite on `brauerAddEquiv`: rewriting `brauerAddEquiv (n • x) = n • brauerAddEquiv x`
+     under the AddEquiv (use `map_nsmul`/`AddMonoidHom.map_nsmul`), to move `ker(n·)` across.
+  3. numeric-projection `.val`: a `.val` coercion on the cyclicTarget / subgroup element needs the
+     right simp set (watch the Mathlib ≥2026-11-19 numericProjections lint — fix log-driven, never
+     by disabling the linter).
+
+  ## Deliverables
+  1. `h2CohMuIso` proved — the `sorry` gone, body a real proof along the route above. Keep the
+     STATEMENT and SIGNATURE exactly as seeded (do NOT weaken `≃+`, `NeZero (n : K)`, or the degree).
+  2. `#print axioms LocalField.h2CohMuIso` shows only `propext` / `Classical.choice` / `Quot.sound`
+     (NO `sorryAx`).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline  (ratchets the
+     baseline DOWN by 1); commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  4. `bash scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS`.
+
+  ## Honesty rules (binding)
+  - Fix every warning genuinely. NEVER `set_option linter.X false`, `@[nolint]`, `@[allow_numeric_proj]`,
+    and never bump `maxHeartbeats` to mask a loop. NEVER change the statement/signature to make it
+    easier; if Mathlib forces a change, STOP and surface it in `notes`.
+  - If an obstacle proves genuinely out of reach within budget, leave `h2CohMuIso` sorried with the
+    obstruction recorded in `notes` (baseline unchanged) rather than hiding it — but this node is the
+    ~90%-done frontier, so a full discharge is the expected outcome.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. This is the immediate unblocked frontier — the
+  single seed sorry and the degree-2 base case the whole duality (thm:cd-two, Stage 4 perfectness)
+  anchors on. The seed docstring (H2Cyclotomic.lean lines 150–165) spells out the route and names every
+  reused lemma. The three obstacles above are the operator's recorded diagnosis from the ~90% attempt.

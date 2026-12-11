@@ -1,0 +1,38 @@
+schema_version: "1"
+id: pt-22-finite-cohomology
+title: "Stage 2: prove finiteness of Ĥⁱ(G_K, A) for finite A (LocalField.finite_tateProfinite_of_finite)"
+status: open
+priority: default
+depends_on:
+  - pt-01-scaffold
+summary: >
+  Fill the Stage 2 node thm:finite-cohomology-finite: for a finite discrete G_K-module A and all i,
+  tateProfinite A i is finite. The colimit over finite layers stabilises once A is fixed by an open
+  subgroup, reducing to the finite-G finiteness of FiniteCoeffFiniteness lifted to profinite G_K.
+  Ratchet the baseline down.
+description: |
+  Realise `LocalField.finite_tateProfinite_of_finite` (scaffolded in pt-01): for `A` finite discrete
+  and every `i`, `Finite (tateProfinite A i)`.
+
+  ## Approach
+  `A` discrete + finite ⇒ fixed by an open (finite-index) subgroup `U ◁ G_K`. The profinite Tate group
+  is the filtered colimit over finite layers `G_K/V`; once `V ≤ U`, the layer cohomology stabilises, so
+  the colimit is a finite group. Lift CFT_clean's finite-`G` finiteness (`FiniteCoeffFiniteness`,
+  `finite_nakayamaAdjoint_codomain` and co.) to the profinite `G_K` through the layer bridge
+  (`layerCohH*`, `tateProfinite_of_pos` / the degree-0 branch).
+
+  ## Deliverables
+  1. Node proved, statement/signature unchanged; sorry gone. `#print axioms` clean (no sorryAx).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If Mathlib/CFT_clean forces a signature change, STOP and surface it in notes.
+  - If genuinely out of reach within budget, consider splitting into the i=0 / i≥1 cases (record the
+    split in notes) and land what builds; leave the rest sorried with the obstruction.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. A \uses-dependency of the Stage 3 pairing
+  (def:local-tate-pairing → pt-31), which needs both sides finite. May split by degree. Off critical
+  path (priority default).

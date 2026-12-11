@@ -1,0 +1,37 @@
+schema_version: "1"
+id: pt-20-cyclotomic-character
+title: "Stage 0: prove the cyclotomic character on μ_n (SeparableClosure.cyclotomicCharacter_rootsOfUnityRep)"
+status: open
+priority: default
+depends_on:
+  - pt-01-scaffold
+summary: >
+  Fill the Stage 0 node thm:cyclotomic-character-roots-of-unity-rep: the G_K-action on
+  rootsOfUnityRep K n is multiplication by Mathlib's modularCyclotomicCharacter of Kˢᵉᵖ (a continuous
+  hom G_K → (ℤ/n)ˣ). Ratchet the baseline down and keep the gate green.
+description: |
+  Realise `SeparableClosure.cyclotomicCharacter_rootsOfUnityRep` (scaffolded in pt-01). The G_K-action
+  on `rootsOfUnityRep K n` (= μ_n, the kernel of the n-th power map on `unitsRep K`) is multiplication
+  by `modularCyclotomicCharacter (SeparableClosure K) hn g` for `g : G_K`.
+
+  ## Approach
+  Reuse Mathlib's `modularCyclotomicCharacter` (`NumberTheory/Cyclotomic/CyclotomicCharacter.lean`).
+  The action on a root of unity ζ is `g • ζ = ζ ^ (modularCyclotomicCharacter … g)`; transport this
+  through the kernel-of-nPowMap realisation of `rootsOfUnityRep` and the `unitsRep` action.
+
+  ## Deliverables
+  1. The node proved, statement/signature unchanged; sorry gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  4. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables, no nolint, no maxHeartbeats masking, no
+    statement/signature weakening. If Mathlib forces a change, STOP and surface it in notes.
+  - If genuinely out of reach within budget, leave it sorried with the obstruction in notes (baseline
+    unchanged) rather than hiding it.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. Stage 0 tie-in: this identifies μ_n as the
+  Tate-twist coefficient module and is the hook for the Stage 6 comparison with the TopRep model over
+  absoluteGaloisGroup (rem:pt-stage6-bridge). Off critical path (priority default).

@@ -1,0 +1,42 @@
+schema_version: "1"
+id: pt-31-local-tate-pairing
+title: "Stage 3: assemble the local Tate pairing for finite modules (LocalField.localTatePairing)"
+status: open
+priority: high
+depends_on:
+  - pt-01-scaffold
+  - pt-21-cartier-dual
+  - pt-22-finite-cohomology
+  - pt-30-tate-zero-invariants
+summary: >
+  Fill the Stage 3 node def:local-tate-pairing: for a finite discrete G_K-module A and i : ℤ, the
+  cup-product pairing tateProfinite (cartierDual A) i × tateProfinite A (2-i) → QModZ, assembled from
+  CFT_clean's dualityPairing at C = C_K, A' = Hom(A,C_K), both sides finite. Assembly only —
+  perfectness is Stage 4. Ratchet the baseline down.
+description: |
+  Realise `LocalField.localTatePairing` (scaffolded in pt-01): for `A` finite discrete and `i : ℤ`, the
+  pairing `tateProfinite (cartierDual A) i × tateProfinite A (2-i) → QModZ`.
+
+  ## Approach (assembly; NOT perfectness)
+  Instantiate CFT_clean's `dualityPairing` / `dualityPairing₁` / `dualityPairing₂` (already admits torsion
+  `A`, needing only `[Module.Finite ℤ A]`) at `C = unitsRep K`, `A' = cartierDual A = homRep A (unitsRep K)`
+  (pt-21). The cup lands in `Ĥ²(G_K, C_K) = Br(K)`, composed with the local invariant `brauerAddEquiv`
+  to `QModZ`. Finiteness of both sides comes from `finite_tateProfinite_of_finite` (pt-22); the degree-0
+  branch is pinned by `tateProfiniteZeroIso` (pt-30). Wrap as `localTatePairing A i`.
+
+  ## Deliverables
+  1. Node realised, statement/signature unchanged; sorry gone. `#print axioms` clean (no sorryAx).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If CFT_clean's dualityPairing does not instantiate cleanly at torsion A over profinite
+    G_K, STOP and surface the gap in notes — do NOT fabricate a degenerate pairing.
+  - This task is the pairing ASSEMBLY; its perfectness (the core of NSW VII 7.2.6) is Stage 4
+    (rem:pt-stage4-perfectness), to be filed once this lands. Do NOT attempt perfectness here.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. The Stage 3 deliverable and the last pinned
+  node before the Stage 4 prose stub is expanded into its own sub-graph. Depends on the Stage 2 duals +
+  finiteness + degree-0 pin. On the critical path (priority high).

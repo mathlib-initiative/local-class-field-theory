@@ -34,6 +34,8 @@ public import LocalClassFieldTheory.Existence.ArtinSchreier
 public import LocalClassFieldTheory.Existence.ArtinSchreierCounting
 public import LocalClassFieldTheory.Existence.ArtinSchreierSymbol
 public import LocalClassFieldTheory.Reciprocity
+public import LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep
+public import LocalClassFieldTheory.Cyclotomic.H2Cyclotomic
 
 /-!
 # Local class field theory
