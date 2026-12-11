@@ -156,8 +156,8 @@ notes: |
     (TechDebt.md, the caveat "what an `rfl` lemma's row measures"), and the driver skips
     internal names. With the named lemma, that unfolding is the definition's own kernel condition,
     stated beside it and entering `kummerSequence` by name (the honest form of the "removal vs
-    relocation" bar). It is also the API pt-21 needs for `kernel.ι (nPowMap …)`. The
-    `_proof_1` aux is gone; the named lemma replaces it in the decl count. The objects and maps are
+    relocation" bar). It may also help pt-21, whose CartierDual scaffold (pt-01, 100830c)
+    composes with `kernel.ι (nPowMap …)`. The `_proof_1` aux is gone; the named lemma replaces it in the decl count. The objects and maps are
     unchanged; the zero field is a proof, so it plays no part in unification. With it,
     `(kummerSequence K n).X₁ / X₂ / X₃ / f / g` are `rootsOfUnityRep K n` / `unitsRep K` /
     `unitsRep K` / `rootsOfUnityRepIncl K n` / `nPowMap K n` by `with_reducible rfl` (all five
@@ -247,3 +247,14 @@ notes: |
     seams on our own definitions 0 -> 0 (the first submission's 2 are retired).
   TechDebt.md is not touched (the reviewer re-syncs Part V). §V.1/§V.2 now describe the pre-fix
     state: the term-level-seam row and the strict `implicit_reducible` item are both retired.
+  Gate on the revision commit 6164e67: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS
+    (exit 0, ~913 s, run in the background). Build green; census 0 <= baseline 0; dashboard fresh
+    and agreeing; aggregator OK; AXIOM SWEEP PASS, 1034 project decls, 0 use sorryAx; anchoring
+    OK; naming OK. The +1 over the first submission's 1033 is `rootsOfUnityRepIncl_comp_nPowMap`.
+    The 2 own-module linter notices are the pre-existing `Ideal.ramificationIdx'` deprecations in
+    Foundations/Basic.lean. An earlier gate run on ca2c9fd, with the inline `kernel.condition`
+    form, also PASSED (1034 decls, the +1 there being `kummerSequence._proof_1`).
+  If pt-01 merges first, `git merge poitou-tate` conflicts in exactly the three files the review
+    predicted (checked with `git merge-tree` against 100830c): scripts/.sorry-baseline (set it to
+    6), dashboard/SUMMARY.md (regenerate), and the chapter intro in content.tex (one hunk; merge
+    the two sentences). annotations.json and every Lean file merge cleanly.
