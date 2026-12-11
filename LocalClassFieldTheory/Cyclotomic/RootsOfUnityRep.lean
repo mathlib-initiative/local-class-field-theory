@@ -15,13 +15,15 @@ public import Mathlib.FieldTheory.IsSepClosed
 
 For a field `K` with separable closure `Kˢᵉᵖ` and absolute Galois group
 `G_K = Gal(Kˢᵉᵖ/K)`, this file introduces the `G_K`-module `μ_n` of `n`-th roots of unity and the
-**Kummer short exact sequence** `0 → μ_n → C_K →ⁿ C_K → 0`, where `C_K = (Kˢᵉᵖ)ˣ` (`unitsRep`,
-written additively) and the right-hand map is the `n`-th power map (`n • 𝟙`).
+**Kummer short exact sequence** `0 → μ_n → C_K →ⁿ C_K → 0`, where `C_K = (Kˢᵉᵖ)ˣ`
+(`SeparableClosure.unitsRep`, written additively) and the right-hand map is the `n`-th power map
+(`n • 𝟙`).
 
 `μ_n` is realised as the categorical kernel of `n • 𝟙` on `C_K` in the abelian category
 `Rep ℤ G_K`. Written multiplicatively this is `{ζ : (Kˢᵉᵖ)ˣ | ζⁿ = 1}`, i.e. `rootsOfUnity n Kˢᵉᵖ`.
-Realising it as a kernel makes the Kummer sequence short exact *for free* (`kernelSequence_exact`
-plus surjectivity of the `n`-th power map on a separably closed field).
+Realising it as a kernel makes the Kummer sequence short exact *for free*
+(`CategoryTheory.ShortComplex.kernelSequence_exact` plus surjectivity of the `n`-th power map on a
+separably closed field).
 
 ## Main definitions
 
@@ -118,10 +120,15 @@ theorem surjective_nPowMap (n : ℕ) [NeZero (n : K)] :
   change n • (Additive.ofMul (Units.mk0 z hz0) : Additive (SeparableClosure K)ˣ) = b
   rw [← ofMul_pow, hval, ofMul_toMul]
 
-/-- The **Kummer short complex** `μ_n → C_K →ⁿ C_K`: the kernel inclusion followed by the `n`-th
-power map. -/
-noncomputable def kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
-  ShortComplex.kernelSequence (nPowMap K n)
+/-- The **Kummer short complex** `μ_n → C_K →ⁿ C_K`: the inclusion `rootsOfUnityRepIncl` followed
+by the `n`-th power map `nPowMap`.
+
+It is built from the named parts, as an `abbrev`, so that its objects and maps are reducibly
+`rootsOfUnityRep K n`, `unitsRep K`, `rootsOfUnityRepIncl K n` and `nPowMap K n`: a general lemma
+about short complexes, instantiated at `kummerSequence K n`, then applies to statements about
+these without unfolding any of them. -/
+noncomputable abbrev kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
+  ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (kernel.condition (nPowMap K n))
 
 /-- The **Kummer sequence** `0 → μ_n → C_K →ⁿ C_K → 0` is short exact. Exactness and the injectivity
 of `μ_n → C_K` are formal (kernel of `nPowMap`); surjectivity of the `n`-th power map is separable
@@ -129,7 +136,7 @@ closedness (`surjective_nPowMap`). -/
 theorem kummerSequence_shortExact (n : ℕ) [NeZero (n : K)] :
     (kummerSequence K n).ShortExact := by
   have hepi : Epi (nPowMap K n) := (Rep.epi_iff_surjective _).2 (surjective_nPowMap K n)
-  exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _)
-    (inferInstanceAs (Mono (ShortComplex.kernelSequence (nPowMap K n)).f)) hepi
+  exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact (nPowMap K n))
+    (inferInstanceAs (Mono (kernel.ι (nPowMap K n)))) hepi
 
 end SeparableClosure

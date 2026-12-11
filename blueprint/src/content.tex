@@ -2747,12 +2747,13 @@ colimit of the finite layers $H^1(\GK/V,C_K^V)$, each of which vanishes
 \begin{theorem}[$\hat H^2(\GK,\mu_n)$ is the $n$-torsion of $\Br(K)$]
 \label{thm:h2-roots-of-unity-brauer-torsion}
 \lean{SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective,
-  SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff}
+  SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff}
 \leanok
 \uses{def:roots-of-unity-rep, def:brauer-group}
 For any field $K$ and $n$ nonzero in $K$, the map $\hat H^2(\GK,\mu_n)\to\hat H^2(\GK,C_K)=\Br(K)$
 induced by the inclusion $\mu_n\hookrightarrow C_K$ is injective, and its image is the $n$-torsion
-$\Br(K)[n]=\{y\in\Br(K) : n\cdot y=0\}$.
+$\Br(K)[n]=\{y\in\Br(K) : n\cdot y=0\}$. More generally, in every degree $i\ge1$ the image of
+$\hat H^i(\GK,\mu_n)\to\hat H^i(\GK,C_K)$ is the $n$-torsion of $\hat H^i(\GK,C_K)$.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -2763,8 +2764,9 @@ $\hat H^1(\GK,C_K)\xrightarrow{\,\delta\,}\hat H^2(\GK,\mu_n)\xrightarrow{\mathr
 \hat H^2(\GK,C_K)\xrightarrow{\,n\,}\hat H^2(\GK,C_K)$, the last map induced by the $n$-th power
 map $n\cdot\mathrm{id}$. Global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
 $\hat H^1(\GK,C_K)=0$, so $\delta=0$ and the inclusion is injective. Exactness at the middle term
-identifies its image with the kernel of the last map, which is multiplication by $n$ on
-$\hat H^2(\GK,C_K)$ because the profinite Tate functor is additive
+$\hat H^i(\GK,C_K)$, which holds in every degree $i\ge1$, identifies the image of
+$\hat H^i(\GK,\mu_n)$ with the kernel of the map induced by $n\cdot\mathrm{id}$, which is
+multiplication by $n$ on $\hat H^i(\GK,C_K)$ because the profinite Tate functor is additive
 (\texttt{TateCohomology.tateProfiniteMap\_nsmul}).
 \end{proof}
 

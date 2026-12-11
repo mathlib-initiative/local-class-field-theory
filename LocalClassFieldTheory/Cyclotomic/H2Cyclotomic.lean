@@ -23,10 +23,10 @@ The proof runs the Tate long exact sequence on the Kummer short exact sequence
 `0 → μ_n → C_K →ⁿ C_K → 0` (`SeparableClosure.kummerSequence`) in degree 2:
 `Ĥ¹(C_K) → Ĥ²(μ_n) →^{incl} Ĥ²(C_K) →^{n·} Ĥ²(C_K)`.
 Global Hilbert 90 gives `Ĥ¹(C_K) = 0`, so `incl` is injective; the Kummer map's functoriality
-(`tateProfiniteMap_nsmul`) identifies `Ĥ²(C_K) →^{n·} Ĥ²(C_K)` with multiplication by `n`, so
-`Ĥ²(μ_n) ≅ ker(n· : Br(K) → Br(K)) = Br(K)[n]`. This part holds over any field `K`. For `K` a
-local field, transporting through the local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` lands on the
-`n`-torsion `(1/n)ℤ/ℤ = cyclicTarget n`.
+(`TateCohomology.tateProfiniteMap_nsmul`) identifies `Ĥ²(C_K) →^{n·} Ĥ²(C_K)` with multiplication
+by `n`, so `Ĥ²(μ_n) ≅ ker(n· : Br(K) → Br(K)) = Br(K)[n]`. This part holds over any field `K`. For
+`K` a local field, transporting through the local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` lands
+on the `n`-torsion `(1/n)ℤ/ℤ = cyclicTarget n`.
 
 ## Main definitions
 
@@ -35,11 +35,12 @@ local field, transporting through the local invariant `brauerAddEquiv : Br(K) �
 ## Main statements
 
 * `SeparableClosure.isZero_h1_unitsRep_profinite`: **global Hilbert 90**, `Ĥ¹(G_K, C_K) = 0`,
-  assembled from the layerwise `isZero_layerCohH1_unitsRep` through the colimit.
+  assembled from the layerwise `SeparableClosure.isZero_layerCohH1_unitsRep` through the colimit.
 * `SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective`: the map
   `Ĥ²(G_K, μ_n) → Ĥ²(G_K, C_K)` induced by `μ_n ⟶ C_K` is injective.
-* `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff`: its image is the
-  `n`-torsion of `Ĥ²(G_K, C_K)`.
+* `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff`: in every degree `i ≥ 1`,
+  the image of `Ĥⁱ(G_K, μ_n) → Ĥⁱ(G_K, C_K)` is the `n`-torsion of `Ĥⁱ(G_K, C_K)`; in degree `2`,
+  `Br(K)[n]`.
 * `LocalField.h2CohMuIso_apply`: `h2CohMuIso` is the local invariant of the image in `Br(K)`.
 -/
 
@@ -57,8 +58,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 `ClassFieldTheory.wholeGroupLayerIso`, bridging the substrate `⊤`-layer `layerCohH1 A ⊤ V` onto
 the profinite finite-layer object `groupCohomology (Rep.quotientToInvariants A V) 1`. Same
 construction as the degree-2 version, built from the (degree-agnostic) coefficient morphisms
-`wholeGroupCoeffHom`/`wholeGroupCoeffHomInv` along `qEquiv V`. -/
-@[implicit_reducible]
+`ClassFieldTheory.wholeGroupCoeffHom` and `ClassFieldTheory.wholeGroupCoeffHomInv` along
+`qEquiv V`. -/
 noncomputable def wholeGroupLayerIsoOne (A : Rep k G) (V : OpenSubgroup G)
     [(V : Subgroup G).Normal] :
     layerCohH1 A (⊤ : OpenSubgroup G) V le_top ≅
@@ -130,8 +131,8 @@ variable (K : Type) [Field K]
 local notation "G_K" => Gal(SeparableClosure K/K)
 
 /-- Each finite layer of global `Ĥ¹` vanishes: `H¹(G_K/V, C_K^V) = 0` for `V ◁ G_K` open normal.
-This is layerwise Hilbert 90 (`isZero_layerCohH1_unitsRep` at `U = ⊤`) transported onto the
-finite-layer object through the degree-1 reindexing `wholeGroupLayerIsoOne`. -/
+This is layerwise Hilbert 90 (`SeparableClosure.isZero_layerCohH1_unitsRep` at `U = ⊤`) transported
+onto the finite-layer object through the degree-1 reindexing `wholeGroupLayerIsoOne`. -/
 theorem isZero_groupCohomology_quotientToInvariants_unitsRep_one (V : OpenNormalSubgroup G_K) :
     IsZero (groupCohomology (Rep.quotientToInvariants (unitsRep K) (V : Subgroup G_K)) 1) := by
   have : (V.toOpenSubgroup : Subgroup G_K).Normal := V.isNormal'
@@ -141,8 +142,9 @@ theorem isZero_groupCohomology_quotientToInvariants_unitsRep_one (V : OpenNormal
   exact isZero_layerCohH1_unitsRep K ⊤ V.toOpenSubgroup le_top
 
 /-- **Global Hilbert 90**: `Ĥ¹(G_K, C_K) = 0`. The degree-1 Tate cohomology of `C_K = (Kˢᵉᵖ)ˣ` is
-the filtered colimit of the finite layers `H¹(G_K/V, C_K^V)` (`tateProfinite_of_pos`), each of which
-vanishes (`isZero_groupCohomology_quotientToInvariants_unitsRep_one`), so the colimit is zero. -/
+the filtered colimit of the finite layers `H¹(G_K/V, C_K^V)`
+(`ContinuousCohomology.tateProfinite_of_pos`), each of which vanishes
+(`isZero_groupCohomology_quotientToInvariants_unitsRep_one`), so the colimit is zero. -/
 theorem isZero_h1_unitsRep_profinite : IsZero (tateProfinite (unitsRep K) 1) := by
   rw [tateProfinite_of_pos (unitsRep K) 1 (by decide)]
   refine isZero_of_isColimit (colimit.isColimit _) (fun j => ?_)
@@ -151,8 +153,9 @@ theorem isZero_h1_unitsRep_profinite : IsZero (tateProfinite (unitsRep K) 1) := 
 
 /-- **`Ĥ²(G_K, μ_n) → Ĥ²(G_K, C_K)` is injective**, for `n` nonzero in `K`: the map induced by the
 inclusion `μ_n ⟶ C_K`. In the Tate long exact sequence of the Kummer sequence
-(`tateProfiniteLES_exact₁_pos_general` in degree `1`) its kernel is the image of the connecting map
-out of `Ĥ¹(G_K, C_K)`, which vanishes by global Hilbert 90 (`isZero_h1_unitsRep_profinite`). -/
+(`ContinuousCohomology.tateProfiniteLES_exact₁_pos_general` in degree `1`) its kernel is the image
+of the connecting map out of `Ĥ¹(G_K, C_K)`, which vanishes by global Hilbert 90
+(`isZero_h1_unitsRep_profinite`). -/
 -- blueprint: thm:h2-roots-of-unity-brauer-torsion
 theorem tateProfiniteMap_rootsOfUnityRepIncl_two_injective (n : ℕ) [NeZero (n : K)] :
     Function.Injective
@@ -163,23 +166,24 @@ theorem tateProfiniteMap_rootsOfUnityRepIncl_two_injective (n : ℕ) [NeZero (n 
   exact (ModuleCat.mono_iff_injective _).1
     (hex.mono_g ((isZero_h1_unitsRep_profinite K).eq_of_src _ _))
 
-/-- **The image of `Ĥ²(G_K, μ_n)` in `Ĥ²(G_K, C_K)` is the `n`-torsion**, for `n` nonzero in `K`:
-a class `y` lies in the image of the map induced by `μ_n ⟶ C_K` iff `n • y = 0`. Middle exactness
-of the Tate long exact sequence of the Kummer sequence (`tateProfiniteLES_exact₂_pos_general` in
-degree `2`) identifies the image with the kernel of the map induced by `nPowMap = n • 𝟙`, which is
-`n • 𝟙` on `Ĥ²(G_K, C_K)` (`tateProfiniteMap_nsmul`). -/
+/-- **The image of `Ĥⁱ(G_K, μ_n)` in `Ĥⁱ(G_K, C_K)` is the `n`-torsion**, for `n` nonzero in `K`
+and every degree `i ≥ 1`: a class `y` lies in the image of the map induced by `μ_n ⟶ C_K` iff
+`n • y = 0`. Middle exactness of the Tate long exact sequence of the Kummer sequence
+(`ContinuousCohomology.tateProfiniteLES_exact₂_pos_general` in degree `i`) identifies the image
+with the kernel of the map induced by `nPowMap = n • 𝟙`, which is `n • 𝟙` on `Ĥⁱ(G_K, C_K)`
+(`TateCohomology.tateProfiniteMap_nsmul`). In degree `2` the image is `Br(K)[n]`. -/
 -- blueprint: thm:h2-roots-of-unity-brauer-torsion
-theorem mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff (n : ℕ) [NeZero (n : K)]
-    {y : tateProfinite (unitsRep K) 2} :
+theorem mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff (n : ℕ) [NeZero (n : K)] {i : ℤ}
+    (hi : 1 ≤ i) {y : tateProfinite (unitsRep K) i} :
     y ∈ LinearMap.range
-        (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom ↔
+        (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) i).hom ↔
       n • y = 0 := by
   have hex := tateProfiniteLES_exact₂_pos_general (kummerSequence K n)
     (kummerSequence_shortExact K n) (isDiscrete_rootsOfUnityRep K n) (isDiscrete_unitsRep K)
-    (isDiscrete_unitsRep K) 2 one_le_two
+    (isDiscrete_unitsRep K) i hi
   have h : LinearMap.range
-      (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom =
-    LinearMap.ker (tateProfiniteMap (unitsRep K) (unitsRep K) (nPowMap K n) 2).hom :=
+      (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) i).hom =
+    LinearMap.ker (tateProfiniteMap (unitsRep K) (unitsRep K) (nPowMap K n) i).hom :=
     hex.moduleCat_range_eq_ker
   rw [h, LinearMap.mem_ker, nPowMap, TateCohomology.tateProfiniteMap_nsmul, ModuleCat.hom_nsmul,
     ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
@@ -201,7 +205,7 @@ The Tate long exact sequence on the Kummer sequence `0 → μ_n → C_K →ⁿ C
 (`isZero_h1_unitsRep_profinite`) gives `Ĥ¹(C_K) = 0`, so `δ = 0` and the inclusion is injective
 (`tateProfiniteMap_rootsOfUnityRepIncl_two_injective`); middle exactness identifies its image with
 the kernel of the Kummer map on `Ĥ²(C_K)`, which is multiplication by `n`
-(`mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff`). Thus `Ĥ²(μ_n) ≅ Br(K)[n]`, and the
+(`mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff`). Thus `Ĥ²(μ_n) ≅ Br(K)[n]`, and the
 local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` carries `Br(K)[n]` onto the `n`-torsion
 `(1/n)ℤ/ℤ = cyclicTarget n` (`mem_cyclicTarget_iff_nsmul_eq_zero`). The isomorphism sends `x` to the
 invariant of its image in `Br(K)` (`h2CohMuIso_apply`). -/
@@ -215,12 +219,12 @@ noncomputable def h2CohMuIso (n : ℕ) [NeZero (n : K)] :
       fun x => (mem_cyclicTarget_iff_nsmul_eq_zero hn).2 <| by
         simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
           LinearMap.toAddMonoidHom_coe]
-        rw [← map_nsmul, (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff K n).1 ⟨x, rfl⟩,
-          map_zero])
+        rw [← map_nsmul,
+          (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff K n one_le_two).1 ⟨x, rfl⟩, map_zero])
     ⟨fun x y hxy => tateProfiniteMap_rootsOfUnityRepIncl_two_injective K n
         ((brauerAddEquiv K).injective (congrArg Subtype.val hxy)),
       fun q => by
-        obtain ⟨x, hx⟩ := (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff K n).2
+        obtain ⟨x, hx⟩ := (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff K n one_le_two).2
           (show n • (brauerAddEquiv K).symm q = 0 by
             rw [← map_nsmul, (mem_cyclicTarget_iff_nsmul_eq_zero hn).1 q.prop, map_zero])
         refine ⟨x, Subtype.ext ?_⟩

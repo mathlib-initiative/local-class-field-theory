@@ -20,11 +20,11 @@ _No sorries — frontier closed._
 | set_option (other) | 0 | 0 |
 | erw | 0 | 0 |
 | native_decide | 0 | 0 |
-| seam | 1 | 1 |
-| **total (strict)** | **1** | **1** |
+| seam | 0 | 0 |
+| **total (strict)** | **0** | **0** |
 | change *(soft)* | 11 | 5 |
 
-Severity: 0 medium · 1 low · 11 soft
+Severity: 0 medium · 0 low · 11 soft
 
 *soft = recommended cleanup, not strict debt (`change`/`convert` restate a goal up to defeq); excluded from the strict total.*
 
@@ -42,7 +42,7 @@ A `respectTransparency` flag is **removable** debt by default. It becomes **just
 
 | module | sorry | respectT | set_opt | erw | misc | change |
 |---|---:|---:|---:|---:|---:|---:|
-| LocalClassFieldTheory.Cyclotomic.H2Cyclotomic | 0 | 0 | 0 | 0 | 1 | 2 |
+| LocalClassFieldTheory.Cyclotomic.H2Cyclotomic | 0 | 0 | 0 | 0 | 0 | 2 |
 | LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep | 0 | 0 | 0 | 0 | 0 | 3 |
 | LocalClassFieldTheory.Foundations.Layers | 0 | 0 | 0 | 0 | 0 | 1 |
 | LocalClassFieldTheory.InvariantMap.Order | 0 | 0 | 0 | 0 | 0 | 4 |
