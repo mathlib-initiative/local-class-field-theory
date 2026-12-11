@@ -2815,7 +2815,8 @@ The order hypothesis is necessary: in characteristic $p>0$, $H^1(\GK,\Z/p)\cong 
 (Artin--Schreier).
 \end{theorem}
 \begin{proof}
-\uses{thm:tate-profinite-zero-invariants, thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence}
+\uses{thm:tate-profinite-zero-invariants, thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence,
+  thm:unramified-of-degree}
 Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$. For $i<0$,
 $\hat H^i(\GK,A)=\varprojlim_V\hat H^i(\GK/V,A^V)$ along deflation, which in negative degrees
 factors through the coefficient norm $N_{U/V}$, equal to $[U:V]$ on $A^V=A$ for $V\le U$; as $K$ has
@@ -2866,17 +2867,37 @@ for $V$ small and the limit is $A^{\GK}$.
 
 \begin{definition}[Local Tate pairing for finite modules]
 \label{def:local-tate-pairing}
-\lean{LocalField.localTatePairing}
-\uses{def:cartier-dual, thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants,
-  def:nakayama-tate-abstract, thm:brauer-iso}
+\lean{LocalField.localTatePairing, LocalField.invG_eq_brauerAddEquiv,
+  LocalField.localTatePairing_of_nonpos, LocalField.localTatePairing_of_eq_one,
+  LocalField.localTatePairing_of_two_le}
+\uses{def:cartier-dual, def:local-formation-module, thm:units-rep-discrete, thm:brauer-iso,
+  thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants, def:nakayama-tate-abstract}
 For a finite $\GK$-module $A$ and $i\in\Z$, the bi-additive cup-product pairing
 $\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\hat H^2(\GK,C_K)=\Br(K)\xrightarrow{\inv_K}\QZ$,
-assembled from CFT\_clean's \texttt{dualityPairing} (for $i\le0$; \texttt{dualityPairing}$_1$ for
-$i=1$, \texttt{dualityPairing}$_2$ for $i\ge2$) at $C=C_K$ and $A'=\Hom(A,C_K)$
-(Definition~\ref{def:cartier-dual}), with the local invariant $\inv_K=\texttt{brauerAddEquiv}$
-(Theorem~\ref{thm:brauer-iso}); for $A$ discrete with $\#A$ prime to the characteristic of $K$ both
-sides are finite (Theorem~\ref{thm:finite-cohomology-finite}). Perfectness is Stage 4.
+$(x,y)\mapsto\inv_K(x\cup y)$, where $A'=\Hom(A,C_K)$ (Definition~\ref{def:cartier-dual}) and
+$\inv_K=\texttt{brauerAddEquiv}$ is the local invariant (Theorem~\ref{thm:brauer-iso}). It is
+CFT\_clean's duality pairing at the local formation module $C=C_K$
+(Definition~\ref{def:local-formation-module}): \texttt{dualityPairing} for $i\le0$,
+\texttt{dualityPairing}$_1$ for $i=1$ (both factors read in degree $1$) and
+\texttt{dualityPairing}$_2$ for $i\ge2$. These pairings apply CFT\_clean's whole-group invariant map
+$\inv_G$ of the formation module to the cup product, and $\inv_G=\inv_K$ on $\Br(K)$
+(\texttt{invG\_eq\_brauerAddEquiv}, the open statement of this node). For $A$ discrete with $\#A$
+prime to the characteristic of $K$ both sides are finite
+(Theorem~\ref{thm:finite-cohomology-finite}). Perfectness is Stage 4.
 \end{definition}
+\begin{proof}
+\uses{def:layer-inv, thm:layer-coeff-iso, thm:inv-res}
+Of $\inv_G=\inv_K$. Both maps are induced on $\Br(K)=\varinjlim_U H^2(\GK/U,C_K^U)$ by layer
+invariant maps, and every class of $\Br(K)$ comes from a layer, so it suffices to compare them on
+the image of each layer $U$. There $\inv_K$ is $\inv_{F_U/K}$, read in
+$H^2(\Gal(F_U/K),F_U^\times)$ through \texttt{quotientCohH2UnitsIso}
+(Theorem~\ref{thm:brauer-iso}). And $\inv_G$ is the formation module's invariant $\inv_{\GK/U}$: the
+transport of $\inv_{F_U/F}$ along the layer bridge of the top layer (Definition~\ref{def:layer-inv}),
+where $F$ is the fixed field of $\GK$. Both bridges are induced by compatible pairs
+($\GK/U\cong\Gal(F_U/F)$, respectively $\GK/U\cong\Gal(F_U/K)$, with $C_K^U=F_U^\times$;
+Theorem~\ref{thm:layer-coeff-iso}). As $F/K$ has degree one, restriction along it identifies the two
+invariant maps (Theorem~\ref{thm:inv-res}).
+\end{proof}
 
 %% ----- Stages 4-6: prose stubs (pinned as anchored nodes once Stage 3 lands) --------------------
 

@@ -41,6 +41,10 @@ verbatim. The roots of unity `μ_m = rootsOfUnityRep K m` are the categorical ke
 No hypothesis on `K` is needed: for any field, the `m`-torsion of `(Kˢᵉᵖ)ˣ` is `μ_m(Kˢᵉᵖ)`
 (trivial `μ_p` in characteristic `p` included).
 
+The statement leaves the source of the comparison map to be inferred, as
+`Hom(A, kernel (nPowMap K m))`. Ascribing it as `Hom(A, rootsOfUnityRep K m)` would make the
+statement typecheck only by unfolding the plain definition `rootsOfUnityRep`.
+
 This file formalises the Stage 2 node `def:cartier-dual` of blueprint chapter `chap:poitou-tate`.
 
 ## References
@@ -72,9 +76,10 @@ noncomputable abbrev cartierDual (A : Rep ℤ G_K) : Rep ℤ G_K :=
   TateCohomology.homRep A (unitsRep K)
 
 /-- **The Cartier dual of a finite module loses no torsion**: for a finite `G_K`-module `A`,
-postcomposition with the inclusion `μ_{#A} ↪ C_K` of the `#A`-th roots of unity (the kernel of
-the `#A`-th power map, `rootsOfUnityRep K (Nat.card A)`) is an isomorphism
-`Hom(A, μ_{#A}) ≅ Hom(A, C_K) = cartierDual K A`.
+postcomposition with the inclusion `μ_{#A} ↪ C_K` of the `#A`-th roots of unity is an isomorphism
+`Hom(A, μ_{#A}) ≅ Hom(A, C_K) = cartierDual K A`. The inclusion is the kernel inclusion of the
+`#A`-th power map `nPowMap K (Nat.card A)`, whose source is `rootsOfUnityRep K (Nat.card A)` by
+definition.
 
 The map is injective because the inclusion is. It is surjective because `#A • a = 0` for every
 `a ∈ A` (Lagrange), so every homomorphism `φ : A → C_K` satisfies `#A • φ(a) = φ(#A • a) = 0`,
@@ -82,8 +87,7 @@ i.e. takes values in the `#A`-torsion `μ_{#A}` of `C_K`. -/
 -- blueprint: def:cartier-dual
 -- SCAFFOLD (pt-01): statement only; the proof is task `pt-21-cartier-dual`.
 theorem cartierDual_eq_hom_rootsOfUnity (A : Rep ℤ G_K) [Finite A] :
-    IsIso (X := TateCohomology.homRep A (rootsOfUnityRep K (Nat.card A))) (Y := cartierDual K A)
-      ((Rep.ihom A).map (kernel.ι (nPowMap K (Nat.card A)))) := by
+    IsIso (Y := cartierDual K A) ((Rep.ihom A).map (kernel.ι (nPowMap K (Nat.card A)))) := by
   sorry
 
 end LocalField
