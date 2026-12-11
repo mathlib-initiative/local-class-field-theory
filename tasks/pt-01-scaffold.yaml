@@ -280,11 +280,41 @@ notes: |
       has 0; the raise is the six anchored scaffold holes, pt-01 being the one track task allowed
       to raise it).
 
-  Other checks (revision 1):
+  GATE (bash scripts/local-cft-gate.sh -> LOCAL-CFT GATE PASS, twice):
+    - b18ac16 (pre-merge): 10,739 jobs green; census 7 <= baseline 7; dashboard fresh, census
+      agrees; aggregator OK; AXIOM SWEEP PASS -- 1073 project decls scanned, 7 use sorryAx (the 7
+      anchored holes; localTatePairing and its three API lemmas are not among them); anchoring OK;
+      naming OK; 9 own-module notices (the 2 pre-existing Ideal.ramificationIdx' deprecations + 7
+      `declaration uses sorry`).
+    - ac2f13f (the merge): 10,739 jobs green; census 6 <= baseline 6; dashboard fresh, census
+      agrees; aggregator OK; AXIOM SWEEP PASS -- 1086 project decls scanned, 6 use sorryAx; anchoring
+      OK; naming OK; 8 own-module notices (2 deprecations + 6 `declaration uses sorry`).
+
+  Other checks (revision 1; re-run on the merge where relevant):
+    - #check @ of every new or changed declaration, and #print axioms: localTatePairing and the
+      three API lemmas are [propext, Classical.choice, Quot.sound]; invG_eq_brauerAddEquiv and
+      cartierDual_eq_hom_rootsOfUnity carry sorryAx. The theorems pick up the local-field instances
+      from the section variables (their statements mention formationModule K / brauerAddEquiv K).
     - Lint (#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut): clean
-      on TateDuality.Pairing (6 declarations) and TateDuality.CartierDual.
-    - Lines <= 100 columns; the 24 identifier-like backticked names in both files' docstrings
-      resolve (`p` in `μ_p`, pre-existing, is notation).
-    - Blueprint PDF (/tmp copy, latexmk -pdf print.tex): final pass 0 LaTeX warnings, 0 undefined
-      references or control sequences. The 2 OMS/cmtt font-shape notices are pre-existing
-      (identical at HEAD).
+      on TateDuality.Pairing (6 declarations) and TateDuality.CartierDual, on the merge.
+    - Lines <= 100 columns; the 25 identifier-like backticked names in both files' docstrings
+      resolve on the merge (`p` in `μ_p`, pre-existing, is notation).
+    - \uses audit by hand (blueprint_uses_walk.py's Lean probe is broken at this pin; plain probe
+      importing the root, the lcft-94 walk). The project constants of localTatePairing, its API
+      lemmas and invG_eq_brauerAddEquiv are cartierDual, unitsRep, formationModule,
+      isDiscrete_unitsRep and brauerAddEquiv, plus same-node _proof_i and eq_1. All are direct edges
+      of def:local-tate-pairing (unitsRep through def:cartier-dual). cartierDual_eq_hom_rootsOfUnity:
+      rootsOfUnityRep, rootsOfUnityRepIncl (def:roots-of-unity-rep, direct) and unitsRep.
+      blueprint_uses_walk.py graph half: 161 nodes, 495 \lean{} names, acyclic, 0 undefined labels.
+    - Import-deletion oracle on TateDuality/Pairing.lean (scratch copies with a `1 = 2` control).
+      Needed: Reciprocity (9 errors without it) and TateDuality.CartierDual (7). Each of
+      TateDuality.DegreeZero, TateDuality.Finiteness and CFT...Duality.TopologicalPairing can be
+      deleted (control error only). The first two back docstring citations; TopologicalPairing
+      (reached transitively) names the direct use of the dualityPairing family. Kept as the
+      review left them -- the reviewer's call.
+    - Blueprint PDF (/tmp copies, latexmk -pdf print.tex), on b18ac16 and on the merge: final pass
+      0 LaTeX warnings, 0 undefined references or control sequences. The 2 OMS/cmtt font-shape
+      notices are pre-existing (identical at 8fcb005).
+    - No other worktree is in flight (pt-11's has merged), so there is no further merge surface;
+      TechDebt.md is untouched by this revision (the reviewer's 8fcb005 entry and pt-11's Part V
+      auto-merged).
