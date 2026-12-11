@@ -16,7 +16,7 @@ public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeT
 # `H²(G_K, μ_n) ≅ Br(K)[n] ≅ (1/n)ℤ/ℤ`
 
 This file proves the degree-2 anchor of local Tate duality: for a nonarchimedean local field `K` and
-`n` prime to the residue characteristic,
+`n` nonzero in `K` (that is, prime to the characteristic of `K`),
 `Ĥ²(G_K, μ_n) ≃+ cyclicTarget n = (1/n)ℤ/ℤ`.
 
 The proof runs the Tate long exact sequence on the Kummer short exact sequence
@@ -24,13 +24,23 @@ The proof runs the Tate long exact sequence on the Kummer short exact sequence
 `Ĥ¹(C_K) → Ĥ²(μ_n) →^{incl} Ĥ²(C_K) →^{n·} Ĥ²(C_K)`.
 Global Hilbert 90 gives `Ĥ¹(C_K) = 0`, so `incl` is injective; the Kummer map's functoriality
 (`tateProfiniteMap_nsmul`) identifies `Ĥ²(C_K) →^{n·} Ĥ²(C_K)` with multiplication by `n`, so
-`Ĥ²(μ_n) ≅ ker(n· : Br(K) → Br(K)) = Br(K)[n]`. Transporting through the local invariant
-`brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` lands on the `n`-torsion `(1/n)ℤ/ℤ = cyclicTarget n`.
+`Ĥ²(μ_n) ≅ ker(n· : Br(K) → Br(K)) = Br(K)[n]`. This part holds over any field `K`. For `K` a
+local field, transporting through the local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` lands on the
+`n`-torsion `(1/n)ℤ/ℤ = cyclicTarget n`.
+
+## Main definitions
+
+* `LocalField.h2CohMuIso`: the degree-2 cyclotomic anchor `Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ`.
 
 ## Main statements
 
 * `SeparableClosure.isZero_h1_unitsRep_profinite`: **global Hilbert 90**, `Ĥ¹(G_K, C_K) = 0`,
   assembled from the layerwise `isZero_layerCohH1_unitsRep` through the colimit.
+* `SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective`: the map
+  `Ĥ²(G_K, μ_n) → Ĥ²(G_K, C_K)` induced by `μ_n ⟶ C_K` is injective.
+* `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff`: its image is the
+  `n`-torsion of `Ĥ²(G_K, C_K)`.
+* `LocalField.h2CohMuIso_apply`: `h2CohMuIso` is the local invariant of the image in `Br(K)`.
 -/
 
 @[expose] public section
@@ -139,6 +149,41 @@ theorem isZero_h1_unitsRep_profinite : IsZero (tateProfinite (unitsRep K) 1) := 
   induction j using Opposite.rec with | op U => ?_
   exact isZero_groupCohomology_quotientToInvariants_unitsRep_one K U
 
+/-- **`Ĥ²(G_K, μ_n) → Ĥ²(G_K, C_K)` is injective**, for `n` nonzero in `K`: the map induced by the
+inclusion `μ_n ⟶ C_K`. In the Tate long exact sequence of the Kummer sequence
+(`tateProfiniteLES_exact₁_pos_general` in degree `1`) its kernel is the image of the connecting map
+out of `Ĥ¹(G_K, C_K)`, which vanishes by global Hilbert 90 (`isZero_h1_unitsRep_profinite`). -/
+-- blueprint: thm:h2-roots-of-unity-brauer-torsion
+theorem tateProfiniteMap_rootsOfUnityRepIncl_two_injective (n : ℕ) [NeZero (n : K)] :
+    Function.Injective
+      (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom := by
+  have hex := tateProfiniteLES_exact₁_pos_general (kummerSequence K n)
+    (kummerSequence_shortExact K n) (isDiscrete_rootsOfUnityRep K n) (isDiscrete_unitsRep K)
+    (isDiscrete_unitsRep K) 1 le_rfl
+  exact (ModuleCat.mono_iff_injective _).1
+    (hex.mono_g ((isZero_h1_unitsRep_profinite K).eq_of_src _ _))
+
+/-- **The image of `Ĥ²(G_K, μ_n)` in `Ĥ²(G_K, C_K)` is the `n`-torsion**, for `n` nonzero in `K`:
+a class `y` lies in the image of the map induced by `μ_n ⟶ C_K` iff `n • y = 0`. Middle exactness
+of the Tate long exact sequence of the Kummer sequence (`tateProfiniteLES_exact₂_pos_general` in
+degree `2`) identifies the image with the kernel of the map induced by `nPowMap = n • 𝟙`, which is
+`n • 𝟙` on `Ĥ²(G_K, C_K)` (`tateProfiniteMap_nsmul`). -/
+-- blueprint: thm:h2-roots-of-unity-brauer-torsion
+theorem mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff (n : ℕ) [NeZero (n : K)]
+    {y : tateProfinite (unitsRep K) 2} :
+    y ∈ LinearMap.range
+        (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom ↔
+      n • y = 0 := by
+  have hex := tateProfiniteLES_exact₂_pos_general (kummerSequence K n)
+    (kummerSequence_shortExact K n) (isDiscrete_rootsOfUnityRep K n) (isDiscrete_unitsRep K)
+    (isDiscrete_unitsRep K) 2 one_le_two
+  have h : LinearMap.range
+      (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom =
+    LinearMap.ker (tateProfiniteMap (unitsRep K) (unitsRep K) (nPowMap K n) 2).hom :=
+    hex.moduleCat_range_eq_ker
+  rw [h, LinearMap.mem_ker, nPowMap, TateCohomology.tateProfiniteMap_nsmul, ModuleCat.hom_nsmul,
+    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+
 end SeparableClosure
 
 namespace LocalField
@@ -148,23 +193,48 @@ open ContinuousCohomology ClassFieldTheory TateCohomology SeparableClosure
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- **The degree-2 cyclotomic anchor of local Tate duality**: `Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ` for `n`
-nonzero in `K` (prime to the residue characteristic).
+nonzero in `K` (that is, prime to the characteristic of `K`).
 
 The Tate long exact sequence on the Kummer sequence `0 → μ_n → C_K →ⁿ C_K → 0`
 (`SeparableClosure.kummerSequence`) in degree 2 reads
 `Ĥ¹(C_K) →ᵟ Ĥ²(μ_n) →^{incl} Ĥ²(C_K) →^{n·} Ĥ²(C_K)`. Global Hilbert 90
 (`isZero_h1_unitsRep_profinite`) gives `Ĥ¹(C_K) = 0`, so `δ = 0` and the inclusion is injective
-(`tateProfiniteLES_exact₁_pos_general` at `n = 1`); middle exactness
-(`tateProfiniteLES_exact₂_pos_general` at `n = 2`) identifies its image with the kernel of the
-Kummer map on `Ĥ²(C_K)`, which `tateProfiniteMap_nsmul` shows is multiplication by `n`. Thus
-`Ĥ²(μ_n) ≅ Br(K)[n]`, and the local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` carries `Br(K)[n]` to
-the `n`-torsion `(1/n)ℤ/ℤ = cyclicTarget n` (`mem_cyclicTarget_iff_nsmul_eq_zero`). -/
+(`tateProfiniteMap_rootsOfUnityRepIncl_two_injective`); middle exactness identifies its image with
+the kernel of the Kummer map on `Ĥ²(C_K)`, which is multiplication by `n`
+(`mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff`). Thus `Ĥ²(μ_n) ≅ Br(K)[n]`, and the
+local invariant `brauerAddEquiv : Br(K) ≃+ ℚ/ℤ` carries `Br(K)[n]` onto the `n`-torsion
+`(1/n)ℤ/ℤ = cyclicTarget n` (`mem_cyclicTarget_iff_nsmul_eq_zero`). The isomorphism sends `x` to the
+invariant of its image in `Br(K)` (`h2CohMuIso_apply`). -/
 -- blueprint: thm:h2-coh-mu-iso
--- SCAFFOLD (2026-12-11): the proof route is ~90% complete; see task `pt-11-h2-cyclotomic.yaml`
--- for the full attempt and the three remaining obstacles (hmem X₂/X₃ heterogeneity; `map_nsmul`
--- rewrite on `brauerAddEquiv`; numeric-projection `.val`). Discharge the sorry along that route.
 noncomputable def h2CohMuIso (n : ℕ) [NeZero (n : K)] :
-    tateProfinite (rootsOfUnityRep K n) 2 ≃+ cyclicTarget n := by
-  sorry
+    tateProfinite (rootsOfUnityRep K n) 2 ≃+ cyclicTarget n :=
+  have hn : n ≠ 0 := (NeZero.of_neZero_natCast K).out
+  AddEquiv.ofBijective
+    (((brauerAddEquiv K).toAddMonoidHom.comp (tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K)
+        (rootsOfUnityRepIncl K n) 2).hom.toAddMonoidHom).codRestrict (cyclicTarget n)
+      fun x => (mem_cyclicTarget_iff_nsmul_eq_zero hn).2 <| by
+        simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
+          LinearMap.toAddMonoidHom_coe]
+        rw [← map_nsmul, (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff K n).1 ⟨x, rfl⟩,
+          map_zero])
+    ⟨fun x y hxy => tateProfiniteMap_rootsOfUnityRepIncl_two_injective K n
+        ((brauerAddEquiv K).injective (congrArg Subtype.val hxy)),
+      fun q => by
+        obtain ⟨x, hx⟩ := (mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff K n).2
+          (show n • (brauerAddEquiv K).symm q = 0 by
+            rw [← map_nsmul, (mem_cyclicTarget_iff_nsmul_eq_zero hn).1 q.prop, map_zero])
+        refine ⟨x, Subtype.ext ?_⟩
+        simp only [AddMonoidHom.codRestrict_apply, AddMonoidHom.comp_apply,
+          AddEquiv.coe_toAddMonoidHom, LinearMap.toAddMonoidHom_coe]
+        rw [hx, AddEquiv.apply_symm_apply]⟩
+
+/-- `h2CohMuIso` sends a class `x ∈ Ĥ²(G_K, μ_n)` to the local invariant `inv_K` of its image in
+`Br(K) = Ĥ²(G_K, C_K)` under the map induced by the inclusion `μ_n ⟶ C_K`. -/
+-- blueprint: thm:h2-coh-mu-iso
+@[simp]
+theorem h2CohMuIso_apply (n : ℕ) [NeZero (n : K)] (x : tateProfinite (rootsOfUnityRep K n) 2) :
+    (h2CohMuIso K n x : QModZ) = brauerAddEquiv K
+      ((tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (rootsOfUnityRepIncl K n) 2).hom x) :=
+  rfl
 
 end LocalField

@@ -2654,9 +2654,9 @@ The track is built over the abelian category of discrete $\GK$-modules
 \texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
 (Remark~\ref{rem:pt-stage6-bridge}).
 
-Nodes carrying \texttt{\textbackslash leanok} are realised and proved in the seed scaffold
-(\texttt{LocalClassFieldTheory/Cyclotomic/}); the degree-2 anchor
-Theorem~\ref{thm:h2-coh-mu-iso} is realised with a sorried proof body (the open frontier); the
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved
+(\texttt{LocalClassFieldTheory/Cyclotomic/}): all of Stage 1, including the degree-2 anchor
+Theorem~\ref{thm:h2-coh-mu-iso}; the
 remaining Stage 0/2/3 nodes are pinned signatures the swarm realises as sorried scaffold and then
 fills. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
@@ -2675,12 +2675,14 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
 
 \begin{definition}[Roots of unity $\mu_n$]
 \label{def:roots-of-unity-rep}
-\lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.isDiscrete_rootsOfUnityRep}
+\lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
+  SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
-$n\cdot\mathrm{id}$ on $C_K$; it is a discrete $\GK$-module (the stabiliser of a root of unity
-contains the open stabiliser of its image in the discrete module $C_K$).
+$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$; it is a discrete
+$\GK$-module (the stabiliser of a root of unity contains the open stabiliser of its image in the
+discrete module $C_K$).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
@@ -2688,7 +2690,7 @@ contains the open stabiliser of its image in the discrete module $C_K$).
 \lean{SeparableClosure.surjective_nPowMap}
 \leanok
 \uses{def:n-pow-map}
-For $n$ nonzero in $K$ (so $n$ prime to the residue characteristic), the $n$-th power map on
+For $n$ nonzero in $K$ (that is, $n$ prime to the characteristic of $K$), the $n$-th power map on
 $(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by separable closedness.
 \end{theorem}
 
@@ -2742,22 +2744,54 @@ colimit of the finite layers $H^1(\GK/V,C_K^V)$, each of which vanishes
 (Theorem~\ref{thm:h1-units-layer-vanish}), so the colimit is zero.
 \end{theorem}
 
+\begin{theorem}[$\hat H^2(\GK,\mu_n)$ is the $n$-torsion of $\Br(K)$]
+\label{thm:h2-roots-of-unity-brauer-torsion}
+\lean{SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective,
+  SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff}
+\leanok
+\uses{def:roots-of-unity-rep, def:brauer-group}
+For any field $K$ and $n$ nonzero in $K$, the map $\hat H^2(\GK,\mu_n)\to\hat H^2(\GK,C_K)=\Br(K)$
+induced by the inclusion $\mu_n\hookrightarrow C_K$ is injective, and its image is the $n$-torsion
+$\Br(K)[n]=\{y\in\Br(K) : n\cdot y=0\}$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence, thm:global-hilbert90, thm:units-rep-discrete, def:n-pow-map}
+The three terms of the Kummer sequence (Definition~\ref{def:kummer-sequence}) are discrete, so its
+profinite Tate long exact sequence contains
+$\hat H^1(\GK,C_K)\xrightarrow{\,\delta\,}\hat H^2(\GK,\mu_n)\xrightarrow{\mathrm{incl}}
+\hat H^2(\GK,C_K)\xrightarrow{\,n\,}\hat H^2(\GK,C_K)$, the last map induced by the $n$-th power
+map $n\cdot\mathrm{id}$. Global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
+$\hat H^1(\GK,C_K)=0$, so $\delta=0$ and the inclusion is injective. Exactness at the middle term
+identifies its image with the kernel of the last map, which is multiplication by $n$ on
+$\hat H^2(\GK,C_K)$ because the profinite Tate functor is additive
+(\texttt{TateCohomology.tateProfiniteMap\_nsmul}).
+\end{proof}
+
 \begin{theorem}[Degree-2 cyclotomic anchor: $\hat H^2(\GK,\mu_n)\cong(1/n)\Z/\Z$]
 \label{thm:h2-coh-mu-iso}
-\lean{LocalField.h2CohMuIso}
-\uses{def:kummer-sequence, thm:global-hilbert90, thm:brauer-iso, thm:cyclic-target-torsion,
-  def:roots-of-unity-rep, def:cyclic-target}
+\lean{LocalField.h2CohMuIso, LocalField.h2CohMuIso_apply}
+\leanok
+\uses{def:roots-of-unity-rep, def:brauer-group, def:cyclic-target, thm:brauer-iso}
 For $K$ a nonarchimedean local field and $n$ nonzero in $K$: an additive isomorphism
-$\hat H^2(\GK,\mu_n)\cong\cyc{n}=(1/n)\Z/\Z$. The profinite Tate long exact sequence on the Kummer
-sequence (Definition~\ref{def:kummer-sequence}) in degree 2 reads
+$\hat H^2(\GK,\mu_n)\cong\cyc{n}=(1/n)\Z/\Z$, sending a class to the invariant $\inv_K$ of its image
+in $\Br(K)$ under the inclusion $\mu_n\hookrightarrow C_K$ (\texttt{h2CohMuIso\_apply}).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:h2-roots-of-unity-brauer-torsion, thm:cyclic-target-torsion}
+The profinite Tate long exact sequence on the Kummer sequence
+(Definition~\ref{def:kummer-sequence}) in degree 2 reads
 $\hat H^1(C_K)\xrightarrow{\,\delta\,}\hat H^2(\mu_n)\xrightarrow{\mathrm{incl}}\hat H^2(C_K)
 \xrightarrow{\,n\,}\hat H^2(C_K)$; global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
 $\hat H^1(C_K)=0$, so $\delta=0$ and the inclusion is injective with image
-$\ker(n\cdot\colon\Br(K)\to\Br(K))=\Br(K)[n]$, which the local invariant
-$\inv_K=\texttt{brauerAddEquiv}$ (Theorem~\ref{thm:brauer-iso}) carries to the $n$-torsion $\cyc{n}$
-(Theorem~\ref{thm:cyclic-target-torsion}). \emph{Seed frontier node: realised with a sorried proof
-body along this route (three obstacles recorded in task \texttt{pt-11-h2-cyclotomic}).}
-\end{theorem}
+$\ker(n\cdot\colon\Br(K)\to\Br(K))=\Br(K)[n]$
+(Theorem~\ref{thm:h2-roots-of-unity-brauer-torsion}). The local invariant
+$\inv_K=\texttt{brauerAddEquiv}$ (Theorem~\ref{thm:brauer-iso}) is an additive isomorphism, so it
+carries $\Br(K)[n]$ onto the $n$-torsion of $\QZ$, which is $\cyc{n}$
+(Theorem~\ref{thm:cyclic-target-torsion}). Composing the inclusion with $\inv_K$ therefore gives
+an injective map $\hat H^2(\GK,\mu_n)\to\QZ$ with image $\cyc{n}$.
+\end{proof}
 
 %% ----- Stage 0: the cyclotomic character (lcft tie-in; upstream TopRep model is Stage 6) --------
 

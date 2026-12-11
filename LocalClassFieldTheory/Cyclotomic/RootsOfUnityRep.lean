@@ -27,6 +27,7 @@ plus surjectivity of the `n`-th power map on a separably closed field).
 
 * `SeparableClosure.nPowMap`: the `n`-th power map `C_K ⟶ C_K` (`n • 𝟙`).
 * `SeparableClosure.rootsOfUnityRep`: `μ_n`, the kernel of `nPowMap`.
+* `SeparableClosure.rootsOfUnityRepIncl`: the inclusion `μ_n ⟶ C_K`.
 * `SeparableClosure.kummerSequence`: the Kummer short complex `μ_n → C_K →ⁿ C_K`.
 
 ## Main statements
@@ -65,6 +66,12 @@ theorem nPowMap_hom_apply (n : ℕ) (a : (unitsRep K).V) :
 /-- `μ_n`, the `G_K`-module of `n`-th roots of unity in `Kˢᵉᵖ`, realised as the categorical kernel
 of the `n`-th power map on `C_K = (Kˢᵉᵖ)ˣ`. -/
 noncomputable def rootsOfUnityRep (n : ℕ) : Rep ℤ G_K := kernel (nPowMap K n)
+
+/-- The inclusion `μ_n ⟶ C_K` of the `n`-th roots of unity into `C_K = (Kˢᵉᵖ)ˣ`: the kernel
+inclusion of `nPowMap`, with source `rootsOfUnityRep K n`. It is the first map of the Kummer
+sequence `kummerSequence`. -/
+noncomputable def rootsOfUnityRepIncl (n : ℕ) : rootsOfUnityRep K n ⟶ unitsRep K :=
+  kernel.ι (nPowMap K n)
 
 /-- `μ_n` is a discrete `G_K`-module: the stabiliser of an `n`-th root of unity is open, being the
 stabiliser of its image in the discrete module `C_K`. -/
