@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-11-h2-cyclotomic
 title: "Discharge the degree-2 cyclotomic anchor Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ (LocalField.h2CohMuIso)"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-00-blueprint
@@ -60,3 +60,59 @@ notes: |
   single seed sorry and the degree-2 base case the whole duality (thm:cd-two, Stage 4 perfectness)
   anchors on. The seed docstring (H2Cyclotomic.lean lines 150–165) spells out the route and names every
   reused lemma. The three obstacles above are the operator's recorded diagnosis from the ~90% attempt.
+
+  2026-12-11 (pt-11 worker): DISCHARGED. `LocalField.h2CohMuIso` is proved, statement and signature
+  exactly as seeded (`(n : ℕ) [NeZero (n : K)] : tateProfinite (rootsOfUnityRep K n) 2 ≃+
+  cyclicTarget n`, same `variable` line); `#print axioms` = [propext, Classical.choice, Quot.sound]
+  for it and for every new declaration. Sorry census 1 -> 0, baseline ratcheted to 0.
+
+  How the three recorded obstacles were resolved:
+  1. X₁/X₂/X₃ heterogeneity: the root cause is that `kernel.ι (nPowMap K n)` has source
+     `kernel (nPowMap K n)`, not `rootsOfUnityRep K n` (a semireducible def), so
+     `tateProfiniteMap (rootsOfUnityRep K n) (unitsRep K) (kernel.ι _) 2` is not type-correct at
+     implicit transparency (Lean says so when a `rw` fails on it). Fix: a typed inclusion
+     `SeparableClosure.rootsOfUnityRepIncl K n : rootsOfUnityRep K n ⟶ unitsRep K := kernel.ι _`
+     (RootsOfUnityRep.lean, anchored in def:roots-of-unity-rep). The LES statements about
+     `(kummerSequence K n).Xᵢ` are transported onto it by type ascription
+     (`have h : range (…rootsOfUnityRepIncl…) = ker (…nPowMap…) := hex.moduleCat_range_eq_ker`),
+     no `change`, no seam.
+  2. `map_nsmul` under `brauerAddEquiv`: `← map_nsmul` fails while the argument still carries
+     `LinearMap.toAddMonoidHom`; `simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
+     LinearMap.toAddMonoidHom_coe]` first, then `rw [← map_nsmul, …]` goes through.
+  3. numeric projections: none used (`Subtype.val`, `q.prop`); the build with the lakefile options
+     shows no warning in H2Cyclotomic.lean / RootsOfUnityRep.lean.
+
+  New declarations (all proved, all anchored):
+  - `SeparableClosure.rootsOfUnityRepIncl` (def:roots-of-unity-rep).
+  - `SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective` and
+    `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff` (new node
+    thm:h2-roots-of-unity-brauer-torsion): for ANY field K and n nonzero in K, Ĥ²(μ_n) → Br(K) is
+    injective with image the n-torsion (LES exactness at Ĥ²(μ_n) with `tateProfiniteLES_exact₁_pos_general`
+    at degree 1 + `isZero_h1_unitsRep_profinite`; middle exactness `tateProfiniteLES_exact₂_pos_general`
+    at degree 2 + `tateProfiniteMap_nsmul`). Reusable by thm:cd-two / Stage 4.
+  - `LocalField.h2CohMuIso_apply` (thm:h2-coh-mu-iso, `@[simp]`, `rfl`): `↑(h2CohMuIso K n x) =
+    brauerAddEquiv K ((tateProfiniteMap … (rootsOfUnityRepIncl K n) 2).hom x)` — the API for the
+    Stage 4 pairing (the iso is inv_K of the image in Br(K)).
+  The def itself: `AddEquiv.ofBijective` of the codomain restriction of `inv_K ∘ incl_*` to
+  `cyclicTarget n` (membership by `mem_cyclicTarget_iff_nsmul_eq_zero`).
+
+  Blueprint: thm:h2-coh-mu-iso now \leanok (statement \uses = what the statement needs; proof
+  \uses = thm:h2-roots-of-unity-brauer-torsion, thm:cyclic-target-torsion); new node
+  thm:h2-roots-of-unity-brauer-torsion (\leanok, proof \uses def:kummer-sequence,
+  thm:global-hilbert90, thm:units-rep-discrete, def:n-pow-map); chapter intro updated (Stage 1 fully
+  proved). Corrected a mathematical slip in the seed prose: "n nonzero in K (so n prime to the
+  residue characteristic)" is false for p-adic K (n = p is nonzero in Q_p); now "prime to the
+  characteristic of K" (thm:surjective-n-pow-map, the H2Cyclotomic docstrings). Uses-walk graph
+  check: acyclic, 0 undefined labels (its Lean probe still fails on the toolchain, as pt-00 noted).
+  The PDF builds with every \ref resolved; its only errors are the pre-existing undefined `\Sha`
+  macro (chapter intro and rem:pt-stage6-bridge, from pt-00) — not touched here; a one-line
+  `\newcommand{\Sha}{…}` in blueprint/src/macros/common.tex would fix it.
+
+  No debt introduced (no set_option, erw, seam, change/convert; dashboard strict total unchanged
+  at 1, the pre-existing `@[implicit_reducible]` on wholeGroupLayerIsoOne).
+
+  Gate on the proof commit: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (exit 0, 917 s;
+  build green, census 0 <= baseline 0, dashboard fresh and agreeing, aggregator OK, AXIOM SWEEP PASS
+  with 1033 project decls and 0 using sorryAx, anchoring OK, naming OK). The 2 own-module linter
+  notices are the pre-existing `Ideal.ramificationIdx'` deprecations in Foundations/Basic.lean. The
+  sweep takes ~13 min, past the 600 s tool timeout: run the gate in the background.
