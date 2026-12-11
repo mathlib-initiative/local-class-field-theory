@@ -56,8 +56,10 @@ For `A` finite and discrete with `#A` prime to the characteristic of `K` both gr
 `H⁰` (`LocalField.tateProfiniteZeroIso`).
 
 The local-field instance arguments are binders of `LocalField.localTatePairing` itself rather than
-section variables. A definition takes only the section variables that its type or body mentions;
-the local formation module `LocalField.formationModule` needs these instances.
+section variables, so that its signature does not depend on what its body mentions: a definition
+takes only the section variables that its type or body mentions. The theorems of this file take
+them as section variables, which their statements need (through `LocalField.formationModule` or
+`LocalField.brauerAddEquiv`).
 
 This file formalises the Stage 3 node `def:local-tate-pairing` of blueprint chapter
 `chap:poitou-tate`.
