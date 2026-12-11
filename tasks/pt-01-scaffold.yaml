@@ -289,6 +289,8 @@ notes: |
     - ac2f13f (the merge): 10,739 jobs green; census 6 <= baseline 6; dashboard fresh, census
       agrees; aggregator OK; AXIOM SWEEP PASS -- 1086 project decls scanned, 6 use sorryAx; anchoring
       OK; naming OK; 8 own-module notices (2 deprecations + 6 `declaration uses sorry`).
+    - eff2df9 (a Pairing module-docstring rewording on top): re-run, PASS with identical numbers.
+      Later commits touch only this task file.
 
   Other checks (revision 1; re-run on the merge where relevant):
     - #check @ of every new or changed declaration, and #print axioms: localTatePairing and the
