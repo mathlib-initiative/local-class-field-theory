@@ -75,6 +75,11 @@ sequence `kummerSequence`. -/
 noncomputable def rootsOfUnityRepIncl (n : ℕ) : rootsOfUnityRep K n ⟶ unitsRep K :=
   kernel.ι (nPowMap K n)
 
+/-- The `n`-th power map kills the `n`-th roots of unity: `rootsOfUnityRepIncl K n` followed by
+`nPowMap K n` is zero (the kernel condition of the inclusion). -/
+theorem rootsOfUnityRepIncl_comp_nPowMap (n : ℕ) : rootsOfUnityRepIncl K n ≫ nPowMap K n = 0 :=
+  kernel.condition (nPowMap K n)
+
 /-- `μ_n` is a discrete `G_K`-module: the stabiliser of an `n`-th root of unity is open, being the
 stabiliser of its image in the discrete module `C_K`. -/
 theorem isDiscrete_rootsOfUnityRep (n : ℕ) :
@@ -128,7 +133,7 @@ It is built from the named parts, as an `abbrev`, so that its objects and maps a
 about short complexes, instantiated at `kummerSequence K n`, then applies to statements about
 these without unfolding any of them. -/
 noncomputable abbrev kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
-  ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (kernel.condition (nPowMap K n))
+  ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (rootsOfUnityRepIncl_comp_nPowMap K n)
 
 /-- The **Kummer sequence** `0 → μ_n → C_K →ⁿ C_K → 0` is short exact. Exactness and the injectivity
 of `μ_n → C_K` are formal (kernel of `nPowMap`); surjectivity of the `n`-th power map is separable

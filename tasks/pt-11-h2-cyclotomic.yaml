@@ -61,10 +61,19 @@ notes: |
   anchors on. The seed docstring (H2Cyclotomic.lean lines 150–165) spells out the route and names every
   reused lemma. The three obstacles above are the operator's recorded diagnosis from the ~90% attempt.
 
-  2026-12-11 (pt-11 worker): DISCHARGED. `LocalField.h2CohMuIso` is proved, statement and signature
-  exactly as seeded (`(n : ℕ) [NeZero (n : K)] : tateProfinite (rootsOfUnityRep K n) 2 ≃+
-  cyclicTarget n`, same `variable` line); `#print axioms` = [propext, Classical.choice, Quot.sound]
-  for it and for every new declaration. Sorry census 1 -> 0, baseline ratcheted to 0.
+  2026-12-11 (pt-11 worker): DISCHARGED. `LocalField.h2CohMuIso` is proved. Its SOURCE text is as
+  seeded (`(n : ℕ) [NeZero (n : K)] : tateProfinite (rootsOfUnityRep K n) 2 ≃+ cyclicTarget n`,
+  same `variable` line), but its ELABORATED signature is not: it now also carries
+  `[ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]` (`#check
+  @LocalField.h2CohMuIso`). A `def` takes only the section instances its type or body mentions; the
+  sorried seed mentioned none of the three, so it elaborated as `(K : Type) [Field K] (n : ℕ)
+  [NeZero ↑n] → …`, i.e. it was stated over EVERY field, and that statement is false (K separably
+  closed: Ĥ²(G_K, μ_n) = 0, while (1/n)ℤ/ℤ ≠ 0 for n ≥ 2). The proved body uses `brauerAddEquiv K`,
+  which brings the three instances in. This is a FIX of the seed statement (it now says what the
+  blueprint node says: K a nonarchimedean local field), not a weakening. [Corrected in revision 1:
+  the first version of this note said "statement and signature exactly as seeded", which is true
+  only of the source text.] `#print axioms` = [propext, Classical.choice, Quot.sound] for it and
+  for every new declaration. Sorry census 1 -> 0, baseline ratcheted to 0.
 
   How the three recorded obstacles were resolved:
   1. X₁/X₂/X₃ heterogeneity: the root cause is that `kernel.ι (nPowMap K n)` has source
@@ -74,8 +83,15 @@ notes: |
      `SeparableClosure.rootsOfUnityRepIncl K n : rootsOfUnityRep K n ⟶ unitsRep K := kernel.ι _`
      (RootsOfUnityRep.lean, anchored in def:roots-of-unity-rep). The LES statements about
      `(kummerSequence K n).Xᵢ` are transported onto it by type ascription
-     (`have h : range (…rootsOfUnityRepIncl…) = ker (…nPowMap…) := hex.moduleCat_range_eq_ker`),
-     no `change`, no seam.
+     (`have h : range (…rootsOfUnityRepIncl…) = ker (…nPowMap…) := hex.moduleCat_range_eq_ker`).
+     [Corrected in revision 1: this note said "no `change`, no seam". Measured with CFT_clean's
+     seam oracle, both any-field lemmas rowed FAIL [SeparableClosure.kummerSequence,
+     CategoryTheory.ShortComplex.kernelSequence, SeparableClosure.rootsOfUnityRep,
+     SeparableClosure.rootsOfUnityRepIncl] (minimised, default-ok): the ascriptions held only by
+     default-transparency unfolding of those four definitions, because `kummerSequence` was
+     `kernelSequence (nPowMap K n)`. That was a hidden term-level seam. Revision 1 fixes it at the
+     root (`kummerSequence` is now an `abbrev` built from `rootsOfUnityRepIncl`), and both rows are
+     now OK. Before/after rows are in the revision 1 entry below.]
   2. `map_nsmul` under `brauerAddEquiv`: `← map_nsmul` fails while the argument still carries
      `LinearMap.toAddMonoidHom`; `simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
      LinearMap.toAddMonoidHom_coe]` first, then `rw [← map_nsmul, …]` goes through.
@@ -85,11 +101,13 @@ notes: |
   New declarations (all proved, all anchored):
   - `SeparableClosure.rootsOfUnityRepIncl` (def:roots-of-unity-rep).
   - `SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective` and
-    `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff` (new node
+    `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff` (new node
     thm:h2-roots-of-unity-brauer-torsion): for ANY field K and n nonzero in K, Ĥ²(μ_n) → Br(K) is
     injective with image the n-torsion (LES exactness at Ĥ²(μ_n) with `tateProfiniteLES_exact₁_pos_general`
     at degree 1 + `isZero_h1_unitsRep_profinite`; middle exactness `tateProfiniteLES_exact₂_pos_general`
-    at degree 2 + `tateProfiniteMap_nsmul`). Reusable by thm:cd-two / Stage 4.
+    + `tateProfiniteMap_nsmul`). Reusable by thm:cd-two / Stage 4. [Revision 1: the range lemma
+    was `…_two_iff` (degree 2 only); it now holds in every degree i ≥ 1 (`(hi : 1 ≤ i)`), same
+    proof. The injectivity lemma stays degree 2: it needs Ĥ¹(C_K) = 0.]
   - `LocalField.h2CohMuIso_apply` (thm:h2-coh-mu-iso, `@[simp]`, `rfl`): `↑(h2CohMuIso K n x) =
     brauerAddEquiv K ((tateProfiniteMap … (rootsOfUnityRepIncl K n) 2).hom x)` — the API for the
     Stage 4 pairing (the iso is inv_K of the image in Br(K)).
@@ -108,11 +126,124 @@ notes: |
   macro (chapter intro and rem:pt-stage6-bridge, from pt-00) — not touched here; a one-line
   `\newcommand{\Sha}{…}` in blueprint/src/macros/common.tex would fix it.
 
-  No debt introduced (no set_option, erw, seam, change/convert; dashboard strict total unchanged
-  at 1, the pre-existing `@[implicit_reducible]` on wholeGroupLayerIsoOne).
+  No scanned debt introduced (no set_option, erw, seam marker, change/convert; dashboard strict
+  total unchanged at 1, the pre-existing `@[implicit_reducible]` on wholeGroupLayerIsoOne).
+  [Corrected in revision 1: there WAS unscanned debt, the two term-level seams above; revision 1
+  retires them, and also drops the seed's `@[implicit_reducible]` (strict 1 -> 0).]
 
   Gate on the proof commit: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (exit 0, 917 s;
   build green, census 0 <= baseline 0, dashboard fresh and agreeing, aggregator OK, AXIOM SWEEP PASS
   with 1033 project decls and 0 using sorryAx, anchoring OK, naming OK). The 2 own-module linter
   notices are the pre-existing `Ideal.ramificationIdx'` deprecations in Foundations/Basic.lean. The
   sweep takes ~13 min, past the 600 s tool timeout: run the gate in the background.
+
+  2026-12-11 (pt-11 worker, revision 1: reviewer feedback on d8da9e9). `poitou-tate` is still
+  `43e7519` (pt-01 not merged yet), so no merge was needed.
+  REQUIRED 1: the hidden term-level seam, fixed at its root in RootsOfUnityRep.lean.
+    `kummerSequence` was `ShortComplex.kernelSequence (nPowMap K n)`, whose objects and maps are
+    `kernel`/`kernel.ι`, but the any-field lemmas are stated through `rootsOfUnityRep` and
+    `rootsOfUnityRepIncl`. It is now
+      noncomputable abbrev kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
+        ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (rootsOfUnityRepIncl_comp_nPowMap K n)
+    It was already below `rootsOfUnityRepIncl` and stays there. This is the review's form with ONE
+    refinement: the zero field is a named lemma, `rootsOfUnityRepIncl_comp_nPowMap :
+    rootsOfUnityRepIncl K n ≫ nPowMap K n = 0 := kernel.condition (nPowMap K n)`, placed right after
+    `rootsOfUnityRepIncl` and anchored in def:roots-of-unity-rep, instead of an inline
+    `kernel.condition (nPowMap K n)`. Why: the inline proof is abstracted into an anonymous
+    `kummerSequence._proof_1` (the axiom sweep counted it: 1033 -> 1034 decls). Its stored proof
+    holds at the declared type only by unfolding `rootsOfUnityRepIncl`/`rootsOfUnityRep`, and no row
+    can see that: seamcheck's `strict` never compares a stored proof with its declared statement
+    (TechDebt.md, the caveat "what an `rfl` lemma's row measures"), and the driver skips
+    internal names. With the named lemma, that unfolding is the definition's own kernel condition,
+    stated beside it and entering `kummerSequence` by name (the honest form of the "removal vs
+    relocation" bar). It is also the API pt-21 needs for `kernel.ι (nPowMap …)`. The
+    `_proof_1` aux is gone; the named lemma replaces it in the decl count. The objects and maps are
+    unchanged; the zero field is a proof, so it plays no part in unification. With it,
+    `(kummerSequence K n).X₁ / X₂ / X₃ / f / g` are `rootsOfUnityRep K n` / `unitsRep K` /
+    `unitsRep K` / `rootsOfUnityRepIncl K n` / `nPowMap K n` by `with_reducible rfl` (all five
+    checked in scratch). `kummerSequence_shortExact` is re-proved exactly as the review gave it:
+    `ShortExact.mk' (kernelSequence_exact (nPowMap K n)) (inferInstanceAs (Mono (kernel.ι
+    (nPowMap K n)))) hepi`. Both lemma statements and proofs are kept; the only change is item 3's
+    degree generalisation.
+    Seam rows: CFT_clean's oracle, run as `seamprobe.render(module, decls)` written to /tmp and
+    then `lake env lean` from the worktree (TechDebt.md §V.3). All rows minimised; every FAIL row
+    is `min`-captured and default-ok.
+      before (84a76a3 = d8da9e9 + ledger):
+        tateProfiniteMap_rootsOfUnityRepIncl_two_injective: FAIL [SeparableClosure.kummerSequence,
+          CategoryTheory.ShortComplex.kernelSequence, SeparableClosure.rootsOfUnityRep,
+          SeparableClosure.rootsOfUnityRepIncl]
+        mem_range_tateProfiniteMap_rootsOfUnityRepIncl_two_iff: FAIL [the same four]
+        kummerSequence_shortExact (seed): FAIL [SeparableClosure.kummerSequence,
+          CategoryTheory.ShortComplex.kernelSequence]
+      after (this revision):
+        tateProfiniteMap_rootsOfUnityRepIncl_two_injective: OK
+        mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff: OK (the degree-i form)
+        kummerSequence_shortExact: FAIL [CategoryTheory.ShortComplex.kernelSequence,
+          SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl]. This is the
+          one remaining crossing. It sits in the definition's own API lemma, next to the
+          definitions, which is allowed. The row is identical with the inline
+          `kernel.condition` form (measured both ways).
+        rootsOfUnityRepIncl_comp_nPowMap (new): OK. By the caveat above, this row cannot see the
+          lemma's own (intended) unfolding of `rootsOfUnityRepIncl`.
+      unchanged before -> after: h2CohMuIso_apply OK; isZero_h1_unitsRep_profinite OK;
+        isZero_groupCohomology_quotientToInvariants_unitsRep_one OK. Seed rows that cross only
+        upstream definitions: nsmul_cyclicGen_self FAIL [QuotientAddGroup.mk',
+        ClassFieldTheory.qmodHom, AddMonoidHom.mk'], mem_cyclicTarget_iff_nsmul_eq_zero FAIL
+        [Mathlib.Tactic.FieldSimp.NF.eval, ClassFieldTheory.qmodHom, List.foldr,
+        Function.Surjective, List.prod, Mathlib.Tactic.FieldSimp.NF], surjective_nPowMap FAIL
+        [Rep.ofMulDistribMulAction, Units.mk0, Rep.ofAlgebraAutOnUnits, Function.Injective,
+        Representation.IntertwiningMap.id, Function.Surjective], nPowMap_hom_apply FAIL
+        [Representation.IntertwiningMap.id]. Also the seed's tracked soft site
+        isDiscrete_rootsOfUnityRep FAIL [SeparableClosure.rootsOfUnityRep], which is the crossing
+        its `change` marks.
+  REQUIRED 2: the notes are corrected above (h2CohMuIso's elaborated signature; "no seam"; "no
+    debt introduced").
+  RECOMMENDED 3, done: `mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff (n) [NeZero (n : K)]
+    {i : ℤ} (hi : 1 ≤ i) {y : tateProfinite (unitsRep K) i}` replaces `…_two_iff`, with the same
+    proof at degree i. `h2CohMuIso` uses it at `one_le_two`. Updated to match: the \lean{} of
+    thm:h2-roots-of-unity-brauer-torsion, its statement ("More generally, in every degree i ≥ 1
+    …") and its proof, and the docstrings. The old name is used nowhere else (checked: the tree,
+    pt-01's in-flight head 100830c, and every task file).
+  RECOMMENDED 4, done: `TateCohomology.tateProfiniteMap_nsmul` in the module docstring and in the
+    range lemma's docstring. The other cross-module names cited in the two track files'
+    docstrings are now fully qualified too, so doc-gen can link them:
+    `ContinuousCohomology.tateProfiniteLES_exact₁_pos_general` / `…exact₂…`,
+    `ContinuousCohomology.tateProfinite_of_pos`, `SeparableClosure.isZero_layerCohH1_unitsRep`,
+    `ClassFieldTheory.wholeGroupCoeffHom` / `…Inv`,
+    `CategoryTheory.ShortComplex.kernelSequence_exact`, `SeparableClosure.unitsRep`. Every
+    backticked identifier in both files' docstrings resolves (scratch check: exactly, or in the
+    namespaces open at its declaration).
+  RECOMMENDED 5, done: dropped `@[implicit_reducible]` from `ClassFieldTheory.wholeGroupLayerIsoOne`
+    (strict 1 -> 0). Honesty test: its only consumer anywhere (this file; pt-01's head has none),
+    `isZero_groupCohomology_quotientToInvariants_unitsRep_one`, rows OK on the real untagged tree,
+    as the reviewer measured on a scratch copy, and the build is green. The orphaned
+    annotations.json key `…H2Cyclotomic::implicit_reducible::wholeGroupLayerIsoOne` is deleted.
+    Site↔key audit (generator regexes + `nearest_decl`, attribute-line markers attributed
+    forward): 11 marker sites under 8 keys, none unannotated, no orphan key. Re-add the tag only
+    for a measured consumer that computes with `.hom`/`.inv`. This makes the definition differ
+    from CFT_clean's tagged twin `wholeGroupLayerIso`; the better end state is still a
+    degree-generic twin upstream.
+  Blueprint, also: def:kummer-sequence now names its two maps (the inclusion from
+    def:roots-of-unity-rep, the n-th power map from def:n-pow-map) and has a direct \uses edge to
+    def:n-pow-map, since the definition mentions `nPowMap`.
+  Checks:
+    - `#print axioms` gives [propext, Classical.choice, Quot.sound] for h2CohMuIso,
+      h2CohMuIso_apply, both any-field lemmas, kummerSequence, kummerSequence_shortExact,
+      rootsOfUnityRepIncl, rootsOfUnityRepIncl_comp_nPowMap, wholeGroupLayerIsoOne,
+      isZero_groupCohomology_quotientToInvariants_unitsRep_one and isZero_h1_unitsRep_profinite.
+    - `#lint only simpNF unusedArguments docBlame unusedHavesSuffices in
+      LocalClassFieldTheory.Cyclotomic`: 0 errors in 20 declarations. `explicitVarsOfIff`, off by
+      default, flags the range lemma, as before. `rootsOfUnityRepIncl_comp_nPowMap` has no
+      `@[simp]` on purpose. `nPowMap` is reducibly `n • 𝟙`, so simp first rewrites the left-hand
+      side to `n • rootsOfUnityRepIncl K n` (`Linear.comp_smul`, `Category.comp_id`). Measured in
+      scratch: simpNF fails with the tag.
+    - Lines ≤ 100. Both track modules build with no warning.
+    - PDF from a /tmp copy with a stand-in `\providecommand{\Sha}{\mathrm{Sha}}`: 2 passes,
+      0 errors, 0 undefined references or control sequences.
+    - Uses-walk: 161 nodes, 491 \lean{} names, graph acyclic, 0 undefined labels (its Lean probe
+      still fails on the toolchain). `scripts/blueprint_anchor.py`: OK.
+    - Dashboard regenerated: census 0, strict 1 -> 0, soft 11 (unchanged).
+  Debt vs 43e7519 after this revision: frontier 1 -> 0; strict 1 -> 0; soft 11 -> 11; term-level
+    seams on our own definitions 0 -> 0 (the first submission's 2 are retired).
+  TechDebt.md is not touched (the reviewer re-syncs Part V). §V.1/§V.2 now describe the pre-fix
+    state: the term-level-seam row and the strict `implicit_reducible` item are both retired.

@@ -2676,13 +2676,13 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
 \begin{definition}[Roots of unity $\mu_n$]
 \label{def:roots-of-unity-rep}
 \lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
-  SeparableClosure.isDiscrete_rootsOfUnityRep}
+  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
-$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$; it is a discrete
-$\GK$-module (the stabiliser of a root of unity contains the open stabiliser of its image in the
-discrete module $C_K$).
+$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$ (whose composite
+with $n\cdot\mathrm{id}$ is zero); it is a discrete $\GK$-module (the stabiliser of a root of unity
+contains the open stabiliser of its image in the discrete module $C_K$).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
@@ -2698,10 +2698,12 @@ $(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by s
 \label{def:kummer-sequence}
 \lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact}
 \leanok
-\uses{def:roots-of-unity-rep, thm:surjective-n-pow-map}
-The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules (the
-kernel inclusion followed by the $n$-th power map); short exact by \texttt{kernelSequence\_exact}
-together with surjectivity (Theorem~\ref{thm:surjective-n-pow-map}).
+\uses{def:roots-of-unity-rep, def:n-pow-map, thm:surjective-n-pow-map}
+The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules: the
+inclusion $\mu_n\hookrightarrow C_K$ (Definition~\ref{def:roots-of-unity-rep}) followed by the
+$n$-th power map (Definition~\ref{def:n-pow-map}). It is short exact because $\mu_n$ is the kernel
+of the $n$-th power map (\texttt{kernelSequence\_exact}) and the $n$-th power map is surjective
+(Theorem~\ref{thm:surjective-n-pow-map}).
 \end{definition}
 
 \begin{theorem}[The $n$-torsion of $\QZ$]
