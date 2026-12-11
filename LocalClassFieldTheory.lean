@@ -36,6 +36,12 @@ public import LocalClassFieldTheory.Existence.ArtinSchreierSymbol
 public import LocalClassFieldTheory.Reciprocity
 public import LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep
 public import LocalClassFieldTheory.Cyclotomic.H2Cyclotomic
+public import LocalClassFieldTheory.Cyclotomic.CyclotomicCharacter
+public import LocalClassFieldTheory.TateDuality.CartierDual
+public import LocalClassFieldTheory.TateDuality.Finiteness
+public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
+public import LocalClassFieldTheory.TateDuality.DegreeZero
+public import LocalClassFieldTheory.TateDuality.Pairing
 
 /-!
 # Local class field theory
@@ -68,7 +74,13 @@ The modules, in the order of the argument:
 * local reciprocity, the Brauer group and Tate–Nakayama duality: `Reciprocity` (with the
   reduction, Kummer and Artin–Schreier steps of the local existence theorem in
   `Existence.NormSubgroup`, `Existence.Kummer`, `Existence.ArtinSchreier`,
-  `Existence.ArtinSchreierCounting`, `Existence.ArtinSchreierSymbol`).
+  `Existence.ArtinSchreierCounting`, `Existence.ArtinSchreierSymbol`);
+* local Tate duality for finite modules, the Poitou–Tate prerequisite (in progress; its open
+  frontier is the sorry census of `dashboard/SUMMARY.md`): `Cyclotomic.RootsOfUnityRep` (`μ_n`
+  and the Kummer sequence), `Cyclotomic.H2Cyclotomic` (`Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ`),
+  `Cyclotomic.CyclotomicCharacter`, `TateDuality.CartierDual`, `TateDuality.Finiteness`,
+  `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero` and `TateDuality.Pairing` (the
+  local Tate pairing).
 
 ## Main definitions
 
@@ -93,7 +105,7 @@ This module declares nothing. The main definitions of the development are:
 The abstract class-formation machinery is `CFT_clean`'s; nothing here redefines it.
 
 The modules follow the chapters of the blueprint (`blueprint/src/content.tex`), from
-`chap:foundations` to `chap:deliverables`.
+`chap:foundations` to `chap:deliverables`, and then `chap:poitou-tate`.
 
 ## References
 

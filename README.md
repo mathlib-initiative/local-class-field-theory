@@ -41,11 +41,17 @@ lake build
 
 ## Status
 
-Sorry-free. Every node of the blueprint DAG of the NSW route (`blueprint/src/content.tex`) is
-formalized and marked `\leanok`, and the sorry census in
-[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md) is 0. The deliverables include the local reciprocity
+Local class field theory is sorry-free. Every node of the blueprint DAG of the NSW route
+(`blueprint/src/content.tex`, chapters `chap:foundations` to `chap:deliverables`) is formalized and
+marked `\leanok`. The deliverables include the local reciprocity
 map (dense image, kernel the universal norms, injective), finite local reciprocity
 `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`, the local existence theorem (every open subgroup of finite index
 contains a norm group, in every characteristic, with the Artin–Schreier step done by counting),
-`Br(K) ≃ ℚ/ℤ` and local Tate–Nakayama duality. Every declaration depends only on the axioms
-`propext`, `Classical.choice` and `Quot.sound` (the gate's axiom sweep checks this).
+`Br(K) ≃ ℚ/ℤ` and local Tate–Nakayama duality. Every declaration of these chapters depends only on
+the axioms `propext`, `Classical.choice` and `Quot.sound` (the gate's axiom sweep checks this).
+
+In progress: local Tate duality for finite modules, the prerequisite track for global Poitou–Tate
+duality (chapter `chap:poitou-tate`; modules `LocalClassFieldTheory/Cyclotomic/` and
+`LocalClassFieldTheory/TateDuality/`). Its open nodes are blueprint-anchored `sorry`s, counted by
+the sorry census in [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); the gate only lets the census
+fall.

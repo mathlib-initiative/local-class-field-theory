@@ -2657,10 +2657,18 @@ The track is built over the abelian category of discrete $\GK$-modules
 Nodes carrying \texttt{\textbackslash leanok} are realised and proved in the seed scaffold
 (\texttt{LocalClassFieldTheory/Cyclotomic/}); the degree-2 anchor
 Theorem~\ref{thm:h2-coh-mu-iso} is realised with a sorried proof body (the open frontier); the
-remaining Stage 0/2/3 nodes are pinned signatures the swarm realises as sorried scaffold and then
-fills. Stages 4--6 are prose stubs
+remaining Stage 0/2/3 nodes are realised as sorried scaffold
+(\texttt{LocalClassFieldTheory/Cyclotomic/CyclotomicCharacter.lean} and the modules of
+\texttt{LocalClassFieldTheory/TateDuality/}), one module per node, which the per-node proof tasks
+fill. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
+
+The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
+perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
+$K$ (that is, nonzero in $K$; automatic in characteristic $0$), as in NSW: for $K$ of characteristic
+$p>0$, Artin--Schreier theory gives $H^1(\GK,\Z/p)\cong K/\wp(K)$, $\wp(x)=x^p-x$, which is
+infinite. The other Stage 2/3 nodes hold for every finite $A$.
 
 %% ----- Stage 1: mu_n, the Kummer sequence, and the degree-2 cyclotomic anchor (seed) ------------
 
@@ -2765,11 +2773,18 @@ body along this route (three obstacles recorded in task \texttt{pt-11-h2-cycloto
 \label{thm:cyclotomic-character-roots-of-unity-rep}
 \lean{SeparableClosure.cyclotomicCharacter_rootsOfUnityRep}
 \uses{def:roots-of-unity-rep}
-The $\GK$-action on $\mu_n$ is multiplication by the modular cyclotomic character
-\texttt{modularCyclotomicCharacter} of $\Ksep$ (a continuous homomorphism $\GK\to(\Z/n)^\times$).
+For $n$ nonzero in $K$, the $\GK$-action on $\mu_n$ is multiplication by the modular cyclotomic
+character $\chi=\texttt{modularCyclotomicCharacter}$ of $\Ksep$ (a continuous homomorphism
+$\GK\to(\Z/n)^\times$; defined since $\Ksep$ contains exactly $n$ $n$-th roots of unity): additively
+$g\cdot\zeta=\chi(g)\cdot\zeta$ for $\zeta\in\mu_n$, multiplicatively $g(\zeta)=\zeta^{\chi(g)}$.
 This identifies $\mu_n$ as the Tate-twist coefficient module and is the hook for comparison with the
 \texttt{TopRep} model over \texttt{absoluteGaloisGroup} (Remark~\ref{rem:pt-stage6-bridge}).
 \end{theorem}
+\begin{proof}
+Transport Mathlib's characterisation \texttt{modularCyclotomicCharacter.spec}
+($g(t)=t^{\chi(g)}$ for $t$ an $n$-th root of unity) through the injective $\GK$-equivariant
+kernel inclusion $\mu_n\hookrightarrow C_K$, whose image is the group of $n$-th roots of unity.
+\end{proof}
 
 %% ----- Stage 2: finiteness of the cohomology of a finite module, and cd(G_K) <= 2 ---------------
 
@@ -2777,20 +2792,47 @@ This identifies $\mu_n$ as the Tate-twist coefficient module and is the hook for
 \label{def:cartier-dual}
 \lean{LocalField.cartierDual, LocalField.cartierDual_eq_hom_rootsOfUnity}
 \uses{def:roots-of-unity-rep, def:units-rep}
-For a finite discrete $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}). Because
-$\Hom(\text{finite},C_K)$ lands in the roots of unity, $A'$ agrees with $\Hom(A,\mu)$ with no torsion
-loss (\texttt{cartierDual\_eq\_hom\_rootsOfUnity}); this is the local-Tate dualising object,
+For a $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}~$A$~$C_K$, with
+$(g\varphi)(a)=g\,\varphi(g^{-1}a)$). For $A$ finite, $\Hom(A,C_K)$ lands in the roots of unity, so
+$A'$ agrees with $\Hom(A,\mu)$ with no torsion loss (\texttt{cartierDual\_eq\_hom\_rootsOfUnity}):
+postcomposition with the inclusion $\mu_{\#A}\hookrightarrow C_K$ (the kernel of the $\#A$-th power
+map) is an isomorphism $\Hom(A,\mu_{\#A})\cong A'$. This is the local-Tate dualising object,
 reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
 \end{definition}
+\begin{proof}
+The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is. It is surjective since
+$\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has $\#A\cdot\varphi(a)=0$, i.e.\
+takes values in the $\#A$-torsion $\mu_{\#A}$ of $C_K$. (No hypothesis on $K$ is needed.)
+\end{proof}
 
 \begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
 \label{thm:finite-cohomology-finite}
 \lean{LocalField.finite_tateProfinite_of_finite}
 \uses{def:units-rep, thm:open-subgroup-fixed-field}
-For $A$ a finite discrete $\GK$-module and all $i$, $\hat H^i(\GK,A)$ is finite: the colimit over
-finite layers stabilises once $A$ is fixed by an open subgroup, reducing to the finite-$G$ finiteness
-of \texttt{FiniteCoeffFiniteness} lifted to the profinite $\GK$.
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is prime to the characteristic of $K$
+(nonzero in $K$; automatic in characteristic $0$) and all $i\in\Z$, $\hat H^i(\GK,A)$ is finite.
+The order hypothesis is necessary: in characteristic $p>0$, $H^1(\GK,\Z/p)\cong K/\wp(K)$ is infinite
+(Artin--Schreier).
 \end{theorem}
+\begin{proof}
+\uses{thm:tate-profinite-zero-invariants, thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence}
+Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$. For $i<0$,
+$\hat H^i(\GK,A)=\varprojlim_V\hat H^i(\GK/V,A^V)$ along deflation, which in negative degrees
+factors through the coefficient norm $N_{U/V}$, equal to $[U:V]$ on $A^V=A$ for $V\le U$; as $K$ has
+unramified extensions of every degree, there are $V\le U$ with $\#A\mid[U:V]$, so the transition maps
+are eventually zero and the limit vanishes. For $i=0$, $\hat H^0(\GK,A)\cong A^{\GK}$
+(Theorem~\ref{thm:tate-profinite-zero-invariants}). For $i\ge3$, $\hat H^i(\GK,A)=0$
+(Theorem~\ref{thm:cd-two}). For $i=1,2$ finiteness is arithmetic, not a formal stabilisation of the
+inflation colimit of the finite layers $H^i(\GK/V,A^V)$ (each of which is finite): by d\'evissage
+reduce to $A$ killed by a prime $\ell\ne\mathrm{char}\,K$. Let $U$ also fix $\mu_\ell$ and let
+$H\le\GK$ be the preimage of an $\ell$-Sylow subgroup of $\GK/U$, with fixed field $K'$. Restriction
+to $H$ is injective on $\hat H^i(\GK,A)$ (corestriction after restriction is multiplication by the
+index $[\GK:H]$, prime to $\ell$), and $A$ is an iterated extension of copies of
+$\mu_\ell\cong\Z/\ell$ as an $H$-module ($H/U$ is an $\ell$-group). Kummer theory
+(Definition~\ref{def:kummer-sequence}) gives $H^1(K',\mu_\ell)\cong K'^\times/K'^{\times\ell}$,
+finite, and $H^2(K',\mu_\ell)\cong\Br(K')[\ell]\cong\Z/\ell$ (Theorem~\ref{thm:h2-coh-mu-iso} over
+$K'$).
+\end{proof}
 
 \begin{theorem}[Cohomological dimension $\le 2$]
 \label{thm:cd-two}
@@ -2808,27 +2850,40 @@ prime-to-$p$ part uses the $\mu_n$ top; the $p$-part uses the explicit $\GK$-str
 \lean{LocalField.tateProfiniteZeroIso}
 \uses{def:units-rep}
 For $A$ a finite discrete $\GK$-module, $\hat H^0(\GK,A)\cong A^{\GK}$ (NSW's ordinary $H^0$, not the
-norm-modified Tate branch): the degree-0 pin required before the $i\ge1$
-\texttt{tateProfiniteContCohomologyIso} bridge applies in Stage 6.
+norm-modified Tate branch; $A^{\GK}$ is \texttt{(Rep.invariantsFunctor $\Z$ $\GK$).obj A}): the
+degree-0 pin required before the $i\ge1$ \texttt{tateProfiniteContCohomologyIso} bridge applies in
+Stage 6.
 \end{theorem}
+\begin{proof}
+\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field}
+By CFT\_clean's inverse-limit presentation
+(\texttt{ContinuousCohomology.tateProfinite\_zero\_addEquiv\_invLim}),
+$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ act
+trivially on $A$. For $V\le U$ open normal with $\#A\mid[U:V]$ (it exists: $K$ has unramified
+extensions of every degree), $N_{\GK/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$. So the norm groups vanish
+for $V$ small and the limit is $A^{\GK}$.
+\end{proof}
 
 \begin{definition}[Local Tate pairing for finite modules]
 \label{def:local-tate-pairing}
 \lean{LocalField.localTatePairing}
 \uses{def:cartier-dual, thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants,
-  def:nakayama-tate-abstract}
-For a finite discrete $\GK$-module $A$ and $i\in\Z$, the cup-product pairing
+  def:nakayama-tate-abstract, thm:brauer-iso}
+For a finite $\GK$-module $A$ and $i\in\Z$, the bi-additive cup-product pairing
 $\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\hat H^2(\GK,C_K)=\Br(K)\xrightarrow{\inv_K}\QZ$,
-assembled from CFT\_clean's \texttt{dualityPairing} at $C=C_K$ and $A'=\Hom(A,C_K)$
-(Definition~\ref{def:cartier-dual}), both sides finite (Theorem~\ref{thm:finite-cohomology-finite}).
-Perfectness is Stage 4.
+assembled from CFT\_clean's \texttt{dualityPairing} (for $i\le0$; \texttt{dualityPairing}$_1$ for
+$i=1$, \texttt{dualityPairing}$_2$ for $i\ge2$) at $C=C_K$ and $A'=\Hom(A,C_K)$
+(Definition~\ref{def:cartier-dual}), with the local invariant $\inv_K=\texttt{brauerAddEquiv}$
+(Theorem~\ref{thm:brauer-iso}); for $A$ discrete with $\#A$ prime to the characteristic of $K$ both
+sides are finite (Theorem~\ref{thm:finite-cohomology-finite}). Perfectness is Stage 4.
 \end{definition}
 
 %% ----- Stages 4-6: prose stubs (pinned as anchored nodes once Stage 3 lands) --------------------
 
 \begin{remark}[Stage 4 --- perfectness, NSW VII~7.2.6]
 \label{rem:pt-stage4-perfectness}
-The core of local Tate duality: the pairing (Definition~\ref{def:local-tate-pairing}) is perfect,
+The core of local Tate duality: for $A$ finite discrete with $\#A$ prime to the characteristic of
+$K$, the pairing (Definition~\ref{def:local-tate-pairing}) is perfect,
 i.e.\ the adjoint $\hat H^i(\GK,A')\to\hat H^{2-i}(\GK,A)^\vee$ is an isomorphism. Proof by
 d\'evissage: a five-lemma / exactness scaffold on the adjoint across the long exact sequence; the
 $\mu_n$ base case anchored on Theorem~\ref{thm:h2-coh-mu-iso} (the pairings $H^0\times H^2$ and
@@ -2839,7 +2894,8 @@ stage; to be pinned as anchored nodes once Stage 3 lands.
 
 \begin{remark}[Stage 5 --- local Euler--Poincar\'e characteristic, NSW VII~7.3.1]
 \label{rem:pt-stage5-euler-poincare}
-For a finite $\GK$-module $A$, $\chi(\GK,A)=\#\hat H^0\cdot\#\hat H^2/\#\hat H^1$ equals the inverse
+For a finite $\GK$-module $A$ with $\#A$ prime to the characteristic of $K$,
+$\chi(\GK,A)=\#\hat H^0\cdot\#\hat H^2/\#\hat H^1$ equals the inverse
 normalised module norm $\lVert\#A\rVert_K^{-1}$. Multiplicativity in short exact sequences reduces to
 $A=\Z/p$; the tame case ($p\ne\mathrm{char}$ residue) is a direct count reusing the finite-cyclic
 Herbrand machinery, the wild case $p=\mathrm{char}$ brings in $\lVert p\rVert_K$. To be pinned after
