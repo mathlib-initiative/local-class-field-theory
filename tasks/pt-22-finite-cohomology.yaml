@@ -60,7 +60,8 @@ notes: |
     cardinality is finite: pigeonhole on N+1 elements at a common lower object). It does not use
     pt-30's `tateProfiniteZeroIso` (sorried), so the old proof-\uses edge to
     thm:tate-profinite-zero-invariants is gone.
-  - negative degrees, node thm:tate-profinite-negative-vanish:
+  - negative degrees, node thm:tate-profinite-negative-vanish (all five retired at revision 1,
+    item 7, for pt-23's `isZero_tateProfinite_of_neg_of_finite`; the node folded into pt-23's):
     `ContinuousCohomology.normEndo_quotientToInvariants_eq_zero` (N_{U/V} = [U:V] on A^V = A, zero
     once #A | [U:V]), `ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg` (degree -1 via
     `deflationTateNegOne`/`coeffNormNormKer`, degrees <= -2 via `deflationTateNeg`/`coeffNorm` and
@@ -113,8 +114,9 @@ notes: |
   A follow-up task for the residual is the operator's call (not filed here); it could be shared with
   pt-23's thm:cd-two-prime under route (a).
 
-  OVERLAP WITH pt-23 (unmerged at the end of this session; reviewed, ledger 4469375): pt-23's new
-  module TateDuality/NegativeDegrees.lean proves the negative degrees too
+  OVERLAP WITH pt-23 (resolved at revision 1: pt-23 landed and item 7 applied this recipe;
+  first-session text follows) (unmerged at the end of this session; reviewed, ledger 4469375):
+  pt-23's new module TateDuality/NegativeDegrees.lean proves the negative degrees too
   (`LocalField.isZero_tateProfinite_of_neg_of_finite`, node thm:tate-negative-degrees-vanish, via
   `coeffNorm_eq_natCard_smul` / `exists_openNormalSubgroup_le_dvd_index`). This branch could not
   import it (not on poitou-tate), so it carries its own short proof (thm:tate-profinite-negative-
@@ -135,7 +137,9 @@ notes: |
   paragraph's \leanok enumeration untouched (three branches edit it); revision 1 updates it, as the
   review asked (forecast against the current in-flight heads in the revision-1 section below).
 
-  BLUEPRINT (content.tex, chap:poitou-tate): four new nodes before thm:finite-cohomology-finite --
+  BLUEPRINT (content.tex, chap:poitou-tate; revision 1 folded thm:tate-profinite-negative-vanish
+  into pt-23's thm:tate-negative-degrees-vanish): four new nodes before
+  thm:finite-cohomology-finite --
   thm:tate-profinite-zero-finite, thm:tate-profinite-negative-vanish, thm:tate-profinite-one-finite
   (statement and proof \leanok) and thm:tate-profinite-two-finite (open; its proof sketch is route
   (a)). thm:finite-cohomology-finite: statement unchanged (no \leanok, as it is not axiom-clean,
@@ -151,7 +155,9 @@ notes: |
   edges, now added): 0 real pairs on pt-22's nodes in both the default and the --deep walk
   (details in the revision-1 section).
 
-  IMPORTS: TateDuality/Finiteness.lean now also imports Reciprocity, TateDuality.CohomologicalDimension
+  IMPORTS (revision 1 dropped Unramified.MaximalUnramified with the deleted index lemma; pt-23's
+  CohomologicalDimension now imports its NegativeDegrees, still no cycle):
+  TateDuality/Finiteness.lean now also imports Reciprocity, TateDuality.CohomologicalDimension
   (DAG-consistent: thm:cd-two is upstream of this node), Unramified.MaximalUnramified and CFT_clean's
   ContCohomology.TateProfiniteNormMult (`exists_openNormal_fixed`). No cycle (Pairing imports
   Finiteness; CohomologicalDimension imports only H2Cyclotomic on this base).
@@ -186,12 +192,13 @@ notes: |
 
   ## pt-22 revision 1 (review of 18d3807, ledger aef4759; status stays open)
 
-  Base unchanged: poitou-tate = 62e6246. pt-23 has not landed there, so the review's item 7 (retire
-  the duplicate negative-degree copy) does not apply yet; the recipe is under OVERLAP WITH pt-23
-  above. Commits: 6e250af (Lean and blueprint), fc7d620 (one blueprint sentence moved, see the
-  merge forecast below) and this notes commit. The status stays `open`, as the review asks: the
-  degree-2 residual `finite_tateProfinite_two` remains, so deliverable 1 ("sorry gone,
-  axiom-clean") is not met. Census 5 -> 5.
+  Base: poitou-tate was 62e6246 when the revision started and moved to b369806 during it (pt-23
+  landed), so the review's item 7 applies: poitou-tate merged in c69d482, the duplicate
+  negative-degree copy retired in 3f2f56b. Commits: 6e250af (items 1, 2, 3, 5, 6), fc7d620 (one
+  blueprint sentence moved, see the merge forecast), e290e3d (notes, written before pt-23 landed),
+  c69d482 (the merge), 3f2f56b (item 7) and this notes commit. The status stays `open`, as the
+  review asks: the degree-2 residual `finite_tateProfinite_two` remains, so deliverable 1 ("sorry
+  gone, axiom-clean") is not met. Census 5 -> 5.
 
   1. `groupCohomology.finite_H1` deleted. It re-derived CFT_clean's
      `TateCohomology.finite_groupCohomology` (any commutative ring, any degree, already in the
@@ -199,8 +206,9 @@ notes: |
      one in `finite_tateProfinite_one`) call `TateCohomology.finite_groupCohomology _ 1`, and the
      name is gone from the \lean{} of thm:tate-profinite-one-finite.
   2. The four \uses edges found by the walk.
-     - Proof of thm:tate-profinite-negative-vanish -> thm:gal-max-unramified. The carrier is the
-       instance `LocalField.isGalois_unramifiedOfDegree`, which
+     - Proof of thm:tate-profinite-negative-vanish -> thm:gal-max-unramified (item 7 later folded
+       that node into pt-23's thm:tate-negative-degrees-vanish, which has the same edge). The
+       carrier is the instance `LocalField.isGalois_unramifiedOfDegree`, which
        `exists_openNormalSubgroup_le_dvd_relIndex` needs for
        `SeparableClosure.exists_openNormalSubgroup_coe_eq`. The proof text now says why: W is open
        and normal because the unramified extension is finite Galois.
@@ -208,13 +216,15 @@ notes: |
        def:brauer-group, the anchor of `ContinuousCohomology.tateProfinite` (the degree-0 statement
        now names it). The same edge on the residual thm:tate-profinite-two-finite too, for
        consistency (the optional one).
-  3. Chapter intro. The paragraph "Nodes carrying \leanok ..." now says where the proved nodes live
-     (Cyclotomic/ for Stages 0 and 1; TateDuality/Finiteness.lean for the three degree pieces), that
-     Finiteness.lean holds five nodes, that thm:finite-cohomology-finite has only its proof \leanok
-     and waits on thm:tate-profinite-two-finite and thm:cd-two, and that the other Stage 2/3 nodes
-     are sorried scaffold, one module per node. This diff had falsified one more sentence: the next
-     paragraph ended "The other Stage 2/3 nodes hold for every finite A", but the degree-1 and
-     degree-2 pieces need #A nonzero in K as well. That sentence now names them.
+  3. Chapter intro. The paragraph "Nodes carrying \leanok ..." now says where the proved nodes live,
+     that thm:finite-cohomology-finite has only its proof \leanok and waits on
+     thm:tate-profinite-two-finite and thm:cd-two, and which modules hold several nodes. After the
+     merge it is the union with pt-23's version (its cd-two inputs proved, thm:cd-two \leanok on its
+     proof only): one module per node with three exceptions, CohomologicalDimension.lean,
+     NegativeDegrees.lean and Finiteness.lean (the parent and, after item 7, three degree pieces).
+     This diff had falsified one more sentence: the next paragraph ended "The other Stage 2/3 nodes
+     hold for every finite A", but the degree-1 and degree-2 pieces need #A nonzero in K as well.
+     That sentence now names them.
   4. These notes: the BLUEPRINT paragraph no longer calls the old degree-0 and degree-1 steps
      incorrect, and the walk result replaces the hand-audit claim.
   5. (optional, taken) `Group.Abelianization.natCard_addMonoidHom_le` now ends in
@@ -235,9 +245,39 @@ notes: |
      acts trivially on A. It is stated over any ring, so its statement carries `hV2`. Its argument
      `Representation.IsTrivial (A.ρ.comp U₀.subtype)` is built by the anonymous constructor, where
      TC does find `A.hV2`. The local helper `htriv` went with the positional form.
-  7. Not applied: pt-23 has not landed on poitou-tate.
+  7. Applied, since pt-23 landed during the revision.
+     - Merge (c69d482): `content.tex` conflicted in the chapter intro only (resolved as the union of
+       both status claims), `TechDebt.md` in 9 hunks of Part V. The ledger was resolved as both
+       reviews' merge notes ask: both sides' §V.2-§V.4 items and §V.3 lessons kept, in review order;
+       one copy of each overlapping passage (the blueprint-\uses-gaps paragraph with both branches'
+       new pairs and the pre-existing list once; the uses-walk repair recipe once, in pt-23's
+       rewrite of the "Reviewer tools" lesson, with pt-22's lesson pointing to it); the
+       resident-crossings count from pt-23's side (four); the §V.5 entries in ledger-commit order
+       (pt-22 review aef4759, then pt-23 revision 1 review b369806); §V.1 re-synced from the merged
+       SUMMARY.md. Line-set audit (pt-23's §V.3 lesson): every line of either parent missing from
+       the merge is a superseded §V.1 sync, a de-duplicated copy, or base text pt-23 had rewritten;
+       the lines in neither parent are the re-sync and the joins of merged sentences (and, as
+       counted, lines that each parent's §V.5 entry has once, which the merge keeps in both).
+     - Retirement (3f2f56b): the `i < 0` case of `finite_tateProfinite_of_finite` is
+       `ModuleCat.subsingleton_of_isZero (isZero_tateProfinite_of_neg_of_finite K A hA hi)`;
+       `normEndo_quotientToInvariants_eq_zero`, `tateProfiniteTransition_eq_zero_of_neg`, both
+       `subsingleton_tateProfinite_of_neg` and `exists_openNormalSubgroup_le_dvd_relIndex` deleted;
+       the import `Unramified.MaximalUnramified` dropped (its only direct use was the deleted index
+       lemma's `unramifiedOfDegree`); thm:tate-profinite-negative-vanish folded into
+       thm:tate-negative-degrees-vanish (node removed, the parent's proof \uses and text point to
+       pt-23's node). In TechDebt.md §V.4 the pt-30 note no longer names the two deleted lemmas
+       (pt-23's, named in the same note, replace them). The notes commit also updates §V.1's count
+       of `sorryAx` users from 6 to 7 for the merged tree (from the gate's sweep, below). Those are
+       the only ledger edits beyond the merge.
+     - Left for the reviewer (TechDebt.md prose that this revision made stale without a conflict):
+       §V.2 "re-derived upstream lemma (sent back)" (item 1 done); §V.2 "New in pt-22, sent back"
+       \uses pairs (item 2 done); the §V.2 watch items "cross-branch duplication" (item 7 done),
+       "the \leanok convention ... sent back" (item 3 done), "frontier ownership (pt-22)" (pt-23's
+       `isZero_tateProfinite_of_three_le` is no longer sorried itself: it is proved from pt-23's
+       residual) and the imports watch for Finiteness (`Unramified.MaximalUnramified` dropped);
+       the §V.3 lesson "Mathlib-only rows" (its recommended form is now in the tree).
 
-  CHECKS (revision 1, final tree fc7d620):
+  CHECKS (revision 1, before the merge, on fc7d620):
   - `lake build` green; the only own-module notices are the 5 `declaration uses sorry` (plus the 2
     pre-existing deprecations).
   - `#check @` of the changed declarations (`natCard_addMonoidHom_le`,
@@ -277,8 +317,48 @@ notes: |
     1114 before, minus `finite_H1`); anchoring OK; naming OK; 7 own-module notices. The worktree
     was clean afterwards.
 
-  MERGE FORECAST (revision 1; git merge-tree, read-only, against the current in-flight heads, all
-  descending from 62e6246):
+  CHECKS (final tree 3f2f56b, after the merge and item 7):
+  - `lake build` green (10741 jobs); own-module notices: the 5 `declaration uses sorry` and the 2
+    pre-existing deprecations. Both negative-degree copies also built side by side at the merge
+    commit c69d482 (no name clash), before item 7 removed pt-22's.
+  - `finite_tateProfinite_of_finite`: signature unchanged (`#check @`); `#print axioms` lists
+    sorryAx, now through `finite_tateProfinite_two` and pt-23's `isZero_tateProfinite_of_three_le`
+    (itself proved from pt-23's residual `isZero_tateProfinite_of_three_le_of_prime`).
+    `finite_tateProfinite_one` and `finite_tateProfinite_zero`: [propext, Classical.choice,
+    Quot.sound].
+  - `#lint` (14 default linters) and the `#lint only` set above: 0 errors in 13 declarations. All 17
+    backticked dotted docstring names resolve against `import LocalClassFieldTheory` (a first draft
+    of the module docstring backticked the module name
+    `LocalClassFieldTheory.TateDuality.NegativeDegrees`, which no `#check` resolves; it now cites
+    the file path); lines <= 100.
+  - Seam oracle on the 12 remaining declarations: 11 OK and `natCard_addMonoidHom_le` FAIL
+    `[Function.Injective]` (core), plain and `@id`-wrapped; the rewired parent rows OK both ways.
+  - Repaired uses walk (`--deep`): 171 nodes, 539 \lean{} names (every one a constant), acyclic, 0
+    undefined labels, 1158 project constants. 0 real pairs on pt-22's and pt-23's nodes; the
+    remaining real pairs are the 4 pre-existing ones listed above (1 in the default walk), plus 7
+    and 10 aux-cache artifacts. The merge commit's tree (before item 7) gives the same pairs.
+  - PDF: 42 pages, 0 undefined references (also at the merge commit).
+  - Dashboard regenerated byte-identical to poitou-tate's: census 5 in 5 files, strict 0, soft 10,
+    34 modules; baseline 5.
+  - GATE (bash scripts/local-cft-gate.sh on 3f2f56b): LOCAL-CFT GATE PASS. Build green (10741
+    jobs); census 5 <= 5; dashboard fresh and agreeing (5); aggregator OK; AXIOM SWEEP PASS (1158
+    project decls, 7 use sorryAx: the 5 holes, pt-23's `isZero_tateProfinite_of_three_le` and
+    `finite_tateProfinite_of_finite`); anchoring OK; naming OK; 7 own-module notices. The
+    worktree was clean afterwards.
+
+  MERGE FORECAST (final tree; git merge-tree, read-only): against poitou-tate b369806 a fast-forward
+  of the merge. Against the in-flight heads, which branch from 62e6246 and so do not yet contain
+  pt-23: pt-21 1a7ba0f conflicts in TechDebt.md and in the chapter-intro paragraph of content.tex,
+  and pt-30 bf679fd in TechDebt.md only. These are the conflict files poitou-tate itself already
+  has with those heads (the content.tex conflict is the same single intro-paragraph hunk), so this
+  branch adds none. No duplicate declaration name against either head (pt-22's 12 names checked
+  against pt-21's RootsOfUnityRep and CartierDual and pt-30's DegreeZero). Watch: pt-30's
+  `exists_normFiltration_eq_bot` inlines the "V = U ∩ W" index argument that pt-23's
+  `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` with
+  `LocalField.exists_openNormalSubgroup_dvd_index` now provides on poitou-tate (pt-22's copy is
+  retired); pt-30 can reuse them when it merges.
+
+  MERGE FORECAST (before pt-23 landed; superseded by the one above):
   - pt-23 b369806 and pt-21 revision 1 f69fa28: TechDebt.md, and the chapter-intro paragraph of
     content.tex. Both heads rewrite that paragraph too, so any edit of it conflicts with them; the
     pre-revision tree conflicted with them in TechDebt.md only. Resolve by the union of the status

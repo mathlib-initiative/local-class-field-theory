@@ -22036,8 +22036,11 @@ against `SUMMARY.md`. The term-level seam row is reviewer-measured (§V.2), not 
 Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 5, strict 0, soft 4, own-module
 linter notices 5 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees` adds
 none). The gate's total of 7 adds the 2 pre-existing `Foundations/Basic` `Ideal.ramificationIdx'`
-deprecations (Part III 2026-12-03 entry). The axiom sweep counts 6 `sorryAx` users: the 5 holes and
-`isZero_tateProfinite_of_three_le`, which is proved from the residual hole (§V.2).
+deprecations (Part III 2026-12-03 entry). The axiom sweep counts 7 `sorryAx` users (1158 project
+declarations; gate run on the merged tree of pt-22 revision 1, `3f2f56b`): the 5 holes,
+`isZero_tateProfinite_of_three_le`, which is proved from the residual hole, and
+`finite_tateProfinite_of_finite`, proved from its residual `finite_tateProfinite_two` and from
+`isZero_tateProfinite_of_three_le` (§V.2).
 
 ## V.2 Open debt items (`module::marker::decl`)
 
