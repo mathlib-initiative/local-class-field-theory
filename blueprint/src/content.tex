@@ -2666,6 +2666,10 @@ sorried. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
 
+Among the Stage 3 nodes, the degree-0 pin Theorem~\ref{thm:tate-profinite-zero-invariants}
+(\texttt{LocalClassFieldTheory/TateDuality/DegreeZero.lean}) is proved and carries
+\texttt{\textbackslash leanok}: its module is no longer sorried scaffold.
+
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
 perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
 $K$ (that is, nonzero in $K$; automatic in characteristic $0$), as in NSW: for $K$ of characteristic
@@ -2901,21 +2905,39 @@ prime-to-$p$ part uses the $\mu_n$ top; the $p$-part uses the explicit $\GK$-str
 
 \begin{theorem}[Degree-0 Tate group of a finite module]
 \label{thm:tate-profinite-zero-invariants}
-\lean{LocalField.tateProfiniteZeroIso}
+\lean{LocalField.tateProfiniteZeroIso, LocalField.tateProfiniteZeroIso_inv_apply,
+  LocalField.tateProfiniteZeroIso_hom_naturality, LocalField.exists_normFiltration_eq_bot,
+  ContinuousCohomology.normFiltration_eq_bot_of_dvd,
+  ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective}
+\leanok
 \uses{def:units-rep}
 For $A$ a finite discrete $\GK$-module, $\hat H^0(\GK,A)\cong A^{\GK}$ (NSW's ordinary $H^0$, not the
 norm-modified Tate branch; $A^{\GK}$ is \texttt{(Rep.invariantsFunctor $\Z$ $\GK$).obj A}): the
 degree-0 pin required before the $i\ge1$ \texttt{tateProfiniteContCohomologyIso} bridge applies in
-Stage 6.
+Stage 6. The inverse of the isomorphism is the canonical map, sending $a\in A^{\GK}$ to its family of
+cosets $(a+N_{\GK/V}(A^V))_V$ in the inverse-limit presentation of $\hat H^0(\GK,A)$
+(\texttt{tateProfiniteZeroIso\_inv\_apply}), and the isomorphism is natural in $A$
+(\texttt{tateProfiniteZeroIso\_hom\_naturality}).
 \end{theorem}
 \begin{proof}
-\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field}
+\leanok
+\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field, thm:gal-max-unramified}
 By CFT\_clean's inverse-limit presentation
 (\texttt{ContinuousCohomology.tateProfinite\_zero\_addEquiv\_invLim}),
-$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ act
-trivially on $A$. For $V\le U$ open normal with $\#A\mid[U:V]$ (it exists: $K$ has unramified
-extensions of every degree), $N_{\GK/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$. So the norm groups vanish
-for $V$ small and the limit is $A^{\GK}$.
+$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ be open
+normal acting trivially on $A$ (it exists as $A$ is finite and discrete). For $V\le U$ open normal
+with $\#A\mid[U:V]$, $N_{\GK/V}=N_{\GK/U}\circ N_{U/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$
+(\texttt{normFiltration\_eq\_bot\_of\_dvd}). Such a $V$ exists: take $V=U\cap W$ with $W$ the fixing
+subgroup of the unramified extension of $K$ of degree $\#A\cdot[\GK:U]$ (finite Galois,
+Theorem~\ref{thm:unramified-of-degree}); then $[\GK:W]=\#A\cdot[\GK:U]$ divides
+$[\GK:V]=[U:V]\cdot[\GK:U]$, so $\#A\mid[U:V]$ (\texttt{exists\_normFiltration\_eq\_bot}). Once one
+norm group $N_{\GK/V_0}(A^{V_0})$ vanishes, the canonical map $A^{\GK}\to\varprojlim_V
+A^{\GK}/N_{\GK/V}(A^V)$ is bijective (\texttt{tateZeroFromInvariantsToInvLim\_bijective}): it is
+injective because its $V_0$-component is, and a compatible family $(x_V)_V$ is the family of cosets
+of a representative $m$ of $x_{V_0}$, since for every $V$ a representative of $x_{V\cap V_0}$ maps
+to $x_{V_0}$ in $A^{\GK}/N_{\GK/V_0}(A^{V_0})=A^{\GK}$, so equals $m$, and maps to $x_V$. The
+naturality is that of the inverse-limit presentation
+(\texttt{tateProfinite\_zero\_addEquiv\_invLim\_naturality}).
 \end{proof}
 
 \begin{definition}[Local Tate pairing for finite modules]
