@@ -22000,17 +22000,17 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Re-synced 2026-12-12 by the pt-21 worker at the merge of `poitou-tate` (`29cd7c2`: pt-23
-revision 1 and pt-22 revision 1 landed, with their ledger commits `b369806` and `29cd7c2`) into
-pt-21 revision 1. The orchestrator's merge of the approved head `1a7ba0f` had failed on this file
-and on the chapter-intro hunk of `content.tex`; the merge resolves both as the two reviews' merge
-notes ask. `python3 dashboard/generate.py` on the merged tree reproduces the auto-merged
-`SUMMARY.md` byte for byte: census 4 in 4 files, strict 0, soft 8 in 4 files, 34 modules scanned.
-The head is the merge, so the table has no bracketed values. Every row below was re-checked against
-that `SUMMARY.md`. The term-level seam row is reviewer-measured on each side (§V.2), not generated.
-The two syncs this one replaces are recorded in their §V.5 entries: the pt-21 revision 1 review's
-(of `f69fa28`, with its measured merge with `b369806`: census 4 in 4 files, soft 8, 34 modules) and
-the pt-22 revision 1 review's (of `6cdecef`: census 5 in 5 files, soft 10, 34 modules).*
+*Synced 2026-12-12 by the reviewer at the pt-21-cartier-dual revision 1 merge-race review, of
+`2e3fd0c`: the worker's merge `73097a7` of `poitou-tate` at `29cd7c2` (pt-23 revision 1 and pt-22
+revision 1 landed, with their ledger commits `b369806` and `29cd7c2`), then two task-notes commits.
+`poitou-tate` = `origin/poitou-tate` = `29cd7c2` is an ancestor of the head, so the merge back is a
+fast-forward and the table has no bracketed values. This confirms the worker's re-sync at the
+merge, which replaced two syncs recorded in their §V.5 entries: the pt-21 revision 1 review's (of
+`f69fa28`, with its measured merge with `b369806`: census 4 in 4 files, soft 8, 34 modules) and the
+pt-22 revision 1 review's (of `6cdecef`: census 5 in 5 files, soft 10, 34 modules). The gate's own
+`python3 dashboard/generate.py` run left the committed `SUMMARY.md` byte-identical: census 4 in 4
+files, strict 0, soft 8 in 4 files, 34 modules scanned. Every row below was re-checked against it.
+The term-level seam row is reviewer-measured (§V.2), not generated.*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
@@ -22030,7 +22030,8 @@ Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 4, strict 0, soft 
 linter notices 4 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees` adds
 none). The gate's total of 6 adds the 2 pre-existing `Foundations/Basic` `Ideal.ramificationIdx'`
 deprecations (Part III 2026-12-03 entry). The axiom sweep counts 6 `sorryAx` users (1159
-project declarations; the pt-21 worker's gate run on the merge): the 4 holes,
+project declarations; the pt-21 worker's gate run on the merge, and the reviewer's re-run on
+`2e3fd0c` with an own `collectAxioms` scan that names the six): the 4 holes,
 `isZero_tateProfinite_of_three_le`, which is proved from the residual hole, and
 `finite_tateProfinite_of_finite`, proved from its residual `finite_tateProfinite_two` and from
 `isZero_tateProfinite_of_three_le` (§V.2). Before the merge the head counted 4 (the 4 holes, 1094
@@ -22060,6 +22061,8 @@ pt-20 retired one site and its key (reviewer re-run at `eca15fe` with the genera
 the reviewer's site↔key audit still reads 10 sites under 7 keys, none unannotated, no orphan key).
 On the merge of pt-21 revision 1 with `poitou-tate` at `29cd7c2` the audit reads 8 sites under 6
 keys, none unannotated, no orphan key (pt-21 worker, the generator's regexes and `nearest_decl`).
+Reviewer re-run at `2e3fd0c` (the keys under `annotations.json`'s `items`): the same 8 sites under
+6 keys.
 
 **Soft** (all seed `43e7519`; annotated `removable:true`; rows re-taken at `bd8afc3`, unchanged;
 pt-01, pt-23 (both rounds) and pt-21 (both rounds) touch none of these proofs, so they were not
@@ -22119,7 +22122,12 @@ shape of every `omega` proof term (not debt), and the realised
 On the merge of pt-21 revision 1 with `poitou-tate` at `29cd7c2` (pt-21 worker; the same own
 driver over 33 names, plain and `@id`-wrapped: pt-21's changed declarations and their consumers,
 pt-23's Kummer consumer and resident `_apply` lemma, and pt-22's 12) every row reproduces its
-recorded verdict and constant list.
+recorded verdict and constant list. Reviewer re-run at `2e3fd0c`, with an own driver regenerated
+from CFT_clean's `seamcheck.render_template` (explicit list, no `Prop` filter, no internal-name
+skip; plain and `@id`-wrapped; minimised, default-ok) over 19 names: pt-21's declarations and
+controls, the H2Cyclotomic and pt-23 consumers of `kummerSequence_shortExact`, `h2CohMuIso` and its
+`_apply` lemma, and `localTatePairing`, the one consumer of `cartierDual`. Every verdict and
+constant list is as recorded, and `localTatePairing` rows OK both ways.
 
 The crossings below are recorded as *resident*: each sits in a definition's own API lemma or limit
 datum, which is where the relocation bar (Part II, *Removal vs relocation*) puts a definition's
@@ -22130,7 +22138,13 @@ unfolding. The count at the pt-21 revision 1 review:
   `coinvariantsToInvariantsOfTrivial_hom_apply_mk`.
 
 pt-22 adds none (its revision 1 review: 4 → 4 against `b369806`), so the merge of pt-21 revision 1
-with `poitou-tate` at `29cd7c2` has the same 4. Two former resident crossings are retired (below):
+with `poitou-tate` at `29cd7c2` has the same 4. Reviewer-confirmed at `2e3fd0c` for the three in
+`Cyclotomic`: their wrapped rows are the only rows of the 19-name driver that FAIL on an lcft
+constant. pt-23's, in `TateDuality.NegativeDegrees`, which the merge leaves unchanged, was not
+re-run. `poitou-tate`'s own ledger counted 4 at `29cd7c2` (pt-23's lemma,
+`kummerSequence_shortExact`, the kernel condition and the instance aux) because `h2CohMuIso_apply`,
+first measured wrapped at the pt-21 review, was on the branch's ledger only. By this ledger's count
+`29cd7c2` has 5, and pt-21 takes it to 4. Two former resident crossings are retired (below):
 `kummerSequence_shortExact`'s (pt-21, `fd607f2`) and that of `mono_rootsOfUnityRepIncl`'s private
 aux (pt-21 revision 1, `70598b7`). The resident items:
 - `ContinuousCohomology.coinvariantsToInvariantsOfTrivial_hom_apply_mk` (`TateDuality.NegativeDegrees`,
@@ -22473,7 +22487,24 @@ pairs measured at `18d3807` and re-measured on the merged tree at `6cdecef`).
   Applied at the pt-21 worker's merge of `poitou-tate` at `29cd7c2`, where pt-22 had added its
   degree pieces to the same sentence: the Cartier dual joins the `TateDuality/` sentence beside
   pt-23's `thm:cd-two` inputs and pt-22's degree pieces, and the last sentence names the local
-  Tate pairing alone, as the pt-22 revision 1 review's forecast also says.
+  Tate pairing alone, as the pt-22 revision 1 review's forecast also says. Reviewer-checked at
+  `2e3fd0c` (`git show --remerge-diff 73097a7`): that is the whole resolution, the rest of the
+  paragraph is `poitou-tate`'s text, and the merged PDF has 0 undefined references. pt-24
+  (`428de57`, based on `b369806`) rewrites the same paragraph and conflicts with it in the same
+  hunk (`git merge-tree`). Resolution for pt-24's merge: its text, with the Cartier dual at the head
+  of its `TateDuality/` list, pt-22's degree pieces and the `Finiteness.lean` exception kept, and
+  the last sentence naming the local Tate pairing alone.
+- Watch, cross-branch overlap (pt-24 × pt-21; owner pt-24, in revision). At `428de57`, pt-24's
+  `SeparableClosure.natCard_rootsOfUnityRep` (node `thm:roots-of-unity-card`) gets "the `n`-torsion
+  of `C_K` is the image of `μ_n`" from `TateCohomology.shortExact_function_exact
+  (kummerSequence_shortExact K n)`, under its `[NeZero (n : K)]`. pt-21's
+  `exists_rootsOfUnityRepIncl_hom_apply_eq` states that step for every `n`, from
+  `kummerSequence_exact`. Once pt-24 merges `poitou-tate` with pt-21 in, `obtain ⟨z, hz⟩ :=
+  exists_rootsOfUnityRepIncl_hom_apply_eq K n x.property` should replace `hex` and its use (not
+  measured; §V.3, *A sibling's landed API supersedes a parallel derivation*). Its injectivity and
+  "killed by `n`" steps, there and in `rootsOfUnityRep_ρ_apply_of_forall`, already use pt-20's
+  landed `rootsOfUnityRepIncl_hom_injective` and `nsmul_rootsOfUnityRepIncl_hom_apply`, and it uses
+  none of pt-21's three new names (`git grep` at `428de57`).
 - Frontier ownership (pt-23), **resolved at revision 1.** The `TateDuality.CohomologicalDimension`
   hole moved, census 6 → 6, from `isZero_tateProfinite_of_three_le` (node `thm:cd-two`, now proved
   from the residual) into `isZero_tateProfinite_of_three_le_of_prime` (node `thm:cd-two-prime`, the
@@ -22861,6 +22892,20 @@ pairs measured at `18d3807` and re-measured on the merged tree at `6cdecef`).
     `- Aggregator OK.` that both §V.5 entries contain once each, so expected.
   - Then re-sync §V.1 yourself, and refresh merged-in prose that went stale without a conflict.
     Here that was three watch items that still said "sent back" for fixes the revision had made.
+  - Run the audit on the committed blob (`git show <merge>:TechDebt.md`), not on a working draft
+    (pt-21 revision 1 merge-race review). At `73097a7` (pt-21 merging `29cd7c2`, base `b369806`)
+    the committed ledger gives (a) 37 lines from pt-21's side and 73 from `poitou-tate`'s, (b) 39
+    and (c) 51 (the 39 and 12 boilerplate lines of the two sides' §V.5 entries). The worker's notes
+    say 37/71/33/45 because it audited a draft in its `/tmp` scratch that still held two
+    placeholders (`@@DECLS@@`, `@@SEAMMERGE@@`) and one item not yet refreshed. The differences
+    are exactly those lines, so the merge was fine, but the recorded numbers were not the commit's.
+  - Also check §V.5 entry by entry, because the log is append-only. Split the log at its `### `
+    headings and compare each entry with its copy in each parent. Every entry must be byte-identical
+    to at least one parent's copy, and no parent entry may be missing. At `73097a7` all 11 passed:
+    7 identical in both parents, pt-21's two identical to the branch copy, and pt-22's two
+    identical to `poitou-tate`'s, in ledger-commit order. A line-set audit treats the file as a bag
+    of lines, so it cannot see a line moved between entries, a reordering, or a dropped line that
+    also occurs elsewhere (the boilerplate of (c)). This check can.
 - **Close a split node only with an owner for its residual, and check the hand-off (pt-23
   revision 1).** What the worker did: it set `status: complete`, as the revision protocol requires.
   In the same revision it filed `tasks/pt-24-cd-two-prime.yaml`, carrying the obstruction, the
@@ -24847,3 +24892,169 @@ ref moved):
     this side's resolved text.
 - pt-30's `exists_normFiltration_eq_bot` inlines the "V = U ∩ W" index argument; pt-23's lemmas on
   `poitou-tate` provide it (§V.4), and pt-22's copy is retired, so pt-30 can reuse them.
+
+### 2026-12-12 — task pt-21-cartier-dual, revision 1, merge race (review of `2e3fd0c`; verdict approve)
+
+**Scope.** The orchestrator's merge of the approved head `1a7ba0f` into `poitou-tate` failed, on
+`TechDebt.md` and on the chapter-intro hunk of `content.tex`. `poitou-tate` had moved past
+`b369806`, the copy over which the revision 1 review wrote its ledger, to `29cd7c2` (pt-22 revision
+1 and its ledger). Worker commits since the approval: `73097a7` (`git merge poitou-tate`, both
+conflicts resolved, no Lean edit), then `f946055` and `2e3fd0c` (task notes; status complete).
+`poitou-tate` = `origin/poitou-tate` = `29cd7c2` is an ancestor of the head, so the merge back is a
+fast-forward. What the round changes:
+- Against the approved head `1a7ba0f` (`git diff`), `RootsOfUnityRep.lean`, `CartierDual.lean`,
+  `annotations.json` and `.sorry-baseline` are byte-identical. The rest of the difference is what
+  `poitou-tate` brought, the intro hunk, the ledger and the task notes.
+- Against `29cd7c2`, the only Lean files that differ are those two. The contribution's code is the
+  code the revision 1 review approved.
+
+**Gate** (reviewer re-run on `2e3fd0c`): `LOCAL-CFT GATE PASS`.
+- 10741 jobs green.
+- Census 4 ≤ baseline 4. Dashboard fresh and agreeing: strict 0, soft 8, 34 modules.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 1159 project decls scanned, 6 use sorryAx`.
+- Anchoring OK; naming OK.
+- 6 own-module notices: 4 `declaration uses 'sorry'` and the 2 pre-existing deprecations.
+- The worktree was clean afterwards.
+
+**Independent checks** (scratch in `/tmp/pt21mr-review`, `lake env lean` from the worktree;
+nothing written to the worktree).
+- **Axioms.** An own `collectAxioms` scan finds 1159 project constants and 6 `sorryAx` users:
+  - the 4 holes `finite_tateProfinite_two`, `invG_eq_brauerAddEquiv`,
+    `isZero_tateProfinite_of_three_le_of_prime` and `tateProfiniteZeroIso`;
+  - `isZero_tateProfinite_of_three_le` and `finite_tateProfinite_of_finite`, proved from residuals.
+
+  None is pt-21's. `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for:
+  - pt-21's nine: `cartierDual_eq_hom_rootsOfUnity`, `cartierDual`, the instance, the `IsLimit`,
+    `rootsOfUnityRepIncl_hom_injective`, `kummerSequence_shortExact`, `surjective_nPowMap`,
+    `kummerSequence_exact` and `exists_rootsOfUnityRepIncl_hom_apply_eq`;
+  - pt-23's Kummer consumer and `h2CohMuIso`.
+- **Signatures** (`#check @`), unchanged:
+  - `cartierDual_eq_hom_rootsOfUnity`: `(A : Rep ℤ G_K) : IsIso (A.ihom.map (rootsOfUnityRepIncl K
+    (Nat.card ↑A)))`, with no `[Finite A]`;
+  - `h2CohMuIso`: degree 2, into `↥(cyclicTarget n)`, with the local-field binders;
+  - `isZero_tateProfinite_of_three_le`: `{i : ℤ} (3 ≤ i)`;
+  - `tateProfiniteZeroIso`: into `(Rep.invariantsFunctor ℤ G_K).obj A`, the ordinary invariants;
+  - `localTatePairing`: `tateProfinite (cartierDual K A) i →+ tateProfinite A (2 - i) →+ QModZ`;
+  - `finite_tateProfinite_of_finite`, `finite_tateProfinite_two`,
+    `isZero_tateProfinite_of_three_le_of_prime` and `invG_eq_brauerAddEquiv`: as on `29cd7c2`.
+- **Seam oracle.** Own driver regenerated from CFT_clean's `seamcheck.render_template`, over 19
+  names, plain and `@id`-wrapped (§V.2). Every verdict and constant list is as recorded:
+  - Plain: all OK except `cartierDual_eq_hom_rootsOfUnity` (the 8-constant Mathlib/core FAIL, no
+    lcft constant), `h2CohMuIso` `[Function.Bijective]` and pt-23's Kummer consumer
+    `[Function.Surjective]`.
+  - Wrapped, in addition: `rootsOfUnityRepIncl_comp_nPowMap` and `rootsOfUnityRepInclIsKernel`
+    FAIL `[rootsOfUnityRep, rootsOfUnityRepIncl]` (resident), `h2CohMuIso_apply` FAILs with
+    `h2CohMuIso` (resident), and `surjective_nPowMap` FAILs `[Function.Surjective]` (core).
+  - `localTatePairing`, newly in the list as the one consumer of `cartierDual`, is OK both ways.
+- **Lint.** `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut
+  explicitVarsOfIff` and the 14 default linters:
+  - `LocalClassFieldTheory.TateDuality` (56 declarations): 0 errors in both.
+  - `LocalClassFieldTheory.Cyclotomic` (29 declarations): only pt-11's existing `explicitVarsOfIff`;
+    0 errors with the default linters.
+- **Site↔key audit.** 8 sites under 6 keys, none unannotated, no orphan key.
+- **Blueprint.**
+  - The repaired uses walk (`--deep`, `ROOT` pinned): 171 nodes, 542 `\lean{}` names, 1159 project
+    constants, acyclic, 0 undefined labels.
+  - The default walk finds 8 pairs (1 real) and the deep walk 14 (4 real). Every real pair is
+    pre-existing (§V.2), and pt-21's four nodes have none.
+  - PDF (`latexmk -pdf print.tex` on a `/tmp` copy): 42 pages, 0 undefined references, 0 LaTeX
+    warnings; only the pre-existing `OMS/cmtt` font notices.
+- **Other.** Lines are at most 100 code points (98 and 100). CFT_clean's ledger
+  (`/tmp/reshape-proof/TechDebt.md`) was last modified on 2026-10-30, before the track's bootstrap,
+  so the marker taxonomy mirrored in the Part V preamble stands.
+
+**Merge audit of `73097a7`.**
+- **`content.tex`** (`git show --remerge-diff`). One hunk, resolved by the recipe both reviews gave:
+  - `poitou-tate`'s paragraph;
+  - "the Stage 2 Cartier dual (Definition~\ref{def:cartier-dual})" at the head of its
+    `TateDuality/` list;
+  - a last sentence naming the local Tate pairing alone.
+
+  Nothing else changed, and the paragraph is true of the tree.
+- **Lean files** auto-merged: `29cd7c2` plus pt-21's two files.
+- **`SUMMARY.md`** auto-merged: the census and soft rows from the branch, `_Scanned 34 module(s)._`
+  from `poitou-tate`. The gate's regeneration leaves it byte-identical. `.sorry-baseline` reads 4.
+- **`annotations.json`** is the branch copy. That is the right merge: neither pt-23 nor pt-22
+  touched it after the merge base `62e6246` (empty `git diff 62e6246 29cd7c2`).
+- **`TechDebt.md`.**
+  - The worker's three-way merge, re-derived (`git merge-file --diff3`, base `b369806`, ours
+    `1a7ba0f`, theirs `29cd7c2`), gives 12 conflicts, all in Part V, as reported.
+  - Parts I–IV (lines 1–21983) are byte-identical in the base, both parents and the merge.
+  - Line sets on the committed blob (§V.3): (a) 37 branch lines and 73 `poitou-tate` lines are
+    absent. Each is a superseded §V.1 header, row or count, the other side's retirement, text the
+    other review rewrote, or a line re-wrapped by a join.
+  - (b) 39 lines are in neither parent: the re-sync, the joins and the merge sentences. (c) 51 lines
+    exceed both parents' counts: those 39 and 12 boilerplate lines.
+  - Of pt-22 revision 1's 520 added lines, 25 are absent: its §V.1 sync header, rows and sweep
+    sentence (19), and two items re-wrapped in place (6).
+  - §V.5 entry by entry (§V.3): all 11 entries are byte-identical to their parent copies, in
+    ledger-commit order, and none was dropped.
+  - The worker's own audit numbers (37/71/33/45) were taken on a draft (§V.3). Recorded, not sent
+    back.
+
+**Judgement.**
+- **Gate: pass.**
+- **Statements faithful.** The statements are unchanged since the approval. `def:cartier-dual` and
+  the headline statements read as above. pt-21's four nodes (`def:roots-of-unity-rep`,
+  `thm:surjective-n-pow-map`, `def:kummer-sequence`, `def:cartier-dual`) are byte-identical to the
+  approved head's, environments and proofs included.
+- **Profinite stack**, unchanged: `Rep ℤ G_K`, `unitsRep` and `Rep.ihom`/`homRep`.
+- **No copying.** The code is unchanged since the approval, and the merge adds no pt-21 code.
+- **Proofs genuine.** Axiom-clean, with no hidden hole. pt-21's declarations are absent from the
+  `sorryAx` users of the merged tree.
+- **Quality at the bar**, unchanged. The merge resolution is faithful to both sides.
+- **Ledger** updated and committed (this entry).
+
+**Approved.**
+
+Recorded, not sent back:
+1. The task notes' line-set numbers come from a draft (above).
+2. pt-24 overlap watch (§V.2): after pt-21 lands, pt-24's `natCard_rootsOfUnityRep` should take
+   its torsion step from `exists_rootsOfUnityRepIncl_hom_apply_eq`.
+3. The revision 1 review's three items stand: the intro wording for `def:local-tate-pairing`, the
+   `Rep.ihom` carrier read by defeq, and the `isIso_…` naming.
+
+**Debt added:** scanned none; unscanned none. **Removed:** none in this round.
+
+**Net delta vs `poitou-tate` (`29cd7c2`):**
+- strict 0 → 0;
+- soft 10 → 8, from `surjective_nPowMap`'s two `change`s, retired at revision 1;
+- term-level seams on our defs 0 → 0;
+- resident crossings 5 → 4 by this ledger's count: `kummerSequence_shortExact`'s and the instance
+  aux's are retired, and `rootsOfUnityRepInclIsKernel`'s is added. `poitou-tate`'s own ledger said
+  4, because its count lacked `h2CohMuIso_apply` (§V.2).
+
+**Frontier:** 5 → 4 against `poitou-tate` (`29cd7c2`), since `cartierDual_eq_hom_rootsOfUnity` is
+closed. The four left, with owners:
+- `finite_tateProfinite_two` (pt-22, `open`; a new session in worktree_000009, at `29cd7c2`);
+- `isZero_tateProfinite_of_three_le_of_prime` (pt-24, in revision at `428de57`);
+- `tateProfiniteZeroIso` (pt-30, in revision at `cb0a75a`);
+- `invG_eq_brauerAddEquiv` (pt-31).
+
+**`annotations.json`:** unchanged this round (8 sites, 6 keys).
+
+*Placement and merge forecast.* This ledger is the head's copy, which already carries `29cd7c2`'s,
+with this review's edits added:
+- §V.1 re-synced;
+- §V.2: the reviewer re-runs, the resident-count note, the intro item, and the pt-24 overlap watch;
+- §V.3: two sub-bullets on auditing ledger merges;
+- this entry.
+
+The merge back stays a fast-forward while `poitou-tate` stays at `29cd7c2` (re-read before
+committing). Measured with `git merge-tree --write-tree` on a scratch commit of this ledger (no ref
+moved):
+- pt-30 (`cb0a75a`) conflicts in `TechDebt.md` only, 7 hunks, as against `poitou-tate`, so pt-21
+  adds no conflict file. `SUMMARY.md` auto-merges *wrongly*: both sides changed the header to "4
+  sorries across 4 files", so the merged header says 4 above a 3-row table. `.sorry-baseline`
+  auto-merges at 4 while the merged census is 3. Regenerate and re-set the baseline. The gate's
+  dashboard check would catch the first.
+- pt-24 (`428de57`) conflicts in `TechDebt.md` (8 hunks; 7 against `poitou-tate`), in
+  `content.tex` (the intro hunk, as against `poitou-tate`; recipe in §V.2) and in `SUMMARY.md`
+  (both move the census 5 → 4). Regenerate, and set the baseline to the merged census. No Lean
+  file conflicts. pt-24's `CohomologicalDimension.lean` uses `kummerSequence_shortExact`, whose
+  statement is unchanged.
+- pt-22's new session (worktree_000009) has no commits yet. It starts from `29cd7c2` and will meet
+  this ledger and pt-21's API on its next merge.
+- Whoever lands later keeps both sides' §V.2–§V.4 items, orders §V.5 by ledger-commit time,
+  re-syncs §V.1, and runs the two §V.3 audits on the committed blob.
