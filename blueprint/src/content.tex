@@ -2858,6 +2858,110 @@ $\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has $\#A\cdot\var
 takes values in the $\#A$-torsion $\mu_{\#A}$ of $C_K$. (No hypothesis on $K$ is needed.)
 \end{proof}
 
+\begin{theorem}[Finiteness in degree $0$]
+\label{thm:tate-profinite-zero-finite}
+\lean{ModuleCat.finite_limit_of_forall_natCard_le,
+  ContinuousCohomology.natCard_tateCohomology_zero_quotientToInvariants_le,
+  ContinuousCohomology.finite_tateProfinite_zero}
+\leanok
+For a profinite group $G$ and a finite $G$-module $A$, $\hat H^0(G,A)$ is finite.
+\end{theorem}
+\begin{proof}
+\leanok
+$\hat H^0(G,A)=\varprojlim_V\hat H^0(G/V,A^V)$ along deflation, over the open normal subgroups $V$
+of $G$. Each layer $\hat H^0(G/V,A^V)=(A^V)^{G/V}/N_{G/V}(A^V)$ is a quotient of a subgroup of $A$,
+so has at most $\#A$ elements. A cofiltered limit of finite modules with at most $N$ elements each
+has at most $N$ elements: $N+1$ distinct elements of the limit are pairwise separated by finitely
+many projections, hence by the projection to an object below all of them, where their images are
+then $N+1$ distinct elements.
+\end{proof}
+
+\begin{theorem}[Negative-degree Tate cohomology of a finite module]
+\label{thm:tate-profinite-negative-vanish}
+\lean{ContinuousCohomology.normEndo_quotientToInvariants_eq_zero,
+  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg,
+  ContinuousCohomology.subsingleton_tateProfinite_of_neg,
+  LocalField.exists_openNormalSubgroup_le_dvd_relIndex,
+  LocalField.subsingleton_tateProfinite_of_neg}
+\leanok
+\uses{def:units-rep}
+Let $G$ be a profinite group in which every open normal subgroup $U$ contains, for every $n\ne0$,
+an open normal subgroup $V$ with $n\mid[U:V]$, and let $A$ be a finite discrete $G$-module. Then
+$\hat H^i(G,A)=0$ for all $i<0$. The group $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
+$i<0$ and every finite discrete $\GK$-module $A$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field}
+Let $V\le U$ be open normal subgroups with $U$ acting trivially on $A$ and $\#A\mid[U:V]$. The
+coefficient norm $N_{U/V}=\sum_{\tau\in U/V}\tau$ is multiplication by $[U:V]$ on $A^V=A$, hence
+zero. In degree $-1$ the deflation transition $\hat H^{-1}(G/V,A^V)\to\hat H^{-1}(G/U,A^U)$ is
+induced by $N_{U/V}$ on norm kernels modulo augmentation, and in degrees $i\le-2$ it is coinflation
+on homology followed by the map induced by $N_{U/V}$; so it vanishes. Now let $U$ be any open normal
+subgroup, $U_0$ an open normal subgroup acting trivially on $A$, and $V\le U\cap U_0$ open normal
+with $\#A\mid[U\cap U_0:V]$. The projection of $\hat H^i(G,A)=\varprojlim_V\hat H^i(G/V,A^V)$ to
+the layer $U$ factors through the transitions $V\to U\cap U_0\to U$, the first of which vanishes;
+so every projection vanishes, and so does the limit. For $G=\GK$, an open normal $U$ and $n\ne0$,
+take $V=U\cap W$ with $W$ the fixing subgroup of the unramified extension of degree $n[\GK:U]$
+(Theorems~\ref{thm:unramified-of-degree} and~\ref{thm:open-subgroup-fixed-field}):
+$[\GK:W]=n[\GK:U]$ divides $[\GK:V]=[\GK:U]\,[U:V]$.
+\end{proof}
+
+\begin{theorem}[Finiteness in degree $1$]
+\label{thm:tate-profinite-one-finite}
+\lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_le, groupCohomology.finite_H1,
+  groupCohomology.natCard_H1_le, Group.Abelianization.natCard_addMonoidHom_le,
+  ModuleCat.finite_colimit_of_forall_natCard_le, LocalField.exists_surjective_units_fixedField,
+  LocalField.natCard_groupCohomology_one_quotientToInvariants_le,
+  LocalField.finite_tateProfinite_one}
+\leanok
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^1(\GK,A)$ is
+finite.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-local-reciprocity, def:layer-galois-equiv, thm:open-subgroup-fixed-field,
+  def:extension-valuation, thm:finite-ext-local-field, thm:pow-subgroup-finite-index}
+$\hat H^1(\GK,A)=\varinjlim_V H^1(\GK/V,A^V)$ along inflation, and a filtered colimit of modules
+that are finite with at most $N$ elements beyond some index is finite: $N+1$ distinct elements of
+the colimit are represented on a common layer beyond that index, where their representatives are
+distinct. Let $U_0$ be open normal acting trivially on $A$, with fixed field $F=F_{U_0}$, a local
+field (Theorems~\ref{thm:open-subgroup-fixed-field} and~\ref{thm:finite-ext-local-field}), and let
+$V\le U_0$ be open normal. The inflation-restriction sequence
+$H^1((\GK/V)/(U_0/V),A^{U_0})\to H^1(\GK/V,A^V)\to H^1(U_0/V,A^V)$ is exact, so
+$\#H^1(\GK/V,A^V)$ is at most the product of the outer cardinalities. The first is at most
+$\#A^{[\GK:U_0]}$: its cocycles are functions $(\GK/V)/(U_0/V)\cong\GK/U_0\to A^{U_0}$. As $U_0/V$
+acts trivially on $A^V=A$, the second is $\#\Hom(U_0/V,A)$. Local reciprocity for $F_V/F$
+(Theorem~\ref{thm:finite-local-reciprocity}) and $\Gal(F_V/F)\cong U_0/V$
+(Definition~\ref{def:layer-galois-equiv}) give a surjection $F^\times\to(U_0/V)^{\mathrm{ab}}$. A
+homomorphism $U_0/V\to A$ factors through $(U_0/V)^{\mathrm{ab}}$, and its pullback to $F^\times$
+kills $F^{\times\#A}$; so it is determined by its values on representatives of
+$F^\times/F^{\times\#A}$, a finite group as $\#A$ is nonzero in $F$
+(Theorem~\ref{thm:pow-subgroup-finite-index}). Hence
+$\#\Hom(U_0/V,A)\le\#A^{\#(F^\times/F^{\times\#A})}$, a bound independent of $V$.
+\end{proof}
+
+\begin{theorem}[Finiteness in degree $2$]
+\label{thm:tate-profinite-two-finite}
+\lean{LocalField.finite_tateProfinite_two}
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^2(\GK,A)$ is
+finite.
+\end{theorem}
+\begin{proof}
+\uses{thm:h2-coh-mu-iso, def:kummer-sequence, thm:open-subgroup-fixed-field}
+By d\'evissage along the long exact sequence, reduce to $A$ killed by a prime
+$\ell\ne\mathrm{char}\,K$. Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$ and on
+$\mu_\ell$, and let $H\le\GK$ be the preimage of an $\ell$-Sylow subgroup of $\GK/U$, with fixed
+field $K'$. Restriction to $H$ is injective on $\hat H^2(\GK,A)$ (corestriction after restriction
+is multiplication by the index $[\GK:H]$, prime to $\ell$), and $A$ is an iterated extension of
+copies of $\mu_\ell\cong\Z/\ell$ as an $H$-module ($H/U$ is an $\ell$-group). The Kummer sequence
+(Definition~\ref{def:kummer-sequence}) gives
+$\hat H^2(G_{K'},\mu_\ell)\cong\Br(K')[\ell]\cong\Z/\ell$ (Theorem~\ref{thm:h2-coh-mu-iso} over
+$K'$), so $\hat H^2(H,A)$ is finite by d\'evissage.
+\end{proof}
+
 \begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
 \label{thm:finite-cohomology-finite}
 \lean{LocalField.finite_tateProfinite_of_finite}
@@ -2868,23 +2972,19 @@ The order hypothesis is necessary: in characteristic $p>0$, $H^1(\GK,\Z/p)\cong 
 (Artin--Schreier).
 \end{theorem}
 \begin{proof}
-\uses{thm:tate-profinite-zero-invariants, thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence,
-  thm:unramified-of-degree}
-Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$. For $i<0$,
-$\hat H^i(\GK,A)=\varprojlim_V\hat H^i(\GK/V,A^V)$ along deflation, which in negative degrees
-factors through the coefficient norm $N_{U/V}$, equal to $[U:V]$ on $A^V=A$ for $V\le U$; as $K$ has
-unramified extensions of every degree, there are $V\le U$ with $\#A\mid[U:V]$, so the transition maps
-are eventually zero and the limit vanishes. For $i=0$, $\hat H^0(\GK,A)\cong A^{\GK}$
-(Theorem~\ref{thm:tate-profinite-zero-invariants}). For $i\ge3$, $\hat H^i(\GK,A)=0$
-(Theorem~\ref{thm:cd-two}). For $i=1,2$ finiteness is arithmetic, not a formal stabilisation of the
-inflation colimit of the finite layers $H^i(\GK/V,A^V)$ (each of which is finite): by d\'evissage
-reduce to $A$ killed by a prime $\ell\ne\mathrm{char}\,K$. Let $U$ also fix $\mu_\ell$ and let
-$H\le\GK$ be the preimage of an $\ell$-Sylow subgroup of $\GK/U$, with fixed field $K'$. Restriction
-to $H$ is injective on $\hat H^i(\GK,A)$ (corestriction after restriction is multiplication by the
-index $[\GK:H]$, prime to $\ell$), and $A$ is an iterated extension of copies of
-$\mu_\ell\cong\Z/\ell$ as an $H$-module ($H/U$ is an $\ell$-group). Kummer theory
-(Definition~\ref{def:kummer-sequence}) gives $H^1(K',\mu_\ell)\cong K'^\times/K'^{\times\ell}$,
-finite, and $H^2(K',\mu_\ell)\cong\Br(K')[\ell]\cong\Z/\ell$ (Theorem~\ref{thm:h2-coh-mu-iso} over
+\leanok
+\uses{thm:tate-profinite-negative-vanish, thm:tate-profinite-zero-finite,
+  thm:tate-profinite-one-finite, thm:tate-profinite-two-finite, thm:cd-two}
+By degree. For $i<0$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:tate-profinite-negative-vanish}); for
+$i=0$ it is finite, as for every profinite group (Theorem~\ref{thm:tate-profinite-zero-finite});
+for $i\ge3$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:cd-two}). For $i=1,2$ finiteness is arithmetic,
+not a formal stabilisation of the inflation colimit of the finite layers $H^i(\GK/V,A^V)$ (each of
+which is finite): in degree $1$ the layers below an open normal subgroup acting trivially on $A$
+have cardinality bounded by local reciprocity and the finiteness of $F^\times/F^{\times\#A}$ for the
+finite extensions $F$ of $K$ (Theorem~\ref{thm:tate-profinite-one-finite}); in degree $2$ one
+reduces, by d\'evissage and restriction to an open subgroup of index prime to $\ell$, to
+$H^2(K',\mu_\ell)\cong\Br(K')[\ell]\cong\Z/\ell$ (Theorem~\ref{thm:tate-profinite-two-finite}, from
+Theorem~\ref{thm:h2-coh-mu-iso} over
 $K'$).
 \end{proof}
 
