@@ -8,6 +8,8 @@ module
 public import LocalClassFieldTheory.Cyclotomic.H2Cyclotomic
 public import LocalClassFieldTheory.TateDuality.NegativeDegrees
 public import LocalClassFieldTheory.TateDuality.CorestrictionRestriction
+public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroup
+public import LocalClassFieldTheory.TateDuality.GroupTransport
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
 
 /-!
@@ -47,8 +49,13 @@ reduction of the general case to open subgroups of `G_K` and modules of prime or
   by `ℓ` to open subgroups and the modules of order `ℓ` with trivial action.
 * `AlgEquiv.apply_eq_self_of_pow_prime_pow_apply_eq_self`: an automorphism whose `ℓ^k`-th power
   fixes an `ℓ`-th root of unity fixes it.
+* `SeparableClosure.natCard_rootsOfUnityRep`: `μ_n` has `n` elements for `n` nonzero in `K`.
+* `LocalField.isZero_tateProfinite_trivial_of_charP`: `Ĥⁱ(G_K, B) = 0` for `char K = p > 0`, `B`
+  of order `p` with trivial action, and `i ≥ 2` (open: the residual of the node, Artin–Schreier).
+* `LocalField.isZero_tateProfinite_trivial_of_three_le`: `Ĥⁱ(G_K, B) = 0` for `B` of prime order
+  `ℓ` with trivial action, `G_K` fixing `μ_ℓ`, and `i ≥ 3`.
 * `LocalField.isZero_tateProfinite_trivial_of_isOpen`: `Ĥⁱ(H, B) = 0` for `H ≤ G_K` open fixing
-  `μ_ℓ`, `B` of order `ℓ` with trivial action, and `i ≥ 3` (open: the residual of the node).
+  `μ_ℓ`, `B` of order `ℓ` with trivial action, and `i ≥ 3`.
 * `LocalField.isZero_tateProfinite_of_three_le_of_prime`: `Ĥⁱ(G_K, A) = 0` for `A` finite,
   discrete and killed by a prime, and `i ≥ 3`.
 * `LocalField.isZero_tateProfinite_of_three_le`: `Ĥⁱ(G_K, A) = 0` for `A` finite and discrete and
@@ -66,13 +73,15 @@ The prime-killed case is reduced to open subgroups: for `U ≤ G_K` open normal 
 restriction to `H` is injective on `Ĥⁱ(G_K, A)` (corestriction after restriction is the index
 `[G_K : H]`, prime to `ℓ`: `ContinuousCohomology.isZero_tateProfinite_of_isZero_res`), and over `H`
 the module `A` is an iterated extension of modules of order `ℓ` with trivial action (`H` acts
-through the `ℓ`-group `H/U`). What is left is the vanishing of `Ĥⁱ(H, ℤ/ℓ)` for such `H`, which
-fixes `μ_ℓ`: `LocalField.isZero_tateProfinite_trivial_of_isOpen`, the open residual of the node
-(task `pt-24-cd-two-prime`). It is the statement `cd(G_{K'}) ≤ 2` for the fixed field `K'` of `H`, a
-finite extension of `K`: for `ℓ` nonzero in `K` it is the `μ_ℓ` top proved here
-(`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`) over `K'`, transported along
-`H ≅ G_{K'}`; for `ℓ = char K > 0` the `ℓ`-cohomological dimension is at most one
-(Artin–Schreier).
+through the `ℓ`-group `H/U`). Such an `H` fixes `μ_ℓ`, and is the absolute Galois group of its
+fixed field `K'`, a finite extension of `K` (`SeparableClosure.absGalContinuousMulEquiv`); Tate
+cohomology is transported along that isomorphism
+(`ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv`). Over `K'`, a module
+of order `ℓ ≠ char K` with trivial action is `μ_ℓ`, whose cohomology vanishes in degrees `≥ 3` by
+the `μ_ℓ` top proved here (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`). What is
+left is the case `ℓ = char K > 0`, where `cd_ℓ ≤ 1` by Artin–Schreier:
+`LocalField.isZero_tateProfinite_trivial_of_charP`, the open residual of the node (task
+`pt-24-cd-two-prime`).
 
 The statement is over `Rep ℤ Gal(SeparableClosure K/K)` and CFT_clean's profinite Tate
 cohomology `ContinuousCohomology.tateProfinite`, the stack of `SeparableClosure.unitsRep` and
@@ -82,7 +91,8 @@ This file formalises the Stage 2 node `thm:cd-two` of blueprint chapter `chap:po
 its inputs `thm:units-high-degree-vanish`, `thm:brauer-divisible`,
 `thm:roots-of-unity-high-degree-vanish`, `thm:tate-profinite-devissage`,
 `thm:tate-profinite-devissage-pgroup`, `thm:cd-prime-open-reduction`,
-`thm:pgroup-fixes-roots-of-unity`, `thm:cd-two-open` and `thm:cd-two-prime`.
+`thm:pgroup-fixes-roots-of-unity`, `thm:roots-of-unity-card`, `thm:cd-p-char-p`,
+`thm:cd-two-trivial`, `thm:cd-two-open` and `thm:cd-two-prime`.
 
 ## References
 
@@ -425,9 +435,75 @@ end PGroup
 
 end ContinuousCohomology
 
+namespace SeparableClosure
+
+variable (K : Type) [Field K]
+
+local notation "G_K" => Gal(SeparableClosure K/K)
+
+/-- An element of `G_K` fixing the `n`-th roots of unity in `Kˢᵉᵖ` acts trivially on the
+`n`-torsion of `C_K = (Kˢᵉᵖ)ˣ` (written additively). The equation lemmas of
+`Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction` expose the carrier `Additive (Kˢᵉᵖ)ˣ`, on
+which `g` acts by `Units.map g`. -/
+-- blueprint: thm:roots-of-unity-card
+theorem unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall {n : ℕ} {g : G_K}
+    (hg : ∀ ζ : SeparableClosure K, ζ ^ n = 1 → g ζ = ζ) {x : unitsRep K} (hx : n • x = 0) :
+    (unitsRep K).ρ g x = x := by
+  revert x
+  rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]
+  intro x hx
+  obtain ⟨u, rfl⟩ : ∃ u : (SeparableClosure K)ˣ, Additive.ofMul u = x :=
+    ⟨Additive.toMul (α := (SeparableClosure K)ˣ) x, ofMul_toMul _⟩
+  rw [← ofMul_pow, ofMul_eq_zero] at hx
+  rw [Rep.of_ρ, Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul]
+  congr 1
+  apply Units.ext
+  rw [AlgEquiv.smul_units_def, Units.coe_map]
+  exact hg u (by rw [← Units.val_pow_eq_pow_val, hx, Units.val_one])
+
+/-- The `n`-torsion of `C_K = (Kˢᵉᵖ)ˣ` has `n` elements when `n` is nonzero in `K`: it is the group
+`μ_n(Kˢᵉᵖ)` of `n`-th roots of unity, read on the carrier `Additive (Kˢᵉᵖ)ˣ` of `unitsRep K`. -/
+-- blueprint: thm:roots-of-unity-card
+theorem natCard_nsmul_eq_zero_unitsRep (n : ℕ) [NeZero n] [NeZero (n : K)] :
+    Nat.card {x : unitsRep K // n • x = 0} = n := by
+  rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]
+  refine (Nat.card_congr
+    { toFun := fun x => ⟨Additive.toMul (α := (SeparableClosure K)ˣ) x.val, by
+        rw [mem_rootsOfUnity, ← toMul_nsmul, x.property, toMul_zero]⟩
+      invFun := fun u => ⟨Additive.ofMul (α := (SeparableClosure K)ˣ) u.val, by
+        rw [← ofMul_pow, (mem_rootsOfUnity n _).1 u.property, ofMul_one]⟩
+      left_inv := fun x => Subtype.ext (ofMul_toMul _)
+      right_inv := fun u => Subtype.ext (toMul_ofMul _) }).trans
+    (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n)
+
+/-- **`μ_n` has `n` elements** when `n` is nonzero in `K`: the inclusion `μ_n ⟶ C_K` is injective,
+with image the `n`-torsion of `C_K` (exactness of the Kummer sequence), which has `n` elements. -/
+-- blueprint: thm:roots-of-unity-card
+theorem natCard_rootsOfUnityRep (n : ℕ) [NeZero n] [NeZero (n : K)] :
+    Nat.card (rootsOfUnityRep K n) = n := by
+  have hex := TateCohomology.shortExact_function_exact (kummerSequence_shortExact K n)
+  refine (Nat.card_eq_of_bijective (fun z => ⟨(rootsOfUnityRepIncl K n).hom z,
+    nsmul_rootsOfUnityRepIncl_hom_apply K n z⟩) ⟨fun a b h =>
+      rootsOfUnityRepIncl_hom_injective K n (congrArg Subtype.val h), fun x => ?_⟩).trans
+    (natCard_nsmul_eq_zero_unitsRep K n)
+  obtain ⟨z, hz⟩ := (hex x.val).1 (by rw [nPowMap_hom_apply]; exact x.property)
+  exact ⟨z, Subtype.ext hz⟩
+
+/-- An element of `G_K` fixing the `n`-th roots of unity in `Kˢᵉᵖ` acts trivially on `μ_n`. -/
+-- blueprint: thm:roots-of-unity-card
+theorem rootsOfUnityRep_ρ_apply_of_forall {n : ℕ} {g : G_K}
+    (hg : ∀ ζ : SeparableClosure K, ζ ^ n = 1 → g ζ = ζ) (z : rootsOfUnityRep K n) :
+    (rootsOfUnityRep K n).ρ g z = z :=
+  (rootsOfUnityRepIncl_hom_injective K n).eq_iff.1 (by
+    rw [Rep.hom_comm_apply]
+    exact unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall K hg
+      (nsmul_rootsOfUnityRepIncl_hom_apply K n z))
+
+end SeparableClosure
+
 namespace LocalField
 
-open ContinuousCohomology ClassFieldTheory SeparableClosure
+open ContinuousCohomology ClassFieldTheory SeparableClosure IntermediateField
 
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
@@ -498,25 +574,101 @@ theorem isZero_tateProfinite_rootsOfUnityRep_of_three_le (n : ℕ) [NeZero (n : 
   exact hex₁.isZero_X₂ (hex₃.epi_f_iff.1 hepi)
     ((isZero_tateProfinite_unitsRep_of_three_le K (by omega)).eq_of_tgt _ _)
 
+/-- **`cd_p(G_K) ≤ 1` in characteristic `p`, on the modules of order `p`**: for `K` a nonarchimedean
+local field of characteristic `p > 0`, a `G_K`-module `B` of order `p` with trivial action and
+`i ≥ 2`, `Ĥⁱ(G_K, B) = 0`. The Artin–Schreier sequence `0 → ℤ/p → Kˢᵉᵖ →℘ Kˢᵉᵖ → 0`,
+`℘(x) = x^p - x`, is exact (`℘` is onto as `Kˢᵉᵖ` is separably closed and `X^p - X - a` is
+separable), `B ≅ ℤ/p`, and `Ĥⁱ(G_K, Kˢᵉᵖ) = 0` for `i ≥ 1` (normal basis theorem on each finite
+layer), so `Ĥⁱ(G_K, ℤ/p)` sits between two zero groups for `i ≥ 2`. -/
+-- blueprint: thm:cd-p-char-p
+-- SCAFFOLD (pt-24): the open residual of `thm:cd-two` after the reduction to open subgroups, the
+-- transport to the absolute Galois group of a finite extension, and the `ℓ ≠ char K` case; its
+-- proof is task `pt-24-cd-two-prime` (the Artin–Schreier case).
+theorem isZero_tateProfinite_trivial_of_charP {p : ℕ} (hp : p.Prime) (hpK : (p : K) = 0)
+    (B : Rep ℤ G_K) (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) (hcard : Nat.card B = p) {i : ℤ}
+    (hi : 2 ≤ i) : Limits.IsZero (tateProfinite B i) := by
+  sorry
+
+/-- **`cd(G_K) ≤ 2` on the modules of prime order `ℓ ≠ char K` with trivial action**, when `G_K`
+fixes the `ℓ`-th roots of unity: then `μ_ℓ` has trivial action and order `ℓ`
+(`SeparableClosure.natCard_rootsOfUnityRep`), so `B ≅ μ_ℓ` (both are cyclic of order `ℓ`), and
+`Ĥⁱ(G_K, μ_ℓ) = 0` for `i ≥ 3` (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`). -/
+-- blueprint: thm:cd-two-trivial
+theorem isZero_tateProfinite_trivial_of_ne_zero {ℓ : ℕ} (hℓ : ℓ.Prime) [NeZero (ℓ : K)]
+    (hμ : ∀ σ : G_K, ∀ ζ : SeparableClosure K, ζ ^ ℓ = 1 → σ ζ = ζ) (B : Rep ℤ G_K)
+    (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) (hcard : Nat.card B = ℓ) {i : ℤ} (hi : 3 ≤ i) :
+    Limits.IsZero (tateProfinite B i) := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  have hcardμ := natCard_rootsOfUnityRep K ℓ
+  have : IsAddCyclic B := isAddCyclic_of_prime_card hcard
+  have : IsAddCyclic (rootsOfUnityRep K ℓ) := isAddCyclic_of_prime_card hcardμ
+  let e : B ≃+ rootsOfUnityRep K ℓ := addEquivOfAddCyclicCardEq (hcard.trans hcardμ.symm)
+  have htrivμ : ∀ (g : G_K) (z : rootsOfUnityRep K ℓ), (rootsOfUnityRep K ℓ).ρ g z = z :=
+    fun g z => rootsOfUnityRep_ρ_apply_of_forall K (hμ g) z
+  let iso : B ≅ rootsOfUnityRep K ℓ :=
+    { hom := ConcreteCategory.ofHom (C := Rep ℤ G_K) ⟨e.toIntLinearEquiv.toLinearMap,
+        fun g => LinearMap.ext fun b => by
+          rw [LinearMap.comp_apply, LinearMap.comp_apply, htriv, htrivμ]⟩
+      inv := ConcreteCategory.ofHom (C := Rep ℤ G_K) ⟨e.symm.toIntLinearEquiv.toLinearMap,
+        fun g => LinearMap.ext fun z => by
+          rw [LinearMap.comp_apply, LinearMap.comp_apply, htriv, htrivμ]⟩
+      hom_inv_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+        (LinearMap.ext fun b => e.symm_apply_apply b))
+      inv_hom_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+        (LinearMap.ext fun z => e.apply_symm_apply z)) }
+  exact (isZero_tateProfinite_rootsOfUnityRep_of_three_le K ℓ hi).of_iso
+    (tateProfiniteMapIso iso i)
+
+/-- **`cd(G_K) ≤ 2` on the modules of prime order with trivial action**: for `K` a nonarchimedean
+local field, `ℓ` a prime such that `G_K` fixes the `ℓ`-th roots of unity, a `G_K`-module `B` of
+order `ℓ` with trivial action and `i ≥ 3`, `Ĥⁱ(G_K, B) = 0`: for `ℓ = char K` by
+`LocalField.isZero_tateProfinite_trivial_of_charP`, otherwise by
+`LocalField.isZero_tateProfinite_trivial_of_ne_zero`. -/
+-- blueprint: thm:cd-two-trivial
+theorem isZero_tateProfinite_trivial_of_three_le {ℓ : ℕ} (hℓ : ℓ.Prime)
+    (hμ : ∀ σ : G_K, ∀ ζ : SeparableClosure K, ζ ^ ℓ = 1 → σ ζ = ζ) (B : Rep ℤ G_K)
+    (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) (hcard : Nat.card B = ℓ) {i : ℤ} (hi : 3 ≤ i) :
+    Limits.IsZero (tateProfinite B i) := by
+  by_cases h : (ℓ : K) = 0
+  · exact isZero_tateProfinite_trivial_of_charP K hℓ h B htriv hcard (by omega)
+  · have : NeZero (ℓ : K) := ⟨h⟩
+    exact isZero_tateProfinite_trivial_of_ne_zero K hℓ hμ B htriv hcard hi
+
 /-- **`cd(H) ≤ 2` for an open subgroup `H ≤ G_K` and the modules of prime order**: for `K` a
 nonarchimedean local field, `H ≤ G_K` an open subgroup fixing the `ℓ`-th roots of unity in `Kˢᵉᵖ`
 (`ℓ` prime), `B` an `H`-module of order `ℓ` with trivial action, and `i ≥ 3`, `Ĥⁱ(H, B) = 0`.
 
-`H` is the absolute Galois group of its fixed field `K'`, a finite extension of `K` and so again a
-nonarchimedean local field. For `ℓ` nonzero in `K`, `B ≅ ℤ/ℓ ≅ μ_ℓ` as `G_{K'}`-modules (`H` fixes
-`μ_ℓ`), and `Ĥⁱ(G_{K'}, μ_ℓ) = 0` (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`
-over `K'`). For `ℓ = char K > 0`, the Artin–Schreier sequence `0 → ℤ/ℓ → Kˢᵉᵖ →℘ Kˢᵉᵖ → 0` and the
-vanishing of `Ĥⁱ(G_{K'}, Kˢᵉᵖ)` for `i ≥ 1` give `Ĥⁱ(G_{K'}, ℤ/ℓ) = 0` for `i ≥ 2`. -/
+The fixed field `K'` of `H` is a finite extension of `K`, hence a nonarchimedean local field
+(`LocalField.isNonarchimedeanLocalField_of_finite`), and `G_{K'} ≅ H` as profinite groups
+(`SeparableClosure.absGalContinuousMulEquiv`). The pullback of `B` to `G_{K'}` is again of
+order `ℓ` with trivial action, and `G_{K'}` fixes the `ℓ`-th roots of unity of `K'ˢᵉᵖ` (they
+correspond to those of `Kˢᵉᵖ`, which `H` fixes), so
+`LocalField.isZero_tateProfinite_trivial_of_three_le` over `K'` and the transport
+`ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv` conclude. -/
 -- blueprint: thm:cd-two-open
--- SCAFFOLD (pt-24): the residual of `thm:cd-two-prime` after the reduction to open subgroups
--- (`ContinuousCohomology.isZero_tateProfinite_of_forall_isOpen`); its proof is the transport
--- `H ≃ G_{K'}` and the two cases above, task `pt-24-cd-two-prime`.
 theorem isZero_tateProfinite_trivial_of_isOpen (H : Subgroup G_K) (hH : IsOpen (H : Set G_K))
     [CompactSpace H] {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hμ : ∀ σ ∈ H, ∀ ζ : SeparableClosure K, ζ ^ ℓ = 1 → σ ζ = ζ) (B : Rep ℤ H)
     (htriv : ∀ (g : H) (b : B), B.ρ g b = b) (hcard : Nat.card B = ℓ) {i : ℤ} (hi : 3 ≤ i) :
     Limits.IsZero (tateProfinite B i) := by
-  sorry
+  have hHc : IsClosed (H : Set G_K) := H.isClosed_of_isOpen hH
+  have : FiniteDimensional K (fixedField H) := finiteDimensional_fixedField K ⟨H, hH⟩
+  let := valuativeRelOfFinite K (IntermediateType (fixedField H))
+  let := ValuativeRel.topologicalSpace (IntermediateType (fixedField H))
+  have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField H))
+  let φ := absGalContinuousMulEquiv H hHc
+  have hB : IsDiscrete B := fun b => by
+    simp only [htriv, Set.ofPred_true, isOpen_univ]
+  refine isZero_tateProfinite_of_isZero_res_continuousMulEquiv φ B hB (by omega) ?_
+  refine isZero_tateProfinite_trivial_of_three_le (IntermediateType (fixedField H)) hℓ
+    (fun τ ζ hζ => ?_) (Rep.res φ.toMulEquiv.toMonoidHom B) (fun g b => htriv _ b) hcard hi
+  set e := IsSepClosure.equiv (IntermediateType (fixedField H))
+    (SeparableClosure (IntermediateType (fixedField H))) (SeparableClosure K)
+  apply e.injective
+  have h := hμ (φ τ) (φ τ).property (e ζ) (by rw [← map_pow, hζ, map_one])
+  rw [coe_absGalContinuousMulEquiv_apply, e.symm_apply_apply] at h
+  exact h
 
 /-- **The prime-killed case of `cd(G_K) ≤ 2`**: for `K` a nonarchimedean local field, `A` a finite
 discrete `G_K`-module killed by a prime `ℓ` and `i ≥ 3`, `Ĥⁱ(G_K, A) = 0`. The general case

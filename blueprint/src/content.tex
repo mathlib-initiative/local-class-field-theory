@@ -2659,21 +2659,22 @@ Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 (Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
 \texttt{LocalClassFieldTheory/TateDuality/}: the inputs of Theorem~\ref{thm:cd-two} landed so far
-(Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:pgroup-fixes-roots-of-unity}: the
+(Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:roots-of-unity-card}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
-$\hat H^i(\GK,\mu_n)$ for $i\ge3$, the d\'evissage steps, corestriction after restriction, and the
-reduction to open subgroups and modules of prime order). Theorems~\ref{thm:cd-two-prime}
-and~\ref{thm:cd-two} carry \texttt{\textbackslash leanok} on their proofs only: their proofs (the
-reduction of Theorem~\ref{thm:cd-two-prime} to Theorem~\ref{thm:cd-two-open}, and the d\'evissage
-of Theorem~\ref{thm:cd-two} to Theorem~\ref{thm:cd-two-prime}) are formalised, and their
-statements wait on Theorem~\ref{thm:cd-two-open}, the open residual. The remaining Stage 2/3 nodes
-are realised as sorried scaffold in the modules of \texttt{LocalClassFieldTheory/TateDuality/},
-which the per-node proof tasks fill. There is one module per node, with two exceptions:
-\texttt{CohomologicalDimension.lean} holds Theorems~\ref{thm:cd-two}, \ref{thm:cd-two-prime}
-and~\ref{thm:cd-two-open} together with the proved input nodes
-Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage}
-and~\ref{thm:tate-profinite-devissage-pgroup}--\ref{thm:pgroup-fixes-roots-of-unity}, and
-\texttt{NegativeDegrees.lean} holds the two proved nodes
+$\hat H^i(\GK,\mu_n)$ for $i\ge3$, the d\'evissage steps, corestriction after restriction, the
+reduction to open subgroups and modules of prime order, closed subgroups of $\GK$ as absolute
+Galois groups, the invariance of Tate cohomology under isomorphisms of profinite groups, and the
+order of $\mu_n$). Theorems~\ref{thm:cd-two-trivial}, \ref{thm:cd-two-open}, \ref{thm:cd-two-prime}
+and~\ref{thm:cd-two} carry \texttt{\textbackslash leanok} on their proofs only: their proofs are
+formalised, and their statements wait on Theorem~\ref{thm:cd-p-char-p} (the Artin--Schreier case
+in characteristic $p$), the open residual. The remaining Stage 2/3 nodes are realised as sorried
+scaffold in the modules of \texttt{LocalClassFieldTheory/TateDuality/}, which the per-node proof
+tasks fill. There is one module per node, with two exceptions:
+\texttt{CohomologicalDimension.lean} holds Theorems~\ref{thm:cd-two}, \ref{thm:cd-two-prime},
+\ref{thm:cd-two-open}, \ref{thm:cd-two-trivial} and~\ref{thm:cd-p-char-p} together with the proved
+input nodes Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
+\ref{thm:tate-profinite-devissage-pgroup}--\ref{thm:pgroup-fixes-roots-of-unity}
+and~\ref{thm:roots-of-unity-card}, and \texttt{NegativeDegrees.lean} holds the two proved nodes
 Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}. The
 Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
 (Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
@@ -3144,6 +3145,105 @@ $c^{\ell^k}\equiv1\pmod\ell$. By Fermat's little theorem $c^{\ell^k}\equiv c\pmo
 $c\equiv1\pmod\ell$ and $\sigma(\zeta)=\zeta$.
 \end{proof}
 
+\begin{theorem}[Closed subgroups of $\GK$ are absolute Galois groups]
+\label{thm:open-subgroup-absolute-galois}
+\lean{AlgEquiv.continuous_of_isOpen_setOf_apply_eq, SeparableClosure.IntermediateType,
+  SeparableClosure.IntermediateType.algebraMap_apply,
+  SeparableClosure.IntermediateType.galMulEquivFixingSubgroup,
+  SeparableClosure.IntermediateType.coe_galMulEquivFixingSubgroup_apply,
+  SeparableClosure.IntermediateType.absGalMulEquiv,
+  SeparableClosure.IntermediateType.coe_absGalMulEquiv_apply,
+  SeparableClosure.IntermediateType.continuous_absGalMulEquiv,
+  SeparableClosure.absGalContinuousMulEquiv, SeparableClosure.coe_absGalContinuousMulEquiv_apply}
+\leanok
+\uses{thm:open-subgroup-fixed-field}
+Let $K$ be a field and $H\le\GK$ a closed subgroup with fixed field $K'=F_H$. Then $\Ksep$ is a
+separable closure of $K'$, and $G_{K'}=\Gal(K'^{\mathrm{sep}}/K')$ is isomorphic to $H$ as a
+topological group, by an isomorphism $\tau\mapsto e\circ\tau\circ e^{-1}$ for an isomorphism
+$e\colon K'^{\mathrm{sep}}\cong\Ksep$ of separable closures of $K'$.
+\end{theorem}
+\begin{proof}
+\leanok
+Conjugation by $e$ identifies $G_{K'}$ with $\Gal(\Ksep/K')$, the subgroup of $\GK$ fixing $K'$,
+which is $H$ by the infinite Galois correspondence. A homomorphism into a Galois group is continuous
+for the Krull topology as soon as the preimage of the stabiliser of each element is open: the
+fixing subgroup of a finite subextension is that of finitely many generators. The preimage of the
+stabiliser of $x\in\Ksep$ is the stabiliser of $e^{-1}(x)$, which is open. A continuous bijection
+from the compact group $G_{K'}$ onto the Hausdorff group $H$ is a homeomorphism.
+\end{proof}
+
+\begin{theorem}[Tate cohomology under isomorphisms of profinite groups]
+\label{thm:tate-profinite-transport}
+\lean{ContinuousCohomology.isDiscrete_res_continuousMulEquiv, ContinuousCohomology.resSymmResHom,
+  ContinuousCohomology.resSymmResHom_hom_apply,
+  ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv}
+\leanok
+\uses{def:brauer-group}
+Let $\varphi\colon G_1\to G_2$ be an isomorphism of profinite groups, $B$ a discrete $G_2$-module
+and $n\ge1$. If $\hat H^n(G_1,\varphi^*B)=0$, then $\hat H^n(G_2,B)=0$.
+\end{theorem}
+\begin{proof}
+\leanok
+In positive degrees $\hat H^n(G,B)$ is the cohomology of the complex of continuous inhomogeneous
+cochains (CFT\_clean). Pulling cochains back along $\varphi$ and then along $\varphi^{-1}$ gives them
+back, so $\hat H^n(G_2,B)$ is a retract of $\hat H^n(G_1,\varphi^*B)$.
+\end{proof}
+
+\begin{theorem}[$\mu_n$ has $n$ elements]
+\label{thm:roots-of-unity-card}
+\lean{SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall,
+  SeparableClosure.natCard_nsmul_eq_zero_unitsRep, SeparableClosure.natCard_rootsOfUnityRep,
+  SeparableClosure.rootsOfUnityRep_ρ_apply_of_forall}
+\leanok
+\uses{def:roots-of-unity-rep, def:kummer-sequence}
+Let $K$ be a field and $n$ nonzero in $K$. Then the $n$-torsion of $C_K=(\Ksep)^\times$, and so
+$\mu_n$, has $n$ elements. An element of $\GK$ fixing the $n$-th roots of unity in $\Ksep$ acts
+trivially on $\mu_n$.
+\end{theorem}
+\begin{proof}
+\leanok
+The $n$-torsion of $C_K$ is the group of $n$-th roots of unity of the separably closed field
+$\Ksep$, of order $n$ as $n$ is prime to the characteristic. The inclusion $\mu_n\to C_K$ is
+injective with image the $n$-torsion, by exactness of the Kummer sequence
+(Definition~\ref{def:kummer-sequence}).
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}_p(\GK)\le1$ in characteristic $p$, modules of order $p$]
+\label{thm:cd-p-char-p}
+\lean{LocalField.isZero_tateProfinite_trivial_of_charP}
+\uses{def:brauer-group}
+Let $K$ be a nonarchimedean local field of characteristic $p>0$. Then $\hat H^i(\GK,B)=0$ for every
+$\GK$-module $B$ of order $p$ with trivial action and every $i\ge2$.
+\end{theorem}
+\begin{proof}
+\uses{thm:open-subgroup-fixed-field}
+Write $\wp(x)=x^p-x$. The Artin--Schreier sequence $0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ of
+$\GK$-modules is exact: the kernel of the additive map $\wp$ is the prime field, and $\wp$ is onto
+as $\Ksep$ is separably closed and $X^p-X-a$ is separable. Here $B\cong\Z/p$. For every finite
+Galois $L/K$ in $\Ksep$, $L$ is a cohomologically trivial $\Gal(L/K)$-module (normal basis
+theorem), so each finite layer of $\hat H^i(\GK,\Ksep)$, $i\ge1$, vanishes, and so does
+$\hat H^i(\GK,\Ksep)$. In the long exact sequence, $\hat H^i(\GK,B)$ sits between
+$\hat H^{i-1}(\GK,\Ksep)=0$ and $\hat H^i(\GK,\Ksep)=0$ for $i\ge2$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}(\GK)\le2$ on the modules of prime order with trivial action]
+\label{thm:cd-two-trivial}
+\lean{LocalField.isZero_tateProfinite_trivial_of_ne_zero,
+  LocalField.isZero_tateProfinite_trivial_of_three_le}
+\uses{def:brauer-group}
+Let $K$ be a nonarchimedean local field and $\ell$ a prime such that $\GK$ fixes the $\ell$-th
+roots of unity in $\Ksep$. Then $\hat H^i(\GK,B)=0$ for every $\GK$-module $B$ of order $\ell$ with
+trivial action and every $i\ge3$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:cd-p-char-p, thm:roots-of-unity-card, thm:roots-of-unity-high-degree-vanish}
+If $\ell=\mathrm{char}\,K$ this is Theorem~\ref{thm:cd-p-char-p}. Otherwise $\mu_\ell$ has order
+$\ell$ and trivial action (Theorem~\ref{thm:roots-of-unity-card}), so $B\cong\mu_\ell$, both being
+cyclic of order $\ell$ with trivial action, and $\hat H^i(\GK,\mu_\ell)=0$ for $i\ge3$
+(Theorem~\ref{thm:roots-of-unity-high-degree-vanish}).
+\end{proof}
+
 \begin{theorem}[$\mathrm{cd}\le2$ for open subgroups of $\GK$, modules of prime order]
 \label{thm:cd-two-open}
 \lean{LocalField.isZero_tateProfinite_trivial_of_isOpen}
@@ -3153,17 +3253,17 @@ $\ell$-th roots of unity in $\Ksep$. Then $\hat H^i(H,B)=0$ for every $H$-module
 $\ell$ with trivial action and every $i\ge3$.
 \end{theorem}
 \begin{proof}
-\uses{thm:roots-of-unity-high-degree-vanish, thm:open-subgroup-fixed-field,
-  thm:finite-ext-local-field}
-The fixed field $K'$ of $H$ is a finite extension of $K$ (Theorem~\ref{thm:open-subgroup-fixed-field}),
-hence a nonarchimedean local field (Theorem~\ref{thm:finite-ext-local-field}), and $H$ is
-isomorphic as a profinite group to $G_{K'}$, since $\Ksep$ is a separable closure of $K'$; transport
-the statement along this isomorphism. If $\ell\ne\mathrm{char}\,K$, then $B\cong\Z/\ell\cong\mu_\ell$
-as $G_{K'}$-modules ($H$ fixes $\mu_\ell$), and $\hat H^i(G_{K'},\mu_\ell)=0$ for $i\ge3$
-(Theorem~\ref{thm:roots-of-unity-high-degree-vanish} over $K'$). If $\ell=p=\mathrm{char}\,K>0$, the
-Artin--Schreier sequence $0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ and the vanishing of
-$\hat H^i(G_{K'},\Ksep)$ for $i\ge1$ (normal basis theorem) give $\hat H^i(G_{K'},\Z/p)=0$ for
-$i\ge2$.
+\leanok
+\uses{thm:open-subgroup-absolute-galois, thm:tate-profinite-transport, thm:cd-two-trivial,
+  thm:open-subgroup-fixed-field, thm:finite-ext-local-field}
+The fixed field $K'$ of $H$ is a finite extension of $K$
+(Theorem~\ref{thm:open-subgroup-fixed-field}), hence a nonarchimedean local field
+(Theorem~\ref{thm:finite-ext-local-field}), and $G_{K'}\cong H$ as profinite groups
+(Theorem~\ref{thm:open-subgroup-absolute-galois}). By
+Theorem~\ref{thm:tate-profinite-transport} it suffices that $\hat H^i(G_{K'},B)=0$ for the
+pullback of $B$, again of order $\ell$ with trivial action. The $\ell$-th roots of unity of
+$K'^{\mathrm{sep}}$ correspond to those of $\Ksep$, which $H$ fixes, so $G_{K'}$ fixes them, and
+Theorem~\ref{thm:cd-two-trivial} over $K'$ applies.
 \end{proof}
 
 \begin{theorem}[$\mathrm{cd}(\GK)\le2$ for modules killed by a prime]
