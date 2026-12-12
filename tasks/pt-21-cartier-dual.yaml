@@ -418,3 +418,8 @@ notes: |
   move the census 5 -> 4; regenerate). With either head scripts/.sorry-baseline auto-merges at 4
   while the merged census is 3 (pt-30 closes DegreeZero, pt-24 CohomologicalDimension), so re-run
   `python3 scripts/sorry_census.py --set-baseline` after the merge.
+
+  Confirmation: `bash scripts/local-cft-gate.sh` re-run on the committed head `f946055` (clean
+  worktree) -> LOCAL-CFT GATE PASS with the same numbers (10741 jobs; census 4 <= 4; dashboard fresh;
+  aggregator OK; AXIOM SWEEP PASS -- 1159 project decls, 6 use sorryAx; anchoring OK; naming OK; 6
+  own-module notices); the worktree stayed clean. Later commits touch only this file.
