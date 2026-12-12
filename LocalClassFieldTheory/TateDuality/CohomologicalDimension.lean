@@ -76,6 +76,8 @@ cohomological dimension, Galois cohomology, local field, Kummer sequence
 
 open CategoryTheory
 
+universe u
+
 namespace ContinuousCohomology
 
 section Discrete
@@ -83,7 +85,9 @@ section Discrete
 variable {G : Type} [Group G] [TopologicalSpace G]
 
 /-- A subrepresentation of a discrete `G`-module is discrete: the stabiliser of `a ∈ W` is the
-stabiliser of `a` in `A`. -/
+stabiliser of `a` in `A`. (This is the proof of CFT_clean's
+`TateCohomology.isDiscrete_primeToPTorsionSubrep`, generalised from the prime-to-`p` torsion
+subrepresentation to any subrepresentation.) -/
 -- blueprint: thm:tate-profinite-devissage
 theorem isDiscrete_subrepresentation {A : Rep ℤ G} (W : Submodule ℤ A)
     (le_comap : ∀ g, W ≤ W.comap (A.ρ g)) (hA : IsDiscrete A) :
@@ -126,8 +130,6 @@ theorem isDiscrete_quotient {A : Rep ℤ G} (W : Submodule ℤ A)
 end Discrete
 
 section Devissage
-
-universe u
 
 variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]

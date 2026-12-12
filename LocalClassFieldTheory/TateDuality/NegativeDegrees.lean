@@ -19,8 +19,8 @@ maps (`ContinuousCohomology.tateProfinite`). In degrees `i ≤ -2` the deflation
 `Ĥⁱ(G/V, A^V) → Ĥⁱ(G/U, A^U)` (`V ≤ U` open normal) is coinflation on homology followed by the
 coefficient norm `N_{U/V}`, and once `U` acts trivially on `A` that norm is multiplication by the
 index `[U : V]`. The target is killed by `#(G/U)`, so the transition vanishes as soon as
-`#(G/U) ∣ [U : V]`. If `G` has open normal subgroups of index divisible by every positive integer,
-such `V` exist below every `U`, and the inverse limit is zero.
+`#(G/U) ∣ [U : V]`. If every positive integer divides the index of some open normal subgroup of
+`G` (the index condition), such `V` exist below every `U`, and the inverse limit is zero.
 
 In degree `-1` the deflation is induced by the coefficient norm on norm kernels modulo
 augmentation. For `x` in the norm kernel of `G/V` and `U` acting trivially, `N_{U/V} x = [U : V] x`,
@@ -28,10 +28,10 @@ and the norm of `x` over `G/U` is torsion; if the torsion of `A` is killed by `c
 `#(G/U) · c · x` lies in the augmentation submodule (`#(G/U) • w = ∑_γ (w - γ w) + N w`), so the
 transition vanishes as soon as `#(G/U) · c ∣ [U : V]`. This covers `A` finite and `A` torsion-free.
 
-For `K` a nonarchimedean local field, `G_K = Gal(Kˢᵉᵖ/K)` has the index property (the unramified
-extension of degree `m` has a Galois group of order `m`), so `Ĥⁱ(G_K, A) = 0` for `i < 0` when `A`
-is finite and discrete, or finitely generated, `ℤ`-free and discrete, and in particular
-`Ĥⁱ(G_K, ℤ) = 0`. By local Tate–Nakayama duality the last statement is the vanishing of
+For `K` a nonarchimedean local field, `G_K = Gal(Kˢᵉᵖ/K)` satisfies the index condition (the
+unramified extension of degree `m` has a Galois group of order `m`), so `Ĥⁱ(G_K, A) = 0` for
+`i < 0` when `A` is finite and discrete, or finitely generated, `ℤ`-free and discrete, and in
+particular `Ĥⁱ(G_K, ℤ) = 0`. By local Tate–Nakayama duality the last statement is the vanishing of
 `Ĥⁱ(G_K, C_K)` for `i ≥ 3` (`LocalField.isZero_tateProfinite_unitsRep_of_three_le`).
 
 ## Main definitions
@@ -49,8 +49,8 @@ is finite and discrete, or finitely generated, `ℤ`-free and discrete, and in p
 * `ContinuousCohomology.tateProfiniteTransition_negOne_eq_zero_of_dvd`: in degree `-1`, the same
   when the torsion of `A` is killed by `c` and `#(G/U) · c ∣ [U : V]`.
 * `ContinuousCohomology.isZero_tateProfinite_of_neg`: `Ĥⁱ(G, A) = 0` for `i < 0`, when an open
-  normal subgroup acts trivially on `A`, the torsion of `A` is killed by some `c > 0`, and the open
-  normal subgroups of `G` have indices divisible by every positive integer (degrees `≤ -2`:
+  normal subgroup acts trivially on `A`, the torsion of `A` is killed by some `c > 0`, and every
+  positive integer divides the index of some open normal subgroup of `G` (degrees `≤ -2`:
   `ContinuousCohomology.isZero_tateProfinite_of_le_neg_two`, which needs no torsion condition;
   degree `-1`: `ContinuousCohomology.isZero_tateProfinite_negOne`).
 * `ContinuousCohomology.isZero_tateProfinite_trivial_of_neg`: under the index condition,
@@ -341,9 +341,9 @@ theorem tateProfiniteTransition_negOne_eq_zero_of_dvd (A : Rep k G) {V U : OpenN
     ModuleCat.hom_zero, LinearMap.zero_apply]
   rw [Submodule.mapQ_apply, (Submodule.Quotient.mk_eq_zero _).2 (hmem x), map_zero, map_zero]
 
-/-- If the open normal subgroups of `G` have indices divisible by every positive integer, then
-below every open normal `U` and for every `m > 0` there is an open normal `V ≤ U` with
-`m ∣ [U : V]`: take `V = U ∩ W` with `m · [G : U] ∣ [G : W]`. -/
+/-- If every positive integer divides the index of some open normal subgroup of `G`, then below
+every open normal `U` and for every `m > 0` there is an open normal `V ≤ U` with `m ∣ [U : V]`:
+take `V = U ∩ W` with `m · [G : U] ∣ [G : W]`. -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem exists_openNormalSubgroup_le_dvd_index
     (hG : ∀ m : ℕ, 0 < m → ∃ W : OpenNormalSubgroup G, m ∣ (W : Subgroup G).index)
@@ -383,9 +383,9 @@ theorem isZero_tateProfinite_of_forall_exists_transition_eq_zero (A : Rep k G) {
     ← limit.w (tateProfiniteDiagram A i hi) (homOfLE (inf_le_left : U ⊓ U₀ ≤ U)),
     key _ inf_le_right, zero_comp]
 
-/-- **Negative Tate cohomology vanishes in degrees `≤ -2`** for a profinite group `G` whose open
-normal subgroups have indices divisible by every positive integer, when an open normal subgroup
-`U₀` acts trivially on `A`: below `U ≤ U₀` take `V` with `#(G/U) ∣ [U : V]`
+/-- **Negative Tate cohomology vanishes in degrees `≤ -2`** for a profinite group `G` such that
+every positive integer divides the index of some open normal subgroup, when an open normal
+subgroup `U₀` acts trivially on `A`: below `U ≤ U₀` take `V` with `#(G/U) ∣ [U : V]`
 (`ContinuousCohomology.tateProfiniteTransition_eq_zero_of_dvd`). -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_of_le_neg_two (A : Rep k G) (U₀ : OpenNormalSubgroup G)
@@ -398,8 +398,8 @@ theorem isZero_tateProfinite_of_le_neg_two (A : Rep k G) (U₀ : OpenNormalSubgr
   exact ⟨V, hVU, tateProfiniteTransition_eq_zero_of_dvd A hVU (fun g hg a => hU₀ g (hU hg) a) i hi
     hdvd⟩
 
-/-- **Negative Tate cohomology vanishes in degree `-1`** for a profinite group `G` whose open
-normal subgroups have indices divisible by every positive integer, when an open normal subgroup
+/-- **Negative Tate cohomology vanishes in degree `-1`** for a profinite group `G` such that every
+positive integer divides the index of some open normal subgroup, when an open normal subgroup
 `U₀` acts trivially on `A` and the torsion of `A` is killed by some `c > 0` (for instance `A`
 finite, or torsion-free): below `U ≤ U₀` take `V` with `#(G/U) · c ∣ [U : V]`
 (`ContinuousCohomology.tateProfiniteTransition_negOne_eq_zero_of_dvd`). -/
@@ -416,7 +416,7 @@ theorem isZero_tateProfinite_negOne (A : Rep k G) (U₀ : OpenNormalSubgroup G)
     (fun g hg a => hU₀ g (hU hg) a) htor hdvd⟩
 
 /-- **The negative-degree Tate cohomology `Ĥⁱ(G, A)` vanishes** (`i < 0`) for a profinite group
-`G` whose open normal subgroups have indices divisible by every positive integer, when an open
+`G` such that every positive integer divides the index of some open normal subgroup, when an open
 normal subgroup acts trivially on `A` and the torsion of `A` is killed by some `c > 0`. -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_of_neg (A : Rep k G) (U₀ : OpenNormalSubgroup G)
@@ -435,9 +435,9 @@ section Integers
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 
 /-- **The negative-degree Tate cohomology `Ĥⁱ(G, ℤ)` vanishes** (trivial action, `i < 0`) for a
-profinite group `G` whose open normal subgroups have indices divisible by every positive integer:
-`ℤ` is torsion-free and fixed by every subgroup (`ContinuousCohomology.isZero_tateProfinite_of_neg`
-with `c = 1`). -/
+profinite group `G` such that every positive integer divides the index of some open normal
+subgroup: `ℤ` is torsion-free and fixed by every subgroup
+(`ContinuousCohomology.isZero_tateProfinite_of_neg` with `c = 1`). -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_trivial_of_neg
     (hG : ∀ m : ℕ, 0 < m → ∃ W : OpenNormalSubgroup G, m ∣ (W : Subgroup G).index)
@@ -459,8 +459,9 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 
 local notation "G_K" => Gal(SeparableClosure K/K)
 
-/-- `G_K` has open normal subgroups of index divisible by any given `m > 0`: the fixing subgroup
-of the unramified extension of degree `m` (`LocalField.unramifiedOfDegree`) has index `m`. -/
+/-- `G_K` satisfies the index condition: every `m > 0` divides the index of some open normal
+subgroup, namely the fixing subgroup of the unramified extension of degree `m`
+(`LocalField.unramifiedOfDegree`, Galois over `K`), which has index `m`. -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem exists_openNormalSubgroup_dvd_index (m : ℕ) (hm : 0 < m) :
     ∃ W : OpenNormalSubgroup G_K, m ∣ (W : Subgroup G_K).index := by
@@ -474,7 +475,7 @@ theorem exists_openNormalSubgroup_dvd_index (m : ℕ) (hm : 0 < m) :
 nonarchimedean local field and `i < 0`, `Ĥⁱ(G_K, ℤ) = 0` (trivial action). -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_trivial_of_neg {i : ℤ} (hi : i < 0) :
-    Limits.IsZero (tateProfinite (Rep.trivial ℤ G_K ℤ) i) :=
+    IsZero (tateProfinite (Rep.trivial ℤ G_K ℤ) i) :=
   ContinuousCohomology.isZero_tateProfinite_trivial_of_neg
     (exists_openNormalSubgroup_dvd_index K) hi
 
@@ -484,7 +485,7 @@ subgroup acts trivially on `A` (`ContinuousCohomology.exists_openNormal_fixed`) 
 `A`. -/
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_of_neg_of_finite (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A)
-    {i : ℤ} (hi : i < 0) : Limits.IsZero (tateProfinite A i) := by
+    {i : ℤ} (hi : i < 0) : IsZero (tateProfinite A i) := by
   obtain ⟨U₀, hU₀⟩ := exists_openNormal_fixed A hA
   exact isZero_tateProfinite_of_neg A U₀ (fun g hg a => hU₀ a ⟨g, hg⟩) Nat.card_pos
     (fun a _ _ _ => card_nsmul_eq_zero') (exists_openNormalSubgroup_dvd_index K) hi
@@ -496,7 +497,7 @@ discrete, and `i < 0`, `Ĥⁱ(G_K, A) = 0`. By local Tate–Nakayama duality thi
 -- blueprint: thm:tate-negative-degrees-vanish
 theorem isZero_tateProfinite_of_neg_of_free (A : Rep ℤ G_K) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : IsDiscrete A) {i : ℤ} (hi : i < 0) :
-    Limits.IsZero (tateProfinite A i) := by
+    IsZero (tateProfinite A i) := by
   obtain ⟨U₀, hU₀⟩ := exists_openNormal_fixed A hA
   refine isZero_tateProfinite_of_neg A U₀ (fun g hg a => hU₀ a ⟨g, hg⟩) one_pos
     (fun a m hm h => ?_) (exists_openNormalSubgroup_dvd_index K) hi
