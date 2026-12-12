@@ -131,8 +131,9 @@ notes: |
   of the directly used `normFiltration_scaling` / `exists_openNormal_fixed`, kept (repo convention).
   The scaffold's `Foundations.Layers` import was replaced by `FieldTheory.Galois.Infinite` (nothing
   from Layers is used; the module's build closure drops from 10662 to 7856 jobs).
-  \uses audit (plain probe importing the root, the lcft-94 walk): project constants of the node's
-  declarations are unramifiedOfDegree + finiteDimensional_unramifiedOfDegree (def:unramified-of-degree,
+  \uses audit (plain probe importing the root, the lcft-94 walk; it sees project constants only, so
+  it missed the edge to def:brauer-group carried by the upstream ContinuousCohomology.tateProfinite,
+  fixed in revision 1 below): project constants of the node's declarations are unramifiedOfDegree + finiteDimensional_unramifiedOfDegree (def:unramified-of-degree,
   reachable through thm:unramified-of-degree), finrank_unramifiedOfDegree (thm:unramified-of-degree,
   direct), exists_openNormalSubgroup_coe_eq (thm:open-subgroup-fixed-field, direct) and the instance
   isGalois_unramifiedOfDegree (thm:gal-max-unramified: ADDED as a direct proof edge, as
@@ -145,7 +146,8 @@ notes: |
   declarations; statement text adds the canonical inverse and naturality; proof rewritten to the
   Lean route; proof \uses += thm:gal-max-unramified. The statement \uses{def:units-rep} (pt-00's
   edge) is not a Lean dependency of any of the six declarations; left for the operator (like the
-  stale edges of def:local-tate-pairing, §V.2). Chapter intro: the "Nodes carrying \leanok"
+  stale edges of def:local-tate-pairing, §V.2). [Superseded by revision 1: the statement edge is
+  now \uses{def:brauer-group}.] Chapter intro: the "Nodes carrying \leanok"
   paragraph is edited by pt-21 and pt-23 (in flight), so instead of touching it a separate
   paragraph right after it says that the degree-0 pin is proved (merges cleanly with both; fold it
   into the enumeration when the paragraph is reconciled).
@@ -172,3 +174,77 @@ notes: |
   4469375 (pre-existing). vs pt-21 (59bcea0): TechDebt.md and SUMMARY.md (pre-existing) plus
   scripts/.sorry-baseline (both lower it; reconcile to the census after both, 3); content.tex
   auto-merges.
+
+  ## pt-30 revision 1 (review of fb4f52c: one blueprint edge, two nits; no Lean statement change)
+
+  Base: this branch at bf679fd (the reviewer's ledger commit, kept; TechDebt.md not edited).
+  Commits: eb9cbb7 (the edge, the docstring title, the merged rw) and this one (these notes).
+
+  REQUIRED 1 (done). thm:tate-profinite-zero-invariants: the statement edge \uses{def:units-rep}
+  is now \uses{def:brauer-group} (replaced, as recommended). The types of tateProfiniteZeroIso,
+  _inv_apply and _hom_naturality mention ContinuousCohomology.tateProfinite, which is anchored at
+  def:brauer-group. def:units-rep does not reach def:brauer-group (the edge runs
+  def:brauer-group -> def:units-rep), so replacing it loses nothing.
+
+  DEEP WALK (TechDebt §V.3 recipe, /tmp only). scripts/blueprint_uses_walk.py was copied to /tmp,
+  its ROOT pinned to this worktree, and the probe's `kenv.constants.map₁.toList` loop replaced by a
+  loop over `env.header.moduleData[idx]!.constNames` for the root-prefixed modules (`kenv.find?`
+  per name). Run with --dump on eb9cbb7 (built), then --from-dump --deep:
+  - Blueprint: 161 nodes, 155 with \lean{}, 504 \lean{} names; acyclic; 0 undefined labels.
+    The probe saw 1108 project constants, equal to the axiom sweep's count.
+  - Default walk: 8 unreachable pairs, 1 real (the seed pair thm:h1-units-layer-vanish ->
+    thm:layer-h1-zero) and 7 aux-cache artifacts. None is from this node.
+  - Deep walk: 13 pairs, 3 real and 10 aux-cache artifacts. The 3 real ones are seed pairs:
+    def:whole-group-layer-iso-one -> def:layer-cohomology, thm:h1-units-layer-vanish ->
+    def:layer-cohomology and thm:h1-units-layer-vanish -> thm:layer-h1-zero. NO pair from
+    thm:tate-profinite-zero-invariants remains.
+  - Control: the same dump classified with --content against HEAD~1's content.tex (before the
+    fix) gives 14 pairs, 4 real. The 4th real one is thm:tate-profinite-zero-invariants ->
+    def:brauer-group, carried by the types of tateProfiniteZeroIso (and its eq_1, congr_simp,
+    _proof_2 and _proof_3), _inv_apply and _hom_naturality. So the fix takes the deep walk from
+    4 real pairs to 3, as the review measured.
+  - The node's upstream anchors (read from the dump): ContinuousCohomology.tateProfinite
+    (def:brauer-group, now direct); krullTopology (def:galois-group, reachable through the new
+    statement edge via def:units-rep); IsNonarchimedeanLocalField (def:local-field, reachable
+    through the proof edges thm:unramified-of-degree and thm:gal-max-unramified, not through the
+    statement edge; the walk's closure is over statement + proof \uses, so it is not a pair).
+  - Project hits (--decl), unchanged: thm:unramified-of-degree, thm:open-subgroup-fixed-field and
+    thm:gal-max-unramified are direct (proof \uses); def:unramified-of-degree is reachable-only;
+    the rest are same-node.
+
+  RECOMMENDED 2 (done). The docstring title of tateZeroFromInvariantsToInvLim_bijective is now
+  "The coset map `A^G → lim_V A^G / N_{G/V}(A^V)` is bijective once a norm group vanishes".
+  CFT_clean's map into Ĥ⁰ itself is tateZeroFromInvariants. The body is reflowed so it no longer
+  restates the map.
+  RECOMMENDED 3 (done). In tateProfiniteZeroIso_hom_naturality, the two consecutive rw (the
+  tateProfiniteZeroIso_inv_apply chain and AddEquiv.eq_symm_apply) are now one rw.
+  RECOMMENDED 4: these notes.
+
+  CHECKS on eb9cbb7:
+  - lake build: green, 10739 jobs. DegreeZero rebuilt with no warning. There are 4 own-module
+    `declaration uses sorry` notices, equal to the census.
+  - python3 dashboard/generate.py: SUMMARY.md unchanged (census 4, strict 0, soft 10, 33 modules);
+    baseline 4.
+  - #lint (14 default linters), then #lint only simpNF unusedArguments docBlame
+    unusedHavesSuffices checkType synTaut explicitVarsOfIff: 0 errors in 8 declarations (plus 16
+    generated). Lines are <= 100 characters.
+  - Seam oracle, re-run with the first session's drivers (CFT_clean seamprobe template) on the new
+    build: the 6 theorems are OK plain; the 6 plus the def value are OK @id-wrapped; all 13 proof
+    fields are OK.
+  - Blueprint PDF (/tmp copy, latexmk): 40 pages, 0 undefined references. Its 11 font/hyperref
+    warnings are the base's.
+  - GATE (bash scripts/local-cft-gate.sh, under nohup): LOCAL-CFT GATE PASS. Build green (10739
+    jobs). Census 4 <= baseline 4. Dashboard fresh, census agrees (4). Aggregator OK. AXIOM SWEEP
+    PASS: 1108 project declarations, 4 use sorryAx. Anchoring OK. Naming OK. 6 own-module notices
+    (2 Foundations/Basic deprecations, 4 `declaration uses sorry`).
+
+  MERGE FORECAST (git merge-tree, read-only, at eb9cbb7):
+  - vs poitou-tate b369806 (pt-23 has landed since the review's base 62e6246): only TechDebt.md
+    conflicts, in 7 hunks, all in Part V (this task's ledger commit bf679fd vs pt-23's b369806).
+    content.tex, dashboard/SUMMARY.md and scripts/.sorry-baseline auto-merge. The merged
+    content.tex keeps \uses{def:brauer-group}; its graph has 168 nodes, is acyclic and has 0
+    undefined labels. On a /tmp extract of the merged tree, generate.py reproduces the auto-merged
+    SUMMARY.md byte for byte (census 4, 34 modules), and the baseline is 4.
+  - vs pt-21 (59bcea0): TechDebt.md and SUMMARY.md conflict (pre-existing), and so does
+    scripts/.sorry-baseline, since both lower it to 4. With both merged the census is 3.
+    content.tex auto-merges.
