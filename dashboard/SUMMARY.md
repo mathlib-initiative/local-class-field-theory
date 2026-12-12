@@ -59,4 +59,4 @@ A `respectTransparency` flag is **removable** debt by default. It becomes **just
 | LocalClassFieldTheory.TateDuality.Pairing | 1 | 0 | 0 | 0 | 0 | 0 |
 | LocalClassFieldTheory.Unramified.Basic | 0 | 0 | 0 | 0 | 0 | 1 |
 
-_Scanned 33 module(s)._
+_Scanned 34 module(s)._

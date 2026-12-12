@@ -2654,20 +2654,33 @@ The track is built over the abelian category of discrete $\GK$-modules
 \texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
 (Remark~\ref{rem:pt-stage6-bridge}).
 
-Nodes carrying \texttt{\textbackslash leanok} are realised and proved: in
-\texttt{LocalClassFieldTheory/Cyclotomic/}, all of Stage 1, including the degree-2 anchor
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
+\texttt{LocalClassFieldTheory/Cyclotomic/}: all of Stage 1, including the degree-2 anchor
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
-(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}); in
-\texttt{LocalClassFieldTheory/TateDuality/Finiteness.lean}, the degree pieces
+(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
+\texttt{LocalClassFieldTheory/TateDuality/}: the inputs of Theorem~\ref{thm:cd-two} landed so far
+(Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:tate-profinite-devissage}: the
+negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
+$\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the degree pieces
 Theorems~\ref{thm:tate-profinite-zero-finite}, \ref{thm:tate-profinite-negative-vanish}
-and~\ref{thm:tate-profinite-one-finite} of the Stage 2 finiteness theorem. That module holds five
-nodes: the finiteness theorem itself (Theorem~\ref{thm:finite-cohomology-finite}) has its proof,
-by cases on the degree, \texttt{\textbackslash leanok}, and waits on the open degree-2 piece
-(Theorem~\ref{thm:tate-profinite-two-finite}) and on Theorem~\ref{thm:cd-two}. The other Stage 2/3
-nodes are realised as sorried scaffold, one module of \texttt{LocalClassFieldTheory/TateDuality/}
-per node, which the per-node proof tasks fill; the Cartier dual (Definition~\ref{def:cartier-dual})
-and the local Tate pairing (Definition~\ref{def:local-tate-pairing}) are real definitions, and
-only their statements are sorried. Stages 4--6 are prose stubs
+and~\ref{thm:tate-profinite-one-finite} of the finiteness theorem. Two theorems carry
+\texttt{\textbackslash leanok} on their proofs only: Theorem~\ref{thm:cd-two}, whose proof, the
+d\'evissage from Theorem~\ref{thm:cd-two-prime}, is formalised, and whose statement waits on
+Theorem~\ref{thm:cd-two-prime}; and Theorem~\ref{thm:finite-cohomology-finite}, whose proof, by
+cases on the degree, is formalised, and whose statement waits on the open degree-$2$ piece
+Theorem~\ref{thm:tate-profinite-two-finite} and on Theorem~\ref{thm:cd-two}. The remaining Stage 2/3
+nodes are realised as sorried scaffold in the modules of
+\texttt{LocalClassFieldTheory/TateDuality/}, which the per-node proof tasks fill. There is one
+module per node, with three exceptions: \texttt{CohomologicalDimension.lean} holds
+Theorems~\ref{thm:cd-two} and~\ref{thm:cd-two-prime} together with the four proved input nodes
+Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
+\texttt{NegativeDegrees.lean} holds the two proved nodes
+Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}, and
+\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite} with its four degree
+pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}. The
+Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
+(Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
+sorried. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
 
@@ -2997,14 +3010,204 @@ Theorem~\ref{thm:h2-coh-mu-iso} over
 $K'$).
 \end{proof}
 
+\begin{theorem}[Deflation transitions vanish eventually in negative degrees]
+\label{thm:deflation-transition-vanish}
+\lean{groupHomology.chainsMap_add, groupHomology.map_add, groupHomology.map_nsmul,
+  TateCohomology.natCard_smul_tateCohomology,
+  TateCohomology.card_smul_mem_coinvariantsKer_of_norm_eq_zero,
+  ContinuousCohomology.coinvariantsToInvariantsOfTrivial,
+  ContinuousCohomology.coinvariantsToInvariantsOfTrivial_hom_apply_mk,
+  ContinuousCohomology.coeffNorm_eq_natCard_smul,
+  ContinuousCohomology.exists_tateProfiniteTransition_eq_natCard_smul,
+  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_dvd,
+  ContinuousCohomology.tateProfiniteTransition_negOne_eq_zero_of_dvd}
+\leanok
+Let $G$ be a profinite group, $A$ a $G$-module, and $V\le U$ open normal subgroups of $G$ with $U$
+acting trivially on $A$. Consider the deflation transition
+$\hat H^i(G/V,A^V)\to\hat H^i(G/U,A^U)$ of the inverse system defining $\hat H^i(G,A)$, $i<0$.
+\begin{enumerate}
+\item For $i\le-2$ it is $[U:V]$ times a homomorphism; in particular it vanishes when $\#(G/U)$
+  divides $[U:V]$.
+\item For $i=-1$, if the torsion of $A$ is killed by $c$ and $\#(G/U)\cdot c$ divides $[U:V]$, it
+  vanishes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+(1) In degrees $i\le-2$, with $n=-i-1\ge1$, the deflation is coinflation on homology
+$H_n(G/V,A^V)\to H_n(G/U,(A^V)_{U/V})$ followed by the map induced by the coefficient norm
+$N_{U/V}\colon(A^V)_{U/V}\to(A^V)^{U/V}=A^U$, read through the identifications
+$\hat H^i\cong H_n$ and the third-isomorphism transport. As $U/V$ acts trivially on $A^V=A$, the
+norm $N_{U/V}$ is $\#(U/V)=[U:V]$ times the identity of $A$, and group homology is additive in the
+coefficient morphism, so the transition is $[U:V]$ times a homomorphism. Its target
+$\hat H^i(G/U,A^U)$ is killed by $\#(G/U)$.
+
+(2) In degree $-1$ the deflation is induced by $N_{U/V}$ on
+$\hat H^{-1}={}_{N}A/I A$ (norm kernel modulo augmentation). Let $x$ lie in the norm kernel of
+$G/V$. Then $N_{U/V}x=[U:V]\,x$, and as $N_{G/V}=N_{G/U}\circ N_{U/V}$, the element
+$N_{G/U}x$ is $[U:V]$-torsion, hence killed by $c$. For any finite group $\Gamma$ and $w$ with
+$N_\Gamma w=0$ one has $\#\Gamma\cdot w=\sum_{\gamma}(w-\gamma w)\in I_\Gamma A$; applied to
+$\Gamma=G/U$ and $w=c\,x$ it shows that $[U:V]\,x$, a multiple of $\#(G/U)\,c\,x$, lies in the
+augmentation submodule.
+\end{proof}
+
+\begin{theorem}[Negative-degree Tate cohomology of $\GK$]
+\label{thm:tate-negative-degrees-vanish}
+\lean{ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_exists_transition_eq_zero,
+  ContinuousCohomology.isZero_tateProfinite_of_le_neg_two,
+  ContinuousCohomology.isZero_tateProfinite_negOne,
+  ContinuousCohomology.isZero_tateProfinite_of_neg,
+  ContinuousCohomology.isZero_tateProfinite_trivial_of_neg,
+  LocalField.exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg,
+  LocalField.isZero_tateProfinite_of_neg_of_finite, LocalField.isZero_tateProfinite_of_neg_of_free}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group such that every positive integer divides the index of some open
+normal subgroup, and let $A$ be a $G$-module on which an open normal subgroup acts trivially. Then
+$\hat H^i(G,A)=0$ for $i\le-2$, and also for $i=-1$ if the torsion of $A$ is killed by some
+$c>0$. For $K$ a nonarchimedean local field, $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
+all $i<0$ when $A$ is $\Z$ (trivial action), or finite and discrete, or finitely generated,
+$\Z$-free and discrete.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:deflation-transition-vanish, thm:unramified-of-degree, thm:gal-max-unramified,
+  thm:open-subgroup-fixed-field}
+$\hat H^i(G,A)=\varprojlim_U\hat H^i(G/U,A^U)$ along deflation, so it suffices that every
+projection to a layer vanishes. Let $U_0$ act trivially on $A$. The projection to $U$ factors
+through the layer $U\cap U_0$, and for $U\le U_0$ and any $m>0$ it factors through a layer
+$V=U\cap W$ with $W$ open normal and $m\,\#(G/U)\mid[G:W]$; as $[G:W]$ divides
+$[G:V]=[G:U]\,[U:V]$, $m$ divides $[U:V]$. With $m=\#(G/U)$ (degrees $\le-2$) or
+$m=\#(G/U)\,c$ (degree $-1$) the transition vanishes
+(Theorem~\ref{thm:deflation-transition-vanish}). A finite discrete $A$ is fixed by an open normal
+subgroup and its torsion is killed by $\#A$; $\Z$ and finitely generated $\Z$-free modules are
+torsion-free. For $G=\GK$ and $m\ge1$, the unramified extension $K_m$ has degree $m$
+(Theorem~\ref{thm:unramified-of-degree}) and is Galois over $K$
+(Theorem~\ref{thm:gal-max-unramified}), so its fixing subgroup is open normal of index
+$[K_m:K]=m$ (Theorem~\ref{thm:open-subgroup-fixed-field}).
+\end{proof}
+
+\begin{theorem}[$\hat H^i(\GK,C_K)=0$ for $i\ge3$]
+\label{thm:units-high-degree-vanish}
+\lean{LocalField.isZero_tateProfinite_unitsRep_of_three_le}
+\leanok
+\uses{def:units-rep}
+For $K$ a nonarchimedean local field and $i\ge3$, $\hat H^i(\GK,C_K)=0$, where
+$C_K=(\Ksep)^\times$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:tate-nakayama-duality, thm:tate-negative-degrees-vanish, def:local-formation-module}
+Local Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) at the finitely
+generated $\Z$-free module $\Z$ is an isomorphism
+$\hat H^i(\GK,\Hom(\Z,C_K))\cong\hat H^{2-i}(\GK,\Z)^\vee$. As $2-i<0$, the group
+$\hat H^{2-i}(\GK,\Z)$ vanishes (Theorem~\ref{thm:tate-negative-degrees-vanish}), hence so does its
+Pontryagin dual. Finally $\Hom(\Z,C_K)\cong C_K$.
+\end{proof}
+
+\begin{theorem}[$\Br(K)$ is divisible]
+\label{thm:brauer-divisible}
+\lean{LocalField.surjective_nsmul_tateProfinite_unitsRep_two}
+\leanok
+\uses{def:brauer-group}
+For $K$ a nonarchimedean local field and $n\ne0$, multiplication by $n$ on
+$\Br(K)=\hat H^2(\GK,C_K)$ is surjective.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:brauer-iso}
+The local invariant $\inv_K\colon\Br(K)\cong\QZ$ (Theorem~\ref{thm:brauer-iso}) is an additive
+isomorphism, and $\QZ$ is divisible.
+\end{proof}
+
+\begin{theorem}[$\hat H^i(\GK,\mu_n)=0$ for $i\ge3$]
+\label{thm:roots-of-unity-high-degree-vanish}
+\lean{LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le}
+\leanok
+\uses{def:roots-of-unity-rep}
+For $K$ a nonarchimedean local field, $n$ nonzero in $K$ and $i\ge3$, $\hat H^i(\GK,\mu_n)=0$: the
+$\mu_n$ case of Theorem~\ref{thm:cd-two}.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence, def:n-pow-map, thm:units-rep-discrete, thm:units-high-degree-vanish,
+  thm:brauer-divisible}
+The profinite Tate long exact sequence of the Kummer sequence
+(Definition~\ref{def:kummer-sequence}) contains the exact stretch
+$\hat H^{i-1}(\GK,C_K)\xrightarrow{\,n\,}\hat H^{i-1}(\GK,C_K)\xrightarrow{\,\delta\,}
+\hat H^i(\GK,\mu_n)\to\hat H^i(\GK,C_K)$. Here $\hat H^i(\GK,C_K)=0$
+(Theorem~\ref{thm:units-high-degree-vanish}), and multiplication by $n$ is onto
+$\hat H^{i-1}(\GK,C_K)$: for $i=3$ because $\Br(K)$ is divisible
+(Theorem~\ref{thm:brauer-divisible}), for $i\ge4$ because $\hat H^{i-1}(\GK,C_K)=0$. So $\delta=0$
+and $\hat H^i(\GK,\mu_n)=0$.
+\end{proof}
+
+\begin{theorem}[D\'evissage in positive degrees]
+\label{thm:tate-profinite-devissage}
+\lean{ContinuousCohomology.isZero_tateProfinite_of_shortExact,
+  ContinuousCohomology.isDiscrete_subrepresentation, ContinuousCohomology.isDiscrete_quotient,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_prime}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group and $n\ge1$. For a short exact sequence $0\to A'\to A\to A''\to0$ of
+discrete $G$-modules, if $\hat H^n(G,A')=0$ and $\hat H^n(G,A'')=0$ then $\hat H^n(G,A)=0$.
+Consequently, if $\hat H^n(G,B)=0$ for every finite discrete $G$-module $B$ killed by a prime, then
+$\hat H^n(G,A)=0$ for every finite discrete $G$-module $A$.
+\end{theorem}
+\begin{proof}
+\leanok
+The first statement is exactness of $\hat H^n(G,A')\to\hat H^n(G,A)\to\hat H^n(G,A'')$ in the
+profinite Tate long exact sequence of CFT\_clean (middle exactness in positive degrees, for discrete
+modules). For the second, induct on $\#A$; if $A\ne0$, let $\ell$ be a prime dividing $\#A$. By
+Cauchy's theorem $A$ has an element of order $\ell$, so multiplication by $\ell$ is not injective,
+hence (as $A$ is finite) not surjective: $\ell A$ is a proper $G$-submodule. In the short exact
+sequence $0\to\ell A\to A\to A/\ell A\to0$ of finite discrete $G$-modules (submodules and quotients
+of discrete modules are discrete), $\hat H^n(G,\ell A)=0$ by induction and $\hat H^n(G,A/\ell A)=0$
+as $A/\ell A$ is killed by $\ell$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}(\GK)\le2$ for modules killed by a prime]
+\label{thm:cd-two-prime}
+\lean{LocalField.isZero_tateProfinite_of_three_le_of_prime}
+\uses{def:units-rep}
+For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module killed by a prime $\ell$,
+and $i\ge3$, $\hat H^i(\GK,A)=0$.
+\end{theorem}
+\begin{proof}
+\uses{thm:roots-of-unity-high-degree-vanish, thm:tate-profinite-devissage,
+  thm:open-subgroup-fixed-field}
+Suppose $\ell\ne\mathrm{char}\,K$. Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$
+and on $\mu_\ell$, and let $H$ be the preimage of an $\ell$-Sylow subgroup of $\GK/U$, with fixed
+field $K'$ (Theorem~\ref{thm:open-subgroup-fixed-field}), again a nonarchimedean local field.
+Restriction to $H$ is injective on $\hat H^i(\GK,A)$, since corestriction after restriction is
+multiplication by $[\GK:H]$, prime to $\ell$. As $H/U$ is an $\ell$-group, the fixed points of $H$
+on a nonzero $\mathbb F_\ell[H/U]$-module are nonzero, so $A$ is an iterated extension of copies of
+$\Z/\ell\cong\mu_\ell$ as an $H$-module; and $\hat H^i(H,\mu_\ell)=\hat H^i(G_{K'},\mu_\ell)=0$ for
+$i\ge3$ (Theorem~\ref{thm:roots-of-unity-high-degree-vanish} over $K'$). D\'evissage
+(Theorem~\ref{thm:tate-profinite-devissage}) gives $\hat H^i(H,A)=0$. If
+$\ell=p=\mathrm{char}\,K>0$, the Artin--Schreier sequence
+$0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ and the vanishing of $\hat H^i(G_{K'},\Ksep)$ for
+$i\ge1$ (normal basis theorem) give $\hat H^i(G_{K'},\Z/p)=0$ for $i\ge2$, and the same restriction
+argument applies.
+\end{proof}
+
 \begin{theorem}[Cohomological dimension $\le 2$]
 \label{thm:cd-two}
 \lean{LocalField.isZero_tateProfinite_of_three_le}
-\uses{thm:h2-coh-mu-iso, thm:brauer-iso, def:kummer-sequence}
-For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$: dimension-shifting from the
-degree-2 top (Theorem~\ref{thm:h2-coh-mu-iso}) along the Kummer and Cartier-dual resolutions. The
-prime-to-$p$ part uses the $\mu_n$ top; the $p$-part uses the explicit $\GK$-structure. (Hard node.)
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$. (Hard node: the
+prime-to-$p$ part dimension-shifts from the $\mu_n$ top
+(Theorem~\ref{thm:roots-of-unity-high-degree-vanish}), obtained from the Kummer sequence and the
+degree-2 top $\Br(K)\cong\QZ$; the $p$-part in characteristic $p$ uses the Artin--Schreier
+sequence.)
 \end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-profinite-devissage, thm:cd-two-prime}
+By d\'evissage (Theorem~\ref{thm:tate-profinite-devissage}), it suffices to treat $A$ killed by a
+prime $\ell$, which is Theorem~\ref{thm:cd-two-prime}.
+\end{proof}
 
 %% ----- Stage 3: the pairing for a finite module (assembly; perfectness is Stage 4) --------------
 
