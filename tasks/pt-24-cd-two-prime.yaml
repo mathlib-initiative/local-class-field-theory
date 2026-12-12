@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-24-cd-two-prime
 title: "Stage 2 (HARD): prove cd(G_K) ≤ 2 for modules killed by a prime (LocalField.isZero_tateProfinite_of_three_le_of_prime)"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-23-cd-two
@@ -105,3 +105,106 @@ notes: |
   Part V §V.4, checked against CFT_clean at the pin). The anchoring comment of the residual in
   CohomologicalDimension.lean names this task. On the critical path to Stage 4 perfectness (the
   finite-module duality needs cd ≤ 2), hence priority high.
+
+  ## pt-24 worker session 1 (2026-12-12): node closed, census 5 -> 4
+
+  STATUS: complete. `LocalField.isZero_tateProfinite_of_three_le_of_prime` (thm:cd-two-prime) and
+  with it `LocalField.isZero_tateProfinite_of_three_le` (thm:cd-two, cd(G_K) <= 2) are proved and
+  axiom-clean (`#print axioms`: [propext, Classical.choice, Quot.sound]). Statements and
+  signatures unchanged (`#check @` identical to pt-23's). Census 5 -> 4, baseline 4. No scanned
+  debt added (strict 0; soft unchanged; no set_option / erw / change / linter disable / nolint /
+  maxHeartbeats). The route is the task's: restriction to an open subgroup of index prime to l,
+  dévissage over it, transport to the fixed field K' (mu_l top over K' for l != char K), and
+  Artin–Schreier for l = char K. The census-neutral residual moved twice during the session
+  (thm:cd-two-open, then thm:cd-p-char-p) and was then closed.
+
+  Decomposition, per-sub-lemma status (all PROVED, axiom-clean):
+    thm:cor-res-profinite (new module TateDuality/CorestrictionRestriction):
+      ContinuousCohomology.coeffTrCoeff_eq_corLayerCoeff (for U <= H CFT_clean's abstract layer
+      corestriction absCorLayer is layerCor), layerRes_comp_layerCor (layer cor ∘ res = [G:H]),
+      tateProfiniteRes_comp_tateProfiniteCor (profinite cor ∘ res = [G:H] in degrees >= 1, via the
+      built coprojection lemmas tateProfiniteι_comp_tateProfiniteRes / _CorPos and the finality of
+      {U <= H}), isZero_tateProfinite_of_isZero_res (A killed by n prime to [G:H], Ĥⁱ(H,A)=0 =>
+      Ĥⁱ(G,A)=0; Bezout). This is suggested step 1; no built module had the profinite composite.
+    thm:tate-profinite-devissage-pgroup (CohomologicalDimension): Rep.exists_fixed_ne_zero_of_isPGroup
+      (fixed-point congruence for the l-group G/U), isZero_tateProfinite_of_subsingleton,
+      isZero_tateProfinite_of_isPGroup (dévissage to modules of order l with trivial action).
+    thm:cd-prime-open-reduction (CohomologicalDimension): isZero_tateProfinite_of_forall_isOpen,
+      generic profinite G: U <= U₀ open normal fixing A, H = preimage of an l-Sylow of G/U, then
+      cor ∘ res and the l-group dévissage. Generic so that the open normal subgroup is found in a
+      generic instance context (at G_K, `ZeroDimensionalSpace G_K` times out in a large context).
+    thm:pgroup-fixes-roots-of-unity (CohomologicalDimension):
+      AlgEquiv.apply_eq_self_of_pow_prime_pow_apply_eq_self (sigma^{l^k} fixes zeta, zeta^l = 1 =>
+      sigma fixes zeta; Fermat).
+    thm:open-subgroup-absolute-galois (new module TateDuality/AbsoluteGaloisGroup):
+      AlgEquiv.continuous_of_isOpen_setOf_apply_eq (Krull continuity via stabilisers),
+      SeparableClosure.IntermediateType (type synonym of an intermediate field, see below) with
+      instances, galMulEquivFixingSubgroup, absGalMulEquiv (+ continuity),
+      absGalContinuousMulEquiv : Gal(F_Hˢᵉᵖ/F_H) ≃ₜ* H for H closed (compact -> T2).
+    thm:tate-profinite-transport (new module TateDuality/GroupTransport):
+      ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv (retract of
+      continuous cochains along φ, φ⁻¹; CFT_clean's contCochainsMap and
+      tateProfiniteContCohomologyIso), isDiscrete_res_continuousMulEquiv, resSymmResHom.
+    thm:roots-of-unity-card (CohomologicalDimension): SeparableClosure.natCard_rootsOfUnityRep
+      (#mu_n = n for n nonzero in K), natCard_nsmul_eq_zero_unitsRep,
+      unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall, rootsOfUnityRep_ρ_apply_of_forall.
+      (Natural home: Cyclotomic/RootsOfUnityRep.lean; kept here to avoid a conflict with other
+      tasks editing that file — candidates to move.)
+    thm:cd-p-char-p (new module TateDuality/ArtinSchreier): for K any field of characteristic p,
+      SeparableClosure.isZero_tateProfinite_trivial_of_charP (Ĥⁱ(G_K, B) = 0, i >= 2, B of order p
+      trivial): artinSchreierHom (℘ on Rep.ofAlgebraAut K Kˢᵉᵖ), artinSchreierInclHom,
+      artinSchreier_shortExact, quotientAddHom / bijective_quotientAddHom (layer bridge
+      F_U ≅ (Kˢᵉᵖ)^U), isZero_tateProfinite_ofAlgebraAut (Ĥⁱ(G_K, Kˢᵉᵖ) = 0, i >= 1, from lcft's
+      IsGalois.tateTrivial_ofAlgebraAut on each layer), reusing lcft's Existence/ArtinSchreier
+      lemmas (CharP.exists_castHom_eq_sub_of_pow_sub_eq, separable_X_pow_sub_X_sub_C, map_zmodCastHom).
+    thm:cd-two-trivial (CohomologicalDimension): LocalField.isZero_tateProfinite_trivial_of_ne_zero
+      (B ≅ mu_l via cyclic groups of order l, both trivial; mu_l top), _of_three_le (both cases).
+    thm:cd-two-open (CohomologicalDimension): LocalField.isZero_tateProfinite_trivial_of_isOpen
+      (K' = IntermediateType (fixedField H) with valuativeRelOfFinite /
+      isNonarchimedeanLocalField_of_finite; transport along absGalContinuousMulEquiv).
+    thm:cd-two-prime, thm:cd-two: proved (U₀ = stabiliser of the l-th roots of unity, open).
+
+  Implementation notes for the reviewer:
+  - `SeparableClosure.IntermediateType E` is a type synonym (a `def`, instances by inferInstanceAs).
+    Over the coercion `↥E` of an intermediate field, `Algebra ↥E (SeparableClosure ↥E)` times out
+    (it searches `Algebra (SeparableClosure K) (AlgebraicClosure ↥E)`); over the synonym it is
+    immediate. Its one unfolding sits in `IntermediateType.algebraMap_apply` (`show E from x`).
+  - rfl API lemmas beside new definitions (resident crossings, by design): coe_galMulEquivFixingSubgroup_apply,
+    coe_absGalMulEquiv_apply, coe_absGalContinuousMulEquiv_apply, resSymmResHom_hom_apply,
+    ofAlgebraAut_ρ_apply, artinSchreierAddHom_apply, artinSchreierLinearMap_apply,
+    artinSchreierHom_hom_apply, artinSchreierInclHom_hom_apply, fixedFieldAddHom_apply,
+    coe_quotientAddHom_apply.
+  - Remaining term-level defeq steps cross only Mathlib/CFT_clean definitions: the `rfl` closing
+    `hι` in tateProfiniteRes_comp_tateProfiniteCor (corIndexInclusion obj), `Rep.res (MonoidHom.id _)`
+    in isZero_groupCohomology_quotientToInvariants_ofAlgebraAut, `finiteLayerSystem` objects in
+    isZero_tateProfinite_ofAlgebraAut, the forget₂ form in artinSchreier_shortExact, and
+    `exact AlgEquiv.restrictNormal_commutes` in quotientAddHom (as in lcft's quotientUnitsHom).
+    The seam oracle (seamprobe) was not run this session.
+  - ℤ-linear maps into/out of `Rep.ofAlgebraAut` and of an arbitrary `B : Rep ℤ G` are built from
+    additive maps with `map_intCast_smul` for `map_smul'`: the carriers' module instances are not
+    syntactically `AddCommGroup.toIntModule`, so `AddMonoidHom.toIntLinearMap` does not typecheck.
+    Morphisms into `rootsOfUnityRep` (a kernel) use `ConcreteCategory.ofHom (C := Rep ℤ G_K)`:
+    `Rep.ofHom` would unfold the kernel to `limit.cone`.
+  - Imports added: CFT_clean FiniteLayerCoeffTrace, Cup/RestrictionNaturality,
+    Cup/CorestrictionNaturality, PrimeToPTorsionTateVanish, TatePositiveExact (all built in the
+    shared tree), Mathlib FieldTheory.Galois.Profinite, lcft Existence.ArtinSchreier,
+    UnitsCohomology.Basic, Foundations.Layers. No CFT_clean module was built.
+
+  Blueprint: new nodes thm:cor-res-profinite, thm:tate-profinite-devissage-pgroup,
+  thm:cd-prime-open-reduction, thm:pgroup-fixes-roots-of-unity, thm:open-subgroup-absolute-galois,
+  thm:tate-profinite-transport, thm:roots-of-unity-card, thm:cd-p-char-p, thm:cd-two-trivial,
+  thm:cd-two-open (all \leanok, statement and proof); thm:cd-two-prime and thm:cd-two gain \leanok
+  on their statements; chapter intro updated (cd(G_K) <= 2 proved; one module per node except
+  CohomologicalDimension.lean and NegativeDegrees.lean). Every new Lean declaration is named in a
+  \lean{} list; no undefined \uses/\ref label, no duplicate label. The repaired uses walk and the
+  PDF build were not run this session.
+
+  Checks: `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut in
+  LocalClassFieldTheory.TateDuality` -> 0 errors in 105 declarations. Lines <= 100 columns in
+  the touched modules. Gate: LOCAL-CFT GATE PASS on e9114a1 (1162 decls, 7 sorryAx) and on
+  d4a267b (1284 decls, 9 sorryAx: intermediate residual stages). Final gate on 8118098 (the last
+  code commit; the next commit touches only this file): LOCAL-CFT GATE PASS (build green; census
+  4 <= baseline 4; dashboard fresh, census agrees, 38 modules; aggregator OK; AXIOM SWEEP PASS,
+  1352 project decls, 4 use sorryAx, exactly the 4 remaining holes of CartierDual, Finiteness,
+  DegreeZero, Pairing; anchoring OK; naming OK; 6 own-module notices = 2 pre-existing
+  deprecations + 4 `declaration uses sorry`).
