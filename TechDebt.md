@@ -22000,22 +22000,22 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Synced 2026-12-12 by the reviewer at the pt-23-cd-two review, of `7a66538` (`poitou-tate` =
-`origin/poitou-tate` = `d5740c4`, the merge base, so `poitou-tate...HEAD` is `d5740c4..7a66538`).
-The gate's own `python3 dashboard/generate.py` run, and a second reviewer run, left the committed
-`SUMMARY.md` byte-identical: census 6 in 6 files, strict 0, soft 11 in 5 files, 34 modules scanned
-(33 + the new `TateDuality.NegativeDegrees`). The census did not move, but one hole did: the
-`TateDuality.CohomologicalDimension` sorry is now the anchored residual
-`LocalField.isZero_tateProfinite_of_three_le_of_prime` (new node `thm:cd-two-prime`), and
-`isZero_tateProfinite_of_three_le` is proved from it by dévissage. Every row below re-checked
-against `SUMMARY.md`. The term-level seam row is reviewer-measured (§V.2), not generated. The
-previous sync (of `c60b0b3`, pt-01 revision 1: the same counts, 33 modules) is recorded in its
-§V.5 entry. In flight, not on the branch: pt-20 (`7b003d6`, worktree_000004) moves census 6 → 5
-and soft 11 → 10; its reviewer re-syncs.*
+*Re-synced 2026-12-12 at the merge of `poitou-tate` (`62e6246`: pt-20 and its review's ledger
+commit) into pt-23 for its revision 1, by the pt-23 worker, as both reviews' merge notes ask
+(whoever merges second re-syncs §V.1 from the merged `SUMMARY.md`); the pt-23 revision's reviewer
+re-syncs. `python3 dashboard/generate.py` on the merged tree reproduces the auto-merged
+`SUMMARY.md` byte for byte: census 5 in 5 files (pt-20 closed the `Cyclotomic.CyclotomicCharacter`
+hole; the `TateDuality.CohomologicalDimension` hole is pt-23's anchored residual
+`LocalField.isZero_tateProfinite_of_three_le_of_prime`, node `thm:cd-two-prime`), strict 0, soft
+10 in 5 files, 34 modules scanned (pt-20's 33 + `TateDuality.NegativeDegrees`). Every row below
+re-checked against it. The term-level seam row is reviewer-measured on each side (§V.2), not
+generated. The two syncs this one replaces are recorded in their §V.5 entries: the pt-23
+review's (of `7a66538`: census 6 in 6 files, soft 11, 34 modules) and the pt-20 review's (of
+`a584800`: census 5 in 5 files, soft 10, 33 modules).*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
-| sorries (frontier) | 6 | 6 | Cyclotomic.CyclotomicCharacter 1 · TateDuality.CartierDual 1 · TateDuality.CohomologicalDimension 1 (since pt-23 the residual `isZero_tateProfinite_of_three_le_of_prime`, node `thm:cd-two-prime`) · TateDuality.DegreeZero 1 · TateDuality.Finiteness 1 · TateDuality.Pairing 1 | n/a (all anchored) |
+| sorries (frontier) | 5 | 5 | TateDuality.CartierDual 1 · TateDuality.CohomologicalDimension 1 (since pt-23 the residual `isZero_tateProfinite_of_three_le_of_prime`, node `thm:cd-two-prime`) · TateDuality.DegreeZero 1 · TateDuality.Finiteness 1 · TateDuality.Pairing 1 (Cyclotomic.CyclotomicCharacter's closed by pt-20) | n/a (all anchored) |
 | respectTransparency | 0 | 0 | — | — |
 | maxHeartbeats | 0 | 0 | — | — |
 | maxRecDepth | 0 | 0 | — | — |
@@ -22024,13 +22024,13 @@ and soft 11 → 10; its reviewer re-syncs.*
 | native_decide (**banned**) | 0 | 0 | — | — |
 | seam | 0 | 0 | — (`43e7519`: 1, `Cyclotomic.H2Cyclotomic`, retired by pt-11 revision 1) | — (its key deleted with it) |
 | **total (strict)** | **0** | **0** | — | |
-| change / convert *(soft)* | 11 | 5 | InvariantMap.Order 4 · Cyclotomic.RootsOfUnityRep 3 · Cyclotomic.H2Cyclotomic 2 · Foundations.Layers 1 · Unramified.Basic 1 | all 11 sites under 8 keys (the 5 track sites under 3 keys) |
-| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; 3 resident crossings in definitions' own API lemmas, §V.2) | n/a |
+| change / convert *(soft)* | 10 | 5 | InvariantMap.Order 4 · Cyclotomic.H2Cyclotomic 2 · Cyclotomic.RootsOfUnityRep 2 · Foundations.Layers 1 · Unramified.Basic 1 | all 10 sites under 7 keys (the 4 track sites under 2 keys) |
+| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; 4 resident crossings in definitions' own API lemmas or instances, §V.2) | n/a |
 
-Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 6, strict 0, soft 5, own-module
-linter notices 6 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees` adds
-none). The gate's total of 8 adds the 2 pre-existing `Foundations/Basic` `Ideal.ramificationIdx'`
-deprecations (Part III 2026-12-03 entry). The axiom sweep counts 7 `sorryAx` users: the 6 holes and
+Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 5, strict 0, soft 4, own-module
+linter notices 5 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees` adds
+none). The gate's total of 7 adds the 2 pre-existing `Foundations/Basic` `Ideal.ramificationIdx'`
+deprecations (Part III 2026-12-03 entry). The axiom sweep counts 6 `sorryAx` users: the 5 holes and
 `isZero_tateProfinite_of_three_le`, which is proved from the residual hole (§V.2).
 
 ## V.2 Open debt items (`module::marker::decl`)
@@ -22040,27 +22040,33 @@ deprecations (Part III 2026-12-03 entry). The axiom sweep counts 7 `sorryAx` use
 `43e7519`; the tag was copied from CFT_clean's twin `wholeGroupLayerIso` and was not load-bearing,
 §V.3). Its annotation key went with it. pt-01 (scaffold and revision 1) adds no scanned marker: its
 six modules have no `set_option`, `erw`, `change`/`convert` or reducibility attribute (grep and the
-generator, at `c60b0b3`). Nor does pt-23 (`7a66538`): `TateDuality.NegativeDegrees` and the
+generator, at `c60b0b3`). pt-20 adds none either. Its two files gain no `set_option`, `erw`,
+`change`/`convert`, reducibility attribute or `local instance` (grep and the generator, at
+`a584800`). Nor does pt-23 (`7a66538`): `TateDuality.NegativeDegrees` and the
 rewritten `TateDuality.CohomologicalDimension` have none (grep and the generator; the site↔key
-audit still reads 11 sites under 8 keys, none unannotated, no orphan key).
+audit still reads 11 sites under 8 keys, none unannotated, no orphan key; 10 under 7 on the
+merged tree, pt-20 having retired one site and its key).
 
 **Soft** (all seed `43e7519`; annotated `removable:true`; rows re-taken at `bd8afc3`, unchanged;
-pt-01 and pt-23 touch none of these files, so they were not re-taken at `c60b0b3` or `7a66538`.
-pt-20, in flight at `7b003d6`, re-proves `isDiscrete_rootsOfUnityRep` by the typed-inclusion route
-below and deletes its key; not on the branch yet).
+pt-01 and pt-23 touch none of these files, so they were not re-taken at `c60b0b3` or `7a66538`;
+`surjective_nPowMap`'s row re-taken at `a584800`, unchanged).
 - `…Cyclotomic.H2Cyclotomic::change::wholeGroupLayerIsoOne` (2 sites): verbatim from CFT_clean's
   twin; `hom_inv_id`/`inv_hom_id` restate the `Iso` field goal from the `layerCohH1 A ⊤ V le_top`
   spelling to `groupCohomology (layerCoeff …) 1` so that `rw [← groupCohomology.map_comp]` fires.
   Retires with the definition if the degree-generic twin lands upstream.
-- `…Cyclotomic.RootsOfUnityRep::change::isDiscrete_rootsOfUnityRep` (1): unfolds `rootsOfUnityRep`
-  (row FAIL `[SeparableClosure.rootsOfUnityRep]`, the crossing the `change` marks). Retirement path,
-  open since pt-11 put `rootsOfUnityRepIncl` on the branch: prove it through the typed inclusion and
-  a `Mono`/injectivity lemma stated beside it (that lemma then carries the one unfolding), or through
-  a general "discreteness pulls back along a mono `Rep` map" lemma. Not filed.
 - `…Cyclotomic.RootsOfUnityRep::change::surjective_nPowMap` (2): the `unitsRep` carrier crossing (row
   FAIL `[Rep.ofMulDistribMulAction, Units.mk0, Rep.ofAlgebraAutOnUnits, Function.Injective,
   Representation.IntertwiningMap.id, Function.Surjective]`), the root cause of
-  `Foundations.Layers::convert::isDiscrete_unitsRep` too (§V.4).
+  `Foundations.Layers::convert::isDiscrete_unitsRep` too. **A measured retirement route exists since
+  pt-20** (reviewer scratch, §V.3 and §V.4): pt-20's equation-lemma route drops both `change`s, and
+  the scratch row is FAIL `[Units.mk0, Function.Injective]`, Mathlib constants only. Not filed. The
+  next task that edits `RootsOfUnityRep.lean` can take it (pt-21 is in flight there).
+
+Retired at pt-20 (`7b003d6`): `…Cyclotomic.RootsOfUnityRep::change::isDiscrete_rootsOfUnityRep`
+(1 site, seed). The proof is restated through the typed inclusion and the new
+`rootsOfUnityRepIncl_hom_injective`, the path this list recorded. Its row went from FAIL
+`[SeparableClosure.rootsOfUnityRep]` to OK, both plain and `@id`-wrapped (worker-measured,
+reviewer-reproduced at `a584800`). The worker deleted its annotation key (§V.3).
 
 **Unscanned: term-level seams on our own definitions** (no marker; the dashboard cannot count them).
 None open. pt-23's 29 new or changed Prop-typed declarations (both modules) row with no
@@ -22071,8 +22077,9 @@ lcft-defined constant (CFT_clean `seamprobe.render`, minimised, default-ok; revi
 `Representation.quotient`, `Representation.ofQuotient`, `Finsupp.lmapDomain`, `Circle`,
 `LinearMap.range`, `Submodule.copy` and the like). The definition
 `ContinuousCohomology.coinvariantsToInvariantsOfTrivial` rows OK under the `@id` wrapper (§V.3).
-Three crossings are recorded as *resident*: each sits in a definition's own API lemma, which is
-where the relocation bar (Part II, *Removal vs relocation*) puts a definition's unfolding.
+Four crossings are recorded as *resident* (three before the merge on each side): each sits in a
+definition's own API lemma or instance, which is where the relocation bar (Part II, *Removal vs
+relocation*) puts a definition's unfolding.
 - `ContinuousCohomology.coinvariantsToInvariantsOfTrivial_hom_apply_mk` (`TateDuality.NegativeDegrees`,
   pt-23; `@[simp]`, `rfl`): plain row OK, `@id`-wrapped row FAIL
   `[…, Representation.Coinvariants.lift, ContinuousCohomology.coinvariantsToInvariantsOfTrivial, …]`
@@ -22093,6 +22100,19 @@ where the relocation bar (Part II, *Removal vs relocation*) puts a definition's 
   lemma's row measures*). Honest by reading: a named lemma beside the definition that states the
   definition's own unfolding, and the stored `kummerSequence` names it (`getUsedConstants` at
   `bd8afc3`: `rootsOfUnityRepIncl_comp_nPowMap`, no `kernel.condition`).
+- `SeparableClosure.mono_rootsOfUnityRepIncl := inferInstanceAs (Mono (kernel.ι (nPowMap K n)))`
+  (pt-20, `Cyclotomic.RootsOfUnityRep`). The instance compiles to a theorem whose value is the
+  private `mono_rootsOfUnityRepIncl._proof_1`, with type `Mono (rootsOfUnityRepIncl K n)` and value
+  `equalizer.ι_mono`. That aux rows OK plain and FAIL `[SeparableClosure.rootsOfUnityRep,
+  SeparableClosure.rootsOfUnityRepIncl]` under the `@id` wrapper (minimised, default-ok;
+  worker-measured, reviewer-reproduced at `a584800`). The control `rootsOfUnityRepIncl_comp_nPowMap`
+  gives the same wrapped row. This is by design: "a kernel inclusion is mono" has to unfold the
+  inclusion once, and the instance beside the definitions is where it does so. Its consumers
+  (`rootsOfUnityRepIncl_hom_injective`, `isDiscrete_rootsOfUnityRep`,
+  `cyclotomicCharacter_rootsOfUnityRep`) row OK both ways. `kummerSequence_shortExact` still passes
+  `inferInstanceAs (Mono (kernel.ι (nPowMap K n)))` as its mono argument, where `inferInstance`
+  would now find the instance. That is cosmetic, since its row is fixed by `kernelSequence_exact`,
+  and not requested.
 
 Retired at pt-11 revision 1: the 4-constant FAIL rows of the two any-field lemmas
 (`tateProfiniteMap_rootsOfUnityRepIncl_two_injective`, and `mem_range_…_two_iff`, now
@@ -22182,14 +22202,29 @@ reviewer walk = the script's default, deep walk = `--deep`).
     home of the `dualityPairing` family used directly; keep.
   - `TateDuality.DegreeZero`: `Foundations.Layers` and `…TateProfiniteZeroInvLim` (the second backs
     pt-30's route); re-check when pt-30 lands.
-  - `Cyclotomic.CyclotomicCharacter`: its `open CategoryTheory CategoryTheory.Limits` is unused by
-    the statement (the file compiles without it); pt-20's proof will likely want it (`kernel.ι`),
-    so re-check when pt-20 lands.
+  - `Cyclotomic.CyclotomicCharacter`: resolved at pt-20. Its unused `open CategoryTheory
+    CategoryTheory.Limits` is removed: the proof goes through the typed inclusion's API, not
+    `kernel.ι`. Its three imports were re-measured at `a584800` (scratch copies, `1 = 2` control).
+    `Cyclotomic.RootsOfUnityRep` and `…Cyclotomic.CyclotomicCharacter` are needed;
+    `…RootsOfUnity.AlgebraicallyClosed` is deletable but kept (next bullet).
   - Deletable but home of a directly used declaration (reachable transitively; keep):
     `TateDuality.CartierDual` → `…Duality.HomRep`; `TateDuality.Finiteness` →
     `…ContCohomology.Tate`; `Cyclotomic.CyclotomicCharacter` →
     `Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed` (the instance
     `SeparableClosure.hasEnoughRootsOfUnity` its statement needs).
+- Watch, Mathlib-bump fragility (pt-20): `SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero`
+  rewrites with the equation lemmas of Mathlib's `Rep.ofAlgebraAutOnUnits` (a `@[simp] def`) and
+  `Rep.ofMulDistribMulAction` (a plain `def`), so it depends on their bodies. If a bump changes
+  either body, the `rw` is the line that breaks; the fallback is `Rep.toAdditive`, Mathlib's carrier
+  equivalence for `ofMulDistribMulAction`. Side effect, not debt: the `rw` realises
+  `Rep.ofMulDistribMulAction.eq_1` and `SeparableClosure.unitsRep.eq_1` in the module's environment.
+  The axiom sweep counts both (1086 + 7 = 1093 declarations at `a584800`), and both are clean.
+- Watch, blueprint prose (pt-20): the node `thm:cyclotomic-character-roots-of-unity-rep` no longer
+  calls `χ` "a continuous homomorphism". It says `χ` is continuous (it factors through
+  `Gal(K(μ_n)/K)`) but that continuity is not formalised. This is a fix for honesty: Mathlib's
+  `modularCyclotomicCharacter` is a `MonoidHom` on `L ≃+* L` with no topology, and the Lean
+  statement never claimed continuity. If Stage 6's `TopRep` model of `μ_n` needs a continuous `χ`,
+  it is a new node there.
 - Watch, blueprint edges (operator's call): the statement `\uses` of `def:local-tate-pairing` still
   lists `thm:finite-cohomology-finite` and `thm:tate-profinite-zero-invariants` (pt-00's DAG). Since
   revision 1 neither is a Lean dependency of the node's five declarations (only the finiteness
@@ -22383,6 +22418,51 @@ reviewer walk = the script's default, deep walk = `--deep`).
   subgroup, `G` included, for it, which makes the theorem vacuous. The reviewer checks the Lean
   statement against the node text, and an ambiguity that only a charitable reading resolves is a
   faithfulness defect of the node.
+- **Expose the `unitsRep` carrier with equation lemmas, not with `change` (pt-20; worker-found,
+  reviewer-measured, and it generalises).** Recipe: `revert` every hypothesis whose type mentions
+  the carrier, then `rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]`, then `intro`
+  them again. The carrier becomes that of `Rep.of (Representation.ofMulDistribMulAction G_K
+  (Kˢᵉᵖ)ˣ)`, which is reducibly `Additive (Kˢᵉᵖ)ˣ`. `Additive.ofMul`/`toMul`, `Rep.of_ρ` and
+  `Representation.ofMulDistribMulAction_apply_apply` then apply with no defeq crossing, because
+  the rewrite is propositional (through the equation lemmas).
+  - Name the `Additive` argument: `Additive.ofMul (α := (Kˢᵉᵖ)ˣ) u` and
+    `Additive.toMul (α := …) x`. Otherwise elaboration unifies `Additive ?α` with the carrier by
+    unfolding `Additive` and sets `?α` to the carrier itself. A later `rw` then fails with "not
+    type-correct under the `implicit` transparency level".
+  - The third rewrite and the `revert` are the steps lcft-u11 lacked: its note says `rw` "finds no
+    occurrence, also after `rw [unitsRep, Rep.ofAlgebraAutOnUnits]` before `intro a`"
+    (annotation of `Foundations.Layers::convert::isDiscrete_unitsRep`).
+  - Rows: `unitsRep_ρ_apply_of_nsmul_eq_zero` is OK plain and wrapped.
+  - Reviewer scratch, not committed: the same route gives a `change`-free `surjective_nPowMap` (row
+    FAIL `[Units.mk0, Function.Injective]`, Mathlib only; the carrier part of the 6-constant row is
+    gone) and a `convert`-free `isDiscrete_unitsRep` (row OK plain and wrapped; it was the
+    14-constant FAIL).
+  - So the carrier-typed `unitsRep K ≃+ Additive (Kˢᵉᵖ)ˣ` that §V.4 gave as the cure for both is
+    not needed (§V.4).
+- **A typed morphism's API beside the definition retires `change`s downstream (pt-20).**
+  `isDiscrete_rootsOfUnityRep` lost its `change ContinuousCohomology.IsDiscrete (kernel (nPowMap K
+  n))` by being restated through `rootsOfUnityRepIncl` and `rootsOfUnityRepIncl_hom_injective`. The
+  injectivity lemma comes from the new instance `mono_rootsOfUnityRepIncl := inferInstanceAs (Mono
+  (kernel.ι _))` by `Rep.mono_iff_injective`, so no crossing is left in the consumer. Its row went from
+  FAIL `[rootsOfUnityRep]` to OK. The one unfolding moved into the instance, a resident crossing
+  (§V.2), which is the move the relocation bar asks for. Next time a proof needs a property of a
+  universal construction (`kernel`, `cokernel`, `equalizer`), first add the instance or lemma beside
+  the typed morphism, then state the proof through it.
+- **Use `h.eq_iff.1`, not `apply h`, for `h : Function.Injective f` (pt-20; worker-measured).**
+  `apply h` has to unfold `Function.Injective` to a Π type: the row FAILs `[Function.Injective]` with
+  head `NOT-A-PI`. `refine h.eq_iff.1 ?_` typechecks with no unfolding. The `Function.Injective` left in
+  `surjective_nPowMap`'s row is the same pattern (`apply (algebraMap K _).injective`).
+- **`Rep.comp_apply` produces `ConcreteCategory.hom`, on which `rw [Rep.zero_hom]` finds no key
+  (pt-20).** To read `f ≫ g = 0` on elements, rewrite with
+  `← Representation.IntertwiningMap.comp_apply` and `← Rep.hom_comp`, then the zero lemma, then
+  `Representation.IntertwiningMap.coe_zero` and `Pi.zero_apply`. This is how
+  `nsmul_rootsOfUnityRepIncl_hom_apply` is proved.
+- **Measure an instance by its private aux (pt-20).** `instance … := inferInstanceAs …` (Prop-valued)
+  compiles to a theorem whose value is a private `…._proof_1`. The seam driver skips that aux
+  (`internalName`), and the instance's own row only sees the call. List the aux by its full name in
+  the `@id`-wrapped run, built with `Name.mkNum `_private.<Module> 0 ++ `<decl>._proof_1` (a `.0.`
+  literal does not parse). Take its declaration list from
+  `env.header.moduleData[idx].constNames`.
 
 ## V.4 Where the difficulty lies
 
@@ -22391,11 +22471,28 @@ reviewer walk = the script's default, deep walk = `--deep`).
   rootsOfUnityRepIncl]`, because that unfolding *is* the statement "μ_n is the kernel of
   `nPowMap`". Only the Mathlib `kernelSequence` in the row could go (§V.2).
 - *`surjective_nPowMap`'s carrier crossing (soft, seed) and `Foundations.Layers::convert::isDiscrete_unitsRep`:*
-  the carrier of Mathlib's `Rep.ofAlgebraAutOnUnits` / `Rep.ofMulDistribMulAction` (semireducible)
-  is not reducibly `Additive Sˣ`, so every route from `a : unitsRep K` to a unit crosses it. The cure
-  is a carrier-typed `unitsRep K ≃+ Additive (Kˢᵉᵖ)ˣ` with its `ρ` lemma (what Mathlib's
-  `Rep.toAdditive` is for `ofMulDistribMulAction`), used file-wide — one change retires both keys;
-  not filed (annotation `needs` of `isDiscrete_unitsRep`).
+  **no longer a difficulty (pt-20 review).** The carrier of Mathlib's `Rep.ofAlgebraAutOnUnits` /
+  `Rep.ofMulDistribMulAction` (semireducible) is not reducibly `Additive Sˣ`. But a `rw` with the
+  equation lemmas of all three definitions (`unitsRep`, `Rep.ofAlgebraAutOnUnits`,
+  `Rep.ofMulDistribMulAction`), after `revert`ing every hypothesis whose type mentions the carrier,
+  leaves the carrier of `Rep.of (Representation.ofMulDistribMulAction …)`, and that one is
+  reducibly `Additive Sˣ` (§V.3). pt-20's `unitsRep_ρ_apply_of_nsmul_eq_zero` is proved this way
+  (row OK). Reviewer scratch versions, not committed:
+  - `surjective_nPowMap` with no `change`: row FAIL `[Units.mk0, Function.Injective]`, Mathlib
+    only; the carrier part is gone. It starts `intro b; simp only [nPowMap_hom_apply]; revert b`
+    followed by the three rewrites, names `(α := (SeparableClosure K)ˣ)` on
+    `Additive.toMul`/`ofMul`, and otherwise keeps the seed proof.
+  - `isDiscrete_unitsRep` with no `convert`: row OK plain and wrapped, where it was the 14-constant
+    FAIL. After the rewrites it runs `intro a`, takes `obtain ⟨u, rfl⟩` through `Additive.ofMul`,
+    proves the set equality with `MulAction.stabilizer G_K (u : Kˢᵉᵖ)` (`Rep.of_ρ`,
+    `Representation.ofMulDistribMulAction_apply_apply`, `Additive.ofMul.injective.eq_iff`,
+    `← Units.val_inj`, `AlgEquiv.smul_units_def`, `Units.coe_map`), then
+    `exact stabilizer_isOpen_of_isIntegral _`.
+
+  So the carrier-typed `unitsRep K ≃+ Additive (Kˢᵉᵖ)ˣ` this note used to give as the cure is not
+  needed. What remains is execution, not an obstruction. Not filed. `surjective_nPowMap` goes to
+  the next task that edits `RootsOfUnityRep.lean`. `isDiscrete_unitsRep` is in
+  `Foundations/Layers.lean`, main's side of the ledger, and its annotation now points here.
 - *pt-01's Cartier statement seam:* retired at revision 1, with no obstruction. It waited only for
   pt-11's typed inclusion `rootsOfUnityRepIncl` to reach `poitou-tate`; a second copy in pt-01
   would have conflicted with pt-11 in `RootsOfUnityRep.lean` (§V.2).
@@ -23109,3 +23206,176 @@ walk lesson rewritten with the repair), and this entry appended. Merge surface: 
 will also re-sync §V.1 and append to §V.5 (worktree_000004 has no ledger commit yet, so there is
 nothing to forecast). Whoever merges second keeps both entries in review order and re-syncs §V.1
 from the merged `SUMMARY.md`.
+
+### 2026-12-12 — task pt-20-cyclotomic-character (review of `a584800`; verdict approve)
+
+**Scope.** Worker commits `7b003d6` (proof, new API, retirement, blueprint, dashboard, baseline,
+annotation key) and `a584800` (task notes; status complete). The base is `d5740c4`, which is
+`poitou-tate` and `origin/poitou-tate`. Changes:
+- **The node is proved.** `SeparableClosure.cyclotomicCharacter_rootsOfUnityRep`: `g ∈ G_K` acts on
+  `μ_n = rootsOfUnityRep K n` as multiplication by `(modularCyclotomicCharacter Kˢᵉᵖ _ g).val`. The
+  statement text is byte-identical to pt-01's scaffold (a diff of the declaration header), and so is
+  the elaborated signature pt-01's notes record.
+- **New helper.** `SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero` (`Cyclotomic.CyclotomicCharacter`):
+  the same formula on the `n`-torsion of `C_K`. It is Mathlib's `modularCyclotomicCharacter.spec`,
+  read on the carrier exposed by the equation-lemma route (§V.3). The main theorem pulls it back
+  along `rootsOfUnityRepIncl`: injective, equivariant (`Rep.hom_comm_apply`) and additive
+  (`map_nsmul`).
+- **New API beside the definitions** (`Cyclotomic.RootsOfUnityRep`, in `def:roots-of-unity-rep`): the
+  instance `mono_rootsOfUnityRepIncl`, `rootsOfUnityRepIncl_hom_injective` and
+  `nsmul_rootsOfUnityRepIncl_hom_apply`.
+- **One soft site retired, opportunistically.** `isDiscrete_rootsOfUnityRep` is re-proved through
+  the new API without its `change`, on the path §V.2 recorded. The worker deleted its annotation key.
+- **Other edits.** `CyclotomicCharacter.lean` drops its unused `open` (the §V.2 watch item) and
+  updates its module docstring.
+- **Blueprint.** The node gets `\leanok` on statement and proof, `\lean` gains the helper and
+  `\uses` gains `def:units-rep`. The node no longer calls `χ` continuous as formalised (§V.2 watch).
+  `def:roots-of-unity-rep` lists the three new declarations, and the chapter intro says Stage 0 is
+  proved.
+- **Census and baseline.** Census 6 → 5; baseline 5.
+
+**Gate** (reviewer re-run on `a584800`, about 16 min in the background): `LOCAL-CFT GATE PASS`.
+- 10,739 jobs green.
+- Census 5 ≤ baseline 5. Dashboard fresh and agreeing: strict 0, soft 10, 33 modules.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 1093 project decls scanned, 5 use sorryAx`. The five are exactly pt-01's
+  remaining holes. 1093 = 1086 + 7: the four new declarations, the instance's aux and the two
+  realised equation lemmas (§V.2 watch).
+- Anchoring OK; naming OK.
+- 7 own-module notices: 5 `declaration uses 'sorry'` and the 2 pre-existing deprecations.
+- The worktree was clean afterwards.
+
+**Independent checks** (scratch files in `/tmp/pt20-review`, `lake env lean` from the worktree;
+nothing written to the worktree).
+- **Signatures** (`#check @`):
+  - The main theorem: `(K : Type) [Field K] (n : ℕ) [NeZero n] [NeZero ↑n] (g : Gal(SeparableClosure
+    K/K)) (ζ : ↑(rootsOfUnityRep K n)) : (rootsOfUnityRep K n).ρ g ζ = (↑(modularCyclotomicCharacter
+    (SeparableClosure K) ⋯ g.toRingEquiv)).val • ζ`, identical to pt-01's record.
+  - The helper: the same binders, then `{x : ↑(unitsRep K)} (hx : n • x = 0)`, concluding
+    `(unitsRep K).ρ g x = (χ g).val • x`.
+  - The three API declarations: `Mono (rootsOfUnityRepIncl K n)`,
+    `Function.Injective ⇑(rootsOfUnityRepIncl K n).hom`, `n • (rootsOfUnityRepIncl K n).hom ζ = 0`.
+  - `isDiscrete_rootsOfUnityRep`'s statement is byte-identical.
+- **Axioms.** `#print axioms` of the six, plus `kummerSequence_shortExact` and `h2CohMuIso`, gives
+  `[propext, Classical.choice, Quot.sound]` for each.
+- **Headline statements, untouched by the diff, re-checked for drift.** `h2CohMuIso` is degree 2,
+  lands in `↥(cyclicTarget n)` and carries the local-field instances. `cartierDual_eq_hom_rootsOfUnity`
+  is still through `rootsOfUnityRepIncl`. `isZero_tateProfinite_of_three_le` has `{i : ℤ} (3 ≤ i)`.
+  `tateProfiniteZeroIso` lands in `(Rep.invariantsFunctor ℤ G_K).obj A`. `localTatePairing` lands in
+  `QModZ`.
+- **Seam oracle** (CFT_clean `seamprobe.render` written to `/tmp`, minimised, default-ok).
+  - OK: the helper, the main theorem, the instance, the injectivity lemma, the `nsmul` lemma,
+    `rootsOfUnityRepIncl_comp_nPowMap` and `isDiscrete_rootsOfUnityRep` (FAIL
+    `[rootsOfUnityRep]` before).
+  - FAIL, unchanged: `kummerSequence_shortExact` (resident, §V.2), `surjective_nPowMap` (the
+    6-constant soft key) and `nPowMap_hom_apply` (`[Representation.IntertwiningMap.id]`, seed,
+    Mathlib only).
+  - `@id`-wrapped, own driver over an explicit name list: the six new or changed public declarations
+    are OK. `mono_rootsOfUnityRepIncl._proof_1` is OK plain and FAILs wrapped with `[rootsOfUnityRep,
+    rootsOfUnityRepIncl]`. The control `rootsOfUnityRepIncl_comp_nPowMap` FAILs wrapped with the same
+    two.
+  - Every row reproduces the worker's.
+  - Reviewer scratch, not committed: a `change`-free `surjective_nPowMap` rows FAIL `[Units.mk0,
+    Function.Injective]` (Mathlib only), and a `convert`-free `isDiscrete_unitsRep` rows OK plain
+    and wrapped (§V.3, §V.4).
+- **Lint.**
+  - `#lint in LocalClassFieldTheory.Cyclotomic` (14 default linters): 0 errors in 26 declarations.
+  - `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut
+    explicitVarsOfIff`: only the pre-existing `explicitVarsOfIff` on pt-11's range lemma.
+  - Lines ≤ 100.
+  - 20 of the 21 qualified names in the two files' docstrings resolve against `import
+    LocalClassFieldTheory`. The exception is the pre-existing `Field.absoluteGaloisGroup` (§V.3).
+    The notes' "every qualified name in the touched docstrings resolves" holds for the touched text,
+    not for the whole module docstring.
+- **Import-deletion oracle** on `CyclotomicCharacter.lean` (scratch copies, `1 = 2` control). The
+  `RootsOfUnityRep` and Mathlib `CyclotomicCharacter` imports are needed. `…AlgebraicallyClosed` is
+  deletable but kept. This reproduces the worker.
+- **Blueprint.**
+  - Anchoring OK (gate).
+  - Uses-walk graph half (§V.3): 161 nodes, 499 `\lean{}` names, 0 undefined labels, 0 duplicate
+    anchors, acyclic.
+  - Hand audit of `\uses`. The node's statements use `rootsOfUnityRep` and `unitsRep`, and its proof
+    uses only `def:roots-of-unity-rep`'s new lemmas besides Mathlib, so `{def:roots-of-unity-rep,
+    def:units-rep}` is complete. `def:roots-of-unity-rep`'s `\uses` is unchanged and still complete.
+  - PDF (`/tmp` copy, `latexmk -pdf print.tex`): 39 pages, 0 errors, 0 undefined references. Its 11
+    warnings match the base's 11.
+- **Site↔key audit** (the generator's regexes, `nearest_decl` and `load_annotations`): 10 sites
+  under 7 keys, none unannotated, no orphan key.
+- **No copying.** The kbuzzard clone (`f11a56b`) has no cyclotomic-character,
+  `modularCyclotomicCharacter`, `rootsOfUnityRep` or `nPowMap` content. Its two uses of
+  `Rep.ofAlgebraAutOnUnits` / `Rep.ofMulDistribMulAction` (Herbrand quotient, valuation sequence)
+  are unrelated. No Lubin–Tate content, no Pontryagin Lean code.
+
+**Judgement.**
+- **Statements faithful.** The node's statement is unchanged. The helper and the three API
+  declarations are exactly the sentences the node texts gain.
+- **Profinite stack.** `Rep ℤ G_K`, `unitsRep` and CFT_clean's `IsDiscrete`; no finite-`G` Tate
+  cohomology.
+- **Proofs genuine.** Mathlib's characterisation is transported along an injective equivariant
+  map, with nothing assumed.
+- **Quality at the bar.** Every new public declaration has a docstring, naming follows Mathlib, and
+  there is no marker, `erw` or `set_option`. The proofs are short `rw` chains.
+- **Debt.** One soft site is retired, and one measured resident crossing is added by design.
+- **Notes.** They reproduce, except for the one docstring-name nit above.
+
+**Approved.**
+
+Recorded, not sent back:
+1. `kummerSequence_shortExact` could now pass `inferInstance` for its mono argument (cosmetic, §V.2).
+2. `surjective_nPowMap`'s measured retirement route is for the next task that edits
+   `RootsOfUnityRep.lean` (§V.2, §V.4).
+3. Name nit: `nsmul_rootsOfUnityRepIncl_hom_apply` could end in `_eq_zero`. It matches the branch's
+   `nsmul_cyclicGen_self`, so it is not requested.
+4. The helper's docstring describes the proof route. When the file is upstreamed, move that part to
+   an implementation-notes comment.
+
+**Debt added:** scanned none; unscanned none (the resident crossing in `mono_rootsOfUnityRepIncl`'s
+aux is the measured, by-design home of the definition's unfolding, not a seam).
+
+**Removed:** soft 1 (`…Cyclotomic.RootsOfUnityRep::change::isDiscrete_rootsOfUnityRep`, row FAIL →
+OK).
+
+**Net delta vs `poitou-tate` (`d5740c4`):** strict 0 → 0, soft 11 → 10, term-level seams on our
+defs 0 → 0 (resident crossings 2 → 3).
+
+**Frontier:** 6 → 5 (`cyclotomicCharacter_rootsOfUnityRep` closed). The five left, with their
+owners: `cartierDual_eq_hom_rootsOfUnity` (pt-21), `finite_tateProfinite_of_finite` (pt-22),
+`isZero_tateProfinite_of_three_le` (pt-23), `tateProfiniteZeroIso` (pt-30) and
+`invG_eq_brauerAddEquiv` (pt-31).
+
+**`annotations.json`:** the worker deleted the retired key (11 sites / 8 keys → 10 / 7). This review
+appends a dated sentence to the notes of two keys and puts the measured route at the head of their
+`needs`:
+- `…Cyclotomic.RootsOfUnityRep::change::surjective_nPowMap`: row re-taken, unchanged; the measured
+  route replaces the `AddEquiv` need.
+- main's `…Foundations.Layers::convert::isDiscrete_unitsRep`: lcft-u11's "every route crosses the
+  carrier" finding is superseded; the `AddEquiv` need is kept as the alternative.
+
+No key was added, removed or re-classified. `SUMMARY.md` is byte-identical after the edit.
+
+*Placement and merge forecast.* The edits stay inside Part V: §V.1 re-synced; §V.2–§V.4 updated in
+place; this entry appended. Measured with `git merge-tree --write-tree` on a scratch commit of this
+ledger (no ref moved):
+- This branch into `poitou-tate` (`d5740c4`) is clean.
+- With pt-23's head (`4469375`, worktree_000003: its first review's ledger commit, verdict
+  `request_changes`) it conflicts in `blueprint/src/content.tex`, the chapter-intro paragraph both
+  workers forecast. It also conflicts in `TechDebt.md`, in six Part V hunks (measured on the final
+  ledger):
+  - two in §V.1: the sync header with the sorries row, and the soft and seam rows with the
+    track-modules paragraph;
+  - two in §V.2: the strict paragraph, and the opening of the unscanned-seams paragraph;
+  - one at the end of §V.3, where both reviews append lessons after the same bullet;
+  - the two §V.5 appends at the end of the file.
+
+  `dashboard/SUMMARY.md` auto-merges but must be regenerated, and `scripts/.sorry-baseline` takes
+  this branch's 5 (pt-23 keeps 6).
+- Resolution for whoever merges second: keep both sides' §V.2–§V.4 items and both sets of §V.3
+  lessons. Order the two §V.5 entries by ledger-commit time. Re-sync §V.1 from the regenerated `SUMMARY.md` of the merged tree
+  (census 5 with both: pt-20 closes one hole, and pt-23 moves its hole into
+  `isZero_tateProfinite_of_three_le_of_prime`).
+- pt-21 (worktree_000005) is in flight, uncommitted, in `RootsOfUnityRep.lean`. It adds
+  `rootsOfUnityRepInclIsKernel`, `kummerSequence_exact` and
+  `exists_rootsOfUnityRepIncl_hom_apply_eq` after `surjective_nPowMap`. A scratch commit of its
+  working-tree file over `d5740c4` (read only; no ref moved) merges cleanly with this branch's head.
+  pt-21 can reuse `rootsOfUnityRepIncl_hom_injective` and the instance for its comparison map, and
+  is the natural taker of `surjective_nPowMap`'s retirement.
