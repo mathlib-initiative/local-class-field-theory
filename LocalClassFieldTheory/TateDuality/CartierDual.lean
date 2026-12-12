@@ -45,6 +45,14 @@ The statement uses the typed inclusion `SeparableClosure.rootsOfUnityRepIncl`, w
 `rootsOfUnityRep K m`, rather than the raw kernel inclusion `kernel.ι (nPowMap K m)`, whose
 source is `kernel (nPowMap K m)`. Ascribing the raw inclusion the source `rootsOfUnityRep K m`
 would make the statement typecheck only by unfolding the plain definition `rootsOfUnityRep`.
+The proof goes through the kernel API stated beside these definitions
+(`SeparableClosure.rootsOfUnityRepInclIsKernel`,
+`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`), so it does not unfold
+`rootsOfUnityRep` or `rootsOfUnityRepIncl` either.
+
+The proof does not use that `A` is finite: for `A` infinite, `Nat.card A = 0` and
+`μ_0 = C_K`, so the statement holds trivially. The hypothesis `[Finite A]` states the case the
+blueprint node is about.
 
 This file formalises the Stage 2 node `def:cartier-dual` of blueprint chapter `chap:poitou-tate`.
 
@@ -59,7 +67,7 @@ Cartier dual, local Tate duality, roots of unity, Galois module
 
 @[expose] public section
 
-open CategoryTheory SeparableClosure
+open CategoryTheory CategoryTheory.Limits SeparableClosure
 
 namespace LocalField
 
@@ -82,13 +90,34 @@ postcomposition with the inclusion `μ_{#A} ↪ C_K` of the `#A`-th roots of uni
 `rootsOfUnityRepIncl K (Nat.card A) : rootsOfUnityRep K (Nat.card A) ⟶ unitsRep K`, the kernel
 inclusion of the `#A`-th power map.
 
-The map is injective because the inclusion is. It is surjective because `#A • a = 0` for every
+The map is injective because the inclusion is, being a kernel inclusion
+(`SeparableClosure.rootsOfUnityRepInclIsKernel`). It is surjective because `#A • a = 0` for every
 `a ∈ A` (Lagrange), so every homomorphism `φ : A → C_K` satisfies `#A • φ(a) = φ(#A • a) = 0`,
-i.e. takes values in the `#A`-torsion `μ_{#A}` of `C_K`. -/
+i.e. takes values in the `#A`-torsion of `C_K`, which is the image of `μ_{#A}`
+(`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`). -/
 -- blueprint: def:cartier-dual
--- SCAFFOLD (pt-01): statement only; the proof is task `pt-21-cartier-dual`.
 theorem cartierDual_eq_hom_rootsOfUnity (A : Rep ℤ G_K) [Finite A] :
     IsIso (Y := cartierDual K A) ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A))) := by
-  sorry
+  -- the inclusion `μ_{#A} ⟶ C_K` is injective, being a kernel inclusion
+  have hmono := mono_of_isLimit_fork (rootsOfUnityRepInclIsKernel K (Nat.card A))
+  rw [KernelFork.ι_ofι] at hmono
+  have hinj : Function.Injective (rootsOfUnityRepIncl K (Nat.card A)).hom :=
+    (Rep.mono_iff_injective _).1 hmono
+  -- so postcomposition with it is injective
+  have : Mono ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A))) :=
+    (Rep.mono_iff_injective _).2 fun φ ψ h =>
+      LinearMap.ext fun a => hinj (LinearMap.congr_fun h a)
+  -- every `φ : A → C_K` takes values in the `#A`-torsion of `C_K`, the image of `μ_{#A}`, and
+  -- factors through `μ_{#A}` as the inverse of `μ_{#A} ≃ range` after the corestriction of `φ`
+  have : Epi ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A))) := by
+    refine (Rep.epi_iff_surjective _).2 fun (φ : A →ₗ[ℤ] unitsRep K) => ?_
+    let i := (rootsOfUnityRepIncl K (Nat.card A)).hom.toLinearMap
+    have hmem (a : A) : φ a ∈ LinearMap.range i :=
+      LinearMap.mem_range.2 <| exists_rootsOfUnityRepIncl_hom_apply_eq K (Nat.card A) <| by
+        rw [← map_nsmul, card_nsmul_eq_zero', map_zero]
+    refine ⟨(LinearEquiv.ofInjective i hinj).symm.toLinearMap ∘ₗ φ.codRestrict _ hmem,
+      LinearMap.ext fun a => ?_⟩
+    exact LinearEquiv.ofInjective_symm_apply (f := i) (h := hinj) ⟨φ a, hmem a⟩
+  exact isIso_of_mono_of_epi _
 
 end LocalField

@@ -21,9 +21,9 @@ For a field `K` with separable closure `Kˢᵉᵖ` and absolute Galois group
 
 `μ_n` is realised as the categorical kernel of `n • 𝟙` on `C_K` in the abelian category
 `Rep ℤ G_K`. Written multiplicatively this is `{ζ : (Kˢᵉᵖ)ˣ | ζⁿ = 1}`, i.e. `rootsOfUnity n Kˢᵉᵖ`.
-Realising it as a kernel makes the Kummer sequence short exact *for free*
-(`CategoryTheory.ShortComplex.kernelSequence_exact` plus surjectivity of the `n`-th power map on a
-separably closed field).
+Realising it as a kernel makes the Kummer sequence exact *for free*
+(`CategoryTheory.ShortComplex.exact_of_f_is_kernel`), and short exact once the `n`-th power map
+is surjective, which it is on a separably closed field for `n` nonzero in `K`.
 
 ## Main definitions
 
@@ -31,6 +31,8 @@ separably closed field).
 * `SeparableClosure.rootsOfUnityRep`: `μ_n`, the kernel of `nPowMap`.
 * `SeparableClosure.rootsOfUnityRepIncl`: the inclusion `μ_n ⟶ C_K`.
 * `SeparableClosure.kummerSequence`: the Kummer short complex `μ_n → C_K →ⁿ C_K`.
+* `SeparableClosure.rootsOfUnityRepInclIsKernel`: the inclusion `μ_n ⟶ C_K` is a kernel of
+  `nPowMap`.
 
 ## Main statements
 
@@ -38,11 +40,19 @@ separably closed field).
 * `SeparableClosure.surjective_nPowMap`: for `n` nonzero in `K`, the `n`-th power map on `(Kˢᵉᵖ)ˣ`
   is surjective (separable closedness).
 * `SeparableClosure.kummerSequence_shortExact`: the Kummer sequence is short exact.
+* `SeparableClosure.kummerSequence_exact`: the Kummer sequence is exact at `C_K`, for every `n`.
+* `SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`: every element of `C_K` killed by `n`
+  is the image of an element of `μ_n` (for every `n`, in every characteristic).
 
 ## Implementation notes
 
 The module is built over `Rep ℤ Gal(SeparableClosure K/K)` (not `TopRep`/`absoluteGaloisGroup`) so
 that it plugs directly into `SeparableClosure.unitsRep` and the Tate-cohomology duality stack.
+
+`rootsOfUnityRepInclIsKernel` states the universal property of the kernel for the typed inclusion
+`rootsOfUnityRepIncl`. The exactness of the Kummer sequence and the description of the image of
+`μ_n` as the `n`-torsion of `C_K` are derived from it, without unfolding `rootsOfUnityRep` or
+`rootsOfUnityRepIncl` again.
 -/
 
 @[expose] public section
@@ -125,6 +135,14 @@ theorem surjective_nPowMap (n : ℕ) [NeZero (n : K)] :
   change n • (Additive.ofMul (Units.mk0 z hz0) : Additive (SeparableClosure K)ˣ) = b
   rw [← ofMul_pow, hval, ofMul_toMul]
 
+/-- **`μ_n` is the kernel of the `n`-th power map**: the inclusion `rootsOfUnityRepIncl K n` of
+`μ_n` into `C_K = (Kˢᵉᵖ)ˣ` is a kernel of `nPowMap K n`. This is the universal property of the
+categorical kernel `rootsOfUnityRep K n`, stated for the typed inclusion; the exactness of the
+Kummer sequence (`kummerSequence_exact`) is derived from it. -/
+noncomputable def rootsOfUnityRepInclIsKernel (n : ℕ) :
+    IsLimit (KernelFork.ofι (rootsOfUnityRepIncl K n) (rootsOfUnityRepIncl_comp_nPowMap K n)) :=
+  kernelIsKernel (nPowMap K n)
+
 /-- The **Kummer short complex** `μ_n → C_K →ⁿ C_K`: the inclusion `rootsOfUnityRepIncl` followed
 by the `n`-th power map `nPowMap`.
 
@@ -135,13 +153,33 @@ these without unfolding any of them. -/
 noncomputable abbrev kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
   ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (rootsOfUnityRepIncl_comp_nPowMap K n)
 
+/-- The **Kummer sequence** `μ_n → C_K →ⁿ C_K` is exact at `C_K`, for every `n`: the kernel of the
+`n`-th power map is `μ_n` (`rootsOfUnityRepInclIsKernel`). Short exactness needs `n` nonzero in
+`K` (`kummerSequence_shortExact`). -/
+theorem kummerSequence_exact (n : ℕ) : (kummerSequence K n).Exact :=
+  ShortComplex.exact_of_f_is_kernel _ (rootsOfUnityRepInclIsKernel K n)
+
+/-- **The `n`-torsion of `C_K` is `μ_n`**: every element `x` of `C_K = (Kˢᵉᵖ)ˣ` (written
+additively) with `n • x = 0` is the image of an element of `μ_n` under the inclusion
+`rootsOfUnityRepIncl K n`. Multiplicatively: a unit of `Kˢᵉᵖ` whose `n`-th power is `1` is an
+`n`-th root of unity. This is the exactness of the Kummer sequence at `C_K`
+(`kummerSequence_exact`), read on elements; it holds for every `n`, in every characteristic. -/
+theorem exists_rootsOfUnityRepIncl_hom_apply_eq (n : ℕ) {x : unitsRep K} (hx : n • x = 0) :
+    ∃ ζ : rootsOfUnityRep K n, (rootsOfUnityRepIncl K n).hom ζ = x :=
+  (ShortComplex.moduleCat_exact_iff _).1
+    ((kummerSequence_exact K n).map (forget₂ (Rep ℤ G_K) (ModuleCat ℤ))) x <| by
+      simpa only [ShortComplex.map_X₂, ShortComplex.map_X₃, ShortComplex.map_g,
+        Rep.forget₂_moduleCat_obj, Rep.forget₂_moduleCat_map, ConcreteCategory.hom_ofHom,
+        Representation.IntertwiningMap.coe_toLinearMap, nPowMap_hom_apply] using hx
+
 /-- The **Kummer sequence** `0 → μ_n → C_K →ⁿ C_K → 0` is short exact. Exactness and the injectivity
-of `μ_n → C_K` are formal (kernel of `nPowMap`); surjectivity of the `n`-th power map is separable
-closedness (`surjective_nPowMap`). -/
+of `μ_n → C_K` are formal (`μ_n` is the kernel of `nPowMap`, `rootsOfUnityRepInclIsKernel`);
+surjectivity of the `n`-th power map is separable closedness (`surjective_nPowMap`). -/
 theorem kummerSequence_shortExact (n : ℕ) [NeZero (n : K)] :
     (kummerSequence K n).ShortExact := by
-  have hepi : Epi (nPowMap K n) := (Rep.epi_iff_surjective _).2 (surjective_nPowMap K n)
-  exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact (nPowMap K n))
-    (inferInstanceAs (Mono (kernel.ι (nPowMap K n)))) hepi
+  have hmono := mono_of_isLimit_fork (rootsOfUnityRepInclIsKernel K n)
+  rw [KernelFork.ι_ofι] at hmono
+  exact ShortComplex.ShortExact.mk' (kummerSequence_exact K n) hmono
+    ((Rep.epi_iff_surjective _).2 (surjective_nPowMap K n))
 
 end SeparableClosure

@@ -2659,9 +2659,9 @@ Nodes carrying \texttt{\textbackslash leanok} are realised and proved
 Theorem~\ref{thm:h2-coh-mu-iso}. The remaining Stage 0/2/3 nodes are realised as sorried scaffold
 (\texttt{LocalClassFieldTheory/Cyclotomic/CyclotomicCharacter.lean} and the modules of
 \texttt{LocalClassFieldTheory/TateDuality/}), one module per node, which the per-node proof tasks
-fill; the Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
-(Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
-sorried. Stages 4--6 are prose stubs
+fill; of these, the Cartier dual (Definition~\ref{def:cartier-dual}) is proved, while the local
+Tate pairing (Definition~\ref{def:local-tate-pairing}) is a real definition whose statement alone
+is sorried. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
 
@@ -2705,14 +2705,18 @@ $(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by s
 
 \begin{definition}[The Kummer sequence]
 \label{def:kummer-sequence}
-\lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact}
+\lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact,
+  SeparableClosure.rootsOfUnityRepInclIsKernel, SeparableClosure.kummerSequence_exact,
+  SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq}
 \leanok
-\uses{def:roots-of-unity-rep, def:n-pow-map, thm:surjective-n-pow-map}
+\uses{def:roots-of-unity-rep, def:n-pow-map, def:units-rep, thm:surjective-n-pow-map}
 The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules: the
 inclusion $\mu_n\hookrightarrow C_K$ (Definition~\ref{def:roots-of-unity-rep}) followed by the
-$n$-th power map (Definition~\ref{def:n-pow-map}). It is short exact because $\mu_n$ is the kernel
-of the $n$-th power map (\texttt{kernelSequence\_exact}) and the $n$-th power map is surjective
-(Theorem~\ref{thm:surjective-n-pow-map}).
+$n$-th power map (Definition~\ref{def:n-pow-map}). The inclusion is a kernel of the $n$-th power
+map (\texttt{rootsOfUnityRepInclIsKernel}), so the sequence is exact at $C_K$ for every $n$: an
+element of $C_K$ killed by $n$ is the image of an element of $\mu_n$
+(\texttt{exists\_rootsOfUnityRepIncl\_hom\_apply\_eq}), in every characteristic. It is short exact
+because, moreover, the $n$-th power map is surjective (Theorem~\ref{thm:surjective-n-pow-map}).
 \end{definition}
 
 \begin{theorem}[The $n$-torsion of $\QZ$]
@@ -2830,6 +2834,7 @@ kernel inclusion $\mu_n\hookrightarrow C_K$, whose image is the group of $n$-th 
 \begin{definition}[Cartier dual]
 \label{def:cartier-dual}
 \lean{LocalField.cartierDual, LocalField.cartierDual_eq_hom_rootsOfUnity}
+\leanok
 \uses{def:roots-of-unity-rep, def:units-rep}
 For a $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}~$A$~$C_K$, with
 $(g\varphi)(a)=g\,\varphi(g^{-1}a)$). For $A$ finite, $\Hom(A,C_K)$ lands in the roots of unity, so
@@ -2839,9 +2844,14 @@ map) is an isomorphism $\Hom(A,\mu_{\#A})\cong A'$. This is the local-Tate duali
 reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
 \end{definition}
 \begin{proof}
-The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is. It is surjective since
-$\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has $\#A\cdot\varphi(a)=0$, i.e.\
-takes values in the $\#A$-torsion $\mu_{\#A}$ of $C_K$. (No hypothesis on $K$ is needed.)
+\leanok
+\uses{def:kummer-sequence}
+The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is, being a kernel inclusion.
+It is surjective since $\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has
+$\#A\cdot\varphi(a)=0$, i.e.\ takes values in the $\#A$-torsion of $C_K$, which is the image of
+$\mu_{\#A}$ by exactness of the Kummer sequence at $C_K$ (Definition~\ref{def:kummer-sequence}); as
+$\mu_{\#A}\hookrightarrow C_K$ is injective, $\varphi$ factors through it. (No hypothesis on $K$ is
+needed.)
 \end{proof}
 
 \begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
