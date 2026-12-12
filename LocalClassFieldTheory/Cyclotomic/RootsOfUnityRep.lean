@@ -36,6 +36,10 @@ is surjective, which it is on a separably closed field for `n` nonzero in `K`.
 
 ## Main statements
 
+* `SeparableClosure.rootsOfUnityRepIncl_hom_injective`: the inclusion `μ_n ⟶ C_K` is injective
+  (it is a monomorphism, `SeparableClosure.mono_rootsOfUnityRepIncl`).
+* `SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply`: the image in `C_K` of an element of `μ_n`
+  is killed by `n`.
 * `SeparableClosure.isDiscrete_rootsOfUnityRep`: `μ_n` is a discrete `G_K`-module.
 * `SeparableClosure.surjective_nPowMap`: for `n` nonzero in `K`, the `n`-th power map on `(Kˢᵉᵖ)ˣ`
   is surjective (separable closedness).
@@ -90,23 +94,38 @@ noncomputable def rootsOfUnityRepIncl (n : ℕ) : rootsOfUnityRep K n ⟶ unitsR
 theorem rootsOfUnityRepIncl_comp_nPowMap (n : ℕ) : rootsOfUnityRepIncl K n ≫ nPowMap K n = 0 :=
   kernel.condition (nPowMap K n)
 
+/-- The inclusion `μ_n ⟶ C_K` is a monomorphism, being a kernel inclusion. -/
+instance mono_rootsOfUnityRepIncl (n : ℕ) : Mono (rootsOfUnityRepIncl K n) :=
+  inferInstanceAs (Mono (kernel.ι (nPowMap K n)))
+
+/-- The inclusion `μ_n ⟶ C_K` is injective on elements. -/
+theorem rootsOfUnityRepIncl_hom_injective (n : ℕ) :
+    Function.Injective (rootsOfUnityRepIncl K n).hom :=
+  (Rep.mono_iff_injective _).1 inferInstance
+
+/-- The image in `C_K` of an element of `μ_n` is killed by `n`: multiplicatively, it is an `n`-th
+root of unity. -/
+theorem nsmul_rootsOfUnityRepIncl_hom_apply (n : ℕ) (ζ : rootsOfUnityRep K n) :
+    n • (rootsOfUnityRepIncl K n).hom ζ = 0 := by
+  rw [← nPowMap_hom_apply, ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp,
+    rootsOfUnityRepIncl_comp_nPowMap, Rep.zero_hom, Representation.IntertwiningMap.coe_zero,
+    Pi.zero_apply]
+
 /-- `μ_n` is a discrete `G_K`-module: the stabiliser of an `n`-th root of unity is open, being the
-stabiliser of its image in the discrete module `C_K`. -/
+stabiliser of its image in the discrete module `C_K` (the inclusion `μ_n ⟶ C_K` is injective and
+`G_K`-equivariant). -/
 theorem isDiscrete_rootsOfUnityRep (n : ℕ) :
     ContinuousCohomology.IsDiscrete (rootsOfUnityRep K n) := by
-  change ContinuousCohomology.IsDiscrete (kernel (nPowMap K n))
   intro a
-  have hinj : Function.Injective (kernel.ι (nPowMap K n)).hom :=
-    (Rep.mono_iff_injective _).1 inferInstance
-  have key : {g : G_K | (kernel (nPowMap K n)).ρ g a = a}
-      = {g : G_K | (unitsRep K).ρ g ((kernel.ι (nPowMap K n)).hom a)
-          = (kernel.ι (nPowMap K n)).hom a} := by
+  have key : {g : G_K | (rootsOfUnityRep K n).ρ g a = a}
+      = {g : G_K | (unitsRep K).ρ g ((rootsOfUnityRepIncl K n).hom a)
+          = (rootsOfUnityRepIncl K n).hom a} := by
     ext g
     simp only [Set.mem_ofPred_eq]
     rw [← Rep.hom_comm_apply]
-    exact (hinj.eq_iff).symm
+    exact (rootsOfUnityRepIncl_hom_injective K n).eq_iff.symm
   rw [key]
-  exact isDiscrete_unitsRep K ((kernel.ι (nPowMap K n)).hom a)
+  exact isDiscrete_unitsRep K ((rootsOfUnityRepIncl K n).hom a)
 
 /-- The `n`-th power map on `(Kˢᵉᵖ)ˣ` is surjective when `n` is nonzero in `K` (so `n` is prime to
 the characteristic): every element of `Kˢᵉᵖ` has an `n`-th root by separable closedness. -/
