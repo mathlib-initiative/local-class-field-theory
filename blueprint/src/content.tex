@@ -2658,21 +2658,18 @@ Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
 \texttt{LocalClassFieldTheory/Cyclotomic/}: all of Stage 1, including the degree-2 anchor
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 (Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
-\texttt{LocalClassFieldTheory/TateDuality/}: the inputs of Theorem~\ref{thm:cd-two} landed so far
-(Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:roots-of-unity-card}: the
+\texttt{LocalClassFieldTheory/TateDuality/}: Theorem~\ref{thm:cd-two} ($\mathrm{cd}(\GK)\le2$) and all
+its inputs (Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:cd-two-prime}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
 $\hat H^i(\GK,\mu_n)$ for $i\ge3$, the d\'evissage steps, corestriction after restriction, the
 reduction to open subgroups and modules of prime order, closed subgroups of $\GK$ as absolute
-Galois groups, the invariance of Tate cohomology under isomorphisms of profinite groups, and the
-order of $\mu_n$). Theorems~\ref{thm:cd-two-trivial}, \ref{thm:cd-two-open}, \ref{thm:cd-two-prime}
-and~\ref{thm:cd-two} carry \texttt{\textbackslash leanok} on their proofs only: their proofs are
-formalised, and their statements wait on Theorem~\ref{thm:cd-p-char-p} (the Artin--Schreier case
-in characteristic $p$), the open residual. The remaining Stage 2/3 nodes are realised as sorried
-scaffold in the modules of \texttt{LocalClassFieldTheory/TateDuality/}, which the per-node proof
-tasks fill. There is one module per node, with two exceptions:
+Galois groups, the invariance of Tate cohomology under isomorphisms of profinite groups, the order
+of $\mu_n$, and the Artin--Schreier case in characteristic $p$). The remaining Stage 2/3 nodes are
+realised as sorried scaffold in the modules of \texttt{LocalClassFieldTheory/TateDuality/}, which
+the per-node proof tasks fill. There is one module per node, with two exceptions:
 \texttt{CohomologicalDimension.lean} holds Theorems~\ref{thm:cd-two}, \ref{thm:cd-two-prime},
-\ref{thm:cd-two-open}, \ref{thm:cd-two-trivial} and~\ref{thm:cd-p-char-p} together with the proved
-input nodes Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
+\ref{thm:cd-two-open} and~\ref{thm:cd-two-trivial} together with the proved input nodes
+Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
 \ref{thm:tate-profinite-devissage-pgroup}--\ref{thm:pgroup-fixes-roots-of-unity}
 and~\ref{thm:roots-of-unity-card}, and \texttt{NegativeDegrees.lean} holds the two proved nodes
 Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}. The
@@ -3210,19 +3207,35 @@ injective with image the $n$-torsion, by exactness of the Kummer sequence
 
 \begin{theorem}[$\mathrm{cd}_p(\GK)\le1$ in characteristic $p$, modules of order $p$]
 \label{thm:cd-p-char-p}
-\lean{LocalField.isZero_tateProfinite_trivial_of_charP}
+\lean{SeparableClosure.ofAlgebraAut_ρ_apply, SeparableClosure.isDiscrete_ofAlgebraAut,
+  SeparableClosure.artinSchreierAddHom, SeparableClosure.artinSchreierAddHom_apply,
+  SeparableClosure.artinSchreierLinearMap, SeparableClosure.artinSchreierLinearMap_apply,
+  SeparableClosure.artinSchreierHom, SeparableClosure.artinSchreierHom_hom_apply,
+  SeparableClosure.artinSchreierInclAddHom, SeparableClosure.artinSchreierInclHom,
+  SeparableClosure.artinSchreierInclHom_hom_apply,
+  SeparableClosure.artinSchreierInclHom_comp_artinSchreierHom,
+  SeparableClosure.artinSchreier_shortExact, SeparableClosure.fixedFieldAddHom,
+  SeparableClosure.fixedFieldAddHom_apply, SeparableClosure.quotientAddHom,
+  SeparableClosure.coe_quotientAddHom_apply, SeparableClosure.bijective_quotientAddHom,
+  SeparableClosure.isZero_groupCohomology_quotientToInvariants_ofAlgebraAut,
+  SeparableClosure.isZero_tateProfinite_ofAlgebraAut,
+  SeparableClosure.isZero_tateProfinite_trivial_of_charP}
+\leanok
 \uses{def:brauer-group}
-Let $K$ be a nonarchimedean local field of characteristic $p>0$. Then $\hat H^i(\GK,B)=0$ for every
-$\GK$-module $B$ of order $p$ with trivial action and every $i\ge2$.
+Let $K$ be a field of characteristic $p>0$. Then $\hat H^i(\GK,B)=0$ for every $\GK$-module $B$
+of order $p$ with trivial action and every $i\ge2$.
 \end{theorem}
 \begin{proof}
-\uses{thm:open-subgroup-fixed-field}
-Write $\wp(x)=x^p-x$. The Artin--Schreier sequence $0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ of
-$\GK$-modules is exact: the kernel of the additive map $\wp$ is the prime field, and $\wp$ is onto
-as $\Ksep$ is separably closed and $X^p-X-a$ is separable. Here $B\cong\Z/p$. For every finite
-Galois $L/K$ in $\Ksep$, $L$ is a cohomologically trivial $\Gal(L/K)$-module (normal basis
-theorem), so each finite layer of $\hat H^i(\GK,\Ksep)$, $i\ge1$, vanishes, and so does
-$\hat H^i(\GK,\Ksep)$. In the long exact sequence, $\hat H^i(\GK,B)$ sits between
+\leanok
+\uses{thm:open-subgroup-fixed-field, thm:artin-schreier-irreducible, thm:additive-trivial,
+  thm:units-cohomologically-trivial, thm:units-filtration-graded, thm:layer-coeff-iso}
+Write $\wp(x)=x^p-x$, an additive $\GK$-equivariant endomorphism of $\Ksep$. The Artin--Schreier
+sequence $0\to B\to\Ksep\xrightarrow{\wp}\Ksep\to0$ of $\GK$-modules is exact: the kernel of $\wp$ is
+the prime field, onto which $B\cong\Z/p$ maps isomorphically, and $\wp$ is onto as $\Ksep$ is
+separably closed and $X^p-X-a$ is separable. For every open normal $U\trianglelefteq\GK$ the layer
+$(\Ksep)^U$ is the fixed field $F_U$ with its $\Gal(F_U/K)$-action, a cohomologically trivial module
+(normal basis theorem), so each finite layer of $\hat H^i(\GK,\Ksep)$, $i\ge1$, vanishes, and so
+does $\hat H^i(\GK,\Ksep)$. In the long exact sequence, $\hat H^i(\GK,B)$ sits between
 $\hat H^{i-1}(\GK,\Ksep)=0$ and $\hat H^i(\GK,\Ksep)=0$ for $i\ge2$.
 \end{proof}
 
@@ -3230,6 +3243,7 @@ $\hat H^{i-1}(\GK,\Ksep)=0$ and $\hat H^i(\GK,\Ksep)=0$ for $i\ge2$.
 \label{thm:cd-two-trivial}
 \lean{LocalField.isZero_tateProfinite_trivial_of_ne_zero,
   LocalField.isZero_tateProfinite_trivial_of_three_le}
+\leanok
 \uses{def:brauer-group}
 Let $K$ be a nonarchimedean local field and $\ell$ a prime such that $\GK$ fixes the $\ell$-th
 roots of unity in $\Ksep$. Then $\hat H^i(\GK,B)=0$ for every $\GK$-module $B$ of order $\ell$ with
@@ -3247,6 +3261,7 @@ cyclic of order $\ell$ with trivial action, and $\hat H^i(\GK,\mu_\ell)=0$ for $
 \begin{theorem}[$\mathrm{cd}\le2$ for open subgroups of $\GK$, modules of prime order]
 \label{thm:cd-two-open}
 \lean{LocalField.isZero_tateProfinite_trivial_of_isOpen}
+\leanok
 \uses{def:brauer-group}
 Let $K$ be a nonarchimedean local field, $\ell$ a prime and $H\le\GK$ an open subgroup fixing the
 $\ell$-th roots of unity in $\Ksep$. Then $\hat H^i(H,B)=0$ for every $H$-module $B$ of order
@@ -3269,6 +3284,7 @@ Theorem~\ref{thm:cd-two-trivial} over $K'$ applies.
 \begin{theorem}[$\mathrm{cd}(\GK)\le2$ for modules killed by a prime]
 \label{thm:cd-two-prime}
 \lean{LocalField.isZero_tateProfinite_of_three_le_of_prime}
+\leanok
 \uses{def:units-rep}
 For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module killed by a prime $\ell$,
 and $i\ge3$, $\hat H^i(\GK,A)=0$.
@@ -3288,6 +3304,7 @@ order $\ell$ with trivial action. Such an $H$ fixes the $\ell$-th roots of unity
 \begin{theorem}[Cohomological dimension $\le 2$]
 \label{thm:cd-two}
 \lean{LocalField.isZero_tateProfinite_of_three_le}
+\leanok
 \uses{def:units-rep}
 For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$. (Hard node: the
 prime-to-$p$ part dimension-shifts from the $\mu_n$ top

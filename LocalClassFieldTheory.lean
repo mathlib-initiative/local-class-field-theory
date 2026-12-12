@@ -43,6 +43,7 @@ public import LocalClassFieldTheory.TateDuality.NegativeDegrees
 public import LocalClassFieldTheory.TateDuality.CorestrictionRestriction
 public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroup
 public import LocalClassFieldTheory.TateDuality.GroupTransport
+public import LocalClassFieldTheory.TateDuality.ArtinSchreier
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
@@ -87,6 +88,7 @@ The modules, in the order of the argument:
   `TateDuality.CorestrictionRestriction` (corestriction after restriction is the index),
   `TateDuality.AbsoluteGaloisGroup` (closed subgroups of `G_K` are absolute Galois groups),
   `TateDuality.GroupTransport` (Tate cohomology under isomorphisms of profinite groups),
+  `TateDuality.ArtinSchreier` (`cd_p ≤ 1` in characteristic `p`),
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero` and `TateDuality.Pairing` (the
   local Tate pairing).
 

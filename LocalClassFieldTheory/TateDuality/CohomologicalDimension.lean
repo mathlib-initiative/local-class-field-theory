@@ -10,6 +10,7 @@ public import LocalClassFieldTheory.TateDuality.NegativeDegrees
 public import LocalClassFieldTheory.TateDuality.CorestrictionRestriction
 public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroup
 public import LocalClassFieldTheory.TateDuality.GroupTransport
+public import LocalClassFieldTheory.TateDuality.ArtinSchreier
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
 
 /-!
@@ -50,8 +51,6 @@ reduction of the general case to open subgroups of `G_K` and modules of prime or
 * `AlgEquiv.apply_eq_self_of_pow_prime_pow_apply_eq_self`: an automorphism whose `ℓ^k`-th power
   fixes an `ℓ`-th root of unity fixes it.
 * `SeparableClosure.natCard_rootsOfUnityRep`: `μ_n` has `n` elements for `n` nonzero in `K`.
-* `LocalField.isZero_tateProfinite_trivial_of_charP`: `Ĥⁱ(G_K, B) = 0` for `char K = p > 0`, `B`
-  of order `p` with trivial action, and `i ≥ 2` (open: the residual of the node, Artin–Schreier).
 * `LocalField.isZero_tateProfinite_trivial_of_three_le`: `Ĥⁱ(G_K, B) = 0` for `B` of prime order
   `ℓ` with trivial action, `G_K` fixing `μ_ℓ`, and `i ≥ 3`.
 * `LocalField.isZero_tateProfinite_trivial_of_isOpen`: `Ĥⁱ(H, B) = 0` for `H ≤ G_K` open fixing
@@ -78,10 +77,9 @@ fixed field `K'`, a finite extension of `K` (`SeparableClosure.absGalContinuousM
 cohomology is transported along that isomorphism
 (`ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv`). Over `K'`, a module
 of order `ℓ ≠ char K` with trivial action is `μ_ℓ`, whose cohomology vanishes in degrees `≥ 3` by
-the `μ_ℓ` top proved here (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`). What is
-left is the case `ℓ = char K > 0`, where `cd_ℓ ≤ 1` by Artin–Schreier:
-`LocalField.isZero_tateProfinite_trivial_of_charP`, the open residual of the node (task
-`pt-24-cd-two-prime`).
+the `μ_ℓ` top proved here (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`); for
+`ℓ = char K > 0`, `cd_ℓ ≤ 1` by Artin–Schreier
+(`SeparableClosure.isZero_tateProfinite_trivial_of_charP`, `TateDuality.ArtinSchreier`).
 
 The statement is over `Rep ℤ Gal(SeparableClosure K/K)` and CFT_clean's profinite Tate
 cohomology `ContinuousCohomology.tateProfinite`, the stack of `SeparableClosure.unitsRep` and
@@ -91,8 +89,8 @@ This file formalises the Stage 2 node `thm:cd-two` of blueprint chapter `chap:po
 its inputs `thm:units-high-degree-vanish`, `thm:brauer-divisible`,
 `thm:roots-of-unity-high-degree-vanish`, `thm:tate-profinite-devissage`,
 `thm:tate-profinite-devissage-pgroup`, `thm:cd-prime-open-reduction`,
-`thm:pgroup-fixes-roots-of-unity`, `thm:roots-of-unity-card`, `thm:cd-p-char-p`,
-`thm:cd-two-trivial`, `thm:cd-two-open` and `thm:cd-two-prime`.
+`thm:pgroup-fixes-roots-of-unity`, `thm:roots-of-unity-card`, `thm:cd-two-trivial`,
+`thm:cd-two-open` and `thm:cd-two-prime`.
 
 ## References
 
@@ -574,21 +572,6 @@ theorem isZero_tateProfinite_rootsOfUnityRep_of_three_le (n : ℕ) [NeZero (n : 
   exact hex₁.isZero_X₂ (hex₃.epi_f_iff.1 hepi)
     ((isZero_tateProfinite_unitsRep_of_three_le K (by omega)).eq_of_tgt _ _)
 
-/-- **`cd_p(G_K) ≤ 1` in characteristic `p`, on the modules of order `p`**: for `K` a nonarchimedean
-local field of characteristic `p > 0`, a `G_K`-module `B` of order `p` with trivial action and
-`i ≥ 2`, `Ĥⁱ(G_K, B) = 0`. The Artin–Schreier sequence `0 → ℤ/p → Kˢᵉᵖ →℘ Kˢᵉᵖ → 0`,
-`℘(x) = x^p - x`, is exact (`℘` is onto as `Kˢᵉᵖ` is separably closed and `X^p - X - a` is
-separable), `B ≅ ℤ/p`, and `Ĥⁱ(G_K, Kˢᵉᵖ) = 0` for `i ≥ 1` (normal basis theorem on each finite
-layer), so `Ĥⁱ(G_K, ℤ/p)` sits between two zero groups for `i ≥ 2`. -/
--- blueprint: thm:cd-p-char-p
--- SCAFFOLD (pt-24): the open residual of `thm:cd-two` after the reduction to open subgroups, the
--- transport to the absolute Galois group of a finite extension, and the `ℓ ≠ char K` case; its
--- proof is task `pt-24-cd-two-prime` (the Artin–Schreier case).
-theorem isZero_tateProfinite_trivial_of_charP {p : ℕ} (hp : p.Prime) (hpK : (p : K) = 0)
-    (B : Rep ℤ G_K) (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) (hcard : Nat.card B = p) {i : ℤ}
-    (hi : 2 ≤ i) : Limits.IsZero (tateProfinite B i) := by
-  sorry
-
 /-- **`cd(G_K) ≤ 2` on the modules of prime order `ℓ ≠ char K` with trivial action**, when `G_K`
 fixes the `ℓ`-th roots of unity: then `μ_ℓ` has trivial action and order `ℓ`
 (`SeparableClosure.natCard_rootsOfUnityRep`), so `B ≅ μ_ℓ` (both are cyclic of order `ℓ`), and
@@ -622,8 +605,8 @@ theorem isZero_tateProfinite_trivial_of_ne_zero {ℓ : ℕ} (hℓ : ℓ.Prime) [
 
 /-- **`cd(G_K) ≤ 2` on the modules of prime order with trivial action**: for `K` a nonarchimedean
 local field, `ℓ` a prime such that `G_K` fixes the `ℓ`-th roots of unity, a `G_K`-module `B` of
-order `ℓ` with trivial action and `i ≥ 3`, `Ĥⁱ(G_K, B) = 0`: for `ℓ = char K` by
-`LocalField.isZero_tateProfinite_trivial_of_charP`, otherwise by
+order `ℓ` with trivial action and `i ≥ 3`, `Ĥⁱ(G_K, B) = 0`: for `ℓ = char K` by Artin–Schreier
+(`SeparableClosure.isZero_tateProfinite_trivial_of_charP`, even for `i ≥ 2`), otherwise by
 `LocalField.isZero_tateProfinite_trivial_of_ne_zero`. -/
 -- blueprint: thm:cd-two-trivial
 theorem isZero_tateProfinite_trivial_of_three_le {ℓ : ℕ} (hℓ : ℓ.Prime)
@@ -631,7 +614,7 @@ theorem isZero_tateProfinite_trivial_of_three_le {ℓ : ℕ} (hℓ : ℓ.Prime)
     (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) (hcard : Nat.card B = ℓ) {i : ℤ} (hi : 3 ≤ i) :
     Limits.IsZero (tateProfinite B i) := by
   by_cases h : (ℓ : K) = 0
-  · exact isZero_tateProfinite_trivial_of_charP K hℓ h B htriv hcard (by omega)
+  · exact SeparableClosure.isZero_tateProfinite_trivial_of_charP K hℓ h B htriv hcard (by omega)
   · have : NeZero (ℓ : K) := ⟨h⟩
     exact isZero_tateProfinite_trivial_of_ne_zero K hℓ hμ B htriv hcard hi
 
