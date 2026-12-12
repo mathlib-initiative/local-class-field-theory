@@ -99,7 +99,8 @@ theorem CategoryTheory.ShortComplex.Exact.natCard_X₂_le {S : ShortComplex (Mod
   have hle := (ShortComplex.moduleCat_exact_iff_ker_sub_range S).1 hS
   rw [Submodule.card_eq_card_quotient_mul_card (LinearMap.ker S.g.hom),
     Nat.card_congr (LinearMap.quotKerEquivRange S.g.hom).toEquiv]
-  have : Finite (LinearMap.range S.f.hom) := (Set.finite_range _).to_subtype
+  have : Finite (LinearMap.range S.f.hom) :=
+    Finite.of_surjective _ (LinearMap.surjective_rangeRestrict S.f.hom)
   refine Nat.mul_le_mul ?_ (Nat.card_le_card_of_injective _ Subtype.val_injective)
   refine (Nat.card_le_card_of_injective _ (Submodule.inclusion_injective hle)).trans ?_
   exact Nat.card_le_card_of_surjective _ (LinearMap.surjective_rangeRestrict S.f.hom)
@@ -145,20 +146,28 @@ theorem Group.Abelianization.natCard_addMonoidHom_le {S L B : Type*} [Group S] [
   have hχ (φ : Additive S →+ B) (x : L) :
       χ φ x = χ φ (QuotientGroup.mk (s := (powMonoidHom n : L →* L).range) x).out := by
     obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (powMonoidHom n : L →* L).range x
-    obtain ⟨y, hy⟩ := h.property
+    obtain ⟨y, hy⟩ := MonoidHom.mem_range.1 h.property
     have : (χ φ y) ^ n = 1 := by
       rw [← ofAdd_toAdd (χ φ y), ← ofAdd_nsmul, hB, ofAdd_zero]
     rw [hh, map_mul, ← hy, powMonoidHom_apply, map_pow, this, mul_one]
-  have hinj : Function.Injective Ψ := by
-    intro φ₁ φ₂ h
+  have hinj (φ₁ φ₂ : Additive S →+ B) (h : Ψ φ₁ = Ψ φ₂) : φ₁ = φ₂ := by
     have h1 : χ φ₁ = χ φ₂ := MonoidHom.ext fun x => by
       rw [hχ φ₁ x, hχ φ₂ x]
-      exact congrArg Multiplicative.ofAdd (congrFun h _)
-    exact AddMonoidHom.toMultiplicativeRight.injective
-      (Group.Abelianization.lift.injective ((MonoidHom.cancel_right hr).1 h1))
-  calc Nat.card (Additive S →+ B) ≤ Nat.card ((L ⧸ (powMonoidHom n : L →* L).range) → B) :=
-        Nat.card_le_card_of_injective Ψ hinj
-    _ = _ := Nat.card_fun
+      exact Multiplicative.toAdd.apply_eq_iff_eq.1 (congrFun h _)
+    exact AddMonoidHom.toMultiplicativeRight.apply_eq_iff_eq.1
+      (Group.Abelianization.lift.apply_eq_iff_eq.1 ((MonoidHom.cancel_right hr).1 h1))
+  -- pigeonhole: more homomorphisms than functions would give two with the same image
+  by_cases hfin : Finite (Additive S →+ B)
+  · let := Fintype.ofFinite (Additive S →+ B)
+    let := Fintype.ofFinite ((L ⧸ (powMonoidHom n : L →* L).range) → B)
+    rw [← Nat.card_fun]
+    by_contra! hlt
+    rw [← Fintype.card_eq_nat_card, ← Fintype.card_eq_nat_card] at hlt
+    obtain ⟨φ₁, φ₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt Ψ hlt
+    exact hne (hinj φ₁ φ₂ heq)
+  · have := not_finite_iff_infinite.1 hfin
+    rw [Nat.card_eq_zero_of_infinite]
+    exact Nat.zero_le _
 
 namespace ModuleCat
 
@@ -182,21 +191,21 @@ theorem finite_limit_of_forall_natCard_le {J : Type} [SmallCategory J] [IsCofilt
   choose! sep hsep using hsep
   set O : Finset J := S.offDiag.image sep
   set W := IsCofiltered.inf O ∅
-  have hinj : Set.InjOn (fun x => limit.π F W x) S := by
-    intro x hx y hy hxy
-    by_contra hne
-    have hmem : sep (x, y) ∈ O := Finset.mem_image_of_mem _ (Finset.mem_offDiag.2 ⟨hx, hy, hne⟩)
-    apply hsep (x, y) hne
-    rw [← limit.w F (IsCofiltered.infTo O ∅ hmem)]
-    simp only [ConcreteCategory.comp_apply]
-    exact congrArg _ hxy
+  -- by pigeonhole, two distinct elements of `S` have the same projection to `W`
   have : Finite (F.obj W) := hF W
   let := Fintype.ofFinite (F.obj W)
-  have h := Finset.card_le_card_of_injOn (fun x => limit.π F W x) (t := Finset.univ)
-    (fun _ _ => Finset.mem_coe.2 (Finset.mem_univ _)) hinj
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hS] at h
-  have := hN W
-  omega
+  have hlt : Fintype.card (F.obj W) < Fintype.card S := by
+    rw [Fintype.card_eq_nat_card, Fintype.card_coe, hS]
+    exact Nat.lt_succ_of_le (hN W)
+  obtain ⟨x, y, hne, hxy⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun x : S => limit.π F W x) hlt
+  have hne' : (x : ↥(limit F)) ≠ y := fun h => hne (Subtype.ext h)
+  have hmem : sep (x, y) ∈ O :=
+    Finset.mem_image_of_mem _ (Finset.mem_offDiag.2 ⟨x.property, y.property, hne'⟩)
+  apply hsep (x, y) hne'
+  rw [← limit.w F (IsCofiltered.infTo O ∅ hmem)]
+  simp only [ConcreteCategory.comp_apply]
+  exact congrArg _ hxy
 
 /-- A filtered colimit of `ℤ`-modules which, above some object `j₀`, are finite of uniformly
 bounded cardinality is finite: `N + 1` distinct elements of the colimit are represented on a
@@ -222,13 +231,14 @@ theorem finite_colimit_of_forall_natCard_le {J : Type} [SmallCategory J] [IsFilt
     simp only [z]
     rw [← ConcreteCategory.comp_apply, colimit.w]
     exact hy x
-  have hinj : Function.Injective z := fun x x' h => Subtype.ext ((hz x).symm.trans
-    ((congrArg (colimit.ι F W) h).trans (hz x')))
+  -- by pigeonhole, two distinct elements of `S` would have the same representative on `W`
   have : Finite (F.obj W) := hF W hW
-  have h := Nat.card_le_card_of_injective z hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_coe, hS] at h
-  have := hN W hW
-  omega
+  let := Fintype.ofFinite (F.obj W)
+  have hlt : Fintype.card (F.obj W) < Fintype.card S := by
+    rw [Fintype.card_eq_nat_card, Fintype.card_coe, hS]
+    exact Nat.lt_succ_of_le (hN W hW)
+  obtain ⟨x, x', hne, hxx'⟩ := Fintype.exists_ne_map_eq_of_card_lt z hlt
+  exact hne (Subtype.ext ((hz x).symm.trans ((congrArg (colimit.ι F W) hxx').trans (hz x'))))
 
 end ModuleCat
 
@@ -273,10 +283,9 @@ theorem normEndo_quotientToInvariants_eq_zero (A : Rep ℤ G)
   refine DFunLike.ext _ _ fun x => (normEndo_apply _ _ x).trans ?_
   have hterm (τ : TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) :
       (A.quotientToInvariants (V : Subgroup G)).ρ τ x = x := by
-    obtain ⟨τ, hτ⟩ := τ
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hτ
+    obtain ⟨u, hu, hτ⟩ := Subgroup.mem_map.1 τ.property
+    rw [← hτ, QuotientGroup.mk'_apply]
     exact Subtype.ext ((fixedRep_rho_coe A (V : Subgroup G) u x).trans (hU u hu x))
-  simp only [hterm, Finset.sum_const, Finset.card_univ]
   have hcard : Nat.card (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) =
       (V : Subgroup G).relIndex U := by
     rw [← Subgroup.relIndex_ker (U : Subgroup G) (QuotientGroup.mk' (V : Subgroup G)),
@@ -285,7 +294,8 @@ theorem normEndo_quotientToInvariants_eq_zero (A : Rep ℤ G)
   have hx : Nat.card A • x = 0 := Subtype.ext (by
     rw [Submodule.coe_smul_of_tower]
     exact card_nsmul_eq_zero')
-  rw [← Nat.card_eq_fintype_card, hcard, hm, mul_comm, mul_nsmul', hx, nsmul_zero]
+  rw [Finset.sum_congr rfl fun τ _ => hterm τ, Finset.sum_const, Finset.card_univ,
+    Fintype.card_eq_nat_card, hcard, hm, mul_comm, mul_nsmul', hx, nsmul_zero]
   rfl
 
 /-- In negative degrees, the deflation transition `Ĥⁱ(G/V, A^V) → Ĥⁱ(G/U, A^U)` vanishes when `U`
@@ -338,12 +348,12 @@ theorem subsingleton_tateProfinite_of_neg [TotallyDisconnectedSpace G] (A : Rep 
   obtain ⟨U₀, hU₀⟩ := exists_openNormal_fixed A hA
   refine ⟨fun x y => Concrete.limit_ext _ x y fun U => ?_⟩
   obtain ⟨V, hV, hdvd⟩ := hG (U ⊓ U₀) (Nat.card A) Nat.card_pos.ne'
-  have hVU : V ≤ U := fun g hg => (hV hg).1
+  have hVU : V ≤ U := SetLike.coe_subset_coe.1 (SetLike.coe_subset_coe.2 (hV.trans inf_le_left))
   -- the transition from `V` to `U` factors through `U ⊓ U₀`, and the first step vanishes
   have hzero : (tateProfiniteDiagram A i hi.le).map (homOfLE hVU) = 0 :=
     (tateProfiniteTransition_comp A hV (inf_le_left : (U : Subgroup G) ⊓ U₀ ≤ U) i hi.le).symm.trans
-      (by rw [tateProfiniteTransition_eq_zero_of_neg A hV (fun u hu a => hU₀ a ⟨u, hu.2⟩) hdvd
-        hi.le hi.ne, zero_comp])
+      (by rw [tateProfiniteTransition_eq_zero_of_neg A hV
+        (fun u hu a => hU₀ a ⟨u, (Subgroup.mem_inf.1 hu).2⟩) hdvd hi.le hi.ne, zero_comp])
   rw [← limit.w (tateProfiniteDiagram A i hi.le) (homOfLE hVU), hzero, comp_zero]
   rfl
 
@@ -410,7 +420,8 @@ theorem exists_surjective_units_fixedField {V U : OpenNormalSubgroup G_K}
     (QuotientGroup.mk' (V : Subgroup G_K)).comp (U : Subgroup G_K).subtype
   have hker : (V : Subgroup G_K).subgroupOf (U : Subgroup G_K) = f.ker := by
     ext x
-    simp [f, Subgroup.mem_subgroupOf, QuotientGroup.eq_one_iff]
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply,
+      QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have hrange : f.range = TateCohomology.quotOfQuot (V : Subgroup G_K) (U : Subgroup G_K) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   let e := (layerMulEquiv K U.toOpenSubgroup V.toOpenSubgroup hVU).symm.trans
@@ -419,6 +430,8 @@ theorem exists_surjective_units_fixedField {V U : OpenNormalSubgroup G_K}
   refine ⟨e.abelianizationCongr.toMonoidHom.comp
     ((normResidueMulEquiv (fixedField (U : Subgroup G_K))
       (fixedField (V : Subgroup G_K))).toMonoidHom.comp (QuotientGroup.mk' _)), ?_⟩
+  rw [MonoidHom.coe_comp, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom,
+    MulEquiv.coe_toMonoidHom]
   exact e.abelianizationCongr.surjective.comp
     ((normResidueMulEquiv (fixedField (U : Subgroup G_K))
       (fixedField (V : Subgroup G_K))).surjective.comp (QuotientGroup.mk'_surjective _))
@@ -444,13 +457,15 @@ theorem natCard_groupCohomology_one_quotientToInvariants_le (A : Rep ℤ G_K) [F
   have : S.Normal := U₀.isNormal'.map _ (QuotientGroup.mk'_surjective _)
   -- `S = U₀/V` acts trivially on `B = A^V`
   have htriv (s : S) (x : B) : B.ρ s x = x := by
-    obtain ⟨s, hs⟩ := s
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hs
+    obtain ⟨u, hu, hs⟩ := Subgroup.mem_map.1 s.property
+    rw [← hs, QuotientGroup.mk'_apply]
     exact Subtype.ext
       ((ContinuousCohomology.fixedRep_rho_coe A (V : Subgroup G_K) u x).trans (hU₀ u hu x))
   have : (Rep.res S.subtype B).IsTrivial :=
     @Representation.IsTrivial.mk ℤ S _ _ _ _ (Rep.res S.subtype B).hV2 (Rep.res S.subtype B).ρ
-      fun s => DFunLike.ext _ _ fun x => htriv s x
+      fun s => DFunLike.ext _ _ fun x => by
+        rw [Rep.res_obj_ρ, MonoidHom.comp_apply, Subgroup.coe_subtype]
+        exact htriv s x
   have : Finite (groupCohomology.H1InfRes B S).X₁ := groupCohomology.finite_H1 _
   have : Finite (groupCohomology.H1InfRes B S).X₃ := groupCohomology.finite_H1 _
   refine (groupCohomology.H1InfRes_exact B S).natCard_X₂_le.trans (Nat.mul_le_mul ?_ ?_)
