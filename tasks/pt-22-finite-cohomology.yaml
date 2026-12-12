@@ -169,4 +169,7 @@ notes: |
   GATE (bash scripts/local-cft-gate.sh): LOCAL-CFT GATE PASS on aa68c47 -- census 5 <= 5,
   dashboard fresh and agreeing, aggregator OK, AXIOM SWEEP PASS (1118 project decls, 6 use sorryAx:
   the 5 sorried decls + finite_tateProfinite_of_finite), anchoring OK, naming OK, 7 own-module
-  notices (2 deprecations + 5 `declaration uses sorry`). Re-run on the final tree: see below.
+  notices (2 deprecations + 5 `declaration uses sorry`). Re-run on the final tree (dad0316 =
+  b72e8ed + these notes): LOCAL-CFT GATE PASS -- census 5 <= 5, dashboard fresh (SUMMARY.md
+  byte-identical to poitou-tate's, so not re-committed), aggregator OK, AXIOM SWEEP PASS (1114
+  project decls, 6 use sorryAx, as above), anchoring OK, naming OK, 7 own-module notices.
