@@ -330,3 +330,91 @@ notes: |
   branch's "the local Tate pairing ... is a real definition whose statement alone is sorried". Its
   Lean files and SUMMARY.md auto-merge (regenerate anyway). pt-22 (aef4759) and pt-30 (bf679fd)
   conflict in TechDebt.md only.
+
+  ## pt-21 revision 1, merge race (orchestrator feedback, discussion turn 5; status complete)
+
+  The orchestrator's merge of the approved head `1a7ba0f` into `poitou-tate` failed (conflicts in
+  TechDebt.md and blueprint/src/content.tex): `poitou-tate` had moved from `62e6246` to `29cd7c2`
+  (pt-23 revision 1 and its ledger `b369806`, then pt-22 revision 1 and its ledger `29cd7c2`). The
+  merge commit `73097a7` (`git merge poitou-tate`) resolves both; no Lean code changed. The merged
+  tree is `poitou-tate` plus this branch's RootsOfUnityRep.lean and CartierDual.lean (the Lean part
+  of `git diff --stat poitou-tate` is exactly those two files); SUMMARY.md, scripts/.sorry-baseline
+  (4) and annotations.json auto-merged. `poitou-tate` is now an ancestor: the merge back is a
+  fast-forward.
+
+  content.tex, one hunk (the chapter intro): `poitou-tate`'s paragraph, with "the Stage 2 Cartier
+    dual (Definition~\ref{def:cartier-dual})" at the head of the TateDuality/ list (before pt-23's
+    thm:cd-two inputs and pt-22's degree pieces), and its last sentence replaced by "The local Tate
+    pairing (Definition~\ref{def:local-tate-pairing}) is a real definition whose statement alone is
+    sorried." This is the resolution forecast in revision 1's notes and in the pt-21 revision 1 and
+    pt-22 revision 1 reviews.
+
+  TechDebt.md (reviewer-owned), by the reviews' recipe: the branch copy (the pt-21 revision 1
+    review's ledger, written over `b369806`) with `poitou-tate`'s later changes `b369806..29cd7c2`
+    replayed by `git merge-file` (12 diff3 conflicts, all in Part V; Parts I-IV are identical in
+    both parents and in the result). Resolution: V.1 re-synced from the merged SUMMARY.md (worker
+    re-sync paragraph replacing the two review syncs, which their V.5 entries record; table and
+    track paragraph at the merged counts). V.2: both sides' items kept (pt-21's and pt-22's "adds no
+    marker" sentences, pt-22's seam-row paragraph after pt-21's); added the merged site<->key audit,
+    the merged seam re-run and the merged resident count (4: pt-21's 3 + pt-23's 1; pt-22 adds
+    none); pt-22's rewrite of its own task-text watch taken; refreshed two merged-in items (the
+    pt-22 frontier watch's sweep count, 6 on the merge; the pt-21 chapter-intro item, resolution
+    applied). V.3: both sets of lessons, pt-21's first in each pair (ledger-commit order). V.5 in
+    ledger-commit order: pt-21 (`59bcea0`), pt-22 (`aef4759`), pt-23 rev 1 (`b369806`), pt-21 rev 1
+    (`1a7ba0f`), pt-22 rev 1 (`29cd7c2`). Line-set audit (V.3 recipe): (a) 37 branch-side and 71
+    `poitou-tate`-side lines absent from the merge, each a superseded V.1 header/row/count, the
+    other side's retirement (pt-21's surjective_nPowMap key, the kummerSequence_shortExact and
+    instance-aux resident items, the V.3/V.4 sentences the pt-21 review rewrote), text the other
+    review rewrote (pt-22's uses-walk header lines, its task-text sentence, the duplication sentence
+    it resolved), or a line re-wrapped by a join; (b) 33 lines in neither parent: the re-sync, the
+    joins and the added merge sentences; (c) 45 lines above both parents' counts: those plus the
+    boilerplate lines of the four V.5 entries ("- Aggregator OK." and the like).
+
+  Checks on the merged tree (the gate ran on the resolved worktree before the commit; every gate
+  input -- Lean, content.tex, SUMMARY.md, baseline, annotations.json -- is byte-identical in
+  `73097a7`):
+  - lake build green (10741 jobs). dashboard/generate.py reproduces the auto-merged SUMMARY.md
+    byte for byte: census 4 in 4 files (CohomologicalDimension, DegreeZero, Finiteness, Pairing),
+    strict 0, soft 8 in 4 files, 34 modules. Site<->key audit: 8 sites under 6 keys, none
+    unannotated, no orphan key.
+  - GATE: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS: census 4 <= baseline 4;
+    dashboard fresh, census agrees (4); aggregator OK; AXIOM SWEEP PASS -- 1159 project decls
+    scanned, 6 use sorryAx; anchoring OK; naming OK; 6 own-module notices (4 `declaration uses
+    'sorry'` + the 2 pre-existing Foundations/Basic deprecations). 1159 = poitou-tate's 1158 + this
+    branch's net +1. The six sorryAx users (own `collectAxioms` scan): the holes
+    finite_tateProfinite_two, invG_eq_brauerAddEquiv, isZero_tateProfinite_of_three_le_of_prime,
+    tateProfiniteZeroIso, and isZero_tateProfinite_of_three_le, finite_tateProfinite_of_finite
+    (proved from residuals). cartierDual_eq_hom_rootsOfUnity is not among them.
+  - Axioms: [propext, Classical.choice, Quot.sound] for cartierDual_eq_hom_rootsOfUnity,
+    mono_rootsOfUnityRepIncl, rootsOfUnityRepInclIsKernel, kummerSequence_shortExact,
+    surjective_nPowMap, kummerSequence_exact, exists_rootsOfUnityRepIncl_hom_apply_eq and pt-23's
+    Kummer consumer isZero_tateProfinite_rootsOfUnityRep_of_three_le. Headline statements (#check @)
+    unchanged: cartierDual_eq_hom_rootsOfUnity (no [Finite A]), h2CohMuIso (degree 2, into
+    ↥(cyclicTarget n)), isZero_tateProfinite_of_three_le ({i : ℤ}, 3 ≤ i), tateProfiniteZeroIso
+    (into the invariants), localTatePairing (into QModZ), finite_tateProfinite_of_finite.
+  - Seam rows (revision 1's own driver, 33 names, plain and @id-wrapped; scratch in
+    /tmp/pt21-merge2): every row reproduces its recorded verdict and constant list. Plain: all OK
+    except cartierDual_eq_hom_rootsOfUnity (the Mathlib/core 8-constant row), h2CohMuIso
+    [Function.Bijective], isZero_tateProfinite_rootsOfUnityRep_of_three_le [Function.Surjective],
+    natCard_addMonoidHom_le [Function.Injective]. Wrapped, in addition: the four resident rows
+    (rootsOfUnityRepIncl_comp_nPowMap and rootsOfUnityRepInclIsKernel [rootsOfUnityRep,
+    rootsOfUnityRepIncl], h2CohMuIso_apply, coinvariantsToInvariantsOfTrivial_hom_apply_mk) and
+    surjective_nPowMap [Function.Surjective]; mono_rootsOfUnityRepIncl, kummerSequence_shortExact,
+    the Kummer API, the H2Cyclotomic consumers and pt-22's other 11 OK.
+  - Lint: `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut`
+    (also with explicitVarsOfIff) in LocalClassFieldTheory.TateDuality: all passed (56
+    declarations); in LocalClassFieldTheory.Cyclotomic (29) only pt-11's explicitVarsOfIff.
+  - Uses walk (the repaired walk of the pt-22 revision 1 review, ROOT pinned here, --deep): 171
+    nodes, 542 \lean{} names (539 + this branch's 3), 1159 project constants, acyclic, 0 undefined
+    labels; default walk 8 pairs (1 real), deep walk 14 (4 real), every real pair pre-existing
+    (TechDebt V.2); none from pt-21's nodes.
+  - PDF (/tmp copy, latexmk -pdf print.tex): 42 pages, 0 LaTeX warnings, 0 undefined references;
+    the same notices (3 font, 8 hyperref token, 1 duplicate page.1 destination) as poitou-tate's
+    own blueprint built the same way.
+
+  Merge forecast (git merge-tree --write-tree of `73097a7`; no ref moved): pt-30 (`cb0a75a`)
+  conflicts in TechDebt.md only, 7 hunks, as against `poitou-tate`. pt-24 (`3afa8c8`) conflicts in
+  content.tex (the chapter-intro hunk, as against `poitou-tate`) and in dashboard/SUMMARY.md (both
+  move the census 5 -> 4; regenerate). With either head scripts/.sorry-baseline auto-merges at 4
+  while the merged census is 3 (pt-30 closes DegreeZero, pt-24 CohomologicalDimension), so re-run
+  `python3 scripts/sorry_census.py --set-baseline` after the merge.
