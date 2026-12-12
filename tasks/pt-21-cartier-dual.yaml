@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-21-cartier-dual
 title: "Stage 2: prove the Cartier-dual reconciliation (LocalField.cartierDual_eq_hom_rootsOfUnity)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-01-scaffold
@@ -35,3 +35,131 @@ notes: |
   flagged in the plan (homRep M (unitsRep K) = Hom(M,μ) for finite M) — it MUST be a real proof, not
   assumed, or the FiniteCoeffFiniteness guard-rail bites. It is a \uses-dependency of the Stage 3
   pairing (def:local-tate-pairing → pt-31). Off critical path (priority default).
+
+  ## pt-21 worker session (2026-12-12): DISCHARGED; gate PASS
+
+  `LocalField.cartierDual_eq_hom_rootsOfUnity` is proved (commit fd607f2). Its statement is
+  byte-identical to the pt-01 scaffold (revision 1, cure (b)); the elaborated signature (`#check @`)
+  is the one pt-01's notes record: `(K : Type) [Field K] (A : Rep.{u_1, 0, 0} ℤ
+  Gal(SeparableClosure K/K)) [Finite ↑A] : IsIso (A.ihom.map (rootsOfUnityRepIncl K (Nat.card ↑A)))`.
+  `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for every new or changed
+  declaration. Census 6 -> 5, scripts/.sorry-baseline ratcheted to 5, dashboard regenerated
+  (CartierDual row gone; strict 0, soft 11 unchanged).
+
+  Proof (TateDuality/CartierDual.lean; no change/convert, set_option, erw or reducibility attribute):
+  - injective: `ι := rootsOfUnityRepIncl K #A` is a kernel inclusion, hence mono
+    (`mono_of_isLimit_fork (rootsOfUnityRepInclIsKernel K _)`, rewritten by `KernelFork.ι_ofι`), hence
+    injective (`Rep.mono_iff_injective`); `(Rep.ihom A).map ι` is postcomposition with `ι`, so
+    `LinearMap.ext fun a => hinj (LinearMap.congr_fun h a)` gives its Mono.
+  - surjective: for `φ : A →ₗ[ℤ] C_K`, `#A • φ a = φ (#A • a) = 0` (`card_nsmul_eq_zero'`), so `φ a`
+    is in the range of `ι` (`exists_rootsOfUnityRepIncl_hom_apply_eq`, below); the preimage is
+    `(LinearEquiv.ofInjective i hinj).symm ∘ₗ φ.codRestrict _ hmem` (`i` = `ι.hom.toLinearMap`),
+    checked by `LinearEquiv.ofInjective_symm_apply`. A first version built the preimage with
+    `choose` and an explicit `LinearMap` structure; its `map_smul'` hit the ℤ-module diamond on the
+    carriers (`hV2` vs `AddCommGroup.toIntModule`, "synthesized instance is not defeq"). The
+    `ofInjective` route stays on the `hV2` instances throughout (CFT_clean's `homSES_shortExact`
+    does the same).
+  - `IsIso` by `isIso_of_mono_of_epi` (`Rep ℤ G_K` is abelian, hence balanced).
+
+  NEW API beside the definitions (Cyclotomic/RootsOfUnityRep.lean; anchored in def:kummer-sequence;
+  inserted after `surjective_nPowMap` and around `kummerSequence`, away from pt-20's hunks):
+  - `noncomputable def rootsOfUnityRepInclIsKernel (n) : IsLimit (KernelFork.ofι
+    (rootsOfUnityRepIncl K n) (rootsOfUnityRepIncl_comp_nPowMap K n)) := kernelIsKernel (nPowMap K n)`:
+    the universal property of the kernel for the typed inclusion. It carries THE one unfolding of
+    `rootsOfUnityRep`/`rootsOfUnityRepIncl` (resident crossing by design; it is the "named IsLimit
+    lemma beside rootsOfUnityRepIncl" that TechDebt §V.2 names as the cure of the `kernelSequence`
+    crossing of `kummerSequence_shortExact`).
+  - `theorem kummerSequence_exact (n) : (kummerSequence K n).Exact` (every `n`, no `NeZero`):
+    `ShortComplex.exact_of_f_is_kernel _ (rootsOfUnityRepInclIsKernel K n)`.
+  - `theorem exists_rootsOfUnityRepIncl_hom_apply_eq (n) {x : unitsRep K} (hx : n • x = 0) :
+    ∃ ζ, (rootsOfUnityRepIncl K n).hom ζ = x`: the `n`-torsion of `C_K` is the image of `μ_n`, read
+    off `kummerSequence_exact` through `forget₂ _ (ModuleCat ℤ)` and
+    `ShortComplex.moduleCat_exact_iff` (`simpa only` with the `ShortComplex.map_*`,
+    `Rep.forget₂_moduleCat_*`, `ConcreteCategory.hom_ofHom`, `IntertwiningMap.coe_toLinearMap` and
+    `nPowMap_hom_apply` lemmas). Every `n`, every characteristic. It is the converse of pt-20's
+    `nsmul_rootsOfUnityRepIncl_hom_apply`; no overlap.
+  - `kummerSequence_shortExact` re-proved from them (statement unchanged): `ShortExact.mk'
+    (kummerSequence_exact K n)` with the mono from `rootsOfUnityRepInclIsKernel` and the epi from
+    `surjective_nPowMap`. Module docstring (summary paragraph, Main definitions/statements,
+    implementation note) updated; it no longer cites `kernelSequence_exact`.
+  Why the API does not re-add pt-20's lemmas: pt-20 (complete, in review at a584800, not on
+  `poitou-tate` when this session started or ended) adds `mono_rootsOfUnityRepIncl`,
+  `rootsOfUnityRepIncl_hom_injective` and `nsmul_rootsOfUnityRepIncl_hom_apply` right after
+  `rootsOfUnityRepIncl_comp_nPowMap`. Re-adding them would duplicate pt-20 and conflict with it;
+  this session derives the mono from `rootsOfUnityRepInclIsKernel` instead (three lines, twice).
+  After both land, a cosmetic follow-up can replace those lines by pt-20's instance/lemma (or
+  re-prove pt-20's instance as `mono_of_isLimit_fork` of the IsLimit, so that it is the only
+  crossing). Not done here.
+
+  Debt: no scanned marker added (no set_option, erw, change/convert, reducibility attribute); strict
+  0, soft 11 (unchanged; RootsOfUnityRep keeps its 3 seed `change`s, which this session does not
+  touch). Unscanned: one resident crossing added (`rootsOfUnityRepInclIsKernel`, by design) and one
+  retired (`kummerSequence_shortExact`), see the rows below.
+
+  Seam rows (CFT_clean `seamprobe.render`, minimised, plain `lake env lean` on the built tree, own
+  `run_cmd` over an explicit name list; scratch in /tmp only; every FAIL row `min`, `default-ok`):
+  - before: `cartierDual_eq_hom_rootsOfUnity` OK (sorried; pt-01's row). `kummerSequence_shortExact`
+    (the old proof, re-measured as a scratch theorem on this tree) FAIL
+    [CategoryTheory.ShortComplex.kernelSequence, SeparableClosure.rootsOfUnityRep,
+    SeparableClosure.rootsOfUnityRepIncl] (= the ledger's resident row).
+  - after, plain: `kummerSequence_exact` OK; `exists_rootsOfUnityRepIncl_hom_apply_eq` OK;
+    `kummerSequence_shortExact` OK (crossing retired); `cartierDual_eq_hom_rootsOfUnity` FAIL
+    [Rep.ihom, LinearMap.mk₂'ₛₗ, LinearMap.llcomp, LinearMap.flip, LinearMap.codRestrict,
+    Function.Injective, Function.Surjective, LinearMap.lcompₛₗ]: Mathlib/core constants only, no
+    project constant (the `Rep.ihom` carrier `↑(A.ihom.obj X)` read as `A →ₗ[ℤ] X`, as Mathlib's own
+    `Rep.ihom_obj_ρ_apply` states it, and `(Rep.ihom A).map ι` read as postcomposition). Unchanged:
+    `rootsOfUnityRepIncl_comp_nPowMap` OK, `isDiscrete_rootsOfUnityRep` FAIL
+    [SeparableClosure.rootsOfUnityRep] (the seed `change`; pt-20 retires it), and the H2Cyclotomic
+    consumers `tateProfiniteMap_rootsOfUnityRepIncl_two_injective`,
+    `mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff` OK.
+  - after, `@id`-wrapped (TechDebt §V.3; defs included): `rootsOfUnityRepInclIsKernel` FAIL
+    [SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl] (the resident crossing,
+    by design: that unfolding IS the statement "μ_n is the kernel"); `kummerSequence_exact`,
+    `exists_rootsOfUnityRepIncl_hom_apply_eq`, `kummerSequence_shortExact`, `kummerSequence`,
+    `cartierDual` OK; `cartierDual_eq_hom_rootsOfUnity` the same Mathlib-only row as plain.
+
+  FOR REVIEW (statement left unchanged, as the deliverable pins it): `#lint only simpNF
+  unusedArguments docBlame unusedHavesSuffices checkType synTaut explicitVarsOfIff` passes on
+  Cyclotomic.RootsOfUnityRep (13 declarations) and flags ONE finding on TateDuality.CartierDual:
+  unusedArguments, `cartierDual_eq_hom_rootsOfUnity` argument 4 `[Finite ↑A]`. The proof does not
+  use finiteness: `card_nsmul_eq_zero'` (`Nat.card G • x = 0`) holds for every additive group, and
+  for `A` infinite `Nat.card A = 0`, `μ_0 = kernel 0 ≅ C_K`, so the statement holds for every `A`.
+  (At the scaffold the linter skipped the sorried declaration; pt-01's lint run was clean.)
+  Dropping the binder is a generalisation, never a weakening (the lcft-u31 precedent: "Remove the
+  unused instance arguments ... and leave #lint clean"), and the blueprint prose "for A finite"
+  stays true of it; but the task deliverable says "statement/signature unchanged", so it is kept
+  and surfaced here, not silenced (no @[nolint]). The module docstring's implementation notes say
+  that the proof does not use finiteness. Reviewer/operator: keep, or drop `[Finite A]` (one-line
+  change + docstring sentence).
+
+  Blueprint: def:cartier-dual `\leanok` (statement and proof), proof `\uses{def:kummer-sequence}`
+  added (the proof's API is anchored there), proof prose names the kernel inclusion and the
+  Kummer exactness. def:kummer-sequence: `\lean` += rootsOfUnityRepInclIsKernel,
+  kummerSequence_exact, exists_rootsOfUnityRepIncl_hom_apply_eq; `\uses` += def:units-rep (the new
+  statement mentions `unitsRep`); prose no longer cites `kernelSequence_exact`. Chapter intro: only
+  the sentence on the Cartier dual / pairing (lines 2662-2664 of the base) is reworded ("of these,
+  the Cartier dual is proved, while the local Tate pairing is a real definition whose statement
+  alone is sorried"), leaving the lines pt-20 and pt-23 rewrite untouched. \uses audit by hand: the
+  project constants of the four touched declarations are rootsOfUnityRep, rootsOfUnityRepIncl,
+  rootsOfUnityRepIncl_comp_nPowMap (def:roots-of-unity-rep), nPowMap, nPowMap_hom_apply
+  (def:n-pow-map), unitsRep (def:units-rep), surjective_nPowMap (thm:surjective-n-pow-map),
+  kummerSequence and the new API (def:kummer-sequence), cartierDual (same node): all direct edges.
+  blueprint_uses_walk.py graph half: 161 nodes, 498 \lean names (+3), 0 undefined labels, 0
+  duplicate anchors, acyclic. PDF (/tmp copy, latexmk -pdf print.tex): 39 pages, 0 LaTeX warnings,
+  0 undefined references (the 2 OMS/cmtt font-shape notices are pre-existing).
+
+  Other checks: lines <= 100 columns in both Lean files; every qualified name in the touched
+  docstrings resolves against `import LocalClassFieldTheory`; no import added or removed.
+
+  GATE on fd607f2: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS: build green (10739
+  jobs); census 5 <= baseline 5; dashboard fresh, census agrees (5); aggregator OK; AXIOM SWEEP
+  PASS -- 1088 project decls scanned, 5 use sorryAx; anchoring OK; naming OK; 7 own-module notices
+  (the 2 pre-existing Foundations/Basic deprecations + 5 `declaration uses 'sorry'`). Later
+  commits touch only this file.
+
+  Merge forecast (measured with git merge-tree against the in-flight heads): pt-20 (a584800) merges
+  with ONE conflict, dashboard/SUMMARY.md (both move the census; regenerate). RootsOfUnityRep.lean
+  and content.tex auto-merge; scripts/.sorry-baseline merges cleanly at "5" while the merged census
+  is 4, so re-run `sorry_census.py --set-baseline` after merging. A trial `git merge --no-commit
+  a584800` here built green (census 4) and was aborted. No name clashes (git grep of the three new
+  names in both heads). pt-23 (4469375) merges cleanly.
