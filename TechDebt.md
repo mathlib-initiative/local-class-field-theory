@@ -22727,11 +22727,7 @@ pairs measured at `18d3807`).
   normal `U`, an open normal `V ≤ U` with `m ∣ [U : V]`), `LocalField.exists_openNormalSubgroup_dvd_index`
   (`G_K` has the index property) and `ContinuousCohomology.coeffNorm_eq_natCard_smul`
   (`N_{U/V} = [U : V] • id` once `U` acts trivially), all in `TateDuality.NegativeDegrees`.
-  *Since pt-22 (once merged):* the two arithmetic inputs are lemmas,
-  `ContinuousCohomology.normEndo_quotientToInvariants_eq_zero` (`N_{U/V} = 0` on `A^V` when `U`
-  fixes `A` and `#A ∣ [U : V]`) and `LocalField.exists_openNormalSubgroup_le_dvd_relIndex` (such `V`
-  below every `U`), so pt-30 needs only the factorisation `N_{G/V} = N_{G/U} ∘ N_{U/V}` and the
-  limit argument. Finiteness of `Ĥ⁰(G_K, A)` no longer waits on pt-30 (`finite_tateProfinite_zero`).
+  *Since pt-22:* finiteness of `Ĥ⁰(G_K, A)` no longer waits on pt-30 (`finite_tateProfinite_zero`).
 - *`LocalField.finite_tateProfinite_two` (pt-22's residual, node `thm:tate-profinite-two-finite`):*
   arithmetic, not formal. The degree-1 method does not extend: inflation-restriction is not exact in
   degree 2, and the layers `H²(G_K/V, A^V)` are not uniformly bounded (only their images in the

@@ -2661,22 +2661,21 @@ Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 \texttt{LocalClassFieldTheory/TateDuality/}: the inputs of Theorem~\ref{thm:cd-two} landed so far
 (Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:tate-profinite-devissage}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
-$\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the degree pieces
-Theorems~\ref{thm:tate-profinite-zero-finite}, \ref{thm:tate-profinite-negative-vanish}
-and~\ref{thm:tate-profinite-one-finite} of the finiteness theorem. Two theorems carry
-\texttt{\textbackslash leanok} on their proofs only: Theorem~\ref{thm:cd-two}, whose proof, the
-d\'evissage from Theorem~\ref{thm:cd-two-prime}, is formalised, and whose statement waits on
-Theorem~\ref{thm:cd-two-prime}; and Theorem~\ref{thm:finite-cohomology-finite}, whose proof, by
-cases on the degree, is formalised, and whose statement waits on the open degree-$2$ piece
-Theorem~\ref{thm:tate-profinite-two-finite} and on Theorem~\ref{thm:cd-two}. The remaining Stage 2/3
-nodes are realised as sorried scaffold in the modules of
-\texttt{LocalClassFieldTheory/TateDuality/}, which the per-node proof tasks fill. There is one
-module per node, with three exceptions: \texttt{CohomologicalDimension.lean} holds
+$\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the degree-$0$ and degree-$1$
+pieces Theorems~\ref{thm:tate-profinite-zero-finite} and~\ref{thm:tate-profinite-one-finite} of the
+finiteness theorem. Two theorems carry \texttt{\textbackslash leanok} on their proofs only:
+Theorem~\ref{thm:cd-two}, whose proof, the d\'evissage from Theorem~\ref{thm:cd-two-prime}, is
+formalised, and whose statement waits on Theorem~\ref{thm:cd-two-prime}; and
+Theorem~\ref{thm:finite-cohomology-finite}, whose proof, by cases on the degree, is formalised, and
+whose statement waits on the open degree-$2$ piece Theorem~\ref{thm:tate-profinite-two-finite} and
+on Theorem~\ref{thm:cd-two}. The remaining Stage 2/3 nodes are realised as sorried scaffold in
+the modules of \texttt{LocalClassFieldTheory/TateDuality/}, which the per-node proof tasks fill.
+There is one module per node, with three exceptions: \texttt{CohomologicalDimension.lean} holds
 Theorems~\ref{thm:cd-two} and~\ref{thm:cd-two-prime} together with the four proved input nodes
 Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
 \texttt{NegativeDegrees.lean} holds the two proved nodes
 Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}, and
-\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite} with its four degree
+\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite} with its three degree
 pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}. The
 Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
 (Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
@@ -2897,38 +2896,6 @@ many projections, hence by the projection to an object below all of them, where 
 then $N+1$ distinct elements.
 \end{proof}
 
-\begin{theorem}[Negative-degree Tate cohomology of a finite module]
-\label{thm:tate-profinite-negative-vanish}
-\lean{ContinuousCohomology.normEndo_quotientToInvariants_eq_zero,
-  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg,
-  ContinuousCohomology.subsingleton_tateProfinite_of_neg,
-  LocalField.exists_openNormalSubgroup_le_dvd_relIndex,
-  LocalField.subsingleton_tateProfinite_of_neg}
-\leanok
-\uses{def:units-rep, def:brauer-group}
-Let $G$ be a profinite group in which every open normal subgroup $U$ contains, for every $n\ne0$,
-an open normal subgroup $V$ with $n\mid[U:V]$, and let $A$ be a finite discrete $G$-module. Then
-$\hat H^i(G,A)=0$ for all $i<0$. The group $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
-$i<0$ and every finite discrete $\GK$-module $A$.
-\end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:unramified-of-degree, thm:gal-max-unramified, thm:open-subgroup-fixed-field}
-Let $V\le U$ be open normal subgroups with $U$ acting trivially on $A$ and $\#A\mid[U:V]$. The
-coefficient norm $N_{U/V}=\sum_{\tau\in U/V}\tau$ is multiplication by $[U:V]$ on $A^V=A$, hence
-zero. In degree $-1$ the deflation transition $\hat H^{-1}(G/V,A^V)\to\hat H^{-1}(G/U,A^U)$ is
-induced by $N_{U/V}$ on norm kernels modulo augmentation, and in degrees $i\le-2$ it is coinflation
-on homology followed by the map induced by $N_{U/V}$; so it vanishes. Now let $U$ be any open normal
-subgroup, $U_0$ an open normal subgroup acting trivially on $A$, and $V\le U\cap U_0$ open normal
-with $\#A\mid[U\cap U_0:V]$. The projection of $\hat H^i(G,A)=\varprojlim_V\hat H^i(G/V,A^V)$ to
-the layer $U$ factors through the transitions $V\to U\cap U_0\to U$, the first of which vanishes;
-so every projection vanishes, and so does the limit. For $G=\GK$, an open normal $U$ and $n\ne0$,
-take $V=U\cap W$ with $W$ the fixing subgroup of the unramified extension of degree $n[\GK:U]$
-(Theorem~\ref{thm:unramified-of-degree}), which is open and normal as that extension is finite
-Galois (Theorems~\ref{thm:gal-max-unramified} and~\ref{thm:open-subgroup-fixed-field}):
-$[\GK:W]=n[\GK:U]$ divides $[\GK:V]=[\GK:U]\,[U:V]$.
-\end{proof}
-
 \begin{theorem}[Finiteness in degree $1$]
 \label{thm:tate-profinite-one-finite}
 \lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_le, groupCohomology.natCard_H1_le,
@@ -2995,9 +2962,9 @@ The order hypothesis is necessary: in characteristic $p>0$, $H^1(\GK,\Z/p)\cong 
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:tate-profinite-negative-vanish, thm:tate-profinite-zero-finite,
+\uses{thm:tate-negative-degrees-vanish, thm:tate-profinite-zero-finite,
   thm:tate-profinite-one-finite, thm:tate-profinite-two-finite, thm:cd-two}
-By degree. For $i<0$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:tate-profinite-negative-vanish}); for
+By degree. For $i<0$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:tate-negative-degrees-vanish}); for
 $i=0$ it is finite, as for every profinite group (Theorem~\ref{thm:tate-profinite-zero-finite});
 for $i\ge3$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:cd-two}). For $i=1,2$ finiteness is arithmetic,
 not a formal stabilisation of the inflation colimit of the finite layers $H^i(\GK/V,A^V)$ (each of

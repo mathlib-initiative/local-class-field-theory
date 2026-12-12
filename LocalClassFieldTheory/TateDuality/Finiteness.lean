@@ -8,7 +8,6 @@ module
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Reciprocity
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
-public import LocalClassFieldTheory.Unramified.MaximalUnramified
 public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
 
@@ -27,8 +26,6 @@ characteristic zero.
 
 * `ContinuousCohomology.finite_tateProfinite_zero`: `Ĥ⁰(G, A)` is finite for every profinite group
   `G` and finite `A`.
-* `LocalField.subsingleton_tateProfinite_of_neg`: `Ĥⁱ(G_K, A) = 0` for `i < 0` and `A` finite and
-  discrete.
 * `LocalField.finite_tateProfinite_one`: `Ĥ¹(G_K, A)` is finite when `A` is finite and discrete
   with `#A` nonzero in `K`.
 * `LocalField.finite_tateProfinite_two`: the same for `Ĥ²(G_K, A)` (open).
@@ -43,12 +40,9 @@ The proof of `LocalField.finite_tateProfinite_of_finite` splits by degree.
   quotient of `(A^V)^{G/V} ⊆ A`, so of cardinality at most `#A`; a cofiltered limit of finite
   modules of uniformly bounded cardinality is finite
   (`ModuleCat.finite_limit_of_forall_natCard_le`). This holds for every profinite group.
-* `i < 0`: once `V ≤ U` with `U` acting trivially on `A`, the coefficient norm `N_{U/V}` is
-  multiplication by `[U : V]` on `A^V = A`, and it vanishes when `#A ∣ [U : V]`; the deflation
-  transitions in negative degrees factor through it, so they vanish
-  (`ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg`). Such `V` exist below every `U`
-  because `K` has unramified extensions of every degree
-  (`LocalField.exists_openNormalSubgroup_le_dvd_relIndex`), so the limit is zero.
+* `i < 0`: `Ĥⁱ(G_K, A) = 0` (`LocalField.isZero_tateProfinite_of_neg_of_finite`, in
+  `TateDuality/NegativeDegrees.lean`): the deflation transitions of the limit vanish deep enough,
+  because `K` has unramified extensions of every degree.
 * `i = 1`: `Ĥ¹(G_K, A)` is the filtered colimit of the finite layers `H¹(G_K/V, A^V)`, and a
   filtered colimit of finite modules of uniformly bounded cardinality is finite
   (`ModuleCat.finite_colimit_of_forall_natCard_le`). For `V` below an open normal `U₀` acting
@@ -71,8 +65,8 @@ infinite.
 
 This file formalises the Stage 2 node `thm:finite-cohomology-finite` of blueprint chapter
 `chap:poitou-tate`, with its degree pieces `thm:tate-profinite-zero-finite`,
-`thm:tate-profinite-negative-vanish`, `thm:tate-profinite-one-finite` and
-`thm:tate-profinite-two-finite`.
+`thm:tate-profinite-one-finite` and `thm:tate-profinite-two-finite`; its negative degrees are the
+node `thm:tate-negative-degrees-vanish`.
 
 ## References
 
@@ -253,93 +247,6 @@ theorem finite_tateProfinite_zero (A : Rep ℤ G) [Finite A] :
     (fun U => finite_tateProfiniteLayer A U 0)
     (fun U => natCard_tateCohomology_zero_quotientToInvariants_le A U)
 
-/-! ### Negative degrees -/
-
-/-- If `U` acts trivially on `A` and `#A ∣ [U : V]`, the norm `N_{U/V} = ∑_{τ ∈ U/V} τ`
-on `A^V` vanishes: it is multiplication by `#(U/V) = [U : V]`. -/
--- blueprint: thm:tate-profinite-negative-vanish
-theorem normEndo_quotientToInvariants_eq_zero (A : Rep ℤ G)
-    {V U : OpenNormalSubgroup G} (hU : ∀ u ∈ (U : Subgroup G), ∀ a : A, A.ρ u a = a)
-    (hdvd : Nat.card A ∣ (V : Subgroup G).relIndex U) :
-    normEndo (A.quotientToInvariants (V : Subgroup G))
-      (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) = 0 := by
-  refine DFunLike.ext _ _ fun x => (normEndo_apply _ _ x).trans ?_
-  have hterm (τ : TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) :
-      (A.quotientToInvariants (V : Subgroup G)).ρ τ x = x := by
-    obtain ⟨u, hu, hτ⟩ := Subgroup.mem_map.1 τ.property
-    rw [← hτ, QuotientGroup.mk'_apply]
-    exact Subtype.ext ((fixedRep_rho_coe A (V : Subgroup G) u x).trans (hU u hu x))
-  have hcard : Nat.card (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) =
-      (V : Subgroup G).relIndex U := by
-    rw [← Subgroup.relIndex_ker (U : Subgroup G) (QuotientGroup.mk' (V : Subgroup G)),
-      QuotientGroup.ker_mk']
-  obtain ⟨m, hm⟩ := hdvd
-  have hx : Nat.card A • x = 0 := Subtype.ext (by
-    rw [Submodule.coe_smul_of_tower]
-    exact card_nsmul_eq_zero')
-  rw [Finset.sum_congr rfl fun τ _ => hterm τ, Finset.sum_const, Finset.card_univ,
-    Fintype.card_eq_nat_card, hcard, hm, mul_comm, mul_nsmul', hx, nsmul_zero]
-  rfl
-
-/-- In negative degrees, the deflation transition `Ĥⁱ(G/V, A^V) → Ĥⁱ(G/U, A^U)` vanishes when `U`
-acts trivially on `A` and `#A ∣ [U : V]`: in degree `-1` it is induced by the coefficient norm
-`N_{U/V}` on norm kernels, in degrees `≤ -2` it is coinflation on homology followed by the map
-induced by `N_{U/V}`, and `N_{U/V}` vanishes
-(`ContinuousCohomology.normEndo_quotientToInvariants_eq_zero`). -/
--- blueprint: thm:tate-profinite-negative-vanish
-theorem tateProfiniteTransition_eq_zero_of_neg (A : Rep ℤ G)
-    {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ U)
-    (hU : ∀ u ∈ (U : Subgroup G), ∀ a : A, A.ρ u a = a)
-    (hdvd : Nat.card A ∣ (V : Subgroup G).relIndex U) {i : ℤ} (hi : i ≤ 0) (hi0 : i ≠ 0) :
-    tateProfiniteTransition A hVU i hi = 0 := by
-  have hN := normEndo_quotientToInvariants_eq_zero A hU hdvd
-  rw [tateProfiniteTransition_eq]
-  suffices h : deflation (A.quotientToInvariants (V : Subgroup G))
-      (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi = 0 by
-    rw [h, zero_comp]
-  rcases eq_or_ne i (-1) with rfl | h1
-  · rw [deflation_apply_negOne, deflationTateNegOne]
-    have h0 : coeffNormNormKer (A.quotientToInvariants (V : Subgroup G))
-        (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) = 0 := by
-      refine DFunLike.ext _ _ fun x => Subtype.ext (Subtype.ext ?_)
-      exact (coeffNormNormKer_coe _ _ x).trans (DFunLike.congr_fun hN _)
-    simp only [h0, Submodule.mapQ_zero, ModuleCat.ofHom_zero, zero_comp, comp_zero]
-  · have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by omega
-    have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
-    rw [deflation_apply_neg _ _ i hi _ hmn, deflationTateNeg_eq,
-      deflationHomology_eq_coinflationHomology_map]
-    have h0 : coeffNorm (A.quotientToInvariants (V : Subgroup G))
-        (TateCohomology.quotOfQuot (V : Subgroup G) (U : Subgroup G)) = 0 := by
-      refine Rep.hom_ext (DFunLike.ext _ _ fun z => ?_)
-      induction z using Representation.Coinvariants.induction_on with | _ x => ?_
-      exact Subtype.ext ((coeffNorm_hom_apply_mk _ _ x).trans (DFunLike.congr_fun hN x))
-    rw [h0, groupHomology.map, groupHomology.chainsMap_zero,
-      HomologicalComplex.homologyMap_zero, comp_zero, zero_comp, comp_zero]
-
-/-- **Negative-degree Tate cohomology of a finite module vanishes** (`Ĥⁱ(G, A) = 0` for `i < 0`)
-when `A` is finite and discrete and every open normal subgroup `U` of `G` contains, for every
-`n ≠ 0`, an open normal subgroup `V` with `n ∣ [U : V]`: for every layer `U`, the projection to
-`Ĥⁱ(G/U, A^U)` factors through a deflation transition that vanishes
-(`ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg`). -/
--- blueprint: thm:tate-profinite-negative-vanish
-theorem subsingleton_tateProfinite_of_neg [TotallyDisconnectedSpace G] (A : Rep ℤ G) [Finite A]
-    (hA : IsDiscrete A)
-    (hG : ∀ (U : OpenNormalSubgroup G) (n : ℕ), n ≠ 0 →
-      ∃ V : OpenNormalSubgroup G, (V : Subgroup G) ≤ U ∧ n ∣ (V : Subgroup G).relIndex U)
-    {i : ℤ} (hi : i < 0) : Subsingleton (tateProfinite A i) := by
-  rw [tateProfinite_of_nonpos A i hi.le]
-  obtain ⟨U₀, hU₀⟩ := exists_openNormal_fixed A hA
-  refine ⟨fun x y => Concrete.limit_ext _ x y fun U => ?_⟩
-  obtain ⟨V, hV, hdvd⟩ := hG (U ⊓ U₀) (Nat.card A) Nat.card_pos.ne'
-  have hVU : V ≤ U := SetLike.coe_subset_coe.1 (SetLike.coe_subset_coe.2 (hV.trans inf_le_left))
-  -- the transition from `V` to `U` factors through `U ⊓ U₀`, and the first step vanishes
-  have hzero : (tateProfiniteDiagram A i hi.le).map (homOfLE hVU) = 0 :=
-    (tateProfiniteTransition_comp A hV (inf_le_left : (U : Subgroup G) ⊓ U₀ ≤ U) i hi.le).symm.trans
-      (by rw [tateProfiniteTransition_eq_zero_of_neg A hV
-        (fun u hu a => hU₀ a ⟨u, (Subgroup.mem_inf.1 hu).2⟩) hdvd hi.le hi.ne, zero_comp])
-  rw [← limit.w (tateProfiniteDiagram A i hi.le) (homOfLE hVU), hzero, comp_zero]
-  rfl
-
 end ContinuousCohomology
 
 namespace LocalField
@@ -349,35 +256,6 @@ open IntermediateField SeparableClosure
 variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 local notation "G_K" => Gal(SeparableClosure K/K)
-
-/-- Every open normal subgroup `U` of `G_K` contains, for every `n ≠ 0`, an open normal subgroup
-`V` with `n ∣ [U : V]`: `V = U ∩ W` with `W` the fixing subgroup of the unramified extension of
-degree `n [G_K : U]`, as `[G_K : W] = n [G_K : U]` divides `[G_K : V] = [G_K : U] [U : V]`. -/
--- blueprint: thm:tate-profinite-negative-vanish
-theorem exists_openNormalSubgroup_le_dvd_relIndex (U : OpenNormalSubgroup G_K) {n : ℕ}
-    (hn : n ≠ 0) :
-    ∃ V : OpenNormalSubgroup G_K, (V : Subgroup G_K) ≤ U ∧ n ∣ (V : Subgroup G_K).relIndex U := by
-  have hd : (U : Subgroup G_K).index ≠ 0 :=
-    (Subgroup.finiteIndex_of_finite_quotient (H := (U : Subgroup G_K))).index_ne_zero
-  obtain ⟨W, hW⟩ := exists_openNormalSubgroup_coe_eq K
-    (unramifiedOfDegree K (SeparableClosure K) (n * (U : Subgroup G_K).index))
-  have hWi : (W : Subgroup G_K).index = n * (U : Subgroup G_K).index := by
-    rw [hW, ← finrank_eq_fixingSubgroup_index, finrank_unramifiedOfDegree K _ (mul_ne_zero hn hd)]
-  refine ⟨U ⊓ W, inf_le_left, ?_⟩
-  have h1 := Subgroup.relIndex_mul_index (inf_le_left : (U : Subgroup G_K) ⊓ W ≤ U)
-  have h2 := Subgroup.index_dvd_of_le (inf_le_right : (U : Subgroup G_K) ⊓ W ≤ W)
-  rw [hWi, ← h1] at h2
-  exact Nat.dvd_of_mul_dvd_mul_right (Nat.pos_of_ne_zero hd) h2
-
-/-- **`Ĥⁱ(G_K, A) = 0` for `i < 0`**, for `K` a nonarchimedean local field and `A` a finite
-discrete `G_K`-module (`ContinuousCohomology.subsingleton_tateProfinite_of_neg`, with the indices
-supplied by the unramified extensions, `LocalField.exists_openNormalSubgroup_le_dvd_relIndex`). -/
--- blueprint: thm:tate-profinite-negative-vanish
-theorem subsingleton_tateProfinite_of_neg (A : Rep ℤ G_K) [Finite A]
-    (hA : ContinuousCohomology.IsDiscrete A) {i : ℤ} (hi : i < 0) :
-    Subsingleton (ContinuousCohomology.tateProfinite A i) :=
-  ContinuousCohomology.subsingleton_tateProfinite_of_neg A hA
-    (fun U _ hn => exists_openNormalSubgroup_le_dvd_relIndex K U hn) hi
 
 /-- For open normal subgroups `V ≤ U` of `G_K`, the multiplicative group of the fixed field `F_U`
 surjects onto the abelianization of the layer `U/V ⊆ G_K/V`: local reciprocity for the finite
@@ -509,9 +387,9 @@ a finite discrete `G_K`-module whose order `#A` is nonzero in `K` (prime to the 
 `K`; automatic in characteristic zero) and every `i ∈ ℤ`, the profinite Tate cohomology group
 `Ĥⁱ(G_K, A) = tateProfinite A i` is finite.
 
-In degrees `i < 0` it vanishes (`LocalField.subsingleton_tateProfinite_of_neg`), in degree `0` it
-is finite for every profinite group (`ContinuousCohomology.finite_tateProfinite_zero`), in degrees
-`1` and `2` finiteness is arithmetic (`LocalField.finite_tateProfinite_one`,
+In degrees `i < 0` it vanishes (`LocalField.isZero_tateProfinite_of_neg_of_finite`), in degree
+`0` it is finite for every profinite group (`ContinuousCohomology.finite_tateProfinite_zero`), in
+degrees `1` and `2` finiteness is arithmetic (`LocalField.finite_tateProfinite_one`,
 `LocalField.finite_tateProfinite_two`), and in degrees `i ≥ 3` it vanishes (`cd(G_K) ≤ 2`,
 `LocalField.isZero_tateProfinite_of_three_le`). Without the order hypothesis the statement fails:
 `H¹(G_K, ℤ/pℤ)` is infinite when `K` has characteristic `p > 0`. -/
@@ -520,7 +398,7 @@ theorem finite_tateProfinite_of_finite (A : Rep ℤ G_K) [Finite A] [NeZero (Nat
     (hA : ContinuousCohomology.IsDiscrete A) (i : ℤ) :
     Finite (ContinuousCohomology.tateProfinite A i) := by
   rcases lt_trichotomy i 0 with hi | rfl | hi
-  · have := subsingleton_tateProfinite_of_neg K A hA hi
+  · have := ModuleCat.subsingleton_of_isZero (isZero_tateProfinite_of_neg_of_finite K A hA hi)
     infer_instance
   · exact ContinuousCohomology.finite_tateProfinite_zero A
   · rcases (show i = 1 ∨ i = 2 ∨ 3 ≤ i by omega) with rfl | rfl | hi3
