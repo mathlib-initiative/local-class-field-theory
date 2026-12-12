@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-20-cyclotomic-character
 title: "Stage 0: prove the cyclotomic character on μ_n (SeparableClosure.cyclotomicCharacter_rootsOfUnityRep)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-01-scaffold
@@ -35,3 +35,97 @@ notes: |
   Filed by the operator at track bootstrap, 2026-12-11. Stage 0 tie-in: this identifies μ_n as the
   Tate-twist coefficient module and is the hook for the Stage 6 comparison with the TopRep model over
   absoluteGaloisGroup (rem:pt-stage6-bridge). Off critical path (priority default).
+
+  2026-12-12 (pt-20 worker): DISCHARGED. `SeparableClosure.cyclotomicCharacter_rootsOfUnityRep` is
+  proved; its statement is byte-identical to the pt-01 scaffold and its elaborated signature
+  (`#check @`) is the one pt-01's notes record: `(K : Type) [Field K] (n : ℕ) [NeZero n]
+  [NeZero ↑n] (g : Gal(SeparableClosure K/K)) (ζ : ↑(rootsOfUnityRep K n)) : (rootsOfUnityRep K
+  n).ρ g ζ = (↑(modularCyclotomicCharacter (SeparableClosure K) ⋯ g.toRingEquiv)).val • ζ`.
+  `#print axioms` = [propext, Classical.choice, Quot.sound] for it and for every new declaration.
+  Census 6 -> 5, baseline ratcheted to 5.
+
+  Proof (two steps; no `change`/`convert`, no set_option, no erw, no reducibility attribute):
+  1. NEW `SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero` (CyclotomicCharacter.lean, anchored in
+     thm:cyclotomic-character-roots-of-unity-rep): for `x : unitsRep K` with `n • x = 0`,
+     `(unitsRep K).ρ g x = (χ g).val • x`. `revert x; rw [unitsRep, Rep.ofAlgebraAutOnUnits,
+     Rep.ofMulDistribMulAction]` rewrites by the equation lemmas, so the carrier becomes the one of
+     `Rep.of (Representation.ofMulDistribMulAction G_K (Kˢᵉᵖ)ˣ)`, reducibly `Additive (Kˢᵉᵖ)ˣ`. After
+     that, `Additive.ofMul`/`toMul` (with `(α := (Kˢᵉᵖ)ˣ)` named, else elaboration unifies
+     `Additive ?α` with the carrier by unfolding `Additive`), `Rep.of_ρ`,
+     `Representation.ofMulDistribMulAction_apply_apply`, `AlgEquiv.smul_units_def`, `Units.coe_map`
+     and Mathlib's `modularCyclotomicCharacter.spec` close it. This route crosses no carrier: its
+     seam row is OK (the TechDebt §V.4 carrier crossing of `Rep.ofAlgebraAutOnUnits` /
+     `Rep.ofMulDistribMulAction` does not occur, and GroupCohomology.Galois's
+     `Rep.ofMulDistribMulAction_ρ_apply_toAdditive_symm` is not needed, so no new import). Side
+     effect: `rw [Rep.ofMulDistribMulAction]` realizes Mathlib's equation lemma
+     `Rep.ofMulDistribMulAction.eq_1` in this module's environment (the axiom sweep counts it; clean).
+  2. The main theorem pulls step 1 back along `rootsOfUnityRepIncl`:
+     `refine (rootsOfUnityRepIncl_hom_injective K n).eq_iff.1 ?_; rw [Rep.hom_comm_apply,
+     map_nsmul]; exact unitsRep_ρ_apply_of_nsmul_eq_zero K n g (nsmul_rootsOfUnityRepIncl_hom_apply
+     K n ζ)`. (A first version used `apply rootsOfUnityRepIncl_hom_injective K n`, which rowed FAIL
+     [Function.Injective] (NOT-A-PI); `.eq_iff.1` rows OK.)
+
+  NEW API beside the definition (RootsOfUnityRep.lean, anchored in def:roots-of-unity-rep, the
+  retirement path TechDebt §V.2 names for `isDiscrete_rootsOfUnityRep`):
+  - `instance mono_rootsOfUnityRepIncl : Mono (rootsOfUnityRepIncl K n) :=
+    inferInstanceAs (Mono (kernel.ι (nPowMap K n)))`: carries the one unfolding of
+    `rootsOfUnityRepIncl` (resident crossing, like `rootsOfUnityRepIncl_comp_nPowMap`).
+  - `rootsOfUnityRepIncl_hom_injective : Function.Injective (rootsOfUnityRepIncl K n).hom`
+    (from the instance by `Rep.mono_iff_injective`; no crossing).
+  - `nsmul_rootsOfUnityRepIncl_hom_apply : n • (rootsOfUnityRepIncl K n).hom ζ = 0` (from the named
+    kernel condition by `IntertwiningMap.comp_apply`, `Rep.hom_comp`, `Rep.zero_hom`; no crossing;
+    note `Rep.comp_apply` produces `ConcreteCategory.hom`, on which `rw [Rep.zero_hom]` finds no key).
+  pt-21 (Cartier dual) can reuse the instance and the injectivity lemma instead of re-adding them.
+
+  Debt RETIRED (opportunistic, on the documented path): `isDiscrete_rootsOfUnityRep` is re-proved
+  through `rootsOfUnityRepIncl` and `rootsOfUnityRepIncl_hom_injective`, without its
+  `change ContinuousCohomology.IsDiscrete (kernel (nPowMap K n))`. Soft 11 -> 10
+  (Cyclotomic.RootsOfUnityRep 3 -> 2), strict 0 -> 0. Its annotation key
+  `…Cyclotomic.RootsOfUnityRep::change::isDiscrete_rootsOfUnityRep` is deleted (no site left).
+  Site<->key audit (generator regexes + nearest_decl + load_annotations): 10 sites under 7 keys,
+  none unannotated, no orphan key. Debt ADDED: none scanned; unscanned: none beyond the resident
+  crossing of `mono_rootsOfUnityRepIncl` above.
+
+  Seam rows (CFT_clean seamprobe.render, minimised, plain `lake env lean`; scratch in /tmp only):
+  - before (sorried scaffold): cyclotomicCharacter_rootsOfUnityRep OK.
+  - after: cyclotomicCharacter_rootsOfUnityRep OK; unitsRep_ρ_apply_of_nsmul_eq_zero OK;
+    rootsOfUnityRepIncl_hom_injective OK; nsmul_rootsOfUnityRepIncl_hom_apply OK;
+    mono_rootsOfUnityRepIncl OK; isDiscrete_rootsOfUnityRep FAIL [SeparableClosure.rootsOfUnityRep]
+    -> OK. Unchanged: kummerSequence_shortExact FAIL [kernelSequence, rootsOfUnityRep,
+    rootsOfUnityRepIncl] (resident), surjective_nPowMap (the 6-constant Mathlib carrier row).
+  - `@id`-wrapped check (TechDebt §V.3 recipe, own run_cmd over an explicit name list), re-taken on
+    the final tree: all six new or changed public declarations (the five new ones and
+    isDiscrete_rootsOfUnityRep) row OK plain and wrapped. The instance's body is abstracted
+    into the private aux `mono_rootsOfUnityRepIncl._proof_1` (type `Mono (rootsOfUnityRepIncl K
+    n)`, value `equalizer.ι_mono`): plain OK, wrapped FAIL [SeparableClosure.rootsOfUnityRep,
+    SeparableClosure.rootsOfUnityRepIncl], the resident crossing by design, measured. Control:
+    `rootsOfUnityRepIncl_comp_nPowMap` wrapped FAIL with the same two constants (known resident).
+
+  Other checks: `#lint in LocalClassFieldTheory.Cyclotomic` (14 default linters) passes; the
+  `only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut explicitVarsOfIff`
+  run flags only the pre-existing `explicitVarsOfIff` on pt-11's range lemma. Lines <= 100. Every
+  qualified name in the touched docstrings resolves against `import LocalClassFieldTheory`.
+  Import-deletion oracle on CyclotomicCharacter.lean (scratch copies + `1 = 2` control): the
+  RootsOfUnityRep and CyclotomicCharacter imports are needed; `…RootsOfUnity.AlgebraicallyClosed`
+  is deletable but the home of the instance the statement needs (as recorded; keep). Its unused
+  `open CategoryTheory CategoryTheory.Limits` (TechDebt §V.2 watch item) is removed: the proof does
+  not need it. Blueprint: thm:cyclotomic-character-roots-of-unity-rep \leanok (statement and
+  proof), \lean += unitsRep_ρ_apply_of_nsmul_eq_zero, statement \uses = {def:roots-of-unity-rep,
+  def:units-rep} (hand audit against the declarations' constants: complete; the proof needs nothing
+  more); its prose no longer asserts continuity of χ as formalised (it says it is not);
+  def:roots-of-unity-rep \lean += the three new declarations; the chapter intro says Stage 0 is
+  proved (Stage 2/3 remain scaffold). blueprint_anchor OK; uses-walk graph half: 161 nodes, 499
+  \lean names, 0 undefined labels, 0 duplicate anchors, acyclic. PDF (/tmp copy, latexmk): 39 pages,
+  0 errors, 0 undefined references.
+
+  Gate on 7b003d6: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (exit 0): build green,
+  census 5 <= baseline 5, dashboard fresh and agreeing (5 sorries), aggregator OK, AXIOM SWEEP PASS
+  — 1093 project decls scanned, 5 use sorryAx; anchoring OK; naming OK; 7 own-module linter notices
+  (the 2 pre-existing Foundations/Basic deprecations + 5 `declaration uses 'sorry'`).
+
+  Merge forecast: blueprint/src/content.tex's chapter-intro paragraph ("Nodes carrying …") is also
+  edited by pt-23 (in flight), so expect a prose conflict there (join: Stage 1 + Stage 0 proved +
+  pt-23's cd-two inputs; Stage 2/3 remain scaffold, and CyclotomicCharacter.lean is no longer in the
+  scaffold list). dashboard/SUMMARY.md and scripts/.sorry-baseline conflict with any other
+  census-moving branch: regenerate and re-set the baseline after merging. RootsOfUnityRep.lean
+  conflicts only if another branch adds its own Mono/injectivity lemma for `rootsOfUnityRepIncl`.
