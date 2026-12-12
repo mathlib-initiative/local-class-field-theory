@@ -2987,39 +2987,67 @@ and $\hat H^i(\GK,\mu_n)=0$.
 
 \begin{theorem}[D\'evissage in positive degrees]
 \label{thm:tate-profinite-devissage}
-\lean{ContinuousCohomology.isZero_tateProfinite_of_shortExact}
+\lean{ContinuousCohomology.isZero_tateProfinite_of_shortExact,
+  ContinuousCohomology.isDiscrete_subrepresentation, ContinuousCohomology.isDiscrete_quotient,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_prime}
 \leanok
-For a short exact sequence $0\to A'\to A\to A''\to0$ of discrete $G$-modules ($G$ profinite) and
-$n\ge1$, if $\hat H^n(G,A')=0$ and $\hat H^n(G,A'')=0$ then $\hat H^n(G,A)=0$.
+Let $G$ be a profinite group and $n\ge1$. For a short exact sequence $0\to A'\to A\to A''\to0$ of
+discrete $G$-modules, if $\hat H^n(G,A')=0$ and $\hat H^n(G,A'')=0$ then $\hat H^n(G,A)=0$.
+Consequently, if $\hat H^n(G,B)=0$ for every finite discrete $G$-module $B$ killed by a prime, then
+$\hat H^n(G,A)=0$ for every finite discrete $G$-module $A$.
 \end{theorem}
 \begin{proof}
 \leanok
-Exactness of $\hat H^n(G,A')\to\hat H^n(G,A)\to\hat H^n(G,A'')$ in the profinite Tate long exact
-sequence of CFT\_clean (middle exactness in positive degrees, for discrete modules).
+The first statement is exactness of $\hat H^n(G,A')\to\hat H^n(G,A)\to\hat H^n(G,A'')$ in the
+profinite Tate long exact sequence of CFT\_clean (middle exactness in positive degrees, for discrete
+modules). For the second, induct on $\#A$; if $A\ne0$, let $\ell$ be a prime dividing $\#A$. By
+Cauchy's theorem $A$ has an element of order $\ell$, so multiplication by $\ell$ is not injective,
+hence (as $A$ is finite) not surjective: $\ell A$ is a proper $G$-submodule. In the short exact
+sequence $0\to\ell A\to A\to A/\ell A\to0$ of finite discrete $G$-modules (submodules and quotients
+of discrete modules are discrete), $\hat H^n(G,\ell A)=0$ by induction and $\hat H^n(G,A/\ell A)=0$
+as $A/\ell A$ is killed by $\ell$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}(\GK)\le2$ for modules killed by a prime]
+\label{thm:cd-two-prime}
+\lean{LocalField.isZero_tateProfinite_of_three_le_of_prime}
+\uses{def:units-rep}
+For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module killed by a prime $\ell$,
+and $i\ge3$, $\hat H^i(\GK,A)=0$.
+\end{theorem}
+\begin{proof}
+\uses{thm:roots-of-unity-high-degree-vanish, thm:tate-profinite-devissage,
+  thm:open-subgroup-fixed-field}
+Suppose $\ell\ne\mathrm{char}\,K$. Let $U\trianglelefteq\GK$ be open normal acting trivially on $A$
+and on $\mu_\ell$, and let $H$ be the preimage of an $\ell$-Sylow subgroup of $\GK/U$, with fixed
+field $K'$ (Theorem~\ref{thm:open-subgroup-fixed-field}), again a nonarchimedean local field.
+Restriction to $H$ is injective on $\hat H^i(\GK,A)$, since corestriction after restriction is
+multiplication by $[\GK:H]$, prime to $\ell$. As $H/U$ is an $\ell$-group, the fixed points of $H$
+on a nonzero $\mathbb F_\ell[H/U]$-module are nonzero, so $A$ is an iterated extension of copies of
+$\Z/\ell\cong\mu_\ell$ as an $H$-module; and $\hat H^i(H,\mu_\ell)=\hat H^i(G_{K'},\mu_\ell)=0$ for
+$i\ge3$ (Theorem~\ref{thm:roots-of-unity-high-degree-vanish} over $K'$). D\'evissage
+(Theorem~\ref{thm:tate-profinite-devissage}) gives $\hat H^i(H,A)=0$. If
+$\ell=p=\mathrm{char}\,K>0$, the Artin--Schreier sequence
+$0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ and the vanishing of $\hat H^i(G_{K'},\Ksep)$ for
+$i\ge1$ (normal basis theorem) give $\hat H^i(G_{K'},\Z/p)=0$ for $i\ge2$, and the same restriction
+argument applies.
 \end{proof}
 
 \begin{theorem}[Cohomological dimension $\le 2$]
 \label{thm:cd-two}
 \lean{LocalField.isZero_tateProfinite_of_three_le}
-\uses{thm:h2-coh-mu-iso, thm:brauer-iso, def:kummer-sequence}
-For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$: dimension-shifting from the
-degree-2 top (Theorem~\ref{thm:h2-coh-mu-iso}) along the Kummer and Cartier-dual resolutions. The
-prime-to-$p$ part uses the $\mu_n$ top; the $p$-part uses the explicit $\GK$-structure. (Hard node.)
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$. (Hard node: the
+prime-to-$p$ part dimension-shifts from the $\mu_n$ top
+(Theorem~\ref{thm:roots-of-unity-high-degree-vanish}), obtained from the Kummer sequence and the
+degree-2 top $\Br(K)\cong\QZ$; the $p$-part in characteristic $p$ uses the Artin--Schreier
+sequence.)
 \end{theorem}
 \begin{proof}
-\uses{thm:tate-profinite-devissage, thm:roots-of-unity-high-degree-vanish,
-  thm:units-high-degree-vanish}
-By d\'evissage (Theorem~\ref{thm:tate-profinite-devissage}) along a composition series, reduce to
-$A$ killed by a prime $\ell$. Suppose $\ell\ne\mathrm{char}\,K$. Let $U\trianglelefteq\GK$ be open
-normal acting trivially on $A$ and on $\mu_\ell$, and let $H$ be the preimage of an $\ell$-Sylow
-subgroup of $\GK/U$, with fixed field $K'$. Restriction to $H$ is injective on $\hat H^i(\GK,A)$,
-since corestriction after restriction is multiplication by $[\GK:H]$, prime to $\ell$. As $H/U$ is
-an $\ell$-group, $A$ is an iterated extension of copies of $\Z/\ell\cong\mu_\ell$ as an $H$-module,
-and $\hat H^i(H,\mu_\ell)=0$ for $i\ge3$ (Theorem~\ref{thm:roots-of-unity-high-degree-vanish} over
-the local field $K'$). If $\ell=p=\mathrm{char}\,K>0$, the Artin--Schreier sequence
-$0\to\Z/p\to\Ksep\xrightarrow{\wp}\Ksep\to0$ and the vanishing of $\hat H^i(\GK,\Ksep)$ for $i\ge1$
-(normal basis theorem) give $\hat H^i(H,\Z/p)=0$ for $i\ge2$, and the same restriction argument
-applies.
+\leanok
+\uses{thm:tate-profinite-devissage, thm:cd-two-prime}
+By d\'evissage (Theorem~\ref{thm:tate-profinite-devissage}), it suffices to treat $A$ killed by a
+prime $\ell$, which is Theorem~\ref{thm:cd-two-prime}.
 \end{proof}
 
 %% ----- Stage 3: the pairing for a finite module (assembly; perfectness is Stage 4) --------------
