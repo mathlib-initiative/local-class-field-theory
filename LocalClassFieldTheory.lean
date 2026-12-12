@@ -40,6 +40,7 @@ public import LocalClassFieldTheory.Cyclotomic.CyclotomicCharacter
 public import LocalClassFieldTheory.TateDuality.CartierDual
 public import LocalClassFieldTheory.TateDuality.Finiteness
 public import LocalClassFieldTheory.TateDuality.NegativeDegrees
+public import LocalClassFieldTheory.TateDuality.CorestrictionRestriction
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
@@ -81,6 +82,7 @@ The modules, in the order of the argument:
   and the Kummer sequence), `Cyclotomic.H2Cyclotomic` (`Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ`),
   `Cyclotomic.CyclotomicCharacter`, `TateDuality.CartierDual`, `TateDuality.Finiteness`,
   `TateDuality.NegativeDegrees` (the negative-degree Tate cohomology of `G_K`),
+  `TateDuality.CorestrictionRestriction` (corestriction after restriction is the index),
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero` and `TateDuality.Pairing` (the
   local Tate pairing).
 
