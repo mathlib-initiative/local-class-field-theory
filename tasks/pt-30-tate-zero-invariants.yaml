@@ -49,8 +49,9 @@ notes: |
   AXIOM SWEEP PASS -- 1108 project decls scanned, 4 use sorryAx (= the 4 textual holes: CartierDual,
   CohomologicalDimension, Finiteness, Pairing); anchoring OK; naming OK; 6 own-module notices (the 2
   Foundations/Basic deprecations + 4 `declaration uses sorry`). The axiom sweep alone takes ~20 min
-  of CPU (`collectAxioms` per declaration, no shared cache): run the gate under nohup. Re-run on the
-  final commit: see the session's final report.
+  of CPU (`collectAxioms` per declaration, no shared cache): run the gate under nohup. Re-run on
+  9a7d0ad (the docstring rewording + notes): LOCAL-CFT GATE PASS with identical numbers. Later
+  commits touch only this task file.
 
   RESULT. `LocalField.tateProfiniteZeroIso` is a real definition, its sorry gone, signature
   unchanged (`#check @` before and after, identical):
