@@ -170,6 +170,14 @@ noncomputable def coinvariantsToInvariantsOfTrivial (hQ : ∀ q ∈ Q, ∀ b : B
           Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
           LinearMap.codRestrict_apply, LinearMap.id_apply] }
 
+/-- `ContinuousCohomology.coinvariantsToInvariantsOfTrivial` is the identity on representatives. -/
+-- blueprint: thm:deflation-transition-vanish
+@[simp]
+lemma coinvariantsToInvariantsOfTrivial_hom_apply_mk (hQ : ∀ q ∈ Q, ∀ b : B, B.ρ q b = b)
+    (x : B) :
+    ((coinvariantsToInvariantsOfTrivial B Q hQ).hom (Coinvariants.mk _ x) : B) = x :=
+  rfl
+
 /-- For `Q` finite acting trivially on `B`, the coefficient norm `N_Q : B_Q → B^Q`
 (`ContinuousCohomology.coeffNorm`) is `#Q` times the identity of `B`. -/
 -- blueprint: thm:deflation-transition-vanish
@@ -181,9 +189,9 @@ lemma coeffNorm_eq_natCard_smul [Finite Q] (hQ : ∀ q ∈ Q, ∀ b : B, B.ρ q 
   simp only [LinearMap.coe_comp, Function.comp_apply, Rep.nsmul_hom,
     Representation.IntertwiningMap.toLinearMap_apply, Representation.IntertwiningMap.coe_nsmul,
     Pi.smul_apply, Submodule.coe_smul_of_tower]
-  rw [← Representation.IntertwiningMap.toLinearMap_apply, coeffNorm_hom_apply_mk, normEndo_apply]
+  rw [← Representation.IntertwiningMap.toLinearMap_apply, coeffNorm_hom_apply_mk, normEndo_apply,
+    coinvariantsToInvariantsOfTrivial_hom_apply_mk]
   simp only [hQ _ (Subtype.prop _), Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card]
-  rfl
 
 end CoeffNorm
 
