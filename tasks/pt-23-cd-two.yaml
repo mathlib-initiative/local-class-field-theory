@@ -236,3 +236,12 @@ notes: |
     fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 1145 project decls, 6 use sorryAx;
     anchoring OK; naming OK; 7 own-module notices = 2 pre-existing deprecations + 5 `declaration
     uses sorry`).
+  - Gate re-run on 9422fe3 (the last commit touching Lean or blueprint; it changes only the residual's
+    comments and the task files, and later commits touch only this file): LOCAL-CFT GATE PASS (build
+    green, 10741 jobs; census 5 <= baseline 5; dashboard fresh, census agrees, 34 modules; aggregator
+    OK; AXIOM SWEEP PASS, 1145 project decls, 6 use sorryAx; anchoring OK; naming OK; 7 own-module
+    notices as above).
+  Merge forecast (git merge-tree on this head, no ref moved): against pt-21 (worktree_000005,
+  59bcea0) conflicts in the content.tex chapter-intro paragraph (combine: pt-21 proves
+  def:cartier-dual), dashboard/SUMMARY.md (regenerate) and TechDebt.md Part V; against pt-22
+  (worktree_000006, aef4759) and pt-30 (worktree_000007, bf679fd) only in TechDebt.md Part V.
