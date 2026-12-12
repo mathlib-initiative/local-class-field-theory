@@ -40,12 +40,6 @@
       "note": "Soft, 2 sites (seed 43e7519): verbatim from CFT_clean's degree-2 twin wholeGroupLayerIso. hom_inv_id/inv_hom_id restate the Iso field goal from the `layerCohH1 A ⊤ V le_top` spelling to `groupCohomology (layerCoeff A ⊤ V) 1` (resp. the quotientToInvariants spelling) so that `rw [← groupCohomology.map_comp]` fires. Not measured. Retires with the definition if a degree-generic twin lands in CFT_clean. TechDebt.md Part V, V.2. 2026-12-11 (pt-11 revision 1 review, bd8afc3): the definition no longer carries its twin's @[implicit_reducible] (dropped at ca2c9fd, not load-bearing: its consumer isZero_groupCohomology_quotientToInvariants_unitsRep_one rows OK on the untagged tree; strict 1 -> 0, that key deleted). These 2 soft sites are unchanged. TechDebt.md Part V, V.2.",
       "date": "2026-12-11"
     },
-    "LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep::change::isDiscrete_rootsOfUnityRep": {
-      "removable": true,
-      "cause": "soft-defeq-restatement",
-      "note": "Soft, 1 site (seed 43e7519): `change ContinuousCohomology.IsDiscrete (kernel (nPowMap K n))` unfolds rootsOfUnityRep. 2026-12-11 (pt-11 review, CFT_clean seamprobe, minimised, default-ok): row FAIL [SeparableClosure.rootsOfUnityRep], i.e. exactly the crossing the change marks (tracked, not hidden). Retire with a lemma 'IsDiscrete pulls back along a mono Rep map' (or by stating the proof through rootsOfUnityRepIncl and its injectivity). TechDebt.md Part V, V.2. 2026-12-11 (pt-11 revision 1 review, bd8afc3): row re-taken, unchanged (FAIL [SeparableClosure.rootsOfUnityRep], minimised, default-ok). Retirement path now open: the typed inclusion rootsOfUnityRepIncl is on the branch; prove discreteness through it and a Mono/injectivity lemma stated beside it (that lemma then carries the one unfolding). Not filed. TechDebt.md Part V, V.2.",
-      "date": "2026-12-11"
-    },
     "LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep::change::surjective_nPowMap": {
       "removable": true,
       "cause": "carrier-seam",

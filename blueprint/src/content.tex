@@ -2656,8 +2656,9 @@ The track is built over the abelian category of discrete $\GK$-modules
 
 Nodes carrying \texttt{\textbackslash leanok} are realised and proved
 (\texttt{LocalClassFieldTheory/Cyclotomic/}): all of Stage 1, including the degree-2 anchor
-Theorem~\ref{thm:h2-coh-mu-iso}. The remaining Stage 0/2/3 nodes are realised as sorried scaffold
-(\texttt{LocalClassFieldTheory/Cyclotomic/CyclotomicCharacter.lean} and the modules of
+Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
+(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). The remaining Stage 2/3 nodes are
+realised as sorried scaffold (the modules of
 \texttt{LocalClassFieldTheory/TateDuality/}), one module per node, which the per-node proof tasks
 fill; the Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
 (Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
@@ -2685,13 +2686,17 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
 \begin{definition}[Roots of unity $\mu_n$]
 \label{def:roots-of-unity-rep}
 \lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
-  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.isDiscrete_rootsOfUnityRep}
+  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.mono_rootsOfUnityRepIncl,
+  SeparableClosure.rootsOfUnityRepIncl_hom_injective,
+  SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply, SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
 $n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$ (whose composite
-with $n\cdot\mathrm{id}$ is zero); it is a discrete $\GK$-module (the stabiliser of a root of unity
-contains the open stabiliser of its image in the discrete module $C_K$).
+with $n\cdot\mathrm{id}$ is zero). The inclusion is a monomorphism, hence injective on elements, and
+the image of every element of $\mu_n$ is killed by $n$. $\mu_n$ is a discrete $\GK$-module (the
+stabiliser of a root of unity is the open stabiliser of its image in the discrete module $C_K$, as
+the inclusion is injective and $\GK$-equivariant).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
@@ -2810,19 +2815,28 @@ an injective map $\hat H^2(\GK,\mu_n)\to\QZ$ with image $\cyc{n}$.
 
 \begin{theorem}[The cyclotomic character on $\mu_n$]
 \label{thm:cyclotomic-character-roots-of-unity-rep}
-\lean{SeparableClosure.cyclotomicCharacter_rootsOfUnityRep}
-\uses{def:roots-of-unity-rep}
+\lean{SeparableClosure.cyclotomicCharacter_rootsOfUnityRep,
+  SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero}
+\leanok
+\uses{def:roots-of-unity-rep, def:units-rep}
 For $n$ nonzero in $K$, the $\GK$-action on $\mu_n$ is multiplication by the modular cyclotomic
-character $\chi=\texttt{modularCyclotomicCharacter}$ of $\Ksep$ (a continuous homomorphism
-$\GK\to(\Z/n)^\times$; defined since $\Ksep$ contains exactly $n$ $n$-th roots of unity): additively
-$g\cdot\zeta=\chi(g)\cdot\zeta$ for $\zeta\in\mu_n$, multiplicatively $g(\zeta)=\zeta^{\chi(g)}$.
+character $\chi=\texttt{modularCyclotomicCharacter}$ of $\Ksep$, a homomorphism
+$\GK\to(\Z/n)^\times$ (defined since $\Ksep$ contains exactly $n$ $n$-th roots of unity; it is
+continuous, as it factors through the finite quotient $\Gal(K(\mu_n)/K)$, but continuity is not
+formalised here): additively $g\cdot\zeta=\chi(g)\cdot\zeta$ for $\zeta\in\mu_n$, multiplicatively
+$g(\zeta)=\zeta^{\chi(g)}$. The same holds on the $n$-torsion of $C_K$: $g\cdot x=\chi(g)\cdot x$ for
+$x\in C_K$ with $n\cdot x=0$.
 This identifies $\mu_n$ as the Tate-twist coefficient module and is the hook for comparison with the
 \texttt{TopRep} model over \texttt{absoluteGaloisGroup} (Remark~\ref{rem:pt-stage6-bridge}).
 \end{theorem}
 \begin{proof}
-Transport Mathlib's characterisation \texttt{modularCyclotomicCharacter.spec}
-($g(t)=t^{\chi(g)}$ for $t$ an $n$-th root of unity) through the injective $\GK$-equivariant
-kernel inclusion $\mu_n\hookrightarrow C_K$, whose image is the group of $n$-th roots of unity.
+\leanok
+On the $n$-torsion of $C_K$ this is Mathlib's characterisation
+\texttt{modularCyclotomicCharacter.spec} ($g(t)=t^{\chi(g)}$ for $t$ an $n$-th root of unity), read
+on the carrier $(\Ksep)^\times$ of $C_K$, on which $g$ acts by $t\mapsto g(t)$. Transport it to
+$\mu_n$ through the kernel inclusion $\mu_n\hookrightarrow C_K$: it is injective,
+$\GK$-equivariant and additive, and its image is killed by $n$
+(Definition~\ref{def:roots-of-unity-rep}).
 \end{proof}
 
 %% ----- Stage 2: finiteness of the cohomology of a finite module, and cd(G_K) <= 2 ---------------
