@@ -163,4 +163,7 @@ notes: |
   deprecations + 6 `declaration uses sorry`). Re-run on b2028ee (the last code commit; later commits
   touch only this task file): LOCAL-CFT GATE PASS (build green; census 6 <= baseline 6; dashboard
   fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 1138 project decls, 7 use sorryAx; anchoring
-  OK; naming OK; 8 own-module notices as above).
+  OK; naming OK; 8 own-module notices as above). Lint: `#lint only simpNF unusedArguments docBlame
+  unusedHavesSuffices checkType synTaut in LocalClassFieldTheory.TateDuality` -> 0 errors in 45
+  declarations. Lines <= 100 columns in both modules; both build with no warning besides the
+  residual's `declaration uses sorry`.
