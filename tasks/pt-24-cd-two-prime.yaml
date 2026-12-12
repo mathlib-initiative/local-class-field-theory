@@ -1,0 +1,107 @@
+schema_version: "1"
+id: pt-24-cd-two-prime
+title: "Stage 2 (HARD): prove cd(G_K) ≤ 2 for modules killed by a prime (LocalField.isZero_tateProfinite_of_three_le_of_prime)"
+status: open
+priority: high
+depends_on:
+  - pt-23-cd-two
+summary: >
+  Fill the Stage 2 node thm:cd-two-prime, the one open residual of thm:cd-two after pt-23's
+  dévissage: for K a nonarchimedean local field, A a finite discrete G_K-module killed by a prime ℓ
+  and 3 ≤ i, tateProfinite A i = 0. Closing it makes LocalField.isZero_tateProfinite_of_three_le
+  (thm:cd-two, already proved from this residual) sorry-free. Split into census-neutral sub-lemmas;
+  ratchet the baseline down when the hole goes.
+description: |
+  Realise `LocalField.isZero_tateProfinite_of_three_le_of_prime`
+  (`LocalClassFieldTheory/TateDuality/CohomologicalDimension.lean`, node `thm:cd-two-prime`, anchored
+  and sorried by pt-23): for `A : Rep ℤ Gal(SeparableClosure K/K)` finite and discrete, `ℓ` prime with
+  `ℓ • a = 0` for all `a`, and `3 ≤ i`, `IsZero (tateProfinite A i)`. Statement and signature are
+  fixed (it is a special case of thm:cd-two, which pt-23 reduced to it by strong induction on `#A`).
+
+  ## What is already on the branch (pt-23; all axiom-clean)
+  - `LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`: `Ĥⁱ(G_K, μ_n) = 0` for `i ≥ 3`,
+    `n` nonzero in `K` (the μ_ℓ top; Kummer LES with δ = 0).
+  - `LocalField.isZero_tateProfinite_unitsRep_of_three_le` (`Ĥⁱ(G_K, C_K) = 0`, `i ≥ 3`) and
+    `LocalField.surjective_nsmul_tateProfinite_unitsRep_two` (`Br(K)` divisible).
+  - `ContinuousCohomology.isZero_tateProfinite_of_shortExact` (dévissage in degrees `≥ 1` for any
+    compact totally disconnected `G`, so it applies at an open subgroup `H` as a profinite group),
+    `isDiscrete_subrepresentation`, `isDiscrete_quotient`, `isZero_tateProfinite_of_forall_prime`.
+  - `LocalField.isZero_tateProfinite_of_neg_of_free` (`Ĥⁱ(G_K, A) = 0`, `i < 0`, `A` f.g. `ℤ`-free
+    discrete) and `LocalField.isZero_tateProfinite_trivial_of_neg`: the inputs of the Shapiro route
+    below.
+  - The proof sketch of the node (blueprint `thm:cd-two-prime`) and TechDebt.md Part V §V.4.
+
+  ## The obstruction (why pt-23 did not close it)
+  (a) `ℓ ≠ char K`. A module killed by `ℓ` is an iterated extension of copies of `μ_ℓ ≅ ℤ/ℓ` only
+      over `H`, the preimage of an `ℓ`-Sylow subgroup of `G_K/U` (`U` open normal fixing `A` and
+      `μ_ℓ`), not over `G_K`. Two pieces are missing:
+      (i) restriction to an open subgroup of index prime to `ℓ` is injective on `ℓ`-torsion of `Ĥⁿ`
+          (`n ≥ 1`): `cor ∘ res = [G : H]` on profinite Tate cohomology. CFT_clean has
+          `ContinuousCohomology.tateProfiniteRes` (`ContCohomology/TateRestriction`),
+          `ContinuousCohomology.tateProfiniteCor` (`ContCohomology/TateCorestrictionLimitAssembly`),
+          the finite-group `TateCohomology.cor_comp_res` (`TateCohomology/ChangeCompat`) and the
+          finite-layer squares, but no profinite composite lemma (grep at the pin finds only
+          `tateProfiniteRes_comp_tateProfiniteπ`). Alternative: the closed-Sylow restriction
+          `continuousRes_injOn_primaryComponent_of_isProSylow` (`ContCohomology/ResSylowClosed`,
+          continuous model) through `H ⊇ G_ℓ` and the positive-degree bridge
+          `tateProfiniteForgottenContIso` (`ContCohomology/TatePositiveExact`).
+      (ii) `Ĥⁱ(H, res μ_ℓ) = 0` for `i ≥ 3`, `H ≤ G_K` open. Either transport it from `G_{K'}`
+           (`K'` the fixed field of `H`, a local field: `IsSepClosure.equiv`, the induced topological
+           group iso `H ≃ Gal(K'ˢᵉᵖ/K')`, `unitsRep` transported, and a `tateProfinite` transport along
+           it; positive degrees via `tateProfiniteForgottenContIso` and CFT_clean's
+           `continuousCohomologyTransport`), or intrinsically over `G_K`: Shapiro in positive degrees,
+           `Ĥⁱ(H, res C_K) ≅ Ĥⁱ(G_K, Hom(ℤ[G_K/H], C_K)) ≅ Ĥ²⁻ⁱ(G_K, ℤ[G_K/H])^∨`
+           (`LocalField.tateNakayamaDuality`), which vanishes for `i ≥ 3` by
+           `LocalField.isZero_tateProfinite_of_neg_of_free`; the Kummer step then also needs
+           `Ĥ²(H, res C_K)` divisible.
+      Then dévissage over `H` is `ContinuousCohomology.isZero_tateProfinite_of_shortExact` at the
+      profinite group `H` (fixed points of the `ℓ`-group `H/U` on a nonzero `𝔽_ℓ[H/U]`-module are
+      nonzero, so `A` has a composition series over `H` with factors `ℤ/ℓ ≅ μ_ℓ`).
+  (b) `ℓ = char K = p > 0`. Artin–Schreier `0 → ℤ/p → Kˢᵉᵖ →℘ Kˢᵉᵖ → 0` with
+      `Ĥⁱ(G_{K'}, Kˢᵉᵖ) = 0` for `i ≥ 1` (layerwise: lcft's `IsGalois.tateTrivial_ofAlgebraAut`,
+      `GroupCohomology/Galois.lean`, `L` cohomologically trivial for `L/K` finite Galois by the normal
+      basis theorem; lcft's `Existence/ArtinSchreier` files may help), giving `cd_p ≤ 1`, then the same
+      restriction step (i). The original task text's pointers `PrimeToOrderVanishing` /
+      `PrimeToPTorsionTateVanish` do not apply: they need `[G : U]` invertible on `A`, false for `G_K`
+      and `p`-torsion `A`.
+
+  ## Suggested split (each step census-neutral: keep the one sorry until the last step)
+  1. The profinite `tateProfiniteCor ∘ tateProfiniteRes = [G : H] •` lemma in positive degrees (pure
+     CFT-level, any profinite `G`, `H` open), hence injectivity of restriction on classes killed by a
+     number prime to `[G : H]`. Its own node (with `\uses` to `def:brauer-group`).
+  2. (a)(ii) by the intrinsic Shapiro route (or the transport route if Shapiro is missing upstream),
+     then the `ℓ ≠ char K` case of the node.
+  3. (b), the `ℓ = char K` case; then the node closes.
+
+  ## Build constraints met by pt-23
+  `.lake/packages` is shared by every worktree: import only CFT_clean modules whose `.olean` is
+  already built there (check `.lake/packages/cft/.lake/build/lib/lean/CFT/...`). At pt-23's revision
+  `TateRestriction`, `TateCorestrictionLimitAssembly`, `ChangeCompat`, `ResSylowClosed`, `ResSylow`,
+  `SylowVanish`, `FiniteLayerCoeffTrace` and `TatePositiveExact` are built; `FiniteLayerCorSquare`
+  and `Duality/HomRepPPartIsoDisc` are not (importing them would build CFT_clean outside the
+  worktree; pt-23 copied `isDiscrete_repQuotient` for that reason).
+
+  ## Deliverables
+  1. Node (or its sub-lemmas) proved, statement/signature unchanged; `#print axioms` clean for whatever
+     lands (no sorryAx on a declaration claimed proved). When the hole closes, the axiom sweep's
+     `sorryAx` users drop by two (the residual and `isZero_tateProfinite_of_three_le`).
+  2. New sub-lemma nodes in blueprint chapter `chap:poitou-tate` with complete `\uses` (run the
+     repaired uses walk of TechDebt.md Part V §V.3 from a `/tmp` copy; do not edit `scripts/`);
+     `thm:cd-two-prime` and then `thm:cd-two` gain `\leanok` on their statements when the hole closes,
+     and the chapter intro's `\leanok` paragraph is updated.
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  4. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If Mathlib/CFT_clean forces a signature change, STOP and surface it in notes.
+  - Record the sub-lemma decomposition and per-sub-lemma status in notes.
+  - State hypotheses by their quantifiers (TechDebt.md Part V §V.3, the supernatural-order lesson).
+notes: |
+  Filed 2026-12-12 by the pt-23 worker at pt-23's revision 1, at the reviewer's request (review of
+  7a66538, item 9): pt-23 is closed with this residual open, so the hole keeps an owner here. The
+  obstruction and the split above are pt-23's session notes, refined by the review (TechDebt.md
+  Part V §V.4, checked against CFT_clean at the pin). The anchoring comment of the residual in
+  CohomologicalDimension.lean names this task. On the critical path to Stage 4 perfectness (the
+  finite-module duality needs cd ≤ 2), hence priority high.
