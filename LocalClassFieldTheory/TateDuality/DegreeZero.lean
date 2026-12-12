@@ -116,12 +116,12 @@ open ContinuousCohomology
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 
-/-- **The coset map `A^G → Ĥ⁰(G, A)` is bijective once a norm group vanishes.** If
-`N_{G/V₀}(A^{V₀}) = 0` for some open normal `V₀`, the coset map
-`A^G → lim_V A^G / N_{G/V}(A^V)` sending `a` to its compatible family of cosets is bijective. It is
-injective since its `V₀`-component `A^G → A^G / 0` is. It is surjective since a compatible family
-`(x_V)_V` is the family of cosets of a representative `m` of `x_{V₀}`: for every `V`, a
-representative of `x_{V ∩ V₀}` maps to `x_{V₀}` in `A^G / 0`, so it is `m`, and it maps to `x_V`. -/
+/-- **The coset map `A^G → lim_V A^G / N_{G/V}(A^V)` is bijective once a norm group vanishes.**
+If `N_{G/V₀}(A^{V₀}) = 0` for some open normal `V₀`, the map sending `a` to its compatible family
+of cosets `(a + N_{G/V}(A^V))_V` is bijective. It is injective since its `V₀`-component
+`A^G → A^G / 0` is. It is surjective since a compatible family `(x_V)_V` is the family of cosets of
+a representative `m` of `x_{V₀}`: for every `V`, a representative of `x_{V ∩ V₀}` maps to `x_{V₀}`
+in `A^G / 0`, so it is `m`, and it maps to `x_V`. -/
 -- blueprint: thm:tate-profinite-zero-invariants
 theorem tateZeroFromInvariantsToInvLim_bijective (A : Rep ℤ G) {V₀ : OpenNormalSubgroup G}
     (hV₀ : normFiltration A V₀ = ⊥) :
@@ -249,8 +249,7 @@ theorem tateProfiniteZeroIso_hom_naturality {A B : Rep ℤ G_K} [Finite A] [Fini
   rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq]
   ext a
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, tateProfiniteZeroIso_inv_apply,
-    tateProfiniteZeroIso_inv_apply]
-  rw [AddEquiv.eq_symm_apply]
+    tateProfiniteZeroIso_inv_apply, AddEquiv.eq_symm_apply]
   have hnat := DFunLike.congr_fun
     (ContinuousCohomology.tateProfinite_zero_addEquiv_invLim_naturality A B f)
     ((ContinuousCohomology.tateProfinite_zero_addEquiv_invLim A).symm
