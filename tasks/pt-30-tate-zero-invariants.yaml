@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-30-tate-zero-invariants
 title: "Stage 3: pin the degree-0 Tate group of a finite module (LocalField.tateProfiniteZeroIso)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-01-scaffold
@@ -37,3 +37,137 @@ notes: |
   tateProfiniteContCohomologyIso bridge does not cover degree 0, so the degree-0 group must be pinned
   explicitly before Stages 3–4. A \uses-dependency of the Stage 3 pairing (pt-31). Off critical path
   (priority default).
+
+  ## pt-30 worker session (node proved; census 5 -> 4)
+
+  Base: poitou-tate 62e6246 (fast-forwarded from d5740c4 at session start; pt-20 merged). Commits:
+  d3606bd (the proof, the blueprint node, SUMMARY.md, baseline) and this one (a docstring rewording
+  in tateProfiniteZeroIso, these notes, status complete).
+
+  GATE (bash scripts/local-cft-gate.sh -> LOCAL-CFT GATE PASS) on d3606bd: 10739 jobs green; census
+  4 <= baseline 4 (was 5: the DegreeZero hole); dashboard fresh, census agrees (4); aggregator OK;
+  AXIOM SWEEP PASS -- 1108 project decls scanned, 4 use sorryAx (= the 4 textual holes: CartierDual,
+  CohomologicalDimension, Finiteness, Pairing); anchoring OK; naming OK; 6 own-module notices (the 2
+  Foundations/Basic deprecations + 4 `declaration uses sorry`). The axiom sweep alone takes ~20 min
+  of CPU (`collectAxioms` per declaration, no shared cache): run the gate under nohup. Re-run on the
+  final commit: see the session's final report.
+
+  RESULT. `LocalField.tateProfiniteZeroIso` is a real definition, its sorry gone, signature
+  unchanged (`#check @` before and after, identical):
+    tateProfiniteZeroIso (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
+      [IsNonarchimedeanLocalField K] (A : Rep.{0,0,0} ℤ G_K) [Finite A] (hA : IsDiscrete A) :
+      tateProfinite A 0 ≅ (Rep.invariantsFunctor ℤ G_K).obj A
+  `#print axioms`: [propext, Classical.choice, Quot.sound], for it and for every new declaration.
+  The degree-0 branch is the norm-modified inverse limit lim_V A^G / N_{G/V}(A^V) (CFT_clean's
+  `ContinuousCohomology.tateProfinite_zero_addEquiv_invLim`), and it IS the ordinary A^{G_K} for A
+  finite discrete over a local field (no statement issue to surface: the norm groups vanish deep
+  enough). Following the review's §V.2 watch item, the iso is CANONICAL: its inverse is the coset
+  map, so Stages 4 and 6 get naturality (proved here too).
+
+  New declarations (module TateDuality/DegreeZero.lean; all in \lean{} of
+  thm:tate-profinite-zero-invariants):
+  - `ContinuousCohomology.normFiltration_eq_bot_of_dvd` (compact G, any A : Rep ℤ G): U open normal
+    acting trivially, V ≤ U open normal, Nat.card A ∣ [U : V] ⇒ normFiltration A V = ⊥. From
+    CFT_clean's `normFiltration_scaling` (B_V = [U:V]·B_U) and `card_nsmul_eq_zero'`. (The draft's
+    [Finite A] was unused, flagged by #lint unusedArguments: for infinite A, Nat.card A = 0 and the
+    divisibility hypothesis cannot hold, so it was dropped rather than nolint-ed.)
+  - `ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective` (compact G): one vanishing norm group
+    normFiltration A V₀ = ⊥ ⇒ CFT_clean's canonical coset map
+    `ClassFieldTheory.tateZeroFromInvariantsToInvLim A : A^G →+ invLim (normFiltration A)` is
+    bijective (injective at the V₀-component; surjective: a representative m of x_{V₀} gives every
+    x_V, through x_{V ∩ V₀}).
+  - `LocalField.exists_normFiltration_eq_bot` (local field, A finite discrete): some
+    normFiltration A V = ⊥. U from CFT_clean's `exists_openNormal_fixed`, V = U ⊓ W with W the fixing
+    subgroup of `unramifiedOfDegree K Kˢᵉᵖ (#A · [G_K:U])` (`SeparableClosure.exists_openNormalSubgroup_coe_eq`,
+    `IntermediateField.finrank_eq_fixingSubgroup_index`, `finrank_unramifiedOfDegree`), so
+    #A·[G:U] = [G:W] ∣ [G:V] = [U:V]·[G:U].
+  - `LocalField.tateProfiniteZeroIso` := the `Iso` whose components are `ConcreteCategory.ofHom` of
+    the ℤ-linear maps of e := (tateProfinite_zero_addEquiv_invLim A).trans
+    (AddEquiv.ofBijective (tateZeroFromInvariantsToInvLim A) _).symm (a `let` in the body).
+  - `LocalField.tateProfiniteZeroIso_inv_apply`: (iso).inv a = (tateProfinite_zero_addEquiv_invLim A).symm
+    (tateZeroFromInvariantsToInvLim A a) -- the inverse is the canonical coset map (rw chain through
+    the equation lemma, no rfl).
+  - `LocalField.tateProfiniteZeroIso_hom_naturality` (@[reassoc], so `_assoc` too): for f : A ⟶ B of
+    finite discrete modules, tateProfiniteMap A B f 0 ≫ (iso B).hom = (iso A).hom ≫
+    (Rep.invariantsFunctor ℤ G_K).map f; from CFT_clean's
+    `tateProfinite_zero_addEquiv_invLim_naturality` + `invLimNormMap_coe` / `invLimLayerMap_mk`.
+
+  DEBT: none added. Strict 0 -> 0, soft 10 -> 10; DegreeZero.lean has no set_option / erw / change /
+  convert / reducibility attribute / nolint (grep). No annotations.json change.
+
+  SEAM ORACLE (CFT_clean seamprobe.render on the built module, TechDebt §V.3 recipe, /tmp only):
+  all 7 rows OK plain (the 6 theorems incl. `_assoc`), all 7 OK `@id`-wrapped with the isPropTy
+  filter dropped (incl. the def value `tateProfiniteZeroIso`), and all 13 proof fields
+  `tateProfiniteZeroIso._proof_1.._proof_13` OK (driver filter widened to the internal names).
+  First-draft FAILs, all fixed before committing:
+  - `LinearEquiv.toModuleIso` for the iso: the target objects are not `ModuleCat.of`, and expected-
+    type propagation unified `ModuleCat.of ℤ ?X ?g ?m` with `tateProfinite A 0` by unfolding it to
+    its limit cone (`?m := (limit.cone (tateProfiniteDiagram A 0 _)).1.isModule`): "not type-correct
+    under the implicit transparency level", and `rw [LinearEquiv.toModuleIso_inv]` could not even
+    fire. Even a type ascription on the linear equiv did not help (the head's result type is
+    unified first). Cure: build the `Iso` with `ConcreteCategory.ofHom` on bundled objects (the
+    CFT_clean pattern, e.g. `uSideConjCoeffIso`); module docstring implementation note.
+  - `tateZeroFromInvariantsToInvLim_bijective`: FAIL [tateZeroFromInvariantsToInvLim,
+    Function.Surjective] (+ Function.Bijective wrapped): `simp only [..._coe] at h` used the rfl-lemma
+    as a dsimp (type change by defeq of CFT_clean's def), `constructor`/`intro` on Bijective /
+    Surjective, and applying `QuotientAddGroup.mk_surjective` (NOT-A-PI). Cure: `rw [Function.Bijective,
+    injective_iff_map_eq_zero, Function.Surjective]` (equation lemmas), `rw ... at h` on an explicitly
+    typed `h`, representatives from `QuotientAddGroup.out_eq'` via `obtain ... : ∃ m, ... := ⟨_, _⟩`.
+  - `tateProfiniteZeroIso_hom_naturality`: FAIL [Function.Injective] (`apply e.injective`); cure:
+    `rw [AddEquiv.eq_symm_apply]`.
+  - `tateProfiniteZeroIso._proof_2/_3` (hom_inv_id / inv_hom_id): FAIL [AddEquiv.toIntLinearEquiv,
+    AddEquiv.toLinearEquiv] (`exact e.symm_apply_apply x`); cure: rw chain `ConcreteCategory.comp_apply,
+    hom_ofHom, LinearEquiv.coe_toLinearMap, AddEquiv.coe_toIntLinearEquiv, symm_apply_apply, id_apply`.
+  No row ever needed an lcft constant (no seam on our own definitions at any stage).
+
+  CHECKS. `lake build` green (10739 jobs; DegreeZero builds with no warning). #lint (only simpNF
+  unusedArguments docBlame unusedHavesSuffices checkType synTaut) on the module: 0 errors in 8
+  declarations. Lines <= 100 chars. The 16 backticked qualified names in the module's docstrings
+  resolve against the module's own imports. Import-deletion oracle (scratch copies + `1 = 2`
+  control): FieldTheory.Galois.Infinite (3 errors without it), Unramified.MaximalUnramified (12),
+  ClassFormations.TateZeroInvariantsSurjection (7), ClassFormations.TateProfiniteZeroPadicBridge (4)
+  are needed; ContCohomology.TateProfiniteNormMult is deletable (reached transitively) but is the home
+  of the directly used `normFiltration_scaling` / `exists_openNormal_fixed`, kept (repo convention).
+  The scaffold's `Foundations.Layers` import was replaced by `FieldTheory.Galois.Infinite` (nothing
+  from Layers is used; the module's build closure drops from 10662 to 7856 jobs).
+  \uses audit (plain probe importing the root, the lcft-94 walk): project constants of the node's
+  declarations are unramifiedOfDegree + finiteDimensional_unramifiedOfDegree (def:unramified-of-degree,
+  reachable through thm:unramified-of-degree), finrank_unramifiedOfDegree (thm:unramified-of-degree,
+  direct), exists_openNormalSubgroup_coe_eq (thm:open-subgroup-fixed-field, direct) and the instance
+  isGalois_unramifiedOfDegree (thm:gal-max-unramified: ADDED as a direct proof edge, as
+  thm:brauer-split has it), plus same-node declarations. blueprint_uses_walk graph half: 161 nodes,
+  504 \lean{} names, acyclic, 0 undefined labels, 0 duplicate anchors. Blueprint PDF (latexmk on a
+  /tmp copy): final pass 0 undefined references / control sequences (the OMS/cmtt font and 8
+  hyperref token notices are pre-existing).
+
+  BLUEPRINT. thm:tate-profinite-zero-invariants: statement and proof \leanok; \lean{} lists the six
+  declarations; statement text adds the canonical inverse and naturality; proof rewritten to the
+  Lean route; proof \uses += thm:gal-max-unramified. The statement \uses{def:units-rep} (pt-00's
+  edge) is not a Lean dependency of any of the six declarations; left for the operator (like the
+  stale edges of def:local-tate-pairing, §V.2). Chapter intro: the "Nodes carrying \leanok"
+  paragraph is edited by pt-21 and pt-23 (in flight), so instead of touching it a separate
+  paragraph right after it says that the degree-0 pin is proved (merges cleanly with both; fold it
+  into the enumeration when the paragraph is reconciled).
+
+  OVERLAP (not a name clash; checked against pt-21 59bcea0, pt-22 18d3807, pt-23 4469375): the index
+  argument "V = U ∩ W, W fixing the unramified extension of degree n·[G_K:U]" is inlined in
+  `exists_normFiltration_eq_bot`; pt-22 has it as `LocalField.exists_openNormalSubgroup_le_dvd_relIndex`
+  (Finiteness.lean) and pt-23 as `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` +
+  `LocalField.exists_openNormalSubgroup_dvd_index` (NegativeDegrees.lean), neither on poitou-tate.
+  Once one lands, `exists_normFiltration_eq_bot` can call it (DegreeZero can import the lower module).
+
+  FINDING (gate blind spot, for the reviewer / Part V lessons): a `local notation "G_K" =>
+  Gal(SeparableClosure K/K)` used inside a `variable` command (e.g. `variable (A : Rep ℤ G_K)`)
+  elaborates to `sorry` WITHOUT an error (only "declaration uses `sorry`" at each use; reproduced:
+  `variable (A : Rep ℤ G_K)` then `theorem foo3 : A = A := rfl` gives `foo3 : ∀ (A : sorry), A = A`).
+  Such a hidden sorryAx is not counted by the census (textual), not seen by blueprint_anchor.py
+  (textual), and passes the axiom sweep (sorryAx whitelisted): the gate's only trace is one more
+  own-module "declaration uses sorry" notice. Suggested gate check: the number of own-module
+  `declaration uses sorry` warnings must equal the census. This file binds `A` per declaration
+  (module docstring note); I hit it in a scratch file only.
+
+  MERGE FORECAST (git merge-tree, read-only, at d3606bd): vs pt-22 (18d3807) clean. vs pt-23
+  (4469375): TechDebt.md and the content.tex intro paragraph, the same single hunk as poitou-tate vs
+  4469375 (pre-existing). vs pt-21 (59bcea0): TechDebt.md and SUMMARY.md (pre-existing) plus
+  scripts/.sorry-baseline (both lower it; reconcile to the census after both, 3); content.tex
+  auto-merges.

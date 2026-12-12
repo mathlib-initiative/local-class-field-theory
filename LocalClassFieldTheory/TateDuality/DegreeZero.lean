@@ -188,8 +188,8 @@ end NormGroups
 local field and `A` a finite discrete `G_K`-module, `Ĥ⁰(G_K, A) = tateProfinite A 0 ≅ A^{G_K}`.
 
 `Ĥ⁰(G_K, A)` is the inverse limit of the quotients `A^{G_K} / N_{G_K/V}(A^V)` along deflation
-(`ContinuousCohomology.tateProfinite_zero_addEquiv_invLim`), and the norm groups `N_{G_K/V}(A^V)`
-vanish once `V` acts trivially on `A` with index in a trivialising `U` divisible by `#A`
+(`ContinuousCohomology.tateProfinite_zero_addEquiv_invLim`), and the norm group `N_{G_K/V}(A^V)`
+vanishes once `V` lies in an open normal `U` acting trivially on `A`, with `#A ∣ [U : V]`
 (`LocalField.exists_normFiltration_eq_bot`). So the canonical coset map
 `ClassFieldTheory.tateZeroFromInvariantsToInvLim` from `A^{G_K}` to the inverse limit is bijective
 (`ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective`); the inverse of this isomorphism is
