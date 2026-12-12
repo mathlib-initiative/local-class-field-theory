@@ -49,10 +49,11 @@ This file proves the top of the dimension shift, for `C_K = (Kˢᵉᵖ)ˣ` and f
 `LocalField.isZero_tateProfinite_of_three_le_of_prime` by dévissage along short exact sequences of
 finite modules (the long exact sequence of `ContinuousCohomology.tateProfinite`): strong induction
 on `#A`, splitting off `A / ℓA` for a prime `ℓ ∣ #A`. The prime-killed case is the open part of
-the node (task `pt-23-cd-two`). For `ℓ` nonzero in `K` it dimension-shifts from the `μ_ℓ` top
-proved here (`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`), after restriction to
-an open subgroup of index prime to `ℓ` over which `A` is an iterated extension of copies of
-`μ_ℓ`; for `ℓ = char K > 0` the `ℓ`-cohomological dimension is at most one (Artin–Schreier).
+the node (task `pt-24-cd-two-prime`, split off from `pt-23-cd-two`). For `ℓ` nonzero in `K` it
+dimension-shifts from the `μ_ℓ` top proved here
+(`LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le`), after restriction to an open
+subgroup of index prime to `ℓ` over which `A` is an iterated extension of copies of `μ_ℓ`; for
+`ℓ = char K > 0` the `ℓ`-cohomological dimension is at most one (Artin–Schreier).
 
 The statement is over `Rep ℤ Gal(SeparableClosure K/K)` and CFT_clean's profinite Tate
 cohomology `ContinuousCohomology.tateProfinite`, the stack of `SeparableClosure.unitsRep` and
@@ -294,7 +295,8 @@ to `ℓ`), `A` is an iterated extension of copies of `ℤ/ℓ ≅ μ_ℓ` as an 
 `Ĥⁱ(G_{K'}, Kˢᵉᵖ)` for `i ≥ 1` give `Ĥⁱ(G_{K'}, ℤ/ℓ) = 0` for `i ≥ 2`, and the same restriction
 argument applies. -/
 -- blueprint: thm:cd-two-prime
--- SCAFFOLD (pt-23): the residual of `thm:cd-two` after the dévissage; open (task `pt-23-cd-two`).
+-- SCAFFOLD (pt-23): the residual of `thm:cd-two` after the dévissage; the proof is task
+-- `pt-24-cd-two-prime`.
 theorem isZero_tateProfinite_of_three_le_of_prime (A : Rep ℤ G_K) [Finite A]
     (hA : ContinuousCohomology.IsDiscrete A) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓA : ∀ a : A, ℓ • a = 0)
     {i : ℤ} (hi : 3 ≤ i) : Limits.IsZero (ContinuousCohomology.tateProfinite A i) := by

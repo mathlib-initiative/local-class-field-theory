@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-23-cd-two
 title: "Stage 2 (HARD): prove cohomological dimension ≤ 2 (LocalField.isZero_tateProfinite_of_three_le)"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-01-scaffold
@@ -144,7 +144,8 @@ notes: |
   exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg, _of_finite,
   _of_free, isZero_tateProfinite_of_shortExact, isZero_tateProfinite_of_three_le(_of_prime). Rows
   FAIL (default-ok, min) crossing only Mathlib/core definitions: chainsMap_add [Finsupp.lmapDomain, …],
-  coeffNorm_eq_natCard_smul [Coinvariants.lift, Submodule.liftQ, Fintype.card, …],
+  coeffNorm_eq_natCard_smul [Fintype.card, Function.Injective] (corrected at revision 1: the row
+  first recorded here, [Coinvariants.lift, Submodule.liftQ, Fintype.card, …], was stale),
   exists_tateProfiniteTransition_eq_natCard_smul [Representation.ofQuotient, Subgroup.map, …],
   tateProfiniteTransition_eq_zero_of_dvd [Subgroup.index], tateProfiniteTransition_negOne_eq_zero_of_dvd,
   exists_openNormalSubgroup_le_dvd_index [Subgroup.relIndex, Subgroup.index],
@@ -167,3 +168,71 @@ notes: |
   unusedHavesSuffices checkType synTaut in LocalClassFieldTheory.TateDuality` -> 0 errors in 45
   declarations. Lines <= 100 columns in both modules; both build with no warning besides the
   residual's `declaration uses sorry`.
+
+  ## pt-23 worker session 2 (revision 1, 2026-12-12): review of 7a66538 addressed; status complete
+
+  STATUS: complete. The node's one remaining hole, `LocalField.isZero_tateProfinite_of_three_le_of_prime`
+  (thm:cd-two-prime), keeps an owner: follow-up task pt-24-cd-two-prime (new file
+  tasks/pt-24-cd-two-prime.yaml, depends_on pt-23-cd-two; the obstruction, the suggested split and the
+  build constraints of session 1 and of TechDebt.md Part V §V.4 are copied there), as review item 9
+  asks. The residual's SCAFFOLD comment and the CohomologicalDimension module docstring now name
+  pt-24-cd-two-prime. No Lean statement or proof changed in this revision.
+
+  Merge: poitou-tate (62e6246: pt-20 landed, with its review's ledger commit) merged in 130a376.
+  Conflicts: the content.tex chapter-intro paragraph (combined, with review item 4 folded in) and six
+  TechDebt.md Part V hunks, resolved as both reviews' merge notes say: both sides' §V.2–§V.4 items and
+  §V.3 lessons kept; the two §V.5 entries in ledger-commit order (pt-23's 04:29, then pt-20's 05:22);
+  §V.1 re-synced from the merged SUMMARY.md and marked as a worker re-sync at the merge, for the
+  reviewer to re-sync. The resident-crossing count becomes 4 (pt-23's `_hom_apply_mk`, the seed's
+  two, pt-20's `mono_rootsOfUnityRepIncl`). SUMMARY.md regenerated: byte-identical to the auto-merge
+  (census 5 in 5 files, strict 0, soft 10 in 5 files, 34 modules). Baseline 5, pt-20's: census 5 with
+  both branches (pt-20 closed one hole; pt-23's hole moved, census-neutral).
+
+  Review items:
+    1. thm:tate-negative-degrees-vanish proof \uses += thm:gal-max-unramified (carrier: the instance
+       LocalField.isGalois_unramifiedOfDegree used by exists_openNormalSubgroup_dvd_index); its proof
+       prose now says K_m/K is Galois (Theorem thm:gal-max-unramified).
+    2. Statement \uses{def:brauer-group} on thm:tate-negative-degrees-vanish and
+       thm:tate-profinite-devissage (Ĥ = ContinuousCohomology.tateProfinite).
+    3. Index hypothesis stated by its quantifiers, as hG says it ("every positive integer divides the
+       index of some open normal subgroup"): the node statement, and NegativeDegrees.lean's module
+       docstring (twice; it names the hypothesis "the index condition") and the docstrings of
+       exists_openNormalSubgroup_le_dvd_index, isZero_tateProfinite_of_le_neg_two,
+       isZero_tateProfinite_negOne, isZero_tateProfinite_of_neg, isZero_tateProfinite_trivial_of_neg
+       and LocalField.exists_openNormalSubgroup_dvd_index.
+    4. Chapter intro: thm:cd-two carries \leanok on its proof only (its proof, the dévissage from
+       thm:cd-two-prime, is formalised; its statement waits on thm:cd-two-prime); "one module per node,
+       with two exceptions": CohomologicalDimension.lean (thm:cd-two, thm:cd-two-prime and the four
+       proved inputs thm:units-high-degree-vanish–thm:tate-profinite-devissage) and NegativeDegrees.lean
+       (the two proved nodes thm:deflation-transition-vanish, thm:tate-negative-degrees-vanish).
+    5. isDiscrete_subrepresentation's docstring names its source, CFT_clean's
+       TateCohomology.isDiscrete_primeToPTorsionSubrep (PrimeToPTorsion.lean L317).
+    6. `universe u` moved to the top of CohomologicalDimension.lean.
+    7. NegativeDegrees.lean's LocalField section writes IsZero (CategoryTheory.Limits is open there).
+    8. The stale seam row of coeffNorm_eq_natCard_smul in the session-1 notes is corrected:
+       [Fintype.card, Function.Injective] (re-measured below).
+    9. status complete; pt-24-cd-two-prime filed (see STATUS).
+
+  Checks on the revision (ca792d6, merged tree):
+  - #check @ and #print axioms of all 30 declarations: byte-identical to the review's output at
+    7a66538 (the review's check file re-run). The 6 sorryAx users are the 5 holes and
+    isZero_tateProfinite_of_three_le (#print axioms on each; pt-20's cyclotomicCharacter_rootsOfUnityRep
+    is clean).
+  - Seam oracle (the review's seamprobe renders re-run on the merged tree): verdicts and constant
+    lists identical for every row (NegativeDegrees 21 rows, CohomologicalDimension 10, @id-wrapped 4);
+    coeffNorm_eq_natCard_smul FAIL [Fintype.card, Function.Injective], Mathlib only.
+  - Repaired uses walk (the review's /tmp copy; default and deep walks): pt-23's nodes have 0 real
+    unreachable pairs; 168 nodes, 1145 project constants, acyclic, 0 undefined labels. The real pairs
+    left (default 1, deep 4) are the pre-existing ones TechDebt.md §V.2 records as not requested
+    (thm:h1-units-layer-vanish ×2 and def:whole-group-layer-iso-one, seed; and
+    thm:tate-profinite-zero-invariants → def:brauer-group, pt-01, owner pt-30), untouched here.
+  - `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut
+    explicitVarsOfIff in LocalClassFieldTheory.TateDuality` -> 0 errors in 45 declarations.
+  - Lines <= 100 columns in both modules; the build shows no warning in them besides the residual's
+    `declaration uses sorry`.
+  - PDF (/tmp copy of blueprint/src, latexmk -g -pdf print.tex): 41 pages, 0 undefined references,
+    only the 2 pre-existing OMS/cmtt font notices.
+  - Gate on ca792d6: LOCAL-CFT GATE PASS (build green, 10741 jobs; census 5 <= baseline 5; dashboard
+    fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 1145 project decls, 6 use sorryAx;
+    anchoring OK; naming OK; 7 own-module notices = 2 pre-existing deprecations + 5 `declaration
+    uses sorry`).
