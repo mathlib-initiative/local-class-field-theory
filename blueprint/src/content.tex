@@ -2654,19 +2654,26 @@ The track is built over the abelian category of discrete $\GK$-modules
 \texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
 (Remark~\ref{rem:pt-stage6-bridge}).
 
-Nodes carrying \texttt{\textbackslash leanok} are realised and proved
-(\texttt{LocalClassFieldTheory/Cyclotomic/}): all of Stage 1, including the degree-2 anchor
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved: in
+\texttt{LocalClassFieldTheory/Cyclotomic/}, all of Stage 1, including the degree-2 anchor
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
-(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). The remaining Stage 2/3 nodes are
-realised as sorried scaffold (the modules of
-\texttt{LocalClassFieldTheory/TateDuality/}), one module per node, which the per-node proof tasks
-fill; the Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
-(Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
-sorried. Stages 4--6 are prose stubs
+(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}); in
+\texttt{LocalClassFieldTheory/TateDuality/Finiteness.lean}, the degree pieces
+Theorems~\ref{thm:tate-profinite-zero-finite}, \ref{thm:tate-profinite-negative-vanish}
+and~\ref{thm:tate-profinite-one-finite} of the Stage 2 finiteness theorem. That module holds five
+nodes: the finiteness theorem itself (Theorem~\ref{thm:finite-cohomology-finite}) has its proof,
+by cases on the degree, \texttt{\textbackslash leanok}, and waits on the open degree-2 piece
+(Theorem~\ref{thm:tate-profinite-two-finite}) and on Theorem~\ref{thm:cd-two}. The other Stage 2/3
+nodes are realised as sorried scaffold, one module of \texttt{LocalClassFieldTheory/TateDuality/}
+per node, which the per-node proof tasks fill; the Cartier dual (Definition~\ref{def:cartier-dual})
+and the local Tate pairing (Definition~\ref{def:local-tate-pairing}) are real definitions, and
+only their statements are sorried. Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
 
-The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
+The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}, with its pieces in
+degrees $1$ and $2$, Theorems~\ref{thm:tate-profinite-one-finite}
+and~\ref{thm:tate-profinite-two-finite}), and with it the
 perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
 $K$ (that is, nonzero in $K$; automatic in characteristic $0$), as in NSW: for $K$ of characteristic
 $p>0$, Artin--Schreier theory gives $H^1(\GK,\Z/p)\cong K/\wp(K)$, $\wp(x)=x^p-x$, which is
@@ -2864,7 +2871,9 @@ takes values in the $\#A$-torsion $\mu_{\#A}$ of $C_K$. (No hypothesis on $K$ is
   ContinuousCohomology.natCard_tateCohomology_zero_quotientToInvariants_le,
   ContinuousCohomology.finite_tateProfinite_zero}
 \leanok
-For a profinite group $G$ and a finite $G$-module $A$, $\hat H^0(G,A)$ is finite.
+\uses{def:brauer-group}
+For a profinite group $G$ and a finite $G$-module $A$, the profinite Tate cohomology group
+$\hat H^0(G,A)$ (\texttt{tateProfinite}, Definition~\ref{def:brauer-group}) is finite.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -2884,7 +2893,7 @@ then $N+1$ distinct elements.
   LocalField.exists_openNormalSubgroup_le_dvd_relIndex,
   LocalField.subsingleton_tateProfinite_of_neg}
 \leanok
-\uses{def:units-rep}
+\uses{def:units-rep, def:brauer-group}
 Let $G$ be a profinite group in which every open normal subgroup $U$ contains, for every $n\ne0$,
 an open normal subgroup $V$ with $n\mid[U:V]$, and let $A$ be a finite discrete $G$-module. Then
 $\hat H^i(G,A)=0$ for all $i<0$. The group $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
@@ -2892,7 +2901,7 @@ $i<0$ and every finite discrete $\GK$-module $A$.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field}
+\uses{thm:unramified-of-degree, thm:gal-max-unramified, thm:open-subgroup-fixed-field}
 Let $V\le U$ be open normal subgroups with $U$ acting trivially on $A$ and $\#A\mid[U:V]$. The
 coefficient norm $N_{U/V}=\sum_{\tau\in U/V}\tau$ is multiplication by $[U:V]$ on $A^V=A$, hence
 zero. In degree $-1$ the deflation transition $\hat H^{-1}(G/V,A^V)\to\hat H^{-1}(G/U,A^U)$ is
@@ -2903,19 +2912,20 @@ with $\#A\mid[U\cap U_0:V]$. The projection of $\hat H^i(G,A)=\varprojlim_V\hat 
 the layer $U$ factors through the transitions $V\to U\cap U_0\to U$, the first of which vanishes;
 so every projection vanishes, and so does the limit. For $G=\GK$, an open normal $U$ and $n\ne0$,
 take $V=U\cap W$ with $W$ the fixing subgroup of the unramified extension of degree $n[\GK:U]$
-(Theorems~\ref{thm:unramified-of-degree} and~\ref{thm:open-subgroup-fixed-field}):
+(Theorem~\ref{thm:unramified-of-degree}), which is open and normal as that extension is finite
+Galois (Theorems~\ref{thm:gal-max-unramified} and~\ref{thm:open-subgroup-fixed-field}):
 $[\GK:W]=n[\GK:U]$ divides $[\GK:V]=[\GK:U]\,[U:V]$.
 \end{proof}
 
 \begin{theorem}[Finiteness in degree $1$]
 \label{thm:tate-profinite-one-finite}
-\lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_le, groupCohomology.finite_H1,
-  groupCohomology.natCard_H1_le, Group.Abelianization.natCard_addMonoidHom_le,
-  ModuleCat.finite_colimit_of_forall_natCard_le, LocalField.exists_surjective_units_fixedField,
+\lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_le, groupCohomology.natCard_H1_le,
+  Group.Abelianization.natCard_addMonoidHom_le, ModuleCat.finite_colimit_of_forall_natCard_le,
+  LocalField.exists_surjective_units_fixedField,
   LocalField.natCard_groupCohomology_one_quotientToInvariants_le,
   LocalField.finite_tateProfinite_one}
 \leanok
-\uses{def:units-rep}
+\uses{def:units-rep, def:brauer-group}
 For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^1(\GK,A)$ is
 finite.
 \end{theorem}
@@ -2945,7 +2955,7 @@ $\#\Hom(U_0/V,A)\le\#A^{\#(F^\times/F^{\times\#A})}$, a bound independent of $V$
 \begin{theorem}[Finiteness in degree $2$]
 \label{thm:tate-profinite-two-finite}
 \lean{LocalField.finite_tateProfinite_two}
-\uses{def:units-rep}
+\uses{def:units-rep, def:brauer-group}
 For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^2(\GK,A)$ is
 finite.
 \end{theorem}

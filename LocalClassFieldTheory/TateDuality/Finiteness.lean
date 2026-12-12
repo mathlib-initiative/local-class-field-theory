@@ -109,13 +109,6 @@ namespace groupCohomology
 
 variable {Q : Type} [Group Q] [Finite Q] (M : Rep ℤ Q) [Finite M]
 
-/-- `H¹(Q, M)` is finite for `Q` and `M` finite: it is a quotient of the `1`-cocycles, which are
-functions `Q → M`. -/
--- blueprint: thm:tate-profinite-one-finite
-theorem finite_H1 : Finite (groupCohomology M 1) :=
-  have : Finite (cocycles₁ M) := Subtype.finite
-  Finite.of_surjective _ ((ModuleCat.epi_iff_surjective (H1π M)).1 inferInstance)
-
 /-- `H¹(Q, M)` has at most `#M ^ #Q` elements, for `Q` and `M` finite: it is a quotient of the
 `1`-cocycles, which are functions `Q → M`. -/
 -- blueprint: thm:tate-profinite-one-finite
@@ -150,24 +143,14 @@ theorem Group.Abelianization.natCard_addMonoidHom_le {S L B : Type*} [Group S] [
     have : (χ φ y) ^ n = 1 := by
       rw [← ofAdd_toAdd (χ φ y), ← ofAdd_nsmul, hB, ofAdd_zero]
     rw [hh, map_mul, ← hy, powMonoidHom_apply, map_pow, this, mul_one]
-  have hinj (φ₁ φ₂ : Additive S →+ B) (h : Ψ φ₁ = Ψ φ₂) : φ₁ = φ₂ := by
+  have hinj : Function.Injective Ψ := fun φ₁ φ₂ h => by
     have h1 : χ φ₁ = χ φ₂ := MonoidHom.ext fun x => by
       rw [hχ φ₁ x, hχ φ₂ x]
       exact Multiplicative.toAdd.apply_eq_iff_eq.1 (congrFun h _)
     exact AddMonoidHom.toMultiplicativeRight.apply_eq_iff_eq.1
       (Group.Abelianization.lift.apply_eq_iff_eq.1 ((MonoidHom.cancel_right hr).1 h1))
-  -- pigeonhole: more homomorphisms than functions would give two with the same image
-  by_cases hfin : Finite (Additive S →+ B)
-  · let := Fintype.ofFinite (Additive S →+ B)
-    let := Fintype.ofFinite ((L ⧸ (powMonoidHom n : L →* L).range) → B)
-    rw [← Nat.card_fun]
-    by_contra! hlt
-    rw [← Fintype.card_eq_nat_card, ← Fintype.card_eq_nat_card] at hlt
-    obtain ⟨φ₁, φ₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt Ψ hlt
-    exact hne (hinj φ₁ φ₂ heq)
-  · have := not_finite_iff_infinite.1 hfin
-    rw [Nat.card_eq_zero_of_infinite]
-    exact Nat.zero_le _
+  rw [← Nat.card_fun]
+  exact Nat.card_le_card_of_injective Ψ hinj
 
 namespace ModuleCat
 
@@ -455,19 +438,13 @@ theorem natCard_groupCohomology_one_quotientToInvariants_le (A : Rep ℤ G_K) [F
   set B := A.quotientToInvariants (V : Subgroup G_K)
   set S := TateCohomology.quotOfQuot (V : Subgroup G_K) (U₀ : Subgroup G_K)
   have : S.Normal := U₀.isNormal'.map _ (QuotientGroup.mk'_surjective _)
-  -- `S = U₀/V` acts trivially on `B = A^V`
-  have htriv (s : S) (x : B) : B.ρ s x = x := by
-    obtain ⟨u, hu, hs⟩ := Subgroup.mem_map.1 s.property
-    rw [← hs, QuotientGroup.mk'_apply]
-    exact Subtype.ext
-      ((ContinuousCohomology.fixedRep_rho_coe A (V : Subgroup G_K) u x).trans (hU₀ u hu x))
+  -- `S = U₀/V` acts trivially on `B = A^V`, as `U₀` acts trivially on `A`
   have : (Rep.res S.subtype B).IsTrivial :=
-    @Representation.IsTrivial.mk ℤ S _ _ _ _ (Rep.res S.subtype B).hV2 (Rep.res S.subtype B).ρ
-      fun s => DFunLike.ext _ _ fun x => by
-        rw [Rep.res_obj_ρ, MonoidHom.comp_apply, Subgroup.coe_subtype]
-        exact htriv s x
-  have : Finite (groupCohomology.H1InfRes B S).X₁ := groupCohomology.finite_H1 _
-  have : Finite (groupCohomology.H1InfRes B S).X₃ := groupCohomology.finite_H1 _
+    ContinuousCohomology.isTrivial_res_fixedRep_quotOfQuot A ⟨fun u => LinearMap.ext fun a => by
+      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, LinearMap.id_apply]
+      exact hU₀ u u.property a⟩
+  have : Finite (groupCohomology.H1InfRes B S).X₁ := TateCohomology.finite_groupCohomology _ 1
+  have : Finite (groupCohomology.H1InfRes B S).X₃ := TateCohomology.finite_groupCohomology _ 1
   refine (groupCohomology.H1InfRes_exact B S).natCard_X₂_le.trans (Nat.mul_le_mul ?_ ?_)
   · -- the inflation term `H¹((G_K/V)/S, B^S)`, `(G_K/V)/S ≃* G_K/U₀`
     refine (groupCohomology.natCard_H1_le (B.quotientToInvariants S)).trans ?_
@@ -509,7 +486,7 @@ theorem finite_tateProfinite_one (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.card 
       (fun u hu a => hU₀ a ⟨u, hu⟩) (leOfHom hV.unop))
   have : Finite (A.quotientToInvariants (V.unop : Subgroup G_K)) :=
     Finite.of_injective _ Subtype.val_injective
-  exact groupCohomology.finite_H1 _
+  exact TateCohomology.finite_groupCohomology _ 1
 
 /-- **`Ĥ²(G_K, A)` is finite**, for `K` a nonarchimedean local field and `A` a finite discrete
 `G_K`-module with `#A` nonzero in `K`.
