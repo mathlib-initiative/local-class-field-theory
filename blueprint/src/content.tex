@@ -2878,57 +2878,79 @@ finite, and $H^2(K',\mu_\ell)\cong\Br(K')[\ell]\cong\Z/\ell$ (Theorem~\ref{thm:h
 $K'$).
 \end{proof}
 
-\begin{theorem}[Deflation transitions vanish eventually in degrees $\le-2$]
+\begin{theorem}[Deflation transitions vanish eventually in negative degrees]
 \label{thm:deflation-transition-vanish}
 \lean{groupHomology.chainsMap_add, groupHomology.map_add, groupHomology.map_nsmul,
   TateCohomology.natCard_smul_tateCohomology,
+  TateCohomology.card_smul_mem_coinvariantsKer_of_norm_eq_zero,
   ContinuousCohomology.coinvariantsToInvariantsOfTrivial,
   ContinuousCohomology.coinvariantsToInvariantsOfTrivial_hom_apply_mk,
   ContinuousCohomology.coeffNorm_eq_natCard_smul,
   ContinuousCohomology.exists_tateProfiniteTransition_eq_natCard_smul,
-  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_dvd}
+  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_dvd,
+  ContinuousCohomology.tateProfiniteTransition_negOne_eq_zero_of_dvd}
 \leanok
-Let $G$ be a profinite group, $A$ a $G$-module, $V\le U$ open normal subgroups of $G$ with $U$
-acting trivially on $A$, and $i\le-2$. The deflation transition
-$\hat H^i(G/V,A^V)\to\hat H^i(G/U,A^U)$ of the inverse system defining $\hat H^i(G,A)$ is $[U:V]$
-times a homomorphism. In particular it vanishes when $\#(G/U)$ divides $[U:V]$.
+Let $G$ be a profinite group, $A$ a $G$-module, and $V\le U$ open normal subgroups of $G$ with $U$
+acting trivially on $A$. Consider the deflation transition
+$\hat H^i(G/V,A^V)\to\hat H^i(G/U,A^U)$ of the inverse system defining $\hat H^i(G,A)$, $i<0$.
+\begin{enumerate}
+\item For $i\le-2$ it is $[U:V]$ times a homomorphism; in particular it vanishes when $\#(G/U)$
+  divides $[U:V]$.
+\item For $i=-1$, if the torsion of $A$ is killed by $c$ and $\#(G/U)\cdot c$ divides $[U:V]$, it
+  vanishes.
+\end{enumerate}
 \end{theorem}
 \begin{proof}
 \leanok
-In degrees $i\le-2$, with $n=-i-1\ge1$, the deflation is coinflation on homology
+(1) In degrees $i\le-2$, with $n=-i-1\ge1$, the deflation is coinflation on homology
 $H_n(G/V,A^V)\to H_n(G/U,(A^V)_{U/V})$ followed by the map induced by the coefficient norm
 $N_{U/V}\colon(A^V)_{U/V}\to(A^V)^{U/V}=A^U$, read through the identifications
 $\hat H^i\cong H_n$ and the third-isomorphism transport. As $U/V$ acts trivially on $A^V=A$, the
 norm $N_{U/V}$ is $\#(U/V)=[U:V]$ times the identity of $A$, and group homology is additive in the
 coefficient morphism, so the transition is $[U:V]$ times a homomorphism. Its target
 $\hat H^i(G/U,A^U)$ is killed by $\#(G/U)$.
+
+(2) In degree $-1$ the deflation is induced by $N_{U/V}$ on
+$\hat H^{-1}={}_{N}A/I A$ (norm kernel modulo augmentation). Let $x$ lie in the norm kernel of
+$G/V$. Then $N_{U/V}x=[U:V]\,x$, and as $N_{G/V}=N_{G/U}\circ N_{U/V}$, the element
+$N_{G/U}x$ is $[U:V]$-torsion, hence killed by $c$. For any finite group $\Gamma$ and $w$ with
+$N_\Gamma w=0$ one has $\#\Gamma\cdot w=\sum_{\gamma}(w-\gamma w)\in I_\Gamma A$; applied to
+$\Gamma=G/U$ and $w=c\,x$ it shows that $[U:V]\,x$, a multiple of $\#(G/U)\,c\,x$, lies in the
+augmentation submodule.
 \end{proof}
 
 \begin{theorem}[Negative-degree Tate cohomology of $\GK$]
 \label{thm:tate-negative-degrees-vanish}
-\lean{ContinuousCohomology.isZero_tateProfinite_of_le_neg_two,
-  TateCohomology.isZero_tateCohomology_negOne_of_isTrivial,
-  ContinuousCohomology.isZero_tateProfinite_trivial_negOne,
+\lean{ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_exists_transition_eq_zero,
+  ContinuousCohomology.isZero_tateProfinite_of_le_neg_two,
+  ContinuousCohomology.isZero_tateProfinite_negOne,
+  ContinuousCohomology.isZero_tateProfinite_of_neg,
   ContinuousCohomology.isZero_tateProfinite_trivial_of_neg,
-  LocalField.exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg}
+  LocalField.exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg,
+  LocalField.isZero_tateProfinite_of_neg_of_finite, LocalField.isZero_tateProfinite_of_neg_of_free}
 \leanok
 Let $G$ be a profinite group whose open normal subgroups have indices divisible by every positive
-integer. If an open normal subgroup of $G$ acts trivially on $A$, then $\hat H^i(G,A)=0$ for
-$i\le-2$; and $\hat H^i(G,\Z)=0$ for all $i<0$ ($\Z$ with trivial action). For $K$ a
-nonarchimedean local field, $\GK$ has this property, so $\hat H^i(\GK,\Z)=0$ for $i<0$.
+integer, and let $A$ be a $G$-module on which an open normal subgroup acts trivially. Then
+$\hat H^i(G,A)=0$ for $i\le-2$, and also for $i=-1$ if the torsion of $A$ is killed by some
+$c>0$. For $K$ a nonarchimedean local field, $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
+all $i<0$ when $A$ is $\Z$ (trivial action), or finite and discrete, or finitely generated,
+$\Z$-free and discrete.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:deflation-transition-vanish, thm:unramified-of-degree, thm:open-subgroup-fixed-field}
 $\hat H^i(G,A)=\varprojlim_U\hat H^i(G/U,A^U)$ along deflation, so it suffices that every
 projection to a layer vanishes. Let $U_0$ act trivially on $A$. The projection to $U$ factors
-through the layer $U\cap U_0$, and for $U\le U_0$ it factors through $V=U\cap W$ with $W$ open
-normal and $\#(G/U)^2\mid[G:W]$; as $[G:W]$ divides $[G:V]=[G:U]\,[U:V]$, $\#(G/U)$ divides
-$[U:V]$ and the transition vanishes (Theorem~\ref{thm:deflation-transition-vanish}). In degree $-1$
-with coefficients $\Z$ each layer vanishes: the norm of $G/U$ is multiplication by $\#(G/U)$ on
-$\Z$, which is injective, so $\hat H^{-1}(G/U,\Z)={}_{N}\Z/I_{G/U}\Z=0$. For $G=\GK$ and $m\ge1$,
-the fixing subgroup of the unramified extension $K_m$ is open normal of index $[K_m:K]=m$
-(Theorems~\ref{thm:unramified-of-degree} and~\ref{thm:open-subgroup-fixed-field}).
+through the layer $U\cap U_0$, and for $U\le U_0$ and any $m>0$ it factors through a layer
+$V=U\cap W$ with $W$ open normal and $m\,\#(G/U)\mid[G:W]$; as $[G:W]$ divides
+$[G:V]=[G:U]\,[U:V]$, $m$ divides $[U:V]$. With $m=\#(G/U)$ (degrees $\le-2$) or
+$m=\#(G/U)\,c$ (degree $-1$) the transition vanishes
+(Theorem~\ref{thm:deflation-transition-vanish}). A finite discrete $A$ is fixed by an open normal
+subgroup and its torsion is killed by $\#A$; $\Z$ and finitely generated $\Z$-free modules are
+torsion-free. For $G=\GK$ and $m\ge1$, the fixing subgroup of the unramified extension $K_m$ is
+open normal of index $[K_m:K]=m$ (Theorems~\ref{thm:unramified-of-degree}
+and~\ref{thm:open-subgroup-fixed-field}).
 \end{proof}
 
 \begin{theorem}[$\hat H^i(\GK,C_K)=0$ for $i\ge3$]
