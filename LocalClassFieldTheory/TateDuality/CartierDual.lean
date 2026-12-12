@@ -28,8 +28,9 @@ isomorphism `Hom(A, μ_{#A}) ≅ Hom(A, C_K) = A'`: nothing is lost by dualising
 
 ## Main statements
 
-* `LocalField.cartierDual_eq_hom_rootsOfUnity`: for `A` finite, postcomposition with the
-  inclusion `μ_{#A} ↪ C_K` is an isomorphism `Hom(A, μ_{#A}) ≅ cartierDual K A`.
+* `LocalField.cartierDual_eq_hom_rootsOfUnity`: postcomposition with the inclusion
+  `μ_{#A} ↪ C_K` is an isomorphism `Hom(A, μ_{#A}) ≅ cartierDual K A`; the content is the case of
+  `A` finite.
 
 ## Implementation notes
 
@@ -45,14 +46,15 @@ The statement uses the typed inclusion `SeparableClosure.rootsOfUnityRepIncl`, w
 `rootsOfUnityRep K m`, rather than the raw kernel inclusion `kernel.ι (nPowMap K m)`, whose
 source is `kernel (nPowMap K m)`. Ascribing the raw inclusion the source `rootsOfUnityRep K m`
 would make the statement typecheck only by unfolding the plain definition `rootsOfUnityRep`.
-The proof goes through the kernel API stated beside these definitions
-(`SeparableClosure.rootsOfUnityRepInclIsKernel`,
+The proof goes through the API stated beside these definitions
+(`SeparableClosure.rootsOfUnityRepIncl_hom_injective`,
 `SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`), so it does not unfold
 `rootsOfUnityRep` or `rootsOfUnityRepIncl` either.
 
-The proof does not use that `A` is finite: for `A` infinite, `Nat.card A = 0` and
-`μ_0 = C_K`, so the statement holds trivially. The hypothesis `[Finite A]` states the case the
-blueprint node is about.
+The statement has no finiteness hypothesis, because the proof needs none: `Nat.card A • a = 0`
+holds for every `a ∈ A`, also for `A` infinite, where `Nat.card A = 0`. In that case `μ_0` is all
+of `C_K` and the statement is trivial; its content is the case of `A` finite, which the blueprint
+node states.
 
 This file formalises the Stage 2 node `def:cartier-dual` of blueprint chapter `chap:poitou-tate`.
 
@@ -67,7 +69,7 @@ Cartier dual, local Tate duality, roots of unity, Galois module
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits SeparableClosure
+open CategoryTheory SeparableClosure
 
 namespace LocalField
 
@@ -84,26 +86,25 @@ duality. -/
 noncomputable abbrev cartierDual (A : Rep ℤ G_K) : Rep ℤ G_K :=
   TateCohomology.homRep A (unitsRep K)
 
-/-- **The Cartier dual of a finite module loses no torsion**: for a finite `G_K`-module `A`,
-postcomposition with the inclusion `μ_{#A} ↪ C_K` of the `#A`-th roots of unity is an isomorphism
+/-- **The Cartier dual of a finite module loses no torsion**: postcomposition with the inclusion
+`μ_{#A} ↪ C_K` of the `#A`-th roots of unity is an isomorphism
 `Hom(A, μ_{#A}) ≅ Hom(A, C_K) = cartierDual K A`. The inclusion is
 `rootsOfUnityRepIncl K (Nat.card A) : rootsOfUnityRep K (Nat.card A) ⟶ unitsRep K`, the kernel
 inclusion of the `#A`-th power map.
 
-The map is injective because the inclusion is, being a kernel inclusion
-(`SeparableClosure.rootsOfUnityRepInclIsKernel`). It is surjective because `#A • a = 0` for every
-`a ∈ A` (Lagrange), so every homomorphism `φ : A → C_K` satisfies `#A • φ(a) = φ(#A • a) = 0`,
-i.e. takes values in the `#A`-torsion of `C_K`, which is the image of `μ_{#A}`
-(`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`). -/
+The statement holds for every `G_K`-module `A`, and its content is the case of `A` finite: for `A`
+infinite, `Nat.card A = 0` and `μ_0` is all of `C_K`.
+
+The map is injective because the inclusion is
+(`SeparableClosure.rootsOfUnityRepIncl_hom_injective`). It is surjective because
+`#A • a = 0` for every `a ∈ A` (Lagrange), so every homomorphism `φ : A → C_K` satisfies
+`#A • φ(a) = φ(#A • a) = 0`, i.e. takes values in the `#A`-torsion of `C_K`, which is the image of
+`μ_{#A}` (`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`). -/
 -- blueprint: def:cartier-dual
-theorem cartierDual_eq_hom_rootsOfUnity (A : Rep ℤ G_K) [Finite A] :
+theorem cartierDual_eq_hom_rootsOfUnity (A : Rep ℤ G_K) :
     IsIso (Y := cartierDual K A) ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A))) := by
-  -- the inclusion `μ_{#A} ⟶ C_K` is injective, being a kernel inclusion
-  have hmono := mono_of_isLimit_fork (rootsOfUnityRepInclIsKernel K (Nat.card A))
-  rw [KernelFork.ι_ofι] at hmono
-  have hinj : Function.Injective (rootsOfUnityRepIncl K (Nat.card A)).hom :=
-    (Rep.mono_iff_injective _).1 hmono
-  -- so postcomposition with it is injective
+  -- the inclusion `μ_{#A} ⟶ C_K` is injective, so postcomposition with it is injective
+  have hinj := rootsOfUnityRepIncl_hom_injective K (Nat.card A)
   have : Mono ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A))) :=
     (Rep.mono_iff_injective _).2 fun φ ψ h =>
       LinearMap.ext fun a => hinj (LinearMap.congr_fun h a)

@@ -40,15 +40,6 @@
       "cause": "upstream-mirrored",
       "note": "Soft, 2 sites (seed 43e7519): verbatim from CFT_clean's degree-2 twin wholeGroupLayerIso. hom_inv_id/inv_hom_id restate the Iso field goal from the `layerCohH1 A ⊤ V le_top` spelling to `groupCohomology (layerCoeff A ⊤ V) 1` (resp. the quotientToInvariants spelling) so that `rw [← groupCohomology.map_comp]` fires. Not measured. Retires with the definition if a degree-generic twin lands in CFT_clean. TechDebt.md Part V, V.2. 2026-12-11 (pt-11 revision 1 review, bd8afc3): the definition no longer carries its twin's @[implicit_reducible] (dropped at ca2c9fd, not load-bearing: its consumer isZero_groupCohomology_quotientToInvariants_unitsRep_one rows OK on the untagged tree; strict 1 -> 0, that key deleted). These 2 soft sites are unchanged. TechDebt.md Part V, V.2.",
       "date": "2026-12-11"
-    },
-    "LocalClassFieldTheory.Cyclotomic.RootsOfUnityRep::change::surjective_nPowMap": {
-      "removable": true,
-      "cause": "carrier-seam",
-      "note": "Soft, 2 sites (seed 43e7519): `change Function.Surjective (fun x : Additive (SeparableClosure K)ˣ => n • x)` and `change n • (Additive.ofMul (Units.mk0 z hz0) : …) = b` cross the unitsRep carrier. 2026-12-11 (pt-11 review, CFT_clean seamprobe, minimised, default-ok): row FAIL [Rep.ofMulDistribMulAction, Units.mk0, Rep.ofAlgebraAutOnUnits, Function.Injective, Representation.IntertwiningMap.id, Function.Surjective]. Same root cause as Foundations.Layers::convert::isDiscrete_unitsRep: the carrier of Mathlib's Rep.ofAlgebraAutOnUnits / Rep.ofMulDistribMulAction (semireducible) is not reducibly `Additive Sˣ`. TechDebt.md Part V, V.2 and V.4. 2026-12-11 (pt-11 revision 1 review, bd8afc3): row re-taken, unchanged (the same 6-constant FAIL, minimised, default-ok); pt-11's revision does not touch this proof. TechDebt.md Part V, V.2 and V.4. 2026-12-12 (pt-20 review, a584800): row re-taken, unchanged (the same 6-constant FAIL, minimised, default-ok); pt-20 does not touch this proof. A measured retirement route now exists, needing no new API: pt-20's equation-lemma route (`intro b; simp only [nPowMap_hom_apply]; revert b; rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]; intro b`, with `(α := (SeparableClosure K)ˣ)` named on Additive.toMul/ofMul, the rest of the seed proof unchanged) drops both `change`s. Reviewer scratch, not committed: row FAIL [Units.mk0, Function.Injective], Mathlib constants only; the carrier part (Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits, Representation.IntertwiningMap.id, Function.Surjective) is gone. Not filed: the next task editing RootsOfUnityRep.lean can take it. TechDebt.md Part V, V.3 and V.4.",
-      "needs": [
-        "nothing new: pt-20's equation-lemma route (TechDebt.md Part V, V.3 *Expose the `unitsRep` carrier with equation lemmas*), measured in reviewer scratch at the pt-20 review (row FAIL [Units.mk0, Function.Injective], Mathlib only); not filed. The carrier-typed AddEquiv `unitsRep K ≃+ Additive (Kˢᵉᵖ)ˣ` (as Mathlib's Rep.toAdditive for ofMulDistribMulAction) recorded before is no longer needed"
-      ],
-      "date": "2026-12-11"
     }
   }
 }

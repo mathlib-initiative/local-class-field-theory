@@ -2654,15 +2654,16 @@ The track is built over the abelian category of discrete $\GK$-modules
 \texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
 (Remark~\ref{rem:pt-stage6-bridge}).
 
-Nodes carrying \texttt{\textbackslash leanok} are realised and proved
-(\texttt{LocalClassFieldTheory/Cyclotomic/}): all of Stage 1, including the degree-2 anchor
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
+\texttt{LocalClassFieldTheory/Cyclotomic/}: all of Stage 1, including the degree-2 anchor
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
-(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). The remaining Stage 2/3 nodes are
-realised as sorried scaffold (the modules of
-\texttt{LocalClassFieldTheory/TateDuality/}), one module per node, which the per-node proof tasks
-fill; of these, the Cartier dual (Definition~\ref{def:cartier-dual}) is proved, while the local
-Tate pairing (Definition~\ref{def:local-tate-pairing}) is a real definition whose statement alone
-is sorried. Stages 4--6 are prose stubs
+(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
+\texttt{LocalClassFieldTheory/TateDuality/}: the Stage 2 Cartier dual
+(Definition~\ref{def:cartier-dual}). The remaining Stage 2/3 nodes are realised as sorried
+scaffold (the other modules of \texttt{LocalClassFieldTheory/TateDuality/}), one module per node,
+which the per-node proof tasks fill; the local Tate pairing
+(Definition~\ref{def:local-tate-pairing}) is a real definition whose statement alone is sorried.
+Stages 4--6 are prose stubs
 (Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
 nodes once Stage 3 lands.
 
@@ -2686,24 +2687,26 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
 \begin{definition}[Roots of unity $\mu_n$]
 \label{def:roots-of-unity-rep}
 \lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
-  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.mono_rootsOfUnityRepIncl,
-  SeparableClosure.rootsOfUnityRepIncl_hom_injective,
+  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.rootsOfUnityRepInclIsKernel,
+  SeparableClosure.mono_rootsOfUnityRepIncl, SeparableClosure.rootsOfUnityRepIncl_hom_injective,
   SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply, SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
-$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$ (whose composite
-with $n\cdot\mathrm{id}$ is zero). The inclusion is a monomorphism, hence injective on elements, and
-the image of every element of $\mu_n$ is killed by $n$. $\mu_n$ is a discrete $\GK$-module (the
-stabiliser of a root of unity is the open stabiliser of its image in the discrete module $C_K$, as
-the inclusion is injective and $\GK$-equivariant).
+$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$: its composite
+with $n\cdot\mathrm{id}$ is zero, and it is a kernel of $n\cdot\mathrm{id}$
+(\texttt{rootsOfUnityRepInclIsKernel}, the universal property of the kernel stated for the
+inclusion). Hence the inclusion is a monomorphism, so injective on elements, and the image of every
+element of $\mu_n$ is killed by $n$. $\mu_n$ is a discrete $\GK$-module (the stabiliser of a root of
+unity is the open stabiliser of its image in the discrete module $C_K$, as the inclusion is
+injective and $\GK$-equivariant).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
 \label{thm:surjective-n-pow-map}
 \lean{SeparableClosure.surjective_nPowMap}
 \leanok
-\uses{def:n-pow-map}
+\uses{def:n-pow-map, def:units-rep}
 For $n$ nonzero in $K$ (that is, $n$ prime to the characteristic of $K$), the $n$-th power map on
 $(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by separable closedness.
 \end{theorem}
@@ -2711,14 +2714,13 @@ $(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by s
 \begin{definition}[The Kummer sequence]
 \label{def:kummer-sequence}
 \lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact,
-  SeparableClosure.rootsOfUnityRepInclIsKernel, SeparableClosure.kummerSequence_exact,
-  SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq}
+  SeparableClosure.kummerSequence_exact, SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq}
 \leanok
 \uses{def:roots-of-unity-rep, def:n-pow-map, def:units-rep, thm:surjective-n-pow-map}
 The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules: the
 inclusion $\mu_n\hookrightarrow C_K$ (Definition~\ref{def:roots-of-unity-rep}) followed by the
 $n$-th power map (Definition~\ref{def:n-pow-map}). The inclusion is a kernel of the $n$-th power
-map (\texttt{rootsOfUnityRepInclIsKernel}), so the sequence is exact at $C_K$ for every $n$: an
+map (Definition~\ref{def:roots-of-unity-rep}), so the sequence is exact at $C_K$ for every $n$: an
 element of $C_K$ killed by $n$ is the image of an element of $\mu_n$
 (\texttt{exists\_rootsOfUnityRepIncl\_hom\_apply\_eq}), in every characteristic. It is short exact
 because, moreover, the $n$-th power map is surjective (Theorem~\ref{thm:surjective-n-pow-map}).
@@ -2854,13 +2856,15 @@ For a $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}~$A$~$
 $(g\varphi)(a)=g\,\varphi(g^{-1}a)$). For $A$ finite, $\Hom(A,C_K)$ lands in the roots of unity, so
 $A'$ agrees with $\Hom(A,\mu)$ with no torsion loss (\texttt{cartierDual\_eq\_hom\_rootsOfUnity}):
 postcomposition with the inclusion $\mu_{\#A}\hookrightarrow C_K$ (the kernel of the $\#A$-th power
-map) is an isomorphism $\Hom(A,\mu_{\#A})\cong A'$. This is the local-Tate dualising object,
-reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
+map) is an isomorphism $\Hom(A,\mu_{\#A})\cong A'$. (The Lean statement needs no finiteness
+hypothesis: for $A$ infinite, $\#A$ is read as $\texttt{Nat.card}\,A=0$, and $\mu_0=C_K$.) This is
+the local-Tate dualising object, reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
 \end{definition}
 \begin{proof}
 \leanok
 \uses{def:kummer-sequence}
-The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is, being a kernel inclusion.
+The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is, being a kernel inclusion
+(Definition~\ref{def:roots-of-unity-rep}).
 It is surjective since $\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has
 $\#A\cdot\varphi(a)=0$, i.e.\ takes values in the $\#A$-torsion of $C_K$, which is the image of
 $\mu_{\#A}$ by exactness of the Kummer sequence at $C_K$ (Definition~\ref{def:kummer-sequence}); as
