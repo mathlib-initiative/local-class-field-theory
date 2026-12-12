@@ -36,3 +36,137 @@ notes: |
   Filed by the operator at track bootstrap, 2026-12-11. A \uses-dependency of the Stage 3 pairing
   (def:local-tate-pairing → pt-31), which needs both sides finite. May split by degree. Off critical
   path (priority default).
+
+  ## pt-22 worker session (split by degree; degrees <= 1 proved; status open)
+
+  Base: poitou-tate 62e6246 (fast-forwarded from d5740c4 at session start; pt-20 merged). Commits:
+  aa68c47 (the proof, by degree, and the blueprint nodes), b72e8ed (term-level seams retired), and
+  this notes commit. Census 5 -> 5 (baseline unchanged): the one hole of TateDuality/Finiteness.lean
+  moved from the node `LocalField.finite_tateProfinite_of_finite` (now sorry-free, assembled by
+  cases on the degree) to its degree-two piece `LocalField.finite_tateProfinite_two`, anchored in the
+  new node thm:tate-profinite-two-finite. Signature of the node unchanged:
+    finite_tateProfinite_of_finite (K) [local field] (A : Rep ℤ G_K) [Finite A]
+      [NeZero (Nat.card A : K)] (hA : IsDiscrete A) (i : ℤ) : Finite (tateProfinite A i)
+  Its `#print axioms` still shows sorryAx, through exactly two holes: `finite_tateProfinite_two`
+  (this task) and `LocalField.isZero_tateProfinite_of_three_le` (thm:cd-two, task pt-23; sorried on
+  this base). The deliverable "sorry gone, axiom-clean" is therefore NOT met, hence status open.
+
+  PROVED (all [propext, Classical.choice, Quot.sound]; module TateDuality/Finiteness.lean):
+  - degree 0, for EVERY profinite group (no discreteness, no local field), node
+    thm:tate-profinite-zero-finite: `ContinuousCohomology.finite_tateProfinite_zero`, from
+    `ContinuousCohomology.natCard_tateCohomology_zero_quotientToInvariants_le` (each layer
+    Ĥ⁰(G/V, A^V) is a quotient of (A^V)^{G/V} ⊆ A, via CFT_clean's `tateZeroπ_surjective`) and
+    `ModuleCat.finite_limit_of_forall_natCard_le` (a cofiltered limit of finite modules of bounded
+    cardinality is finite: pigeonhole on N+1 elements at a common lower object). It does not use
+    pt-30's `tateProfiniteZeroIso` (sorried), so the old proof-\uses edge to
+    thm:tate-profinite-zero-invariants is gone.
+  - negative degrees, node thm:tate-profinite-negative-vanish:
+    `ContinuousCohomology.normEndo_quotientToInvariants_eq_zero` (N_{U/V} = [U:V] on A^V = A, zero
+    once #A | [U:V]), `ContinuousCohomology.tateProfiniteTransition_eq_zero_of_neg` (degree -1 via
+    `deflationTateNegOne`/`coeffNormNormKer`, degrees <= -2 via `deflationTateNeg`/`coeffNorm` and
+    `groupHomology.chainsMap_zero`), `ContinuousCohomology.subsingleton_tateProfinite_of_neg` (for
+    profinite G with "every open normal U contains V with n | [U:V]"),
+    `LocalField.exists_openNormalSubgroup_le_dvd_relIndex` (V = U ∩ W, W fixing the unramified
+    extension of degree n[G_K:U]), `LocalField.subsingleton_tateProfinite_of_neg`.
+  - degree 1, node thm:tate-profinite-one-finite: `LocalField.finite_tateProfinite_one`. The layers
+    H¹(G_K/V, A^V) below an open normal U₀ fixing A have cardinality at most
+    #A^[G_K:U₀] · #A^#(F^×/F^×#A), F = F_{U₀}, independently of V
+    (`LocalField.natCard_groupCohomology_one_quotientToInvariants_le`): Mathlib's inflation-
+    restriction `groupCohomology.H1InfRes_exact` + `CategoryTheory.ShortComplex.Exact.natCard_X₂_le`;
+    the inflation term by counting cocycles (`groupCohomology.natCard_H1_le`, `finite_H1`); the
+    restriction term is Hom(U₀/V, A) (`H1IsoOfIsTrivial`), bounded by
+    `Group.Abelianization.natCard_addMonoidHom_le` through the surjection F^× → (U₀/V)^ab of
+    `LocalField.exists_surjective_units_fixedField` (lcft's `normResidueMulEquiv` for F_V/F_{U₀},
+    `layerMulEquiv`, local-field instances on F_{U₀} by `valuativeRelOfFinite` /
+    `isNonarchimedeanLocalField_of_finite`) and `finiteIndex_range_powMonoidHom` over F_{U₀} (where
+    `[NeZero (#A : K)]` is used). Then `ModuleCat.finite_colimit_of_forall_natCard_le`.
+  - degrees >= 3: `isZero_tateProfinite_of_three_le` (pt-23's node) + `ModuleCat.subsingleton_of_isZero`.
+
+  OPEN (the residual of this node): `LocalField.finite_tateProfinite_two (A) [Finite A]
+  [NeZero (Nat.card A : K)] (hA) : Finite (tateProfinite A 2)` -- thm:tate-profinite-two-finite.
+  Why the degree-1 method does not apply: inflation-restriction is not exact in degree 2, and the
+  layers H²(G_K/V, A^V) are not uniformly bounded (only their images in the colimit are). Every
+  argument needs H² of μ_ℓ (or of A with trivial action) over an OPEN SUBGROUP / finite extension,
+  i.e. infrastructure absent on this base. Two routes, both substantial (est. 600-1500 lines):
+  (a) the blueprint route (as in pt-23's residual thm:cd-two-prime, same infrastructure): dévissage
+      to A killed by a prime ℓ ≠ char K (finiteness analog of pt-23's
+      `isZero_tateProfinite_of_forall_prime`); H = preimage of an ℓ-Sylow of G_K/U (U fixing A and
+      μ_ℓ); cor ∘ res = [G_K:H] on tateProfinite (CFT_clean has `tateProfiniteRes`,
+      `tateProfiniteCor`, and the finite-layer identity `tateRes ≫ tateCor = H.index • 𝟙`, but NOT
+      the profinite identity); A an iterated extension of trivial ℤ/ℓ ≅ μ_ℓ over H (ℓ-group fixed
+      points); and Ĥ²(H, μ_ℓ) finite: either transport `LocalField.h2CohMuIso` from K' = F_H along
+      H ≃ Gal(Kˢᵉᵖ/K') ≃ Gal(K'ˢᵉᵖ/K') (CFT_clean `tateProfiniteEquivOfGrp`, needs the continuous
+      group iso and the μ_ℓ module iso), or redo Kummer + Hilbert 90 + Br over H with lcft's layer
+      bridges for open U ⊇ V (`layerCohH1UnitsIso`/`layerCohH2UnitsIso`, `inv` for intermediate
+      fields).
+  (b) a route avoiding subgroups, found here (not yet in the blueprint): present the Cartier dual
+      A' by P = ℤ[G/U]^m with ℤ-free kernel R; Hom(−, C_K) is exact on 0 → R → P → A' → 0 (C_K is
+      #A-divisible), giving 0 → A → Hom(P, C_K) → Hom(R, C_K) → 0 once A ≅ Hom(A', C_K) (double
+      duality for finite A of order prime to char K -- needs a proof, Mathlib has it only with ℂ
+      values, `AddChar.doubleDualEmb_bijective`). Then |Ĥ²(A)| ≤ |Ĥ¹(Hom(R,C_K))| ·
+      |Ĥ²(Hom(P,C_K))[n]|: Ĥ¹(Hom(R,C_K)) ≅ Ĥ¹(G_K,R)^∨ (`tateNakayamaDuality`, i = 1) is finite
+      by CFT_clean's `finite_tateProfiniteOne`; Ĥ²(Hom(P,C_K)) ≅ Ĥ⁰(G_K,P)^∨ (i = 2), whose
+      n-torsion consists of characters of Ĥ⁰(P)/n, which embeds in Ĥ⁰(G_K, P/n) (LES of
+      0 → P →ⁿ P → P/n → 0), finite by `ContinuousCohomology.finite_tateProfinite_zero`.
+  A follow-up task for the residual is the operator's call (not filed here); it could be shared with
+  pt-23's thm:cd-two-prime under route (a).
+
+  OVERLAP WITH pt-23 (unmerged at the end of this session; reviewed, ledger 4469375): pt-23's new
+  module TateDuality/NegativeDegrees.lean proves the negative degrees too
+  (`LocalField.isZero_tateProfinite_of_neg_of_finite`, node thm:tate-negative-degrees-vanish, via
+  `coeffNorm_eq_natCard_smul` / `exists_openNormalSubgroup_le_dvd_index`). This branch could not
+  import it (not on poitou-tate), so it carries its own short proof (thm:tate-profinite-negative-
+  vanish, 5 decls, ~90 lines). No name clash (all short names distinct; checked against 4469375's
+  NegativeDegrees.lean and CohomologicalDimension.lean). Once both are merged, one copy should be
+  retired: e.g. the i < 0 case of `finite_tateProfinite_of_finite` can use pt-23's
+  `isZero_tateProfinite_of_neg_of_finite` (with `ModuleCat.subsingleton_of_isZero`), deleting
+  `normEndo_quotientToInvariants_eq_zero`, `tateProfiniteTransition_eq_zero_of_neg`, both
+  `subsingleton_tateProfinite_of_neg` and `exists_openNormalSubgroup_le_dvd_relIndex`, and the node
+  thm:tate-profinite-negative-vanish folded into thm:tate-negative-degrees-vanish.
+
+  MERGE FORECAST (git merge-tree, read-only): HEAD vs pt-23 (4469375) conflicts only in TechDebt.md
+  and in the chapter-intro paragraph of content.tex ("Nodes carrying \leanok ..."), both
+  pre-existing between poitou-tate and pt-23 (identical conflict set for poitou-tate vs 4469375);
+  the new nodes here (inserted before thm:finite-cohomology-finite) and pt-23's (after its proof)
+  merge cleanly. HEAD vs pt-21 (59bcea0): TechDebt.md and dashboard/SUMMARY.md, again pre-existing
+  (poitou-tate vs 59bcea0); no content.tex conflict. The intro paragraph's \leanok enumeration was
+  deliberately left untouched (three branches edit it); it should also mention the proved degree
+  pieces of thm:finite-cohomology-finite when reconciled.
+
+  BLUEPRINT (content.tex, chap:poitou-tate): four new nodes before thm:finite-cohomology-finite --
+  thm:tate-profinite-zero-finite, thm:tate-profinite-negative-vanish, thm:tate-profinite-one-finite
+  (statement and proof \leanok) and thm:tate-profinite-two-finite (open; its proof sketch is route
+  (a)). thm:finite-cohomology-finite: statement unchanged (no \leanok, as it is not axiom-clean,
+  cf. pt-23's thm:cd-two), proof \leanok with \uses{the four, thm:cd-two}; the old sketch's
+  incorrect degree-0 and degree-1 parts replaced. Proof \uses audited against the Lean constants:
+  degree 1 uses thm:finite-local-reciprocity, def:layer-galois-equiv, thm:open-subgroup-fixed-field,
+  def:extension-valuation, thm:finite-ext-local-field, thm:pow-subgroup-finite-index; negative
+  degrees thm:unramified-of-degree, thm:open-subgroup-fixed-field.
+
+  IMPORTS: TateDuality/Finiteness.lean now also imports Reciprocity, TateDuality.CohomologicalDimension
+  (DAG-consistent: thm:cd-two is upstream of this node), Unramified.MaximalUnramified and CFT_clean's
+  ContCohomology.TateProfiniteNormMult (`exists_openNormal_fixed`). No cycle (Pairing imports
+  Finiteness; CohomologicalDimension imports only H2Cyclotomic on this base).
+
+  DEBT: none added. Strict 0 -> 0; soft `change` 10 -> 10 (the first draft's three `change`s were
+  removed before committing); no set_option / erw / maxHeartbeats / attribute. Term-level seams:
+  CFT_clean seamprobe (minimised, plain `lake env lean`) on all 18 new declarations: first draft
+  8 FAIL (Set.InjOn/MapsTo, Function.Injective NOT-A-PI lambdas, QuotientGroup.mk' vs coe,
+  LinearMap.range vs Set.range, Rep.res ρ, Set.inter, Abelianization's Con.Quotient via
+  ofAdd∘toAdd) -> all 18 OK after b72e8ed (pigeonhole `Fintype.exists_ne_map_eq_of_card_lt`
+  instead of injectivity lambdas; `QuotientGroup.mk'_apply`, `Rep.res_obj_ρ`, `MonoidHom.mem_range`,
+  `MonoidHom.coe_comp`/`MulEquiv.coe_toMonoidHom`, `Subgroup.mem_inf` rewrites;
+  `Equiv.apply_eq_iff_eq` instead of applying `.injective`). Also all 18 OK `@id`-wrapped (TechDebt
+  pt-01 recipe: template value wrapped as `@id T v`, isPropTy filter dropped).
+
+  CHECKS: `lake build` green (only `declaration uses sorry` at finite_tateProfinite_two in this
+  module); `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut in
+  LocalClassFieldTheory.TateDuality.Finiteness`: passes (the first draft's unused `[Finite A]` on
+  the two coefficient-norm lemmas removed); all 21 backticked qualified docstring names resolve
+  against the root import; lines <= 100 chars; blueprint PDF (latexmk on a /tmp copy): 0 undefined
+  references, no new warning (the 8 hyperref token notices are pre-existing); blueprint_uses_walk:
+  165 nodes, acyclic, 0 undefined labels (Lean probe fails, as recorded before).
+  GATE (bash scripts/local-cft-gate.sh): LOCAL-CFT GATE PASS on aa68c47 -- census 5 <= 5,
+  dashboard fresh and agreeing, aggregator OK, AXIOM SWEEP PASS (1118 project decls, 6 use sorryAx:
+  the 5 sorried decls + finite_tateProfinite_of_finite), anchoring OK, naming OK, 7 own-module
+  notices (2 deprecations + 5 `declaration uses sorry`). Re-run on the final tree: see below.
