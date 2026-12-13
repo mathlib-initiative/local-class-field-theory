@@ -21,15 +21,17 @@ For a field `K` with separable closure `Kˢᵉᵖ` and absolute Galois group
 
 `μ_n` is realised as the categorical kernel of `n • 𝟙` on `C_K` in the abelian category
 `Rep ℤ G_K`. Written multiplicatively this is `{ζ : (Kˢᵉᵖ)ˣ | ζⁿ = 1}`, i.e. `rootsOfUnity n Kˢᵉᵖ`.
-Realising it as a kernel makes the Kummer sequence short exact *for free*
-(`CategoryTheory.ShortComplex.kernelSequence_exact` plus surjectivity of the `n`-th power map on a
-separably closed field).
+Realising it as a kernel makes the Kummer sequence exact *for free*
+(`CategoryTheory.ShortComplex.exact_of_f_is_kernel`), and short exact once the `n`-th power map
+is surjective, which it is on a separably closed field for `n` nonzero in `K`.
 
 ## Main definitions
 
 * `SeparableClosure.nPowMap`: the `n`-th power map `C_K ⟶ C_K` (`n • 𝟙`).
 * `SeparableClosure.rootsOfUnityRep`: `μ_n`, the kernel of `nPowMap`.
 * `SeparableClosure.rootsOfUnityRepIncl`: the inclusion `μ_n ⟶ C_K`.
+* `SeparableClosure.rootsOfUnityRepInclIsKernel`: the inclusion `μ_n ⟶ C_K` is a kernel of
+  `nPowMap`.
 * `SeparableClosure.kummerSequence`: the Kummer short complex `μ_n → C_K →ⁿ C_K`.
 
 ## Main statements
@@ -41,12 +43,29 @@ separably closed field).
 * `SeparableClosure.isDiscrete_rootsOfUnityRep`: `μ_n` is a discrete `G_K`-module.
 * `SeparableClosure.surjective_nPowMap`: for `n` nonzero in `K`, the `n`-th power map on `(Kˢᵉᵖ)ˣ`
   is surjective (separable closedness).
+* `SeparableClosure.kummerSequence_exact`: the Kummer sequence is exact at `C_K`, for every `n`.
+* `SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`: every element of `C_K` killed by `n`
+  is the image of an element of `μ_n` (for every `n`, in every characteristic).
 * `SeparableClosure.kummerSequence_shortExact`: the Kummer sequence is short exact.
 
 ## Implementation notes
 
 The module is built over `Rep ℤ Gal(SeparableClosure K/K)` (not `TopRep`/`absoluteGaloisGroup`) so
 that it plugs directly into `SeparableClosure.unitsRep` and the Tate-cohomology duality stack.
+
+`rootsOfUnityRepInclIsKernel` states the universal property of the kernel for the typed inclusion
+`rootsOfUnityRepIncl`, beside the definitions. Apart from the definitions themselves, it and the
+kernel condition `rootsOfUnityRepIncl_comp_nPowMap` are the only declarations that unfold
+`rootsOfUnityRep` and `rootsOfUnityRepIncl` to the kernel. Everything else about the inclusion is
+derived from these two: the monomorphism instance `mono_rootsOfUnityRepIncl` (hence injectivity),
+the exactness of the Kummer sequence, and the description of the image of `μ_n` as the `n`-torsion
+of `C_K`.
+
+`surjective_nPowMap` reads the carrier of `unitsRep K` as `Additive (Kˢᵉᵖ)ˣ` by rewriting with the
+equation lemmas of `SeparableClosure.unitsRep`, `Rep.ofAlgebraAutOnUnits` and
+`Rep.ofMulDistribMulAction`: the carrier of `Rep.of` is reducibly the type it is built on, so
+`Additive.ofMul` and `Additive.toMul`, with their type argument named, then apply without a
+`change`.
 -/
 
 @[expose] public section
@@ -84,9 +103,20 @@ noncomputable def rootsOfUnityRepIncl (n : ℕ) : rootsOfUnityRep K n ⟶ unitsR
 theorem rootsOfUnityRepIncl_comp_nPowMap (n : ℕ) : rootsOfUnityRepIncl K n ≫ nPowMap K n = 0 :=
   kernel.condition (nPowMap K n)
 
-/-- The inclusion `μ_n ⟶ C_K` is a monomorphism, being a kernel inclusion. -/
-instance mono_rootsOfUnityRepIncl (n : ℕ) : Mono (rootsOfUnityRepIncl K n) :=
-  inferInstanceAs (Mono (kernel.ι (nPowMap K n)))
+/-- **`μ_n` is the kernel of the `n`-th power map**: the inclusion `rootsOfUnityRepIncl K n` of
+`μ_n` into `C_K = (Kˢᵉᵖ)ˣ` is a kernel of `nPowMap K n`. This is the universal property of the
+categorical kernel `rootsOfUnityRep K n`, stated for the typed inclusion; the monomorphism instance
+`mono_rootsOfUnityRepIncl` and the exactness of the Kummer sequence (`kummerSequence_exact`) are
+derived from it. -/
+noncomputable def rootsOfUnityRepInclIsKernel (n : ℕ) :
+    IsLimit (KernelFork.ofι (rootsOfUnityRepIncl K n) (rootsOfUnityRepIncl_comp_nPowMap K n)) :=
+  kernelIsKernel (nPowMap K n)
+
+/-- The inclusion `μ_n ⟶ C_K` is a monomorphism, being a kernel inclusion
+(`rootsOfUnityRepInclIsKernel`). -/
+instance mono_rootsOfUnityRepIncl (n : ℕ) : Mono (rootsOfUnityRepIncl K n) := by
+  have h := mono_of_isLimit_fork (rootsOfUnityRepInclIsKernel K n)
+  rwa [KernelFork.ι_ofι] at h
 
 /-- The inclusion `μ_n ⟶ C_K` is injective on elements. -/
 theorem rootsOfUnityRepIncl_hom_injective (n : ℕ) :
@@ -126,22 +156,24 @@ theorem surjective_nPowMap (n : ℕ) [NeZero (n : K)] :
     exact (NeZero.ne ((0 : ℕ) : K)) (by simp)
   have : NeZero ((n : ℕ) : SeparableClosure K) := by
     refine ⟨fun h => NeZero.ne ((n : ℕ) : K) ?_⟩
-    apply (algebraMap K (SeparableClosure K)).injective
+    refine (algebraMap K (SeparableClosure K)).injective.eq_iff.1 ?_
     rw [map_natCast, map_zero]; exact h
-  -- the underlying map is `x ↦ n • x` on `Additive (Kˢᵉᵖ)ˣ`; work there to avoid carrier friction
-  change Function.Surjective (fun x : Additive (SeparableClosure K)ˣ => n • x)
+  intro b
+  simp only [nPowMap_hom_apply]
+  -- the carrier of `unitsRep K` is `Additive (Kˢᵉᵖ)ˣ` after the equation lemmas
+  revert b
+  rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]
   intro b
   obtain ⟨z, hz⟩ := IsSepClosed.exists_pow_nat_eq
-    ((Additive.toMul b : (SeparableClosure K)ˣ) : SeparableClosure K) n
+    (Additive.toMul (α := (SeparableClosure K)ˣ) b : SeparableClosure K) n
   have hz0 : z ≠ 0 := by
     rintro rfl
     rw [zero_pow hn0] at hz
-    exact (Additive.toMul b : (SeparableClosure K)ˣ).ne_zero hz.symm
-  have hval : (Units.mk0 z hz0) ^ n = (Additive.toMul b : (SeparableClosure K)ˣ) := by
+    exact (Additive.toMul (α := (SeparableClosure K)ˣ) b).ne_zero hz.symm
+  have hval : (Units.mk0 z hz0) ^ n = Additive.toMul (α := (SeparableClosure K)ˣ) b := by
     apply Units.ext
-    simpa using hz
-  refine ⟨Additive.ofMul (Units.mk0 z hz0), ?_⟩
-  change n • (Additive.ofMul (Units.mk0 z hz0) : Additive (SeparableClosure K)ˣ) = b
+    rw [Units.val_pow_eq_pow_val, Units.val_mk0, hz]
+  refine ⟨Additive.ofMul (α := (SeparableClosure K)ˣ) (Units.mk0 z hz0), ?_⟩
   rw [← ofMul_pow, hval, ofMul_toMul]
 
 /-- The **Kummer short complex** `μ_n → C_K →ⁿ C_K`: the inclusion `rootsOfUnityRepIncl` followed
@@ -154,13 +186,32 @@ these without unfolding any of them. -/
 noncomputable abbrev kummerSequence (n : ℕ) : ShortComplex (Rep ℤ G_K) :=
   ShortComplex.mk (rootsOfUnityRepIncl K n) (nPowMap K n) (rootsOfUnityRepIncl_comp_nPowMap K n)
 
+/-- The **Kummer sequence** `μ_n → C_K →ⁿ C_K` is exact at `C_K`, for every `n`: the kernel of the
+`n`-th power map is `μ_n` (`rootsOfUnityRepInclIsKernel`). Short exactness needs `n` nonzero in
+`K` (`kummerSequence_shortExact`). -/
+theorem kummerSequence_exact (n : ℕ) : (kummerSequence K n).Exact :=
+  ShortComplex.exact_of_f_is_kernel _ (rootsOfUnityRepInclIsKernel K n)
+
+/-- **The `n`-torsion of `C_K` is `μ_n`**: every element `x` of `C_K = (Kˢᵉᵖ)ˣ` (written
+additively) with `n • x = 0` is the image of an element of `μ_n` under the inclusion
+`rootsOfUnityRepIncl K n`. Multiplicatively: a unit of `Kˢᵉᵖ` whose `n`-th power is `1` is an
+`n`-th root of unity. This is the exactness of the Kummer sequence at `C_K`
+(`kummerSequence_exact`), read on elements; it holds for every `n`, in every characteristic. -/
+theorem exists_rootsOfUnityRepIncl_hom_apply_eq (n : ℕ) {x : unitsRep K} (hx : n • x = 0) :
+    ∃ ζ : rootsOfUnityRep K n, (rootsOfUnityRepIncl K n).hom ζ = x :=
+  (ShortComplex.moduleCat_exact_iff _).1
+    ((kummerSequence_exact K n).map (forget₂ (Rep ℤ G_K) (ModuleCat ℤ))) x <| by
+      simpa only [ShortComplex.map_X₂, ShortComplex.map_X₃, ShortComplex.map_g,
+        Rep.forget₂_moduleCat_obj, Rep.forget₂_moduleCat_map, ConcreteCategory.hom_ofHom,
+        Representation.IntertwiningMap.coe_toLinearMap, nPowMap_hom_apply] using hx
+
 /-- The **Kummer sequence** `0 → μ_n → C_K →ⁿ C_K → 0` is short exact. Exactness and the injectivity
-of `μ_n → C_K` are formal (kernel of `nPowMap`); surjectivity of the `n`-th power map is separable
-closedness (`surjective_nPowMap`). -/
+of `μ_n → C_K` are formal, as `μ_n` is the kernel of `nPowMap` (`kummerSequence_exact`,
+`mono_rootsOfUnityRepIncl`); surjectivity of the `n`-th power map is separable closedness
+(`surjective_nPowMap`). -/
 theorem kummerSequence_shortExact (n : ℕ) [NeZero (n : K)] :
-    (kummerSequence K n).ShortExact := by
-  have hepi : Epi (nPowMap K n) := (Rep.epi_iff_surjective _).2 (surjective_nPowMap K n)
-  exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact (nPowMap K n))
-    (inferInstanceAs (Mono (kernel.ι (nPowMap K n)))) hepi
+    (kummerSequence K n).ShortExact :=
+  ShortComplex.ShortExact.mk' (kummerSequence_exact K n) inferInstance
+    ((Rep.epi_iff_surjective _).2 (surjective_nPowMap K n))
 
 end SeparableClosure
