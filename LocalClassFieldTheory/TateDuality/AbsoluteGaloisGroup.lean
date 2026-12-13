@@ -225,8 +225,7 @@ noncomputable def absGalContinuousMulEquiv (H : Subgroup G_K) (hH : IsClosed (H 
   let ψ := (IntermediateType.absGalMulEquiv (fixedField H)).trans
     (MulEquiv.subgroupCongr (InfiniteGalois.fixingSubgroup_fixedField ⟨H, hH⟩))
   have hψ : Continuous ψ := Continuous.subtype_mk
-    (continuous_subtypeVal.comp (IntermediateType.continuous_absGalMulEquiv (fixedField H)))
-    fun τ => (ψ τ).property
+    (continuous_subtypeVal.comp (IntermediateType.continuous_absGalMulEquiv (fixedField H))) _
   { ψ with
     continuous_toFun := hψ
     continuous_invFun := hψ.continuous_symm_of_equiv_compact_to_t2 (f := ψ.toEquiv) }
