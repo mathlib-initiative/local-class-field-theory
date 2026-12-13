@@ -2659,7 +2659,9 @@ Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
 Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 (Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
 \texttt{LocalClassFieldTheory/TateDuality/}: the Stage 2 Cartier dual
-(Definition~\ref{def:cartier-dual}), the inputs of Theorem~\ref{thm:cd-two} landed so far
+(Definition~\ref{def:cartier-dual}), the Stage 3 degree-$0$ pin
+Theorem~\ref{thm:tate-profinite-zero-invariants} ($\hat H^0(\GK,A)\cong A^{\GK}$ for $A$ finite),
+the inputs of Theorem~\ref{thm:cd-two} landed so far
 (Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:tate-profinite-devissage}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
 $\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the three degree pieces
@@ -3275,21 +3277,41 @@ prime $\ell$, which is Theorem~\ref{thm:cd-two-prime}.
 
 \begin{theorem}[Degree-0 Tate group of a finite module]
 \label{thm:tate-profinite-zero-invariants}
-\lean{LocalField.tateProfiniteZeroIso}
-\uses{def:units-rep}
+\lean{LocalField.tateProfiniteZeroIso, LocalField.tateProfiniteZeroIso_inv_apply,
+  LocalField.tateProfiniteZeroIso_hom_naturality, LocalField.exists_normFiltration_eq_bot,
+  ContinuousCohomology.normFiltration_eq_bot_of_dvd,
+  ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective}
+\leanok
+\uses{def:brauer-group}
 For $A$ a finite discrete $\GK$-module, $\hat H^0(\GK,A)\cong A^{\GK}$ (NSW's ordinary $H^0$, not the
 norm-modified Tate branch; $A^{\GK}$ is \texttt{(Rep.invariantsFunctor $\Z$ $\GK$).obj A}): the
 degree-0 pin required before the $i\ge1$ \texttt{tateProfiniteContCohomologyIso} bridge applies in
-Stage 6.
+Stage 6. The inverse of the isomorphism is the canonical map, sending $a\in A^{\GK}$ to its family of
+cosets $(a+N_{\GK/V}(A^V))_V$ in the inverse-limit presentation of $\hat H^0(\GK,A)$
+(\texttt{tateProfiniteZeroIso\_inv\_apply}), and the isomorphism is natural in $A$
+(\texttt{tateProfiniteZeroIso\_hom\_naturality}).
 \end{theorem}
 \begin{proof}
-\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field}
+\leanok
+\uses{thm:tate-negative-degrees-vanish}
 By CFT\_clean's inverse-limit presentation
 (\texttt{ContinuousCohomology.tateProfinite\_zero\_addEquiv\_invLim}),
-$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ act
-trivially on $A$. For $V\le U$ open normal with $\#A\mid[U:V]$ (it exists: $K$ has unramified
-extensions of every degree), $N_{\GK/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$. So the norm groups vanish
-for $V$ small and the limit is $A^{\GK}$.
+$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ be open
+normal acting trivially on $A$ (it exists as $A$ is finite and discrete). For $V\le U$ open normal
+with $\#A\mid[U:V]$, $N_{\GK/V}=N_{\GK/U}\circ N_{U/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$
+(\texttt{normFiltration\_eq\_bot\_of\_dvd}). Such a $V$ exists
+(\texttt{exists\_normFiltration\_eq\_bot}), by the index lemmas of
+Theorem~\ref{thm:tate-negative-degrees-vanish}: every positive integer divides the index of some
+open normal subgroup $W$ of $\GK$ (the fixing subgroup of an unramified extension of $K$), so for
+$V=U\cap W$ with $\#A\cdot[\GK:U]\mid[\GK:W]$, $[\GK:W]$ divides $[\GK:V]=[U:V]\cdot[\GK:U]$, and
+$\#A\mid[U:V]$. Once one
+norm group $N_{\GK/V_0}(A^{V_0})$ vanishes, the canonical map $A^{\GK}\to\varprojlim_V
+A^{\GK}/N_{\GK/V}(A^V)$ is bijective (\texttt{tateZeroFromInvariantsToInvLim\_bijective}): it is
+injective because its $V_0$-component is, and a compatible family $(x_V)_V$ is the family of cosets
+of a representative $m$ of $x_{V_0}$, since for every $V$ a representative of $x_{V\cap V_0}$ maps
+to $x_{V_0}$ in $A^{\GK}/N_{\GK/V_0}(A^{V_0})=A^{\GK}$, so equals $m$, and maps to $x_V$. The
+naturality is that of the inverse-limit presentation
+(\texttt{tateProfinite\_zero\_addEquiv\_invLim\_naturality}).
 \end{proof}
 
 \begin{definition}[Local Tate pairing for finite modules]
