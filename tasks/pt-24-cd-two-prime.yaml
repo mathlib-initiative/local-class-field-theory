@@ -168,18 +168,34 @@ notes: |
   - `SeparableClosure.IntermediateType E` is a type synonym (a `def`, instances by inferInstanceAs).
     Over the coercion `↥E` of an intermediate field, `Algebra ↥E (SeparableClosure ↥E)` times out
     (it searches `Algebra (SeparableClosure K) (AlgebraicClosure ↥E)`); over the synonym it is
-    immediate. Its one unfolding sits in `IntermediateType.algebraMap_apply` (`show E from x`).
+    immediate. CORRECTED AT REVISION 1: this note said "its one unfolding sits in
+    `IntermediateType.algebraMap_apply`". That was unmeasured and false: the reviewer's sweep of
+    3afa8c8 found `galMulEquivFixingSubgroup._proof_1` (plain FAIL [Subsemiring.subtype,
+    IntermediateType.instAlgebra_1._aux_3, IntermediateType]) and `_proof_2` (plain FAIL
+    [IntermediateType]) unfolding it as well, besides every transported instance (by design). Since
+    revision 1 the synonym has the conversion map `IntermediateType.equiv`, and only the synonym's
+    own declarations unfold it (measured, revision 1 section below).
   - rfl API lemmas beside new definitions (resident crossings, by design): coe_galMulEquivFixingSubgroup_apply,
-    coe_absGalMulEquiv_apply, coe_absGalContinuousMulEquiv_apply, resSymmResHom_hom_apply,
-    ofAlgebraAut_ρ_apply, artinSchreierAddHom_apply, artinSchreierLinearMap_apply,
-    artinSchreierHom_hom_apply, artinSchreierInclHom_hom_apply, fixedFieldAddHom_apply,
-    coe_quotientAddHom_apply.
-  - Remaining term-level defeq steps cross only Mathlib/CFT_clean definitions: the `rfl` closing
-    `hι` in tateProfiniteRes_comp_tateProfiniteCor (corIndexInclusion obj), `Rep.res (MonoidHom.id _)`
-    in isZero_groupCohomology_quotientToInvariants_ofAlgebraAut, `finiteLayerSystem` objects in
-    isZero_tateProfinite_ofAlgebraAut, the forget₂ form in artinSchreier_shortExact, and
-    `exact AlgEquiv.restrictNormal_commutes` in quotientAddHom (as in lcft's quotientUnitsHom).
-    The seam oracle (seamprobe) was not run this session.
+    coe_absGalMulEquiv_apply, coe_absGalContinuousMulEquiv_apply, IntermediateType.algebraMap_apply,
+    resSymmResHom_hom_apply, artinSchreierAddHom_apply, artinSchreierLinearMap_apply,
+    artinSchreierHom_hom_apply, artinSchreierInclAddHom_apply (new at revision 1),
+    artinSchreierInclHom_hom_apply, fixedFieldAddHom_apply, coe_quotientAddHom_apply. (Session 1's
+    list had `ofAlgebraAut_ρ_apply`, which revision 1 generalises to `Rep.ofAlgebraAut_ρ_apply`
+    and proves by `rw` from main's lemma, so it no longer unfolds anything; and it omitted
+    `algebraMap_apply`.)
+  - CORRECTED AT REVISION 1: this note said "remaining term-level defeq steps cross only
+    Mathlib/CFT_clean definitions", naming the forget₂ form in artinSchreier_shortExact and the
+    `exact AlgEquiv.restrictNormal_commutes` closer of quotientAddHom. The oracle had not been run,
+    and the claim was false in three places (reviewer's sweep of 3afa8c8):
+    artinSchreier_shortExact's `hj := fun b => rfl` crossed [artinSchreierInclAddHom,
+    artinSchreierInclHom] (the forget₂ step is not in its minimised row);
+    continuous_absGalMulEquiv's `_` argument to Continuous.subtype_mk crossed [absGalMulEquiv,
+    galMulEquivFixingSubgroup]; and quotientAddHom._proof_3 (the restrictNormal_commutes closer)
+    crossed [Rep.ofAlgebraAutAddEquiv, fixedFieldAddHom]. All three are retired at revision 1. The
+    other steps named here do cross no lcft definition (worker sweep at revision 1):
+    tateProfiniteRes_comp_tateProfiniteCor (the `rfl` closing `hι`),
+    isZero_groupCohomology_quotientToInvariants_ofAlgebraAut and isZero_tateProfinite_ofAlgebraAut
+    all row OK, plain and @id-wrapped.
   - ℤ-linear maps into/out of `Rep.ofAlgebraAut` and of an arbitrary `B : Rep ℤ G` are built from
     additive maps with `map_intCast_smul` for `map_smul'`: the carriers' module instances are not
     syntactically `AddCommGroup.toIntModule`, so `AddMonoidHom.toIntLinearMap` does not typecheck.
@@ -208,3 +224,222 @@ notes: |
   1352 project decls, 4 use sorryAx, exactly the 4 remaining holes of CartierDual, Finiteness,
   DegreeZero, Pairing; anchoring OK; naming OK; 6 own-module notices = 2 pre-existing
   deprecations + 4 `declaration uses sorry`).
+
+  ## pt-24 revision 1 (worker session 2, 2026-12-13): review of 3afa8c8 answered, poitou-tate merged
+
+  STATUS: complete. Answers the review of 3afa8c8 (verdict request_changes: REQUIRED 1-4,
+  RECOMMENDED 5-8), keeping the reviewer's ledger commit 428de57. Commits: 4e01364 (REQUIRED 1-2,
+  RECOMMENDED 5-8), 9cff18b (merge of poitou-tate at 72f89c5), 2b2ac2d (the pt-21 merge-race
+  review's overlap watch, owner pt-24), f5e0e81 (one measured revert), then this notes commit.
+  `poitou-tate` moved from 29cd7c2 to 72f89c5 (pt-21 revision 1 and its merge-race ledger landed)
+  between the review and this session, so the merged tree has census 3 (each side closed a hole the
+  other still had: pt-24 the CohomologicalDimension residual, pt-21 cartierDual_eq_hom_rootsOfUnity)
+  and soft 8 (pt-21 retired surjective_nPowMap's two `change`s). Baseline 4 -> 3.
+
+  Review items:
+  1. REQUIRED 1, `SeparableClosure.artinSchreier_shortExact`: `hj` is now proved by
+     `rw [artinSchreierInclHom_hom_apply, artinSchreierInclAddHom_apply]` through a new rfl API
+     lemma `SeparableClosure.artinSchreierInclAddHom_apply` beside the definition (the review's
+     optional form). Its right-hand side passes the cyclic instance by name,
+     `addEquivOfAddCyclicCardEq (hG := isAddCyclic_of_prime_card hcard) …`, and the theorem's
+     `set eB` uses the same term (its `have : IsAddCyclic B` is gone), so the rewrite closes
+     syntactically.
+     Row (plain and @id-wrapped): FAIL [Function.Exact, Set.range, Function.Injective,
+     Function.Surjective, Rep.ofAlgebraAut], Mathlib only. Before: FAIL with lcft
+     [artinSchreierInclAddHom, artinSchreierInclHom]. The review's measured cure still had
+     AddEquiv.toAddMonoidHom; through the `_apply` lemma that goes too.
+  2. REQUIRED 2, `SeparableClosure.IntermediateType.continuous_absGalMulEquiv`: passes
+     `fun τ => (absGalMulEquiv E τ).property` to Continuous.subtype_mk. Row (plain and wrapped):
+     FAIL [Subgroup.subtype, MulEquiv.toMonoidHom], Mathlib only, as the review measured. Before:
+     FAIL with lcft [absGalMulEquiv, galMulEquivFixingSubgroup]. The same change at
+     absGalContinuousMulEquiv's `hψ` (`fun τ => (ψ τ).property`) was measured and reverted
+     (f5e0e81). There the `_` is solved without reaching an lcft definition (`_proof_8` rows FAIL
+     [Equiv.refl]), and the explicit form lengthened that Mathlib-only row to [Equiv.trans,
+     MulEquiv.trans, Equiv.subtypeEquiv, MulEquiv.subgroupCongr, Equiv.subtypeEquivProp,
+     Equiv.refl, Set.equivOfEq]. The definition's own wrapped row is the same Mathlib-only list
+     either way.
+  3. REQUIRED 3: the seam oracle was run on the final tree (f5e0e81, the merged tree), with the
+     sweep of TechDebt.md §V.3 (below). Session 1's two false claims are corrected in place in the
+     implementation notes above, marked "CORRECTED AT REVISION 1".
+  4. REQUIRED 4: `git merge poitou-tate` at 72f89c5 (9cff18b). Resolution below.
+  5. RECOMMENDED 5, the proof fields:
+     - `quotientAddHom`'s codomain proof now goes through `Representation.mem_invariants`, then
+       rewrites (`MonoidHom.comp_apply`, `Subgroup.coe_subtype`, `Rep.ofAlgebraAut_ρ_apply`,
+       `LinearMap.coe_mk`, `AddHom.coe_mk`, `fixedFieldAddHom_apply`, ...). The old
+       `fun y σ => …; exact h` typechecked only by unfolding the invariants membership, which also
+       made `rw` unable to see the `codRestrict` terms in the intertwining goal ("not type-correct
+       under the implicit transparency level").
+     - `quotientAddHom`'s `isIntertwining'`: a chain of rewrites through API lemmas. All are
+       Mathlib's except `Rep.ofAlgebraAut_ρ_apply` (used at `Kˢᵉᵖ` and at `F_U`) and
+       `fixedFieldAddHom_apply`. The Mathlib ones are `Rep.of_ρ`,
+       `Representation.ofQuotient_coe_apply`, `Representation.subrepresentation_apply`,
+       `LinearMap.coe_restrict_apply`, `LinearMap.codRestrict_apply`,
+       `InfiniteGalois.normalAutEquivQuotient_apply`, `MulEquiv.coe_toMonoidHom` and
+       `AlgEquiv.restrictNormalHom_apply`. This replaces `exact AlgEquiv.restrictNormal_commutes …`.
+     - Rows: `quotientAddHom._proof_3` OK plain and wrapped (before: FAIL, lcft
+       [Rep.ofAlgebraAutAddEquiv, fixedFieldAddHom] plus 30 Mathlib constants);
+       `quotientAddHom._proof_2` wrapped OK (before: [Subgroup.subtype]); the new `_proof_10` OK
+       both ways; the definition `quotientAddHom` wrapped OK (before: [Representation.invariants]).
+     - `galMulEquivFixingSubgroup`'s toFun and invFun proofs go through the conversion map of item 6
+       (`σ.commutes (equiv E ⟨x, hx⟩)` then `rw [algebraMap_apply, Equiv.symm_apply_apply] at h`;
+       `((equiv E).symm y).property`). `_proof_1` and `_proof_2` now row OK plain and wrapped
+       (before: FAIL [Subsemiring.subtype, IntermediateType.instAlgebra_1._aux_3,
+       IntermediateType] and [IntermediateType]).
+  6. RECOMMENDED 6: `def SeparableClosure.IntermediateType.equiv E : E ≃ IntermediateType E :=
+     Equiv.refl E`, the synonym's conversion map, in the Mathlib style of `OrderDual.toDual`.
+     `algebraMap_apply` is now stated as `algebraMap (IntermediateType E) Kˢᵉᵖ x = ((equiv E).symm x
+     : Kˢᵉᵖ)`. `#check @` shows no `have` in the statement any more. Rows: `equiv` wrapped FAIL
+     [IntermediateType]; `algebraMap_apply` plain OK, wrapped FAIL [Subsemiring.subtype,
+     IntermediateType.equiv, IntermediateType.instAlgebra_1._aux_3, Equiv.refl]. Both are resident
+     (the synonym's own conversion map and `rfl` API lemma). The module docstring says that elements
+     pass through `equiv`.
+  7. RECOMMENDED 7: `SeparableClosure.ofAlgebraAut_ρ_apply` is replaced by the general
+     `Rep.ofAlgebraAut_ρ_apply (R S)`, proved by
+     `rw [← Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm, AddEquiv.symm_apply_apply]`. It sits
+     before `namespace SeparableClosure` in TateDuality/ArtinSchreier.lean, not in main's
+     UnitsCohomology/Basic.lean, which the track avoids editing. It is used at both `Kˢᵉᵖ` and
+     `F_U` (item 5) and replaces all six uses of the old name. Row OK plain and wrapped. The old
+     lemma's wrapped row crossed `Rep.ofAlgebraAutAddEquiv`. Its `\lean{}` entry in
+     thm:cd-p-char-p is renamed.
+  8. RECOMMENDED 8: `ContinuousCohomology.isDiscrete_of_forall_ρ_apply_eq` ({k G : Type u}, any
+     topological group: trivial action ⇒ discrete) replaces both copies of `hB`
+     (isZero_tateProfinite_trivial_of_charP, isZero_tateProfinite_trivial_of_isOpen). It also sits
+     in ArtinSchreier.lean, the first module that needs it in import order, in thm:cd-p-char-p's
+     `\lean{}` list. Rows: the lemma FAIL [Set.univ] (Mathlib); its two users lose that constant
+     (isZero_tateProfinite_trivial_of_charP: OK, before [Set.univ];
+     isZero_tateProfinite_trivial_of_isOpen: [Function.Injective], before [Set.univ,
+     Function.Injective]).
+  Also, after the merge: the pt-21 merge-race review's overlap watch (TechDebt.md §V.2, owner
+  pt-24). `SeparableClosure.natCard_rootsOfUnityRep` now takes its torsion step from pt-21's landed
+  `exists_rootsOfUnityRepIncl_hom_apply_eq K n x.property` instead of re-deriving it from
+  `shortExact_function_exact (kummerSequence_shortExact K n)` (2b2ac2d). Row, plain and wrapped:
+  [Function.Bijective, Function.Injective, Function.Surjective]. Before: [Function.Exact,
+  Function.Bijective, Set.range, Function.Injective, Function.Surjective]. Not done: moving the four
+  thm:roots-of-unity-card lemmas to Cyclotomic/RootsOfUnityRep.lean (a §V.2 placement watch item
+  for the next task that edits that file). This revision does not touch it.
+
+  Seam sweep (TechDebt.md §V.3, "Sweep every constant of a new module"):
+  - Method. Template rendered with CFT_clean's `seamcheck.render_template` and cut at
+    `end SeamCheck`. Own `run_cmd` over `env.header.moduleData[idx].constNames` of the four new
+    modules, plus pt-24's 14 declarations (and their auxiliaries) in CohomologicalDimension:
+    - `.eq_1`/`.eq_def`/`_sunfold` dropped, `_proof_N`/`_aux_N`/`_simp_N` kept;
+    - the plain check for every Prop, the `@id`-wrapped check for every value;
+    - `SeamCheck.minimise` on FAIL, default-ok, and each constant classified by the
+      `LocalClassFieldTheory` prefix of its module.
+    The driver is byte-identical to the reviewer's at 3afa8c8 except `Level.zero` for the
+    deprecated `levelZero`. The five modules ran in parallel with `lean` and `SEAMCHECK_ROWS`, in
+    2 s to 154 s each (scratch: /tmp/pt24-rev1/seam/allp_*.lean, rows_*.txt).
+  - Result. 208 constants, 374 rows:
+    - plain: 135 OK, 31 FAIL on Mathlib/core constants only, 0 crossing an lcft definition;
+    - wrapped: 97 OK, 34 FAIL on Mathlib/core only, and 77 FAIL crossing lcft definitions, all
+      resident by design: 64 auxiliaries of the synonym's instances transported by inferInstanceAs
+      (FAIL on `IntermediateType` and sibling instance auxiliaries), 12 `rfl` API lemmas on their
+      own definitions (the list in the implementation notes above), and `IntermediateType.equiv`
+      on `IntermediateType`.
+    - The only NOT-CAPTURED rows are `omega`'s core-only `decide` auxiliaries (Lean.Omega.*), as in
+      the reviewer's sweep.
+    - Every definition value (wrapped) is OK except `IntermediateType.equiv` (resident) and
+      `absGalContinuousMulEquiv` (Mathlib-only [Equiv.trans, MulEquiv.trans, Equiv.subtypeEquiv,
+      MulEquiv.subgroupCongr, Equiv.subtypeEquivProp, Equiv.refl, Set.equivOfEq], unchanged since
+      3afa8c8).
+  - Against the reviewer's rows at 3afa8c8 (369 rows), 44 rows differ. They are exactly items 1, 2,
+    5-8 and the natCard step above, the renamed `Rep.ofAlgebraAut_ρ_apply`, the three new
+    declarations, and renumbered `omega`/`simp` auxiliaries (`_proof_1_N`, `_simp_1_1`, core
+    only). Every other row is identical, verdict and constant list.
+  - So the term-level seams on our definitions are 2 -> 0. The three watch-item proof fields are
+    retired (OK both ways). Resident crossings: 12 `rfl` API lemmas (`ofAlgebraAut_ρ_apply` out,
+    `artinSchreierInclAddHom_apply` in), the synonym's conversion map, and the synonym's instances.
+    Before: 12 API lemmas and the instances.
+
+  Merge with poitou-tate at 72f89c5 (9cff18b). The Lean files auto-merged; pt-24 and pt-21 touch no
+  common Lean file. Three conflicts:
+  - content.tex: one hunk, the chapter intro. Resolved by the recipe of both reviews (pt-24's
+    review; the pt-21 merge-race review's §V.2 item):
+    - this branch's `TateDuality/` sentence (cd(G_K) <= 2 and all its inputs), with pt-21's "Stage 2
+      Cartier dual (Definition~\ref{def:cartier-dual})" at its head and pt-22's clause "and the
+      degree-$0$ and degree-$1$ pieces …zero-finite/…one-finite of the finiteness theorem" appended;
+    - "One theorem carries \leanok on its proof only: thm:finite-cohomology-finite", whose
+      statement waits only on thm:tate-profinite-two-finite (the "and on Theorem~\ref{thm:cd-two}"
+      dropped, as cd-two is proved);
+    - "three exceptions": this branch's CohomologicalDimension.lean list, NegativeDegrees.lean, and
+      pt-22's Finiteness.lean clause;
+    - the last sentence names the local Tate pairing alone, as pt-21's does.
+    The `\ref` range thm:deflation-transition-vanish--thm:cd-two-prime still covers exactly the
+    proved Stage 2 inputs (pt-22's nodes and def:cartier-dual sit before it).
+  - dashboard/SUMMARY.md conflicted (both sides moved the census 5 -> 4). Regenerated on the merged
+    tree: census 3 in 3 files (DegreeZero, Finiteness, Pairing), strict 0, soft 8 in 4 files, 38
+    modules. scripts/.sorry-baseline auto-merged at 4 and is ratcheted to 3
+    (`sorry_census.py --set-baseline`).
+  - TechDebt.md: 8 Part V hunks, edited only to resolve them and re-sync §V.1:
+    - both sides' sentences, bullets and lessons kept, `poitou-tate`'s (pt-22, pt-21) first, then
+      pt-24's;
+    - ours' stale "`…_of_neg_of_finite` … left to pt-22" dropped for pt-22's resolved sentence (the
+      other review's rewrite);
+    - the §V.5 entries in ledger-commit order: pt-21 rev 1 (1a7ba0f), pt-22 rev 1 (29cd7c2), pt-24
+      (428de57), pt-21 rev 1 merge race (72f89c5);
+    - §V.1 re-synced from the merged tree's regenerated SUMMARY.md (header marked as the worker's
+      re-sync, for the reviewer to confirm): census 3/3, strict 0, soft 8/4, 38 modules; seam row 0
+      (items 1-2 done); sorryAx users 4 of 1369;
+    - one sentence each on the merged tree in the strict paragraph (site↔key audit, 8 sites under 6
+      keys, none unannotated, no orphan key; the generator's regexes and `nearest_decl`) and in the
+      frontier-ownership item (three holes left).
+    Audits (§V.3) on the committed blob:
+    - Parts I-IV (lines 1-21983) are byte-identical in the base, both parents and the merge.
+    - Line sets: (a) 77 of this branch's lines and 31 of `poitou-tate`'s are absent from the merge.
+      Each is a superseded §V.1 header, row or count, the other side's retirement (pt-21's
+      surjective_nPowMap/kummerSequence/mono items, pt-24's rewritten watch items), text the other
+      review rewrote, or a line re-wrapped by a join.
+    - (b) 37 lines are in neither parent: the §V.1 re-sync, the joins and the two merge sentences.
+      (c) 54 lines exceed both parents' counts: those 37 plus repeated boilerplate.
+    - §V.5 entry by entry: all 13 entries are byte-identical to their parent copies, in
+      ledger-commit order, none dropped.
+  Stale ledger prose after this revision, not edited (the reviewer owns it):
+  - §V.2 "Two open, pt-24's first submission … sent back" and §V.4 "pt-24's two term-level seams":
+    retired at revision 1 (items 1-2);
+  - §V.2 watch "unnamed definition proof fields that cross our definitions" and §V.4
+    "quotientAddHom's intertwining proof": retired (item 5; the needed `_apply` forms all existed
+    in Mathlib);
+  - §V.2 resident-crossing list (`SeparableClosure.ofAlgebraAut_ρ_apply` is gone; add
+    `artinSchreierInclAddHom_apply` and `IntermediateType.equiv`);
+  - §V.2 watch items on the synonym's conversion maps (item 6), `ofAlgebraAut_ρ_apply`'s
+    placement (item 7, now general but still in ArtinSchreier.lean), the repeated `hB` (item 8) and
+    the pt-24 × pt-21 overlap (done, 2b2ac2d);
+  - §V.3, the synonym lesson's "pt-24's galMulEquivFixingSubgroup does" (no longer true).
+
+  Checks on the final tree (f5e0e81):
+  - Statements: `#check @` and `#print axioms` of the 56 declarations in the twelve nodes'
+    `\lean{}` lists (53 + `IntermediateType.equiv`, `artinSchreierInclAddHom_apply`,
+    `isDiscrete_of_forall_ρ_apply_eq`, with `ofAlgebraAut_ρ_apply` renamed to
+    `Rep.ofAlgebraAut_ρ_apply`). All axiom-clean ([propext, Classical.choice, Quot.sound] or
+    [propext, Quot.sound]), none uses sorryAx. Only `algebraMap_apply`'s statement changes, as item
+    6 intends. `isZero_tateProfinite_of_three_le` keeps `{i : ℤ} (3 ≤ i)` and the local-field
+    binders, and the residual's signature is unchanged.
+  - Lint: `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut
+    explicitVarsOfIff in LocalClassFieldTheory.TateDuality` and `#lint in
+    LocalClassFieldTheory.TateDuality` (14 default linters): 0 errors in 119 declarations, both.
+    Lines <= 100 code points in the touched modules. No scanned marker added (no set_option, erw,
+    change/convert, reducibility attribute, local instance, linter disable or nolint).
+  - The docstring names added (`Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`,
+    `SeparableClosure.IntermediateType.equiv`,
+    `SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`) resolve against
+    `import LocalClassFieldTheory`.
+  - Repaired uses walk (`--deep`, the reviewer's /tmp copy with ROOT pinned to this worktree): 181
+    nodes, 596 `\lean{}` names, 1373 project constants, acyclic, 0 undefined labels, every
+    `\lean{}` name a constant and listed once. Default walk 8 pairs (1 real), deep walk 14 (4
+    real). The pair list is identical to the reviewer's walk at 3afa8c8, so pt-24's nodes and the
+    three new declarations owe no edge (the walk exits 1 on the 4 pre-existing real pairs only).
+  - PDF (`latexmk -g -pdf print.tex` on a /tmp copy of blueprint/src): 44 pages, 0 undefined
+    references, 0 LaTeX warnings, only the pre-existing OMS/cmtt font notices.
+  - sorryAx users on the merged tree (own collectAxioms scan): 4 of 1369 project declarations, the 3
+    holes (finite_tateProfinite_two, invG_eq_brauerAddEquiv, tateProfiniteZeroIso) and
+    finite_tateProfinite_of_finite (proved from its residual). No violation.
+  - Gate: `bash scripts/local-cft-gate.sh` on f5e0e81 (the last code commit; the next commit touches
+    only this file) -> LOCAL-CFT GATE PASS (1176 s). Build green, 10749 jobs; census 3 <= baseline
+    3; dashboard fresh, census agrees (3), 38 modules, strict 0, soft 8; aggregator OK; AXIOM SWEEP
+    PASS, 1369 project decls, 4 use sorryAx (the four named above); anchoring OK; naming OK; 5
+    own-module notices = 3 `declaration uses sorry` + the 2 pre-existing Foundations/Basic
+    deprecations. The worktree was clean afterwards except this file.
+
+  FRONTIER on the merged tree: 3 holes, with owners: finite_tateProfinite_two (pt-22),
+  tateProfiniteZeroIso (pt-30), invG_eq_brauerAddEquiv (pt-31). pt-24's two (the residual and
+  thm:cd-two) stay closed.
