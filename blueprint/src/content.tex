@@ -2712,7 +2712,9 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
 \lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
   SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.rootsOfUnityRepInclIsKernel,
   SeparableClosure.mono_rootsOfUnityRepIncl, SeparableClosure.rootsOfUnityRepIncl_hom_injective,
-  SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply, SeparableClosure.isDiscrete_rootsOfUnityRep}
+  SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply,
+  SeparableClosure.nsmul_rootsOfUnityRep_eq_zero, SeparableClosure.finite_rootsOfUnityRep,
+  SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
@@ -2720,9 +2722,10 @@ $n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_
 with $n\cdot\mathrm{id}$ is zero, and it is a kernel of $n\cdot\mathrm{id}$
 (\texttt{rootsOfUnityRepInclIsKernel}, the universal property of the kernel stated for the
 inclusion). Hence the inclusion is a monomorphism, so injective on elements, and the image of every
-element of $\mu_n$ is killed by $n$. $\mu_n$ is a discrete $\GK$-module (the stabiliser of a root of
-unity is the open stabiliser of its image in the discrete module $C_K$, as the inclusion is
-injective and $\GK$-equivariant).
+element of $\mu_n$ is killed by $n$; so $\mu_n$ is killed by $n$, and for $n\ne0$ it is finite, as
+it embeds in the group of $n$-th roots of unity of the field $\Ksep$. $\mu_n$ is a discrete
+$\GK$-module (the stabiliser of a root of unity is the open stabiliser of its image in the discrete
+module $C_K$, as the inclusion is injective and $\GK$-equivariant).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
@@ -2961,22 +2964,22 @@ finite.
 \begin{proof}
 \leanok
 \uses{thm:finite-module-embeds-hom-mu, thm:hom-mu-two-finite, thm:tate-profinite-one-finite,
-  def:roots-of-unity-rep}
+  def:roots-of-unity-rep, thm:tate-profinite-devissage}
 Let $n=\#A$. By Lemma~\ref{thm:finite-module-embeds-hom-mu} there is a short exact sequence
 $0\to A\to Y\to Q\to0$ of discrete $\GK$-modules with $Y=\Hom(F,\mu_n)$ for a finitely generated
-$\Z$-free discrete module $F$. The module $Y$ is finite and killed by $n$, hence so is $Q$, and the
-order of $Q$ is nonzero in $K$ (a prime dividing $\#Q$ is the order of an element of $Q$, hence
-divides $n$). In the long exact sequence the stretch
+$\Z$-free discrete module $F$ ($Q$ is discrete as an image of $Y$: proof of
+Theorem~\ref{thm:tate-profinite-devissage}). The module $Y$ is finite and killed by $n$, hence so
+is $Q$, and the order of $Q$ is nonzero in $K$ (a prime dividing $\#Q$ is the order of an element
+of $Q$, hence divides $n$). In the long exact sequence the stretch
 $\hat H^1(\GK,Q)\to\hat H^2(\GK,A)\to\hat H^2(\GK,Y)$ is exact; the left group is finite by
 Theorem~\ref{thm:tate-profinite-one-finite} and the right one by
-Theorem~\ref{thm:hom-mu-two-finite}, so $\hat H^2(\GK,A)$ is finite. (No d\'evissage and no
+Theorem~\ref{thm:hom-mu-two-finite}, so $\hat H^2(\GK,A)$ is finite. (No induction on $\#A$ and no
 restriction to open subgroups is needed.)
 \end{proof}
 
 \begin{lemma}[A finite module embeds in $\Hom(F,\mu_n)$]
 \label{thm:finite-module-embeds-hom-mu}
-\lean{SeparableClosure.nsmul_rootsOfUnityRep_eq_zero, SeparableClosure.finite_rootsOfUnityRep,
-  SeparableClosure.exists_linearMap_rootsOfUnityRep_apply_ne_zero,
+\lean{SeparableClosure.exists_linearMap_rootsOfUnityRep_apply_ne_zero,
   TateCohomology.homRepApply_curry_braiding_uncurry,
   SeparableClosure.exists_mono_homRep_rootsOfUnityRep}
 \leanok
@@ -2989,9 +2992,9 @@ roots of unity $\mu_n$ (Definition~\ref{def:roots-of-unity-rep}).
 \begin{proof}
 \leanok
 \uses{def:kummer-sequence}
-The group $\mu_n$ is killed by $n$; it is finite, as it embeds in the group of $n$-th roots of
-unity of the field $\Ksep$; and it contains every element of $C_K$ killed by $n$, by exactness of
-the Kummer sequence at $C_K$ (Definition~\ref{def:kummer-sequence}). The characters $A\to\mu_n$ separate
+The group $\mu_n$ is finite and killed by $n$ (Definition~\ref{def:roots-of-unity-rep}), and it
+contains every element of $C_K$ killed by $n$, by exactness of the Kummer sequence at $C_K$
+(Definition~\ref{def:kummer-sequence}). The characters $A\to\mu_n$ separate
 the points of $A$: the exponent of $A$ divides $n$, which is nonzero in $K$, so $\Ksep$ contains
 enough roots of unity of that order, and for $a\ne0$ there is a homomorphism $\chi\colon A\to C_K$
 with $\chi(a)\ne0$; it takes values in the $n$-torsion $\mu_n$ of $C_K$. The module
@@ -3007,7 +3010,6 @@ onto, so $a=0$.
 \label{thm:hom-mu-two-finite}
 \lean{CategoryTheory.ShortComplex.Exact.finite_X₂_of_finite_range,
   PontryaginDual.finite_nsmul_eq_zero, PontryaginDual.finite_of_finite,
-  ContinuousCohomology.isDiscrete_of_surjective, ContinuousCohomology.nsmul_tateProfinite_eq_zero,
   ContinuousCohomology.finite_quotient_nsmul_tateProfinite_zero,
   SeparableClosure.finite_homRep_rootsOfUnityRep,
   SeparableClosure.nsmul_homRep_rootsOfUnityRep_eq_zero,
@@ -3020,15 +3022,16 @@ $\hat H^2(\GK,\Hom(F,\mu_n))$ (Definition~\ref{def:brauer-group}) is finite.
 \begin{proof}
 \leanok
 \uses{thm:finite-module-embeds-hom-mu, def:kummer-sequence, def:units-rep, thm:units-rep-discrete,
-  def:tate-nakayama-duality, def:local-formation-module, thm:tate-profinite-zero-finite}
+  def:tate-nakayama-duality, def:local-formation-module, thm:tate-profinite-zero-finite,
+  thm:tate-profinite-devissage}
 As $F$ is $\Z$-free, $\Hom(F,-)$ keeps the Kummer sequence (Definition~\ref{def:kummer-sequence})
 exact: $0\to\Hom(F,\mu_n)\to\Hom(F,C_K)\xrightarrow{n}\Hom(F,C_K)\to0$, a short exact sequence of
 discrete modules. Its long exact sequence contains the exact stretch
 $\hat H^1(\GK,\Hom(F,C_K))\to\hat H^2(\GK,\Hom(F,\mu_n))\to\hat H^2(\GK,\Hom(F,C_K))$. The module
-$\Hom(F,\mu_n)$ is finite and killed by $n$, as $\mu_n$ is (proof of
-Lemma~\ref{thm:finite-module-embeds-hom-mu}) and $F$ has a finite basis. So the middle group is
-killed by $n$ (functoriality applied to $n\cdot\mathrm{id}=0$), and the second map lands in the
-$n$-torsion of $\hat H^2(\GK,\Hom(F,C_K))$. It remains to see that
+$\Hom(F,\mu_n)$ is finite and killed by $n$, as $\mu_n$ is (Definition~\ref{def:roots-of-unity-rep})
+and $F$ has a finite basis. So the middle group is killed by $n$ (functoriality applied to
+$n\cdot\mathrm{id}=0$; CFT\_clean's \texttt{tateProfinite\_nsmul\_eq\_zero\_of\_killedBy}), and the
+second map lands in the $n$-torsion of $\hat H^2(\GK,\Hom(F,C_K))$. It remains to see that
 the left group and that $n$-torsion are finite; then so is the middle group. Local Tate--Nakayama
 duality (Definition~\ref{def:tate-nakayama-duality}) identifies $\hat H^1(\GK,\Hom(F,C_K))$ with the
 Pontryagin dual of $\hat H^1(\GK,F)$, which is finite (CFT\_clean's
@@ -3036,8 +3039,10 @@ Pontryagin dual of $\hat H^1(\GK,F)$, which is finite (CFT\_clean's
 identifies $\hat H^2(\GK,\Hom(F,C_K))$ with the Pontryagin dual of $\hat H^0(\GK,F)$. A character
 killed by $n$ kills $n\hat H^0(\GK,F)$, so it is determined by its values, $n$-th roots of unity,
 on representatives of $\hat H^0(\GK,F)/n$; and this quotient is finite: in the long exact sequence
-of $0\to F\xrightarrow{n}F\to F/nF\to0$, middle exactness in degree $0$ embeds it in
-$\hat H^0(\GK,F/nF)$, which is finite as $F/nF$ is (Theorem~\ref{thm:tate-profinite-zero-finite}).
+of $0\to F\xrightarrow{n}F\to F/nF\to0$ (a sequence of discrete modules, as an image of a discrete
+module is discrete: proof of Theorem~\ref{thm:tate-profinite-devissage}), middle exactness in
+degree $0$ embeds it in $\hat H^0(\GK,F/nF)$, which is finite as $F/nF$ is
+(Theorem~\ref{thm:tate-profinite-zero-finite}).
 \end{proof}
 
 \begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
@@ -3202,7 +3207,8 @@ and $\hat H^i(\GK,\mu_n)=0$.
 \begin{theorem}[D\'evissage in positive degrees]
 \label{thm:tate-profinite-devissage}
 \lean{ContinuousCohomology.isZero_tateProfinite_of_shortExact,
-  ContinuousCohomology.isDiscrete_subrepresentation, ContinuousCohomology.isDiscrete_quotient,
+  ContinuousCohomology.isDiscrete_subrepresentation, ContinuousCohomology.isDiscrete_of_surjective,
+  ContinuousCohomology.isDiscrete_quotient,
   ContinuousCohomology.isZero_tateProfinite_of_forall_prime}
 \leanok
 \uses{def:brauer-group}
@@ -3218,7 +3224,7 @@ profinite Tate long exact sequence of CFT\_clean (middle exactness in positive d
 modules). For the second, induct on $\#A$; if $A\ne0$, let $\ell$ be a prime dividing $\#A$. By
 Cauchy's theorem $A$ has an element of order $\ell$, so multiplication by $\ell$ is not injective,
 hence (as $A$ is finite) not surjective: $\ell A$ is a proper $G$-submodule. In the short exact
-sequence $0\to\ell A\to A\to A/\ell A\to0$ of finite discrete $G$-modules (submodules and quotients
+sequence $0\to\ell A\to A\to A/\ell A\to0$ of finite discrete $G$-modules (submodules and images
 of discrete modules are discrete), $\hat H^n(G,\ell A)=0$ by induction and $\hat H^n(G,A/\ell A)=0$
 as $A/\ell A$ is killed by $\ell$.
 \end{proof}

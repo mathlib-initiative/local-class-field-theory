@@ -8,7 +8,6 @@ module
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Reciprocity
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
-public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualFreeBiproductIso
 public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
@@ -195,7 +194,7 @@ theorem Group.Abelianization.natCard_addMonoidHom_le {S L B : Type*} [Group S] [
 nonzero in `K`: a prime dividing `#M` is the order of an element of `M` (Cauchy), hence divides
 `n`. -/
 -- blueprint: thm:tate-profinite-two-finite
-theorem natCast_natCard_ne_zero_of_nsmul_eq_zero (K : Type*) [Field K] {M : Type*}
+theorem natCast_natCard_ne_zero_of_nsmul_eq_zero {K : Type*} [Field K] {M : Type*}
     [AddCommGroup M] [Finite M] {n : ℕ} (hn : (n : K) ≠ 0) (hM : ∀ m : M, n • m = 0) :
     (Nat.card M : K) ≠ 0 := by
   intro h
@@ -369,39 +368,7 @@ theorem finite_tateProfinite_zero (A : Rep ℤ G) [Finite A] :
     (fun U => finite_tateProfiniteLayer A U 0)
     (fun U => natCard_tateCohomology_zero_quotientToInvariants_le A U)
 
-/-! ### Torsion and reduction modulo `n` -/
-
-omit [CompactSpace G] in
-/-- The image of a discrete `G`-module under a surjective morphism is discrete: the stabiliser of
-`f a` contains the left translates of the open stabiliser of `a` by its own elements
-(`ContinuousCohomology.isDiscrete_quotient` is the case of a quotient map). -/
--- blueprint: thm:hom-mu-two-finite
-theorem isDiscrete_of_surjective {A B : Rep ℤ G} (f : A ⟶ B) (hf : Function.Surjective f.hom)
-    (hA : IsDiscrete A) : IsDiscrete B := by
-  intro b
-  obtain ⟨a, rfl⟩ := hf b
-  rw [isOpen_iff_mem_nhds]
-  intro s hs
-  have hsub : (fun g => s * g) '' {h : G | A.ρ h a = a} ⊆
-      {g : G | B.ρ g (f.hom a) = f.hom a} := by
-    rintro _ ⟨h, hh, rfl⟩
-    simp only [Set.mem_ofPred_eq] at hh hs ⊢
-    rw [map_mul, mul_apply_eq_comp, ← Rep.hom_comm_apply, hh, hs]
-  refine Filter.mem_of_superset ?_ hsub
-  refine IsOpen.mem_nhds ?_ ⟨1, by simp, by simp⟩
-  exact (Homeomorph.mulLeft s).isOpen_image.2 (hA a)
-
-/-- If `n` kills the `G`-module `A`, it kills every profinite Tate cohomology group `Ĥⁱ(G, A)`:
-the map induced by `n • 𝟙 = 0` is both `n • 𝟙` and `0`. -/
--- blueprint: thm:hom-mu-two-finite
-theorem nsmul_tateProfinite_eq_zero {A : Rep ℤ G} {n : ℕ} (hA : ∀ a : A, n • a = 0) (i : ℤ)
-    (x : tateProfinite A i) : n • x = 0 := by
-  have h : n • 𝟙 A = 0 := by
-    ext a
-    exact hA a
-  have := TateCohomology.tateProfiniteMap_nsmul A n i
-  rw [h, tateProfiniteMap_zero_all] at this
-  exact (congrArg (fun φ => φ.hom x) this).symm
+/-! ### Reduction modulo `n` -/
 
 variable [TotallyDisconnectedSpace G]
 
@@ -487,24 +454,6 @@ local notation "G_K" => Gal(SeparableClosure K/K)
 
 /-! ### Embedding a finite module in `Hom(F, μ_n)` -/
 
-/-- `μ_n` is killed by `n`. -/
--- blueprint: thm:finite-module-embeds-hom-mu
-theorem nsmul_rootsOfUnityRep_eq_zero (n : ℕ) (ζ : rootsOfUnityRep K n) : n • ζ = 0 :=
-  rootsOfUnityRepIncl_hom_injective K n (by
-    rw [map_nsmul, nsmul_rootsOfUnityRepIncl_hom_apply, map_zero])
-
-/-- `μ_n` is finite for `n ≠ 0`: it embeds in the group `rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of
-unity of the field `Kˢᵉᵖ`. -/
--- blueprint: thm:finite-module-embeds-hom-mu
-theorem finite_rootsOfUnityRep (n : ℕ) [NeZero n] : Finite (rootsOfUnityRep K n) := by
-  refine Finite.of_injective (fun ζ => (⟨@Additive.toMul (SeparableClosure K)ˣ
-      ((rootsOfUnityRepIncl K n).hom ζ),
-      (mem_rootsOfUnity n _).2 ((toMul_nsmul _ _).symm.trans
-        ((congrArg (@Additive.toMul (SeparableClosure K)ˣ)
-          (nsmul_rootsOfUnityRepIncl_hom_apply K n ζ)).trans toMul_zero))⟩ :
-      rootsOfUnity n (SeparableClosure K))) fun ζ₁ ζ₂ h => ?_
-  exact rootsOfUnityRepIncl_hom_injective K n (Additive.toMul.injective (congrArg Subtype.val h))
-
 /-- **Characters into `μ_n` separate points**: for a finite abelian group `M` killed by `n`, with
 `n` nonzero in `K`, and `a ≠ 0` in `M`, some `ℤ`-linear map `χ : M → μ_n` has `χ a ≠ 0`. The
 field `Kˢᵉᵖ` has enough roots of unity of order the exponent of `M`
@@ -584,7 +533,7 @@ theorem exists_mono_homRep_rootsOfUnityRep (A : Rep.{0} ℤ G_K) [Finite A]
     Finite.of_injective (fun f => homRepApply A _ f) fun f g h => homRep_ext A _ (congrFun h)
   have : Module.Finite ℤ A := Module.Finite.of_finite
   have hA' : IsDiscrete (homRep A (rootsOfUnityRep K (Nat.card A))) :=
-    ClassFieldTheory.isDiscrete_ihom hA (isDiscrete_rootsOfUnityRep K (Nat.card A))
+    isDiscrete_homRep A _ hA (isDiscrete_rootsOfUnityRep K (Nat.card A))
   have : Module.Finite ℤ (homRep A (rootsOfUnityRep K (Nat.card A))) := Module.Finite.of_finite
   -- a free presentation `π : F ↠ A'`
   obtain ⟨P⟩ := exists_profiniteFreePresentation _ hA'
@@ -744,8 +693,8 @@ theorem finite_tateProfinite_two_homRep_rootsOfUnityRep (F : Rep ℤ G_K) [Modul
   have hn : n ≠ 0 := (NeZero.of_neZero_natCast K).out
   have hS := groupCohomology.shortExact_ihom_of_free F inferInstance
     (kummerSequence_shortExact K n)
-  have hd₁ := ClassFieldTheory.isDiscrete_ihom hF (isDiscrete_rootsOfUnityRep K n)
-  have hd₂ := ClassFieldTheory.isDiscrete_ihom hF (isDiscrete_unitsRep K)
+  have hd₁ := TateCohomology.isDiscrete_homRep F _ hF (isDiscrete_rootsOfUnityRep K n)
+  have hd₂ := TateCohomology.isDiscrete_homRep F _ hF (isDiscrete_unitsRep K)
   have hex := ContinuousCohomology.tateProfiniteLES_exact₁_pos_general _ hS hd₁ hd₂ hd₂ 1 le_rfl
   -- `Ĥ¹(G_K, Hom(F, C_K)) ≅ Ĥ¹(G_K, F)^∨` is finite
   have h1 : Finite (ContinuousCohomology.tateProfinite
@@ -781,7 +730,7 @@ theorem finite_tateProfinite_two_homRep_rootsOfUnityRep (F : Rep ℤ G_K) [Modul
       have h' := congrArg Subtype.val h
       exact Subtype.ext h'
   obtain ⟨y, hy⟩ := z.property
-  rw [← hy, ← map_nsmul, ContinuousCohomology.nsmul_tateProfinite_eq_zero
+  rw [← hy, ← map_nsmul, TateCohomology.tateProfinite_nsmul_eq_zero_of_killedBy _
     (nsmul_homRep_rootsOfUnityRep_eq_zero K F n), map_zero]
 
 /-- **`Ĥ²(G_K, A)` is finite**, for `K` a nonarchimedean local field and `A` a finite discrete
@@ -797,7 +746,7 @@ theorem finite_tateProfinite_two (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.card 
     Finite (ContinuousCohomology.tateProfinite A 2) := by
   obtain ⟨F, _, _, hF, ι, hι⟩ := exists_mono_homRep_rootsOfUnityRep K A hA
   have : NeZero (Nat.card A) := NeZero.of_neZero_natCast K
-  have hY := ClassFieldTheory.isDiscrete_ihom hF (isDiscrete_rootsOfUnityRep K (Nat.card A))
+  have hY := TateCohomology.isDiscrete_homRep F _ hF (isDiscrete_rootsOfUnityRep K (Nat.card A))
   have := finite_homRep_rootsOfUnityRep K F (Nat.card A)
   -- the short exact sequence `0 → A → Y → Q → 0`, `Q` finite, discrete and killed by `#A`
   have hS : (ShortComplex.cokernelSequence ι).ShortExact :=
@@ -806,7 +755,7 @@ theorem finite_tateProfinite_two (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.card 
   have hd := ContinuousCohomology.isDiscrete_of_surjective _ hπ hY
   have : Finite (cokernel ι : Rep ℤ G_K) := Finite.of_surjective _ hπ
   have : NeZero (Nat.card (cokernel ι : Rep ℤ G_K) : K) :=
-    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero K (NeZero.ne (Nat.card A : K)) fun c => by
+    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (NeZero.ne (Nat.card A : K)) fun c => by
       obtain ⟨y, rfl⟩ := hπ c
       rw [← map_nsmul, nsmul_homRep_rootsOfUnityRep_eq_zero, map_zero]⟩
   have h1 := finite_tateProfinite_one K (cokernel ι) hd
