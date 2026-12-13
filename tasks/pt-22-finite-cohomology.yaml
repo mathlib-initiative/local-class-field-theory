@@ -638,3 +638,171 @@ notes: |
     poitou-tate already has, plus scripts/.sorry-baseline (this branch 3, pt-24 4): set it to the
     merged census. For the intro hunk, see the pt-24 bullet of the merge forecast above: after
     both merges, thm:finite-cohomology-finite's statement takes `\leanok`.
+
+  ## pt-22 revision 3 (review of 309fa08, ledger 5dd9f7b kept; status stays complete)
+
+  Base: the review's ledger commit 5dd9f7b. Commits: 8515f1e (review items 1, 2, 4, 5 and 6),
+  8cd2419 (`git merge poitou-tate`, b196407: pt-30 revision 2 landed; item 3) and this notes commit.
+
+  REQUIRED 1 (re-derived upstream lemma). `ContinuousCohomology.nsmul_tateProfinite_eq_zero` is
+  deleted. Its one call site, in `LocalField.finite_tateProfinite_two_homRep_rootsOfUnityRep`, now
+  reads `TateCohomology.tateProfinite_nsmul_eq_zero_of_killedBy _
+  (nsmul_homRep_rootsOfUnityRep_eq_zero K F n)` (CFT_clean, any commutative ring, already in the
+  import closure). The name is gone from the `\lean{}` of thm:hom-mu-two-finite, and that node's
+  proof now names the CFT_clean lemma where it says "functoriality applied to n·id = 0". The name is
+  absent from the environment (probe). So revision 2 adds 14 declarations, not 15. Before writing
+  any other helper this round I grepped CFT_clean by conclusion (TechDebt §V.3): the moved lemmas
+  below have no CFT_clean twin, and the general discreteness lemma's twin is in an unbuilt module.
+
+  REQUIRED 2 (credit). `ContinuousCohomology.isDiscrete_of_surjective`'s docstring now says it is
+  the argument of CFT_clean's `TateCohomology.isDiscrete_repQuotient`, whose module is not among
+  the dependencies built for this project, generalised from quotient maps to surjective morphisms.
+
+  REQUIRED 3 (merge 8cd2419). As the review forecast:
+  - dashboard/SUMMARY.md: 2 conflict hunks (each side deleted a different frontier row). It was
+    regenerated: census 2 in 2 files (CohomologicalDimension, Pairing), strict 0, soft 8 in 4
+    files, 34 modules.
+  - scripts/.sorry-baseline auto-merged at 3; it is now 2.
+  - content.tex and DegreeZero.lean auto-merged. The merged intro reads correctly: pt-30's
+    degree-0 pin follows the Cartier dual, then the cd-two inputs, then pt-22's degree pieces and
+    inputs.
+  - TechDebt.md: 6 conflict hunks, all in Part V. I edited it only to resolve them and re-sync:
+    - §V.2 strict paragraph and the end of §V.3: both sides kept, pt-30's text first;
+    - the pt-22 frontier-ownership item: this branch's resolved form, plus the merged count;
+    - §V.5: pt-30 revision 2's entry, then the pt-22 revision 2 review's;
+    - §V.1: a new sync header, the census-2 frontier row, the union of the two seam rows, pt-30's
+      `\uses` row with a "same 3 on this merge" clause, and the track paragraph (4 sorryAx users,
+      1190 declarations); bracketed values dropped.
+  - Audits on the committed blob (`git show 8cd2419:TechDebt.md` against both parents):
+    - Line-set audit: (a) 49 lines from the branch side and 52 from poitou-tate's. All are
+      superseded §V.1 text, or the other side's retirements and rewrites. On pt-30's side these
+      are the tateProfiniteZeroIso watch, the closed `\uses` pair, its §V.4 note, the soft-row
+      header, and the imports and index watches. On this review's side they are the frontier
+      watch, the sweep count, the §V.4 note and the pt-21 × pt-24 overlap paragraph. (b) 41 lines:
+      the re-sync, the join "Nor does pt-22 revision 2 add any: …" and the re-synced frontier
+      sentence. (c) 50 lines: those 41, plus 9 boilerplate lines that both §V.5 entries contain
+      ("- Aggregator OK.", "**Judgement.**", …).
+    - §V.5 entry by entry: 16 entries. Each is byte-identical to a parent's copy, none is missing,
+      and they are in ledger-commit order.
+
+  RECOMMENDED 4 (taken). `TateCohomology.isDiscrete_homRep F _ hF h` replaces
+  `ClassFieldTheory.isDiscrete_ihom` at the four sites, and the `DualFreeBiproductIso` import is
+  gone (nothing else in the module came from it).
+
+  RECOMMENDED 5 (taken). `K` is implicit in `natCast_natCard_ne_zero_of_nsmul_eq_zero`; its one
+  call site drops the argument.
+
+  RECOMMENDED 6 (both moves taken; no collision with pt-24, measured below).
+  - `ContinuousCohomology.isDiscrete_of_surjective` now sits in TateDuality/CohomologicalDimension
+    beside `isDiscrete_quotient`, anchored in thm:tate-profinite-devissage (`-- blueprint:` and
+    `\lean{}`).
+    - `isDiscrete_quotient` is the one-liner `isDiscrete_of_surjective (Rep.mkQ A W le_comap)
+      W.mkQ_surjective hA`. Its docstring keeps the CFT_clean credit, now "the statement of".
+      pt-24's four call sites are untouched (same signature).
+    - The dévissage node's proof says "submodules and images of discrete modules are discrete".
+    - thm:hom-mu-two-finite and thm:tate-profinite-two-finite gain the proof edge
+      `\uses{thm:tate-profinite-devissage}`, with one clause each in their prose (F/nF and Q are
+      discrete as images). Both edges are `direct` in the walk. The degree-2 proof's closing remark
+      now reads "No induction on #A …" instead of "No dévissage …", which would clash with the
+      new citation.
+  - `SeparableClosure.nsmul_rootsOfUnityRep_eq_zero` and `finite_rootsOfUnityRep` now sit in
+    Cyclotomic/RootsOfUnityRep.lean, beside `nsmul_rootsOfUnityRepIncl_hom_apply`.
+    - They are listed in def:roots-of-unity-rep, whose prose gains the sentence, and in the
+      module's Main statements.
+    - No `-- blueprint:` comment: that module has none, for any declaration (seed, pt-20 and pt-21
+      alike).
+    - thm:finite-module-embeds-hom-mu drops the two names; its proof, and thm:hom-mu-two-finite's,
+      cite Definition def:roots-of-unity-rep, already in both statement `\uses`.
+  - Proofs are unchanged except `isDiscrete_quotient` and the call sites above. Where the 14
+    declarations now live: 11 in Finiteness.lean, 1 in CohomologicalDimension.lean, 2 in
+    RootsOfUnityRep.lean.
+
+  CHECKS (Lean tree of 8cd2419; this commit touches only this file).
+  - Build: `lake build` green, 10741 jobs. Notices: 2 `declaration uses 'sorry'`
+    (CohomologicalDimension, Pairing) and the 2 old deprecations.
+  - `#print axioms` (scratch probe, toolchain `lean` with a fixed LEAN_PATH, `1 = 2` control
+    fired). Clean ([propext, Classical.choice, Quot.sound]): `finite_tateProfinite_two`,
+    `finite_tateProfinite_two_homRep_rootsOfUnityRep`, `exists_mono_homRep_rootsOfUnityRep`,
+    `finite_quotient_nsmul_tateProfinite_zero`, `isDiscrete_of_surjective`, `isDiscrete_quotient`,
+    the two moved μ_n lemmas and `natCast_natCard_ne_zero_of_nsmul_eq_zero`.
+    `finite_tateProfinite_of_finite` and `isZero_tateProfinite_of_three_le` list sorryAx (pt-24's
+    residual only).
+  - `#check @`: `finite_tateProfinite_two` and `finite_tateProfinite_of_finite` are unchanged (the
+    pt-01 signatures). The moved lemmas keep their statements; only `natCast_natCard_…` changes,
+    with `{K}`.
+  - sorryAx users (own `collectAxioms` scan): exactly 4. They are
+    `isZero_tateProfinite_of_three_le_of_prime`, `invG_eq_brauerAddEquiv` (the 2 holes),
+    `isZero_tateProfinite_of_three_le` and `finite_tateProfinite_of_finite`.
+  - Lint: `#lint` (14 linters) and `#lint only simpNF unusedArguments docBlame
+    unusedHavesSuffices checkType synTaut explicitVarsOfIff` report 0 errors in each touched
+    module: Finiteness (25 declarations), CohomologicalDimension (11), RootsOfUnityRep (18). The
+    control (an unused hypothesis) fired.
+  - Lines ≤ 100 code points in the three modules. Grep of the added lines finds no marker of any
+    tracked class.
+  - Docstrings: the three modules cite 60 distinct backticked dotted names. All resolve against the
+    build except `TateCohomology.isDiscrete_repQuotient`. That one is cited on purpose and says why
+    ("whose module is not among the dependencies built for this project"), as pt-23's docstring
+    already did; it doubled as the probe's control.
+  - Seam sweep. Revision 2's driver (CFT_clean's template cut at `end SeamCheck`, plain on Props,
+    `@id`-wrapped on everything, minimised) ran over every constant of Finiteness plus the 4 moved
+    or rewritten ones. Result: 62 rows over 33 constants, and no row needs an lcft or CFT
+    constant, plain or wrapped.
+    - Against revision 2's rows (/tmp/pt22-s3/sweep2.rows) the only differences: the deleted
+      lemma's two rows (Mathlib-only FAIL [Representation.IntertwiningMap.id]) are gone, and
+      `isDiscrete_quotient` rows FAIL [Rep.mkQ] (Mathlib), plain and wrapped.
+    - pt-23's tactic proof, measured as a scratch copy, rowed FAIL on 18 Mathlib constants (the
+      quotient machinery behind its `rfl`). So the Mathlib-only row shrinks. Neither is track debt
+      (§V.3).
+    - The moved lemmas row exactly as before.
+  - Uses walk (repaired, /tmp copy, toolchain `lean`): 173 nodes, 167 with `\lean{}`, 561
+    `\lean{}` names (0 missing, none listed twice), 1190 project constants, acyclic, 0 undefined
+    labels.
+    - The default walk finds 8 pairs (1 real) and the deep walk 13 (3 real). The real pairs are
+      the 3 seed pairs of pt-30's §V.1 row.
+    - None involves pt-22's nodes, def:roots-of-unity-rep or thm:tate-profinite-devissage.
+  - PDF (latexmk on a /tmp copy): 43 pages, 0 undefined references; only the old OMS/cmtt font
+    notices.
+  - GATE: LOCAL-CFT GATE PASS on the merged Lean tree, run with the resolution staged. Build green;
+    census 2 <= 2; dashboard fresh and agreeing (2); aggregator OK; AXIOM SWEEP PASS (1190 project
+    decls, 4 use sorryAx); anchoring OK; naming OK; 4 own-module notices. Re-run on the final head
+    below.
+
+  DEBT. Scanned: none added (strict 0 -> 0, soft 8 -> 8; annotations.json unchanged). Unscanned:
+  - both items sent back are fixed;
+  - the duplicated `isDiscrete_repQuotient` argument now exists once in the tree (in
+    `isDiscrete_of_surjective`, credited) instead of twice;
+  - the three μ_n/discreteness API lemmas sit in their natural homes.
+  Term-level seams on our definitions: 0 -> 0.
+
+  STALE LEDGER PROSE, for the reviewer. I left it alone: outside the conflicts, the ledger is
+  yours.
+  - §V.2 "a re-derived upstream lemma, again … **sent back**": fixed at 8515f1e.
+  - §V.2 code copied from CFT_clean:
+    - the `isDiscrete_of_surjective` bullet still says "**sent back**" and lists the move as owed
+      by "whichever of pt-22 and pt-24 lands second" (done here);
+    - the `isDiscrete_quotient` bullet still calls it duplicated upstream text (it is now a
+      one-liner over the general lemma).
+  - §V.2 imports watch: the `isDiscrete_homRep` recommendation is done, and the import is gone.
+  - §V.2 pt-22 × pt-24 overlap watch: the placement half is done. The `toMul` overlap with pt-24's
+    `natCard_nsmul_eq_zero_unitsRep` remains for whoever lands second.
+  - §V.3 "An embedding needs only the injective half …": "the whole route is 15 declarations"
+    (now 14, three of them in other modules).
+
+  MERGE FORECAST (git merge-tree --write-tree, read-only).
+  - poitou-tate (b196407) is the merge's second parent, so the branch fast-forwards it.
+  - pt-24 (ed6b297, worktree_000008, base 72f89c5; it is mid-merge of b196407 in its worktree):
+    - Conflicts: TechDebt.md (6 hunks), content.tex (1, the intro), SUMMARY.md (2) and
+      scripts/.sorry-baseline (here 2, there 3; set it to the merged census, 1).
+    - poitou-tate itself already conflicts with ed6b297 in the first three files, with the same
+      hunk counts.
+    - No Lean file conflicts. CohomologicalDimension.lean merges cleanly: pt-24's hunks avoid this
+      branch's lines there. Before and after 8515f1e the conflict set against ed6b297 is the same
+      (content.tex 1, TechDebt.md 4), so the moves add no conflict.
+    - No name clash: pt-24's `natCard_rootsOfUnityRep` / `natCard_nsmul_eq_zero_unitsRep` and this
+      branch's `finite_rootsOfUnityRep` are different names.
+    - Whoever lands second of pt-22 and pt-24 adds `\leanok` to thm:finite-cohomology-finite's
+      statement (after `#print axioms`) and drops the intro clause "whose statement waits on
+      Theorem~\ref{thm:cd-two} alone".
+
+  The task text (summary "stabilises", `depends_on` pt-01 only) is still stale; that is the
+  operator's call.
