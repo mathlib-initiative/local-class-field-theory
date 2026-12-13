@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-22-finite-cohomology
 title: "Stage 2: prove finiteness of Ĥⁱ(G_K, A) for finite A (LocalField.finite_tateProfinite_of_finite)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-01-scaffold
@@ -375,3 +375,215 @@ notes: |
     `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` (any G, given the index
     condition) and `LocalField.exists_openNormalSubgroup_dvd_index` (G_K satisfies it). Whoever
     lands later can reuse the landed copy.
+
+  ## pt-22 revision 2 (the degree-2 residual proved; status complete)
+
+  Base: poitou-tate 29cd7c2 (pt-22 revision 1 landed; HEAD at session start). Commits: 354db1a
+  (the proof, the two new nodes, dashboard, baseline 4), b4c17bb (blueprint node order and intro
+  wording, for merge hygiene, below) and this notes commit.
+
+  HOW THE SESSION STARTED. The worktree held uncommitted work from an interrupted earlier attempt
+  at this revision: route (b) of revision 1's notes, written out in Finiteness.lean and
+  content.tex, with the census and baseline already edited to 4. It did not build. One `rw` in
+  `exists_mono_homRep_rootsOfUnityRep` could not find its pattern, because the `let`-bound `ι`
+  hides it. This session fixed that step: `h` is now stated through `ι`, and the closer unfolds
+  CFT_clean's `homRepApply` by its equation lemma (`simp only [homRepApply]`) instead of by defeq.
+  It then re-read every new declaration and finished the blueprint (the missing `\lean{}` entry
+  `TateCohomology.homRepApply_curry_braiding_uncurry`, and prose that names the μ_n facts behind
+  the proof edge thm:hom-mu-two-finite -> thm:finite-module-embeds-hom-mu). It also moved the two
+  input nodes after thm:tate-profinite-two-finite and ran every check below on the final tree.
+
+  RESULT. `LocalField.finite_tateProfinite_two` (thm:tate-profinite-two-finite) is proved and
+  axiom-clean ([propext, Classical.choice, Quot.sound]); its signature is unchanged (`#check @`).
+  TateDuality/Finiteness.lean has no sorry left. Census 5 -> 4, baseline 4. The node
+  `finite_tateProfinite_of_finite` keeps the pt-01 signature (`#check @`), and its own module is
+  now sorry-free. Its `#print axioms` still lists sorryAx, through exactly one path: the i >= 3
+  case, `LocalField.isZero_tateProfinite_of_three_le` (thm:cd-two, pt-23). That lemma is proved
+  from pt-24's residual `isZero_tateProfinite_of_three_le_of_prime` (thm:cd-two-prime), which is
+  sorried on 29cd7c2. pt-24's branch closes it: worktree_000008, reviewed at 3afa8c8 ("cd(G_K) <= 2
+  is proved and axiom-clean"), sent back for seam fixes and a merge. Once pt-24 and this branch
+  are both on poitou-tate, `finite_tateProfinite_of_finite` is axiom-clean. Whoever merges second
+  should then add `\leanok` to the statement of thm:finite-cohomology-finite (after re-checking
+  `#print axioms`), and drop the intro clause "whose statement waits on Theorem~\ref{thm:cd-two}
+  alone (the case $i\ge3$)".
+
+  WHY `complete`. Deliverables 2 and 3 are met. Of deliverable 1, the node is proved by cases,
+  this node's last sorry is gone (the scaffold's, then the degree-2 residual), and the signature
+  is unchanged. `#print axioms` is not yet clean, but the one remaining sorryAx comes from the
+  upstream node thm:cd-two-prime. That node is pt-24's: filed when pt-23 closed, and now proved on
+  pt-24's branch. No hole of this node is left without an owner (TechDebt §V.3, "Close a split
+  node only with an owner for its residual"), and nothing is left to do on this branch. If the
+  reviewer reads deliverable 1 strictly, the status can wait for pt-24's merge; no further work is
+  needed for it.
+
+  THE PROOF (route (b) of revision 1, simplified: no double duality, no restriction to open
+  subgroups, no dévissage).
+  - thm:finite-module-embeds-hom-mu. A finite discrete A with n = #A nonzero in K embeds in
+    Y = Hom(F, μ_n) for some finitely generated Z-free discrete F
+    (`SeparableClosure.exists_mono_homRep_rootsOfUnityRep`). The characters A -> μ_n separate
+    points (`exists_linearMap_rootsOfUnityRep_apply_ne_zero`). Mathlib's
+    `CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity` applies, since Kˢᵉᵖ has enough roots
+    of unity of order exp(A) | n. The resulting character lands in the n-torsion of C_K, which is
+    μ_n by Kummer exactness (`exists_rootsOfUnityRepIncl_hom_eq`). Then CFT_clean's
+    `exists_profiniteFreePresentation` gives π : F ↠ A' = Hom(A, μ_n) (finite and discrete by
+    CFT_clean's `isDiscrete_ihom`), and the adjoint a ↦ (f ↦ π(f)(a))
+    (`TateCohomology.homRepApply_curry_braiding_uncurry`) is injective.
+  - thm:hom-mu-two-finite. Ĥ²(G_K, Hom(F, μ_n)) is finite
+    (`LocalField.finite_tateProfinite_two_homRep_rootsOfUnityRep`).
+    - Hom(F, -) keeps the Kummer sequence short exact (CFT_clean's `shortExact_ihom_of_free`).
+    - The LES stretch Ĥ¹(Hom(F,C_K)) -> Ĥ²(Y) -> Ĥ²(Hom(F,C_K)) is exact (CFT_clean's
+      `tateProfiniteLES_exact₁_pos_general`).
+    - Ĥ²(Y) is killed by n (`ContinuousCohomology.nsmul_tateProfinite_eq_zero`, from CFT_clean's
+      `tateProfiniteMap_nsmul`), so its image lies in the n-torsion.
+    - `LocalField.tateNakayamaDuality` at i = 1 identifies Ĥ¹(Hom(F,C_K)) with the dual of
+      Ĥ¹(G_K, F), which is finite (CFT_clean's `finite_tateProfiniteOne`), and the dual of a
+      finite group is finite (`PontryaginDual.finite_of_finite`).
+    - At i = 2 it identifies Ĥ²(Hom(F,C_K)) with the dual of Ĥ⁰(G_K, F). The n-torsion of a dual
+      is finite once X/nX is (`PontryaginDual.finite_nsmul_eq_zero`: an n-torsion character is
+      determined by its values, n-th roots of unity, on representatives of X/nX; whatever the
+      topology). Ĥ⁰(F)/n embeds in Ĥ⁰(F/nF) by middle exactness in degree 0 of the LES of
+      0 -> F ->n F -> F/nF -> 0, and Ĥ⁰(F/nF) is finite by thm:tate-profinite-zero-finite
+      (`ContinuousCohomology.finite_quotient_nsmul_tateProfinite_zero`).
+  - thm:tate-profinite-two-finite. Take the cokernel sequence 0 -> A -> Y -> Q -> 0.
+    - Q is finite and killed by n, and discrete (`ContinuousCohomology.isDiscrete_of_surjective`,
+      the general form of pt-23's `isDiscrete_quotient`). Its order is nonzero in K by Cauchy
+      (`natCast_natCard_ne_zero_of_nsmul_eq_zero`).
+    - Ĥ¹(Q) -> Ĥ²(A) -> Ĥ²(Y) is exact. Ĥ¹(Q) is finite by degree 1 and Ĥ²(Y) by the theorem
+      above, so Ĥ²(A) is finite (`CategoryTheory.ShortComplex.Exact.finite_X₂_of_finite_range`).
+
+  NEW DECLARATIONS (16, each with `-- blueprint:` and in its node's `\lean{}`).
+  - thm:finite-module-embeds-hom-mu (Lemma): `SeparableClosure.exists_rootsOfUnityRepIncl_hom_eq`,
+    `…nsmul_rootsOfUnityRep_eq_zero`, `…finite_rootsOfUnityRep`,
+    `…exists_linearMap_rootsOfUnityRep_apply_ne_zero`,
+    `TateCohomology.homRepApply_curry_braiding_uncurry`,
+    `SeparableClosure.exists_mono_homRep_rootsOfUnityRep`.
+  - thm:hom-mu-two-finite: `CategoryTheory.ShortComplex.Exact.finite_X₂_of_finite_range`,
+    `PontryaginDual.finite_nsmul_eq_zero`, `PontryaginDual.finite_of_finite`,
+    `ContinuousCohomology.isDiscrete_of_surjective`,
+    `ContinuousCohomology.nsmul_tateProfinite_eq_zero`,
+    `ContinuousCohomology.finite_quotient_nsmul_tateProfinite_zero`,
+    `SeparableClosure.finite_homRep_rootsOfUnityRep`,
+    `SeparableClosure.nsmul_homRep_rootsOfUnityRep_eq_zero`,
+    `LocalField.finite_tateProfinite_two_homRep_rootsOfUnityRep`.
+  - thm:tate-profinite-two-finite: `natCast_natCard_ne_zero_of_nsmul_eq_zero`, besides the proof
+    of `LocalField.finite_tateProfinite_two`.
+  New imports, each the home of a direct use: CFT_clean's `DualFreeBiproductIso`
+  (`isDiscrete_ihom`), `ContCohomology.TateLES` (`tateProfiniteLES_exact₂`),
+  `Triviality.FreeResolution` (`mulByPShortComplex`, `shortExact_ihom_of_free`),
+  `Duality.FreePresentation` (`exists_profiniteFreePresentation`) and
+  `Duality.TopologicalPairing` (`homRepApply`, `homRep_ext`); Mathlib's
+  `Algebra.Polynomial.Roots` (`nthRootsFinset`), `GroupTheory.FiniteAbelian.Duality`
+  (`exists_apply_ne_one_of_hasEnoughRootsOfUnity`) and `Topology.Algebra.PontryaginDual`. Two
+  homes are reached only transitively, like the ones the revision 1 review listed (imports
+  watch): `ContCohomology.TatePositiveExact` (`tateProfiniteLES_exact₁_pos_general`) and
+  `Duality.PrimeToPTorsionTateVanish` (`tateProfiniteMap_nsmul`).
+
+  BLUEPRINT.
+  - Two new nodes, statement and proof both `\leanok`: thm:finite-module-embeds-hom-mu and
+    thm:hom-mu-two-finite. They sit after thm:tate-profinite-two-finite, so that the intro's range
+    `zero-finite--two-finite` still names exactly the three degree pieces.
+  - thm:tate-profinite-two-finite: statement and proof `\leanok`, with the new proof text. The
+    old sketch (route (a): Sylow restriction, μ_ℓ over K') is replaced, not refuted: route (a) is
+    pt-24's skeleton and would also work.
+  - thm:finite-cohomology-finite: statement still without `\leanok`. Its proof (already
+    `\leanok`) has a new degree-2 sentence.
+  - Chapter intro: the proved degree pieces with the two inputs; the parent waits on thm:cd-two
+    alone; Finiteness.lean holds the parent, the two inputs and the three degree pieces. The
+    order-hypothesis paragraph names the two inputs.
+
+  CHECKS (final tree b4c17bb; the notes commit touches only this file).
+  - `lake build` green (10741 jobs). Own-module notices: 4 `declaration uses sorry`
+    (CartierDual, CohomologicalDimension, DegreeZero, Pairing) and the 2 old deprecations.
+  - `#print axioms`: `finite_tateProfinite_two`, `finite_tateProfinite_two_homRep_rootsOfUnityRep`,
+    `exists_mono_homRep_rootsOfUnityRep`, both `PontryaginDual` lemmas and
+    `finite_quotient_nsmul_tateProfinite_zero` are clean. `finite_tateProfinite_of_finite` and
+    `isZero_tateProfinite_of_three_le` list sorryAx (pt-24's residual, above).
+  - `#lint` (14 default linters) and `#lint only simpNF unusedArguments docBlame
+    unusedHavesSuffices checkType synTaut explicitVarsOfIff` in the module: 0 errors in 30
+    declarations. Lines <= 100 characters. No marker of any tracked class (no set_option, erw,
+    nolint, change or convert).
+  - Docstrings: all 27 backticked dotted names resolve against `import LocalClassFieldTheory`.
+  - Seam oracle: CFT_clean's `seamprobe.render` template, cut at `end SeamCheck`, with my own
+    `run_cmd` over every constant of the module (auxiliaries included, `.eq_1`/`.eq_def`
+    dropped). It runs the plain check on Props and the `@id`-wrapped check on everything, minimises
+    each FAIL, and classifies every needed constant by module (the pt-24 review's recipe).
+    - 64 rows over the module's 34 constants. Not one row needs a LocalClassFieldTheory constant
+      or a CFT constant, plain or wrapped.
+    - OK both ways: `finite_X₂_of_finite_range`, `nsmul_homRep_rootsOfUnityRep_eq_zero` and
+      `natCast_natCard_ne_zero_of_nsmul_eq_zero`, plus every declaration older than this revision
+      except the two old FAILs below.
+    - FAIL on Mathlib/core constants only, identical plain and wrapped unless noted:
+      - `finite_tateProfinite_two` [ShortComplex.cokernelSequence, Function.Surjective];
+      - `isDiscrete_of_surjective` [Set.Subset, Set.image, Homeomorph/Equiv/Units.mulLeft,
+        toUnits, Function.Surjective];
+      - `homRepApply_curry_braiding_uncurry` (an `rfl` API lemma of Mathlib's closed structure):
+        plain [CategoryTheory.ihom], wrapped about 60 constants of Mathlib's monoidal closed
+        structure on Rep and of TensorProduct;
+      - `nsmul_tateProfinite_eq_zero` [Representation.IntertwiningMap.id];
+      - `nsmul_rootsOfUnityRep_eq_zero` [Function.Injective];
+      - `exists_linearMap_rootsOfUnityRep_apply_ne_zero` [the Rep.ofAlgebraAutOnUnits /
+        Rep.ofMulDistribMulAction carrier, MonoidHom.toAdditiveRight,
+        AddMonoidHom.toMultiplicativeLeft, Function.Injective];
+      - `exists_rootsOfUnityRepIncl_hom_eq` plain [Function.Exact], wrapped [+ Set.range];
+      - `finite_quotient_nsmul_tateProfinite_zero` [14 Mathlib constants: LinearMap/AddMonoidHom
+        range and ker, nsmulAddMonoidHom, toAddMonoidHom, cokernelSequence, …];
+      - `PontryaginDual.finite_of_finite` and `…finite_nsmul_eq_zero` [PontryaginDual and its
+        instance auxiliaries, Circle, AddMonoidHom.range, …];
+      - `finite_homRep_rootsOfUnityRep` [Rep.ihom, Function.Injective];
+      - `finite_tateProfinite_two_homRep_rootsOfUnityRep` [LinearMap.range, Set.range,
+        Submodule.copy, Function.Injective];
+      - `finite_rootsOfUnityRep` [Additive, the units carrier, Function.Injective];
+      - `exists_mono_homRep_rootsOfUnityRep` [Rep.ihom, CategoryTheory.ihom, Function.Injective,
+        Function.Surjective].
+    - Older rows are unchanged: `natCard_addMonoidHom_le` FAILs [Function.Injective] (core), and
+      the `omega` auxiliary FAILs on `Lean.Omega.*` only.
+    - By TechDebt §V.3 ("Mathlib-only rows are not track debt") none of these is track debt.
+  - Repaired uses walk (/tmp copy, §V.3 recipe): 173 nodes, 167 with `\lean{}`, 555 `\lean{}`
+    names, every one a constant (0 MISSING), 1176 project constants, acyclic, 0 undefined
+    labels. The default walk finds 8 pairs (1 real) and the deep walk 14 (4 real). The real pairs
+    are exactly the 4 pre-existing ones TechDebt §V.2 lists; pt-22's nodes, the two new ones
+    included, have none.
+  - PDF (latexmk on a /tmp copy): 43 pages, 0 undefined references, only the old OMS/cmtt font
+    and hyperref token notices.
+  - Dashboard regenerated: census 4 in 4 files, strict 0, soft 10, 34 modules. Baseline 4.
+  - GATE (bash scripts/local-cft-gate.sh): LOCAL-CFT GATE PASS, on 354db1a's Lean and b4c17bb's
+    blueprint, and again on b4c17bb (below). Build green; census 4 <= 4; dashboard fresh and
+    agreeing (4); aggregator OK; AXIOM SWEEP PASS (1176 project decls, 6 use sorryAx: the 4
+    holes, `isZero_tateProfinite_of_three_le` and `finite_tateProfinite_of_finite`; 7 before,
+    minus `finite_tateProfinite_two`); anchoring OK; naming OK; 6 own-module notices.
+
+  DEBT: none added. Strict 0 -> 0, soft 10 -> 10, term-level seams on our definitions 0 -> 0 (no
+  lcft and no CFT_clean constant in any row). annotations.json is unchanged.
+
+  MERGE FORECAST (final tree; git merge-tree, read-only).
+  - pt-21, 72f89c5 (worktree_000005; already contains 29cd7c2): merges cleanly. The first layout
+    of this revision conflicted in one intro hunk, because it rewrote the line just before pt-21's
+    Cartier-dual sentence. b4c17bb leaves that line as it was.
+    - Duplicate watch: pt-21's `SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq` (any n,
+      any characteristic) is the general form of this branch's `exists_rootsOfUnityRepIncl_hom_eq`
+      (n nonzero in K). The names differ, so there is no clash.
+    - Whoever lands second should retire the special case: one call site, in
+      `exists_linearMap_rootsOfUnityRep_apply_ne_zero` (drop the then-unneeded `[NeZero (n : K)]`
+      argument there, if the linter asks), and one `\lean{}` entry, in
+      thm:finite-module-embeds-hom-mu.
+  - pt-30, cb0a75a (based on 62e6246): TechDebt.md, as poitou-tate already has, and
+    dashboard/SUMMARY.md, new (both lower the census; regenerate it; census 3 after both).
+  - pt-24, 428de57 (based on b369806): TechDebt.md and the content.tex intro hunk, both as
+    poitou-tate already has.
+    - The pt-24 review's resolution recipe for that hunk needs one update for this branch:
+      thm:finite-cohomology-finite no longer waits on thm:tate-profinite-two-finite, so after both
+      merges no theorem has `\leanok` on its proof only. Add `\leanok` to the parent's
+      statement (above). Finiteness.lean then holds the parent, the two inputs and the three
+      degree pieces.
+    - Watch: pt-24's `natCard_rootsOfUnityRep` (#μ_n = n, for n nonzero in K) and this branch's
+      `finite_rootsOfUnityRep` (finite for n ≠ 0, any characteristic) are related but not
+      duplicates; no name clash.
+  - None of the 16 new names occurs in any of the three heads (grep).
+
+  NOT DONE, AND WHY. A proof of degrees >= 3 that avoids cd(G_K) <= 2 was weighed and dropped. Ĥ³
+  of Hom(F, μ_n) is the cokernel of n on Ĥ²(Hom(F,C_K)) ≅ Ĥ⁰(G_K,F)^∨, with Ĥ⁰ carrying the
+  profinite `aSideTopology`. Finiteness would need Ĥ⁰(G_K,F)[n] finite, and the extension of
+  continuous characters from a closed subgroup of a profinite group. pt-24 makes it unnecessary.
+  The task text (summary "stabilises", `depends_on` pt-01 only) is still stale, as the revision 1
+  review recorded (operator's call): the proof also uses pt-23's lemmas, and its i >= 3 case is
+  pt-24's node.
