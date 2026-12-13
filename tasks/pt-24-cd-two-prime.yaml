@@ -443,3 +443,167 @@ notes: |
   FRONTIER on the merged tree: 3 holes, with owners: finite_tateProfinite_two (pt-22),
   tateProfiniteZeroIso (pt-30), invG_eq_brauerAddEquiv (pt-31). pt-24's two (the residual and
   thm:cd-two) stay closed.
+
+  ## pt-24 revision 1, second merge (worker sessions 2-3, 2026-12-13): poitou-tate at 9dd81c0
+
+  STATUS: complete. `poitou-tate` moved twice after ed6b297. It went to b196407 (pt-30 revision 2
+  with its review's ledger commit), then to 9dd81c0 (pt-22 revision 3 with its two reviews' ledger
+  commits) while the merge of b196407 was still uncommitted. That merge was aborted and 9dd81c0
+  merged instead (TechDebt.md §V.3, "If the target moves during the merge, abort and merge the
+  newest target"): d0b660d. One code commit follows, 94acec4. It takes the toMul half of the
+  pt-22 × pt-24 overlap watch, which the pt-22 revision 3 review assigned to pt-24 as the branch
+  that lands second. Session 2 ended after the merge and its checks, with a first draft of 94acec4
+  uncommitted. Session 3 (this resume) reworked and committed it, re-ran the checks and the gate,
+  and wrote this section. The answers to the review's REQUIRED 1-4 and RECOMMENDED 5-8 above are
+  unchanged.
+
+  Merge d0b660d. The Lean files auto-merged; three non-Lean files were resolved.
+  - Lean: CohomologicalDimension.lean merges cleanly with pt-22's isDiscrete_of_surjective (and its
+    one-line isDiscrete_quotient), and RootsOfUnityRep.lean with pt-22's two moved lemmas
+    (nsmul_rootsOfUnityRep_eq_zero, finite_rootsOfUnityRep). DegreeZero.lean and Finiteness.lean
+    come from poitou-tate, untouched by this branch. Built green, 10749 jobs.
+  - content.tex, the chapter intro, resolved by the recipes of the pt-30 revision 2 and pt-22
+    revision 3 reviews:
+    - this branch's TateDuality/ sentence (cd(G_K) <= 2 and all its inputs);
+    - pt-30's degree-0 pin, right after the Cartier dual;
+    - pt-22's finiteness theorem with its three degree pieces and two inputs, both in the list and
+      in the Finiteness.lean exception;
+    - the proof-only \leanok sentence dropped: with both landed, no theorem is proved only on its
+      proof;
+    - thm:finite-cohomology-finite gains \leanok on its statement (`#print axioms
+      LocalField.finite_tateProfinite_of_finite` is [propext, Classical.choice, Quot.sound] on the
+      merged tree);
+    - the closing sentence names the one remaining Stage 2/3 node, the local Tate pairing.
+  - dashboard/SUMMARY.md regenerated: census 1 in 1 file (Pairing), strict 0, soft 8 in 4 files, 38
+    modules. scripts/.sorry-baseline set to 1 (`sorry_census.py --set-baseline`).
+  - TechDebt.md, Part V only (7 diff3 hunks), edited only to resolve them and re-sync §V.1:
+    - both sides' §V.2-§V.4 items kept, poitou-tate's first;
+    - the §V.3 lessons and §V.5 entries in ledger-commit order (pt-30 r1 cb0a75a, pt-24 428de57,
+      pt-21 merge race 72f89c5, pt-30 r2 b196407, pt-22 r2 5dd9f7b, pt-22 r3 9dd81c0);
+    - §V.1 re-synced from the regenerated SUMMARY.md. Its header is marked as the worker's re-sync,
+      for the reviewer to confirm: census 1/1, strict 0, soft 8/4, 38 modules, seam row 0, `\uses`
+      row 3 seed pairs (both worker-measured on the merge), sorryAx users 1 of 1400;
+    - merge sentences in three places: the strict paragraph (site/key audit: 8 sites under 6 keys,
+      none unannotated, no orphan key), the §V.2 item on thm:finite-cohomology-finite's statement
+      \leanok (done on the merge), and the two frontier-ownership items (one hole left, pt-31's).
+    Audits (§V.3) on the committed blob, d0b660d against ed6b297 and 9dd81c0 (base 72f89c5):
+    - Parts I-IV (lines 1-21983) are byte-identical in the base, both parents and the merge.
+    - Line sets:
+      - (a) 77 distinct lines of this branch's and 40 of poitou-tate's are absent from the merge.
+        Each is a superseded §V.1 header, row, count or track paragraph, a line re-wrapped by a
+        join, or text that the other side's landing superseded (poitou-tate's lines on pt-24's open
+        residual).
+      - (b) 45 distinct lines are in neither parent: the §V.1 re-sync and the merge sentences.
+      - (c) 50 distinct lines exceed both parents' counts (61 lines of excess): those, plus
+        repeated boilerplate.
+    - §V.5: 18 entries (13 here, 17 there, 12 shared). Each is byte-identical to a parent copy, they
+      are in ledger-commit order, and none was dropped.
+  Checks on the merged tree d0b660d (session 2; scratch /tmp/pt24-rev2):
+  - Seam sweep, revision 1 method, re-run. pt-24's five modules give 374 rows on 208 constants,
+    identical (sorted) to the revision 1 sweep, 0 plain rows crossing an lcft definition. pt-22's 33
+    constants give 62 rows (30 FAIL, no lcft or CFT constant), as the pt-22 revision 3 review
+    measured, and DegreeZero's 23 constants give 43 rows, all OK (pt-30 adds no seam).
+  - Repaired uses walk (`--deep`, lean run directly): 183 nodes, 177 with \lean{}, 615 names, 1404
+    project constants, acyclic, 0 undefined labels. Default walk 8 pairs (1 real), deep walk 13 (3
+    real), all seed. That is the revision 1 pair list minus thm:tate-profinite-zero-invariants ->
+    def:brauer-group, which pt-30 revision 1 closed (eb9cbb7, in with the merge).
+  - Lint on LocalClassFieldTheory.TateDuality, the 7 named linters and then the 14 default ones: 0
+    errors in 138 declarations, both.
+  - PDF: 45 pages, 0 undefined references.
+  - sorryAx users (own collectAxioms scan): 1 of 1400 project declarations,
+    invG_eq_brauerAddEquiv; 0 violations.
+  - Gate on d0b660d: LOCAL-CFT GATE PASS (census 1 <= baseline 1; 1400 decls, 1 sorryAx).
+
+  The toMul overlap (94acec4). The TechDebt.md §V.2 item is "Watch, cross-branch overlap (pt-22 ×
+  pt-24)". pt-22's finite_rootsOfUnityRep and pt-24's natCard_nsmul_eq_zero_unitsRep each built the
+  map C_K[n] -> rootsOfUnity n Kˢᵉᵖ by Additive.toMul, and the pt-22 revision 3 review left the
+  toMul half to pt-24. The review suggested deriving finite_rootsOfUnityRep from pt-24's
+  equivalence. That equivalence sat in CohomologicalDimension.lean, downstream of
+  finite_rootsOfUnityRep's module, so the shared map moved upstream as a lemma:
+  - New `SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity (n : ℕ) :
+    Nonempty ({x : unitsRep K // n • x = 0} ≃ rootsOfUnity n Kˢᵉᵖ)`, for every n.
+    - Placement: Cyclotomic/RootsOfUnityRep.lean, beside finite_rootsOfUnityRep, in
+      def:roots-of-unity-rep's \lean{} list.
+    - Proof: `rw` with the equation lemmas of unitsRep, Rep.ofAlgebraAutOnUnits and
+      Rep.ofMulDistribMulAction (the module's convention, as in surjective_nPowMap), then
+      `Additive.toMul.subtypeEquiv` with `mem_rootsOfUnity`, `toMul_nsmul` and `toMul_eq_one`.
+    - Why `Nonempty`: a `def` would have to read the carrier of `unitsRep K` by defeq, which is the
+      seam the `rw` avoids, and both users need only cardinality.
+  - finite_rootsOfUnityRep: `Finite.of_injective` along `Subtype.coind` into the n-torsion, which is
+    finite through the bijection. natCard_nsmul_eq_zero_unitsRep: `Nat.card_congr` of the
+    bijection, then Mathlib's `HasEnoughRootsOfUnity.natCard_rootsOfUnity`. Both statements are
+    unchanged.
+  - Blueprint: def:roots-of-unity-rep names the lemma and says that the n-torsion of C_K is in
+    bijection with the n-th roots of unity of Kˢᵉᵖ; thm:roots-of-unity-card's proof cites it. No new
+    \uses edge is owed (thm:roots-of-unity-card already \uses def:roots-of-unity-rep).
+  - Rows, plain and @id-wrapped (the revision 1 driver restricted to five names; scratch
+    /tmp/pt24-rev3/seam):
+    - the new lemma: OK/OK;
+    - finite_rootsOfUnityRep: OK/OK. Before, on d0b660d: FAIL [Additive, Rep.ofMulDistribMulAction,
+      Rep.ofAlgebraAutOnUnits, Function.Injective], Mathlib only; the old proof read the carrier by
+      defeq;
+    - natCard_nsmul_eq_zero_unitsRep: OK/OK, as before;
+    - unchanged, Mathlib only: natCard_rootsOfUnityRep [Function.Bijective, Function.Injective,
+      Function.Surjective] and nsmul_rootsOfUnityRep_eq_zero [Function.Injective].
+    None of the five has auxiliaries.
+
+  Not done: the §V.2 placement watch. It says natCard_nsmul_eq_zero_unitsRep,
+  natCard_rootsOfUnityRep, unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall and
+  rootsOfUnityRep_ρ_apply_of_forall belong in Cyclotomic/RootsOfUnityRep.lean ("move them when that
+  file is next edited"). 94acec4 edits that file, but the move is more than the four declarations:
+  - thm:roots-of-unity-card sits inside the chapter intro's \ref range of the cd(G_K) <= 2 inputs
+    realised in TateDuality/ (thm:deflation-transition-vanish--thm:cd-two-prime), and in
+    CohomologicalDimension.lean's exception list;
+  - so the node would have to move to the Stage 1 section, and both intro lists be rewritten;
+  - that is the paragraph that already conflicts with pt-31 (forecast below).
+  It stays a watch item, for the reviewer to decide.
+
+  Checks on the final tree (94acec4; scratch /tmp/pt24-rev3):
+  - Statements: `#check @` and `#print axioms` of the 56 declarations in the twelve nodes' \lean{}
+    lists are byte-identical to the revision 1 output: statements unchanged, all axiom-clean, none
+    uses sorryAx. finite_rootsOfUnityRep's statement is unchanged too. The new lemma's axioms are
+    [propext, Classical.choice, Quot.sound].
+  - Lint:
+    - LocalClassFieldTheory.TateDuality, the 7 named linters and the 14 default ones: 0 errors in
+      138 declarations, both.
+    - LocalClassFieldTheory.Cyclotomic (the new lemma's module): the 14 default linters give 0
+      errors in 32 declarations. The named `explicitVarsOfIff` reports one pre-existing hit, pt-11's
+      `SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff` (H2Cyclotomic,
+      ca2c9fd), which this revision does not touch.
+    - Lines <= 100 columns. No scanned marker added.
+  - The docstring names resolve under `import LocalClassFieldTheory`.
+  - Repaired uses walk (`--deep`): 183 nodes, 177 with \lean{}, 616 names, 1405 project constants,
+    acyclic, 0 undefined labels, every \lean{} name a constant and listed once. Default walk 8
+    pairs (1 real), deep walk 13 (3 real), all seed; both pair lists are identical to d0b660d's.
+  - PDF (`latexmk -g -pdf print.tex` on a /tmp copy): 45 pages, 0 undefined references, only the
+    OMS/cmtt font notices.
+  - sorryAx users (own collectAxioms scan): 1 of 1401 project declarations,
+    invG_eq_brauerAddEquiv; 0 violations.
+  - Gate: `bash scripts/local-cft-gate.sh` on 94acec4 (the last code commit; the next commit touches
+    only this file) -> LOCAL-CFT GATE PASS (1235 s):
+    - build green, 10749 jobs; census 1 <= baseline 1;
+    - dashboard fresh, census agrees (1), 38 modules, strict 0; aggregator OK;
+    - AXIOM SWEEP PASS, 1401 project decls, 1 uses sorryAx; anchoring OK; naming OK;
+    - 3 own-module notices: the Pairing `declaration uses 'sorry'` and the 2 Foundations/Basic
+      deprecations.
+    The worktree was clean afterwards.
+
+  Stale ledger prose after this section, not edited (the reviewer owns it; this adds to the list in
+  the revision 1 section above):
+  - §V.1: "1 sorryAx user of 1400 project declarations" is d0b660d's count. 94acec4 adds one
+    declaration (1401). pt-22's finite_rootsOfUnityRep rows are now OK; the seam row is unaffected.
+  - §V.2 pt-22 × pt-24 overlap watch, "The toMul half is still open and now falls to pt-24": done
+    in 94acec4.
+  - §V.2 "Watch, placement (pt-24, the worker's own note)": still open (see "Not done" above).
+
+  Merge forecast against pt-31 (`git merge-tree --write-tree`, read-only; worktree_000010 at
+  01137a2, base 9dd81c0, under review). No Lean file overlaps.
+  - content.tex: 2 conflict hunks in the intro. pt-31 inserts "the Stage 3 local Tate pairing"
+    after the degree-0 pin and rewrites the closing sentence; this branch rewrote the lines on both
+    sides of it.
+  - SUMMARY.md: 2 hunks; regenerate (census 0 once both land).
+  - .sorry-baseline auto-merges at 1; set it to 0.
+  - TechDebt.md will conflict in Part V once pt-31's ledger commit lands.
+
+  FRONTIER on the merged tree: 1 hole, invG_eq_brauerAddEquiv (owner pt-31, under review). pt-24's
+  two stay closed.
