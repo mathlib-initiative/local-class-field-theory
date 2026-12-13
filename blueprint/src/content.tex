@@ -2975,8 +2975,7 @@ restriction to open subgroups is needed.)
 
 \begin{lemma}[A finite module embeds in $\Hom(F,\mu_n)$]
 \label{thm:finite-module-embeds-hom-mu}
-\lean{SeparableClosure.exists_rootsOfUnityRepIncl_hom_eq,
-  SeparableClosure.nsmul_rootsOfUnityRep_eq_zero, SeparableClosure.finite_rootsOfUnityRep,
+\lean{SeparableClosure.nsmul_rootsOfUnityRep_eq_zero, SeparableClosure.finite_rootsOfUnityRep,
   SeparableClosure.exists_linearMap_rootsOfUnityRep_apply_ne_zero,
   TateCohomology.homRepApply_curry_braiding_uncurry,
   SeparableClosure.exists_mono_homRep_rootsOfUnityRep}
@@ -2989,10 +2988,10 @@ roots of unity $\mu_n$ (Definition~\ref{def:roots-of-unity-rep}).
 \end{lemma}
 \begin{proof}
 \leanok
-\uses{def:kummer-sequence, def:n-pow-map}
+\uses{def:kummer-sequence}
 The group $\mu_n$ is killed by $n$; it is finite, as it embeds in the group of $n$-th roots of
 unity of the field $\Ksep$; and it contains every element of $C_K$ killed by $n$, by exactness of
-the Kummer sequence (Definition~\ref{def:kummer-sequence}). The characters $A\to\mu_n$ separate
+the Kummer sequence at $C_K$ (Definition~\ref{def:kummer-sequence}). The characters $A\to\mu_n$ separate
 the points of $A$: the exponent of $A$ divides $n$, which is nonzero in $K$, so $\Ksep$ contains
 enough roots of unity of that order, and for $a\ne0$ there is a homomorphism $\chi\colon A\to C_K$
 with $\chi(a)\ne0$; it takes values in the $n$-torsion $\mu_n$ of $C_K$. The module

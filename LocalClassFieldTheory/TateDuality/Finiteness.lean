@@ -487,15 +487,6 @@ local notation "G_K" => Gal(SeparableClosure K/K)
 
 /-! ### Embedding a finite module in `Hom(F, μ_n)` -/
 
-/-- An element of `C_K = (Kˢᵉᵖ)ˣ` killed by `n` lies in `μ_n`, for `n` nonzero in `K`: middle
-exactness of the Kummer sequence `0 → μ_n → C_K →ⁿ C_K → 0`. -/
--- blueprint: thm:finite-module-embeds-hom-mu
-theorem exists_rootsOfUnityRepIncl_hom_eq (n : ℕ) [NeZero (n : K)] {x : unitsRep K}
-    (hx : n • x = 0) : ∃ ζ : rootsOfUnityRep K n, (rootsOfUnityRepIncl K n).hom ζ = x := by
-  have hex := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1
-    ((kummerSequence_shortExact K n).exact.map (forget₂ (Rep ℤ G_K) (ModuleCat ℤ)))
-  exact (hex x).1 (by rw [← hx]; exact nPowMap_hom_apply K n x)
-
 /-- `μ_n` is killed by `n`. -/
 -- blueprint: thm:finite-module-embeds-hom-mu
 theorem nsmul_rootsOfUnityRep_eq_zero (n : ℕ) (ζ : rootsOfUnityRep K n) : n • ζ = 0 :=
@@ -518,7 +509,8 @@ theorem finite_rootsOfUnityRep (n : ℕ) [NeZero n] : Finite (rootsOfUnityRep K 
 `n` nonzero in `K`, and `a ≠ 0` in `M`, some `ℤ`-linear map `χ : M → μ_n` has `χ a ≠ 0`. The
 field `Kˢᵉᵖ` has enough roots of unity of order the exponent of `M`
 (`CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity`), and a homomorphism `M → C_K` lands in
-the `n`-torsion of `C_K`, which is `μ_n`. -/
+the `n`-torsion of `C_K`, which is `μ_n`
+(`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`). -/
 -- blueprint: thm:finite-module-embeds-hom-mu
 theorem exists_linearMap_rootsOfUnityRep_apply_ne_zero {M : Type} [AddCommGroup M] [Module ℤ M]
     [Finite M] {n : ℕ} [NeZero (n : K)] (hM : ∀ m : M, n • m = 0) {a : M} (ha : a ≠ 0) :
@@ -535,7 +527,7 @@ theorem exists_linearMap_rootsOfUnityRep_apply_ne_zero {M : Type} [AddCommGroup 
       map_zero' := map_zero (MonoidHom.toAdditiveRight φ)
       map_add' := map_add (MonoidHom.toAdditiveRight φ) }
   have hψ (m : M) : ∃ ζ : rootsOfUnityRep K n, (rootsOfUnityRepIncl K n).hom ζ = ψ m :=
-    exists_rootsOfUnityRepIncl_hom_eq K n (by rw [← map_nsmul, hM, map_zero])
+    exists_rootsOfUnityRepIncl_hom_apply_eq K n (by rw [← map_nsmul, hM, map_zero])
   choose χ hχ using hψ
   have hinj := rootsOfUnityRepIncl_hom_injective K n
   refine ⟨{ toFun := χ, map_add' := fun x y => hinj ?_, map_smul' := fun c x => hinj ?_ }, ?_⟩
