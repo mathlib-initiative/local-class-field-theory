@@ -23,7 +23,8 @@ of `G_K`: the fixed field of an open subgroup is a finite extension of `K`.
 
 ## Main definitions
 
-* `SeparableClosure.IntermediateType E`: an intermediate field `E` of `Kˢᵉᵖ / K`, as a type.
+* `SeparableClosure.IntermediateType E`: an intermediate field `E` of `Kˢᵉᵖ / K`, as a type;
+  `SeparableClosure.IntermediateType.equiv E : E ≃ IntermediateType E` converts elements.
 * `SeparableClosure.IntermediateType.absGalMulEquiv E`: `Gal(Eˢᵉᵖ/E) ≃* E.fixingSubgroup`.
 * `SeparableClosure.absGalContinuousMulEquiv H hH`: for `H ≤ G_K` closed,
   `Gal(F_Hˢᵉᵖ/F_H) ≃ₜ* H`.
@@ -45,7 +46,8 @@ than of the coercion `↥E` of the intermediate field. Over `↥E`, instance syn
 instances of intermediate fields. The synonym carries only the instances declared below (field,
 `K`-algebra, `Kˢᵉᵖ` as an algebra over it, the scalar tower, finite dimensionality and
 `IsSepClosure`), all transported from `↥E` with `inferInstanceAs`, and its separable closure then
-elaborates at once.
+elaborates at once. Elements pass between `↥E` and the synonym through the explicit equivalence
+`SeparableClosure.IntermediateType.equiv`, so that only the synonym's own declarations unfold it.
 
 This file formalises the node `thm:open-subgroup-absolute-galois` of blueprint chapter
 `chap:poitou-tate`, an input of `thm:cd-two-open`.
@@ -126,11 +128,16 @@ instance : IsSepClosure (IntermediateType E) (SeparableClosure K) :=
   ⟨inferInstance, Algebra.isSeparable_tower_top_of_isSeparable K (IntermediateType E)
     (SeparableClosure K)⟩
 
+/-- The identity map from `E` to the synonym `IntermediateType E`, as an equivalence. -/
+-- blueprint: thm:open-subgroup-absolute-galois
+def equiv : E ≃ IntermediateType E :=
+  Equiv.refl E
+
 /-- The algebra map `IntermediateType E → Kˢᵉᵖ` is the inclusion of `E`. -/
 -- blueprint: thm:open-subgroup-absolute-galois
 theorem algebraMap_apply (x : IntermediateType E) :
     algebraMap (IntermediateType E) (SeparableClosure K) x =
-      ((show E from x) : SeparableClosure K) :=
+      ((equiv E).symm x : SeparableClosure K) :=
   rfl
 
 /-- The `E`-automorphisms of `Kˢᵉᵖ` are the elements of `G_K` fixing `E`
@@ -139,11 +146,13 @@ theorem algebraMap_apply (x : IntermediateType E) :
 noncomputable def galMulEquivFixingSubgroup :
     Gal(SeparableClosure K/IntermediateType E) ≃* E.fixingSubgroup where
   toFun σ := ⟨σ.restrictScalars K, (mem_fixingSubgroup_iff E _).2 fun x hx => by
+    have h := σ.commutes (equiv E ⟨x, hx⟩)
+    rw [algebraMap_apply, Equiv.symm_apply_apply] at h
     rw [AlgEquiv.restrictScalars_apply]
-    exact σ.commutes (show IntermediateType E from ⟨x, hx⟩)⟩
+    exact h⟩
   invFun τ := AlgEquiv.ofCommutes (τ : G_K).toRingEquiv fun y => by
     rw [AlgEquiv.coe_toRingEquiv, algebraMap_apply]
-    exact (mem_fixingSubgroup_iff E _).1 τ.property _ (show E from y).property
+    exact (mem_fixingSubgroup_iff E _).1 τ.property _ ((equiv E).symm y).property
   left_inv σ := by
     ext x
     rfl
@@ -190,7 +199,8 @@ theorem continuous_absGalMulEquiv : Continuous (absGalMulEquiv E) := by
   set e := IsSepClosure.equiv (IntermediateType E) (SeparableClosure (IntermediateType E))
     (SeparableClosure K)
   refine Continuous.subtype_mk (AlgEquiv.continuous_of_isOpen_setOf_apply_eq
-    (E.fixingSubgroup.subtype.comp (absGalMulEquiv E).toMonoidHom) fun x => ?_) _
+    (E.fixingSubgroup.subtype.comp (absGalMulEquiv E).toMonoidHom) fun x => ?_)
+    fun τ => (absGalMulEquiv E τ).property
   have hset : {τ | (E.fixingSubgroup.subtype.comp (absGalMulEquiv E).toMonoidHom) τ x = x} =
       (MulAction.stabilizer Gal(SeparableClosure (IntermediateType E)/IntermediateType E)
         (e.symm x) : Set _) := by
@@ -215,7 +225,8 @@ noncomputable def absGalContinuousMulEquiv (H : Subgroup G_K) (hH : IsClosed (H 
   let ψ := (IntermediateType.absGalMulEquiv (fixedField H)).trans
     (MulEquiv.subgroupCongr (InfiniteGalois.fixingSubgroup_fixedField ⟨H, hH⟩))
   have hψ : Continuous ψ := Continuous.subtype_mk
-    (continuous_subtypeVal.comp (IntermediateType.continuous_absGalMulEquiv (fixedField H))) _
+    (continuous_subtypeVal.comp (IntermediateType.continuous_absGalMulEquiv (fixedField H)))
+    fun τ => (ψ τ).property
   { ψ with
     continuous_toFun := hψ
     continuous_invFun := hψ.continuous_symm_of_equiv_compact_to_t2 (f := ψ.toEquiv) }

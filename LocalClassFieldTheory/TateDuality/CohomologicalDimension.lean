@@ -641,9 +641,8 @@ theorem isZero_tateProfinite_trivial_of_isOpen (H : Subgroup G_K) (hH : IsOpen (
   let := ValuativeRel.topologicalSpace (IntermediateType (fixedField H))
   have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField H))
   let φ := absGalContinuousMulEquiv H hHc
-  have hB : IsDiscrete B := fun b => by
-    simp only [htriv, Set.ofPred_true, isOpen_univ]
-  refine isZero_tateProfinite_of_isZero_res_continuousMulEquiv φ B hB (by omega) ?_
+  refine isZero_tateProfinite_of_isZero_res_continuousMulEquiv φ B
+    (isDiscrete_of_forall_ρ_apply_eq B htriv) (by omega) ?_
   refine isZero_tateProfinite_trivial_of_three_le (IntermediateType (fixedField H)) hℓ
     (fun τ ζ hζ => ?_) (Rep.res φ.toMulEquiv.toMonoidHom B) (fun g b => htriv _ b) hcard hi
   set e := IsSepClosure.equiv (IntermediateType (fixedField H))

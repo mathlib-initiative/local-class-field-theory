@@ -3145,7 +3145,7 @@ $c\equiv1\pmod\ell$ and $\sigma(\zeta)=\zeta$.
 \begin{theorem}[Closed subgroups of $\GK$ are absolute Galois groups]
 \label{thm:open-subgroup-absolute-galois}
 \lean{AlgEquiv.continuous_of_isOpen_setOf_apply_eq, SeparableClosure.IntermediateType,
-  SeparableClosure.IntermediateType.algebraMap_apply,
+  SeparableClosure.IntermediateType.equiv, SeparableClosure.IntermediateType.algebraMap_apply,
   SeparableClosure.IntermediateType.galMulEquivFixingSubgroup,
   SeparableClosure.IntermediateType.coe_galMulEquivFixingSubgroup_apply,
   SeparableClosure.IntermediateType.absGalMulEquiv,
@@ -3207,12 +3207,13 @@ injective with image the $n$-torsion, by exactness of the Kummer sequence
 
 \begin{theorem}[$\mathrm{cd}_p(\GK)\le1$ in characteristic $p$, modules of order $p$]
 \label{thm:cd-p-char-p}
-\lean{SeparableClosure.ofAlgebraAut_ρ_apply, SeparableClosure.isDiscrete_ofAlgebraAut,
+\lean{ContinuousCohomology.isDiscrete_of_forall_ρ_apply_eq, Rep.ofAlgebraAut_ρ_apply,
+  SeparableClosure.isDiscrete_ofAlgebraAut,
   SeparableClosure.artinSchreierAddHom, SeparableClosure.artinSchreierAddHom_apply,
   SeparableClosure.artinSchreierLinearMap, SeparableClosure.artinSchreierLinearMap_apply,
   SeparableClosure.artinSchreierHom, SeparableClosure.artinSchreierHom_hom_apply,
-  SeparableClosure.artinSchreierInclAddHom, SeparableClosure.artinSchreierInclHom,
-  SeparableClosure.artinSchreierInclHom_hom_apply,
+  SeparableClosure.artinSchreierInclAddHom, SeparableClosure.artinSchreierInclAddHom_apply,
+  SeparableClosure.artinSchreierInclHom, SeparableClosure.artinSchreierInclHom_hom_apply,
   SeparableClosure.artinSchreierInclHom_comp_artinSchreierHom,
   SeparableClosure.artinSchreier_shortExact, SeparableClosure.fixedFieldAddHom,
   SeparableClosure.fixedFieldAddHom_apply, SeparableClosure.quotientAddHom,

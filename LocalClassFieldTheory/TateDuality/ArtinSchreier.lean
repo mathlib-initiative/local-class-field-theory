@@ -67,19 +67,29 @@ Artin–Schreier, cohomological dimension, characteristic p, Galois cohomology
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology IntermediateField Polynomial
 
+universe u
+
+/-- A representation on which `G` acts trivially is discrete: every stabiliser is all of `G`. -/
+-- blueprint: thm:cd-p-char-p
+theorem ContinuousCohomology.isDiscrete_of_forall_ρ_apply_eq {k G : Type u} [CommRing k]
+    [Group G] [TopologicalSpace G] (B : Rep k G) (htriv : ∀ (g : G) (b : B), B.ρ g b = b) :
+    IsDiscrete B := fun b => by
+  simp only [htriv, Set.ofPred_true, isOpen_univ]
+
+/-- `S ≃ₐ[R] S` acts on `Rep.ofAlgebraAut R S` by evaluation
+(`Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm`, read on an element of the module). -/
+-- blueprint: thm:cd-p-char-p
+theorem Rep.ofAlgebraAut_ρ_apply (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+    (g : S ≃ₐ[R] S) (x : Rep.ofAlgebraAut R S) :
+    (Rep.ofAlgebraAut R S).ρ g x =
+      (Rep.ofAlgebraAutAddEquiv R S).symm (g (Rep.ofAlgebraAutAddEquiv R S x)) := by
+  rw [← Rep.ofAlgebraAut_ρ_ofAlgebraAutAddEquiv_symm, AddEquiv.symm_apply_apply]
+
 namespace SeparableClosure
 
 variable (K : Type) [Field K]
 
 local notation "G_K" => Gal(SeparableClosure K/K)
-
-/-- `G_K` acts on the additive Galois module `Kˢᵉᵖ` by evaluation. -/
--- blueprint: thm:cd-p-char-p
-theorem ofAlgebraAut_ρ_apply (g : G_K) (x : Rep.ofAlgebraAut K (SeparableClosure K)) :
-    (Rep.ofAlgebraAut K (SeparableClosure K)).ρ g x =
-      (Rep.ofAlgebraAutAddEquiv K (SeparableClosure K)).symm
-        (g (Rep.ofAlgebraAutAddEquiv K (SeparableClosure K) x)) :=
-  rfl
 
 /-- The additive Galois module `Kˢᵉᵖ` is discrete: stabilisers are open in the Krull topology. -/
 -- blueprint: thm:cd-p-char-p
@@ -88,7 +98,7 @@ theorem isDiscrete_ofAlgebraAut : IsDiscrete (Rep.ofAlgebraAut K (SeparableClosu
   have h : {g : G_K | (Rep.ofAlgebraAut K (SeparableClosure K)).ρ g x = x} =
       (MulAction.stabilizer G_K (Rep.ofAlgebraAutAddEquiv K (SeparableClosure K) x) : Set G_K) := by
     ext g
-    rw [Set.mem_ofPred_eq, ofAlgebraAut_ρ_apply, SetLike.mem_coe, MulAction.mem_stabilizer_iff,
+    rw [Set.mem_ofPred_eq, Rep.ofAlgebraAut_ρ_apply, SetLike.mem_coe, MulAction.mem_stabilizer_iff,
       AlgEquiv.smul_def, AddEquiv.symm_apply_eq]
   rw [h]
   exact stabilizer_isOpen_of_isIntegral _
@@ -141,7 +151,7 @@ noncomputable def artinSchreierHom :
     { toLinearMap := artinSchreierLinearMap K p
       isIntertwining' := fun g => LinearMap.ext fun x => by
         rw [LinearMap.comp_apply, LinearMap.comp_apply, artinSchreierLinearMap_apply,
-          artinSchreierLinearMap_apply, ofAlgebraAut_ρ_apply, ofAlgebraAut_ρ_apply,
+          artinSchreierLinearMap_apply, Rep.ofAlgebraAut_ρ_apply, Rep.ofAlgebraAut_ρ_apply,
           AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
         exact congrArg _ (by rw [map_sub, map_pow]) }
 
@@ -162,6 +172,15 @@ noncomputable def artinSchreierInclAddHom (B : Rep ℤ G_K) (hcard : Nat.card B 
     ((ZMod.castHom (dvd_refl p) (SeparableClosure K)).toAddMonoidHom.comp
       (addEquivOfAddCyclicCardEq (hcard.trans (Nat.card_zmod p).symm)).toAddMonoidHom)
 
+/-- Unfolding `SeparableClosure.artinSchreierInclAddHom`. -/
+-- blueprint: thm:cd-p-char-p
+theorem artinSchreierInclAddHom_apply (B : Rep ℤ G_K) (hcard : Nat.card B = p) (b : B) :
+    artinSchreierInclAddHom K p B hcard b = (Rep.ofAlgebraAutAddEquiv K (SeparableClosure K)).symm
+      (ZMod.castHom (dvd_refl p) (SeparableClosure K)
+        (addEquivOfAddCyclicCardEq (hG := isAddCyclic_of_prime_card hcard)
+          (hcard.trans (Nat.card_zmod p).symm) b)) :=
+  rfl
+
 /-- For a `G_K`-module `B` of order `p` with trivial action, the embedding of `B` into the additive
 Galois module `Kˢᵉᵖ` onto `𝔽_p`, as a morphism of `G_K`-modules. -/
 -- blueprint: thm:cd-p-char-p
@@ -177,7 +196,7 @@ noncomputable def artinSchreierInclHom (B : Rep ℤ G_K) (hcard : Nat.card B = p
             exact h }
       isIntertwining' := fun g => LinearMap.ext fun b => by
         rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk, htriv,
-          ofAlgebraAut_ρ_apply, artinSchreierInclAddHom, AddMonoidHom.comp_apply,
+          Rep.ofAlgebraAut_ρ_apply, artinSchreierInclAddHom, AddMonoidHom.comp_apply,
           AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply, AddMonoidHom.comp_apply]
         exact congrArg _ (map_zmodCastHom p g _).symm }
 
@@ -214,11 +233,12 @@ theorem artinSchreier_shortExact (B : Rep ℤ G_K) (hcard : Nat.card B = p)
     (htriv : ∀ (g : G_K) (b : B), B.ρ g b = b) :
     (ShortComplex.mk (artinSchreierInclHom K p B hcard htriv) (artinSchreierHom K p)
       (artinSchreierInclHom_comp_artinSchreierHom K p B hcard htriv)).ShortExact := by
-  have : IsAddCyclic B := isAddCyclic_of_prime_card hcard
   set e := Rep.ofAlgebraAutAddEquiv K (SeparableClosure K)
-  set eB : B ≃+ ZMod p := addEquivOfAddCyclicCardEq (hcard.trans (Nat.card_zmod p).symm)
+  set eB : B ≃+ ZMod p := addEquivOfAddCyclicCardEq (hG := isAddCyclic_of_prime_card hcard)
+    (hcard.trans (Nat.card_zmod p).symm)
   have hj : ∀ b, (artinSchreierInclHom K p B hcard htriv).hom b =
-      e.symm (ZMod.castHom (dvd_refl p) (SeparableClosure K) (eB b)) := fun b => rfl
+      e.symm (ZMod.castHom (dvd_refl p) (SeparableClosure K) (eB b)) := fun b => by
+    rw [artinSchreierInclHom_hom_apply, artinSchreierInclAddHom_apply]
   have hexact : Function.Exact (artinSchreierInclHom K p B hcard htriv).hom
       (artinSchreierHom K p).hom := by
     intro x
@@ -293,20 +313,23 @@ noncomputable def quotientAddHom (U : OpenNormalSubgroup G_K) :
             have h := map_intCast_smul (fixedFieldAddHom K U) ℤ ℤ n x
             rw [Int.cast_id] at h
             exact h }
-        fun y σ => by
-          have h : (Rep.ofAlgebraAut K (SeparableClosure K)).ρ σ (fixedFieldAddHom K U y) =
-              fixedFieldAddHom K U y := by
-            rw [ofAlgebraAut_ρ_apply, fixedFieldAddHom_apply, AddEquiv.apply_symm_apply,
-              (mem_fixedField_iff _ _).1
-                (Rep.ofAlgebraAutAddEquiv K (fixedField (U : Subgroup G_K)) y).property σ
-                σ.property]
-          exact h
+        fun y => (Representation.mem_invariants _ _).2 fun σ => by
+          rw [MonoidHom.comp_apply, Subgroup.coe_subtype, Rep.ofAlgebraAut_ρ_apply,
+            LinearMap.coe_mk, AddHom.coe_mk, fixedFieldAddHom_apply, AddEquiv.apply_symm_apply,
+            (mem_fixedField_iff _ _).1
+              (Rep.ofAlgebraAutAddEquiv K (fixedField (U : Subgroup G_K)) y).property σ
+              σ.property]
       isIntertwining' := fun g => by
         induction g using QuotientGroup.induction_on with | H σ => ?_
         ext x
         have := isGalois_fixedField K U
-        exact AlgEquiv.restrictNormal_commutes (σ : G_K) (fixedField (U : Subgroup G_K))
-          (Rep.ofAlgebraAutAddEquiv K (fixedField (U : Subgroup G_K)) x) }
+        rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.codRestrict_apply, Rep.of_ρ,
+          Rep.of_ρ, Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
+          LinearMap.coe_restrict_apply, LinearMap.codRestrict_apply, MonoidHom.comp_apply,
+          MulEquiv.coe_toMonoidHom, InfiniteGalois.normalAutEquivQuotient_apply,
+          Rep.ofAlgebraAut_ρ_apply, Rep.ofAlgebraAut_ρ_apply, LinearMap.coe_mk, AddHom.coe_mk,
+          fixedFieldAddHom_apply, fixedFieldAddHom_apply, AddEquiv.apply_symm_apply,
+          AddEquiv.apply_symm_apply, AlgEquiv.restrictNormalHom_apply] }
 
 /-- On elements, `SeparableClosure.quotientAddHom` is `SeparableClosure.fixedFieldAddHom`. -/
 -- blueprint: thm:cd-p-char-p
@@ -333,7 +356,7 @@ theorem bijective_quotientAddHom (U : OpenNormalSubgroup G_K) :
     have hmem : Rep.ofAlgebraAutAddEquiv K (SeparableClosure K) v ∈
         fixedField (U : Subgroup G_K) := (mem_fixedField_iff _ _).2 fun σ hσ => by
       have h := hv ⟨σ, hσ⟩
-      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, ofAlgebraAut_ρ_apply,
+      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, Rep.ofAlgebraAut_ρ_apply,
         AddEquiv.symm_apply_eq] at h
       exact h
     refine ⟨(Rep.ofAlgebraAutAddEquiv K (fixedField (U : Subgroup G_K))).symm ⟨_, hmem⟩,
@@ -382,11 +405,10 @@ theorem isZero_tateProfinite_trivial_of_charP {p : ℕ} (hp : p.Prime) (hpK : (p
     (hi : 2 ≤ i) : IsZero (tateProfinite B i) := by
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := (CharP.charP_iff_prime_eq_zero hp).2 hpK
-  have hB : IsDiscrete B := fun b => by
-    simp only [htriv, Set.ofPred_true, isOpen_univ]
   obtain ⟨m, rfl⟩ : ∃ m : ℤ, i = m + 1 := ⟨i - 1, by ring⟩
   have hex₁ := tateProfiniteLES_exact₁_pos_general _ (artinSchreier_shortExact K p B hcard htriv)
-    hB (isDiscrete_ofAlgebraAut K) (isDiscrete_ofAlgebraAut K) m (by omega)
+    (isDiscrete_of_forall_ρ_apply_eq B htriv) (isDiscrete_ofAlgebraAut K)
+    (isDiscrete_ofAlgebraAut K) m (by omega)
   exact hex₁.isZero_X₂ ((isZero_tateProfinite_ofAlgebraAut K (by omega)).eq_of_src _ _)
     ((isZero_tateProfinite_ofAlgebraAut K (by omega)).eq_of_tgt _ _)
 
