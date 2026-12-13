@@ -40,6 +40,8 @@ is surjective, which it is on a separably closed field for `n` nonzero in `K`.
   (it is a monomorphism, `SeparableClosure.mono_rootsOfUnityRepIncl`).
 * `SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply`: the image in `C_K` of an element of `μ_n`
   is killed by `n`.
+* `SeparableClosure.nsmul_rootsOfUnityRep_eq_zero`: `μ_n` is killed by `n`.
+* `SeparableClosure.finite_rootsOfUnityRep`: `μ_n` is finite for `n ≠ 0`.
 * `SeparableClosure.isDiscrete_rootsOfUnityRep`: `μ_n` is a discrete `G_K`-module.
 * `SeparableClosure.surjective_nPowMap`: for `n` nonzero in `K`, the `n`-th power map on `(Kˢᵉᵖ)ˣ`
   is surjective (separable closedness).
@@ -130,6 +132,22 @@ theorem nsmul_rootsOfUnityRepIncl_hom_apply (n : ℕ) (ζ : rootsOfUnityRep K n)
   rw [← nPowMap_hom_apply, ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp,
     rootsOfUnityRepIncl_comp_nPowMap, Rep.zero_hom, Representation.IntertwiningMap.coe_zero,
     Pi.zero_apply]
+
+/-- `μ_n` is killed by `n`. -/
+theorem nsmul_rootsOfUnityRep_eq_zero (n : ℕ) (ζ : rootsOfUnityRep K n) : n • ζ = 0 :=
+  rootsOfUnityRepIncl_hom_injective K n (by
+    rw [map_nsmul, nsmul_rootsOfUnityRepIncl_hom_apply, map_zero])
+
+/-- `μ_n` is finite for `n ≠ 0`: it embeds in the group `rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of
+unity of the field `Kˢᵉᵖ`. -/
+theorem finite_rootsOfUnityRep (n : ℕ) [NeZero n] : Finite (rootsOfUnityRep K n) := by
+  refine Finite.of_injective (fun ζ => (⟨@Additive.toMul (SeparableClosure K)ˣ
+      ((rootsOfUnityRepIncl K n).hom ζ),
+      (mem_rootsOfUnity n _).2 ((toMul_nsmul _ _).symm.trans
+        ((congrArg (@Additive.toMul (SeparableClosure K)ˣ)
+          (nsmul_rootsOfUnityRepIncl_hom_apply K n ζ)).trans toMul_zero))⟩ :
+      rootsOfUnity n (SeparableClosure K))) fun ζ₁ ζ₂ h => ?_
+  exact rootsOfUnityRepIncl_hom_injective K n (Additive.toMul.injective (congrArg Subtype.val h))
 
 /-- `μ_n` is a discrete `G_K`-module: the stabiliser of an `n`-th root of unity is open, being the
 stabiliser of its image in the discrete module `C_K` (the inclusion `μ_n ⟶ C_K` is injective and

@@ -197,29 +197,35 @@ theorem isDiscrete_subrepresentation {A : Rep ℤ G} (W : Submodule ℤ A)
 
 variable [IsTopologicalGroup G]
 
-/-- A quotient of a discrete `G`-module by a `G`-stable submodule is discrete: the stabiliser of
-a coset `x + W` contains the left translates of the open stabiliser of `x` by its own elements.
-(This is CFT_clean's `TateCohomology.isDiscrete_repQuotient`, whose module is not among the
-dependencies built for this project.) -/
+/-- The image of a discrete `G`-module under a surjective morphism is discrete: the stabiliser of
+`f a` contains the left translates of the open stabiliser of `a` by its own elements. (This is the
+argument of CFT_clean's `TateCohomology.isDiscrete_repQuotient`, whose module is not among the
+dependencies built for this project, generalised from quotient maps to surjective morphisms.) -/
+-- blueprint: thm:tate-profinite-devissage
+theorem isDiscrete_of_surjective {A B : Rep ℤ G} (f : A ⟶ B) (hf : Function.Surjective f.hom)
+    (hA : IsDiscrete A) : IsDiscrete B := by
+  intro b
+  obtain ⟨a, rfl⟩ := hf b
+  rw [isOpen_iff_mem_nhds]
+  intro s hs
+  have hsub : (fun g => s * g) '' {h : G | A.ρ h a = a} ⊆
+      {g : G | B.ρ g (f.hom a) = f.hom a} := by
+    rintro _ ⟨h, hh, rfl⟩
+    simp only [Set.mem_ofPred_eq] at hh hs ⊢
+    rw [map_mul, mul_apply_eq_comp, ← Rep.hom_comm_apply, hh, hs]
+  refine Filter.mem_of_superset ?_ hsub
+  refine IsOpen.mem_nhds ?_ ⟨1, by simp, by simp⟩
+  exact (Homeomorph.mulLeft s).isOpen_image.2 (hA a)
+
+/-- A quotient of a discrete `G`-module by a `G`-stable submodule is discrete, as the image of the
+quotient map (`ContinuousCohomology.isDiscrete_of_surjective`). (This is the statement of
+CFT_clean's `TateCohomology.isDiscrete_repQuotient`, whose module is not among the dependencies
+built for this project.) -/
 -- blueprint: thm:tate-profinite-devissage
 theorem isDiscrete_quotient {A : Rep ℤ G} (W : Submodule ℤ A)
     (le_comap : ∀ g, W ≤ W.comap (A.ρ g)) (hA : IsDiscrete A) :
-    IsDiscrete (Rep.quotient A W le_comap) := by
-  have hrho : ∀ (g : G) (y : A),
-      (Rep.quotient A W le_comap).ρ g (W.mkQ y) = W.mkQ (A.ρ g y) := fun _ _ => rfl
-  intro a
-  obtain ⟨x, rfl⟩ := W.mkQ_surjective a
-  rw [isOpen_iff_mem_nhds]
-  intro s hs
-  have hsub : (fun g => s * g) '' {h : G | A.ρ h x = x} ⊆
-      {g : G | (Rep.quotient A W le_comap).ρ g (W.mkQ x) = W.mkQ x} := by
-    rintro _ ⟨h, hh, rfl⟩
-    simp only [Set.mem_ofPred_eq] at hh ⊢
-    rw [hrho, map_mul, mul_apply_eq_comp, hh, ← hrho]
-    simpa only [Set.mem_ofPred_eq] using hs
-  refine Filter.mem_of_superset ?_ hsub
-  refine IsOpen.mem_nhds ?_ ⟨1, by simp, by simp⟩
-  exact (Homeomorph.mulLeft s).isOpen_image.2 (hA x)
+    IsDiscrete (Rep.quotient A W le_comap) :=
+  isDiscrete_of_surjective (Rep.mkQ A W le_comap) W.mkQ_surjective hA
 
 end Discrete
 
