@@ -475,16 +475,16 @@ theorem natCard_nsmul_eq_zero_unitsRep (n : ℕ) [NeZero n] [NeZero (n : K)] :
     (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n)
 
 /-- **`μ_n` has `n` elements** when `n` is nonzero in `K`: the inclusion `μ_n ⟶ C_K` is injective,
-with image the `n`-torsion of `C_K` (exactness of the Kummer sequence), which has `n` elements. -/
+with image the `n`-torsion of `C_K` (`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`),
+which has `n` elements. -/
 -- blueprint: thm:roots-of-unity-card
 theorem natCard_rootsOfUnityRep (n : ℕ) [NeZero n] [NeZero (n : K)] :
     Nat.card (rootsOfUnityRep K n) = n := by
-  have hex := TateCohomology.shortExact_function_exact (kummerSequence_shortExact K n)
   refine (Nat.card_eq_of_bijective (fun z => ⟨(rootsOfUnityRepIncl K n).hom z,
     nsmul_rootsOfUnityRepIncl_hom_apply K n z⟩) ⟨fun a b h =>
       rootsOfUnityRepIncl_hom_injective K n (congrArg Subtype.val h), fun x => ?_⟩).trans
     (natCard_nsmul_eq_zero_unitsRep K n)
-  obtain ⟨z, hz⟩ := (hex x.val).1 (by rw [nPowMap_hom_apply]; exact x.property)
+  obtain ⟨z, hz⟩ := exists_rootsOfUnityRepIncl_hom_apply_eq K n x.property
   exact ⟨z, Subtype.ext hz⟩
 
 /-- An element of `G_K` fixing the `n`-th roots of unity in `Kˢᵉᵖ` acts trivially on `μ_n`. -/
