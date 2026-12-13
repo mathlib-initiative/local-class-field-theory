@@ -115,9 +115,6 @@ theorem layerCohH2UnitsIso_wholeGroupLayerIso_inv (V : OpenNormalSubgroup G_K)
     (x : groupCohomology (Rep.quotientToInvariants (unitsRep K) (V : Subgroup G_K)) 2) :
     letI := fixedFieldAlgebra K
       (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
-    haveI : IsScalarTower K (IntermediateField.fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
-        (IntermediateField.fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
-    haveI := isGalois_fixedField K V
     (layerCohH2UnitsIso K ⊤ V.toOpenSubgroup le_top).hom.hom
         ((ClassFieldTheory.wholeGroupLayerIso (unitsRep K) V.toOpenSubgroup).inv.hom x) =
       (groupCohomology.galoisUnitsMap K
@@ -127,9 +124,6 @@ theorem layerCohH2UnitsIso_wholeGroupLayerIso_inv (V : OpenNormalSubgroup G_K)
         ((quotientCohH2UnitsIso K V).hom.hom x) := by
   let := fixedFieldAlgebra K
     (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
-  have : IsScalarTower K (IntermediateField.fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
-      (IntermediateField.fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
-  have := isGalois_fixedField K V
   rw [layerCohH2UnitsIso, quotientCohH2UnitsIso]
   refine ModuleCat.hom_apply_eq_of_inv_comp_eq _ _ ?_ x
   rw [Iso.symm_inv, Iso.symm_inv, asIso_hom, asIso_hom, groupCohomology.galoisUnitsMap]
@@ -145,6 +139,7 @@ theorem layerCohH2UnitsIso_wholeGroupLayerIso_inv (V : OpenNormalSubgroup G_K)
       (IntermediateField.fixedField (V : Subgroup G_K)) y
     exact h1.trans (h2.symm.trans (congrArg Subtype.val h3).symm)
   · ext y
+    rw [quotientUnitsHom, layerCoeffUnitsHom]
     rfl
 
 end SeparableClosure
@@ -206,10 +201,6 @@ theorem coe_invLayer_formationModule_apply (V : OpenNormalSubgroup G_K)
     (x : groupCohomology (Rep.quotientToInvariants (unitsRep K) (V : Subgroup G_K)) 2) :
     (ClassFieldTheory.invLayer (unitsRep K) (formationModule K) V.toOpenSubgroup x :
         ClassFieldTheory.QModZ) = brauerLayerInv K V x := by
-  have hcast {m n : ℕ} (h : m = n) (z : ClassFieldTheory.cyclicTarget m) :
-      ((h ▸ z : ClassFieldTheory.cyclicTarget n) : ClassFieldTheory.QModZ) = z := by
-    subst h
-    rfl
   -- the fixed field `F` of `G_K`, with the local-field structure of `LocalField.layerInv`
   let := fixedFieldAlgebra K
     (show (V : Subgroup G_K) ≤ ((⊤ : OpenSubgroup G_K) : Subgroup G_K) from le_top)
@@ -225,18 +216,16 @@ theorem coe_invLayer_formationModule_apply (V : OpenNormalSubgroup G_K)
   have := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).1
   have := (isGalois_fixedField_of_normal K ⊤ V.toOpenSubgroup le_top).2
   have := finiteDimensional_fixedField K V.toOpenSubgroup
-  have := isGalois_fixedField K V
-  have : IsScalarTower K (IntermediateField.fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K))
-      (IntermediateField.fixedField (V : Subgroup G_K)) := .of_algebraMap_eq fun _ => rfl
   -- `[F : K] = 1`
   have hF : Module.finrank K
       (IntermediateField.fixedField ((⊤ : OpenSubgroup G_K) : Subgroup G_K)) = 1 := by
     rw [OpenSubgroup.toSubgroup_top, InfiniteGalois.fixedField_bot,
       IntermediateField.finrank_bot]
-  rw [ClassFieldTheory.invLayer_apply, hcast, formationModule, coe_layerInv_apply,
-    brauerLayerInv_apply, LinearEquiv.coe_toAddEquiv, ← LinearEquiv.coe_toAddEquiv_symm,
-    LinearEquiv.coe_addEquiv_apply, Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, Iso.symm_hom,
-    layerCohH2UnitsIso_wholeGroupLayerIso_inv, inv_res K _ _, hF, one_smul]
+  rw [ClassFieldTheory.invLayer_apply, ClassFieldTheory.coe_cyclicTarget_cast, formationModule,
+    coe_layerInv_apply, brauerLayerInv_apply, LinearEquiv.coe_toAddEquiv,
+    ← LinearEquiv.coe_toAddEquiv_symm, LinearEquiv.coe_addEquiv_apply, Iso.toLinearEquiv_symm,
+    Iso.toLinearEquiv_apply, Iso.symm_hom, layerCohH2UnitsIso_wholeGroupLayerIso_inv,
+    inv_res K _ _, hF, one_smul]
 
 /-- **CFT_clean's invariant map at the local formation module is the local invariant**: the
 whole-group invariant map `TateCohomology.invG` of the formation module
