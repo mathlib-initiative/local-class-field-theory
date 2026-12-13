@@ -2661,6 +2661,7 @@ Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 \texttt{LocalClassFieldTheory/TateDuality/}: the Stage 2 Cartier dual
 (Definition~\ref{def:cartier-dual}), the Stage 3 degree-$0$ pin
 Theorem~\ref{thm:tate-profinite-zero-invariants} ($\hat H^0(\GK,A)\cong A^{\GK}$ for $A$ finite),
+the Stage 3 local Tate pairing (Definition~\ref{def:local-tate-pairing}),
 the inputs of Theorem~\ref{thm:cd-two} landed so far
 (Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:tate-profinite-devissage}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
@@ -2683,11 +2684,10 @@ Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degree
 \texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite}, the two inputs
 Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of its
 degree-$2$ piece, and its three degree
-pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}. The
-local Tate pairing (Definition~\ref{def:local-tate-pairing}) is a real definition whose statement
-alone is sorried. Stages 4--6 are prose stubs
-(Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}) to be expanded into anchored
-nodes once Stage 3 lands.
+pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}.
+Stages 4--6 are prose stubs
+(Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}), to be expanded into
+anchored nodes now that Stage 3 has landed.
 
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
 perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
@@ -3318,7 +3318,9 @@ naturality is that of the inverse-limit presentation
 \label{def:local-tate-pairing}
 \lean{LocalField.localTatePairing, LocalField.invG_eq_brauerAddEquiv,
   LocalField.localTatePairing_of_nonpos, LocalField.localTatePairing_of_eq_one,
-  LocalField.localTatePairing_of_two_le}
+  LocalField.localTatePairing_of_two_le, LocalField.coe_invLayer_formationModule_apply,
+  SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv}
+\leanok
 \uses{def:cartier-dual, def:local-formation-module, thm:units-rep-discrete, thm:brauer-iso,
   thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants, def:nakayama-tate-abstract}
 For a finite $\GK$-module $A$ and $i\in\Z$, the bi-additive cup-product pairing
@@ -3330,22 +3332,32 @@ CFT\_clean's duality pairing at the local formation module $C=C_K$
 \texttt{dualityPairing}$_1$ for $i=1$ (both factors read in degree $1$) and
 \texttt{dualityPairing}$_2$ for $i\ge2$. These pairings apply CFT\_clean's whole-group invariant map
 $\inv_G$ of the formation module to the cup product, and $\inv_G=\inv_K$ on $\Br(K)$
-(\texttt{invG\_eq\_brauerAddEquiv}, the open statement of this node). For $A$ discrete with $\#A$
+(\texttt{invG\_eq\_brauerAddEquiv}). For $A$ discrete with $\#A$
 prime to the characteristic of $K$ both sides are finite
 (Theorem~\ref{thm:finite-cohomology-finite}). Perfectness is Stage 4.
 \end{definition}
 \begin{proof}
-\uses{def:layer-inv, thm:layer-coeff-iso, thm:inv-res}
-Of $\inv_G=\inv_K$. Both maps are induced on $\Br(K)=\varinjlim_U H^2(\GK/U,C_K^U)$ by layer
-invariant maps, and every class of $\Br(K)$ comes from a layer, so it suffices to compare them on
-the image of each layer $U$. There $\inv_K$ is $\inv_{F_U/K}$, read in
-$H^2(\Gal(F_U/K),F_U^\times)$ through \texttt{quotientCohH2UnitsIso}
-(Theorem~\ref{thm:brauer-iso}). And $\inv_G$ is the formation module's invariant $\inv_{\GK/U}$: the
-transport of $\inv_{F_U/F}$ along the layer bridge of the top layer (Definition~\ref{def:layer-inv}),
-where $F$ is the fixed field of $\GK$. Both bridges are induced by compatible pairs
-($\GK/U\cong\Gal(F_U/F)$, respectively $\GK/U\cong\Gal(F_U/K)$, with $C_K^U=F_U^\times$;
-Theorem~\ref{thm:layer-coeff-iso}). As $F/K$ has degree one, restriction along it identifies the two
-invariant maps (Theorem~\ref{thm:inv-res}).
+\leanok
+\uses{def:layer-inv, thm:layer-coeff-iso, thm:layer-coeff-iso-inf-res, def:galois-units-map,
+  thm:inv-res, thm:open-subgroup-fixed-field, thm:finite-ext-local-field}
+Of $\inv_G=\inv_K$. Every class of $\Br(K)=\varinjlim_V H^2(\GK/V,C_K^V)$ comes from a layer
+$V\trianglelefteq\GK$, so it suffices to compare the two maps on the image of each layer. There
+$\inv_K$ is $\inv_{F_V/K}$, read in $H^2(\Gal(F_V/K),F_V^\times)$ through the colimit-system bridge
+\texttt{quotientCohH2UnitsIso} (Theorem~\ref{thm:brauer-iso}). And $\inv_G$ is the formation
+module's invariant of the top layer $\GK/V$, read through CFT\_clean's reindexing
+\texttt{wholeGroupLayerIso}: the transport of $\inv_{F_V/F}$ along the layer bridge of the top
+layer (Definition~\ref{def:layer-inv}), where $F$ is the fixed field of $\GK$, a field of degree one
+over $K$ carrying the local-field structure extended from $K$
+(Theorem~\ref{thm:finite-ext-local-field}). Both bridges are induced by compatible pairs
+(Theorem~\ref{thm:layer-coeff-iso}), and read through \texttt{wholeGroupLayerIso} the top-layer
+bridge is the colimit-system bridge followed by the restriction
+$\res\colon H^2(\Gal(F_V/K),F_V^\times)\to H^2(\Gal(F_V/F),F_V^\times)$
+(Definition~\ref{def:galois-units-map}; \texttt{layerCohH2UnitsIso\_wholeGroupLayerIso\_inv}): on
+groups both composites send the class of $\sigma$ to $\sigma|_{F_V}$
+(\texttt{layerMulEquiv\_mk\_apply}, Theorem~\ref{thm:layer-coeff-iso-inf-res}), and both coefficient
+maps are the inclusion $F_V^\times\subseteq C_K^V$. As $[F:K]=1$, restriction along $F/K$ does not
+change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv-res}), so the two
+invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
 %% ----- Stages 4-6: prose stubs (pinned as anchored nodes once Stage 3 lands) --------------------
