@@ -5,8 +5,7 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
-public import LocalClassFieldTheory.FieldTheory.Galois.Infinite
-public import LocalClassFieldTheory.Unramified.MaximalUnramified
+public import LocalClassFieldTheory.TateDuality.NegativeDegrees
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateZeroInvariantsSurjection
 public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroPadicBridge
@@ -161,26 +160,21 @@ variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- **Some norm group of a finite discrete `G_K`-module vanishes.** For `K` a nonarchimedean local
 field and `A` a finite discrete `G_K`-module, `N_{G_K/V}(A^V) = 0` for some open normal subgroup
-`V`. Take `U` open normal acting trivially on `A` (`ContinuousCohomology.exists_openNormal_fixed`)
-and `V = U ∩ W`, where `W` is the fixing subgroup of the unramified extension of degree
-`#A · [G_K : U]`: then `#A · [G_K : U] = [G_K : W]` divides `[G_K : V] = [U : V] · [G_K : U]`, so
-`#A ∣ [U : V]` and `ContinuousCohomology.normFiltration_eq_bot_of_dvd` applies. -/
+`V`. Take `U` open normal acting trivially on `A` (`ContinuousCohomology.exists_openNormal_fixed`).
+Every positive integer divides the index of some open normal subgroup of `G_K`, the fixing subgroup
+of an unramified extension of `K` (`LocalField.exists_openNormalSubgroup_dvd_index`), so there is
+an open normal `V ≤ U` with `#A ∣ [U : V]`
+(`ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index`), and
+`ContinuousCohomology.normFiltration_eq_bot_of_dvd` applies. -/
 -- blueprint: thm:tate-profinite-zero-invariants
 theorem exists_normFiltration_eq_bot (A : Rep ℤ G_K) [Finite A]
     (hA : ContinuousCohomology.IsDiscrete A) :
     ∃ V : OpenNormalSubgroup G_K, ContinuousCohomology.normFiltration A V = ⊥ := by
   obtain ⟨U, hU⟩ := ContinuousCohomology.exists_openNormal_fixed A hA
-  have hd : (U : Subgroup G_K).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  obtain ⟨W, hW⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K
-    (unramifiedOfDegree K (SeparableClosure K) (Nat.card A * (U : Subgroup G_K).index))
-  have hWi : (W : Subgroup G_K).index = Nat.card A * (U : Subgroup G_K).index := by
-    rw [hW, ← IntermediateField.finrank_eq_fixingSubgroup_index,
-      finrank_unramifiedOfDegree K _ (mul_ne_zero Nat.card_pos.ne' hd)]
-  refine ⟨U ⊓ W, ContinuousCohomology.normFiltration_eq_bot_of_dvd A hU inf_le_left ?_⟩
-  have h₁ := Subgroup.relIndex_mul_index (inf_le_left : (U : Subgroup G_K) ⊓ W ≤ U)
-  have h₂ := Subgroup.index_dvd_of_le (inf_le_right : (U : Subgroup G_K) ⊓ W ≤ W)
-  rw [hWi, ← h₁] at h₂
-  exact Nat.dvd_of_mul_dvd_mul_right (Nat.pos_of_ne_zero hd) h₂
+  obtain ⟨V, hVU, hdvd⟩ := ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index
+    (exists_openNormalSubgroup_dvd_index K) U (Nat.card_pos (α := A))
+  rw [← Subgroup.relIndex] at hdvd
+  exact ⟨V, ContinuousCohomology.normFiltration_eq_bot_of_dvd A hU hVU hdvd⟩
 
 end NormGroups
 

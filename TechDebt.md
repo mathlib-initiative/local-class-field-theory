@@ -23277,8 +23277,8 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   representative, compared through `V ∩ V₀`. CFT_clean's compactness route
   (`tateZeroFromInvariantsToInvLim_surjective`, which needs `IsLevelCompact`) is not needed. The
   only open item was the node's statement edge (§V.2), **closed at revision 1** (`eb9cbb7`): nothing
-  is open on the node. Left for the merge round, optional: reuse pt-23's index lemmas instead of
-  the inline argument (§V.2 watch, measured).
+  is open on the node. Taken in the merge round (pt-30 revision 2): `exists_normFiltration_eq_bot`
+  now calls pt-23's index lemmas instead of the inline argument (§V.2 watch, measured).
   *Since pt-23:* that index argument is on the branch as reusable lemmas, so pt-30 need not
   re-derive it: `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` (below every open
   normal `U`, an open normal `V ≤ U` with `m ∣ [U : V]`), `LocalField.exists_openNormalSubgroup_dvd_index`

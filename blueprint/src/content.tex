@@ -3213,16 +3213,18 @@ cosets $(a+N_{\GK/V}(A^V))_V$ in the inverse-limit presentation of $\hat H^0(\GK
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:unramified-of-degree, thm:open-subgroup-fixed-field, thm:gal-max-unramified}
+\uses{thm:tate-negative-degrees-vanish}
 By CFT\_clean's inverse-limit presentation
 (\texttt{ContinuousCohomology.tateProfinite\_zero\_addEquiv\_invLim}),
 $\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ be open
 normal acting trivially on $A$ (it exists as $A$ is finite and discrete). For $V\le U$ open normal
 with $\#A\mid[U:V]$, $N_{\GK/V}=N_{\GK/U}\circ N_{U/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$
-(\texttt{normFiltration\_eq\_bot\_of\_dvd}). Such a $V$ exists: take $V=U\cap W$ with $W$ the fixing
-subgroup of the unramified extension of $K$ of degree $\#A\cdot[\GK:U]$ (finite Galois,
-Theorem~\ref{thm:unramified-of-degree}); then $[\GK:W]=\#A\cdot[\GK:U]$ divides
-$[\GK:V]=[U:V]\cdot[\GK:U]$, so $\#A\mid[U:V]$ (\texttt{exists\_normFiltration\_eq\_bot}). Once one
+(\texttt{normFiltration\_eq\_bot\_of\_dvd}). Such a $V$ exists
+(\texttt{exists\_normFiltration\_eq\_bot}), by the index lemmas of
+Theorem~\ref{thm:tate-negative-degrees-vanish}: every positive integer divides the index of some
+open normal subgroup $W$ of $\GK$ (the fixing subgroup of an unramified extension of $K$), so for
+$V=U\cap W$ with $\#A\cdot[\GK:U]\mid[\GK:W]$, $[\GK:W]$ divides $[\GK:V]=[U:V]\cdot[\GK:U]$, and
+$\#A\mid[U:V]$. Once one
 norm group $N_{\GK/V_0}(A^{V_0})$ vanishes, the canonical map $A^{\GK}\to\varprojlim_V
 A^{\GK}/N_{\GK/V}(A^V)$ is bijective (\texttt{tateZeroFromInvariantsToInvLim\_bijective}): it is
 injective because its $V_0$-component is, and a compatible family $(x_V)_V$ is the family of cosets
