@@ -465,20 +465,14 @@ theorem unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall {n : ℕ} {g : G_K}
   rw [AlgEquiv.smul_units_def, Units.coe_map]
   exact hg u (by rw [← Units.val_pow_eq_pow_val, hx, Units.val_one])
 
-/-- The `n`-torsion of `C_K = (Kˢᵉᵖ)ˣ` has `n` elements when `n` is nonzero in `K`: it is the group
-`μ_n(Kˢᵉᵖ)` of `n`-th roots of unity, read on the carrier `Additive (Kˢᵉᵖ)ˣ` of `unitsRep K`. -/
+/-- The `n`-torsion of `C_K = (Kˢᵉᵖ)ˣ` has `n` elements when `n` is nonzero in `K`: it is in
+bijection with the group `μ_n(Kˢᵉᵖ)` of `n`-th roots of unity
+(`SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity`), which has `n` elements. -/
 -- blueprint: thm:roots-of-unity-card
 theorem natCard_nsmul_eq_zero_unitsRep (n : ℕ) [NeZero n] [NeZero (n : K)] :
     Nat.card {x : unitsRep K // n • x = 0} = n := by
-  rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]
-  refine (Nat.card_congr
-    { toFun := fun x => ⟨Additive.toMul (α := (SeparableClosure K)ˣ) x.val, by
-        rw [mem_rootsOfUnity, ← toMul_nsmul, x.property, toMul_zero]⟩
-      invFun := fun u => ⟨Additive.ofMul (α := (SeparableClosure K)ˣ) u.val, by
-        rw [← ofMul_pow, (mem_rootsOfUnity n _).1 u.property, ofMul_one]⟩
-      left_inv := fun x => Subtype.ext (ofMul_toMul _)
-      right_inv := fun u => Subtype.ext (toMul_ofMul _) }).trans
-    (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n)
+  obtain ⟨e⟩ := nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity K n
+  exact (Nat.card_congr e).trans (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n)
 
 /-- **`μ_n` has `n` elements** when `n` is nonzero in `K`: the inclusion `μ_n ⟶ C_K` is injective,
 with image the `n`-torsion of `C_K` (`SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq`),

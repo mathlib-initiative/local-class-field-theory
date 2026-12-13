@@ -41,6 +41,8 @@ is surjective, which it is on a separably closed field for `n` nonzero in `K`.
 * `SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply`: the image in `C_K` of an element of `μ_n`
   is killed by `n`.
 * `SeparableClosure.nsmul_rootsOfUnityRep_eq_zero`: `μ_n` is killed by `n`.
+* `SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity`: the `n`-torsion of `C_K`
+  is in bijection with the group `rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of unity of `Kˢᵉᵖ`.
 * `SeparableClosure.finite_rootsOfUnityRep`: `μ_n` is finite for `n ≠ 0`.
 * `SeparableClosure.isDiscrete_rootsOfUnityRep`: `μ_n` is a discrete `G_K`-module.
 * `SeparableClosure.surjective_nPowMap`: for `n` nonzero in `K`, the `n`-th power map on `(Kˢᵉᵖ)ˣ`
@@ -63,11 +65,13 @@ derived from these two: the monomorphism instance `mono_rootsOfUnityRepIncl` (he
 the exactness of the Kummer sequence, and the description of the image of `μ_n` as the `n`-torsion
 of `C_K`.
 
-`surjective_nPowMap` reads the carrier of `unitsRep K` as `Additive (Kˢᵉᵖ)ˣ` by rewriting with the
-equation lemmas of `SeparableClosure.unitsRep`, `Rep.ofAlgebraAutOnUnits` and
-`Rep.ofMulDistribMulAction`: the carrier of `Rep.of` is reducibly the type it is built on, so
-`Additive.ofMul` and `Additive.toMul`, with their type argument named, then apply without a
-`change`.
+`surjective_nPowMap` and `nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity` read the carrier of
+`unitsRep K` as `Additive (Kˢᵉᵖ)ˣ` by rewriting with the equation lemmas of
+`SeparableClosure.unitsRep`, `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction`: the carrier
+of `Rep.of` is reducibly the type it is built on, so `Additive.ofMul` and `Additive.toMul`, with
+their type argument named, then apply without a `change`. `finite_rootsOfUnityRep` and
+`SeparableClosure.natCard_nsmul_eq_zero_unitsRep` (`TateDuality/CohomologicalDimension.lean`) go
+through that bijection.
 -/
 
 @[expose] public section
@@ -138,16 +142,24 @@ theorem nsmul_rootsOfUnityRep_eq_zero (n : ℕ) (ζ : rootsOfUnityRep K n) : n �
   rootsOfUnityRepIncl_hom_injective K n (by
     rw [map_nsmul, nsmul_rootsOfUnityRepIncl_hom_apply, map_zero])
 
-/-- `μ_n` is finite for `n ≠ 0`: it embeds in the group `rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of
-unity of the field `Kˢᵉᵖ`. -/
+/-- The `n`-torsion of `C_K = (Kˢᵉᵖ)ˣ` (written additively) is in bijection with the group
+`rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of unity of the field `Kˢᵉᵖ`, for every `n`. On the carrier
+`Additive (Kˢᵉᵖ)ˣ` of `unitsRep K`, exposed by the equation lemmas, the bijection is
+`Additive.toMul`. -/
+theorem nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity (n : ℕ) :
+    Nonempty ({x : unitsRep K // n • x = 0} ≃ rootsOfUnity n (SeparableClosure K)) := by
+  rw [unitsRep, Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction]
+  exact ⟨(Additive.toMul (α := (SeparableClosure K)ˣ)).subtypeEquiv fun x => by
+    rw [mem_rootsOfUnity, ← toMul_nsmul, toMul_eq_one]⟩
+
+/-- `μ_n` is finite for `n ≠ 0`: it embeds in the `n`-torsion of `C_K`, which is in bijection with
+the finite group `rootsOfUnity n Kˢᵉᵖ` of `n`-th roots of unity of the field `Kˢᵉᵖ`
+(`SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity`). -/
 theorem finite_rootsOfUnityRep (n : ℕ) [NeZero n] : Finite (rootsOfUnityRep K n) := by
-  refine Finite.of_injective (fun ζ => (⟨@Additive.toMul (SeparableClosure K)ˣ
-      ((rootsOfUnityRepIncl K n).hom ζ),
-      (mem_rootsOfUnity n _).2 ((toMul_nsmul _ _).symm.trans
-        ((congrArg (@Additive.toMul (SeparableClosure K)ˣ)
-          (nsmul_rootsOfUnityRepIncl_hom_apply K n ζ)).trans toMul_zero))⟩ :
-      rootsOfUnity n (SeparableClosure K))) fun ζ₁ ζ₂ h => ?_
-  exact rootsOfUnityRepIncl_hom_injective K n (Additive.toMul.injective (congrArg Subtype.val h))
+  obtain ⟨e⟩ := nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity K n
+  have := Finite.of_equiv _ e.symm
+  exact Finite.of_injective _ (Subtype.coind_injective (p := fun x : unitsRep K => n • x = 0)
+    (nsmul_rootsOfUnityRepIncl_hom_apply K n) (rootsOfUnityRepIncl_hom_injective K n))
 
 /-- `μ_n` is a discrete `G_K`-module: the stabiliser of an `n`-th root of unity is open, being the
 stabiliser of its image in the discrete module `C_K` (the inclusion `μ_n ⟶ C_K` is injective and

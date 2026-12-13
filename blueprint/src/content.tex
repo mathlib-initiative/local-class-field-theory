@@ -2714,8 +2714,9 @@ category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
   SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.rootsOfUnityRepInclIsKernel,
   SeparableClosure.mono_rootsOfUnityRepIncl, SeparableClosure.rootsOfUnityRepIncl_hom_injective,
   SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply,
-  SeparableClosure.nsmul_rootsOfUnityRep_eq_zero, SeparableClosure.finite_rootsOfUnityRep,
-  SeparableClosure.isDiscrete_rootsOfUnityRep}
+  SeparableClosure.nsmul_rootsOfUnityRep_eq_zero,
+  SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity,
+  SeparableClosure.finite_rootsOfUnityRep, SeparableClosure.isDiscrete_rootsOfUnityRep}
 \leanok
 \uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
 $\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
@@ -2723,10 +2724,11 @@ $n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_
 with $n\cdot\mathrm{id}$ is zero, and it is a kernel of $n\cdot\mathrm{id}$
 (\texttt{rootsOfUnityRepInclIsKernel}, the universal property of the kernel stated for the
 inclusion). Hence the inclusion is a monomorphism, so injective on elements, and the image of every
-element of $\mu_n$ is killed by $n$; so $\mu_n$ is killed by $n$, and for $n\ne0$ it is finite, as
-it embeds in the group of $n$-th roots of unity of the field $\Ksep$. $\mu_n$ is a discrete
-$\GK$-module (the stabiliser of a root of unity is the open stabiliser of its image in the discrete
-module $C_K$, as the inclusion is injective and $\GK$-equivariant).
+element of $\mu_n$ is killed by $n$; so $\mu_n$ is killed by $n$. The $n$-torsion of $C_K$ is in
+bijection with the group of $n$-th roots of unity of the field $\Ksep$ (read on the carrier
+$(\Ksep)^\times$), so for $n\ne0$ it is finite, and so is $\mu_n$, which embeds in it. $\mu_n$ is
+a discrete $\GK$-module (the stabiliser of a root of unity is the open stabiliser of its image in
+the discrete module $C_K$, as the inclusion is injective and $\GK$-equivariant).
 \end{definition}
 
 \begin{theorem}[$n$-th powers are surjective]
@@ -3372,10 +3374,10 @@ trivially on $\mu_n$.
 \end{theorem}
 \begin{proof}
 \leanok
-The $n$-torsion of $C_K$ is the group of $n$-th roots of unity of the separably closed field
-$\Ksep$, of order $n$ as $n$ is prime to the characteristic. The inclusion $\mu_n\to C_K$ is
-injective with image the $n$-torsion, by exactness of the Kummer sequence
-(Definition~\ref{def:kummer-sequence}).
+The $n$-torsion of $C_K$ is in bijection with the group of $n$-th roots of unity of the separably
+closed field $\Ksep$ (Definition~\ref{def:roots-of-unity-rep}), of order $n$ as $n$ is prime to the
+characteristic. The inclusion $\mu_n\to C_K$ is injective with image the $n$-torsion, by exactness
+of the Kummer sequence (Definition~\ref{def:kummer-sequence}).
 \end{proof}
 
 \begin{theorem}[$\mathrm{cd}_p(\GK)\le1$ in characteristic $p$, modules of order $p$]
