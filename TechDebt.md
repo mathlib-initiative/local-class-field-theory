@@ -22000,23 +22000,24 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Synced 2026-12-13 by the pt-30 worker at its merge of `poitou-tate` at `72f89c5` (pt-23 revision
-1, pt-22 revision 1 and pt-21 revision 1 landed, with their ledger commits `b369806`, `29cd7c2` and
-`72f89c5`) into the branch at `cb0a75a`, following the pt-30 revision 1 review's resolution recipe
-(§V.5); the reviewer re-checks it at the next review. The merge base is `62e6246`. This replaces
-two syncs recorded in their §V.5 entries: the pt-21 revision 1 merge-race review's (of `2e3fd0c`:
+*Synced 2026-12-13 by the reviewer at the pt-30-tate-zero-invariants revision 2 review, of
+`c51c691`: the worker's merge `35c6240` of `poitou-tate` at `72f89c5` (pt-23 revision 1, pt-22
+revision 1 and pt-21 revision 1 landed, with their ledger commits `b369806`, `29cd7c2` and
+`72f89c5`) into the branch at `cb0a75a`, then `c5baebc` and `f9435b2` (the revision 1 review's two
+recommendations) and a notes commit. `poitou-tate` = `origin/poitou-tate` = `72f89c5` is an
+ancestor of the head, so the merge back is a fast-forward. This confirms the worker's re-sync at
+the merge (its wording and the merge facts are in this review's §V.5 entry), which replaced two
+syncs recorded in their §V.5 entries: the pt-21 revision 1 merge-race review's (of `2e3fd0c`:
 census 4 in 4 files, soft 8, 34 modules) and the pt-30 revision 1 review's (of `e3a637f`: census 4
-in 4 files, soft 10, 33 modules). The auto-merged `SUMMARY.md` said "4 sorries across 4 files"
-above a 3-row table, because both sides had moved its header from 5 to 4 (as the pt-21 merge-race
-review forecast). `python3 dashboard/generate.py` on the merged tree corrected the header, and the
-gate's own run then left `SUMMARY.md` byte-identical: census 3 in 3 files, strict 0, soft 8 in 4
-files, 34 modules scanned. The baseline is 3. The `TateDuality.CohomologicalDimension` hole is
+in 4 files, soft 10, 33 modules). The gate's own `python3 dashboard/generate.py` run on `c51c691`
+left the committed `SUMMARY.md` byte-identical: census 3 in 3 files, strict 0, soft 8 in 4 files,
+34 modules scanned. The baseline is 3. The `TateDuality.CohomologicalDimension` hole is
 pt-23's residual `LocalField.isZero_tateProfinite_of_three_le_of_prime` (node `thm:cd-two-prime`;
 owner pt-24-cd-two-prime), the `TateDuality.Finiteness` hole is pt-22's anchored residual
 `LocalField.finite_tateProfinite_two` (node `thm:tate-profinite-two-finite`; owner pt-22, still
 `open`), and the `TateDuality.Pairing` hole is `LocalField.invG_eq_brauerAddEquiv` (node
 `def:local-tate-pairing`; owner pt-31). Every row below was re-checked against `SUMMARY.md`. The
-term-level seam row and the `\uses` row are measured (§V.2), not generated.*
+term-level seam row and the `\uses` row are reviewer-measured at `c51c691` (§V.2), not generated.*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
@@ -22030,8 +22031,8 @@ term-level seam row and the `\uses` row are measured (§V.2), not generated.*
 | seam | 0 | 0 | — (`43e7519`: 1, `Cyclotomic.H2Cyclotomic`, retired by pt-11 revision 1) | — (its key deleted with it) |
 | **total (strict)** | **0** | **0** | — | |
 | change / convert *(soft)* | 8 | 4 | InvariantMap.Order 4 · Cyclotomic.H2Cyclotomic 2 · Foundations.Layers 1 · Unramified.Basic 1 (Cyclotomic.RootsOfUnityRep's last 2 retired by pt-21 revision 1) | all 8 sites under 6 keys (the 2 track sites under 1 key) |
-| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped; pt-30 adds none; 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
-| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree (§V.2) | n/a |
+| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped; pt-30 adds none, in all three rounds (re-measured at `c51c691`); 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
+| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2) | n/a |
 
 Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 3, strict 0, soft 2, own-module
 linter notices 3 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees` adds
@@ -22040,9 +22041,10 @@ deprecations (Part III 2026-12-03 entry). The 3 `declaration uses 'sorry'` notic
 (`CohomologicalDimension`, `Finiteness`, `Pairing`), so the cross-check §V.3 recommends for the gate
 (hidden `sorry` through a `local notation` in a `variable` command) holds on the merged tree. The
 axiom sweep counts 5 `sorryAx` users (1174 project declarations; the pt-30 worker's gate run on the
-merged tree): the 3 holes, `isZero_tateProfinite_of_three_le`, which is proved from the residual
-hole, and `finite_tateProfinite_of_finite`, proved from its residual `finite_tateProfinite_two` and
-from `isZero_tateProfinite_of_three_le` (§V.2). Before the merge the branch counted 4 (its 4 holes,
+merged tree, and the reviewer's re-run on `c51c691`): the 3 holes,
+`isZero_tateProfinite_of_three_le`, which is proved from the residual hole, and
+`finite_tateProfinite_of_finite`, proved from its residual `finite_tateProfinite_two` and from
+`isZero_tateProfinite_of_three_le` (§V.2). Before the merge the branch counted 4 (its 4 holes,
 1108 project declarations) and `poitou-tate` 6 (its 4 holes and the same two, 1159).
 
 ## V.2 Open debt items (`module::marker::decl`)
@@ -22073,11 +22075,15 @@ Reviewer re-run at `2e3fd0c` (the keys under `annotations.json`'s `items`): the 
 6 keys. pt-30 adds none: `TateDuality.DegreeZero` has no `set_option`, `erw`,
 `change`/`convert`, reducibility attribute, `local instance` or `nolint` (grep and the generator,
 at `fb4f52c`). Nor does its revision 1 (`e3a637f`: one `\uses` edge, one docstring title, two `rw`
-merged into one); grep and the generator again, `SUMMARY.md` regenerated byte-identical.
+merged into one); grep and the generator again, `SUMMARY.md` regenerated byte-identical. Nor does
+its revision 2 (`c5baebc`: the 5-line body of `exists_normFiltration_eq_bot` and its imports;
+`f9435b2`: blueprint prose). Reviewer re-run at `c51c691`: grep of the module and the generator,
+`SUMMARY.md` regenerated byte-identical, and the site↔key audit (the generator's regexes and
+`nearest_decl`) reads the same 8 sites under 6 keys, none unannotated, no orphan key.
 
 **Soft** (all seed `43e7519`; annotated `removable:true`; rows re-taken at `bd8afc3`, unchanged;
-pt-01, pt-23 (both rounds), pt-21 (both rounds) and pt-30 touch none of these proofs, so they
-were not re-taken at `c60b0b3`, `7a66538`, `eca15fe`, `929c64e` or `f69fa28`).
+pt-01, pt-23 (both rounds), pt-21 (both rounds) and pt-30 (all three rounds) touch none of these
+proofs, so they were not re-taken at `c60b0b3`, `7a66538`, `eca15fe`, `929c64e` or `f69fa28`).
 - `…Cyclotomic.H2Cyclotomic::change::wholeGroupLayerIsoOne` (2 sites): verbatim from CFT_clean's
   twin; `hom_inv_id`/`inv_hom_id` restate the `Iso` field goal from the `layerCohH1 A ⊤ V le_top`
   spelling to `groupCohomology (layerCoeff …) 1` so that `rw [← groupCohomology.map_comp]` fires.
@@ -22264,7 +22270,12 @@ equation lemma *is* the unfolding, the same by-design pattern as the `rfl`-lemma
 `tateProfiniteZeroIso_inv_apply` (`rw [tateProfiniteZeroIso, …]`, a propositional rewrite), and no
 consumer pays a crossing. Re-measured at revision 1 (`e3a637f`, the same driver): every row is
 identical, the merged `rw` of `_hom_naturality` included (OK plain and wrapped), and `eq_1`'s
-wrapped row still names `LocalField.tateProfiniteZeroIso` as its only lcft constant.
+wrapped row still names `LocalField.tateProfiniteZeroIso` as its only lcft constant. Re-measured
+at revision 2 (`c51c691`, the same driver, run with `lean` directly, §V.3): all 43 rows (21 plain,
+22 wrapped) have the verdicts of `e3a637f`. That includes `exists_normFiltration_eq_bot`'s new
+body, which calls pt-23's two index lemmas and keeps `rw [← Subgroup.relIndex] at hdvd`: OK plain
+and wrapped. The worker measured the same at `c5baebc`. The only FAIL is still `eq_1` wrapped,
+`lcft=[LocalField.tateProfiniteZeroIso]`, `cft=[]`.
 
 Retired at pt-11 revision 1: the 4-constant FAIL rows of the two any-field lemmas
 (`tateProfiniteMap_rootsOfUnityRepIncl_two_injective`, and `mem_range_…_two_iff`, now
@@ -22323,7 +22334,10 @@ reviewer walk = the script's default, deep walk = `--deep`; re-measured at `eca1
 pairs measured at `18d3807` and re-measured on the merged tree at `6cdecef`; pt-30's measured at
 `fb4f52c` and re-measured at `e3a637f`. On pt-30's merge with `72f89c5` (pt-30 worker; 171 nodes,
 547 `\lean{}` names, 1174 project constants, acyclic, 0 undefined labels) the default walk finds 8
-pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one listed below).
+pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one listed below.
+Reviewer re-run at `c51c691`, after pt-30 revision 2 (`c5baebc`) replaced the node's three proof
+edges by `thm:tate-negative-degrees-vanish`: the same graph and the same counts. `--decl` puts the
+node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the new edge).
 - New in pt-23: sent back at the first review, **closed at revision 1** (`ca792d6`). Re-measured on
   the merged tree at `eca15fe`, pt-23's nodes have 0 real pairs in both walks. The default walk
   finds 8 pairs (1 real) and the deep walk 14 (4 real); every real pair is a pre-existing one listed
@@ -22397,8 +22411,10 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   proved since pt-23 landed from its residual `isZero_tateProfinite_of_three_le_of_prime`, owner
   pt-24): the sweep's 7 = 5 holes + `isZero_tateProfinite_of_three_le` + the parent (reviewer
   re-run at `6cdecef`); 6 = 4 holes + the same two on the merge with pt-21 revision 1, which
-  closes the Cartier hole (pt-21 worker's gate run, 1159 declarations). If pt-22 is closed
-  before the residual is proved, the residual needs a task of its own (§V.4 has both routes).
+  closes the Cartier hole (pt-21 worker's gate run, 1159 declarations); 5 = 3 holes + the same
+  two on pt-30's merge with `72f89c5`, which closes the degree-0 hole (pt-30 worker's gate run,
+  and the reviewer's re-run on `c51c691`, 1174 declarations). If pt-22 is closed before the
+  residual is proved, the residual needs a task of its own (§V.4 has both routes).
 - Cross-branch duplication (pt-22 × pt-23), **resolved at pt-22 revision 1** (`3f2f56b`, after the
   merge `c69d482`). Both branches proved `Ĥⁱ(G_K, A) = 0` for `i < 0` and `A` finite discrete;
   pt-23's copy (`TateDuality.NegativeDegrees`, node `thm:tate-negative-degrees-vanish`) landed
@@ -22437,8 +22453,9 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   `tateProfinite_zero_addEquiv_invLim` (`tateProfiniteZeroIso_inv_apply`), bijectivity is proved,
   not a hole, and naturality in `A` is proved (`tateProfiniteZeroIso_hom_naturality`, `@[reassoc]`),
   so Stages 4 and 6 have it. `#print axioms` clean for all seven declarations.
-- Watch, cross-branch duplication of the index argument (pt-30 × pt-22 × pt-23). "`V = U ∩ W`, `W`
-  fixing the unramified extension of degree `n · [G_K : U]`, so `n ∣ [U : V]`" is inlined in
+- Cross-branch duplication of the index argument (pt-30 × pt-22 × pt-23), **resolved at pt-30
+  revision 2** (`c5baebc`; one copy left, pt-23's). "`V = U ∩ W`, `W`
+  fixing the unramified extension of degree `n · [G_K : U]`, so `n ∣ [U : V]`" was inlined in
   `LocalField.exists_normFiltration_eq_bot` (pt-30); pt-22 has it as
   `LocalField.exists_openNormalSubgroup_le_dvd_relIndex` (`aef4759`, `TateDuality.Finiteness`) and
   pt-23 as `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` +
@@ -22468,6 +22485,24 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
     not about negative degrees. That move touches pt-23's module and is not pt-30's to make.
   - `poitou-tate`'s ledger points pt-30 at the same reuse: its §V.4 pt-30 note (since the pt-23
     review, `4469375`) and the pt-22 revision 1 entry (`29cd7c2`).
+
+  *Taken at pt-30 revision 2* (`c5baebc`, after the merge `35c6240`; reviewer-checked at
+  `c51c691`). `exists_normFiltration_eq_bot` is the measured 5-line body, `rw` kept, with an
+  unchanged statement (`#check @` identical) and a docstring that cites both lemmas. The
+  consequences went as forecast:
+  - `DegreeZero` imports `TateDuality.NegativeDegrees` (no cycle; the build is green).
+  - The proof `\uses{thm:tate-negative-degrees-vanish}` replaces `thm:unramified-of-degree`,
+    `thm:open-subgroup-fixed-field` and `thm:gal-max-unramified`, and the walk passes it (above).
+  - `FieldTheory.Galois.Infinite` and `Unramified.MaximalUnramified` are dropped, and the module
+    builds without them (imports item below).
+  - The row is OK plain and wrapped (seam paragraph above).
+
+  Still open, for the next task that edits `NegativeDegrees.lean` (it already owns the
+  repeated-`have`s watch below): the home below both modules. That task would move pt-23's two
+  lemmas into a small module importing `FieldTheory.Galois.Infinite` and
+  `Unramified.MaximalUnramified`, the homes of `exists_openNormalSubgroup_coe_eq` and
+  `unramifiedOfDegree` (neither imports the other). It would then repoint both modules, and the two
+  nodes' proof `\uses`, at the lemmas' new node. Not debt today: one copy, one honest edge.
 - Watch, declarations in CFT_clean's namespaces (pt-30): `ContinuousCohomology.normFiltration_eq_bot_of_dvd`
   and `ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective` are general compact-group facts
   about CFT_clean's own definitions, named in their namespaces (Mathlib convention; naming lint
@@ -22492,6 +22527,14 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
     needed except `…ContCohomology.TateProfiniteNormMult`, which is deletable (reached through
     `…TateProfiniteZeroPadicBridge`, which imports `…ContCohomology.TateConnecting`) but is the
     home of the directly used `normFiltration_scaling` and `exists_openNormal_fixed`; keep.
+    Changed at revision 2 (`c5baebc`, the index-argument reuse): + `TateDuality.NegativeDegrees`,
+    − `FieldTheory.Galois.Infinite`, − `Unramified.MaximalUnramified` (the worker's oracle and
+    `getUsedConstants` census: no constant of the module is homed in either). Reviewer re-run at
+    `c51c691`, on scratch copies run with `lean` directly (§V.3), with the `1 = 2` control at
+    1 error. The module builds with 0 errors. Dropping `NegativeDegrees` gives 15 errors,
+    `…TateZeroInvariantsSurjection` 6 and `…TateProfiniteZeroPadicBridge` 3, so all three are
+    needed. Dropping `…TateProfiniteNormMult` gives 0, so it stays the deletable home; keep. The
+    worker's counts (16/7/4) are one higher per run, with the same verdicts.
   - `Cyclotomic.CyclotomicCharacter`: resolved at pt-20. Its unused `open CategoryTheory
     CategoryTheory.Limits` is removed: the proof goes through the typed inclusion's API, not
     `kernel.ι`. Its three imports were re-measured at `a584800` (scratch copies, `1 = 2` control).
@@ -23018,8 +23061,9 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   is `ContinuousCohomology.tateProfinite` (anchor `def:brauer-group`), the edge this review sent
   back. The repo's `scripts/blueprint_uses_walk.py` probe is broken at `v4.37.0-rc1`
   (`Lean.ImportedConsts.toList` is gone).
-  *Repair, without touching the worktree* (the same recipe as the pt-23 review's, on its branch):
-  copy the script to `/tmp`, pin its `ROOT` to the worktree, and in the probe replace
+  *Repair, without touching the worktree* (the recipe of the lesson *Reviewer tools at
+  `v4.37.0-rc1`; the uses walk, repaired in `/tmp`* above, which reached this ledger when pt-23
+  landed): copy the script to `/tmp`, pin its `ROOT` to the worktree, and in the probe replace
   `for (c, info) in kenv.constants.map₁.toList do` by a loop over
   `env.header.moduleData[idx]!.constNames` for every `idx` whose module has the root prefix,
   collecting `(c, ci)` from `kenv.find? c`. Then:
@@ -23191,6 +23235,12 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   - The worker's forecast against `b369806` was right when made. The conflict set against
     `29cd7c2` is the same file, `TechDebt.md`, with 7 hunks, but more text in them: pt-22's two
     ledger commits.
+  - *If the target moves during the merge, abort and merge the newest target* (pt-30 revision 2;
+    worker's call, reviewer-endorsed). `poitou-tate` moved from `29cd7c2` to `72f89c5` (pt-21
+    landed) after the worker's first `git merge` and before it had written any resolution. It ran
+    `git merge --abort` and merged `72f89c5`, so one resolution covered both landings. The review
+    had asked for "`29cd7c2`, or whatever it is by then", which leaves room for exactly this. A
+    review that pins the target to one hash sends the worker into a second merge round.
 - **When the reviewer can see the merge conflict, request the merge in the review (pt-30 revision
   1 review).** An approved branch that conflicts with the target is bounced by the orchestrator
   with a generic message: "Merge into `poitou-tate` failed … Merge `poitou-tate` …" (pt-21,
@@ -23199,7 +23249,45 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   baseline gives the worker the specifics, and lets cross-branch clean-ups that only the merge makes
   possible ride the same round. Here that is the index-argument reuse (§V.2 watch). Keep the
   Lean-side judgement explicit (all checks PASS), so the verdict reads as integration, not as a
-  quality failure.
+  quality failure. *Outcome at pt-30 revision 2:* the merge, the recipe's 7 hunks (extended to a
+  third landing), the reuse and the intro fold all came back in one round. The line-set and §V.5
+  audits passed on the committed blob, so the next round was the approval.
+- **Run one `lake` at a time on the shared package tree; run scratch checks with `lean` directly
+  (pt-30 revision 2; worker-found, cause reviewer-diagnosed).** Every `lake` invocation prints
+  `info: <pkg>: remote URL changed` (`old: ssh://git@github.com/…`, `new: https://github.com/…`)
+  for each of the ten https packages, in every gate log of this track. Then it rewrites
+  `remote.origin.url` in each package clone's `.git/config`.
+  - Cause: the global git config has `url.ssh://git@github.com/.insteadOf https://github.com/`.
+    So `git remote get-url origin` (with `insteadOf` applied) returns the ssh form, while the stored
+    `remote.origin.url` and the manifest say https. lake sees a mismatch it can never fix, and
+    rewrites the config on every run. (`git config --global --get-regexp '^url\.'`;
+    `git -C .lake/packages/mathlib remote get-url origin` against `config --get remote.origin.url`.)
+  - Effect: `.lake/packages` is the clone's tree, shared by every worktree. Two `lake` processes
+    starting together contend for `.git/config.lock` ("could not lock config file .git/config:
+    File exists"). The worker saw the losing run compile nothing, with no `error:` line in its
+    output, so a grep-for-`error:` oracle read "0 errors". It caught this only because the
+    `1 = 2` control also read 0. Not reproduced here, on purpose: a reproduction would race the
+    other worktrees' gates.
+  - Recipe: take `LEAN_PATH` once, from `lake env printenv LEAN_PATH` at a moment when no other
+    `lake` is starting (`pgrep -af 'lake '`). Then run every scratch file with the toolchain's
+    `lean` and that `LEAN_PATH`. No lake process means no config write and no race. In a copy of
+    the uses walk, call `lean` with `env={…, 'LEAN_PATH': …}` in place of `lake env lean`. The
+    pt-30 revision 2 review ran its signature, seam, lint, import-oracle and walk probes this way;
+    the only `lake` runs were its gate and that one `printenv`.
+  - Whatever the runner, check each oracle's control in the same run, and treat a run whose
+    control did not fire as void.
+  - Fixing the cause (dropping the `insteadOf` rule, or ssh URLs in the manifest) is outside every
+    worktree, so it is the operator's call. The gate fails closed on its own build step
+    (`set -o pipefail` around `lake build | tee`), but a racing build that exits 0 having built
+    nothing was not measured.
+- **Place an edit to a paragraph that an in-flight sibling also rewrites away from the sibling's
+  hunk, and measure the placement (pt-30 revision 2; worker-measured).** The intro fold had two
+  natural places. At the end of the chapter intro's `TateDuality/` list it conflicted in
+  `content.tex` with pt-22 revision 2 (worktree_000009), which rewrites the list's last three
+  lines (`git merge-tree` against its head). Right after the Cartier dual, two unchanged lines
+  from that hunk, it auto-merges, and the merged paragraph reads correctly. When a sibling's head
+  is visible, run `git merge-tree --write-tree --name-only <sibling> HEAD` on each candidate
+  placement before committing. A conflict avoided costs nothing at either merge.
 
 ## V.4 Where the difficulty lies
 
@@ -23267,7 +23355,8 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   `#A ∣ [U : V]`, `N_{G_K/V} = N_{G_K/U} ∘ N_{U/V}` and `N_{U/V} = [U : V]` kills `A`. The statement
   is false over a separably closed field (`Ĥ⁰` of the trivial group is `0`), which is why the
   local-field instances are binders of the `def` itself (§V.3, the first lesson). Every input was
-  already on the branch:
+  already on the branch (at `d3606bd`; since revision 2 the lcft and `finrank` inputs arrive
+  through pt-23's index lemmas):
   - CFT_clean's `normFiltration_scaling` (`B_V = [U : V] · B_U`) and `exists_openNormal_fixed`;
   - lcft's `unramifiedOfDegree`, `finrank_unramifiedOfDegree` and
     `SeparableClosure.exists_openNormalSubgroup_coe_eq`;
@@ -23278,9 +23367,11 @@ pairs (1 real) and the deep walk 13 (3 real), every real pair a pre-existing one
   (`tateZeroFromInvariantsToInvLim_surjective`, which needs `IsLevelCompact`) is not needed. The
   only open item was the node's statement edge (§V.2), **closed at revision 1** (`eb9cbb7`): nothing
   is open on the node. Taken in the merge round (pt-30 revision 2): `exists_normFiltration_eq_bot`
-  now calls pt-23's index lemmas instead of the inline argument (§V.2 watch, measured).
+  now calls pt-23's index lemmas instead of the inline argument (§V.2 watch, measured; `c5baebc`,
+  reviewer-checked at `c51c691`).
   *Since pt-23:* that index argument is on the branch as reusable lemmas, so pt-30 need not
-  re-derive it: `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` (below every open
+  re-derive it (and since revision 2 it calls the first two):
+  `ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index` (below every open
   normal `U`, an open normal `V ≤ U` with `m ∣ [U : V]`), `LocalField.exists_openNormalSubgroup_dvd_index`
   (`G_K` has the index property) and `ContinuousCohomology.coeffNorm_eq_natCard_smul`
   (`N_{U/V} = [U : V] • id` once `U` acts trivially), all in `TateDuality.NegativeDegrees`.
@@ -25626,3 +25717,172 @@ moved):
   this ledger and pt-21's API on its next merge.
 - Whoever lands later keeps both sides' §V.2–§V.4 items, orders §V.5 by ledger-commit time,
   re-syncs §V.1, and runs the two §V.3 audits on the committed blob.
+
+### 2026-12-13 — task pt-30-tate-zero-invariants, revision 2 (review of `c51c691`; verdict approve)
+
+**Scope.** The revision answers the revision 1 review's `request_changes` (of `e3a637f`, for
+integration only). It sits on that review's ledger commit `cb0a75a`, which the worker kept. Worker
+commits:
+- `35c6240`: `git merge poitou-tate` (REQUIRED 1). `poitou-tate` read `29cd7c2` at session start
+  and moved to `72f89c5` (pt-21 landed, 23:23) before the worker had written any resolution. The
+  worker aborted and merged `72f89c5` (§V.3). Only `TechDebt.md` conflicted: 7 hunks (9 in diff3),
+  all in Part V. `SUMMARY.md` auto-merged wrongly, "4 sorries across 4 files" above a 3-row table,
+  as the pt-21 merge-race review forecast, and the worker regenerated it. `.sorry-baseline`
+  auto-merged at 4 and was set to the merged census, 3.
+- `c5baebc`: RECOMMENDED 3, the index-argument reuse, plus the §V.4 sentence the recipe asked for.
+- `f9435b2`: RECOMMENDED 4, the chapter-intro fold.
+- `c51c691`: task notes (REQUIRED 2's checks, RECOMMENDED 5); `status: complete`.
+
+`poitou-tate` = `origin/poitou-tate` = `72f89c5` is an ancestor of the head, so the merge back is a
+fast-forward. Against it (`git diff origin/poitou-tate...HEAD`) the contribution touches six
+files:
+- `TateDuality/DegreeZero.lean`: the scaffold `sorry` becomes the proof and the API, pt-30's
+  whole contribution;
+- `content.tex`: the node and the intro fold;
+- `SUMMARY.md` and the baseline, 4 → 3;
+- the task file;
+- this ledger.
+
+**Gate** (reviewer re-run on `c51c691`, 12 min in the background): `LOCAL-CFT GATE PASS`.
+- 10741 jobs green (replayed).
+- Census 3 ≤ baseline 3. Dashboard fresh and agreeing: strict 0, soft 8 in 4 files, 34 modules.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 1174 project decls scanned, 5 use sorryAx`.
+- Anchoring OK; naming OK.
+- 5 own-module notices: 3 `declaration uses 'sorry'` (`CohomologicalDimension`, `Finiteness`,
+  `Pairing`), equal to the census, and the 2 pre-existing deprecations.
+- The worktree was clean afterwards.
+
+**Independent checks** (scratch in `/tmp/pt30-review3`). Every Lean run used the toolchain's `lean`
+with the `LEAN_PATH` of one `lake env printenv`, not `lake env lean` (§V.3, *Run one `lake` at a
+time*). Nothing was written to the worktree but this ledger.
+- **Signatures** (`#check @`, the revision 1 review's driver):
+  - pt-30's seven declarations, and their `#print axioms` (`[propext, Classical.choice,
+    Quot.sound]`), are byte-identical to the record. `exists_normFiltration_eq_bot`'s statement
+    survived `c5baebc` unchanged.
+  - `h2CohMuIso`: degree 2, into `↥(cyclicTarget n)`.
+  - `isZero_tateProfinite_of_three_le`: `{i : ℤ} (3 ≤ i)`.
+  - `cartierDual_eq_hom_rootsOfUnity`: through `rootsOfUnityRepIncl K (Nat.card ↑A)`, now without
+    `[Finite ↑A]` (pt-21 revision 1, landed).
+  - `tateProfiniteZeroIso`: into the ordinary invariants.
+  - `localTatePairing`: into `QModZ`.
+  - `#print axioms`: `cartierDual_eq_hom_rootsOfUnity`, `localTatePairing` and `h2CohMuIso` are
+    clean. `isZero_tateProfinite_of_three_le` and `finite_tateProfinite_of_finite` list `sorryAx`
+    through the residuals. The three holes' signatures read as on `72f89c5`.
+- **Seam oracle** (the first review's driver over the module's `constNames`): 43 rows, 21 plain
+  and 22 wrapped, with verdicts identical to `e3a637f`'s, the new body of
+  `exists_normFiltration_eq_bot` included (OK both ways). The only FAIL is `eq_1` wrapped, the
+  by-design control.
+- **Lint**: 0 errors in 8 declarations (plus 16 generated), with the 14 default linters and with
+  `only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut explicitVarsOfIff`.
+  Lines are at most 100 code points. Grep finds no marker of any class, and no `simp` at all.
+- **Import oracle**: §V.2, *Watch, imports*. The verdicts are the worker's.
+- **Uses walk** (the repaired copy, with `lean` run directly): 171 nodes, 165 with `\lean{}`, 547
+  names, 1174 project constants, acyclic, 0 undefined labels. The default walk finds 8 pairs
+  (1 real) and the deep walk 13 (3 real), all seed. `--decl`: the node's only cross-node hits are
+  pt-23's two lemmas, `[direct]` through the new proof edge `thm:tate-negative-degrees-vanish`.
+- **Site↔key audit**: 8 sites under 6 keys, none unannotated, no orphan key. `annotations.json` is
+  untouched by the contribution.
+- **PDF** (`/tmp` copy, `latexmk -pdf print.tex`): 42 pages, 0 undefined references, 0 LaTeX
+  warnings. Only the pre-existing font-shape and 8 hyperref token notices remain. The folded intro
+  sentence and the node's new proof text read correctly. The proof's index arithmetic is right:
+  `[G_K:W] ∣ [G_K:V] = [U:V]·[G_K:U]` with `#A·[G_K:U] ∣ [G_K:W]` gives `#A ∣ [U:V]`.
+- **Merge audit of `35c6240`.**
+  - `git show --remerge-diff` restricted to non-ledger paths shows only the `SUMMARY.md` header
+    and the baseline. There is no Lean or blueprint edit in the merge.
+  - `TechDebt.md` line sets on the committed blob (parents `cb0a75a` and `72f89c5`, base
+    `62e6246`; §V.3): Parts I–IV (21983 lines) are identical in both parents and the merge.
+  - (a) 88 branch lines are absent. 36 are branch-added: the §V.1 header (14), rows (2) and track
+    paragraph (6), 2 re-wrapped by joins, and the branch's `\uses`-gaps header and pre-existing
+    bullet (12, the one-copy rule). The other 52 are base lines that `poitou-tate` had retired or
+    rewritten. Every such line is also absent from `poitou-tate`, none present there.
+  - 43 `poitou-tate` lines are absent. 28 are `poitou-tate`-added: the header (10), rows (2), track
+    paragraph (10), 4 re-wrapped by joins, and the 2 lines of the retired pt-30 pre-existing pair.
+    The other 15 are base lines the branch had retired: the old `tateProfiniteZeroIso` watch, the
+    `DegreeZero` imports item, one pt-31 edges line and the old §V.4 note.
+  - (b) 38 lines are in neither parent: the re-sync and the joins.
+  - (c) 60 distinct lines exceed both parents' counts (96 lines of excess), all boilerplate of the
+    two sides' §V.5 entries.
+  - §V.5 entry by entry: 14 entries, each byte-identical to a parent copy (5 in both, 7
+    `poitou-tate`'s, 2 the branch's), in ledger-commit order, none missing. The §V.3 lessons are in
+    ledger-commit order too, none missing.
+  - The worker's totals (88/43, 38, 60, 14) reproduce exactly. It audited the committed blob, as
+    the lesson asks; its split of (a) into kinds differs from mine, its totals do not.
+- **No copying.** `c5baebc` calls pt-23's track lemmas, and the merge adds no pt-30 code. Nothing
+  comes from kbuzzard/ClassFieldTheory, Lubin–Tate or the Pontryagin reference.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: PASS.** The seven signatures are unchanged since the first review
+  established them: `tateProfiniteZeroIso` lands in the ordinary `A^{G_K}`, and the API states the
+  canonical inverse and naturality. The node's statement and `\uses{def:brauer-group}` are
+  unchanged. Its proof edge now names the node that holds the lemmas the proof calls. The headline
+  statements have not drifted.
+- **Profinite stack: PASS.** `tateProfinite`, `normFiltration` and `invLim` over `Rep ℤ G_K`,
+  unchanged.
+- **Copying: PASS**, none.
+- **Proofs genuine: PASS.** All axiom-clean. The new body's two imported lemmas carry exactly the
+  hypotheses it supplies: `hG` from `exists_openNormalSubgroup_dvd_index K`, and `0 < #A` from
+  `[Finite A]`. Both are proved track code.
+- **Quality: PASS.** One copy of the index argument, a smaller import list, rows and lint clean.
+- **Debt ledger: PASS.** This entry, §V.1 re-synced, and §V.2–§V.4 refreshed where the merge
+  left prose stale (the worker listed five places; all five are done):
+  - the index-duplication watch is resolved;
+  - the `DegreeZero` imports item is re-measured;
+  - the seam paragraph is re-measured;
+  - the frontier-ownership sweep count is updated;
+  - the deep-walk lesson's recipe pointer is fixed.
+
+  §V.3 gains two lessons and two follow-ups. `annotations.json` needs no change.
+
+**Approved.**
+
+Recorded, not sent back:
+1. The node's proof edge runs to `thm:tate-negative-degrees-vanish` only because the index lemmas
+   live in pt-23's module. A home below both modules is the cleaner end state, for the next task
+   that edits `NegativeDegrees.lean` (§V.2).
+2. The worker's import-oracle error counts are one higher per run than this review's, with the
+   same verdicts (§V.2).
+3. The lake config race (§V.3) has its cause outside every worktree: the global `insteadOf` rule.
+   Fixing it is the operator's call.
+
+**Debt added:** scanned none; unscanned none.
+
+**Removed (unscanned):** one cross-branch duplicate, the inline index argument of
+`exists_normFiltration_eq_bot` (§V.2 watch).
+
+**Net delta vs `poitou-tate` (`72f89c5`):**
+- strict 0 → 0, soft 8 → 8;
+- term-level seams on our defs 0 → 0, resident crossings 4 → 4;
+- blueprint `\uses` gaps 4 → 3: `72f89c5` still carries pt-01's
+  `thm:tate-profinite-zero-invariants → def:brauer-group`, which this branch closed at revision 1.
+  The deep walk goes from 14 (4 real) to 13 (3 real); the default walk stays at 8 (1 real).
+
+**Frontier:** 4 → 3 against `poitou-tate` (`72f89c5`), since `tateProfiniteZeroIso` is closed.
+The three left, with owners:
+- `isZero_tateProfinite_of_three_le_of_prime` (pt-24, revision 1 at `2b2ac2d`, which closes it on
+  its branch);
+- `finite_tateProfinite_two` (pt-22, revision 2 at `309fa08`, which closes it on its branch);
+- `invG_eq_brauerAddEquiv` (pt-31).
+
+**`annotations.json`:** unchanged (8 sites, 6 keys). `SUMMARY.md` is byte-identical after the gate's
+regeneration and after this review's.
+
+*Merge forecast* (`git merge-tree --write-tree` on a scratch commit of this ledger, no ref moved;
+`poitou-tate` re-read at `72f89c5`). This branch lands as a fast-forward. Then the two in-flight
+siblings, both of which have merged `72f89c5`, meet it:
+- pt-22 revision 2 (`309fa08`, worktree_000009): only `SUMMARY.md` conflicts, in 2 hunks (each
+  side deletes a different frontier row). Its header auto-merges *wrongly* to "3 sorries across 3
+  files", since both sides move it 4 → 3, and `.sorry-baseline` auto-merges at 3. The merged census
+  is 2 (`CohomologicalDimension`, `Pairing`), so regenerate and set the baseline to 2.
+  `content.tex` and `DegreeZero.lean` auto-merge, and `TechDebt.md` is untouched on that branch.
+- pt-24 revision 1 (`2b2ac2d`, worktree_000008): `TechDebt.md` conflicts in 6 hunks, the same count
+  as against `c51c691`, so this ledger commit adds none. `content.tex` conflicts in 1 hunk, the
+  intro sentence. Resolve it with pt-24's text ("Theorem~\ref{thm:cd-two} ($\mathrm{cd}(\GK)\le2$)
+  and all its inputs …"), with pt-30's "the Stage 3 degree-$0$ pin
+  Theorem~\ref{thm:tate-profinite-zero-invariants} (…)," kept right after the Cartier dual.
+  `SUMMARY.md` conflicts in 2 hunks. The merged census is 2 (`Finiteness`, `Pairing`); set the
+  baseline to 2.
+- With all three merged the census is 1, `invG_eq_brauerAddEquiv` (pt-31). Whoever lands later
+  keeps both sides' §V.2–§V.4 items, orders §V.5 by ledger-commit time, re-syncs §V.1 from the
+  regenerated `SUMMARY.md`, and runs the two §V.3 audits on the committed blob.
