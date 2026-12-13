@@ -22000,23 +22000,23 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Synced 2026-12-13 by the pt-22 worker at its revision 3 merge of `poitou-tate` at `b196407`
-(pt-30 revision 2 landed, with its ledger commit) into the branch at `8515f1e` (the revision 2
-review's ledger commit `5dd9f7b`, then the revision's Lean and blueprint commit), following the
-revision 2 review's resolution recipe (§V.5); the reviewer re-checks it at the next review. The
-merge base is `72f89c5`. This replaces two syncs recorded in their §V.5 entries: the pt-22
-revision 2 review's (of `309fa08`: census 3 in 3 files, soft 8, 34 modules, with the merged values
-in brackets) and the pt-30 revision 2 review's (of `c51c691`: census 3 in 3 files, soft 8, 34
-modules). Each side had moved the census 4 → 3 by closing a different hole, so `SUMMARY.md`
-conflicted in 2 hunks (each side deleted a different frontier row, under the same header "3
-sorries across 3 files"). `python3 dashboard/generate.py` on the merged tree regenerated it, and
-the gate's own run then left it byte-identical: census 2 in 2 files, strict 0, soft 8 in 4 files,
-34 modules scanned. `.sorry-baseline` auto-merged at 3 and is set to 2. The
+*Synced 2026-12-13 by the reviewer at the pt-22-finite-cohomology revision 3 review, of `19af7d3`:
+the revision's Lean and blueprint commit `8515f1e`, the worker's merge `8cd2419` of `poitou-tate`
+at `b196407` (pt-30 revision 2 landed, with its ledger commit) and the task notes. `poitou-tate` =
+`origin/poitou-tate` = `b196407` is an ancestor of the head, so the merge back is a fast-forward.
+This confirms the worker's re-sync at the merge (its wording and the merge facts are in this
+review's §V.5 entry), which replaced two syncs recorded in their §V.5 entries: the pt-22 revision 2
+review's (of `309fa08`: census 3 in 3 files, soft 8, 34 modules, with the merged values in
+brackets) and the pt-30 revision 2 review's (of `c51c691`: census 3 in 3 files, soft 8, 34
+modules). The gate's own `python3 dashboard/generate.py` run on `19af7d3`, and the reviewer's
+re-run after it, left the committed `SUMMARY.md` byte-identical: census 2 in 2 files, strict 0,
+soft 8 in 4 files, 34 modules scanned. The baseline is 2. The
 `TateDuality.CohomologicalDimension` hole is pt-23's residual
 `LocalField.isZero_tateProfinite_of_three_le_of_prime` (node `thm:cd-two-prime`; owner
 pt-24-cd-two-prime), and the `TateDuality.Pairing` hole is `LocalField.invG_eq_brauerAddEquiv`
 (node `def:local-tate-pairing`; owner pt-31). Every row below was re-checked against `SUMMARY.md`.
-The term-level seam row and the `\uses` row are measured (§V.2), not generated.*
+The term-level seam row and the `\uses` row are reviewer-measured at `19af7d3` (§V.2), not
+generated.*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
@@ -22030,8 +22030,8 @@ The term-level seam row and the `\uses` row are measured (§V.2), not generated.
 | seam | 0 | 0 | — (`43e7519`: 1, `Cyclotomic.H2Cyclotomic`, retired by pt-11 revision 1) | — (its key deleted with it) |
 | **total (strict)** | **0** | **0** | — | |
 | change / convert *(soft)* | 8 | 4 | InvariantMap.Order 4 · Cyclotomic.H2Cyclotomic 2 · Foundations.Layers 1 · Unramified.Basic 1 (Cyclotomic.RootsOfUnityRep's last 2 retired by pt-21 revision 1) | all 8 sites under 6 keys (the 2 track sites under 1 key) |
-| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
-| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`) | n/a |
+| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant, and at revision 3 (`19af7d3`, reviewer re-sweep) the module's 29 constants plus the 4 declarations it moved out or rewrote row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
+| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`), and at `19af7d3` (reviewer re-run, `lean` run directly: 173 nodes, 167 with `\lean{}`, 561 names, 1190 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed) | n/a |
 
 Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 2, strict 0, soft 2, own-module
 linter notices 2 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees`,
@@ -22041,7 +22041,8 @@ revision 2) add none). The gate's total of 4 adds the 2 pre-existing `Foundation
 notices equal the census (`CohomologicalDimension`, `Pairing`), so the cross-check §V.3 recommends
 for the gate (hidden `sorry` through a `local notation` in a `variable` command) holds on the merged
 tree. The axiom sweep counts 4 `sorryAx` users (1190 project declarations; the pt-22 worker's
-gate run on the merged tree, and an own `collectAxioms` scan that names the four): the 2 holes,
+gate run on the merged tree, the reviewer's gate run on `19af7d3`, and the reviewer's own
+`collectAxioms` scan over the project modules' `constNames`, which names the four): the 2 holes,
 `isZero_tateProfinite_of_three_le`, which is proved from pt-24's residual hole, and
 `finite_tateProfinite_of_finite`, whose only path to `sorryAx` is that lemma (§V.2). Before the
 merge each side counted 5: its 3 holes and the same two (`poitou-tate`: 1174 project
@@ -22083,7 +22084,11 @@ its revision 2 (`c5baebc`: the 5-line body of `exists_normFiltration_eq_bot` and
 Nor does pt-22 revision 2 add any: `TateDuality/Finiteness.lean` gains no marker (grep of
 the added lines and the generator, at `309fa08`), and the reviewer's site↔key audit (the
 generator's regexes and `nearest_decl`) reads 8 sites under 6 keys, none unannotated, no orphan
-key.
+key. Nor does pt-22 revision 3 (`8515f1e`, merge `8cd2419`): its edits to `Finiteness`,
+`CohomologicalDimension` and `RootsOfUnityRep` add no marker of any class (reviewer grep of the
+lines `git diff origin/poitou-tate...19af7d3` adds to the three modules, and the generator, whose
+re-run left `SUMMARY.md` byte-identical); the site↔key audit reads the same 8 sites under 6 keys,
+none unannotated, no orphan key (reviewer, at `19af7d3`).
 
 **Soft** (all seed `43e7519`; annotated `removable:true`; rows re-taken at `bd8afc3`, unchanged;
 pt-01, pt-23 (both rounds), pt-21 (both rounds) and pt-30 (all three rounds) touch none of these
@@ -22183,6 +22188,21 @@ Mathlib/core definitions only, identically plain and wrapped:
 
 The module's older rows are unchanged: `natCard_addMonoidHom_le` FAIL `[Function.Injective]`, the
 `omega` auxiliary on `Lean.Omega.*` only, every other one OK.
+
+pt-22 revision 3 adds none either. Reviewer re-sweep at `19af7d3` (the revision 2 review's driver,
+importing the root module and run with `lean` directly, §V.3): every constant of
+`TateDuality.Finiteness`, now 29 (the revision deletes `nsmul_tateProfinite_eq_zero` and moves
+three declarations out), plus the 4 declarations it moved out or rewrote
+(`ContinuousCohomology.isDiscrete_of_surjective` and `isDiscrete_quotient` in
+`CohomologicalDimension`, `SeparableClosure.nsmul_rootsOfUnityRep_eq_zero` and
+`finite_rootsOfUnityRep` in `RootsOfUnityRep`). It gives 62 rows over 33 constants, 30 of them
+FAIL, and every FAIL row has `OURS=[]`: no lcft or CFT constant, plain or wrapped. This
+reproduces the worker's rows. Against the revision 2 rows the only differences are the two that
+left with the deleted lemma (`[Representation.IntertwiningMap.id]`) and the two of the rewritten
+`isDiscrete_quotient`, FAIL `[Rep.mkQ]` (Mathlib; `Submodule.mkQ_surjective W` passed where
+surjectivity of `(Rep.mkQ A W le_comap).hom` is expected), plain and wrapped. The worker measured
+pt-23's tactic proof of it, as a scratch copy, at 18 Mathlib constants (not re-measured here), so
+the one-liner shrinks a Mathlib-only row. The moved declarations row exactly as at `309fa08`.
 
 The crossings below are recorded as *resident*: each sits in a definition's own API lemma or limit
 datum, which is where the relocation bar (Part II, *Removal vs relocation*) puts a definition's
@@ -22347,7 +22367,8 @@ deleted, its three sites call `TateCohomology.finite_groupCohomology _ 1`, and t
 node's `\lean{}` (reviewer-checked at `6cdecef`: the constant is gone, and each of the walk's 539
 `\lean{}` names is a constant).
 
-**Unscanned: a re-derived upstream lemma, again** (pt-22 revision 2; **sent back**).
+**Unscanned: a re-derived upstream lemma, again** (pt-22 revision 2; sent back at the revision 2
+review, **resolved at revision 3**, `8515f1e`).
 `ContinuousCohomology.nsmul_tateProfinite_eq_zero` (`TateDuality.Finiteness`, listed in
 `thm:hom-mu-two-finite`): `n` kills every `Ĥⁱ(G, A)` when it kills `A`. CFT_clean has it, more
 generally: `TateCohomology.tateProfinite_nsmul_eq_zero_of_killedBy (M : Rep k G) (hkill : ∀ x :
@@ -22359,28 +22380,54 @@ one call site (L784) reading `TateCohomology.tateProfinite_nsmul_eq_zero_of_kill
 (nsmul_homRep_rootsOfUnityRep_eq_zero K F n)`, the module compiles, `finite_tateProfinite_two`
 stays axiom-clean, and the name is gone. The fix also drops it from the node's `\lean{}`. This is
 the class the first review sent back (`finite_H1`, above), and the §V.3 lesson written then covers
-it (sharpened there).
+it (sharpened there). Done as measured: the lemma is deleted, its one call site in
+`finite_tateProfinite_two_homRep_rootsOfUnityRep` calls
+`TateCohomology.tateProfinite_nsmul_eq_zero_of_killedBy _ (nsmul_homRep_rootsOfUnityRep_eq_zero K F
+n)`, and the node's proof names the CFT_clean lemma. Reviewer-checked at `19af7d3`: the name is
+absent from the environment (`env.contains` probe, with the other retired names of this task),
+every one of the walk's 561 `\lean{}` names is a constant, and the consumer and
+`finite_tateProfinite_two` are `[propext, Classical.choice, Quot.sound]`.
 
-**Unscanned: code copied from CFT_clean (pt-23).** Both are proved, axiom-clean, honest about
-their source, and duplicate upstream text; retire them when the upstream form is importable.
-- `ContinuousCohomology.isDiscrete_quotient` (`TateDuality.CohomologicalDimension`): CFT_clean's
+**Unscanned: code copied from CFT_clean (pt-23; pt-22).** Both copies left (since pt-22 revision 3:
+`isDiscrete_of_surjective` and `isDiscrete_subrepresentation`) are proved, axiom-clean, honest
+about their source, and duplicate upstream text; retire them when the upstream form is importable.
+- `ContinuousCohomology.isDiscrete_quotient` (`TateDuality.CohomologicalDimension`): was CFT_clean's
   `TateCohomology.isDiscrete_repQuotient` verbatim (`…Duality/HomRepPPartIsoDisc.lean` L125, with
-  `A.V` read as `A`); its docstring says so. Why not imported: `HomRepPPartIsoDisc` has no `.olean`
-  in the shared package tree (`.lake/packages` is the clone's, shared by every worktree), so
-  importing it would build CFT_clean modules outside this worktree (verified: no shared-tree file
-  newer than 2026-12-11; the module's `.olean` is absent). Retire: import it once its `.olean` is in
-  the shared tree, or upstream the general lemma beside `ContinuousCohomology.IsDiscrete`.
+  `A.V` read as `A`). **No longer a copy since pt-22 revision 3** (`8515f1e`): it is the one-liner
+  `isDiscrete_of_surjective (Rep.mkQ A W le_comap) W.mkQ_surjective hA`, its signature unchanged
+  (`#check @`, reviewer at `19af7d3`; pt-24's four call sites at `ed6b297` need no edit), and its
+  docstring credits the *statement* to CFT_clean. The copied argument now lives once, in the
+  general lemma below, and the build obstacle recorded here applies to it. Why not imported:
+  `HomRepPPartIsoDisc` has no `.olean` in the shared package tree (`.lake/packages` is the clone's,
+  shared by every worktree), so importing it would build CFT_clean modules outside this worktree
+  (verified: no shared-tree file newer than 2026-12-11; the module's `.olean` is absent). Retire:
+  import it once its `.olean` is in the shared tree, or upstream the general lemma beside
+  `ContinuousCohomology.IsDiscrete`.
 - `ContinuousCohomology.isDiscrete_subrepresentation` (same module): the proof of CFT_clean's
   `TateCohomology.isDiscrete_primeToPTorsionSubrep` (`…Duality/PrimeToPTorsion.lean` L317),
   generalised from `primeToPTorsionSubrep` to any `Rep.subrepresentation`. Since pt-23 revision 1
   (`ca792d6`) its docstring names that source, as the quotient's does (the cited name resolves
   against the root import; reviewer-checked at `eca15fe`). It is the general form CFT_clean lacks:
   an upstream candidate, together with the quotient lemma.
-- `ContinuousCohomology.isDiscrete_of_surjective` (`TateDuality.Finiteness`, pt-22 revision 2):
-  CFT_clean's `isDiscrete_repQuotient` argument line for line (the open stabiliser of a preimage,
-  translated by `Homeomorph.mulLeft`), generalised from quotient maps to surjective morphisms. Its
-  docstring names pt-23's `isDiscrete_quotient` as the special case but not the CFT_clean source:
-  **sent back**, one clause, as pt-23's two copies have.
+- `ContinuousCohomology.isDiscrete_of_surjective` (`TateDuality.CohomologicalDimension` since
+  pt-22 revision 3; written in `TateDuality.Finiteness` at revision 2): CFT_clean's
+  `isDiscrete_repQuotient` argument line for line (the open stabiliser of a preimage, translated by
+  `Homeomorph.mulLeft`), generalised from quotient maps to surjective morphisms. At revision 2 its
+  docstring named pt-23's `isDiscrete_quotient` as the special case but not the CFT_clean source:
+  sent back, one clause, as pt-23's two copies have. **Resolved at revision 3** (`8515f1e`), with
+  the move below taken in the same round: the docstring says it is "the argument of CFT_clean's
+  `TateCohomology.isDiscrete_repQuotient`, whose module is not among the dependencies built for
+  this project, generalised from quotient maps to surjective morphisms". The cited name is the one
+  docstring name of the three touched modules that resolves as no constant, on purpose (reviewer
+  probe at `19af7d3`: 59 of 60 resolve, plus the control).
+  - *Taken at revision 3* (`8515f1e`, reviewer-checked at `19af7d3`): the general lemma sits beside
+    `isDiscrete_quotient` in `CohomologicalDimension.lean`, under the same `[IsTopologicalGroup G]`
+    section variables, anchored in `thm:tate-profinite-devissage` (`-- blueprint:` and `\lean{}`);
+    the node's proof says "submodules and images of discrete modules are discrete";
+    `thm:hom-mu-two-finite` and `thm:tate-profinite-two-finite` gain the proof edge, both `direct`
+    in the walk. `git merge-tree` against pt-24's head `ed6b297` merges
+    `CohomologicalDimension.lean` cleanly (the worker's measurement before and after the move: the
+    same conflict set; reviewer re-run: the same). The recipe below, kept for the record, is done.
   - Once it lands, `isDiscrete_quotient` is the one-liner `isDiscrete_of_surjective (Rep.mkQ A W
     le_comap) W.mkQ_surjective hA` (reviewer scratch at `309fa08`, `1 = 2` control: compiles). The
     branch then carries the argument twice.
@@ -22486,6 +22533,15 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   owner for its residual* asks. Whoever merges second of pt-22 and pt-24 adds `\leanok` to the
   statement of `thm:finite-cohomology-finite` (after re-checking `#print axioms`) and drops the
   intro clause "whose statement waits on Theorem~\ref{thm:cd-two} alone".
+  *At the revision 3 review* (`19af7d3`, approved): the same 4 users on the reviewer's gate run
+  (1190 declarations) and `collectAxioms` scan (1195 constants, realised ones included), and
+  `finite_tateProfinite_two` is not among them. So
+  pt-22 lands first, and the hand-off is **pt-24's**, at its next merge of `poitou-tate`. Its intro
+  rewrite at `ed6b297` still says "One theorem carries `\leanok` on its proof only: … whose
+  statement waits on the open degree-2 piece"; once both have landed no theorem carries `\leanok`
+  on its proof only, `thm:finite-cohomology-finite` takes `\leanok` on its statement, and the
+  `Finiteness.lean` exception keeps pt-22's two inputs and three degree pieces (§V.5, this review's
+  forecast).
 - Cross-branch duplication (pt-22 × pt-23), **resolved at pt-22 revision 1** (`3f2f56b`, after the
   merge `c69d482`). Both branches proved `Ĥⁱ(G_K, A) = 0` for `i < 0` and `A` finite discrete;
   pt-23's copy (`TateDuality.NegativeDegrees`, node `thm:tate-negative-degrees-vanish`) landed
@@ -22584,6 +22640,21 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   as the universal norms; the new lemma needs neither topology nor level-compactness, only one
   vanishing norm group. Its injectivity half reuses the 4-line idiom of CFT_clean's `_ker` proof
   (our dependency; not a declaration copy).
+  - *Same watch, pt-22 (recorded at the revision 3 review; not debt).* pt-22's general lemmas are
+    named in upstream namespaces too, as Mathlib convention asks: in Mathlib's,
+    `PontryaginDual.finite_of_finite`, `PontryaginDual.finite_nsmul_eq_zero` and
+    `CategoryTheory.ShortComplex.Exact.finite_X₂_of_finite_range` (beside the older
+    `…Exact.natCard_X₂_le`, `ModuleCat.finite_limit_of_forall_natCard_le` and
+    `ModuleCat.finite_colimit_of_forall_natCard_le`); in CFT_clean's,
+    `ContinuousCohomology.finite_quotient_nsmul_tateProfinite_zero`,
+    `ContinuousCohomology.isDiscrete_of_surjective` and
+    `TateCohomology.homRepApply_curry_braiding_uncurry`; and
+    `natCast_natCard_ne_zero_of_nsmul_eq_zero` in the root namespace. None has a twin at the pins
+    (reviewer grep by conclusion at `19af7d3`: Mathlib's `Finite (PontryaginDual A)` instance needs
+    `A` discrete and compact, `ShortComplex.Exact.ab_finite` needs `X₃` finite, and CFT_clean has
+    no `homRepApply` lemma for `curry`). Upstream candidates, each; a bump that adds one of these
+    names breaks `Finiteness` or `CohomologicalDimension` with a duplicate declaration, so check
+    on Mathlib and CFT_clean bumps.
 - Watch, imports not needed to compile (import-deletion oracle at `c60b0b3`, scratch copies with a
   `1 = 2` control; "deletable" = only the control errs). Not debt markers; recorded so the proof
   tasks re-run the oracle.
@@ -22644,7 +22715,12 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     the build cost is unchanged. One is avoidable: CFT_clean's `TateCohomology.isDiscrete_homRep`
     (in `TopologicalPairing`, imported anyway, and stated in the `homRep` spelling the statements
     use) replaces `isDiscrete_ihom` at its four sites, and the `DualFreeBiproductIso` line goes
-    (reviewer scratch: compiles). Recommended at the revision 2 review, not required.
+    (reviewer scratch: compiles). Recommended at the revision 2 review, not required. *Taken at
+    revision 3* (`8515f1e`): `TateCohomology.isDiscrete_homRep F _ hF h` at the four sites, and the
+    `DualFreeBiproductIso` import is gone (nothing else in the module came from it), so seven of
+    revision 2's eight imports remain, twelve in all (reviewer read of `19af7d3`; the build is
+    green). The two moved μ_n lemmas need no new import in `Cyclotomic.RootsOfUnityRep`, and the
+    moved discreteness lemma none in `CohomologicalDimension`.
 - Watch, Mathlib-bump fragility (pt-20): `SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero`
   rewrites with the equation lemmas of Mathlib's `Rep.ofAlgebraAutOnUnits` (a `@[simp] def`) and
   `Rep.ofMulDistribMulAction` (a plain `def`), so it depends on their bodies. If a bump changes
@@ -22666,7 +22742,12 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   1145 + 13 = 1158 at `6cdecef` over `poitou-tate` = `b369806` (11 new declarations + 1 `omega`
   auxiliary + this lemma; the module's 16 constants include the 2 of its `G_K` notation). At
   `309fa08` the module has 33 constants: revision 2 adds 15 declarations and the 2 constants of a
-  second `G_K` notation, in `SeparableClosure`, so the sweep reads 1159 + 17 = 1176.
+  second `G_K` notation, in `SeparableClosure`, so the sweep reads 1159 + 17 = 1176. At `19af7d3`
+  the module has 29 constants (16 + 11 declarations + the 2 notation constants): revision 3
+  deletes one declaration and moves three into `CohomologicalDimension` and `RootsOfUnityRep`, so
+  the branch adds 14 declarations in all, and the sweep reads 1174 + 16 = 1190 over `b196407`
+  (reviewer gate run; the reviewer's `collectAxioms` scan, which walks every project constant,
+  realised ones included, reads 1195).
 - Watch, blueprint prose (pt-20): the node `thm:cyclotomic-character-roots-of-unity-rep` no longer
   calls `χ` "a continuous homomorphism". It says `χ` is continuous (it factors through
   `Gal(K(μ_n)/K)`) but that continuity is not formalised. This is a fix for honesty: Mathlib's
@@ -22684,6 +22765,10 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   the proof uses pt-23's lemmas and the residual's sketch pt-11's `h2CohMuIso` (both landed, so
   harmless now), and it no longer needs pt-30; its summary still says the layer colimit
   "stabilises", which the degree-1 proof shows is not a formal fact.
+  *Update at the pt-22 revision 3 review* (`19af7d3`, approved): once pt-22 lands, its node's proof
+  is complete, but the statement of `thm:finite-cohomology-finite` still waits on pt-24 (the case
+  `i ≥ 3`), so through these edges pt-31 now waits on pt-24. The degree-2 proof no longer uses
+  `h2CohMuIso` (its old sketch did), and `depends_on` is still pt-01 alone.
 - Resolved at pt-21 revision 1 (`70598b7`): the unused binder `[Finite A]` of
   `LocalField.cartierDual_eq_hom_rootsOfUnity` is dropped (the first review's item 3).
   - Elaborated signature, by `#check @` at `f69fa28` (reviewer): `(K : Type) [Field K] (A :
@@ -22737,6 +22822,15 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `finite_rootsOfUnityRep` are basic API of `rootsOfUnityRep`. Their home is
   `Cyclotomic/RootsOfUnityRep.lean`, beside `nsmul_rootsOfUnityRepIncl_hom_apply`, anchored in
   `def:roots-of-unity-rep`, not a consumer module.
+  *At pt-22 revision 3* (`8515f1e`, reviewer-checked at `19af7d3`): the placement half is done.
+  Both lemmas sit beside `nsmul_rootsOfUnityRepIncl_hom_apply`, are listed in the `\lean{}` of
+  `def:roots-of-unity-rep` (whose prose gains the sentence) and in the module's main statements,
+  and carry no `-- blueprint:` comment, as no declaration of that module does. Statements and
+  rows are unchanged. The `toMul` half is still open and now falls to **pt-24**, which lands second:
+  state `natCard_nsmul_eq_zero_unitsRep`'s map, or `finite_rootsOfUnityRep`, through the other
+  (`finite_rootsOfUnityRep` is `Finite.of_injective` along that map, so the cheaper direction is
+  probably to derive it from pt-24's equivalence once both are on the branch). No name clash at
+  `ed6b297` (grep of the 14 names).
 - Frontier ownership (pt-23), **resolved at revision 1.** The `TateDuality.CohomologicalDimension`
   hole moved, census 6 → 6, from `isZero_tateProfinite_of_three_le` (node `thm:cd-two`, now proved
   from the residual) into `isZero_tateProfinite_of_three_le_of_prime` (node `thm:cd-two-prime`, the
@@ -23079,6 +23173,14 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `grep -rn "nsmul_eq_zero\|n • ξ = 0" .lake/packages/cft/CFT | grep tateProfinite` lists it
   first. Also read the rest of any CFT_clean module you take a lemma from: corollaries of a
   definition sit right below it.
+  *Applied at revision 3* (`8515f1e`): before writing or moving any helper the worker grepped
+  CFT_clean by conclusion. The moved μ_n lemmas have no twin there; the general discreteness
+  lemma's twin (`isDiscrete_repQuotient`) is in an unbuilt module, so it stays, credited. The
+  reviewer's grep by conclusion at `19af7d3` over the remaining helpers (`Finite (homRep …)`,
+  `n • … = 0` on `homRep`, `Finite (… ⧸ nsmulAddMonoidHom …)` on `tateProfinite`, `Finite` of a
+  `PontryaginDual`, `curry` lemmas for `homRepApply`, `natCast (Nat.card …) ≠ 0`) found none:
+  CFT_clean's nearest is `hApp_nsmul` in `HomRepPrimeToPTorsion`, stated for its own `hApp`
+  spelling, not `homRepApply`.
 - **Finiteness of a profinite Tate group: bound the layers uniformly, then pigeonhole (pt-22;
   worker-found, reusable).** `ModuleCat.finite_limit_of_forall_natCard_le` (cofiltered limits:
   degrees `≤ 0`) and `ModuleCat.finite_colimit_of_forall_natCard_le` (filtered colimits, bound
@@ -23209,6 +23311,14 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     identical to `poitou-tate`'s, in ledger-commit order. A line-set audit treats the file as a bag
     of lines, so it cannot see a line moved between entries, a reordering, or a dropped line that
     also occurs elsewhere (the boilerplate of (c)). This check can.
+  - Compare §V.5 entries with trailing newlines stripped (pt-22 revision 3 review). An entry that
+    was the last of one side's file gains the blank separator line before the next entry in the
+    merge, so a raw byte comparison flags it and reports that side's copy missing. At `8cd2419`
+    (pt-22 merging `b196407`) the pt-30 revision 2 entry differs from `b196407`'s copy by exactly
+    that one blank line; with it stripped, all 16 entries match a parent copy, none is missing, and
+    the order is ledger-commit order (`b196407` at 03:20 before `5dd9f7b` at 03:53). The line-set
+    numbers on the committed blob were the worker's: (a) 49 lines from the branch side and 52 from
+    `poitou-tate`'s, (b) 41, (c) 50.
 - **Close a split node only with an owner for its residual, and check the hand-off (pt-23
   revision 1).** What the worker did: it set `status: complete`, as the revision protocol requires.
   In the same revision it filed `tasks/pt-24-cd-two-prime.yaml`, carrying the obstruction, the
@@ -23391,6 +23501,13 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   from that hunk, it auto-merges, and the merged paragraph reads correctly. When a sibling's head
   is visible, run `git merge-tree --write-tree --name-only <sibling> HEAD` on each candidate
   placement before committing. A conflict avoided costs nothing at either merge.
+  *The same measurement licenses a recommended move* (pt-22 revision 3; worker-measured,
+  reviewer-reproduced). The revision 2 review recommended two moves "only if they don't collide
+  with pt-24". The worker ran `git merge-tree` against pt-24's head `ed6b297` before and after
+  them: the conflict set was the same (no Lean file conflicts; `CohomologicalDimension.lean`, which
+  both edit, merges cleanly), so it took both in the same round instead of leaving them to
+  whichever branch lands second. A move that measures conflict-free belongs to the round that
+  can see it.
 - **An embedding needs only the injective half of a duality; check which half a route uses before
   costing its "missing pieces" (pt-22 revision 2; worker-found, reviewer-checked).** §V.4 costed
   route (b) to `finite_tateProfinite_two` at two missing pieces: double duality for finite `A`
@@ -23409,8 +23526,11 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     continuous character is a character. So the proof never needs to know which topology
     `tateNakayamaDuality` puts on `Ĥ⁰` (`aSideTopology`).
 
-  The whole route is 15 declarations, about 400 lines with docstrings. Next time a residual's note
-  lists "missing pieces", ask which direction of each the argument actually uses.
+  The whole route is 15 declarations, about 400 lines with docstrings (14 since revision 3, which
+  deleted the re-derived `nsmul_tateProfinite_eq_zero`: 11 in `Finiteness`, the general
+  discreteness lemma in `CohomologicalDimension`, the two μ_n facts in `RootsOfUnityRep`). Next
+  time a residual's note lists "missing pieces", ask which direction of each the argument actually
+  uses.
 
 ## V.4 Where the difficulty lies
 
@@ -23584,7 +23704,12 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
 - *`isDiscrete_quotient` duplicated from CFT_clean (pt-23):* no mathematical obstruction. The
   obstacle is the build: `HomRepPPartIsoDisc` has no `.olean` in the shared package tree, and a
   worker may not build CFT_clean modules there (§V.2). It retires with no proof change once
-  importing it costs nothing.
+  importing it costs nothing. *Since pt-22 revision 3* the copied argument lives in
+  `isDiscrete_of_surjective` (the generalisation to surjective morphisms, credited), and
+  `isDiscrete_quotient` is a one-liner over it. The obstacle is unchanged (reviewer check at
+  `19af7d3`: the source is in `.lake/packages/cft`, its `.olean` is not). When it lifts,
+  `isDiscrete_quotient` can become CFT_clean's lemma, and `isDiscrete_of_surjective` stays as the
+  general form CFT_clean lacks: an upstream candidate beside `isDiscrete_subrepresentation`.
 
 ## V.5 Log
 
@@ -26215,3 +26340,196 @@ ref moved):
   adds no conflict file. In the intro hunk, once both have landed, `thm:finite-cohomology-finite`
   takes `\leanok` on its statement and the "waits on Theorem~\ref{thm:cd-two} alone" clause goes
   (§V.2, frontier ownership).
+
+### 2026-12-13 — task pt-22-finite-cohomology, revision 3 (review of `19af7d3`; verdict approve)
+
+**Scope.** The revision asked for by the revision 2 review (`309fa08`; its ledger commit `5dd9f7b`
+is kept). `origin/poitou-tate` = the local `poitou-tate` = `b196407` (pt-30 revision 2 landed), an
+ancestor of the head, so the merge back is a fast-forward. Revision 2 never landed, so
+`git diff origin/poitou-tate...HEAD` carries its proof as well as revision 3, in eight files:
+`Finiteness.lean`, `CohomologicalDimension.lean`, `RootsOfUnityRep.lean`, `content.tex`,
+`SUMMARY.md`, the baseline (3 → 2), `TechDebt.md` (the revision 2 review's entry and the worker's
+merge resolution) and the task file. Worker commits since `5dd9f7b`:
+- `8515f1e`: review items 1, 2, 4, 5 and 6 (the re-derived lemma deleted, the CFT_clean credit,
+  `isDiscrete_homRep`, `{K}` implicit, both moves);
+- `8cd2419`: `git merge poitou-tate` (`b196407`), item 3, resolved by the review's recipe;
+- `19af7d3`: task notes; `status: complete`.
+
+**Gate** (reviewer re-run on `19af7d3`, in the background, started before any other probe):
+`LOCAL-CFT GATE PASS`.
+- 10741 jobs green (replayed).
+- Census 2 ≤ baseline 2. Dashboard fresh and agreeing: strict 0, soft 8 in 4 files, 34 modules;
+  `SUMMARY.md` byte-identical after the regeneration.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 1190 project decls scanned, 4 use sorryAx`.
+- Anchoring OK; naming OK.
+- 4 own-module notices: 2 `declaration uses 'sorry'` (`CohomologicalDimension`, `Pairing`) and the
+  2 pre-existing deprecations.
+- The worktree was clean afterwards.
+
+**Independent checks** (scratch in `/tmp/pt22r3-review`; nothing written to the worktree but this
+ledger). Every probe ran the toolchain's `lean` with the worktree's `LEAN_PATH`, so the gate was the
+only `lake` run (§V.3), and each oracle's control fired in the same run.
+- **Signatures and axioms** (`#check @`, `#print axioms`; `1 = 2` control) of the 14 new
+  declarations, the rewritten `isDiscrete_quotient`, `finite_tateProfinite_two`, the parent and the
+  headline statements.
+  - `finite_tateProfinite_two` and `finite_tateProfinite_of_finite` keep the pt-01 signatures;
+    `isDiscrete_quotient` keeps its own; `natCast_natCard_ne_zero_of_nsmul_eq_zero` now takes `{K}`.
+  - All 14, `isDiscrete_quotient` and `finite_tateProfinite_two` are `[propext, Classical.choice,
+    Quot.sound]`, and so are the imported `tateNakayamaDuality`,
+    `tateProfinite_nsmul_eq_zero_of_killedBy` and `isDiscrete_homRep`.
+    `finite_tateProfinite_of_finite` and `isZero_tateProfinite_of_three_le` list `sorryAx`.
+  - Absent from the environment: `nsmul_tateProfinite_eq_zero` (item 1),
+    `exists_rootsOfUnityRepIncl_hom_eq` (retired at `3832d38`), `groupCohomology.finite_H1` and
+    `normEndo_quotientToInvariants_eq_zero` (revision 1).
+- **Headline statements**, unchanged: `h2CohMuIso` (degree 2, into `↥(cyclicTarget n)`, with the
+  local-field binders; axiom-clean), `isZero_tateProfinite_of_three_le` (`{i : ℤ} (3 ≤ i)`),
+  `cartierDual_eq_hom_rootsOfUnity` (`IsIso (A.ihom.map (rootsOfUnityRepIncl K (Nat.card ↑A)))`),
+  `tateProfiniteZeroIso` (into `(Rep.invariantsFunctor ℤ G_K).obj A`), `localTatePairing` (into
+  `QModZ`, assembly only); also `invG_eq_brauerAddEquiv` and pt-24's residual.
+- **`sorryAx` users** (own `collectAxioms` scan over the project modules' `constNames`, 1195
+  constants): exactly `isZero_tateProfinite_of_three_le_of_prime`,
+  `isZero_tateProfinite_of_three_le`, `finite_tateProfinite_of_finite` and `invG_eq_brauerAddEquiv`.
+- **Statements against their nodes.** Each new declaration reads as its node's statement or as a
+  sentence of its node's proof:
+  - `exists_mono_homRep_rootsOfUnityRep` (`thm:finite-module-embeds-hom-mu`): a finitely generated
+    `ℤ`-free discrete `F` and a `Mono ι : A ⟶ homRep F (rootsOfUnityRep K (Nat.card A))` for `A`
+    finite discrete with `[NeZero (Nat.card A : K)]`, over any field (more general than the node);
+  - `finite_tateProfinite_two_homRep_rootsOfUnityRep` (`thm:hom-mu-two-finite`): `Finite
+    (tateProfinite (homRep F (rootsOfUnityRep K n)) 2)` for `F` finitely generated, `ℤ`-free and
+    discrete, `[NeZero (n : K)]` and the local-field binders;
+  - the helpers state the proof sentences: the middle term of an exact sequence is finite when
+    `X₁` and the image are (`finite_X₂_of_finite_range`); duals of finite groups, and `n`-torsion of
+    duals when `X/nX` is finite, are finite for any topology (the two `PontryaginDual` lemmas);
+    `Ĥ⁰(G, F)/n` is finite (`finite_quotient_nsmul_tateProfinite_zero`); `Hom(F, μ_n)` is finite
+    and killed by `n`; characters into `μ_n` separate points; the adjoint's formula (`rfl`); Cauchy
+    for `#Q` (`natCast_natCard_ne_zero_of_nsmul_eq_zero`); images of discrete modules are discrete
+    (`isDiscrete_of_surjective`, `thm:tate-profinite-devissage`); `μ_n` is killed by `n` and finite
+    for `n ≠ 0` (`def:roots-of-unity-rep`).
+- **Mathematics.** The revision 2 review read the route line by line; re-read here where revision 3
+  touches it and at every imported lemma. The deleted lemma's call site now passes
+  `nsmul_homRep_rootsOfUnityRep_eq_zero K F n`, exactly the `hkill` of CFT_clean's lemma. The moved
+  `isDiscrete_of_surjective` has an unchanged proof, and `isDiscrete_quotient` is its instance at
+  `Rep.mkQ`. `exists_mono_homRep_rootsOfUnityRep` uses only fields of CFT_clean's
+  `ProfiniteFreePresentation` (`sa`, `hX₃`, `hse`, `finF`, `freeF`, `hFd`). `tateNakayamaDuality`
+  holds for every `i : ℤ` and every finitely generated `ℤ`-free discrete module (its signature), so
+  its uses at `i = 1, 2` assume nothing. Nothing is assumed that the statements do not carry.
+- **Re-derivation probe** (by conclusion, the §V.3 recipe): none left (§V.3, *Look up CFT_clean…*).
+- **Seam oracle**: 62 rows over 33 constants, 30 FAIL, none with an lcft or CFT constant (§V.2).
+- **Lint**: `#lint` (14 linters) and `#lint only simpNF unusedArguments docBlame
+  unusedHavesSuffices checkType synTaut explicitVarsOfIff` in the three touched modules report no
+  error in `Finiteness`'s 25, `CohomologicalDimension`'s 11 or `RootsOfUnityRep`'s 18 declarations.
+  The scratch file's controls (a `synTaut` and an unused hypothesis) fired, and are the only
+  reports. Lines are at most 100 code points. Grep of the added lines finds no marker of any
+  tracked class and no bare `simp`: three `simp only … at`, each followed by `rw` or `exact`.
+- **Docstrings**: 60 distinct backticked dotted names in the three modules. 59 resolve against
+  `import LocalClassFieldTheory`; the 60th is `TateCohomology.isDiscrete_repQuotient`, cited on
+  purpose with its reason (control fired).
+- **Blueprint.**
+  - Each of the 14 names is in exactly one `\lean{}`.
+  - The repaired uses walk (`lean` run directly, `--deep`): 173 nodes, 167 with `\lean{}`, 561
+    names, every one a constant, 1190 project constants, acyclic, 0 undefined labels. The default
+    walk finds 8 pairs (1 real) and the deep walk 13 (3 real), all seed. `--decl`: every cross-node
+    use of `finite_tateProfinite_two`, `exists_mono_homRep_rootsOfUnityRep` and
+    `finite_tateProfinite_two_homRep_rootsOfUnityRep` is `direct`; `isDiscrete_of_surjective` has
+    none.
+  - `thm:tate-profinite-two-finite`, `thm:finite-module-embeds-hom-mu` and `thm:hom-mu-two-finite`
+    carry `\leanok` on statement and proof; `thm:finite-cohomology-finite` on its proof only, as the
+    intro says (its statement waits on `thm:cd-two`).
+  - PDF (`/tmp` copy, `latexmk -pdf print.tex`): 43 pages, 0 undefined references; only the old
+    `OMS/cmtt` font and hyperref token notices.
+- **The merge `8cd2419`.** `git show --remerge-diff`: outside the ledger the only hand resolutions
+  are `SUMMARY.md` (regenerated) and the baseline (2); Lean and `content.tex` auto-merged. The two
+  §V.3 audits on the committed blob: (a) 49 and 52 lines, all superseded §V.1 text or the other
+  side's retirements and rewrites; (b) 41, the §V.1 re-sync, one sentence join and the re-synced
+  frontier sentence; (c) 50. §V.5: 16 entries, each matching a parent copy once trailing newlines
+  are stripped, none missing, in ledger-commit order (the refinement is new in §V.3).
+- **Site↔key audit**: 8 sites under 6 keys, none unannotated, no orphan key.
+- **Copying.** The new code is the worker's, except `isDiscrete_of_surjective`, which follows
+  CFT_clean's `isDiscrete_repQuotient` and now says so. There is no kbuzzard text, no Lubin–Tate,
+  and no Pontryagin Lean code: no clone of either reference is on disk, and the two
+  `PontryaginDual` lemmas are built from Mathlib's `PontryaginDual` API and `nthRootsFinset`.
+- **Other.** CFT_clean's ledger (`/tmp/reshape-proof/TechDebt.md`) still dates from 2026-10-30, so
+  the Part V taxonomy stands.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: PASS.** The two pt-01 signatures are unchanged, the 14 new declarations
+  read as their nodes, and no headline statement drifted.
+- **Profinite stack: PASS.** `tateProfinite`, `homRep`/`Rep.ihom`, `unitsRep`, `kummerSequence`
+  and `tateNakayamaDuality` (CFT_clean's `nakayamaTateProfinite`), over `Rep ℤ G_K`.
+- **Copying: PASS.**
+- **Proofs genuine: PASS.** The parent's one remaining `sorryAx` is pt-24's hole, which has an
+  owner, so `status: complete` stands.
+- **Quality: PASS.** Both items sent back are fixed as measured, all three recommendations were
+  taken, and the rest was at the bar at the revision 2 review and is unchanged.
+- **Integration.** A fast-forward of `poitou-tate`.
+- **Debt ledger: PASS** (this entry, committed).
+
+Optional, not blocking (for the next task that edits these lines; none is track debt):
+- `finite_rootsOfUnityRep` and `exists_linearMap_rootsOfUnityRep_apply_ne_zero` read the `unitsRep`
+  carrier as `Additive (Kˢᵉᵖ)ˣ` by defeq (Mathlib-only rows, §V.2), while `RootsOfUnityRep.lean`'s
+  module docstring describes the equation-lemma route that `surjective_nPowMap` uses (§V.3, *Expose
+  the `unitsRep` carrier*). The module now has both styles.
+- `nsmul_rootsOfUnityRep_eq_zero` applies the injectivity hypothesis as a function (`NOT-A-PI`,
+  core `Function.Injective`); `(rootsOfUnityRepIncl_hom_injective K n).eq_iff.1` is the pt-20 idiom
+  (§V.3).
+- `exists_linearMap_rootsOfUnityRep_apply_ne_zero` factors its character through the inclusion by
+  `choose` and a `LinearMap` literal; §V.3's pt-21 lesson prefers `LinearEquiv.ofInjective`. Here
+  `map_smul'` closes without meeting the ℤ-module diamond, so it is a style point.
+
+**Debt added:** none, scanned or unscanned.
+
+**Removed:**
+- the re-derived upstream lemma `nsmul_tateProfinite_eq_zero` (§V.2, resolved);
+- the missing CFT_clean credit on `isDiscrete_of_surjective` (§V.2, resolved);
+- the second copy of `isDiscrete_repQuotient`'s argument: `isDiscrete_quotient` is a one-liner;
+- the `DualFreeBiproductIso` import.
+
+**Net delta vs `origin/poitou-tate` (`b196407`):** strict 0 → 0, soft 8 → 8, term-level seams on
+our defs 0 → 0, resident crossings 4 → 4, blueprint `\uses` gaps 3 → 3. Unscanned code copied from
+CFT_clean: 2 items → 2, `isDiscrete_quotient`'s copy replaced by the general, credited
+`isDiscrete_of_surjective`.
+
+**Frontier:** 3 → 2 against `b196407`, since `finite_tateProfinite_two` is closed. What is left,
+with owners:
+- `isZero_tateProfinite_of_three_le_of_prime` (pt-24, in revision; it closes the hole on its
+  branch), which is also the parent's last path to `sorryAx`;
+- `invG_eq_brauerAddEquiv` (pt-31).
+
+**`annotations.json`:** unchanged (8 sites, 6 keys).
+
+*Placement and merge forecast.* The edits stay inside Part V:
+- §V.1 re-synced;
+- §V.2: the strict and seam paragraphs; the re-derivation item and the copied-code bullets
+  resolved; the frontier-ownership hand-off to pt-24; the imports watch; the sweep count; the
+  pt-22 × pt-24 overlap; the upstream-namespace watch; the blueprint-edges watch;
+- §V.3: three lessons extended (the CFT_clean lookup applied, the merge audit refined, the
+  placement lesson's measured move);
+- §V.4: the `isDiscrete_quotient` note;
+- this entry.
+
+Measured with `git merge-tree --write-tree` on a scratch commit of this ledger over `19af7d3` (no
+ref moved):
+- Into `poitou-tate` (`b196407`): a fast-forward.
+- Against pt-24 (`ed6b297`, worktree_000008, base `72f89c5`, mid-merge of `b196407` in its
+  worktree): `TechDebt.md` 7 hunks (6 without this review's ledger edits), `content.tex` 1 (the
+  intro), `SUMMARY.md` 2 and `.sorry-baseline` 1. `poitou-tate` itself already conflicts with
+  `ed6b297` in the first three (6, 1 and 2 hunks).
+  No Lean file conflicts (`CohomologicalDimension.lean` auto-merges) and none of pt-22's 14 names
+  occurs in `ed6b297`.
+- Resolution for pt-24's next merge of `poitou-tate`:
+  - `content.tex` intro: pt-24's text, with pt-22's three degree pieces and two inputs in the
+    `TateDuality/` list and in the `Finiteness.lean` exception. Once both have landed no theorem
+    carries `\leanok` on its proof only: drop that sentence, and give the statement of
+    `thm:finite-cohomology-finite` `\leanok` after re-checking `#print axioms` of
+    `finite_tateProfinite_of_finite` (§V.2, frontier ownership);
+  - `SUMMARY.md`: regenerate; `.sorry-baseline`: the merged census (1, `Pairing`, if pt-24's hole
+    is closed);
+  - `TechDebt.md`: both sides' §V.2–§V.4 items and §V.3 lessons; §V.5 in ledger-commit order (this
+    entry before pt-24's next review entry); re-sync §V.1; then the two §V.3 audits on the
+    committed blob;
+  - the `toMul` overlap (§V.2 watch) falls to pt-24.
+- pt-24's worktree holds an unfinished merge of `b196407` (3 files `UU` at this review). If this
+  branch lands before that merge is committed, §V.3's *If the target moves during the merge, abort
+  and merge the newest target* applies: one resolution then covers pt-30 revision 2 and pt-22.
