@@ -587,3 +587,54 @@ notes: |
   The task text (summary "stabilises", `depends_on` pt-01 only) is still stale, as the revision 1
   review recorded (operator's call): the proof also uses pt-23's lemmas, and its i >= 3 case is
   pt-24's node.
+
+  ## pt-22 revision 2, after pt-21 landed (merge 39d8dbd; status stays complete)
+
+  poitou-tate moved during the session: pt-21 landed (72f89c5, the local branch Tend merges into).
+  - Merge 39d8dbd (`git merge poitou-tate`): no conflict, as forecast above. content.tex,
+    SUMMARY.md and .sorry-baseline auto-merged; TechDebt.md came in from pt-21's side alone (this
+    branch does not touch it).
+  - 3832d38 retired the duplicate (TechDebt §V.3, "Retire a cross-branch duplicate in the revision
+    that meets it").
+    - `SeparableClosure.exists_rootsOfUnityRepIncl_hom_eq` is deleted. Its one call site, in
+      `exists_linearMap_rootsOfUnityRep_apply_ne_zero`, now calls pt-21's
+      `exists_rootsOfUnityRepIncl_hom_apply_eq` (any n, any characteristic; in the `\lean{}` of
+      def:kummer-sequence), and that docstring cites it.
+    - In thm:finite-module-embeds-hom-mu the `\lean{}` entry is gone, and so is the proof edge
+      to def:n-pow-map: only the deleted lemma used `nPowMap_hom_apply` (the walk agrees). The
+      prose now says "exactness of the Kummer sequence at C_K".
+    - `[NeZero (n : K)]` stays on `exists_linearMap_rootsOfUnityRep_apply_ne_zero`: the roots of
+      unity of order exp(M) need it (unusedArguments agrees).
+    - So the revision adds 15 declarations (the 16 listed above, less this one).
+  - Census 4 -> 3 on the merged tree (pt-21 closed CartierDual, this branch Finiteness).
+    Baseline 3. SUMMARY.md regenerated: census 3 in 3 files, strict 0, soft 8 (pt-21 retired two
+    `change`s), 34 modules.
+
+  CHECKS (merged tree 3832d38; the notes commit touches only this file).
+  - `lake build` green (10741 jobs). Own-module notices: 3 `declaration uses sorry`
+    (CohomologicalDimension, DegreeZero, Pairing) and the 2 old deprecations.
+  - `#print axioms`: as above. `exists_linearMap_rootsOfUnityRep_apply_ne_zero` is clean too;
+    `finite_tateProfinite_of_finite` and `isZero_tateProfinite_of_three_le` list sorryAx through
+    pt-24's residual only. `#check @` of `finite_tateProfinite_two` and
+    `finite_tateProfinite_of_finite`: unchanged.
+  - `#lint` (14 default linters and the 7 named ones): 0 errors in 29 declarations. Lines <= 100.
+  - Docstrings: all 28 backticked dotted names resolve against `import LocalClassFieldTheory`.
+  - Seam sweep (same driver): 62 rows over 33 constants, identical to the pre-merge rows less the
+    retired lemma's two. No lcft or CFT constant in any row, plain or wrapped.
+  - Uses walk: 173 nodes, 167 with `\lean{}`, 557 `\lean{}` names (0 MISSING), 1176 project
+    constants, acyclic, 0 undefined labels. The default walk finds 8 pairs (1 real), the deep walk
+    14 (4 real), all pre-existing; none on pt-22's nodes.
+  - PDF: 43 pages, 0 undefined references.
+  - GATE (bash scripts/local-cft-gate.sh on 3832d38): LOCAL-CFT GATE PASS. Build green; census
+    3 <= 3; dashboard fresh and agreeing (3); aggregator OK; AXIOM SWEEP PASS (1176 project decls,
+    5 use sorryAx: the 3 holes, `isZero_tateProfinite_of_three_le` and
+    `finite_tateProfinite_of_finite`); anchoring OK; naming OK; 5 own-module notices.
+
+  MERGE FORECAST (merged tree; read-only `git merge-tree` against the heads now in the other
+  worktrees).
+  - pt-30, f9435b2 (worktree_000007; already contains 72f89c5): dashboard/SUMMARY.md only. Both
+    lower the census, so regenerate it (census 2 after both). No content.tex conflict.
+  - pt-24, 4e01364 (worktree_000008; base b369806): TechDebt.md, content.tex and SUMMARY.md, as
+    poitou-tate already has, plus scripts/.sorry-baseline (this branch 3, pt-24 4): set it to the
+    merged census. For the intro hunk, see the pt-24 bullet of the merge forecast above: after
+    both merges, thm:finite-cohomology-finite's statement takes `\leanok`.
