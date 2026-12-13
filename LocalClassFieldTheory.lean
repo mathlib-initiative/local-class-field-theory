@@ -40,6 +40,10 @@ public import LocalClassFieldTheory.Cyclotomic.CyclotomicCharacter
 public import LocalClassFieldTheory.TateDuality.CartierDual
 public import LocalClassFieldTheory.TateDuality.Finiteness
 public import LocalClassFieldTheory.TateDuality.NegativeDegrees
+public import LocalClassFieldTheory.TateDuality.CorestrictionRestriction
+public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroup
+public import LocalClassFieldTheory.TateDuality.GroupTransport
+public import LocalClassFieldTheory.TateDuality.ArtinSchreier
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
@@ -81,6 +85,10 @@ The modules, in the order of the argument:
   and the Kummer sequence), `Cyclotomic.H2Cyclotomic` (`Ĥ²(G_K, μ_n) ≃+ (1/n)ℤ/ℤ`),
   `Cyclotomic.CyclotomicCharacter`, `TateDuality.CartierDual`, `TateDuality.Finiteness`,
   `TateDuality.NegativeDegrees` (the negative-degree Tate cohomology of `G_K`),
+  `TateDuality.CorestrictionRestriction` (corestriction after restriction is the index),
+  `TateDuality.AbsoluteGaloisGroup` (closed subgroups of `G_K` are absolute Galois groups),
+  `TateDuality.GroupTransport` (Tate cohomology under isomorphisms of profinite groups),
+  `TateDuality.ArtinSchreier` (`cd_p ≤ 1` in characteristic `p`),
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero` and `TateDuality.Pairing` (the
   local Tate pairing).
 
