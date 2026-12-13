@@ -22000,27 +22000,26 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Synced 2026-12-13 by the reviewer at the pt-22-finite-cohomology revision 3 review, of `19af7d3`:
-the revision's Lean and blueprint commit `8515f1e`, the worker's merge `8cd2419` of `poitou-tate`
-at `b196407` (pt-30 revision 2 landed, with its ledger commit) and the task notes. `poitou-tate` =
-`origin/poitou-tate` = `b196407` is an ancestor of the head, so the merge back is a fast-forward.
-This confirms the worker's re-sync at the merge (its wording and the merge facts are in this
-review's §V.5 entry), which replaced two syncs recorded in their §V.5 entries: the pt-22 revision 2
-review's (of `309fa08`: census 3 in 3 files, soft 8, 34 modules, with the merged values in
-brackets) and the pt-30 revision 2 review's (of `c51c691`: census 3 in 3 files, soft 8, 34
-modules). The gate's own `python3 dashboard/generate.py` run on `19af7d3`, and the reviewer's
-re-run after it, left the committed `SUMMARY.md` byte-identical: census 2 in 2 files, strict 0,
-soft 8 in 4 files, 34 modules scanned. The baseline is 2. The
-`TateDuality.CohomologicalDimension` hole is pt-23's residual
-`LocalField.isZero_tateProfinite_of_three_le_of_prime` (node `thm:cd-two-prime`; owner
-pt-24-cd-two-prime), and the `TateDuality.Pairing` hole is `LocalField.invG_eq_brauerAddEquiv`
-(node `def:local-tate-pairing`; owner pt-31). Every row below was re-checked against `SUMMARY.md`.
-The term-level seam row and the `\uses` row are reviewer-measured at `19af7d3` (§V.2), not
-generated.*
+*Synced 2026-12-13 by the reviewer at the pt-31-local-tate-pairing review, of `01137a2`. That is
+the worker's proof commit `8651ccd` (Lean, blueprint node, `SUMMARY.md`, baseline) and the task
+notes. `poitou-tate` = `origin/poitou-tate` = `9dd81c0` (pt-22 revision 3 landed, with its ledger
+commit) is the base and an ancestor of the head, so the merge back is a fast-forward. This replaces
+the pt-22 revision 3 review's sync of `19af7d3`: census 2 in 2 files, soft 8, 34 modules (its §V.5
+entry). The gate's own `python3 dashboard/generate.py` run on `01137a2`, and the reviewer's re-run
+after it, left the committed `SUMMARY.md` byte-identical: census 1 in 1 file, strict 0, soft 8 in
+4 files, 34 modules scanned. The baseline is 1.
+- The one hole is pt-23's residual `LocalField.isZero_tateProfinite_of_three_le_of_prime` (node
+  `thm:cd-two-prime`; owner pt-24-cd-two-prime, in revision).
+- pt-31 closes the `TateDuality.Pairing` hole, `LocalField.invG_eq_brauerAddEquiv` (node
+  `def:local-tate-pairing`).
+
+Every row below was re-checked against `SUMMARY.md`. The term-level seam row is reviewer-measured
+at `01137a2`, and the `\uses` row is the worker's walk at `8651ccd` with a reviewer hand audit
+(§V.2); neither is generated.*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
-| sorries (frontier) | 2 | 2 | TateDuality.CohomologicalDimension 1 (since pt-23 the residual `isZero_tateProfinite_of_three_le_of_prime`, node `thm:cd-two-prime`, owner pt-24) · TateDuality.Pairing 1 (pt-01 scaffold `invG_eq_brauerAddEquiv`, owner pt-31) (TateDuality.Finiteness's residual `finite_tateProfinite_two` closed by pt-22 revision 2, TateDuality.DegreeZero's scaffold `tateProfiniteZeroIso` by pt-30 revision 2, TateDuality.CartierDual's by pt-21, Cyclotomic.CyclotomicCharacter's by pt-20) | n/a (all anchored) |
+| sorries (frontier) | 1 | 1 | TateDuality.CohomologicalDimension 1 (since pt-23 the residual `isZero_tateProfinite_of_three_le_of_prime`, node `thm:cd-two-prime`, owner pt-24) (TateDuality.Pairing's `invG_eq_brauerAddEquiv` closed by pt-31, TateDuality.Finiteness's residual `finite_tateProfinite_two` by pt-22 revision 2, TateDuality.DegreeZero's scaffold `tateProfiniteZeroIso` by pt-30 revision 2, TateDuality.CartierDual's by pt-21, Cyclotomic.CyclotomicCharacter's by pt-20) | n/a (all anchored) |
 | respectTransparency | 0 | 0 | — | — |
 | maxHeartbeats | 0 | 0 | — | — |
 | maxRecDepth | 0 | 0 | — | — |
@@ -22030,23 +22029,23 @@ generated.*
 | seam | 0 | 0 | — (`43e7519`: 1, `Cyclotomic.H2Cyclotomic`, retired by pt-11 revision 1) | — (its key deleted with it) |
 | **total (strict)** | **0** | **0** | — | |
 | change / convert *(soft)* | 8 | 4 | InvariantMap.Order 4 · Cyclotomic.H2Cyclotomic 2 · Foundations.Layers 1 · Unramified.Basic 1 (Cyclotomic.RootsOfUnityRep's last 2 retired by pt-21 revision 1) | all 8 sites under 6 keys (the 2 track sites under 1 key) |
-| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant, and at revision 3 (`19af7d3`, reviewer re-sweep) the module's 29 constants plus the 4 declarations it moved out or rewrote row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
-| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`), and at `19af7d3` (reviewer re-run, `lean` run directly: 173 nodes, 167 with `\lean{}`, 561 names, 1190 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed) | n/a |
+| term-level seams on our defs *(unscanned; measured)* | 1 | 1 | TateDuality.Pairing 1: pt-31's `layerCohH2UnitsIso_wholeGroupLayerIso_inv`, on main's `quotientUnitsHom`/`layerCoeffUnitsHom`; open, sent back with a measured one-line cure (§V.2). Before it: — (pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant, and at revision 3 (`19af7d3`, reviewer re-sweep) the module's 29 constants plus the 4 declarations it moved out or rewrote row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); 4 resident crossings in definitions' own API lemmas or limit data, §V.2) | n/a |
+| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`), and at `19af7d3` (reviewer re-run, `lean` run directly: 173 nodes, 167 with `\lean{}`, 561 names, 1190 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed). Same 3 at `8651ccd` (pt-31 worker's run of the repaired walk: 173 nodes, 167 with `\lean{}`, 563 names, 1195 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), all seed, none from `def:local-tate-pairing`). Not re-run by the reviewer, who hand-audited the node's edges against `getUsedConstants` of its three proofs at `01137a2` (§V.2) | n/a |
 
-Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 2, strict 0, soft 2, own-module
-linter notices 2 (one `declaration uses 'sorry'` per hole; `TateDuality.NegativeDegrees`,
-`TateDuality.Finiteness` (since pt-22 revision 2) and `TateDuality.DegreeZero` (since pt-30
-revision 2) add none). The gate's total of 4 adds the 2 pre-existing `Foundations/Basic`
-`Ideal.ramificationIdx'` deprecations (Part III 2026-12-03 entry). The 2 `declaration uses 'sorry'`
-notices equal the census (`CohomologicalDimension`, `Pairing`), so the cross-check §V.3 recommends
-for the gate (hidden `sorry` through a `local notation` in a `variable` command) holds on the merged
-tree. The axiom sweep counts 4 `sorryAx` users (1190 project declarations; the pt-22 worker's
-gate run on the merged tree, the reviewer's gate run on `19af7d3`, and the reviewer's own
-`collectAxioms` scan over the project modules' `constNames`, which names the four): the 2 holes,
-`isZero_tateProfinite_of_three_le`, which is proved from pt-24's residual hole, and
-`finite_tateProfinite_of_finite`, whose only path to `sorryAx` is that lemma (§V.2). Before the
-merge each side counted 5: its 3 holes and the same two (`poitou-tate`: 1174 project
-declarations).
+Track modules only (`Cyclotomic.*`, `TateDuality.*`): sorries 1, strict 0, soft 2, own-module
+linter notices 1: the one `declaration uses 'sorry'`, in `CohomologicalDimension`. Since pt-31
+`TateDuality.Pairing` adds none, like `TateDuality.NegativeDegrees`, `TateDuality.Finiteness` and
+`TateDuality.DegreeZero`. The gate's total of 3 adds the 2 pre-existing `Foundations/Basic`
+`Ideal.ramificationIdx'` deprecations (Part III 2026-12-03 entry). The one
+`declaration uses 'sorry'` notice equals the census, so the cross-check §V.3 recommends for the gate
+(hidden `sorry` through a `local notation` in a `variable` command) holds. The axiom sweep counts
+3 `sorryAx` users in 1197 project declarations (the reviewer's gate run on `01137a2`, and
+`#print axioms` of each):
+- the hole;
+- `isZero_tateProfinite_of_three_le`, proved from it;
+- `finite_tateProfinite_of_finite`, whose only path to `sorryAx` is that lemma (§V.2).
+
+At `19af7d3` it counted 4: these three and `invG_eq_brauerAddEquiv`.
 
 ## V.2 Open debt items (`module::marker::decl`)
 
@@ -22088,7 +22087,11 @@ key. Nor does pt-22 revision 3 (`8515f1e`, merge `8cd2419`): its edits to `Finit
 `CohomologicalDimension` and `RootsOfUnityRep` add no marker of any class (reviewer grep of the
 lines `git diff origin/poitou-tate...19af7d3` adds to the three modules, and the generator, whose
 re-run left `SUMMARY.md` byte-identical); the site↔key audit reads the same 8 sites under 6 keys,
-none unannotated, no orphan key (reviewer, at `19af7d3`).
+none unannotated, no orphan key (reviewer, at `19af7d3`). Nor does pt-31 (`8651ccd`). The lines it
+adds to `TateDuality/Pairing.lean` carry no `set_option`, `erw`, `change`/`convert`, `simp`,
+reducibility attribute, `local instance` or `nolint` (reviewer grep of the added lines at
+`01137a2`). The generator's re-run left `SUMMARY.md` byte-identical: soft 8 in 4 files, the same
+sites, and `annotations.json` untouched (6 keys).
 
 **Soft** (all seed `43e7519`; annotated `removable:true`; rows re-taken at `bd8afc3`, unchanged;
 pt-01, pt-23 (both rounds), pt-21 (both rounds) and pt-30 (all three rounds) touch none of these
@@ -22203,6 +22206,52 @@ left with the deleted lemma (`[Representation.IntertwiningMap.id]`) and the two 
 surjectivity of `(Rep.mkQ A W le_comap).hom` is expected), plain and wrapped. The worker measured
 pt-23's tactic proof of it, as a scratch copy, at 18 Mathlib constants (not re-measured here), so
 the one-liner shrinks a Mathlib-only row. The moved declarations row exactly as at `309fa08`.
+
+pt-31 adds one, **open, sent back with a measured cure.** Reviewer-measured at `01137a2` with an own
+driver from CFT_clean's `seamcheck.render_template`, cut at `end SeamCheck`, with `oursModule`
+widened to lcft and CFT. It ran with `lean` directly over all 33 constants of `TateDuality.Pairing`
+and the scratch variants named below, plain and `@id`-wrapped.
+- `LocalClassFieldTheory.TateDuality.Pairing::term-seam::layerCohH2UnitsIso_wholeGroupLayerIso_inv`
+  (rows taken at `01137a2`):
+  - FAIL plain and wrapped, default-ok, captured. The re-check with every recorded lcft/CFT constant
+    withheld also FAILs.
+  - Leave-one-out over the four lcft constants of the recorded set (|s0| = 130): exactly
+    `SeparableClosure.quotientUnitsHom` and `SeparableClosure.layerCoeffUnitsHom` are load-bearing.
+    Both are main's (`Foundations/Layers.lean`), and the crossing is at the coefficient step
+    `ext y; rfl`. `layerMulEquiv` and `galoisUnitsMap` are not load-bearing, alone or together.
+    This reproduces the worker's rows.
+  - The first failing argument is the dead statement-level tower (below); deleting it leaves the
+    seam.
+  - It is a consumer crossing, not a resident one: the lemma is not an API lemma shipped beside
+    either definition (Part II, *Removal vs relocation*).
+  - Main's three precedents (`quotientCohH2UnitsIso_inflationMap`, `layerCohH2UnitsIso_inf`,
+    `_res`) cross the same way and are main's debt (Part II, *Fixed-field scalar towers*, the
+    116-needs row).
+  - *Cure, measured:* `· ext y; rw [quotientUnitsHom, layerCoeffUnitsHom]; rfl`, i.e. the
+    definitions' equation lemmas by `rw`, which the relocation bar allows.
+    - It compiles, axiom-clean. Its row is FAIL plain and wrapped on a Mathlib `LET` head
+      (galoisUnitsMap's coefficient literal), default-ok. CFT_clean's own `blockOurs` check (the
+      kernel application rule at `.default` with lcft and CFT blocked, 400000 units) is **OK** in
+      about 20 s: no lcft or CFT definition is load-bearing, so the row is Mathlib-only.
+    - Putting the `rw` before `ext y` gives the same.
+    - `simp only [quotientUnitsHom, layerCoeffUnitsHom]` instead keeps the crossing (`blockOurs`
+      FAILs on `quotientUnitsHom`). That reproduces Part II's rule that a `simp only` of
+      definitional lemmas is a `change` in disguise.
+    - The worker's notes call the equation-lemma variant undecidable (its `.default` check out of
+      400000 heartbeats). Not reproduced: default-ok, 20 s.
+  - *The upstream cure, for main:* `rfl` `_hom_apply` lemmas beside `quotientUnitsHom` and
+    `layerCoeffUnitsHom` in `Foundations/Layers.lean`. They would retire the precedents' crossing
+    too. Not filed (main's file).
+- `LocalField.coe_invLayer_formationModule_apply`: FAIL plain and wrapped, but it passes with every
+  recorded lcft/CFT constant withheld. The first failing argument is the dead tower's
+  `fun x => rfl` (`IntermediateField.inclusion`/`Subalgebra.inclusion`), so the row is Mathlib-only
+  and not counted. With the dead restatements deleted (item below) it rows **OK** plain and wrapped.
+- `invG_eq_brauerAddEquiv`, the three regime lemmas, the `localTatePairing` value (wrapped) and its
+  15 proof fields row OK. The `omega` auxiliaries `_proof_1_2`/`_proof_1_3` fail on
+  `decide`/core constants only (not debt). This reproduces the worker's verdicts.
+- The recommended end state (the three fixes of the item below, compiled together in one scratch
+  file): the bridge lemma is FAIL with `blockOurs` OK (Mathlib-only), and the coe lemma and the
+  main theorem are OK plain and wrapped.
 
 The crossings below are recorded as *resident*: each sits in a definition's own API lemma or limit
 datum, which is where the relocation bar (Part II, *Removal vs relocation*) puts a definition's
@@ -22574,6 +22623,9 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `#print axioms` clean, value rows OK under the `@id` check. Its hole moved into the anchored
   sorried theorem `LocalField.invG_eq_brauerAddEquiv` (`TateDuality.Pairing`, node
   `def:local-tate-pairing`; owner pt-31), which is a determinate statement (§V.3, §V.4).
+  *Closed at pt-31* (`8651ccd`; reviewer-checked at `01137a2`): `invG_eq_brauerAddEquiv` is proved
+  with its statement unchanged (`#check @`). All seven declarations of the node are
+  `[propext, Classical.choice, Quot.sound]`, and the node carries `\leanok` on statement and proof.
 - Retired at pt-30 (`d3606bd`): the watch on `LocalField.tateProfiniteZeroIso`, a sorry-valued
   `def` for a theorem node. It is now real data and canonical, as this item asked: the inverse is
   CFT_clean's coset map `ClassFieldTheory.tateZeroFromInvariantsToInvLim` read through
@@ -22662,7 +22714,13 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     declaration (they back two docstring citations only) and couple the pairing's rebuild to pt-22's
     and pt-30's proofs. **Recommended for pt-31**, which edits this file anyway: drop both (or cite
     the names without importing). `…Duality.TopologicalPairing` is also deletable, but it is the
-    home of the `dualityPairing` family used directly; keep.
+    home of the `dualityPairing` family used directly; keep. *Taken at pt-31* (`8651ccd`): both are
+    dropped, and `…Duality.TopologicalDual` is added, the home of the directly used
+    `tateProfiniteι_jointly_surjective`. The worker's oracle (scratch copies, `(1 : ℕ) = 2`
+    control): `Reciprocity` and `CartierDual` are needed, while `TopologicalPairing` and
+    `TopologicalDual` are deletable (reached transitively) but homes of direct uses; keep. The
+    docstring still cites both dropped modules' theorems by name, which resolve against the root
+    import. Not re-run by the reviewer.
   - `TateDuality.DegreeZero`: resolved at pt-30. `Foundations.Layers` is replaced by
     `FieldTheory.Galois.Infinite`, and `…TateProfiniteZeroInvLim` by the three CFT_clean modules
     the proof uses. Re-measured at `fb4f52c` (scratch copies, `1 = 2` control): every import is
@@ -22769,6 +22827,13 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   is complete, but the statement of `thm:finite-cohomology-finite` still waits on pt-24 (the case
   `i ≥ 3`), so through these edges pt-31 now waits on pt-24. The degree-2 proof no longer uses
   `h2CohMuIso` (its old sketch did), and `depends_on` is still pt-01 alone.
+  *Update at the pt-31 review* (`01137a2`). The node now carries `\leanok` on statement and proof.
+  Its statement `\uses` still lists `thm:finite-cohomology-finite` (whose statement waits on pt-24)
+  and `thm:tate-profinite-zero-invariants`. Neither is a Lean dependency of the node's seven
+  declarations (reviewer `getUsedConstants` audit of the three proofs), and since pt-31 neither
+  module is imported. So the graph draws a proved node below an unproved one, which is harmless but
+  misleading. Dropping both edges, or moving the finiteness citation into a remark, is still the
+  operator's call, together with pt-31's stale `depends_on` and description.
 - Resolved at pt-21 revision 1 (`70598b7`): the unused binder `[Finite A]` of
   `LocalField.cartierDual_eq_hom_rootsOfUnity` is dropped (the first review's item 3).
   - Elaborated signature, by `#check @` at `f69fa28` (reviewer): `(K : Type) [Field K] (A :
@@ -22842,7 +22907,8 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   (`cartierDual_eq_hom_rootsOfUnity`), pt-22 (`finite_tateProfinite_of_finite`), pt-24 (the
   residual), pt-30 (`tateProfiniteZeroIso`), pt-31 (`invG_eq_brauerAddEquiv`). pt-20's hole closed
   at `7b003d6`. pt-21's hole closes when pt-21 lands (proved at `fd607f2`, reviewed at
-  revision 1, `f69fa28`), which leaves four.
+  revision 1, `f69fa28`), which leaves four. Since then pt-22's and pt-30's have closed too. pt-31's
+  closed at `8651ccd` (reviewed at `01137a2`), which leaves one, pt-24's residual.
 - Watch, the `\leanok` convention (pt-23). `thm:cd-two` carries `\leanok` on its proof (the
   dévissage is formalised) and not on its statement (it waits on `thm:cd-two-prime`). Since
   revision 1 the chapter intro says so (the clause sent back at the first review), and it names the
@@ -22892,6 +22958,43 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     L495) as, say, `TateCohomology.natCard_quotOfQuot`. That makes it an upstream candidate; until
     then it can live in lcft.
   - Owner: the next task that edits `NegativeDegrees.lean` (pt-30 reuses its index lemmas, §V.4).
+
+- Open at the pt-31 review (sent back; quality, not a scanned class): dead instance restatements
+  and an inline re-derivation in `TateDuality.Pairing` (`01137a2`; reviewer-measured, lakefile
+  options).
+  - `SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv`: four dead statements, the
+    statement-level `haveI : IsScalarTower K F_⊤ F_V := .of_algebraMap_eq fun _ => rfl` and
+    `haveI := isGalois_fixedField K V`, and their proof-level copies.
+  - `LocalField.coe_invLayer_formationModule_apply`: two dead statements, `have :=
+    isGalois_fixedField K V` and the same tower `have`. The other nine statements of its telescope
+    are load-bearing (deleted one at a time: 1 to 5 errors each).
+  - The same declaration's local `hcast` is verbatim CFT_clean's public
+    `ClassFieldTheory.coe_cyclicTarget_cast`.
+  - Measured: everything above can be deleted at once and the rewrite done with the CFT_clean lemma.
+    The Part II bare-application check passes in both directions, against a negative control. The
+    coe lemma's row goes from FAIL (the Mathlib tower crossing) to OK, plain and wrapped. All
+    axiom-clean.
+  - Why it matters: Part II says of this tower "Do not restate it ... none is left in the tree", and
+    lcft-u33 deleted ten such lines and seven `isGalois_fixedField` haves. Landing this would make
+    that false, and the statement-level `rfl` "exports its seam to every user" (Part II).
+  - The worker copied the shape of `layerCohH2UnitsIso_inf`, whose `F_U → F_V → F_W` tower *is*
+    load-bearing (§V.3, *A precedent's statement shape carries its instance restatements*).
+- Side effect, not debt (pt-31): `TateDuality.Pairing` has 33 constants at `01137a2`, so the sweep
+  reads 1190 + 7 = 1197. The seven are:
+  - the two new lemmas;
+  - a second `G_K` notation (2 constants, in `SeparableClosure`);
+  - three equation lemmas realised by its `rw`s: `LocalField.formationModule.eq_1`,
+    `SeparableClosure.quotientCohH2UnitsIso.eq_1` and `SeparableClosure.layerCohH2UnitsIso.eq_1`.
+    All axiom-clean.
+
+  The measured seam cure will also realise `quotientUnitsHom.eq_1` and `layerCoeffUnitsHom.eq_1`
+  (+2).
+- Watch, placement (pt-31; not debt). `SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv`
+  needs only `[Field K]` and is a compatibility of main's bridges, the sibling of
+  `layerCohH2UnitsIso_inf`/`_res` (node `thm:layer-coeff-iso-inf-res`, `Foundations/Layers.lean`).
+  It sits in `TateDuality/Pairing.lean` and in `def:local-tate-pairing`'s `\lean{}` because the
+  worker left main's file alone. It is an upstream-prep move for main, together with the
+  `_hom_apply` lemmas of the seam item above; not filed.
 
 ## V.3 Lessons learnt
 
@@ -23531,6 +23634,58 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   discreteness lemma in `CohomologicalDimension`, the two μ_n facts in `RootsOfUnityRep`). Next
   time a residual's note lists "missing pieces", ask which direction of each the argument actually
   uses.
+- **A precedent's statement shape carries its instance restatements; re-ablate them for your shape
+  (pt-31; reviewer-measured at `01137a2`).** What happened: the new bridge lemma
+  `layerCohH2UnitsIso_wholeGroupLayerIso_inv` took the shape of `layerCohH2UnitsIso_inf`, including
+  a statement-level `haveI : IsScalarTower … := .of_algebraMap_eq fun _ => rfl`. In the precedent
+  the tower is `F_U → F_V → F_W`, where all three algebra structures are local `let`s, so it is
+  load-bearing (Part II, *Fixed-field scalar towers*). In the new lemma it is `K → F_⊤ → F_V` after
+  `let := fixedFieldAlgebra K (V ≤ ⊤)`, which is exactly the shape `IsScalarTower.of_algHom`
+  supplies. So it was dead. The same went for its proof-level copy, for the `have` of the same
+  tower in `coe_invLayer_formationModule_apply`, and for three `have := isGalois_fixedField K V`
+  (`IsGalois.of_fixedField_normal_subgroup` is a Mathlib instance; Part III, the lcft-u33
+  follow-up).
+  - Measured: each lemma compiles with all of them deleted. The Part II bare-application check
+    passes in both directions: the committed statement is closed in term mode by the minimal
+    theorem, and the minimal one by the committed theorem. A negative control with the conclusion
+    changed fails.
+  - The dead tower was a hidden Mathlib crossing, as Part II predicts. The committed
+    `coe_invLayer_formationModule_apply` rows FAIL, plain and wrapped, with first failing argument
+    the tower's `fun x => rfl` (no lcft or CFT constant load-bearing). The minimal version rows
+    **OK** plain and wrapped.
+  - So the cure for a tower crossing in a row is to delete the tower, not to name it. The worker's
+    notes proposed "a named tower lemma for `fixedFieldAlgebra`".
+  - Recipe: when you copy a statement or a `have` telescope from a precedent, run the Part II
+    ablation (delete one statement at a time, recompile) on *your* declaration. No linter flags an
+    unused `this`-named instance `have`, and `#lint` passed here with all six lines present.
+- **A `▸`-cast on `cyclicTarget` already has a lemma (pt-31; the *Look up CFT_clean…* lesson, third
+  recurrence).** `coe_invLayer_formationModule_apply` opened with a local
+  `have hcast {m n : ℕ} (h : m = n) (z : cyclicTarget m) : ((h ▸ z : cyclicTarget n) : QModZ) = z`.
+  That is verbatim CFT_clean's public `ClassFieldTheory.coe_cyclicTarget_cast`
+  (`ClassFormations/AxiomsSubstrate.lean` L548), which is in the import closure and which lcft's
+  `Compatibility.lean` already rewrites with (`layerInv_res`). Reviewer scratch: deleting `hcast`
+  and rewriting with `ClassFieldTheory.coe_cyclicTarget_cast` compiles. CFT_clean itself has two
+  private copies (`coe_cyclicTarget_cast_res`, `coe_cyclicTarget_cast_defl`), so a grep by name
+  finds three hits and only one is usable. Grep by the conclusion:
+  `grep -rn "▸ .*cyclicTarget" .lake/packages/cft/CFT | grep theorem`, then `#check @` the
+  non-private hit. A local `have` is a re-derivation too.
+- **Pin a `Classical.choose`-defined map by its defining clause on generators (pt-31;
+  worker-found, reusable for Stage 4).** CFT_clean's `TateCohomology.invG` is
+  `Classical.choose (FormationModule.invMap_exists …)` read through `apexIso`, so it cannot be
+  unfolded to anything useful. Identify it through its clause on the coprojections
+  (`TateCohomology.invG_tateProfiniteι`), with `TateCohomology.tateProfiniteι_jointly_surjective`
+  (CFT_clean `Duality.TopologicalDual`) and `obtain ⟨V, y, rfl⟩`. The proof of
+  `invG_eq_brauerAddEquiv` is four lines this way, and its row is OK plain and wrapped.
+  - Two things §V.4 expected to be hard were not.
+    - Item (ii): `inv` over the degree-1 fixed field `F_⊤` (with `valuativeRelOfFinite K F_⊤`)
+      against `inv` over `K` is `LocalField.inv_res` at `[F_⊤ : K] = 1`. That finrank comes from
+      `OpenSubgroup.toSubgroup_top`, `InfiniteGalois.fixedField_bot` and
+      `IntermediateField.finrank_bot`. Nothing identifies `F_⊤` with `K`.
+    - Item (iii): the `(2 : ℤ).toNat` vs `2` index needed no normalisation. The final `exact`
+      crosses it and the row is OK.
+  - One trap the worker measured: an `exact (brauerAddEquiv_apply_layer K V y).symm` issued before
+    `rw [brauerLayerInv_apply]` unfolds the lcft definition `brauerLayerInv`, and the row FAILs.
+    Rewrite with the `_apply` lemma first, so that the `exact` meets the lemma's own spelling.
 
 ## V.4 Where the difficulty lies
 
@@ -23570,7 +23725,8 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   pt-11's typed inclusion `rootsOfUnityRepIncl` to reach `poitou-tate`; a second copy in pt-01
   would have conflicted with pt-11 in `RootsOfUnityRep.lean` (§V.2).
 - *`invG_eq_brauerAddEquiv` (pt-31's one hole; folded in from pt-01's first review and the
-  revision 1 notes):* no Mathlib or CFT_clean gap. Both sides are maps out of the colimit
+  revision 1 notes):* **resolved at pt-31 (`8651ccd`); there was no obstruction.** No Mathlib or
+  CFT_clean gap. Both sides are maps out of the colimit
   `Br(K) = colim_U H²(G_K/U, C_K^U)`, and every class comes from a layer
   (`Concrete.colimit_exists_rep` on `tateProfinite_of_pos`, as in `LocalField.brauerInv_injective`).
   On the layer `U`, `invG` is `invLayer (unitsRep K) (formationModule K) U`
@@ -23591,6 +23747,18 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `apexIso_hom_tateProfiniteι` does, so the colimit lemmas match syntactically.
   Stage 4's `μ_n` base case needs this identification too, since `h2CohMuIso` is stated with
   `brauerAddEquiv`.
+  *Resolved at pt-31 (`8651ccd`; reviewer-checked at `01137a2`): there was no obstruction, and the
+  route is the one above.* Every class comes from a layer
+  (`TateCohomology.tateProfiniteι_jointly_surjective`, CFT_clean's packaging of
+  `Concrete.colimit_exists_rep`). Item (i) is the new
+  `SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv`: compare the composite pairs with
+  `groupCohomology.map_comp`/`map_congr`, as `layerCohH2UnitsIso_inf` does. Item (ii) is `inv_res`
+  at `[F_⊤ : K] = 1` (the new `coe_invLayer_formationModule_apply`). Item (iii) needed nothing
+  (§V.3, *Pin a `Classical.choose`-defined map…*). What is left on the node is quality, not
+  mathematics (§V.2):
+  - the dead instance restatements and the inline re-derivation, sent back;
+  - the bridge lemma's term-level seam on main's `quotientUnitsHom`/`layerCoeffUnitsHom`
+    (*where the difficulty lies* is in that §V.2 item).
 - *`tateProfiniteZeroIso` (pt-30):* **resolved at pt-30 (`d3606bd`); there was no obstruction.**
   The content is arithmetic, not formal. `Ĥ⁰(G_K, A)` is `lim_V A^{G_K}/N_{G_K/V}(A^V)`
   (`tateProfinite_zero_addEquiv_invLim`), and the norm groups vanish only because `K` has
@@ -26533,3 +26701,184 @@ ref moved):
 - pt-24's worktree holds an unfinished merge of `b196407` (3 files `UU` at this review). If this
   branch lands before that merge is committed, §V.3's *If the target moves during the merge, abort
   and merge the newest target* applies: one resolution then covers pt-30 revision 2 and pt-22.
+
+### 2026-12-13 — task pt-31-local-tate-pairing (review of `01137a2`; verdict request_changes)
+
+**Scope.** pt-31 proves `LocalField.invG_eq_brauerAddEquiv`, the last open declaration of the
+Stage 3 node `def:local-tate-pairing`; the pairing itself has been real data since pt-01
+revision 1. Base: `poitou-tate` = `origin/poitou-tate` = `9dd81c0`, an ancestor of the head, so the
+merge back is a fast-forward. Worker commits:
+- `8651ccd`: the proof and two new lemmas,
+  `SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv` and
+  `LocalField.coe_invLayer_formationModule_apply`. Pairing's imports lose
+  `TateDuality.DegreeZero` and `TateDuality.Finiteness` and gain CFT_clean's
+  `Duality.TopologicalDual`. The node gets `\leanok` on statement and proof, the two lemmas in its
+  `\lean{}`, and a proof rewritten to the Lean route with four new proof `\uses`. Also the chapter
+  intro, `SUMMARY.md` and the baseline (2 → 1).
+- `01137a2`: task notes; `status: complete`.
+
+**Gate** (reviewer re-run on `01137a2`, in the background, started before any probe):
+`LOCAL-CFT GATE PASS`.
+- 10741 jobs green (replayed).
+- Census 1 ≤ baseline 1. Dashboard fresh and agreeing: strict 0, soft 8 in 4 files, 34 modules;
+  `SUMMARY.md` byte-identical after the regeneration.
+- Aggregator OK.
+- `AXIOM SWEEP PASS — 1197 project decls scanned, 3 use sorryAx`.
+- Anchoring OK; naming OK.
+- 3 own-module notices: 1 `declaration uses 'sorry'` (= the census) and the 2 pre-existing
+  deprecations.
+- The worktree was clean afterwards.
+
+**Independent checks** (scratch in `/tmp/pt31-review`; nothing was written to the worktree but
+this ledger). Every probe ran the toolchain's `lean` with one captured `LEAN_PATH` (§V.3), so the
+gate was the only long `lake` run. Each oracle's control fired in the same run.
+- **Signatures and axioms** (`#check @`, `#print axioms`; `1 = 2` control).
+  - `invG_eq_brauerAddEquiv`'s statement is unchanged (the diff touches only its docstring and
+    body).
+  - All seven declarations of the node are `[propext, Classical.choice, Quot.sound]`. The
+    `sorryAx` users are exactly pt-24's residual, `isZero_tateProfinite_of_three_le` and
+    `finite_tateProfinite_of_finite`.
+- **Headline statements**, unchanged:
+  - `h2CohMuIso`: degree 2, into `↥(cyclicTarget n)`, axiom-clean;
+  - `isZero_tateProfinite_of_three_le`: `∀ {i : ℤ}, 3 ≤ i → IsZero …`;
+  - `cartierDual_eq_hom_rootsOfUnity`: `IsIso (A.ihom.map (rootsOfUnityRepIncl K (Nat.card ↑A)))`;
+  - `tateProfiniteZeroIso`: into `(Rep.invariantsFunctor ℤ G_K).obj A`;
+  - `localTatePairing`: into `QModZ`, CFT_clean's `dualityPairing*`, no perfectness claim.
+- **Statements against the node.** `invG_eq_brauerAddEquiv` is the node's "$\inv_G=\inv_K$ on
+  $\Br(K)$". It is a genuine identification: `invG` is `Classical.choose` of
+  `FormationModule.invMap_exists`, so nothing unfolds it. The two lemmas are the proof's two
+  sentences:
+  - `coe_invLayer_formationModule_apply`, CFT_clean's `invLayer` of the formation module equals
+    `brauerLayerInv` in `ℚ/ℤ` ("the two invariants agree on the layer");
+  - `layerCohH2UnitsIso_wholeGroupLayerIso_inv`, the top-layer bridge read through
+    `wholeGroupLayerIso` equals `quotientCohH2UnitsIso` followed by
+    `galoisUnitsMap K F_⊤ F_V F_V 2`, the restriction from `Gal(F_V/K)` to `Gal(F_V/F_⊤)`.
+- **Mathematics**, read line by line.
+  - Joint surjectivity of the coprojections, then `invG_tateProfiniteι`.
+  - Then the coe lemma: the `layerIndex_top ▸` cast, `fm.inv = layerInv` by
+    `rw [formationModule]` (an equation lemma), `coe_layerInv_apply`, the bridge lemma, and
+    `inv_res` at `[F_⊤ : K] = 1` (from `toSubgroup_top`, `fixedField_bot` and `finrank_bot`).
+  - Then `brauerAddEquiv_apply_layer`.
+  - Every input is proved and axiom-clean, and nothing is assumed that the statements do not carry.
+- **Ablation of the instance telescopes** (Part II recipe): **6 dead statements**, measured.
+  - The bridge lemma's statement-level `haveI : IsScalarTower K F_⊤ F_V := .of_algebraMap_eq fun _
+    => rfl` and `haveI := isGalois_fixedField K V`, and their two proof-level copies.
+  - The coe lemma's `have := isGalois_fixedField K V` and its tower `have`.
+  - Every other statement of the coe lemma's 11 is load-bearing (one deleted at a time).
+  - Bare-application check: the committed statement is closed by the minimal theorem in term mode,
+    and the minimal statement by the committed theorem. A negative control (conclusion at `0`)
+    fails.
+  - §V.2, §V.3.
+- **Re-derivation probe** (by conclusion, §V.3): the local `hcast` is CFT_clean's public
+  `ClassFieldTheory.coe_cyclicTarget_cast`, already used by lcft's `Compatibility.lean`; the
+  rewrite with it compiles. No other helper has a twin.
+- **Seam oracle**: an own driver from CFT_clean's `seamcheck.render_template`, cut at
+  `end SeamCheck`, with `oursModule` widened to lcft and CFT. It ran over all 33 constants of
+  `TateDuality.Pairing` and the scratch variants, plain and `@id`-wrapped.
+  - `invG_eq_brauerAddEquiv`, the three regime lemmas, the `localTatePairing` value and its 15
+    proof fields: OK. The `omega` auxiliaries are `decide`/core only (not debt).
+  - `coe_invLayer_formationModule_apply`: FAIL both ways. Its first failing argument is the dead
+    tower's `fun x => rfl`, and it passes with every recorded lcft/CFT constant withheld, so the
+    crossing is Mathlib-only. The minimal version is **OK** plain and wrapped.
+  - `layerCohH2UnitsIso_wholeGroupLayerIso_inv`: FAIL both ways, and it fails with lcft
+    withheld. Leave-one-out: exactly `quotientUnitsHom` and `layerCoeffUnitsHom` are load-bearing.
+    That is a term-level seam on our defs (§V.2).
+  - With `ext y; rw [quotientUnitsHom, layerCoeffUnitsHom]; rfl` in the bridge lemma, CFT_clean's
+    `blockOurs` is **OK** (about 20 s, default-ok). With `simp only` instead it FAILs.
+  - The worker's rows reproduce. Its "undecidable" for the equation-lemma variant does not.
+- **The recommended end state, compiled in one file**: the bridge lemma minimal plus the
+  equation-lemma coefficient step; the coe lemma minimal plus `coe_cyclicTarget_cast`; and the main
+  theorem through both. All axiom-clean, and the old bridge statement is closed by the new theorem.
+  Rows: the bridge lemma FAIL plain and wrapped on a Mathlib `LET` head, default-ok, `blockOurs`
+  OK (no lcft or CFT constant load-bearing); the coe lemma and the main theorem OK plain and
+  wrapped.
+- **Lint**: `#lint` (14 linters) and `#lint only simpNF unusedArguments docBlame
+  unusedHavesSuffices checkType synTaut explicitVarsOfIff in …Pairing`: 0 errors in 9
+  declarations (plus 24 generated); the controls fired. Lines are at most 99 code points. Grep of
+  the added lines finds no marker of any tracked class and no `simp`.
+- **Docstrings**: 31 backticked dotted names; 29 resolve against `import LocalClassFieldTheory`.
+  The other 2 are module names (`TateDuality.DegreeZero`, `TateDuality.Finiteness`), cited on
+  purpose. The control fired.
+- **Blueprint.**
+  - The 14 labels of the node's two `\uses` exist.
+  - Hand audit of the three proofs' lcft constants (`getUsedConstants`): each maps to a node in the
+    statement or proof `\uses`, or to one reached through them (`def:extension-valuation` via
+    `thm:finite-ext-local-field`; `LocalField.inv` via `thm:inv-res`/`def:layer-inv`).
+  - After the fix, `thm:open-subgroup-fixed-field` keeps its justification
+    (`fixedFieldAlgebra`, `finiteDimensional_fixedField`, `isGalois_fixedField_of_normal`).
+  - Uses walk and PDF are worker-measured at `8651ccd` (§V.1), not re-run.
+- **Copying**: the proofs follow lcft's own precedents (`layerCohH2UnitsIso_inf`/`_res`) over
+  lcft/CFT_clean API. There is no kbuzzard text, no Lubin–Tate, and no Pontryagin code (no clone of
+  either reference on disk).
+- **Other.** CFT_clean's ledger (`/tmp/reshape-proof/TechDebt.md`) still dates from 2026-10-30, so
+  the Part V taxonomy stands.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: PASS.** The node's five old signatures are unchanged and the two new
+  lemmas are its proof sentences.
+- **Profinite stack: PASS.** `tateProfinite`, `invG`/`invLayer`/`wholeGroupLayerIso`,
+  `dualityPairing*`, lcft's bridges and `brauerAddEquiv`, over `Rep ℤ G_K`.
+- **Copying: PASS.**
+- **Proofs genuine: PASS.**
+- **Quality: FAIL.** See the items sent back below.
+- **Integration**: a fast-forward of `poitou-tate`.
+- **Debt ledger: PASS** (this entry, committed).
+
+**Sent back** (REQUIRED; each measured):
+1. Delete the six dead instance restatements (§V.2).
+2. Replace `hcast` by `ClassFieldTheory.coe_cyclicTarget_cast`.
+3. Retire the bridge lemma's seam with `rw [quotientUnitsHom, layerCoeffUnitsHom]` before the
+   closing `rfl`.
+4. Correct the task notes. "DEBT: none added" is wrong for the unscanned class (one term-level
+   seam), and the variant called undecidable is decidable and clean. Re-take the rows.
+Recommended: §V.2's placement watch.
+
+**Debt added:** scanned none.
+- Unscanned: 1 term-level seam on our defs (`TateDuality.Pairing`, the bridge lemma, crossing
+  main's `quotientUnitsHom`/`layerCoeffUnitsHom`), pending fix 3.
+- Not a tracked class: 6 dead restatements and 1 inline re-derivation, pending fixes 1–2.
+
+**Removed:** none scanned. The node's hole is closed (the frontier, below).
+
+**Net delta vs `origin/poitou-tate` (`9dd81c0`):**
+- strict 0 → 0; soft 8 → 8;
+- term-level seams on our defs 0 → 1 (pending fix 3);
+- resident crossings 4 → 4;
+- blueprint `\uses` gaps 3 → 3 (worker's walk).
+
+**Frontier:** 2 → 1, since `invG_eq_brauerAddEquiv` is closed. What is left:
+`isZero_tateProfinite_of_three_le_of_prime` (pt-24, in revision), the last path to `sorryAx`.
+
+**`annotations.json`:** unchanged (8 sites, 6 keys). There is no new scanned site, and the open
+items are unscanned.
+
+*Placement and merge forecast.* The edits stay inside Part V:
+- §V.1 re-synced;
+- §V.2: the strict paragraph, the new seam and quality items, the closures of the pt-01 item, the
+  imports watch, the frontier ownership, the blueprint-edges watch, and the sweep count, plus the
+  new placement watch;
+- §V.3: three lessons;
+- §V.4: the `invG` note resolved;
+- this entry.
+
+Measured with `git merge-tree --write-tree` (no ref moved). Against pt-24 (`d0b660d`,
+worktree_000008, in revision, with uncommitted Lean edits there):
+- `content.tex`: 2 hunks in the chapter intro.
+- `SUMMARY.md`: conflicts. Regenerate it; the baseline is the merged census.
+- The worker's resolution recipe (task notes) is right. Take pt-24's paragraph, add "the Stage 3
+  local Tate pairing (Definition~\ref{def:local-tate-pairing})," after the degree-0 pin, and
+  replace pt-24's "The one remaining Stage 2/3 node … once Stage 3 lands." by the Stages 4–6
+  sentence.
+- The revision changes no `content.tex` line (none of the fixes touches the node), so the forecast
+  stands.
+- `TechDebt.md`: 4 hunks with this ledger commit (`git merge-tree` of the head with it against
+  `d0b660d`), none without it. They are the §V.1 sync paragraph and table, the track-modules
+  paragraph, §V.2's strict paragraph and §V.2's frontier-ownership item. In each, both sides append
+  sentences at the same anchor.
+- Resolution for whichever lands second:
+  - keep both sides' sentences, the earlier-landed side's first;
+  - re-sync §V.1 from the merged tree's regenerated `SUMMARY.md`: census 0 once both have landed,
+    since pt-24 closes the last hole; the seam row keeps this item until fix 3 lands;
+  - §V.5 in ledger-commit order;
+  - then run the two §V.3 merge audits on the committed blob.
