@@ -2661,11 +2661,11 @@ Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
 \texttt{LocalClassFieldTheory/TateDuality/}: the inputs of Theorem~\ref{thm:cd-two} landed so far
 (Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:tate-profinite-devissage}: the
 negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
-$\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the degree pieces
-Theorems~\ref{thm:tate-profinite-zero-finite}, \ref{thm:tate-profinite-one-finite}
-and~\ref{thm:tate-profinite-two-finite} of the finiteness theorem, with the two inputs
-Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of the
-degree-$2$ piece. Two theorems carry \texttt{\textbackslash leanok} on their proofs only:
+$\hat H^i(\GK,\mu_n)$ for $i\ge3$, and the d\'evissage step), and the three degree pieces
+Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite} of the
+finiteness theorem, with the two inputs Lemma~\ref{thm:finite-module-embeds-hom-mu} and
+Theorem~\ref{thm:hom-mu-two-finite} of the degree-$2$ piece. Two theorems carry
+\texttt{\textbackslash leanok} on their proofs only:
 Theorem~\ref{thm:cd-two}, whose proof, the d\'evissage from Theorem~\ref{thm:cd-two-prime}, is
 formalised, and whose statement waits on Theorem~\ref{thm:cd-two-prime}; and
 Theorem~\ref{thm:finite-cohomology-finite}, whose proof, by cases on the degree, is formalised, and
@@ -2677,9 +2677,10 @@ Theorems~\ref{thm:cd-two} and~\ref{thm:cd-two-prime} together with the four prov
 Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
 \texttt{NegativeDegrees.lean} holds the two proved nodes
 Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}, and
-\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite} with its three degree
-pieces Theorems~\ref{thm:tate-profinite-zero-finite}, \ref{thm:tate-profinite-one-finite}
-and~\ref{thm:tate-profinite-two-finite} and the two inputs of the last. The
+\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite}, the two inputs
+Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of its
+degree-$2$ piece, and its three degree
+pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}. The
 Cartier dual (Definition~\ref{def:cartier-dual}) and the local Tate pairing
 (Definition~\ref{def:local-tate-pairing}) are real definitions, and only their statements are
 sorried. Stages 4--6 are prose stubs
@@ -2936,6 +2937,29 @@ $F^\times/F^{\times\#A}$, a finite group as $\#A$ is nonzero in $F$
 $\#\Hom(U_0/V,A)\le\#A^{\#(F^\times/F^{\times\#A})}$, a bound independent of $V$.
 \end{proof}
 
+\begin{theorem}[Finiteness in degree $2$]
+\label{thm:tate-profinite-two-finite}
+\lean{natCast_natCard_ne_zero_of_nsmul_eq_zero, LocalField.finite_tateProfinite_two}
+\leanok
+\uses{def:units-rep, def:brauer-group}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^2(\GK,A)$ is
+finite.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-module-embeds-hom-mu, thm:hom-mu-two-finite, thm:tate-profinite-one-finite,
+  def:roots-of-unity-rep}
+Let $n=\#A$. By Lemma~\ref{thm:finite-module-embeds-hom-mu} there is a short exact sequence
+$0\to A\to Y\to Q\to0$ of discrete $\GK$-modules with $Y=\Hom(F,\mu_n)$ for a finitely generated
+$\Z$-free discrete module $F$. The module $Y$ is finite and killed by $n$, hence so is $Q$, and the
+order of $Q$ is nonzero in $K$ (a prime dividing $\#Q$ is the order of an element of $Q$, hence
+divides $n$). In the long exact sequence the stretch
+$\hat H^1(\GK,Q)\to\hat H^2(\GK,A)\to\hat H^2(\GK,Y)$ is exact; the left group is finite by
+Theorem~\ref{thm:tate-profinite-one-finite} and the right one by
+Theorem~\ref{thm:hom-mu-two-finite}, so $\hat H^2(\GK,A)$ is finite. (No d\'evissage and no
+restriction to open subgroups is needed.)
+\end{proof}
+
 \begin{lemma}[A finite module embeds in $\Hom(F,\mu_n)$]
 \label{thm:finite-module-embeds-hom-mu}
 \lean{SeparableClosure.exists_rootsOfUnityRepIncl_hom_eq,
@@ -3002,29 +3026,6 @@ killed by $n$ kills $n\hat H^0(\GK,F)$, so it is determined by its values, $n$-t
 on representatives of $\hat H^0(\GK,F)/n$; and this quotient is finite: in the long exact sequence
 of $0\to F\xrightarrow{n}F\to F/nF\to0$, middle exactness in degree $0$ embeds it in
 $\hat H^0(\GK,F/nF)$, which is finite as $F/nF$ is (Theorem~\ref{thm:tate-profinite-zero-finite}).
-\end{proof}
-
-\begin{theorem}[Finiteness in degree $2$]
-\label{thm:tate-profinite-two-finite}
-\lean{natCast_natCard_ne_zero_of_nsmul_eq_zero, LocalField.finite_tateProfinite_two}
-\leanok
-\uses{def:units-rep, def:brauer-group}
-For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^2(\GK,A)$ is
-finite.
-\end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:finite-module-embeds-hom-mu, thm:hom-mu-two-finite, thm:tate-profinite-one-finite,
-  def:roots-of-unity-rep}
-Let $n=\#A$. By Lemma~\ref{thm:finite-module-embeds-hom-mu} there is a short exact sequence
-$0\to A\to Y\to Q\to0$ of discrete $\GK$-modules with $Y=\Hom(F,\mu_n)$ for a finitely generated
-$\Z$-free discrete module $F$. The module $Y$ is finite and killed by $n$, hence so is $Q$, and the
-order of $Q$ is nonzero in $K$ (a prime dividing $\#Q$ is the order of an element of $Q$, hence
-divides $n$). In the long exact sequence the stretch
-$\hat H^1(\GK,Q)\to\hat H^2(\GK,A)\to\hat H^2(\GK,Y)$ is exact; the left group is finite by
-Theorem~\ref{thm:tate-profinite-one-finite} and the right one by
-Theorem~\ref{thm:hom-mu-two-finite}, so $\hat H^2(\GK,A)$ is finite. (No d\'evissage and no
-restriction to open subgroups is needed.)
 \end{proof}
 
 \begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
