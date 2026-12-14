@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-51-euler-char-multiplicative
 title: "Stage 5: multiplicativity of the Tate Euler characteristic χ in a short exact sequence"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-40-perfectness-euler-scaffold
@@ -58,3 +58,68 @@ notes: |
   Filed at Stage-5 launch, 2026-12-14. The hardest pure-infrastructure node of Stage 5 (asset map §D: no
   χ-multiplicativity over tateProfinite exists; must be built from the LES + a generalized alternating
   count). A root of Stage 5 (parallel with pt-50). Feeds pt-52.
+
+  --- pt-51 worker session (2026-12-15) ---
+  DELIVERED. LocalField.tateEulerChar_mul is proved, signature UNCHANGED (only its docstring and
+  body changed, plus an `open ContinuousCohomology in` before it; the elaborated type is the
+  scaffold's). #print axioms: propext, Classical.choice, Quot.sound (also for the three new
+  helpers; isDiscrete_of_injective: propext, Quot.sound). Census 24 -> 23, baseline 23, dashboard
+  regenerated. No debt introduced (no set_option, erw, transparency flag, linter exception).
+
+  DEGREE WINDOW / ROUTE. CFT_clean proves the INTEGRAL Tate sequence exact at every term except the
+  two terms of its seam Ĥ⁰(X₃) -> H¹(X₁) (only the p-primary seam is proved upstream:
+  tateProfinitePadicLES_seam / _exact₁_seam; tateProfiniteδSeam has no integral exactness theorem).
+  So the count runs along CFT_clean's long exact sequence of CONTINUOUS cohomology
+  (ContinuousCohomology.map_forgottenContCochainComplex_shortExact + Mathlib's
+  ShortExact.homology_exact₁/₂/₃, exact at every term, seam included), in degrees 0..2:
+    0 -> H⁰(X₁) -> H⁰(X₂) -> H⁰(X₃) -> H¹(X₁) -> H¹(X₂) -> H¹(X₃) -> H²(X₁) -> H²(X₂) -> H²(X₃) -> 0.
+  It closes at both ends: H⁰(X₁) -> H⁰(X₂) is injective (H⁰ ≅ invariants naturally,
+  forgottenContCohomologyZeroIso, and Rep.invariantsFunctor is a right adjoint, so it keeps the mono
+  S.f), and H²(X₂) -> H²(X₃) is onto because H³(X₁) ≅ Ĥ³(G_K, X₁) = 0
+  (isZero_tateProfinite_of_three_le, cd ≤ 2). (On the Tate side the same window closes with
+  Ĥ⁻¹(X₃) = 0 and Ĥ³(X₁) = 0; the Tate groups vanish outside 0..2.) The orders are matched by
+  #Ĥⁱ(G_K, A) = #Hⁱ(G_K, A) for i ≥ 0 and A finite discrete.
+
+  NEW PROVED DECLARATIONS (EulerPoincare.lean; all in the \lean{} of thm:tate-euler-char-mul):
+  * CategoryTheory.ShortComplex.Exact.natCard_X₂_eq: #X₂ = #(range f) · #(range g) for an exact
+    S : ShortComplex (ModuleCat R), any ring R, with Nat.card (no finiteness hypothesis). This is
+    option (b) of the task (the 3-term count upgraded to an equality, applied at the nine terms);
+    CFT's Fin-6 hexagon lemma card_prod_even_eq_card_prod_odd is not generalised.
+  * ContinuousCohomology.isDiscrete_of_injective: discreteness pulls back along an injective
+    morphism (any k, G); the counterpart of lcft's isDiscrete_of_surjective
+    (CohomologicalDimension.lean). Kept in EulerPoincare.lean so that no shared module changes; an
+    upstream candidate beside isDiscrete_of_surjective.
+  * LocalField.natCard_tateProfinite_eq_natCard_forgottenContCohomology: #Ĥⁱ(G_K, A) =
+    #(forgottenContCohomologyFunctor i).obj A for i : ℕ, A finite and discrete (degree 0 through
+    tateProfiniteZeroIso + forgottenContCohomologyZeroIso, degrees ≥ 1 through
+    tateProfiniteForgottenContIso).
+  Proof of tateEulerChar_mul: X₁, X₃ finite, discrete (isDiscrete_of_injective /
+  isDiscrete_of_surjective) and of order nonzero in K (killed by #X₂,
+  natCast_natCard_ne_zero_of_nsmul_eq_zero); nine equations #Tₖ = rₖ₋₁·rₖ with rₖ the orders of
+  the images of the maps (the end ones #H⁰(X₁) = r₁, #H²(X₃) = r₈); r₃..r₆ positive from the
+  finiteness of Ĥ¹(X₁), Ĥ¹(X₃) (finite_tateProfinite_of_finite); push_cast; field_simp.
+  Imports added: TateDuality.DegreeZero, TateDuality.Finiteness, CFT
+  ContCohomology.ContinuousInvariantsShortExact and ContCohomology.TatePositiveExact.
+
+  BLUEPRINT. thm:tate-euler-char-mul: \leanok on statement and proof; \lean{} lists the four decls;
+  proof \uses{thm:finite-cohomology-finite, thm:cd-two, thm:tate-profinite-zero-invariants,
+  thm:tate-profinite-two-finite, thm:tate-profinite-devissage} (thm:tate-negative-degrees-vanish
+  dropped: the proof does not use it); proof text rewritten to the route above. Chapter intro:
+  Stage 4/5 proofs open except thm:tate-euler-char-mul, which carries \leanok with
+  def:tate-euler-char. TechDebt.md §V.4: worker note (route, window, counting lemma, no new debt).
+
+  CHECKS. lake build green (own-module notices: the 23 sorry warnings + the 2 pre-existing
+  ramificationIdx' deprecations, 25); #lint (14 linters) on the module: 0 errors in 12
+  declarations; the 20 dotted names of the module's docstrings resolve; blueprint_anchor OK;
+  uses walk (scripts/ probe broken at this pin, TechDebt §V.3; /tmp copy with `.toArray` on
+  kenv.constants.map₁): 194 nodes, 648 \lean{} names, 1476 project constants, acyclic, 0 undefined
+  labels; every edge of the four decls of thm:tate-euler-char-mul is direct or same-node; default
+  walk 8 pairs (1 real) / deep 13 (3 real) = the pre-existing seed pairs, none from this node; PDF
+  blueprint (latexmk, temp copy): 49 pp (48 at HEAD), warning set identical to HEAD's, 0 undefined
+  references. Gate on 16d4f74: LOCAL-CFT GATE PASS (census 23 <= 23, dashboard fresh, aggregator OK,
+  axiom sweep 1476 decls / 23 sorryAx, anchoring OK, naming OK).
+
+  FOR pt-52/pt-53. natCard_tateProfinite_eq_natCard_forgottenContCohomology lets χ be computed in
+  continuous cohomology (H⁰ = A^{G_K}), where CFT_clean has the long exact sequence and its δ in
+  every degree (ContinuousDimensionShiftLES), so the tame/wild base cases need not touch the
+  integral Tate seam either.

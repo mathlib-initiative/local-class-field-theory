@@ -24529,6 +24529,25 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     `H¹(X₁)`, the projection of `Ĥ⁰(X₃)` onto the `U₀`-layer is onto. So
     `tateProfiniteLES_dual_exact_left/_right` are true as stated at `j = 0`, and pt-42's seam work
     is a finite-layer compactness argument.
+- *Stage 5: `thm:tate-euler-char-mul` closed (pt-51; worker note).* `tateEulerChar_mul` is proved
+  (census 24 → 23), with no new debt: no `set_option`, `erw`, transparency flag or linter
+  exception. The count does not run along the integral Tate sequence, which CFT_clean proves exact
+  at every term except the two terms `Ĥ⁰(X₃)` and `H¹(X₁)` of its seam (true for finitely
+  generated modules, previous item, but unproved upstream). It runs along CFT_clean's long exact
+  sequence of continuous cohomology
+  (`ContinuousCohomology.map_forgottenContCochainComplex_shortExact`, exact at every term, seam
+  included) in degrees `0..2`, after matching the orders:
+  `#Ĥⁱ(G_K, A) = #Hⁱ(G_K, A)` for `i ≥ 0` and `A` finite and discrete
+  (`LocalField.natCard_tateProfinite_eq_natCard_forgottenContCohomology`; degree `0` through
+  `tateProfiniteZeroIso` and `forgottenContCohomologyZeroIso`, both onto the invariants, degrees
+  `≥ 1` through `tateProfiniteForgottenContIso`). The window closes at both ends: `H⁰(X₁) → H⁰(X₂)`
+  is injective (invariants of a mono), and `H²(X₂) → H²(X₃)` is onto because
+  `H³(X₁) ≅ Ĥ³(G_K, X₁) = 0` (`isZero_tateProfinite_of_three_le`). The counting lemma is the
+  three-term equality `CategoryTheory.ShortComplex.Exact.natCard_X₂_eq` (`#X₂ = #im f · #im g`,
+  any ring, `Nat.card`, no finiteness), applied at the nine terms; CFT_clean's hexagon count
+  (`card_prod_even_eq_card_prod_odd`, on `Fin 6`) is not generalised. For pt-52/pt-53, the same
+  order matching lets `χ` be computed in continuous cohomology (`H⁰ = A^{G_K}`), where the long
+  exact sequence and its connecting map exist in every degree.
 
 ## V.5 Log
 
