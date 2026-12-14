@@ -24529,6 +24529,35 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     `H¹(X₁)`, the projection of `Ĥ⁰(X₃)` onto the `U₀`-layer is onto. So
     `tateProfiniteLES_dual_exact_left/_right` are true as stated at `j = 0`, and pt-42's seam work
     is a finite-layer compactness argument.
+- *`def:module-norm` (pt-50; worker note, unreviewed):* **closed; there was no obstruction.**
+  `moduleNorm_mul` and `moduleNorm_eq_one` are proved (census 24 → 22, baseline 22), through five
+  API lemmas beside them (`moduleNorm_eq_zpow`, `moduleNorm_eq_zero`,
+  `moduleNorm_eq_of_natCard_eq`, `moduleNorm_eq_mul_of_natCard_eq_mul`, `moduleNorm_prod`) and
+  the Mathlib-level `Rep.natCard_X₂_eq_mul_of_shortExact` (`#X₂ = #X₁ · #X₃` in `Rep k G`, any
+  ring `k`, any monoid `G`), all in the node's `\lean{}`. `moduleNorm_eq_one` reads `v_K(#A) = 0`
+  off `addVal_integer` and `IsDiscreteValuationRing.addVal_eq_zero_of_unit` (`#A` is a unit of
+  `𝒪[K]` as its residue is nonzero), so the node keeps its statement `\uses`.
+  - *The binder.* `moduleNorm_mul` drops the scaffold's `[Finite S.X₂]`. The proof does not use
+    it (`Nat.card X = 0` for `X` infinite; then `X₁` or `X₃` is infinite and both sides are `0`),
+    and `#lint only unusedArguments` reports it on a probe copy of the old signature (negative
+    control). By the Part II rule *delete unused instance arguments* and the pt-21 lesson
+    (dropping an unused hypothesis generalises), the binder goes; the old signature follows from
+    the new one by the same term (`moduleNorm_mul K S hS`). The node's prose (finite modules) is
+    the special case; its proof says the Lean statement needs no finiteness hypothesis.
+  - *Measured.* Seam oracle (CFT_clean's `seamprobe` template, run with `lean` directly): the 8
+    theorems row OK plain and `@id`-wrapped, and `moduleNorm` OK wrapped; the realised
+    `moduleNorm.eq_1` is the control row (OK plain, FAIL wrapped on `[LocalField.moduleNorm]`, by
+    design). Two first-draft steps of `moduleNorm_eq_one` failed it: a closing `simp` (FAIL,
+    NOT-CAPTURED: its error is `ENat.toNat 0` against `0` by defeq, and its unminimised set also
+    lists `LocalField.addVal` and `LocalField.addValFun`), and `Units.ext (by simp)` (FAIL,
+    minimised to `[Units.mk0]`). Explicit rewrites replace both (`ENat.toNat_zero`,
+    `Nat.cast_zero`, `neg_zero`, `zpow_zero`; `Units.val_mk0`, `Subring.coe_natCast`).
+  - *Lint and walk.* `#lint` (14 linters) and `#lint only simpNF unusedArguments docBlame
+    unusedHavesSuffices checkType synTaut explicitVarsOfIff`: 0 errors in the module (15
+    declarations; `moduleNorm_eq_zero` takes `K` implicitly for `explicitVarsOfIff`). Repaired
+    uses walk: 194 nodes, 189 with `\lean{}`, 651 names, 1470 project constants, acyclic,
+    0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs, none from
+    `def:module-norm`.
 
 ## V.5 Log
 
