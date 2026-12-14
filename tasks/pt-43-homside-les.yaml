@@ -1,0 +1,58 @@
+schema_version: "1"
+id: pt-43-homside-les
+title: "Stage 4: Hom/Cartier-side Tate LES — Ext¹(A,Gm)=0 (prime-to-p) ⇒ ihom(−)(Gm) preserves the SES"
+status: open
+priority: default
+depends_on:
+  - pt-41-free-resolution
+summary: >
+  The contravariant leg of the ladder. Apply the Cartier-dual functor (Rep.ihom −).obj (unitsRep K) to
+  the free-resolution SES 0→L₁→L₀→A→0. It stays short exact IFF Ext¹_ℤ(A,(Kˢᵉᵖ)ˣ)=0 — which holds for
+  the PRIME-TO-residue-characteristic part of A, since Gm is n-divisible for n prime to char K. Prove
+  that vanishing and the resulting Tate LES of Ĥⁱ. The crux lemma of Stage 4 (prime-to-p). Ratchet DOWN.
+description: |
+  Realise the Hom-side LES node scaffolded in pt-40 (`…/TateDuality/Perfectness.lean`). Depends on pt-41
+  because it needs the resolution's ℤ-freeness of L₀/L₁ (to get the Hom-side short-exactness).
+
+  ## Goal (prime-to-p part of A)
+  For finite discrete `A` whose order is prime to the residue characteristic `p = char K`:
+  1. `Ext¹_ℤ(A, (Kˢᵉᵖ)ˣ) = 0` — because `(Kˢᵉᵖ)ˣ` is `n`-divisible when `n` is prime to `char K`
+     (all `n`-th roots of unity exist in the separable closure), so `Hom(−, Gm)` is exact on the
+     prime-to-p part.
+  2. Hence the Cartier-dual functor `(Rep.ihom −).obj (unitsRep K)` sends the SES
+     `0 → L₁ → L₀ → A → 0` to a SHORT EXACT sequence `0 → A' → L₀' → L₁' → 0`
+     (`A' = cartierDual A`, contravariant).
+  3. Its Tate long exact sequence for `tateProfinite (−) i`, all `i`, with δ-naturality.
+
+  ## Prove (discharge the pt-40 scaffold sorries for this node)
+  - The Ext¹ vanishing (prime-to-p), named as scaffolded.
+  - Hom-side short-exactness of the dualized SES.
+  - The Ĥⁱ Tate LES on it + δ-naturality.
+
+  ## Reuse (verified file:line)
+  - Cartier dual: lcft `…/TateDuality/CartierDual.lean:86`, `cartierDual_eq_hom_rootsOfUnity:104`
+    (pt-21 — `homRep A (unitsRep K)` = Hom(A,μ) for finite A, no torsion loss).
+  - n-divisibility of Gm / roots of unity: lcft `…/Cyclotomic/RootsOfUnityRep.lean`, the Kummer
+    surjectivity `kummerSequence_shortExact` (pt-20); separable-closedness ⇒ (·)ⁿ surjective on Gm.
+  - Hom-side SES machinery in cft (if present): `DualTorsionFreeSESHom`,
+    `dualSC_shortExact_of_pDivisible` (grep `.lake/packages/cft` for these; use whatever the dep
+    actually exports — report the real names in notes).
+  - `Rep.ihom` / `homRep`: cft `…/TateCohomology/Duality/HomRep.lean:37`.
+
+  ## Acceptance
+  1. Node(s) proved for the PRIME-TO-p part, signatures UNCHANGED; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The p = char K part is a SEPARATE node (pt-47) — do NOT attempt to force the Hom-side
+    SES for the p-part here; the clean SES genuinely fails there (Gm not p-divisible). If the prime-to-p
+    hypothesis must be phrased differently to be usable, keep it mathematically faithful and note it;
+    never drop it. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. THE crux lemma (prime-to-p). Launch plan §1 "Hom/Cartier side".
+  If `dualSC_shortExact_of_pDivisible`/`DualTorsionFreeSESHom` are absent or differently named in the
+  pinned cft, report the actual exported API in notes for pt-44/pt-45.

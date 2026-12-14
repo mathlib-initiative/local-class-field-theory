@@ -1,0 +1,56 @@
+schema_version: "1"
+id: pt-44-duality-naturality
+title: "Stage 4: naturality of tateNakayamaDuality across the resolution maps + connecting homs (ladder squares)"
+status: open
+priority: default
+depends_on:
+  - pt-42-aside-les-dual
+  - pt-43-homside-les
+summary: >
+  Build the commuting squares of the five-lemma ladder: the ℤ-free Nakayama–Tate duality
+  tateNakayamaDuality (already DONE for L₀, L₁) commutes with (a) the induced maps L₁→L₀ and their
+  Cartier duals, and (b) the connecting homomorphisms of the A-side (pt-42) and Hom-side (pt-43) long
+  exact sequences. These squares vertically connect the two LES into a ladder. Ratchet DOWN.
+description: |
+  Realise the naturality node scaffolded in pt-40 (`…/TateDuality/Perfectness.lean`). Depends on the two
+  LES nodes (pt-42, pt-43). This is the technical heart: it certifies that the vertical isos
+  `tateNakayamaDuality` on L₀/L₁ assemble into a MAP OF LONG EXACT SEQUENCES (a ladder).
+
+  ## Goal
+  For `L ∈ {L₀, L₁}` (f.g. ℤ-free discrete, from pt-41) the equivalence
+      tateNakayamaDuality L : tateProfinite (cartierDual L) i ≅ (tateProfinite L (2-i))^∨
+  is already proven (lcft `Reciprocity.lean:721` = `nakayamaTateProfinite … (formationModule K)`).
+  Prove it is NATURAL:
+  1. In the module map: for the resolution map `f : L₁ → L₀`, the square relating
+     `tateNakayamaDuality L₁` and `tateNakayamaDuality L₀` through `tateProfinite(cartierDual f)` and
+     `(tateProfinite f)^∨` commutes.
+  2. In the connecting homomorphism: `tateNakayamaDuality` intertwines the Hom-side δ (pt-43) with the
+     dualized A-side δ (pt-42), up to the expected sign.
+
+  ## Prove (discharge the pt-40 scaffold sorries for this node)
+  - The two families of commuting squares, named as scaffolded, giving a morphism of LES
+    (Hom-side LES) → (dualized A-side LES) whose components at L₀/L₁ are `tateNakayamaDuality` isos.
+
+  ## Reuse (verified file:line)
+  - ℤ-free duality (DONE): lcft `tateNakayamaDuality` `Reciprocity.lean:721`; cft
+    `nakayamaTateProfinite` `…/ClassFormations/Reciprocity.lean:1137` (sorry-free) and its
+    `nakayamaTateProfinite{Nonpos,One,Pos}_apply` unfolding lemmas for the naturality computation.
+  - cup-product functoriality / δ-compat: cft `cor_les_δ`
+    (`…/TateCohomology/CorestrictionDimensionShift.lean:120`); the cup stack naturality lemmas.
+
+  ## Acceptance
+  1. Squares proved, signatures UNCHANGED; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. Sign conventions must be honest: if a square commutes only up to a sign, state the sign
+    in the lemma — do NOT hide it by adjusting a definition. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. The ladder that pt-45's five-lemma consumes. Launch plan §1
+  "Ladder". Likely the most intricate node; the *_apply unfoldings of nakayamaTateProfinite are the key
+  to computing the squares. If a naturality statement proves intractable as scaffolded, split it per
+  degree range (i≤0 / i=1 / i≥2, mirroring the nakayamaTateProfinite case split) and note it.

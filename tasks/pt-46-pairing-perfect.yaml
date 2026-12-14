@@ -1,0 +1,48 @@
+schema_version: "1"
+id: pt-46-pairing-perfect
+title: "Stage 4: reconcile localTateDuality with pt-31's localTatePairing — 'the local Tate pairing is perfect'"
+status: open
+priority: default
+depends_on:
+  - pt-45-five-lemma
+summary: >
+  Close NSW VII 7.2.6 (prime-to-p): identify the iso localTateDuality (pt-45) as the adjoint of the cup
+  pairing localTatePairing (pt-31), i.e. prove the pairing Ĥⁱ(G_K,A′) × Ĥ²⁻ⁱ(G_K,A) → ℚ/ℤ is PERFECT
+  (both induced maps to the Pontryagin dual are isomorphisms). This is the blueprint headline
+  def:local-tate-duality. Ratchet DOWN.
+description: |
+  Realise the reconciliation node scaffolded in pt-40 (`…/TateDuality/Perfectness.lean`).
+
+  ## Goal
+  Prove `LocalField.localTatePairing_perfect` (name as scaffolded): the adjoint of pt-31's
+  `localTatePairing A i` equals (up to the identifications) `localTateDuality A i` from pt-45, hence the
+  pairing is perfect — the map `tateProfinite (cartierDual A) i → (tateProfinite A (2-i))^∨` induced by
+  the cup pairing is an isomorphism (and symmetrically), for finite discrete prime-to-p `A`, all `i`.
+
+  ## Prove (discharge the pt-40 scaffold sorry)
+  - `localTatePairing_perfect`, signature UNCHANGED. The content is the compatibility
+    `(localTatePairing adjoint) = localTateDuality` — unfold both through CFT's `evalPairing` /
+    `dualityPairing` and the invariant-map identification `invG_eq_brauerAddEquiv`.
+
+  ## Reuse (verified file:line)
+  - Pairing: lcft `…/TateDuality/Pairing.lean` `localTatePairing:167`, `invG_eq_brauerAddEquiv:244`.
+  - Duality iso: pt-45 `localTateDuality`.
+  - Underlying cup/eval pairing: cft `evalPairing`, `dualityPairing{,₁,₂}`; `nakayamaTateProfinite`'s
+    construction (the duality iso IS the adjoint of the cup pairing at the ℤ-free level — this lemma
+    transports that identity across the dévissage).
+
+  ## Acceptance
+  1. `localTatePairing_perfect` proved, signature UNCHANGED; its sorry gone.
+  2. `#print axioms LocalField.localTatePairing_perfect` → no sorryAx (headline sweep mandatory).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. "Perfect" must mean BOTH adjoint maps are isos (or the single standard formulation in the
+    blueprint) — do not state a one-sided weakening and call it perfect. If the adjoint identity holds
+    only up to a sign/normalisation, state it precisely. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. The blueprint headline def:local-tate-duality (prime-to-p). With
+  pt-47 (p-part) this completes NSW VII 7.2.6. Launch plan §0 + DAG row pt-46.

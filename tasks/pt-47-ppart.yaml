@@ -1,0 +1,48 @@
+schema_version: "1"
+id: pt-47-ppart
+title: "Stage 4 (hard, deferrable): the p = char K part of localTateDuality (wild/Artin–Schreier case)"
+status: open
+priority: default
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  The hard node of 7.2.6. For the p-primary part of a finite module (p = residue characteristic =
+  char of the residue field, equivalently the wild case where (Kˢᵉᵖ)ˣ is NOT p-divisible so the clean
+  Hom-side SES fails), prove localTateDuality by the Artin–Schreier / wild route, mirroring Stage 2's
+  cd≤2 p-case treatment. Deferrable: flag with a precise obstruction if it stalls; NEVER fake it.
+description: |
+  Realise the p-part of `LocalField.localTateDuality` scaffolded in pt-40. Runs in parallel with the
+  prime-to-p chain (pt-41..pt-46); only the pt-40 scaffold is a hard dependency.
+
+  ## Goal
+  Extend `localTateDuality A i` to finite discrete `A` whose order involves `p = char K` (the residue
+  characteristic). The prime-to-p route's Hom-side SES fails here because `(Kˢᵉᵖ)ˣ` is not p-divisible
+  (`Ext¹(ℤ/p, Gm) ≠ 0`). Use the characteristic-p / Artin–Schreier description of the p-part of Galois
+  cohomology, mirroring how Stage 2 (pt-24) handled cd≤2 in the p = char K case.
+
+  ## Prove (discharge the p-part scaffold sorry)
+  - `localTateDuality` on the p-part (combine with the prime-to-p part pt-45 to cover all finite A), or
+    the dedicated p-part lemma as scaffolded. Then the full `localTateDuality` for all finite A follows
+    by the primary decomposition A = A[p^∞] ⊕ A[prime-to-p].
+
+  ## Reuse (verified file:line)
+  - Artin–Schreier: lcft `…/TateDuality/ArtinSchreier.lean` (pt-24 built the p=char K cd≤2 case here).
+  - Stage 2 p-case: pt-24 `…/TateDuality/CohomologicalDimension.lean` + ArtinSchreier.lean.
+  - NSW VII handles this via the wild case; follow the blueprint node for the p-part.
+
+  ## Acceptance
+  1. The p-part proved (or, if deferred, the node left sorried with a PRECISE obstruction in notes and
+     the blueprint node flagged) — signatures UNCHANGED either way.
+  2. If proved: `#print axioms` clean (no sorryAx); ratchet census DOWN
+     (dashboard + scripts/.sorry-baseline + TechDebt.md committed).
+  3. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. This node is EXPLICITLY deferrable: if closing it would require weakening any statement,
+    STOP and surface — leave it honestly sorried with the obstruction documented. Never fake a p-part
+    proof to make the headline look complete. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. The acknowledged hard/deferrable node (launch plan §1 "The
+  p-part", memory pt-duality-swarm). Off critical path; the prime-to-p localTateDuality (pt-45/pt-46)
+  is a complete, publishable result on its own. Do NOT let this block the Stage-4 PR.

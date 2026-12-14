@@ -1,0 +1,55 @@
+schema_version: "1"
+id: pt-52-euler-poincare
+title: "Stage 5: assemble the local Euler–Poincaré formula χ(G_K,A)=‖#A‖_K⁻¹ (prime-to-p / tame)"
+status: open
+priority: default
+depends_on:
+  - pt-50-module-norm
+  - pt-51-euler-char-multiplicative
+summary: >
+  The Stage-5 headline (prime-to-p). Using multiplicativity (pt-51) to reduce to simple modules A=ℤ/ℓ
+  (ℓ≠p), and the normalized module norm (pt-50), prove localEulerPoincare: χ(G_K,A) = ‖#A‖_K⁻¹, which for
+  order prime to the residue characteristic equals 1. The tame base case χ(G_K,ℤ/ℓ)=1 goes through the
+  bridge from profinite χ to the finite-cyclic Herbrand count. Ratchet DOWN.
+description: |
+  Realise `LocalField.localEulerPoincare` scaffolded in pt-40
+  (`LocalClassFieldTheory/TateDuality/EulerPoincare.lean`), for the prime-to-p (tame) case.
+
+  ## Goal
+  For finite discrete `A` with `#A` prime to `p = char K` (`[NeZero (Nat.card A : K)]`):
+      tateEulerChar A = (moduleNorm A)⁻¹   (= 1, since moduleNorm A = 1 for prime-to-p by pt-50).
+
+  ## Approach
+  1. Both sides are multiplicative in SES: χ by pt-51 `tateEulerChar_mul`; `(moduleNorm)⁻¹` by pt-50.
+     Every finite prime-to-p A is a successive extension of simple modules ℤ/ℓ (ℓ ≠ p). So reduce to the
+     base case A = ℤ/ℓ (or the ℓ-simple G_K-modules).
+  2. Base case χ(G_K, ℤ/ℓ) = 1: THE crux. The G_K-action on a finite ℓ-module factors through a finite
+     quotient; bridge the profinite χ (over `tateProfinite`, G_K) to a finite-group count. Reuse the
+     finite-cyclic Herbrand machinery (`herbrandG_eq_one_of_finite`, HerbrandG.lean:397) through the
+     bridge, OR compute #Ĥ⁰,#Ĥ¹,#Ĥ² directly for the tame base and show the alternating ratio is 1.
+     NOTE (asset map §B caveat): CFT's Herbrand is for finite-group `tateCohomology`, NOT profinite
+     `tateProfinite` — the bridge is explicit new work; build it honestly as its own lemma.
+
+  ## Reuse (verified file:line)
+  - pt-50 `moduleNorm` (=1 prime-to-p); pt-51 `tateEulerChar_mul`.
+  - Finiteness: pt-22 `finite_tateProfinite_of_finite` (`Finiteness.lean:780`).
+  - Finite-cyclic Herbrand: CFT `…/FiniteCyclic/HerbrandG.lean` `herbrandG:260`,
+    `herbrandG_eq_one_of_finite:397`, `herbrandG_mul:328`; `natCard_tateCohomology_zero_eq:156`,
+    `natCard_tateCohomology_negOne_eq:228`.
+  - Degree-0 pin + cd≤2: pt-30 `tateProfiniteZeroIso`, pt-24 `isZero_tateProfinite_of_three_le`.
+
+  ## Acceptance
+  1. `localEulerPoincare` proved (prime-to-p), signature UNCHANGED; its sorry gone.
+  2. `#print axioms LocalField.localEulerPoincare` → no sorryAx (headline sweep mandatory).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The bridge from profinite χ to the finite count must be a real proof, not an axiom or a
+    `sorry` dressed as a lemma. If the base case needs the full tame structure of G_K, build it; if it
+    stalls, leave sorried with a precise obstruction. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. Stage-5 headline (prime-to-p / tame). The wild p-part is pt-53.
+  The profinite-χ ↔ finite-cyclic-Herbrand bridge is the crux (asset map §B structural caveat).

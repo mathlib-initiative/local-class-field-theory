@@ -1,0 +1,53 @@
+schema_version: "1"
+id: pt-45-five-lemma
+title: "Stage 4: assemble localTateDuality (finite, prime-to-p A) via the four/five-lemma on the ladder"
+status: open
+priority: default
+depends_on:
+  - pt-44-duality-naturality
+summary: >
+  The payoff. Feed the pt-44 ladder (two long exact sequences, vertical isos at L₀/L₁ from
+  tateNakayamaDuality) into Mathlib's four/five-lemma to conclude the middle vertical map at A is an
+  iso: localTateDuality A i : tateProfinite (cartierDual A) i ≅ (tateProfinite A (2-i))^∨, for finite
+  discrete A of order prime to the residue characteristic. Headline node. Ratchet DOWN.
+description: |
+  Realise the headline perfectness node `LocalField.localTateDuality` scaffolded in pt-40
+  (`…/TateDuality/Perfectness.lean`), for the PRIME-TO-p part.
+
+  ## Goal
+  Using the ladder from pt-44 (morphism of LES with iso components at L₀, L₁ and known exactness from
+  pt-42/pt-43), apply the five-lemma to show the component at A is an isomorphism:
+      localTateDuality A i :
+        ContinuousAddEquiv (tateProfinite (cartierDual A) i)
+          (Additive (PontryaginDual (Multiplicative (tateProfinite A (2 - i)))))
+  for `A : Rep ℤ G_K`, `[Finite A]`, `hA : IsDiscrete A`, order prime to `p = char K`, all `i : ℤ`.
+  Both sides are finite (pt-22 finiteness + pt-21 cartierDual finiteness), so the AddEquiv is honest and
+  continuity is automatic (discrete). Promote the bare AddEquiv to `ContinuousAddEquiv` as scaffolded.
+
+  ## Prove (discharge the pt-40 scaffold sorry for the headline)
+  - `localTateDuality` (prime-to-p), signature EXACTLY as scaffolded.
+
+  ## Reuse (verified file:line)
+  - Five-lemma: Mathlib `CategoryTheory/Abelian/DiagramLemmas/Four.lean:136`
+    `isIso_of_epi_of_isIso_of_isIso_of_mono` (and the companion mono/epi lemmas in that file).
+  - Vertical isos: lcft `tateNakayamaDuality` `Reciprocity.lean:721` (via pt-44 naturality).
+  - Finiteness: pt-22 `finite_tateProfinite_of_finite`; cartierDual finiteness pt-21
+    `cartierDual_eq_hom_rootsOfUnity`.
+
+  ## Acceptance
+  1. `localTateDuality` proved (prime-to-p), signature UNCHANGED; its sorry gone.
+  2. `#print axioms LocalField.localTateDuality` → only {propext, Classical.choice, Quot.sound};
+     NO sorryAx.  (This is a headline — the axiom sweep on it is mandatory per the plan.)
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. If the five-lemma hypotheses are not fully met by the ladder, STOP and surface the gap —
+    do NOT weaken `localTateDuality`'s signature (e.g. do not drop continuity, do not swap the honest
+    PontryaginDual target for something easier). Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. THE Stage-4 headline (prime-to-p). pt-46 then reconciles it with
+  pt-31's localTatePairing as "the pairing is perfect"; pt-47 handles the p = char K part. Launch plan
+  §1 "Ladder" + §0 headline signature.

@@ -1,0 +1,48 @@
+schema_version: "1"
+id: pt-53-euler-ppart
+title: "Stage 5 (hard, deferrable): the wild case p = char K of the Euler–Poincaré formula (‖p‖_K enters)"
+status: open
+priority: default
+depends_on:
+  - pt-52-euler-poincare
+summary: >
+  The wild node of 7.3.1. For the p-primary part of a finite module (p = residue characteristic), the
+  Euler characteristic is no longer 1: χ(G_K, A) = ‖#A‖_K⁻¹ with ‖p‖_K = q^(−[K:ℚ_p])-type factor
+  entering. Extend localEulerPoincare to drop the prime-to-p hypothesis. Deferrable: flag a precise
+  obstruction if it stalls; NEVER fake it.
+description: |
+  Realise the wild p-part of `LocalField.localEulerPoincare` scaffolded in pt-40. The clean tame base
+  (χ=1) fails for the p-part; the norm ‖p‖_K < 1 enters and makes χ = ‖#A‖_K⁻¹ nontrivial.
+
+  ## Goal
+  Extend `localEulerPoincare` to finite discrete `A` whose order involves `p = char K`:
+      tateEulerChar A = (moduleNorm A)⁻¹
+  (dropping `[NeZero (Nat.card A : K)]`). Combined with the tame part (pt-52), this is the full NSW VII
+  7.3.1 for all finite A.
+
+  ## Approach
+  Reduce (via pt-51 multiplicativity) to A = ℤ/p. Compute χ(G_K, ℤ/p): the p-part of local Galois
+  cohomology uses the characteristic-p / Artin–Schreier description; the answer is ‖p‖_K⁻¹ = q^{[K:ℚ_p]}
+  (the local degree). Mirror Stage 4's p-part (pt-47) and Stage 2's wild cd≤2 (pt-24).
+
+  ## Reuse (verified file:line)
+  - Artin–Schreier: lcft `…/TateDuality/ArtinSchreier.lean` (pt-24 p=char K case).
+  - pt-50 `moduleNorm` (the ‖p‖_K value); pt-51 `tateEulerChar_mul`; pt-52 (tame part).
+  - NSW VII 7.3.1 wild case.
+
+  ## Acceptance
+  1. The p-part proved (or, if deferred, left sorried with a PRECISE obstruction in notes and the
+     blueprint node flagged) — signature UNCHANGED either way.
+  2. If proved: `#print axioms` clean (no sorryAx); ratchet census DOWN (dashboard + .sorry-baseline +
+     TechDebt.md committed).
+  3. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. EXPLICITLY deferrable: if closing it would require weakening any statement, STOP and
+    surface — leave honestly sorried with the obstruction documented. The prime-to-p localEulerPoincare
+    (pt-52) is a complete result on its own; do NOT let this block the Stage-5 PR. Never fake the p-value.
+    Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. The acknowledged hard/deferrable wild node (asset map §A/§E: the
+  wild case needs ‖p‖_K). Off critical path. Parallels Stage 4's pt-47.

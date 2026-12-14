@@ -1,0 +1,62 @@
+schema_version: "1"
+id: pt-41-free-resolution
+title: "Stage 4: free resolution 0→L₁→L₀→A→0 of a finite module by f.g. ℤ-free discrete G_K-modules"
+status: open
+priority: high
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  Realise the dévissage substrate for Stage-4 perfectness: for a finite discrete G_K-module A, build the
+  short exact sequence 0 → L₁ → L₀ → A → 0 with L₀, L₁ finitely-generated ℤ-FREE discrete G_K-modules,
+  reusing CFT_clean's freeResShortComplex (L₀ = ind(A →₀ ℤ), L₁ = freeResKernel). Prove ℤ-freeness,
+  finite generation, and discreteness of both outer terms so tateNakayamaDuality applies to them.
+  Discharge the scaffold sorries for this node; ratchet the census DOWN.
+description: |
+  Realise the free-resolution node scaffolded in pt-40 (file
+  `LocalClassFieldTheory/TateDuality/Perfectness.lean`). This is the dévissage substrate the whole
+  Stage-4 five-lemma hangs on.
+
+  ## Goal
+  For `A : Rep ℤ G_K` with `[Finite A]` and `hA : IsDiscrete A`, construct the short complex
+  `freeResolutionZFree A : ShortComplex (Rep ℤ G_K)` realising
+      0 → L₁ → L₀ → A → 0
+  and prove `freeResolutionZFree_shortExact : (freeResolutionZFree A).ShortExact`, where
+  `L₀ = (freeResolutionZFree A).X₁` and `L₁ = (freeResolutionZFree A).X₂` (orientation as scaffolded)
+  are finitely-generated ℤ-FREE discrete G_K-modules.
+
+  ## Prove (discharge the pt-40 scaffold sorries for this node)
+  1. `freeResolutionZFree A` and `freeResolutionZFree_shortExact` — the SES, built on CFT's
+     `freeResShortComplex` (see Reuse). Statement/orientation EXACTLY as scaffolded by pt-40.
+  2. The structural facts on the two outer terms, named as scaffolded:
+       `Module.Finite ℤ L₀`, `Module.Free ℤ L₀`, `IsDiscrete L₀`,
+       `Module.Finite ℤ L₁`, `Module.Free ℤ L₁`, `IsDiscrete L₁`.
+     ℤ-freeness + finite generation come from CFT's construction (ind of a finite free ℤ-module; the
+     kernel of a map of f.g. free ℤ-modules is f.g. free since ℤ is a PID). Discreteness of the induced
+     module L₀ follows from A's discreteness (finite orbits ⇒ open stabiliser); L₁ ⊆ L₀ inherits it.
+
+  ## Reuse (verified file:line in the cft dependency — BLACK BOX, never edit)
+  - `.lake/packages/cft/…/GroupCohomology/Triviality/FreeResolution.lean`:
+      `freeResShortComplex:166` (the 0→freeResKernel→ind(freeBase A)→A→0 SES),
+      `freeResPi:121`, `freeResKernel:160`, `ind(freeBase A):82`.
+  - ℤ-free/f.g.: ℤ is a PID ⇒ `Module.Free`/`Module.Finite` of a submodule of a f.g. free module.
+  - Discreteness pattern: mirror the `unitsRep` / `rootsOfUnityRep` discreteness proofs already in lcft
+    (`ContinuousCohomology.IsDiscrete`, open stabilisers).
+
+  ## Acceptance
+  1. Node(s) proved, signatures UNCHANGED from pt-40's scaffold; every targeted sorry gone.
+  2. `#print axioms` on the new decls → only {propext, Classical.choice, Quot.sound}; no sorryAx.
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (run under nohup; the axiom sweep is ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` is the only placeholder. NEVER `set_option linter.X false`, `@[nolint]`, maxHeartbeats
+    masking, `native_decide`, or any statement/signature weakening. If CFT's freeResShortComplex does
+    not give a f.g. ℤ-free discrete resolution as stated, STOP and surface in notes — do NOT relax the
+    node's signature. Never mutate `.lake/packages/cft` (goes upstream to CFT_clean).
+notes: |
+  Filed by the operator at Stage-4 launch, 2026-12-14. Root of the Hom-side (pt-43) chain. Verified in
+  the launch plan (~/.claude/plans/pt-stage4-perfectness-launch.md §1,§3): this SES + tateNakayamaDuality
+  on L₀/L₁ + the five-lemma is Route A. Watch the Rep ℤ module diamond on the induced/kernel carriers
+  (see the project's known-issue note; prefer routing through categorical objects over raw submodule
+  carriers where the diamond bites).

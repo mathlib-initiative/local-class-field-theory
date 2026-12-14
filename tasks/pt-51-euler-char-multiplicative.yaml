@@ -1,0 +1,60 @@
+schema_version: "1"
+id: pt-51-euler-char-multiplicative
+title: "Stage 5: multiplicativity of the Tate Euler characteristic χ in a short exact sequence"
+status: open
+priority: high
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  The infrastructure heart of Stage 5. For a SES 0→A→B→C→0 of finite discrete G_K-modules (prime to
+  residue char), prove tateEulerChar B = tateEulerChar A * tateEulerChar C. Built from the profinite
+  Tate long exact sequence (CFT tateProfiniteLES_exact*) by generalizing the alternating-product count
+  (Herbrand.lean card_prod_even_eq_card_prod_odd) from the 6-term hexagon to the 9-term Ĥ⁰Ĥ¹Ĥ² LES.
+  Ratchet DOWN.
+description: |
+  Realise `LocalField.tateEulerChar_mul` scaffolded in pt-40
+  (`LocalClassFieldTheory/TateDuality/EulerPoincare.lean`).
+
+  ## Goal
+  For `S : ShortComplex (Rep ℤ G_K)` with `S.ShortExact`, all terms finite discrete with order prime to
+  `p = char K` (so χ is defined on each by pt-22 finiteness):
+      tateEulerChar S.X₂ = tateEulerChar S.X₁ * tateEulerChar S.X₃
+  i.e. the alternating product `#Ĥ⁰·#Ĥ²/#Ĥ¹` is multiplicative in the SES.
+
+  ## Approach
+  The SES induces the long exact Tate sequence
+      Ĥ⁰(A)→Ĥ⁰(B)→Ĥ⁰(C)→Ĥ¹(A)→Ĥ¹(B)→Ĥ¹(C)→Ĥ²(A)→Ĥ²(B)→Ĥ²(C)
+  (degrees 0..2 suffice since Ĥ^{≥3}=0 for finite modules, pt-24 cd≤2, and Ĥ^{<0} handled by the periodic
+  / vanishing structure — confirm the exact degree window that makes the alternating product finite &
+  closed). Apply the alternating-order identity to this finite exact sequence:
+  `∏ even #Ĥ = ∏ odd #Ĥ` ⇒ the χ ratio is multiplicative. Either (a) generalize CFT's
+  `card_prod_even_eq_card_prod_odd` (Herbrand.lean:187; currently a Fin-6 hexagon of AddCommGroups) to the
+  needed n-term exact sequence, or (b) iterate the 3-term counting `natCard_X₂_le`-style equalities
+  (Finiteness.lean:116, upgraded to equality on exact triples) along the LES stretches.
+
+  ## Reuse (verified file:line)
+  - Profinite SES→LES: CFT `CFT/RepresentationTheory/Homological/ContCohomology/TateLES.lean`
+    `tateProfiniteLES_exact₂:127`, `_exact₂_all:221`, `_exact₃:348`, `_exact₁:435`,
+    `_exact₁_pos:1935`, `tateProfiniteLES_exact₁_pos_general` (used in lcft Finiteness.lean:698,763).
+  - Alternating count: CFT `…/GroupCohomology/FiniteCyclic/Herbrand.lean:187`
+    `card_prod_even_eq_card_prod_odd`; rank–nullity `card_eq_card_ker_mul_card_range:88`.
+  - 3-term counting: lcft `Finiteness.lean:116` `ShortComplex.Exact.natCard_X₂_le`,
+    `:132 finite_X₂_of_finite_range`.
+  - cd≤2 / vanishing window: pt-24 `isZero_tateProfinite_of_three_le`.
+
+  ## Acceptance
+  1. `tateEulerChar_mul` proved, signature UNCHANGED; its sorry gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. If the alternating-product generalization is large, it is legitimately its own lemma(s) —
+    build them honestly rather than special-casing. If the degree window for a finite closed alternating
+    product is subtler than 0..2, state it precisely; don't fudge. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. The hardest pure-infrastructure node of Stage 5 (asset map §D: no
+  χ-multiplicativity over tateProfinite exists; must be built from the LES + a generalized alternating
+  count). A root of Stage 5 (parallel with pt-50). Feeds pt-52.

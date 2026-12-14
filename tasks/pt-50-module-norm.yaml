@@ -1,0 +1,47 @@
+schema_version: "1"
+id: pt-50-module-norm
+title: "Stage 5: the normalized module norm ‖#A‖_K and its basic properties"
+status: open
+priority: high
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  Realise LocalField.moduleNorm: for a finite module A, ‖#A‖_K = q^(−v_K(#A)) ∈ ℚ, with q = Nat.card 𝓀[K]
+  the residue-field cardinality and v_K the normalized valuation. Prove: multiplicativity in #A
+  (moduleNorm respects direct sums / is determined by the integer #A), and ‖#A‖_K = 1 when #A is prime to
+  the residue characteristic. These are the arithmetic inputs to the Euler–Poincaré formula. Ratchet DOWN.
+description: |
+  Realise the module-norm node scaffolded in pt-40 (`LocalClassFieldTheory/TateDuality/EulerPoincare.lean`).
+
+  ## Goal
+  Give `LocalField.moduleNorm A : ℚ` its real definition (if pt-40 left it sorried) and prove:
+  1. `moduleNorm A = (q : ℚ) ^ (- v_K (Nat.card A))`, q = `Nat.card 𝓀[K]` (as scaffolded).
+  2. Multiplicativity: for finite A with `Nat.card A = m * n`, `moduleNorm` factors multiplicatively
+     (equivalently it depends only on `Nat.card A` and is completely multiplicative in it) — the form the
+     Euler-char multiplicativity (pt-51/pt-52) needs.
+  3. Prime-to-p triviality: if `#A` is prime to `p = char K` (residue characteristic), `moduleNorm A = 1`
+     (because `v_K(#A) = 0` for a unit).
+
+  ## Reuse (verified file:line in lcft)
+  - Normalized additive valuation: `LocalField.addVal : Additive Kˣ →+ ℤ` (`Foundations/Basic.lean:245`),
+    with `addVal_surjective:282`, `ker_addVal:294`, `addVal_integer:274`.
+  - Residue cardinality q: `Nat.card 𝓀[K]`; `natCard_residueField_eq_pow_inertiaDeg`
+    (`Unramified/Basic.lean:305`), `natCast_card_residueField_mem_maximalIdeal:257`.
+  - Multiplicative valuation (if a Γ-valued route is cleaner): `ValuativeRel.valuation K`, `uniformizerUnit K`.
+
+  ## Acceptance
+  1. `moduleNorm` realised + the three properties proved; signatures UNCHANGED; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The norm must be the TRUE normalized ‖·‖_K (q^(−v_K)), not an archimedean/spectral field
+    norm. If v_K of an arbitrary positive integer needs new plumbing (addVal is on Kˣ), build it honestly.
+    Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. A root of Stage 5 (parallel with pt-51). The module norm did NOT
+  previously exist in lcft (Stage-5 asset map §A): only addVal + residue cardinality are present, so the
+  arithmetic ‖·‖_K is genuinely new (but all ingredients are in hand). Type ℚ matches CFT herbrandG.

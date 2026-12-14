@@ -1,0 +1,53 @@
+schema_version: "1"
+id: pt-42-aside-les-dual
+title: "Stage 4: A-side dualized Tate long exact sequence (apply tateProfinite(−,2−i) then Pontryagin dual)"
+status: open
+priority: high
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  The covariant leg of the five-lemma ladder. Apply tateProfinite(−, 2−i) to the free-resolution SES
+  0→L₁→L₀→A→0 to get its Tate long exact sequence, then apply the (exact, contravariant) Pontryagin
+  dual (−)^∨ to obtain a long exact sequence of duals, with δ-naturality. Discharge the corresponding
+  pt-40 scaffold sorries; ratchet the census DOWN.
+description: |
+  Realise the A-side LES node scaffolded in pt-40 (`…/TateDuality/Perfectness.lean`). Works against the
+  SES as STATED by the scaffold (cite pt-41's `freeResolutionZFree_shortExact`; the LES construction only
+  needs the ShortExact hypothesis, so this can land in parallel with pt-41's proof).
+
+  ## Goal
+  From a ShortExact SES `0 → L₁ → L₀ → A → 0` in `Rep ℤ G_K`, for every `i : ℤ`:
+  1. The Tate long exact sequence of the covariant functor `tateProfinite (−) (2 - i)`:
+        … → Ĥ²⁻ⁱ(L₁) → Ĥ²⁻ⁱ(L₀) → Ĥ²⁻ⁱ(A) →[δ] Ĥ³⁻ⁱ(L₁) → …
+  2. Apply `PontryaginDual (Multiplicative −)` (EXACT, contravariant) to reverse it into a long exact
+     sequence of Pontryagin duals, with the connecting maps dualized.
+  3. δ-naturality: the dual LES is natural in the SES (needed for the pt-44 ladder squares).
+
+  ## Prove (discharge the pt-40 scaffold sorries for this node)
+  - The A-side LES object + exactness at each spot, named as scaffolded.
+  - The dualized LES + exactness (Pontryagin dual of an exact sequence of finite/discrete modules is
+    exact — `PontryaginDual` is an exact contravariant functor on locally compact abelian / finite grps).
+  - δ-compatibility (naturality square for the connecting homomorphism).
+
+  ## Reuse (verified file:line)
+  - cft SES→LES: `cor_les_δ`, `corShortComplexHom`
+    (`.lake/packages/cft/…/TateCohomology/CorestrictionDimensionShift.lean:120/102`);
+    `…/ContCohomology/TateLES.lean`, `…/ContinuousDimensionShiftLES.lean` (the profinite Tate LES).
+  - Pontryagin dual exactness: Mathlib `PontryaginDual` functor; for finite modules exactness is
+    `Pontryagin`-duality of finite abelian groups. Finiteness of Ĥ* for finite A: pt-22
+    `LocalField.finite_tateProfinite_of_finite` (`…/TateDuality/Finiteness.lean`).
+
+  ## Acceptance
+  1. Nodes proved, signatures UNCHANGED from pt-40; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx) on the new decls.
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. If PontryaginDual exactness needs a hypothesis not available for discrete G_K modules,
+    STOP and surface — do not weaken. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. Covariant leg; pairs with pt-43 (Hom-side) into pt-44. Verified
+  route: launch plan §1 "A-side (covariant)". Rep ℤ diamond risk on dualized carriers — see project note.
