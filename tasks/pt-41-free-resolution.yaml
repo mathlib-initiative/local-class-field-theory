@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-41-free-resolution
 title: "Stage 4: free resolution 0→L₁→L₀→A→0 of a finite module by f.g. ℤ-free discrete G_K-modules"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-40-perfectness-euler-scaffold
@@ -60,3 +60,69 @@ notes: |
   on L₀/L₁ + the five-lemma is Route A. Watch the Rep ℤ module diamond on the induced/kernel carriers
   (see the project's known-issue note; prefer routing through categorical objects over raw submodule
   carriers where the diamond bites).
+
+  --- pt-41 worker session (2026-12-14) ---
+  DELIVERED. Node def:free-resolution-zfree is proved: census 24 -> 17, baseline 17 (ratcheted DOWN).
+  Commit db58961 (Lean, blueprint, dashboard, baseline, TechDebt.md); this notes commit on top.
+
+  The seven pt-40 holes, closed with signatures UNCHANGED (LocalClassFieldTheory/TateDuality/Perfectness.lean):
+  freeResolutionZFree_shortExact; instances moduleFinite_/moduleFree_freeResolutionZFree_left/_middle;
+  isDiscrete_freeResolutionZFree_left/_middle. Each is a field of CFT_clean's
+  TateCohomology.ProfiniteFreePresentation (finR, freeR, finF, freeF, hRd, hFd; hse), read off through
+  the definition's equation lemma (`rw [freeResolutionZFree]`, then `exact P.<field>`). Short exactness:
+  ShortComplex.shortExact_of_iso along ShortComplex.isoMk (S₁ := P.sa) (Iso.refl _) (Iso.refl _)
+  (eqToIso P.hX₃), the two squares by `rw [Iso.refl_hom, Category.id_comp, Category.comp_id /
+  eqToIso.hom]`. freeResolutionZFree itself (real data since pt-40) is untouched.
+
+  Glue added beside the definition, all PROVED (no census change), the pt-40 review's "Ask of pt-41"
+  (TechDebt.md §V.2, "Watch, scaffold API glue for the resolution"), so that no consumer unfolds the
+  definition: freeResolutionZFree_X₃ (@[simp], rfl: X₃ = A); instances finite_freeResolutionZFree_right,
+  moduleFinite_freeResolutionZFree_right, neZero_natCard_freeResolutionZFree_right (the three X₃
+  transports instance synthesis cannot find through the plain def); isDiscrete_freeResolutionZFree_right
+  (so a consumer never passes hA in an IsDiscrete X₃ slot); exists_isFixedBy_freeResolutionZFree (a
+  common trivialising U₀ of X₁, X₂, X₃, for tateProfiniteδ / localTatePairing_connecting /
+  tateProfiniteLES_dual_exact_left/_right at the resolution). All six anchored in the node's \lean{}.
+
+  Deviations from the task text (the scaffold wins, as the acceptance criterion requires):
+  (1) The resolution is CFT_clean's TateCohomology.exists_profiniteFreePresentation, not
+      freeResShortComplex (that one needs [Finite G], Triviality/FreeResolution.lean:68; pt-40 deviation (3)).
+  (2) Orientation as scaffolded: X₁ = L₁ (kernel), X₂ = L₀ (cover), X₃ = A. The task text's
+      "L₀ = X₁, L₁ = X₂" is the stale reading noted in TechDebt §V.2.
+  (3) Module ℤ diamond: it does NOT bite on the scaffolded statements (statements and CFT's fields both
+      carry Rep.hV2, instance priority 1100; measured). It DOES bite on CFT_clean's
+      ContinuousCohomology.exists_trivializingSubgroup (stated at a general k, so its Module.Finite ℤ X.V
+      hypotheses are for AddCommGroup.toIntModule: applying it to our instances is an application type
+      mismatch, scratch check) -- hence exists_isFixedBy_freeResolutionZFree reads the presentation's U₀.
+  Blueprint: def:free-resolution-zfree now \leanok (statement and proof); its false clause "its cover
+  Ind_G(ℤ^(A)) is not finitely generated" (pt-40 review, owner pt-41) is dropped; the statement adds the
+  common U₀ and the X₃ transports; the proof adds the isomorphism step; chapter intro updated.
+
+  CHECKS (this session):
+  - lake build green; own-module warnings = the 17 remaining "declaration uses sorry" + the 2
+    pre-existing ramificationIdx' deprecations (gate: 19 notices); no new linter warning.
+  - #print axioms on all 14 node decls (the def + 13 theorems/instances): {propext, Classical.choice,
+    Quot.sound}, no sorryAx.
+  - #lint (14 linters) on TateDuality.Perfectness: 0 errors in 27 declarations (21 at pt-40 + 6 new).
+  - Seam oracle (CFT_clean seamcheck template via seamprobe.render, own run_cmd over the module's
+    constNames containing freeResolutionZFree, plain + @id-wrapped, .eq_1 excluded): every row OK
+    except freeResolutionZFree_X₃ wrapped (FAIL [LocalField.freeResolutionZFree], the rfl control). Two
+    first drafts were measured and replaced: term-mode projections (wrapped FAIL on
+    [LocalField.freeResolutionZFree], resident crossings) and cat_disch squares (FAIL on Mathlib's
+    [IntertwiningMap.comp, eqToIso, IntertwiningMap.id]). python3 -B used; .lake/packages/cft untouched.
+  - Fit for purpose (scratch, lake env lean): shortExact_ihomShortComplex_unitsRep, the three
+    tateProfiniteLES_dual_exact_*, localTatePairing_connecting, tateNakayamaDuality_naturality,
+    localTatePairing_naturality and tateNakayamaDuality at X₁ and X₂ all instantiate at the resolution
+    with no unfolding and no hA in an X₃ slot.
+  - Docstring names: the 33 qualified names in the module's docstrings resolve under
+    `import LocalClassFieldTheory`.
+  - Uses walk (repaired /tmp copy, TechDebt §V.3 recipe): 194 nodes, 189 with \lean{}, 651 names, 1470
+    project constants, acyclic, 0 undefined labels, no \lean{} name missing; default walk 8 pairs (1 real),
+    deep 13 (3 real) = the pre-existing seed pairs, none from def:free-resolution-zfree.
+  - PDF blueprint (/tmp copy, latexmk -pdf): 49 pp, 0 undefined references, warning set as at pt-40
+    (3 font notices, 8 hyperref token notices).
+  - blueprint_anchor OK, aggregator OK, naming lint OK; dashboard regenerated (soft/strict unchanged).
+  - Gate on db58961 (nohup): LOCAL-CFT GATE PASS -- build green, census 17 <= 17, dashboard fresh and
+    agreeing, aggregator OK, AXIOM SWEEP PASS 1470 project decls / 17 sorryAx (the 17 remaining holes),
+    anchoring OK, naming OK.
+  Frontier left for the other Stage 4/5 tasks: 11 sorries in Perfectness (pt-42..pt-46), 6 in
+  EulerPoincare (pt-50..pt-53); none in this node.
