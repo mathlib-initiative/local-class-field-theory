@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-40-perfectness-euler-scaffold
 title: "Stages 4+5 scaffold: sorried Lean signatures + blueprint nodes for perfectness (7.2.6) and Euler–Poincaré (7.3.1)"
-status: open
+status: complete
 priority: max
 depends_on:
   - pt-31-local-tate-pairing
@@ -91,3 +91,108 @@ notes: |
   STRUCTURAL CAVEAT (carry into pt-51/pt-52): CFT's Herbrand machinery is for finite-group
   `groupCohomology.tateCohomology` (Ĥ⁰/Ĥ⁻¹), NOT profinite `ContinuousCohomology.tateProfinite`
   (Ĥ⁰·Ĥ²/Ĥ¹ over G_K); they are NOT interchangeable, so the tame base case needs an explicit bridge.
+
+  --- pt-40 worker session (2026-12-14) ---
+  DELIVERED. Two new modules, wired into the root (LocalClassFieldTheory.lean imports + docstring):
+  LocalClassFieldTheory/TateDuality/Perfectness.lean (18 sorries) and
+  LocalClassFieldTheory/TateDuality/EulerPoincare.lean (6 sorries). Census 0 -> 24, baseline 24.
+  Every sorried decl has a faithful type and a \lean{} node (blueprint_anchor OK); no \leanok on
+  unrealised nodes. Blueprint: rem:pt-stage4-perfectness / rem:pt-stage5-euler-poincare replaced by
+  the nodes below; new rem:pt-stage4-route; chapter intro updated.
+
+  Nodes -> decls (sorried unless marked real):
+  * def:free-resolution-zfree (pt-41): LocalField.freeResolutionZFree [REAL data, see (3)],
+    freeResolutionZFree_shortExact, instances moduleFinite/moduleFree_freeResolutionZFree_left/_middle,
+    isDiscrete_freeResolutionZFree_left/_middle  (left = X1 = L1, middle = X2 = L0, X3 = A by rfl).
+  * def:aside-les-dual (pt-42): ContinuousCohomology.tateProfiniteLES_dual_exact_left/_middle/_right
+    (general profinite G; f.g. discrete modules; aSideTopology; "a continuous character killing the
+    image of the previous map factors through the next map" at each spot; CFT's tateProfiniteMap and
+    tateProfiniteδ with a common fixing U0).
+  * def:homside-les (pt-43): SeparableClosure.exists_addMonoidHom_comp_subtype_eq (Ext¹_ℤ(N/M, C_K)=0,
+    any field, N/M finite of order nonzero in K, on the unitsRep carrier) and
+    SeparableClosure.shortExact_ihomShortComplex_unitsRep ((TateCohomology.ihomShortComplex S
+    (unitsRep K)).ShortExact for S short exact, X3 finite, #X3 nonzero in K).
+  * thm:duality-naturality (pt-44): LocalField.tateNakayamaDuality_naturality (on the nose),
+    localTatePairing_naturality and localTatePairing_connecting (each "∃ ε : ℤˣ", connecting one for
+    i ≥ 2 only, see (B)).
+  * thm:local-tate-duality (pt-45): LocalField.localTateDuality : ContinuousAddEquiv
+    (tateProfinite (cartierDual K A) i) (Additive (PontryaginDual (Multiplicative (tateProfinite A
+    (2 - i))))), local-field binders explicit, [Finite A] (hA) [NeZero (Nat.card A : K)], discrete (⊥)
+    topology on both finite Tate groups.
+  * def:local-tate-duality (pt-46): localTateDuality_apply (pins the sorried def: it is the cup adjoint
+    x ↦ (y ↦ qCircleHom (ofAdd (localTatePairing K A i x y)))), localTatePairing_perfect (both
+    curried maps Ĥⁱ(A') → (Ĥ²⁻ⁱ(A) →+ ℚ/ℤ) and its flip bijective).
+  * def:module-norm (pt-50): LocalField.moduleNorm [REAL: q^(-v_K(#A)) via addVal, 0 if #A = 0 in K;
+    on any type A], moduleNorm_mul (SES, X2 finite), moduleNorm_eq_one ([NeZero (#A : 𝓀[K])]).
+  * def:tate-euler-char: LocalField.tateEulerChar [REAL: #Ĥ⁰·#Ĥ²/#Ĥ¹ in ℚ; \leanok].
+  * thm:tate-euler-char-mul (pt-51): tateEulerChar_mul (SES; X2 finite, discrete, #X2 nonzero in K —
+    X1, X3 inherit all three).
+  * thm:local-euler-poincare-tame (pt-52): tateEulerChar_eq_one ([NeZero (#A : 𝓀[K])]).
+  * thm:local-euler-poincare-wild (pt-53): localEulerPoincare_of_natCard_eq_pow (#A = ringChar 𝓀[K]^n,
+    WITH [NeZero (#A : K)]).
+  * thm:local-euler-poincare: localEulerPoincare : tateEulerChar K A = moduleNorm K A.
+
+  DEVIATIONS FROM THE TASK TEXT (statements kept faithful to NSW; operator please review):
+  (1) localEulerPoincare is χ = moduleNorm A, NOT (moduleNorm A)⁻¹. With χ = #H⁰·#H²/#H¹ and
+      moduleNorm = q^(-v_K(#A)) = ‖#A‖_K, Tate's formula is χ = ‖#A‖_K (NSW 7.3.1, Serre GC II.5.7
+      Thm 5 "χ(A) = 1/(O:aO)", Milne ADT I.2.8). Check: K = ℚ_p, p odd, A = ℤ/p: #H⁰ = p, #H² =
+      #μ_p(ℚ_p) = 1, #H¹ = #(ℚ_p^×/ℚ_p^×p) = p², χ = 1/p = ‖p‖. The inverse would be FALSE for every
+      p-adic K and p | #A. Likewise pt-53's "‖p‖_K⁻¹ = q^{[K:ℚ_p]}" should read ‖p‖_K = p^(-[K:ℚ_p]);
+      and the old Stage-5 remark's "inverse normalised module norm" was the same slip (removed).
+  (2) No "p-part" node drops [NeZero (Nat.card A : K)]. Stage 4: without it localTateDuality is FALSE
+      (K of char p, A = ℤ/p: A' = Hom(ℤ/p, (Kˢᵉᵖ)ˣ) = μ_p(Kˢᵉᵖ) = 0 so Ĥ¹(A') = 0, but H¹(G_K, ℤ/p) ≅
+      K/℘K is infinite, its Pontryagin dual nonzero). The NeZero hypothesis means "prime to char K",
+      not "prime to the residue characteristic": the wild case (residue char p, char K = 0) satisfies
+      it and the dévissage covers it (Ext¹_ℤ(A, (Kˢᵉᵖ)ˣ) = 0 needs only #A nonzero in K). So there is no
+      separate honest Stage-4 p-part node; pt-47 as written targets a false statement and should be
+      closed/re-scoped by the operator (documented in rem:pt-stage4-route). Stage 5: a no-NeZero
+      formula would hold in char p only through junk values (H¹ infinite ⇒ Nat.card = 0 ⇒ χ = 0 and
+      ‖0‖ = 0); the meaningful wild node (pt-53) is localEulerPoincare_of_natCard_eq_pow WITH NeZero
+      (char 0, #A a power of p).
+  (3) freeResolutionZFree is built on CFT_clean's TateCohomology.exists_profiniteFreePresentation, not
+      on freeResShortComplex (which needs [Finite G] and has the non-f.g. cover Ind_G(ℤ^(A))). It is
+      real data (Classical.choice of the presentation, last map ≫ eqToHom P.hX₃, so X₃ = A by rfl); the
+      seven facts stay sorried for pt-41 (each is a field of the presentation up to the ℤ-module
+      diamond and the eqToHom).
+  (4) Names avoid subscripts (_left/_middle/_right instead of ₁/₂/₃, X₁/X₂): the gate's RE_DECL
+      (dashboard/generate.py, used by blueprint_anchor.py) matches ASCII identifiers only, so a
+      sorried `…exact₂` is read as `…exact` and fails the anchoring check (measured).
+  (5) The Hom side is stated with TateCohomology.ihomShortComplex / ihomPrecomp (Rep.ihom spelling,
+      = groupCohomology.dualSC / MonoidalClosed.pre by rfl), so that the statements meet cartierDual
+      (homRep, reducible) and tateNakayamaDuality without crossing Mathlib's plain def
+      CategoryTheory.ihom (no term-level statement seam).
+  (6) moduleNorm takes any type (depends only on #A; avoids elaborating Gal(Kˢᵉᵖ/K), which also
+      removed an aux-cache artifact pair from the uses walk); tateEulerChar is the bare formula with
+      no hypotheses (only [Field K]); the theorems carry [Finite]/IsDiscrete/NeZero.
+  (7) Labels def:aside-les-dual, def:homside-les, def:local-tate-duality are kept as the task DAG
+      names them, on theorem environments (comment in content.tex).
+
+  OPEN DESIGN POINTS FOR THE PROOF TASKS (also in rem:pt-stage4-route and TechDebt.md §V.4):
+  (A) pt-42: CFT has exactness theorems for the integral Tate LES except at the seam δ : Ĥ⁰ → H¹
+      (tateProfiniteδSeam); the finite-layer argument (layers of a f.g. module finite ⇒ compatible
+      preimages exist, König) is part of the node. Continuity: continuous_tateProfiniteMap_aSide,
+      continuous_tateProfiniteδNeg exist; the character statements need no continuity of δ at the seam.
+  (B) pt-44/pt-45: the Hom-side connecting map exists upstream only in positive degrees
+      (tateProfiniteδPosDisc); CFT's Tate LES in degrees ≤ 0 needs f.g. or level-compact modules and
+      C_K is neither (the layer sequences 0 → A'^U → L₀'^U → L₁'^U are not right exact, H¹(U, A') ≠ 0).
+      Hence localTatePairing_connecting is for i ≥ 2 and the ladder proves i = 2 (both sides vanish
+      outside 0 ≤ i ≤ 2). i = 0, 1 need either that sequence or the reductions: i = 0 from i = 2 for A'
+      (double duality A ≅ A'' — Mathlib has it only for ℂ-valued characters — plus graded
+      commutativity of the cup product), i = 1 by effacement with finite modules (for finite modules
+      with a common trivialising U0, CFT's tateProfiniteδ exists in all degrees). Any such helper must
+      be PROVED (the baseline may not rise again). The ε-signs of localTatePairing_naturality /
+      _connecting are existential (cup conventions of nakayamaTateProfinite vs the duality pairings not
+      pinned here); re-signing rungs makes the ladder commute.
+  (C) pt-52: the tame base needs a bridge from tateProfinite to a finite count (CFT's Herbrand machinery
+      is finite-group) or the tame quotient's two-generator presentation (σ, τ, στσ⁻¹ = τ^q).
+
+  CHECKS (this session): lake build green (10753 jobs; only "declaration uses sorry" + the 2
+  pre-existing ramificationIdx' deprecations on own modules); #lint (14 linters) 0 errors on both new
+  modules; 41 docstring names resolve under `import LocalClassFieldTheory`; #print axioms: the three
+  real defs (freeResolutionZFree, moduleNorm, tateEulerChar) use only propext/Classical.choice/
+  Quot.sound; blueprint_anchor OK; aggregator OK; naming lint OK; uses walk (scripts/ probe broken at
+  this pin as recorded in TechDebt §V.3; repaired copy run in-worktree): 194 nodes, 645 \lean{} names,
+  1463 project constants, acyclic, 0 undefined labels, every \lean{} name a constant listed once,
+  default walk 8 pairs (1 real) / deep 13 (3 real) = the pre-existing seed pairs, none from a new node;
+  PDF blueprint (latexmk, in-worktree copy): builds, warning set identical to HEAD's (0 undefined refs).
+  Gate: see the final commit message / final_result.
