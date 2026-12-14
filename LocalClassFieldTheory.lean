@@ -47,6 +47,8 @@ public import LocalClassFieldTheory.TateDuality.ArtinSchreier
 public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
+public import LocalClassFieldTheory.TateDuality.Perfectness
+public import LocalClassFieldTheory.TateDuality.EulerPoincare
 
 /-!
 # Local class field theory
@@ -89,8 +91,9 @@ The modules, in the order of the argument:
   `TateDuality.AbsoluteGaloisGroup` (closed subgroups of `G_K` are absolute Galois groups),
   `TateDuality.GroupTransport` (Tate cohomology under isomorphisms of profinite groups),
   `TateDuality.ArtinSchreier` (`cd_p ≤ 1` in characteristic `p`),
-  `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero` and `TateDuality.Pairing` (the
-  local Tate pairing).
+  `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero`, `TateDuality.Pairing` (the
+  local Tate pairing), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect) and
+  `TateDuality.EulerPoincare` (the local Euler–Poincaré characteristic).
 
 ## Main definitions
 

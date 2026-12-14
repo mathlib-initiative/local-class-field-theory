@@ -2684,9 +2684,20 @@ Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degree
 Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of its
 degree-$2$ piece, and its three degree
 pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}.
-Stages 4--6 are prose stubs
-(Remarks~\ref{rem:pt-stage4-perfectness}--\ref{rem:pt-stage6-bridge}), to be expanded into
-anchored nodes now that Stage 3 has landed.
+Stages 4 and 5 are scaffolded: their nodes are anchored to Lean statements in
+\texttt{TateDuality/Perfectness.lean} (Stage 4, local Tate duality: the free resolution
+Definition~\ref{def:free-resolution-zfree}, the dual Tate sequence
+Theorem~\ref{def:aside-les-dual}, the Cartier dual of the resolution
+Theorem~\ref{def:homside-les}, the ladder squares Theorem~\ref{thm:duality-naturality}, the duality
+isomorphism Theorem~\ref{thm:local-tate-duality} and perfectness
+Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage4-route}) and
+\texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
+Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
+Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
+(the sorry census). Of their declarations only the free resolution itself, the module norm and the
+Euler--Poincar\'e characteristic are realised; only Definition~\ref{def:tate-euler-char} carries
+\texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
+expanded into anchored nodes after Stage 5.
 
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
 perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
@@ -3582,29 +3593,294 @@ change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv
 invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
-%% ----- Stages 4-6: prose stubs (pinned as anchored nodes once Stage 3 lands) --------------------
+%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open) ----
+%% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
+%% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
 
-\begin{remark}[Stage 4 --- perfectness, NSW VII~7.2.6]
-\label{rem:pt-stage4-perfectness}
-The core of local Tate duality: for $A$ finite discrete with $\#A$ prime to the characteristic of
-$K$, the pairing (Definition~\ref{def:local-tate-pairing}) is perfect,
-i.e.\ the adjoint $\hat H^i(\GK,A')\to\hat H^{2-i}(\GK,A)^\vee$ is an isomorphism. Proof by
-d\'evissage: a five-lemma / exactness scaffold on the adjoint across the long exact sequence; the
-$\mu_n$ base case anchored on Theorem~\ref{thm:h2-coh-mu-iso} (the pairings $H^0\times H^2$ and
-$H^1\times H^1$); d\'evissage reducing a finite $A$ to $\Z/p$ and $\mu_{p^k}$, reusing
-\texttt{nakayamaTateProfinite} as the $\Z$-free engine for the resolution steps. The single hardest
-stage; to be pinned as anchored nodes once Stage 3 lands.
+\begin{definition}[A free resolution of a finite module]
+\label{def:free-resolution-zfree}
+\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_shortExact,
+  LocalField.moduleFinite_freeResolutionZFree_left, LocalField.moduleFree_freeResolutionZFree_left,
+  LocalField.moduleFinite_freeResolutionZFree_middle, LocalField.moduleFree_freeResolutionZFree_middle,
+  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle}
+\uses{def:galois-group}
+For $A$ a finite discrete $\GK$-module, a short exact sequence $0\to L_1\to L_0\to A\to0$ of
+$\GK$-modules whose last term is $A$ itself, with $L_0$ and $L_1$ finitely generated, $\Z$-free and
+discrete. The sequence is CFT\_clean's profinite free presentation
+(\texttt{TateCohomology.exists\_profiniteFreePresentation}), with its last map composed with the
+identification of its last term with $A$. (CFT\_clean's \texttt{freeResShortComplex} is for finite
+groups, and its cover $\mathrm{Ind}_G(\Z^{(A)})$ is not finitely generated over $\Z$.)
+\end{definition}
+\begin{proof}
+An open normal subgroup $U_0\trianglelefteq\GK$ acts trivially on $A$ ($A$ is finite and
+discrete). Over the finite group $\GK/U_0$, a finite generating family of $A$ gives the syzygy
+presentation $0\to\Omega A\to\Z[\GK/U_0]^n\to A\to0$, whose first two terms are finitely
+generated and $\Z$-free (a subgroup of a finitely generated free abelian group is free). Restricted
+to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying groups, and all three
+terms are fixed by $U_0$, hence discrete.
+\end{proof}
+
+\begin{theorem}[The dual Tate sequence is exact]
+\label{def:aside-les-dual}
+\lean{ContinuousCohomology.tateProfiniteLES_dual_exact_left, ContinuousCohomology.tateProfiniteLES_dual_exact_middle,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right}
+\uses{def:galois-group, def:brauer-group}
+Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of finitely
+generated discrete $G$-modules, all fixed by an open normal subgroup $U_0$ (for the connecting
+map). Give the Tate groups $\hat H^j(G,X)$ CFT\_clean's topology (profinite for $j\le0$, discrete
+for $j\ge1$). Then the Pontryagin dual of the Tate long exact sequence
+\[\cdots\to\hat H^j(G,X_1)\to\hat H^j(G,X_2)\to\hat H^j(G,X_3)\xrightarrow{\ \delta\ }
+\hat H^{j+1}(G,X_1)\to\cdots\]
+is exact at every term: a continuous character of $\hat H^j(G,X_2)$, $\hat H^j(G,X_3)$ or
+$\hat H^{j+1}(G,X_1)$ that vanishes on the image of the preceding map is the composite of the
+following map with a continuous character of the next term.
+\end{theorem}
+\begin{proof}
+The Tate sequence is exact (CFT\_clean's \texttt{tateProfiniteLES\_exact}$_1$,
+\texttt{tateProfiniteLES\_exact}$_2$, \texttt{tateProfiniteLES\_exact}$_3$ in their degree ranges;
+at the seam $j=0$ by the finite layers, which are finite for finitely generated modules). In
+degrees $\ge1$ all groups are discrete, and a character extends from a subgroup since the circle
+group is divisible. In degrees $\le0$ the groups are profinite and the maps continuous, so images
+are closed and the induced bijections onto them are homeomorphisms; a continuous character of a
+closed subgroup of a profinite abelian group has finite image, so it factors through a finite
+quotient and extends. At the seam the source is profinite and the target discrete, and the
+extension is algebraic.
+\end{proof}
+
+\begin{theorem}[The Cartier dual of the resolution is short exact]
+\label{def:homside-les}
+\lean{SeparableClosure.exists_addMonoidHom_comp_subtype_eq,
+  SeparableClosure.shortExact_ihomShortComplex_unitsRep}
+\uses{def:units-rep, def:cartier-dual}
+For any field $K$: if $M\le N$ are abelian groups with $N/M$ finite of order nonzero in $K$, every
+homomorphism $M\to(\Ksep)^\times$ extends to $N$, i.e.\ $\mathrm{Ext}^1_\Z(N/M,(\Ksep)^\times)=0$.
+Hence for a short exact sequence $0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules with $X_3$ finite of
+order nonzero in $K$, the sequence of internal homs into $C_K$,
+$0\to\Hom(X_3,C_K)\to\Hom(X_2,C_K)\to\Hom(X_1,C_K)\to0$, is short exact
+(\texttt{TateCohomology.ihomShortComplex}, CFT\_clean's \texttt{groupCohomology.dualSC}). For the
+free resolution of Definition~\ref{def:free-resolution-zfree} this is
+$0\to A'\to L_0'\to L_1'\to0$. Its Tate long exact sequence in positive degrees is CFT\_clean's
+(\texttt{tateProfiniteLES\_exact}$_i$\texttt{\_pos\_general}, connecting map
+\texttt{tateProfinite}$\delta$\texttt{PosDisc}).
+\end{theorem}
+\begin{proof}
+\uses{thm:surjective-n-pow-map}
+$\Hom(-,C_K)$ is left exact. For the extension: $N/M$ is generated by finitely many elements; if
+$x\in N$ has order $m$ modulo a subgroup $M'\supseteq M$ to which the map $\psi$ already extends,
+then $m$ divides $\#(N/M)$, so $m$ is nonzero in $K$ and $t\mapsto t^m$ is surjective on
+$(\Ksep)^\times$ (Theorem~\ref{thm:surjective-n-pow-map}); choosing $y$ with $my=\psi(mx)$ extends
+$\psi$ to $M'+\Z x$ by $x\mapsto y$. Right exactness is this extension property for
+$X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
+\end{proof}
+
+\begin{theorem}[Naturality of Tate--Nakayama duality]
+\label{thm:duality-naturality}
+\lean{LocalField.tateNakayamaDuality_naturality, LocalField.localTatePairing_naturality,
+  LocalField.localTatePairing_connecting}
+\uses{def:tate-nakayama-duality, def:local-tate-pairing, def:cartier-dual, def:units-rep,
+  thm:units-rep-discrete}
+Write $\theta_X\colon\hat H^i(\GK,\Hom(X,C_K))\to\hat H^{2-i}(\GK,X)^\vee$ for local
+Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) of a finitely generated $\Z$-free
+discrete $X$, and $\langle\,,\rangle_A$ for the local Tate pairing of a finite $A$
+(Definition~\ref{def:local-tate-pairing}), read in the circle group through $\QZ\hookrightarrow$
+circle.
+\begin{enumerate}
+\item For $f\colon L\to M$ between finitely generated $\Z$-free discrete modules,
+  $\theta_M(x)(f_*y)=\theta_L(f^*x)(y)$, with $f^*$ the precomposition with $f$.
+\item For $g\colon L\to A$ from a finitely generated $\Z$-free discrete module to a finite one, there
+  is a sign $\varepsilon=\pm1$ with $\varepsilon\langle x,g_*y\rangle_A=\theta_L(g^*x)(y)$.
+\item For a short exact sequence $0\to X_1\to X_2\to X_3\to0$ fixed by an open normal $U_0$, with
+  $X_1$ finitely generated and $\Z$-free, $X_2$ finitely generated, $X_3$ finite and with short exact
+  Cartier dual $0\to X_3'\to X_2'\to X_1'\to0$, and $i\ge2$: there is a sign $\varepsilon=\pm1$
+  with $\varepsilon\langle\delta'x,y\rangle_{X_3}=\theta_{X_1}(x)(\delta y)$ for
+  $x\in\hat H^{i-1}(\GK,X_1')$, $y\in\hat H^{2-i}(\GK,X_3)$, where $\delta'$ and $\delta$ are the
+  connecting maps of the dual sequence and of the sequence.
+\end{enumerate}
+These are the squares of the ladder comparing the Tate sequence of the Cartier dual of a
+resolution with the Pontryagin dual of the Tate sequence of the resolution.
+\end{theorem}
+\begin{proof}
+Both pairings are the invariant of a cup product into $\Br(K)$ for an evaluation pairing. (1) and
+(2) are the naturality of the cup product and of the evaluation pairing $\Hom(X,C_K)\otimes X\to
+C_K$ in $X$ (CFT\_clean's \texttt{evalPairing\_pre}); the sign of (2) compares the cup-product
+conventions of \texttt{nakayamaTateProfinite} and of the duality pairings. (3) is the graded
+Leibniz rule for the connecting maps (CFT\_clean's \texttt{tateCup\_delta\_both}). The signs only
+need to be fixed in each degree: a ladder whose squares commute up to signs is turned into a
+commutative one by changing the signs of the rungs.
+\end{proof}
+
+\begin{theorem}[Local Tate duality]
+\label{thm:local-tate-duality}
+\lean{LocalField.localTateDuality}
+\uses{def:cartier-dual, thm:finite-cohomology-finite}
+For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$,
+and every $i\in\Z$: a topological isomorphism $\hat H^i(\GK,A')\cong\hat H^{2-i}(\GK,A)^\vee$ onto
+the Pontryagin dual. Both groups are finite (Theorem~\ref{thm:finite-cohomology-finite}) and carry
+the discrete topology.
+\end{theorem}
+\begin{proof}
+\uses{def:free-resolution-zfree, def:aside-les-dual, def:homside-les, thm:duality-naturality,
+  def:tate-nakayama-duality, thm:tate-negative-degrees-vanish, thm:cd-two,
+  thm:tate-profinite-zero-invariants}
+Outside $0\le i\le2$ both groups vanish (Theorems~\ref{thm:tate-negative-degrees-vanish}
+and~\ref{thm:cd-two}, for $A$ and for the finite module $A'$). Take the free resolution
+$0\to L_1\to L_0\to A\to0$ (Definition~\ref{def:free-resolution-zfree}); its Cartier dual
+$0\to A'\to L_0'\to L_1'\to0$ is short exact (Theorem~\ref{def:homside-les}). Compare
+\[\hat H^{i-1}(L_0')\to\hat H^{i-1}(L_1')\xrightarrow{\delta'}\hat H^i(A')\to\hat H^i(L_0')
+\to\hat H^i(L_1')\]
+with the Pontryagin dual of
+$\hat H^{2-i}(L_1)\to\hat H^{2-i}(L_0)\to\hat H^{2-i}(A)\xrightarrow{\delta}\hat H^{3-i}(L_1)
+\to\hat H^{3-i}(L_0)$, exact by Theorem~\ref{def:aside-les-dual}. The rungs at $L_0$ and $L_1$ are
+Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}), isomorphisms; the rung at $A$ is
+the adjoint of the local Tate pairing; the squares commute up to signs
+(Theorem~\ref{thm:duality-naturality}). The five lemma makes the rung at $A$ bijective, and a
+bijection of finite discrete groups is a homeomorphism. See Remark~\ref{rem:pt-stage4-route} for
+the degrees covered by the connecting maps available upstream.
+\end{proof}
+
+\begin{theorem}[The local Tate pairing is perfect]
+\label{def:local-tate-duality}
+\lean{LocalField.localTateDuality_apply, LocalField.localTatePairing_perfect}
+\uses{thm:local-tate-duality, def:local-tate-pairing}
+For $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$ and $i\in\Z$, the isomorphism of
+Theorem~\ref{thm:local-tate-duality} is the adjoint of the local Tate pairing: it sends $x$ to the
+character $y\mapsto\inv_K(x\cup y)$, read in the circle group through $\QZ\hookrightarrow$ circle.
+Hence the pairing $\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\QZ$ is perfect: both adjoints
+$\hat H^i(\GK,A')\to\Hom(\hat H^{2-i}(\GK,A),\QZ)$ and
+$\hat H^{2-i}(\GK,A)\to\Hom(\hat H^i(\GK,A'),\QZ)$ are bijective (NSW VII~7.2.6).
+\end{theorem}
+\begin{proof}
+\uses{thm:finite-cohomology-finite}
+The first adjoint is the isomorphism of Theorem~\ref{thm:local-tate-duality}, since a character of
+a finite group takes values in $\QZ\subseteq$ circle. Both groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}), so the second adjoint is injective by counting
+($\#\Hom(X,\QZ)=\#X$ for $X$ finite) once the first is bijective, hence bijective.
+\end{proof}
+
+\begin{remark}[The Stage 4 route: hypothesis and degrees]
+\label{rem:pt-stage4-route}
+The order hypothesis is necessary and there is no separate ``$p$-part'' node. For $K$ of
+characteristic $p>0$ and $A=\Z/p$, $A'=\Hom(\Z/p,(\Ksep)^\times)=\mu_p(\Ksep)$ is trivial, so
+$\hat H^1(\GK,A')=0$, while $H^1(\GK,\Z/p)\cong K/\wp(K)$ is infinite with nontrivial Pontryagin
+dual: Theorem~\ref{thm:local-tate-duality} without the hypothesis is false. The modules of
+$p$-power order over a field of characteristic $0$ with residue characteristic $p$ (the ``wild''
+case) satisfy the hypothesis, and the d\'evissage covers them: $\mathrm{Ext}^1_\Z(A,(\Ksep)^\times)=0$
+needs only that $\#A$ is nonzero in $K$ (Theorem~\ref{def:homside-les}).
+
+The connecting map $\delta'$ of the Tate sequence of $\Hom(-,C_K)$ is available upstream in
+positive degrees (\texttt{tateProfinite}$\delta$\texttt{PosDisc}); CFT\_clean's Tate sequence in degrees $\le0$
+needs finitely generated or level-compact modules, and $C_K$ is neither. So the ladder of
+Theorem~\ref{thm:local-tate-duality} runs as stated for $i=2$ (and trivially outside $0\le i\le2$),
+and Theorem~\ref{thm:duality-naturality}(3) is stated for $i\ge2$. For $i=0,1$ the proof needs
+either the Tate sequence of the Cartier dual in degrees $\le0$ (for $i=0$) and at the seam
+$\hat H^0\to\hat H^1$ (for $i=1$), or a reduction: $i=0$ for $A$ is $i=2$ for $A'$ by double duality
+$A\cong A''$ and the graded commutativity of the cup product, and $i=1$ follows from $i=0,2$ by
+effacing with finite modules (embed $A$ in a finite module induced from an open subgroup on which the
+classes of $H^1(\GK,A)$ restrict to zero), for which the Tate sequences of $A$ and of $A'$, with a
+common trivialising subgroup, are CFT\_clean's in all degrees.
 \end{remark}
 
-\begin{remark}[Stage 5 --- local Euler--Poincar\'e characteristic, NSW VII~7.3.1]
-\label{rem:pt-stage5-euler-poincare}
-For a finite $\GK$-module $A$ with $\#A$ prime to the characteristic of $K$,
-$\chi(\GK,A)=\#\hat H^0\cdot\#\hat H^2/\#\hat H^1$ equals the inverse
-normalised module norm $\lVert\#A\rVert_K^{-1}$. Multiplicativity in short exact sequences reduces to
-$A=\Z/p$; the tame case ($p\ne\mathrm{char}$ residue) is a direct count reusing the finite-cyclic
-Herbrand machinery, the wild case $p=\mathrm{char}$ brings in $\lVert p\rVert_K$. To be pinned after
-Stage 4.
-\end{remark}
+%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (scaffold; proofs open) --
+
+\begin{definition}[Module norm]
+\label{def:module-norm}
+\lean{LocalField.moduleNorm, LocalField.moduleNorm_mul, LocalField.moduleNorm_eq_one}
+\uses{def:local-field, def:normalized-valuation}
+For a $\GK$-module $A$, the normalised absolute value $\lVert\#A\rVert_K=q^{-v_K(\#A)}\in\Q$ of
+its order, where $q$ is the order of the residue field and $v_K$ the normalised valuation
+(Definition~\ref{def:normalized-valuation}); it is $0=\lVert0\rVert_K$ when $\#A$ is zero in $K$.
+It is multiplicative in short exact sequences of finite modules
+($\#X_2=\#X_1\cdot\#X_3$), and it is $1$ when $\#A$ is prime to the residue characteristic (nonzero
+in the residue field), as $\#A$ is then a unit of $\OO_K$.
+\end{definition}
+
+\begin{definition}[Euler--Poincar\'e characteristic]
+\label{def:tate-euler-char}
+\lean{LocalField.tateEulerChar}
+\leanok
+\uses{def:galois-group, def:brauer-group}
+For a $\GK$-module $A$, $\chi(\GK,A)=\#\hat H^0(\GK,A)\cdot\#\hat H^2(\GK,A)/\#\hat H^1(\GK,A)\in\Q$,
+from the orders of the profinite Tate groups. For $K$ a nonarchimedean local field and $A$ finite
+and discrete of order nonzero in $K$ the three groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}) and the other Tate groups vanish
+(Theorems~\ref{thm:tate-negative-degrees-vanish} and~\ref{thm:cd-two}), so $\chi$ is the
+alternating product of the orders of all Tate groups.
+\end{definition}
+
+\begin{theorem}[Multiplicativity of $\chi$]
+\label{thm:tate-euler-char-mul}
+\lean{LocalField.tateEulerChar_mul}
+\uses{def:tate-euler-char}
+For $0\to X_1\to X_2\to X_3\to0$ short exact with $X_2$ finite, discrete and of order nonzero in $K$,
+$\chi(\GK,X_2)=\chi(\GK,X_1)\cdot\chi(\GK,X_3)$.
+\end{theorem}
+\begin{proof}
+\uses{thm:finite-cohomology-finite, thm:tate-negative-degrees-vanish, thm:cd-two}
+$X_1$ and $X_3$ are finite, discrete and of order nonzero in $K$ too. The Tate long exact sequence
+$0\to\hat H^0(X_1)\to\hat H^0(X_2)\to\hat H^0(X_3)\to\hat H^1(X_1)\to\cdots\to\hat H^2(X_3)\to0$
+(the Tate groups of finite modules vanish in degrees $<0$ and $\ge3$) is an exact sequence of finite
+groups, so the alternating product of the orders of its terms is $1$.
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, tame case]
+\label{thm:local-euler-poincare-tame}
+\lean{LocalField.tateEulerChar_eq_one}
+\uses{def:tate-euler-char}
+For $A$ a finite discrete $\GK$-module whose order is prime to the residue characteristic (nonzero in
+the residue field), $\chi(\GK,A)=1$.
+\end{theorem}
+\begin{proof}
+\uses{thm:tate-euler-char-mul}
+By multiplicativity (Theorem~\ref{thm:tate-euler-char-mul}) it suffices to treat modules killed by a
+prime $\ell$ different from the residue characteristic $p$. The classical computations give
+$\chi=1$ for them: through the tame quotient of $\GK$ (the wild inertia group is pro-$p$, so it
+does not contribute to the cohomology of an $\ell$-torsion module, and the tame quotient is
+topologically generated by two elements $\sigma,\tau$ with the single relation
+$\sigma\tau\sigma^{-1}=\tau^q$), or by Serre's induction argument (\emph{Galois Cohomology}
+II.5.7). CFT\_clean's Herbrand quotient is for finite groups, not for \texttt{tateProfinite}, so
+either route needs its own bridge to a finite count.
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, wild case]
+\label{thm:local-euler-poincare-wild}
+\lean{LocalField.localEulerPoincare_of_natCard_eq_pow}
+\uses{def:tate-euler-char, def:module-norm}
+For $A$ a finite discrete $\GK$-module whose order is a power of the residue characteristic $p$ and
+nonzero in $K$ (so $K$ has characteristic $0$ unless $A=0$), $\chi(\GK,A)=\lVert\#A\rVert_K$; for
+$A=\Z/p$ this is $\lVert p\rVert_K=p^{-[K:\Q_p]}$.
+\end{theorem}
+\begin{proof}
+\uses{thm:tate-euler-char-mul, thm:h2-coh-mu-iso, def:kummer-sequence}
+By multiplicativity it suffices to treat modules killed by $p$, and $K$ has characteristic $0$. For
+$\mu_p$, the Kummer sequence (Definition~\ref{def:kummer-sequence}) gives
+$\#H^1(\GK,\mu_p)=\#(K^\times/K^{\times p})=p\cdot\#\mu_p(K)/\lVert p\rVert_K$, while
+$\#H^2(\GK,\mu_p)=p$ (Theorem~\ref{thm:h2-coh-mu-iso}) and $\#H^0(\GK,\mu_p)=\#\mu_p(K)$, so
+$\chi(\GK,\mu_p)=\lVert p\rVert_K$. A general module killed by $p$ is reduced to $\mu_p$ over finite
+extensions of $K$ by Serre's argument (\emph{Galois Cohomology} II.5.7), which compares both sides
+as additive functions on the Grothendieck group of a finite quotient of $\GK$, through Shapiro's
+lemma for modules induced from open subgroups.
+\end{proof}
+
+\begin{theorem}[Local Euler--Poincar\'e characteristic]
+\label{thm:local-euler-poincare}
+\lean{LocalField.localEulerPoincare}
+\uses{def:tate-euler-char, def:module-norm}
+For $K$ a nonarchimedean local field and $A$ a finite discrete $\GK$-module whose order is nonzero
+in $K$, $\chi(\GK,A)=\#\hat H^0(\GK,A)\cdot\#\hat H^2(\GK,A)/\#\hat H^1(\GK,A)=\lVert\#A\rVert_K$
+(Tate; NSW VII~7.3.1). The formula is $\lVert\#A\rVert_K$, not its inverse: for $K=\Q_p$, $p$ odd,
+and $A=\Z/p$, $\#H^0=p$, $\#H^2=\#\mu_p(\Q_p)=1$ and $\#H^1=\#(\Q_p^\times/\Q_p^{\times p})=p^2$, so
+$\chi=1/p=\lVert p\rVert_{\Q_p}$. The order hypothesis is necessary, as for the finiteness theorem.
+\end{theorem}
+\begin{proof}
+\uses{thm:tate-euler-char-mul, thm:local-euler-poincare-tame, thm:local-euler-poincare-wild}
+$A$ is the direct sum of its $p$-primary part and its prime-to-$p$ part, $p$ the residue
+characteristic, both $\GK$-stable. Both sides are multiplicative (Theorem~\ref{thm:tate-euler-char-mul},
+Definition~\ref{def:module-norm}); on the prime-to-$p$ part both are $1$
+(Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}), and on the
+$p$-primary part they agree by Theorem~\ref{thm:local-euler-poincare-wild}.
+\end{proof}
+
+%% ----- Stage 6: prose stub (pinned as anchored nodes after Stage 5) ------------------------------
 
 \begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
 \label{rem:pt-stage6-bridge}

@@ -24348,6 +24348,64 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   duality for finite `A` of order prime to `char K`. It is the missing piece of route (b) above
   that pt-22 revision 2 avoided, and Mathlib has it only for `ℂ`-valued characters
   (`AddChar.doubleDualEmb_bijective`).
+- *The Stage 4/5 frontier (pt-40 scaffold; worker note, for the reviewer to fold in).* pt-40
+  replaces the prose remarks `rem:pt-stage4-perfectness` and `rem:pt-stage5-euler-poincare` by
+  anchored nodes (the remark labels are gone; `rem:pt-stage4-route` records the route) and opens
+  both frontiers (counts: the dashboard). The holes, by node, all `sorry`-bodied with faithful
+  types (`TateDuality/Perfectness.lean`, `TateDuality/EulerPoincare.lean`):
+  - `def:free-resolution-zfree` (pt-41): `freeResolutionZFree_shortExact` and the left/middle
+    `Module.Finite`, `Module.Free` instances and `IsDiscrete` facts. The resolution itself is real
+    data, CFT_clean's `TateCohomology.exists_profiniteFreePresentation` with the last map composed
+    with `eqToHom` so that `X₃` is `A` by `rfl` (CFT_clean's `freeResShortComplex` needs a finite
+    group and has a non-finitely-generated cover, so it cannot serve).
+  - `def:aside-les-dual` (pt-42): `ContinuousCohomology.tateProfiniteLES_dual_exact_left/middle/right`,
+    the Pontryagin dual of the Tate sequence of a short exact sequence of finitely generated
+    discrete modules, exact at each term, as character factorisation (no continuity of the maps is
+    needed to state it). For the integral seam `δ : Ĥ⁰ → H¹` (`tateProfiniteδSeam`) CFT_clean has
+    no exactness theorem; the finite-layer argument (layers of a finitely generated module are
+    finite, so compatible preimages exist) is part of the node.
+  - `def:homside-les` (pt-43): `SeparableClosure.exists_addMonoidHom_comp_subtype_eq`
+    (`Ext¹_ℤ(N/M, (Kˢᵉᵖ)ˣ) = 0`, any field, elementary form) and
+    `SeparableClosure.shortExact_ihomShortComplex_unitsRep`. Stated with CFT_clean's
+    `TateCohomology.ihomShortComplex` (the `Rep.ihom` spelling of `groupCohomology.dualSC`, equal
+    by `rfl`) and `TateCohomology.ihomPrecomp`, so that the statements meet `cartierDual` and
+    `tateNakayamaDuality` without crossing Mathlib's plain `CategoryTheory.ihom`.
+  - `thm:duality-naturality` (pt-44): `tateNakayamaDuality_naturality` (on the nose),
+    `localTatePairing_naturality` and `localTatePairing_connecting` (each up to a sign
+    `ε : ℤˣ`, existential: the cup-product conventions of `nakayamaTateProfinite` and of the
+    duality pairings are not pinned against each other here; a ladder commuting up to signs is
+    made commutative by re-signing rungs). The connecting square is stated for `i ≥ 2` only.
+  - `thm:local-tate-duality` / `def:local-tate-duality` (pt-45 / pt-46): `localTateDuality` (a
+    sorry-valued def of a theorem node, pinned by the anchored Prop `localTateDuality_apply`: the
+    iso is the cup adjoint `x ↦ (y ↦ qCircleHom (localTatePairing x y))`, which determines it), and
+    `localTatePairing_perfect` (both curried maps into `→+ ℚ/ℤ` bijective). Discrete topology on
+    both (finite) Tate groups.
+  - Stage 5 (pt-50..pt-53): `moduleNorm_mul`, `moduleNorm_eq_one`, `tateEulerChar_mul`,
+    `tateEulerChar_eq_one` (tame), `localEulerPoincare_of_natCard_eq_pow` (wild),
+    `localEulerPoincare`. `moduleNorm` (on any type, `0` when `#A = 0` in `K`) and `tateEulerChar`
+    (the alternating ratio with `Nat.card`, division in `ℚ`) are real definitions.
+
+  Where the difficulty lies, as far as the scaffold shows it:
+  (i) the Tate sequence of `Hom(-, C_K)` exists upstream only in positive degrees
+  (`tateProfiniteδPosDisc`); in degrees `≤ 0` CFT_clean needs finitely generated or level-compact
+  modules, and `C_K` is neither, while the layer sequences `0 → A'^U → L₀'^U → L₁'^U` are not right
+  exact (`H¹(U, A') ≠ 0`). So the ladder of `thm:local-tate-duality` runs for `i = 2` only; `i = 0`
+  needs that sequence or double duality `A ≅ A''` plus graded commutativity of the cup product
+  (the item above), and `i = 1` the Hom-side seam or an effacement by finite modules (for finite
+  modules with a common trivialising subgroup CFT_clean's `tateProfiniteδ` exists in all degrees);
+  (ii) the signs of the two `ε`-squares; (iii) Stage 5's tame base needs a bridge from
+  `tateProfinite` to a finite-group count (CFT_clean's Herbrand quotient is for finite groups) or
+  the tame quotient's two-generator presentation.
+
+  Two corrections to the task text, made in the statements and recorded in the task notes:
+  `localEulerPoincare` states `tateEulerChar K A = moduleNorm K A` (`χ = ‖#A‖_K`; the task's
+  `(moduleNorm A)⁻¹` is false for `K = ℚ_p`, `A = ℤ/p`: `χ = 1/p`), and no "`p`-part" node drops
+  `[NeZero (Nat.card A : K)]`: without it `localTateDuality` is false (`K` of characteristic `p`,
+  `A = ℤ/p`: `A' = 0` but `H¹(G_K, ℤ/p)` is infinite), and the wild case (residue characteristic
+  `p`, `K` of characteristic `0`) satisfies the hypothesis. The wild Euler–Poincaré node keeps the
+  hypothesis. Names avoid subscripts (`_left/_middle/_right`, not `₁/₂/₃`): the gate's
+  `RE_DECL` (`dashboard/generate.py`) matches ASCII identifiers only, so a sorried `…exact₂` is
+  read as `…exact` and fails the anchoring check.
 
 ## V.5 Log
 
