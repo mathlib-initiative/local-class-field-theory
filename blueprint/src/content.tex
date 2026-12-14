@@ -2694,8 +2694,10 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census). Of their declarations only the free resolution itself, the module norm and the
-Euler--Poincar\'e characteristic are realised; only Definition~\ref{def:tate-euler-char} carries
+(the sorry census), but for the free resolution: Definition~\ref{def:free-resolution-zfree} is
+realised and proved. Of the other declarations only the module norm and the Euler--Poincar\'e
+characteristic are realised; Definitions~\ref{def:free-resolution-zfree}
+and~\ref{def:tate-euler-char} carry
 \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
 
@@ -3599,25 +3601,35 @@ invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 
 \begin{definition}[A free resolution of a finite module]
 \label{def:free-resolution-zfree}
-\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_shortExact,
+\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_X₃,
+  LocalField.freeResolutionZFree_shortExact,
   LocalField.moduleFinite_freeResolutionZFree_left, LocalField.moduleFree_freeResolutionZFree_left,
   LocalField.moduleFinite_freeResolutionZFree_middle, LocalField.moduleFree_freeResolutionZFree_middle,
-  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle}
+  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle,
+  LocalField.finite_freeResolutionZFree_right, LocalField.moduleFinite_freeResolutionZFree_right,
+  LocalField.neZero_natCard_freeResolutionZFree_right,
+  LocalField.isDiscrete_freeResolutionZFree_right, LocalField.exists_isFixedBy_freeResolutionZFree}
+\leanok
 \uses{def:galois-group}
 For $A$ a finite discrete $\GK$-module, a short exact sequence $0\to L_1\to L_0\to A\to0$ of
 $\GK$-modules whose last term is $A$ itself, with $L_0$ and $L_1$ finitely generated, $\Z$-free and
-discrete. The sequence is CFT\_clean's profinite free presentation
+discrete, and all three terms fixed by a common open normal subgroup $U_0\trianglelefteq\GK$. The
+sequence is CFT\_clean's profinite free presentation
 (\texttt{TateCohomology.exists\_profiniteFreePresentation}), with its last map composed with the
 identification of its last term with $A$. (CFT\_clean's \texttt{freeResShortComplex} is for finite
-groups, and its cover $\mathrm{Ind}_G(\Z^{(A)})$ is not finitely generated over $\Z$.)
+groups.) The last term being $A$, it is finite, finitely generated and discrete, of order $\#A$; in
+Lean these facts are transported to it, so that instance synthesis finds them.
 \end{definition}
 \begin{proof}
+\leanok
 An open normal subgroup $U_0\trianglelefteq\GK$ acts trivially on $A$ ($A$ is finite and
 discrete). Over the finite group $\GK/U_0$, a finite generating family of $A$ gives the syzygy
 presentation $0\to\Omega A\to\Z[\GK/U_0]^n\to A\to0$, whose first two terms are finitely
 generated and $\Z$-free (a subgroup of a finitely generated free abelian group is free). Restricted
 to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying groups, and all three
-terms are fixed by $U_0$, hence discrete.
+terms are fixed by $U_0$, hence discrete. Composing the last map with the identification of the
+last term with $A$ is an isomorphism of short complexes (the identity on $L_1$ and $L_0$), so the
+result is short exact.
 \end{proof}
 
 \begin{theorem}[The dual Tate sequence is exact]

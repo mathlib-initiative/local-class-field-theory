@@ -23322,6 +23322,34 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   cross (reviewer probe). The `IsDiscrete` facts are `P.hRd` and `P.hFd`, and short exactness is
   `P.hse` transported along the `eqToHom` on `X₃`. The task forbade proofs, so these are honest
   holes. But the census will fall by 7 at pt-41 for little work: read that fall accordingly.
+  - *pt-41 worker note, for the reviewer to fold in (this item, the glue item above and the
+    blueprint-prose item below).* The seven holes are closed as these projections (census 24 →
+    17), each through the definition's equation lemma: `rw [freeResolutionZFree]`, then the
+    presentation's field. Short exactness is `shortExact_of_iso` along `ShortComplex.isoMk
+    (Iso.refl _) (Iso.refl _) (eqToIso P.hX₃)`, its two squares by `rw` with `Iso.refl_hom`,
+    `Category.id_comp`, `Category.comp_id` and `eqToIso.hom`. The glue sits beside the
+    definition, proved: the `rfl` simp lemma `freeResolutionZFree_X₃`; the instances
+    `finite_`, `moduleFinite_` and `neZero_natCard_freeResolutionZFree_right` and the theorem
+    `isDiscrete_freeResolutionZFree_right` (so that no consumer passes `hA` in an
+    `IsDiscrete X₃` slot, which crosses), each by `rw [freeResolutionZFree_X₃]`; and
+    `exists_isFixedBy_freeResolutionZFree` (`∃ U₀, IsFixedBy X₁ U₀ ∧ IsFixedBy X₂ U₀ ∧ IsFixedBy
+    X₃ U₀`), read off the presentation. CFT_clean's `exists_trivializingSubgroup` would give a
+    common `U₀` too, but it is stated at a general `k`, so its `Module.Finite ℤ X.V` hypotheses are
+    for `AddCommGroup.toIntModule`, not for the `Rep.hV2` our instances carry (the `Module ℤ`
+    diamond; applying it to our instances is an application type mismatch, scratch check).
+    Worker-measured with an own driver over the module's `constNames` containing
+    `freeResolutionZFree` (plain and `@id`-wrapped, `.eq_1` excluded): every row OK, but the
+    wrapped row of `freeResolutionZFree_X₃` (FAIL `[LocalField.freeResolutionZFree]`, the `rfl`
+    control). Two first drafts measured worse and were replaced: term-mode projections (`…
+    .some.finR`) row OK plain but FAIL wrapped on `[LocalField.freeResolutionZFree]` (resident
+    crossings), and the default `cat_disch` squares FAILed on Mathlib's
+    `[Representation.IntertwiningMap.comp, CategoryTheory.eqToIso,
+    Representation.IntertwiningMap.id]` (an `Eq.refl` at default transparency; `simp only` still
+    left `[CategoryTheory.eqToIso]`, through the `rfl` simp lemma `eqToIso.hom`). Fit for purpose
+    (scratch file under `lake env lean`): `shortExact_ihomShortComplex_unitsRep`, the three
+    `tateProfiniteLES_dual_exact_*`, `localTatePairing_connecting`, both naturality squares and
+    `tateNakayamaDuality` at `X₁` and `X₂` instantiate at the resolution with no unfolding and no
+    `hA` in an `X₃` slot. The blueprint's false clause on `freeResShortComplex`'s cover is dropped.
 - **Watch, stale task texts** (pt-40 review; owner: the operator; task files are outside the
   reviewer's write scope). pt-40 corrected the statements, and the downstream task files still
   carry the old text:
