@@ -24545,9 +24545,13 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `H³(X₁) ≅ Ĥ³(G_K, X₁) = 0` (`isZero_tateProfinite_of_three_le`). The counting lemma is the
   three-term equality `CategoryTheory.ShortComplex.Exact.natCard_X₂_eq` (`#X₂ = #im f · #im g`,
   any ring, `Nat.card`, no finiteness), applied at the nine terms; CFT_clean's hexagon count
-  (`card_prod_even_eq_card_prod_odd`, on `Fin 6`) is not generalised. For pt-52/pt-53, the same
-  order matching lets `χ` be computed in continuous cohomology (`H⁰ = A^{G_K}`), where the long
-  exact sequence and its connecting map exist in every degree.
+  (`card_prod_even_eq_card_prod_odd`, on `Fin 6`) is not generalised. Seam rows (CFT_clean
+  `seamprobe.render`, worker-measured): the three helpers OK; `tateEulerChar_mul` FAIL on Mathlib
+  and core constants only (`ConcreteCategory.hom`, `SetLike.coe`, `Function.Injective`,
+  `Function.Surjective`, `field_simp`'s `NF.eval`, `NF`, `List.foldr`, `List.prod`), captured,
+  `default-ok`, `needs_ours` empty: no term-level seam on our own definitions. For pt-52/pt-53, the
+  same order matching lets `χ` be computed in continuous cohomology (`H⁰ = A^{G_K}`), where the
+  long exact sequence and its connecting map exist in every degree.
 
 ## V.5 Log
 

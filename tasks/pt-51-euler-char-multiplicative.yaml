@@ -118,6 +118,16 @@ notes: |
   blueprint (latexmk, temp copy): 49 pp (48 at HEAD), warning set identical to HEAD's, 0 undefined
   references. Gate on 16d4f74: LOCAL-CFT GATE PASS (census 23 <= 23, dashboard fresh, aggregator OK,
   axiom sweep 1476 decls / 23 sorryAx, anchoring OK, naming OK).
+  SEAM ROWS (CFT_clean seamprobe.render on the four new decls, written to /tmp, `lake env lean`):
+  natCard_X₂_eq OK; isDiscrete_of_injective OK; natCard_tateProfinite_eq_natCard_forgottenContCohomology
+  OK; tateEulerChar_mul FAIL [CategoryTheory.ConcreteCategory.hom, Mathlib.Tactic.FieldSimp.NF.eval,
+  SetLike.coe, Function.Injective, List.foldr, Function.Surjective, List.prod,
+  Mathlib.Tactic.FieldSimp.NF], default-ok, min (captured), first node `NOT-A-PI Function.Injective
+  ⇑(Rep.Hom.hom S.f)` (the application `hf (…)`), needs_ours [] — Mathlib/core only (modules
+  Mathlib.CategoryTheory.ConcreteCategory.Basic, Mathlib.Tactic.FieldSimp.Lemmas,
+  Mathlib.Basic.SetLike.Basic, Init.Data.Function, Init.Data.List.Basic): no constant of
+  LocalClassFieldTheory or CFT, so no term-level seam of the tracked class (our own definitions);
+  `tateEulerChar` is unfolded by `rw` with its equation lemma. (Minimisation cost 537 s, 54 checks.)
 
   FOR pt-52/pt-53. natCard_tateProfinite_eq_natCard_forgottenContCohomology lets χ be computed in
   continuous cohomology (H⁰ = A^{G_K}), where CFT_clean has the long exact sequence and its δ in
