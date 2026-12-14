@@ -2694,9 +2694,11 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census). Of their declarations only the free resolution itself, the module norm and the
-Euler--Poincar\'e characteristic are realised; only Definition~\ref{def:tate-euler-char} carries
-\texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
+(the sorry census), except that of Theorem~\ref{thm:tate-euler-char-mul}, the multiplicativity of
+the Euler--Poincar\'e characteristic. Of their declarations only the free resolution itself, the
+module norm, the Euler--Poincar\'e characteristic and the declarations of
+Theorem~\ref{thm:tate-euler-char-mul} are realised; only Definition~\ref{def:tate-euler-char} and
+Theorem~\ref{thm:tate-euler-char-mul} carry \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
 
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
@@ -3809,17 +3811,38 @@ alternating product of the orders of all Tate groups.
 
 \begin{theorem}[Multiplicativity of $\chi$]
 \label{thm:tate-euler-char-mul}
-\lean{LocalField.tateEulerChar_mul}
+\lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_eq, ContinuousCohomology.isDiscrete_of_injective,
+  LocalField.natCard_tateProfinite_eq_natCard_forgottenContCohomology, LocalField.tateEulerChar_mul}
+\leanok
 \uses{def:tate-euler-char}
 For $0\to X_1\to X_2\to X_3\to0$ short exact with $X_2$ finite, discrete and of order nonzero in $K$,
 $\chi(\GK,X_2)=\chi(\GK,X_1)\cdot\chi(\GK,X_3)$.
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-cohomology-finite, thm:tate-negative-degrees-vanish, thm:cd-two}
-$X_1$ and $X_3$ are finite, discrete and of order nonzero in $K$ too. The Tate long exact sequence
-$0\to\hat H^0(X_1)\to\hat H^0(X_2)\to\hat H^0(X_3)\to\hat H^1(X_1)\to\cdots\to\hat H^2(X_3)\to0$
-(the Tate groups of finite modules vanish in degrees $<0$ and $\ge3$) is an exact sequence of finite
-groups, so the alternating product of the orders of its terms is $1$.
+\leanok
+\uses{thm:finite-cohomology-finite, thm:cd-two, thm:tate-profinite-zero-invariants,
+  thm:tate-profinite-two-finite, thm:tate-profinite-devissage}
+$X_1$ and $X_3$ are finite and discrete, as a submodule and a quotient of $X_2$ (proof of
+Theorem~\ref{thm:tate-profinite-devissage}), and of order nonzero in $K$, as they are killed by
+$\#X_2$ (proof of Theorem~\ref{thm:tate-profinite-two-finite}). For a finite discrete module $X$
+the Tate groups $\hat H^0(\GK,X)$, $\hat H^1(\GK,X)$, $\hat H^2(\GK,X)$ have the orders of the
+continuous cohomology groups $H^0(\GK,X)=X^{\GK}$, $H^1(\GK,X)$, $H^2(\GK,X)$: in degree $0$ both are
+$X^{\GK}$ (Theorem~\ref{thm:tate-profinite-zero-invariants}), and in degrees $i\ge1$ CFT\_clean
+identifies $\hat H^i(\GK,X)$ with $H^i(\GK,X)$ (\texttt{tateProfiniteForgottenContIso}). The long
+exact sequence of continuous cohomology
+$0\to H^0(X_1)\to H^0(X_2)\to H^0(X_3)\to H^1(X_1)\to\cdots\to H^2(X_2)\to H^2(X_3)\to0$
+is exact: at $H^0(X_1)$ because $X_1^{\GK}\to X_2^{\GK}$ is injective, and at $H^2(X_3)$ because
+the next term $H^3(X_1)\cong\hat H^3(\GK,X_1)$ vanishes (Theorem~\ref{thm:cd-two}). Its terms are
+finite (Theorem~\ref{thm:finite-cohomology-finite}). In an exact sequence
+$A\xrightarrow{f}B\xrightarrow{g}C$ of modules, $\#B=\#\operatorname{im}f\cdot\#\operatorname{im}g$.
+So the order of each term of the sequence is the product of the orders of the images of its two
+maps, and the products of the orders of the terms in odd and in even position are both the product
+of the orders of all the images:
+$\#H^0(X_1)\,\#H^0(X_3)\,\#H^1(X_2)\,\#H^2(X_1)\,\#H^2(X_3)
+=\#H^0(X_2)\,\#H^1(X_1)\,\#H^1(X_3)\,\#H^2(X_2)$, which is
+$\chi(\GK,X_2)=\chi(\GK,X_1)\cdot\chi(\GK,X_3)$. The continuous-cochain sequence is used rather than
+the Tate sequence of the $X_i$: CFT\_clean proves the integral Tate sequence exact at every term
+except the two terms $\hat H^0(X_3)$ and $H^1(X_1)$ of its seam $\hat H^0(X_3)\to H^1(X_1)$.
 \end{proof}
 
 \begin{theorem}[Euler--Poincar\'e characteristic, tame case]
