@@ -6,6 +6,7 @@ Authors: Local Class Field Theory contributors
 module
 
 public import LocalClassFieldTheory.TateDuality.Pairing
+public import LocalClassFieldTheory.TateDuality.TateSequence
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
 public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
@@ -31,7 +32,12 @@ generated `ℤ`-free modules (`LocalField.tateNakayamaDuality`):
 * the Pontryagin dual of the Tate long exact sequence of a short exact sequence of finitely
   generated discrete modules is exact (`ContinuousCohomology.tateProfiniteLES_dual_exact_left`,
   `ContinuousCohomology.tateProfiniteLES_dual_exact_middle`,
-  `ContinuousCohomology.tateProfiniteLES_dual_exact_right`, node `def:aside-les-dual`);
+  `ContinuousCohomology.tateProfiniteLES_dual_exact_right`, node `def:aside-les-dual`; proved,
+  from the exactness of the Tate sequence, at the seam included
+  (`ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero`,
+  `ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero`), and the
+  extension of characters into the circle group
+  (`ContinuousCohomology.exists_pontryaginDual_tateProfinite_apply_eq`));
 * `Ext¹_ℤ(A, C_K) = 0` for `#A` nonzero in `K`, so the Cartier dual
   `0 → A' → L₀' → L₁' → 0` of the resolution is again short exact
   (`SeparableClosure.exists_addMonoidHom_comp_subtype_eq`,
@@ -135,8 +141,14 @@ theorem tateProfiniteLES_dual_exact_middle (S : ShortComplex (Rep ℤ G)) (hS : 
       (∀ x, χ (Multiplicative.ofAdd ((tateProfiniteMap S.X₁ S.X₂ S.f j).hom x)) = 1) →
         ∃ ψ : PontryaginDual (Multiplicative (tateProfinite S.X₃ j)),
           ∀ y, χ (Multiplicative.ofAdd y) =
-            ψ (Multiplicative.ofAdd ((tateProfiniteMap S.X₂ S.X₃ S.g j).hom y)) :=
-  sorry
+            ψ (Multiplicative.ofAdd ((tateProfiniteMap S.X₂ S.X₃ S.g j).hom y)) := by
+  intro χ hχ
+  refine exists_pontryaginDual_tateProfinite_apply_eq S.X₂ S.X₃ (tateProfiniteMap S.X₂ S.X₃ S.g j)
+    (fun hj => ⟨hj, continuous_tateProfiniteMap_aSideTopology S.X₂ S.X₃ S.g hj⟩) χ
+    fun y hy => ?_
+  obtain ⟨x, rfl⟩ := (ShortComplex.moduleCat_exact_iff _).mp
+    (tateProfiniteLES_exact₂_all S hS hd₁ hd₂ hd₃ j) y hy
+  exact hχ x
 
 /-- **The dual Tate sequence is exact at `Ĥʲ(G, X₃)^∨`.** For a short exact sequence
 `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by an open normal subgroup `U₀` of
@@ -155,16 +167,24 @@ theorem tateProfiniteLES_dual_exact_right (S : ShortComplex (Rep ℤ G)) (hS : S
       (∀ x, χ (Multiplicative.ofAdd ((tateProfiniteMap S.X₂ S.X₃ S.g j).hom x)) = 1) →
         ∃ ψ : PontryaginDual (Multiplicative (tateProfinite S.X₁ (j + 1))),
           ∀ y, χ (Multiplicative.ofAdd y) =
-            ψ (Multiplicative.ofAdd ((tateProfiniteδ S hS U₀ h₁ h₂ h₃ j).hom y)) :=
-  sorry
+            ψ (Multiplicative.ofAdd ((tateProfiniteδ S hS U₀ h₁ h₂ h₃ j).hom y)) := by
+  intro χ hχ
+  refine exists_pontryaginDual_tateProfinite_apply_eq S.X₃ S.X₁ (tateProfiniteδ S hS U₀ h₁ h₂ h₃ j)
+    (fun hj => ⟨by omega, ?_⟩) χ fun y hy => ?_
+  · rw [tateProfiniteδ_neg S hS U₀ h₁ h₂ h₃ j (by omega)]
+    exact continuous_tateProfiniteδNeg_aSideTopology S hS U₀ h₁ h₂ h₃ j (by omega)
+  · obtain ⟨x, rfl⟩ := exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero S hS U₀ h₁ h₂ h₃ j y hy
+    exact hχ x
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The dual Tate sequence is exact at `Ĥʲ⁺¹(G, X₁)^∨`.** For a short exact sequence
 `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by an open normal subgroup `U₀` of
 the profinite group `G` and `j ∈ ℤ`, every continuous character of `Ĥʲ⁺¹(G, X₁)` that is trivial
 on the image of the connecting map `δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)`
 (`ContinuousCohomology.tateProfiniteδ`) factors through `Ĥʲ⁺¹(G, X₁) → Ĥʲ⁺¹(G, X₂)` as a
 continuous character of `Ĥʲ⁺¹(G, X₂)`. The Tate groups carry CFT_clean's topology
-(`ClassFieldTheory.aSideTopology`). -/
+(`ClassFieldTheory.aSideTopology`). At this spot the proof does not use that `G` is totally
+disconnected, so only compactness of `G` is assumed. -/
 -- blueprint: def:aside-les-dual
 theorem tateProfiniteLES_dual_exact_left (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -176,8 +196,14 @@ theorem tateProfiniteLES_dual_exact_left (S : ShortComplex (Rep ℤ G)) (hS : S.
       (∀ x, χ (Multiplicative.ofAdd ((tateProfiniteδ S hS U₀ h₁ h₂ h₃ j).hom x)) = 1) →
         ∃ ψ : PontryaginDual (Multiplicative (tateProfinite S.X₂ (j + 1))),
           ∀ y, χ (Multiplicative.ofAdd y) =
-            ψ (Multiplicative.ofAdd ((tateProfiniteMap S.X₁ S.X₂ S.f (j + 1)).hom y)) :=
-  sorry
+            ψ (Multiplicative.ofAdd ((tateProfiniteMap S.X₁ S.X₂ S.f (j + 1)).hom y)) := by
+  intro χ hχ
+  refine exists_pontryaginDual_tateProfinite_apply_eq S.X₁ S.X₂
+    (tateProfiniteMap S.X₁ S.X₂ S.f (j + 1))
+    (fun hj => ⟨hj, continuous_tateProfiniteMap_aSideTopology S.X₁ S.X₂ S.f hj⟩) χ
+    fun y hy => ?_
+  obtain ⟨x, rfl⟩ := exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero S hS U₀ h₁ h₂ h₃ j y hy
+  exact hχ x
 
 end ContinuousCohomology
 

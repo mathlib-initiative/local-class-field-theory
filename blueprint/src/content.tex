@@ -3624,6 +3624,7 @@ terms are fixed by $U_0$, hence discrete.
 \label{def:aside-les-dual}
 \lean{ContinuousCohomology.tateProfiniteLES_dual_exact_left, ContinuousCohomology.tateProfiniteLES_dual_exact_middle,
   ContinuousCohomology.tateProfiniteLES_dual_exact_right}
+\leanok
 \uses{def:galois-group, def:brauer-group}
 Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of finitely
 generated discrete $G$-modules, all fixed by an open normal subgroup $U_0$ (for the connecting
@@ -3636,15 +3637,34 @@ $\hat H^{j+1}(G,X_1)$ that vanishes on the image of the preceding map is the com
 following map with a continuous character of the next term.
 \end{theorem}
 \begin{proof}
-The Tate sequence is exact (CFT\_clean's \texttt{tateProfiniteLES\_exact}$_1$,
-\texttt{tateProfiniteLES\_exact}$_2$, \texttt{tateProfiniteLES\_exact}$_3$ in their degree ranges;
-at the seam $j=0$ by the finite layers, which are finite for finitely generated modules). In
-degrees $\ge1$ all groups are discrete, and a character extends from a subgroup since the circle
-group is divisible. In degrees $\le0$ the groups are profinite and the maps continuous, so images
-are closed and the induced bijections onto them are homeomorphisms; a continuous character of a
-closed subgroup of a profinite abelian group has finite image, so it factors through a finite
-quotient and extends. At the seam the source is profinite and the target discrete, and the
-extension is algebraic.
+\leanok
+\uses{thm:tateTrivial-of-vanishing}
+The Tate sequence is exact. Away from the seam $\delta\colon\hat H^0(G,X_3)\to H^1(G,X_1)$ this is
+CFT\_clean's (\texttt{tateProfiniteLES\_exact}$_1$, \texttt{tateProfiniteLES\_exact}$_2$\texttt{\_all},
+\texttt{tateProfiniteLES\_exact}$_3$ in degrees $\le-1$, and their positive-degree versions). At the
+seam it is proved on the finite layers $G/V$, $V\le U_0$ open normal. At $\hat H^0(G,X_3)$: if
+$\delta x=0$, the boundary $\delta_{U_0}$ of the layer $G/U_0$ kills the projection of $x$, as
+inflation $H^1(G/U_0,X_1)\to H^1(G,X_1)$ is injective; the boundary $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation, so it kills the projection of $x$ to $\hat H^0(G/V,X_3)$ too, which
+therefore comes from $\hat H^0(G/V,X_2)$ by finite-group Tate exactness. The layers are finite, so
+by K\H{o}nig's lemma these preimages assemble to a preimage of $x$ in
+$\hat H^0(G,X_2)=\varprojlim_V\hat H^0(G/V,X_2)$. At $H^1(G,X_1)=\varinjlim_V H^1(G/V,X_1)$: a class
+killed by $X_1\to X_2$ comes from a layer $G/V$ on which it is already killed, there it is a
+boundary $\delta_Vz$ (read in $\hat H^1(G/V,X_1)\cong H^1(G/V,X_1)$,
+Theorem~\ref{thm:tateTrivial-of-vanishing}), and $z$ lifts to $\hat H^0(G,X_3)$ because the degree-$0$ layer projections are
+surjective; the lift maps to the class under $\delta$, again because $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation.
+
+Hence a character $\chi$ of a term that is trivial on the image of the preceding map is trivial on
+the kernel of the following map $\varphi$. If the target of $\varphi$ has degree $\ge1$ it is
+discrete, and $\chi$, read on the image of $\varphi$, extends to the target because the circle group
+is divisible, hence an injective abelian group. Otherwise both groups are profinite and $\varphi$ is
+continuous (the coefficient maps and the connecting maps in degrees $\le-1$ are read on the finite
+layers). Then $\chi$ descends to a continuous character of the image of $\varphi$ (the corestriction
+of $\varphi$ is a quotient map from a compact space onto a Hausdorff one); as the circle group has no
+small subgroups, this character is trivial on the trace of an open subgroup $W$ of the target, so it
+factors through the image of $\varphi$ in the discrete quotient of the target by $W$, extends
+algebraically to that quotient, and the resulting character of the target is continuous.
 \end{proof}
 
 \begin{theorem}[The Cartier dual of the resolution is short exact]
