@@ -982,7 +982,8 @@ theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
     have hbound := natCard_tateProfinite_one_le_of_tame _ _ hB
       (natCast_ne_zero_residueField_of_valuativeExtension K _ hA𝓀)
     have hpos : 0 < Nat.card (tateProfinite (Rep.res (absGalContinuousMulEquiv
-        (W : Subgroup G_K) hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) 1) := by
+        (W : Subgroup G_K) hWc).toMulEquiv.toMonoidHom
+          (Rep.res (W : Subgroup G_K).subtype A)) 1) := by
       have : NeZero (Nat.card (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K)
           hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) :
           IntermediateType (fixedField (W : Subgroup G_K))) := ⟨by
@@ -999,6 +1000,197 @@ theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
   have hle : tateEulerChar K A ^ (ℓ ^ k) ≤ tateEulerChar K A ^ k :=
     pow_le_pow_of_le_one hχ.le hlt.le (Nat.lt_pow_self hℓ.one_lt).le
   exact absurd (key k) (not_le.2 (hle.trans_lt hk))
+
+/-- The image of an injective morphism is stable under the action. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.range_le_comap {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
+    (f : A ⟶ B) (g : G) :
+    LinearMap.range f.hom.toLinearMap ≤ (LinearMap.range f.hom.toLinearMap).comap (B.ρ g) := by
+  rintro _ ⟨a, rfl⟩
+  exact ⟨A.ρ g a, Rep.hom_comm_apply f g a⟩
+
+/-- The quotient of a representation by the image of a morphism. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable abbrev _root_.Rep.rangeQuotient {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
+    (f : A ⟶ B) : Rep k G :=
+  Rep.quotient B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f)
+
+/-- **The cokernel sequence of an injective morphism** `0 → A → B → B / A → 0` is short exact. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.mkQ_range_shortExact {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
+    (f : A ⟶ B) (hf : Function.Injective f.hom) :
+    (ShortComplex.mk f (Rep.mkQ B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f))
+      (by apply Rep.hom_ext; ext a; exact (Submodule.Quotient.mk_eq_zero _).2 ⟨a, rfl⟩)).ShortExact
+    := by
+  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
+  · apply Functor.reflects_exact_of_faithful (forget₂ (Rep k G) (ModuleCat k))
+    rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
+    intro b
+    exact (Submodule.Quotient.mk_eq_zero _).trans Iff.rfl
+  · rw [Rep.mono_iff_injective]
+    exact hf
+  · rw [Rep.epi_iff_surjective]
+    exact Submodule.mkQ_surjective _
+
+open ContinuousCohomology SeparableClosure in
+/-- **`χ ≤ 1` for the modules of exponent `ℓ` with trivial action**, when `G_K` fixes the `ℓ`-th
+roots of unity (`ℓ ≠ p` prime): by induction on `#B`, a nonzero such `B` maps onto `μ_ℓ` (a
+character `B → μ_ℓ` not vanishing at some `b ≠ 0`,
+`SeparableClosure.exists_linearMap_rootsOfUnityRep_apply_ne_zero`; `μ_ℓ` has prime order and
+trivial action), with a smaller kernel of the same kind, and
+`χ(μ_ℓ) ≤ 1` (`LocalField.natCard_tateProfinite_rootsOfUnityRep_mul_le`). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_le_one_of_trivial {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0)
+    (hμ : ∀ σ : G_K, ∀ ζ : SeparableClosure K, ζ ^ ℓ = 1 → σ ζ = ζ) :
+    ∀ (B : Rep ℤ G_K) [Finite B], (∀ (g : G_K) (b : B), B.ρ g b = b) → (∀ b : B, ℓ • b = 0) →
+      tateEulerChar K B ≤ 1 := by
+  have hu := isUnit_natCast_integer_of_ne_zero K h
+  have hℓK : (ℓ : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have : NeZero (ℓ : K) := ⟨hℓK⟩
+  have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : Finite (rootsOfUnityRep K ℓ) := finite_rootsOfUnityRep K ℓ
+  have hcardμ := natCard_rootsOfUnityRep K ℓ
+  have htrivμ (g : G_K) (z : rootsOfUnityRep K ℓ) : (rootsOfUnityRep K ℓ).ρ g z = z :=
+    rootsOfUnityRep_ρ_apply_of_forall K (hμ g) z
+  have : NeZero (Nat.card (rootsOfUnityRep K ℓ) : K) := by rw [hcardμ]; infer_instance
+  -- `χ(μ_ℓ) ≤ 1`
+  have hμle : tateEulerChar K (rootsOfUnityRep K ℓ) ≤ 1 := by
+    have := finite_tateProfinite_of_finite K _ (isDiscrete_rootsOfUnityRep K ℓ) 1
+    rw [tateEulerChar]
+    refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
+    exact_mod_cast natCard_tateProfinite_rootsOfUnityRep_mul_le K hℓ h
+  intro B _ htriv hℓB
+  suffices key : ∀ N (B : Rep ℤ G_K) [Finite B], (∀ (g : G_K) (b : B), B.ρ g b = b) →
+      (∀ b : B, ℓ • b = 0) → Nat.card B = N → tateEulerChar K B ≤ 1 from key _ B htriv hℓB rfl
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    intro B _ htriv hℓB hN
+    by_cases hsub : Subsingleton B
+    · rw [tateEulerChar_of_subsingleton]
+    have : Nontrivial B := not_subsingleton_iff_nontrivial.1 hsub
+    obtain ⟨b, hb⟩ := exists_ne (0 : B)
+    have hB0 : (Nat.card B : K) ≠ 0 := natCast_natCard_ne_zero_of_nsmul_eq_zero hℓK hℓB
+    have : NeZero (Nat.card B : K) := ⟨hB0⟩
+    have hdB : IsDiscrete B := isDiscrete_of_forall_ρ_apply_eq B htriv
+    -- a character `B → μ_ℓ` not vanishing at `b` is onto
+    obtain ⟨χ, hχ⟩ := exists_linearMap_rootsOfUnityRep_apply_ne_zero K hℓB hb
+    let f : B ⟶ rootsOfUnityRep K ℓ := ConcreteCategory.ofHom (C := Rep ℤ G_K) ⟨χ, fun g =>
+      LinearMap.ext fun x => by
+        rw [LinearMap.comp_apply, LinearMap.comp_apply, htriv, htrivμ]⟩
+    have hf : Function.Surjective f.hom := fun z => by
+      obtain ⟨i, hi⟩ := AddSubgroup.mem_zmultiples_iff.1
+        (mem_zmultiples_of_prime_card hcardμ (g' := z) hχ)
+      exact ⟨i • b, by rw [← hi]; exact map_zsmul χ i b⟩
+    have hdec := tateEulerChar_eq_mul_of_surjective K hdB f hf
+    -- the kernel is smaller, with trivial action and exponent `ℓ`
+    have hcardK : Nat.card B = Nat.card (Rep.kerSubrep f) * ℓ := by
+      have h₀ : Nat.card B = Nat.card (Rep.kerSubrep f) * Nat.card (rootsOfUnityRep K ℓ) :=
+        Rep.natCard_X₂_eq_mul_of_shortExact (Rep.kerSubrep_shortExact f hf)
+      rw [hcardμ] at h₀
+      exact h₀
+    have : Finite (Rep.kerSubrep f) := inferInstanceAs (Finite (LinearMap.ker f.hom.toLinearMap))
+    have hK := ih (Nat.card (Rep.kerSubrep f)) (by
+        rw [← hN, hcardK]
+        exact lt_mul_of_one_lt_right Nat.card_pos hℓ.one_lt) (Rep.kerSubrep f)
+      (fun g x => Subtype.ext (htriv g x.val))
+      (fun x => Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact hℓB x.val)) rfl
+    have : NeZero (Nat.card (Rep.kerSubrep f) : K) :=
+      ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero hℓK fun x =>
+        Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact hℓB x.val)⟩
+    have hKpos := tateEulerChar_pos K _ (isDiscrete_subrepresentation _ (Rep.ker_le_comap f) hdB)
+    rw [hdec]
+    calc tateEulerChar K (Rep.kerSubrep f) * tateEulerChar K (rootsOfUnityRep K ℓ)
+        ≤ 1 * 1 := mul_le_mul hK hμle (tateEulerChar_pos K _
+          (isDiscrete_rootsOfUnityRep K ℓ)).le zero_le_one
+      _ = 1 := one_mul 1
+
+open ContinuousCohomology SeparableClosure IntermediateField in
+/-- **The upper bound of the tame case**: for `A` a finite discrete `G_K`-module killed by a prime
+`ℓ` different from the residue characteristic, `χ(G_K, A) ≤ 1`.
+
+Let `U ≤ G_K` be an open subgroup acting trivially on `A` and fixing the `ℓ`-th roots of unity,
+with fixed field `K'`. In `0 → A → Coind_U^{G_K} A → Q → 0` (constant functions), `χ(Q) ≥ 1`
+(`LocalField.one_le_tateEulerChar_of_prime`), and `χ(Coind_U^{G_K} A) = χ(G_{K'}, A)`
+(`LocalField.tateEulerChar_coindQuot`) `≤ 1` (`LocalField.tateEulerChar_le_one_of_trivial`, `A`
+having trivial action over `K'`, which contains the `ℓ`-th roots of unity). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_le_one_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A) {ℓ : ℕ}
+    (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0) (hℓA : ∀ a : A, ℓ • a = 0) : tateEulerChar K A ≤ 1 := by
+  have hA𝓀 : (Nat.card A : 𝓀[K]) ≠ 0 := natCast_natCard_ne_zero_of_nsmul_eq_zero h hℓA
+  have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
+  have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+  -- `U`: an open subgroup acting trivially on `A` and fixing the `ℓ`-th roots of unity
+  obtain ⟨U₁, hU₁⟩ := exists_openNormal_fixed A hA
+  let S : Finset (SeparableClosure K) := Polynomial.nthRootsFinset ℓ (1 : SeparableClosure K)
+  let U₀ : Subgroup G_K := ⨅ ζ ∈ S, MulAction.stabilizer G_K ζ
+  have hU₀ : IsOpen (U₀ : Set G_K) := by
+    simp only [U₀, Subgroup.coe_iInf]
+    exact S.finite_toSet.isOpen_biInter fun ζ _ => stabilizer_isOpen_of_isIntegral ζ
+  let U : Subgroup G_K := (U₁ : Subgroup G_K) ⊓ U₀
+  have hU : IsOpen (U : Set G_K) := U₁.isOpen.inter hU₀
+  have hUc := U.isClosed_of_isOpen hU
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  -- `0 → A → Coind_U A → Q → 0`
+  have hι : Function.Injective (coindQuotConst U A).hom := fun a a' h =>
+    congrFun h (QuotientGroup.mk 1)
+  have hS := Rep.mkQ_range_shortExact (coindQuotConst U A) hι
+  have : Finite (coindQuot U A) := inferInstanceAs (Finite (G_K ⧸ U → A))
+  have hdX : IsDiscrete (coindQuot U A) := isDiscrete_coindQuot U hU hA
+  have : NeZero (Nat.card (coindQuot U A) : K) := ⟨by
+    rw [show Nat.card (coindQuot U A) = Nat.card A ^ Nat.card (G_K ⧸ U) from Nat.card_fun,
+      Nat.cast_pow]
+    exact pow_ne_zero _ (NeZero.ne _)⟩
+  have hmul := tateEulerChar_mul K _ hS hdX
+  -- `χ(Q) ≥ 1`
+  have hπ := (Rep.epi_iff_surjective _).1 hS.epi_g
+  have hQ : 1 ≤ tateEulerChar K (Rep.rangeQuotient (coindQuotConst U A)) := by
+    have : Finite (Rep.rangeQuotient (coindQuotConst U A)) := Finite.of_surjective _ hπ
+    refine one_le_tateEulerChar_of_prime K _ (isDiscrete_of_surjective _ hπ hdX) hℓ h
+      fun q => ?_
+    obtain ⟨f, rfl⟩ := hπ q
+    rw [← map_nsmul, show ℓ • f = 0 from funext fun x => hℓA (f x), map_zero]
+  -- `χ(Coind_U A) ≤ 1`
+  have hX : tateEulerChar K (coindQuot U A) ≤ 1 := by
+    rw [tateEulerChar_coindQuot K U hU A hA]
+    have : FiniteDimensional K (fixedField U) := finiteDimensional_fixedField K ⟨U, hU⟩
+    let := valuativeRelOfFinite K (IntermediateType (fixedField U))
+    let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
+    have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
+    have := valuativeExtension_valuativeRelOfFinite K (IntermediateType (fixedField U))
+    have : Finite (Rep.res (absGalContinuousMulEquiv U hUc).toMulEquiv.toMonoidHom
+        (Rep.res U.subtype A)) := ‹Finite A›
+    refine tateEulerChar_le_one_of_trivial _ hℓ
+      (natCast_ne_zero_residueField_of_valuativeExtension K _ h) (fun τ ζ hζ => ?_) _
+      (fun g b => hU₁ b ⟨_, ((absGalContinuousMulEquiv U hUc) g).property.1⟩) hℓA
+    set e := IsSepClosure.equiv (IntermediateType (fixedField U))
+      (SeparableClosure (IntermediateType (fixedField U))) (SeparableClosure K)
+    apply e.injective
+    have hσ : ((absGalContinuousMulEquiv U hUc) τ : G_K) ∈ U₀ :=
+      ((absGalContinuousMulEquiv U hUc) τ).property.2
+    have hζS : e ζ ∈ S := (Polynomial.mem_nthRootsFinset hℓ.pos 1).2 (by
+      rw [← map_pow, hζ, map_one])
+    have h' := Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hσ (e ζ)) hζS
+    rw [MulAction.mem_stabilizer_iff, AlgEquiv.smul_def, coe_absGalContinuousMulEquiv_apply,
+      e.symm_apply_apply] at h'
+    exact h'
+  -- conclusion: `χ(A) ≤ χ(A) χ(Q) = χ(Coind_U A) ≤ 1`
+  calc tateEulerChar K A ≤ tateEulerChar K A * tateEulerChar K
+        (Rep.rangeQuotient (coindQuotConst U A)) :=
+        le_mul_of_one_le_right (tateEulerChar_pos K A hA).le hQ
+    _ = tateEulerChar K (coindQuot U A) := hmul.symm
+    _ ≤ 1 := hX
+
+/-- **The local Euler–Poincaré characteristic for a module killed by a prime `ℓ ≠ p`**:
+`χ(G_K, A) = 1` (`LocalField.tateEulerChar_le_one_of_prime`,
+`LocalField.one_le_tateEulerChar_of_prime`). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_eq_one_of_prime (A : Rep ℤ G_K) [Finite A]
+    (hA : ContinuousCohomology.IsDiscrete A) {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0)
+    (hℓA : ∀ a : A, ℓ • a = 0) : tateEulerChar K A = 1 :=
+  le_antisymm (tateEulerChar_le_one_of_prime K A hA hℓ h hℓA)
+    (one_le_tateEulerChar_of_prime K A hA hℓ h hℓA)
 
 /-- **The local Euler–Poincaré characteristic, tame case**: for `A` a finite discrete
 `G_K`-module whose order is prime to the residue characteristic (nonzero in `𝓀[K]`),
