@@ -345,6 +345,7 @@ notes: |
   statement; the only prose edit is the content.tex hunk the review gives. Local poitou-tate was
   d697e09 throughout: re-read before the merge, before committing it, after the gate run and
   before the last commit. It is an ancestor of this head.
+  [Revision 5: pt-42 landed during the review (cdb60d3), so this was merged in bee6434; see below.]
   Commits: d943437 (the merge), this notes commit on top.
 
   MERGE d943437 = `git merge poitou-tate` (d697e09) into 51e6d3f (the reviewer's ledger commit).
@@ -400,3 +401,84 @@ notes: |
   Frontier 14: 11 in Perfectness (pt-42..pt-46), 3 in EulerPoincare (pt-52, pt-53, and
   localEulerPoincare with no owner); none in this node. Against d697e09 (census 21): 21 -> 14,
   pt-41's 7. Against b0ab06d: 24 -> 14 (pt-41 7, pt-50 2, pt-51 1).
+
+  --- pt-41 revision 5 (2026-12-15; review of c2239b5, integration only; ledger 1490539 kept) ---
+  Integration round, by the review's merge recipe (TechDebt.md §V.5, the pt-41 revision 4 entry).
+  pt-42 landed on poitou-tate (cdb60d3, 11:59:57) during the review. No Lean statement or proof
+  changes. The edits are the recipe's: the content.tex intro hunk and Stage 4 banner, and one
+  module-docstring sentence of Perfectness.lean. Local poitou-tate was cdb60d3 throughout: re-read
+  before the merge (13:43), before committing it, after the gate run and before the last commit.
+  It is an ancestor of this head. pt-52 (worktree_000017, b44dcef), the only other open worktree,
+  has not merged cdb60d3, so the recipe's main path applied.
+  Commits: bee6434 (the merge), this notes commit on top.
+
+  MERGE bee6434 = `git merge poitou-tate` (cdb60d3) into 1490539 (the reviewer's ledger commit).
+  - Conflicts as the review forecast: 4 files, none Lean (TechDebt.md, blueprint/src/content.tex,
+    dashboard/SUMMARY.md, scripts/.sorry-baseline). Perfectness.lean merged automatically. pt-42's
+    TateSequence.lean, PontryaginDual.lean, root import and task file merged cleanly. The
+    conflicted tree is the review's 8643a3a (`git merge-tree --write-tree`, re-run before merging).
+  - TechDebt.md: `git checkout --ours`, so it is byte-identical to the reviewer's 1490539 (blob
+    e8a4d47). Re-audited before taking it, by line multisets. Of cdb60d3's ledger, 36 non-blank
+    lines are absent: 35 of its superseded §V.1 sync block, and §V.2's stale-task-texts line, which
+    1490539 keeps with "Moot since pt-41's" appended (as in revisions 2 to 4). poitou-tate had not
+    moved past cdb60d3, so nothing was replayed. No other ledger edit.
+  - blueprint/src/content.tex:
+    (a) the intro hunk is replaced by the review's 14 lines, exactly. Checked whitespace-normalised
+        against pt-42's side with the three stated edits applied: def:free-resolution-zfree added
+        to the "proved" and \leanok lists, and the "realised" clause cut to the
+        Euler--Poincar\'e characteristic. The longest line has 100 code points. The sentence
+        matches the merged nodes (parse of the Stage 4/5 environments). Exactly 8 carry \leanok:
+        the sentence's 7 and pt-47's thm:local-tate-duality-char-p, which has its own paragraph.
+        The nodes with a \leanok proof are the 4 it calls proved, its 2 proved inputs and the
+        CharP node. Every label it cites is defined once.
+    (b) the %% banner over Stage 4 now ends "proofs open but / %% for def:free-resolution-zfree
+        and def:aside-les-dual, proved at pt-41 and pt-42) ----" (88 code points).
+    Each side's change set survives intact against the other parent (difflib line multisets),
+    except the intro hunk and the banner line.
+  - Perfectness.lean: the auto-merge, plus the recipe's docstring sentence (L25-28: "open but for
+    those of the free resolution (node `def:free-resolution-zfree`) and of the dual Tate sequence
+    (node `def:aside-les-dual`), which are proved"). Docstring only: the file differs from the
+    auto-merged blob in those lines alone. pt-41's change set (109 diff lines against d697e09) and
+    pt-42's (44) each survive intact against the other parent, except that sentence.
+  - dashboard/SUMMARY.md and scripts/.sorry-baseline: `git checkout --ours`, then python3
+    dashboard/generate.py and python3 scripts/sorry_census.py --set-baseline on the merged tree.
+    Census 11 (Perfectness 8, EulerPoincare 3), baseline 11, 43 modules, strict 0. SUMMARY.md
+    differs from each parent only in the count rows (and, against 1490539, the module count).
+  - The review's sanity check: `git diff --stat 8643a3a bee6434` lists exactly 5 files
+    (TechDebt.md, content.tex, SUMMARY.md, .sorry-baseline, Perfectness.lean). Against cdb60d3
+    the merged tree differs only in this branch's 6 files (those 5 and this task file). A cmp of
+    every tracked file against the review's scratch merge (/tmp/pt41r5/merge42) differs only in
+    TechDebt.md and the banner line of content.tex, the two exceptions the review named.
+
+  CHECKS (on bee6434; scratch files in /tmp/pt41m5). The only lake processes were my build and the
+  gate's, one at a time. Probes ran the toolchain's lean directly with Lake's own LEAN_PATH.
+  - lake build green (10759 jobs; PontryaginDual, TateSequence, Perfectness and the root module
+    built). 13 own-module notices: the 11 "declaration uses sorry" (Perfectness 8, EulerPoincare
+    3) and the 2 old ramificationIdx' deprecations. Perfectness compiles with its 8 holes only.
+  - #print axioms on the node's 13 declarations, exists_profiniteFreePresentation,
+    exists_trivializingSubgroup_int and pt-42's three tateProfiniteLES_dual_exact_*: {propext,
+    Classical.choice, Quot.sound}. Controls: localTateDuality and localTatePairing_perfect show
+    sorryAx. isRflTheorem freeResolutionZFree_X₃: false.
+  - #lint (14 linters) on TateDuality.Perfectness: 0 errors in 26 declarations (plus 18 automatic
+    ones; 16 before pt-42's proofs).
+  - Docstring names: the module's 40 qualified docstring names resolve: revision 4's 37 and the
+    3 pt-42 adds (exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero,
+    exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero,
+    exists_pontryaginDual_tateProfinite_apply_eq). An unknown name in the same file errors, as a
+    control.
+  - Uses walk (the review's repaired copy /tmp/pt41r5/walk.py, its LEAN_PATH file re-pointed):
+    197 nodes, 192 with \lean{}, 692 names, 1538 project constants, acyclic, 0 undefined labels,
+    no \lean{} name missing. Default walk 8 pairs (1 real), deep walk 13 (3 real). The pair list
+    is identical to the review's walk of the revision 4 head: the seed pairs only, none on pt-41's
+    or pt-42's nodes.
+  - PDF blueprint (/tmp copy of the merge, latexmk -pdf): 51 pp (pt-42 adds two nodes), 0
+    undefined references. Warning set unchanged (3 font notices, 8 hyperref token notices).
+  - Gate on bee6434 (nohup, 14:01:16-14:23:44, 1348 s): LOCAL-CFT GATE PASS. Build green (10759
+    jobs), census 11 <= 11, dashboard fresh and agreeing (11 sorries, 43 modules), aggregator OK,
+    AXIOM SWEEP PASS 1538 project decls / 11 sorryAx, anchoring OK, naming OK, 13 own-module
+    notices. These are the review's predicted figures. The 11 sorryAx users are the 11 holes:
+    each of the 11 declarations with a "declaration uses sorry" warning uses sorryAx, and the
+    sweep counts 11. git status was clean afterwards.
+  Frontier 11: 8 in Perfectness (pt-43..pt-46), 3 in EulerPoincare (pt-52, pt-53, and
+  localEulerPoincare with no owner); none in this node. Against cdb60d3 (census 18): 18 -> 11,
+  pt-41's 7. Against b0ab06d: 24 -> 11 (pt-41 7, pt-42 3, pt-50 2, pt-51 1).
