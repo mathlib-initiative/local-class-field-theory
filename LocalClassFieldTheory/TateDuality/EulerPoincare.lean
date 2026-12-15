@@ -9,6 +9,8 @@ public import LocalClassFieldTheory.Foundations.Basic
 public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Finiteness
+public import LocalClassFieldTheory.TateDuality.Shapiro
+public import LocalClassFieldTheory.TateDuality.TameBounds
 public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
@@ -405,6 +407,296 @@ theorem tateEulerChar_mul (S : ShortComplex (Rep ℤ G_K)) (hS : S.ShortExact) [
     e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈, e₉]
   push_cast
   field_simp
+
+/-! ### The tame case: helper lemmas -/
+
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+open ContinuousCohomology in
+/-- The Euler–Poincaré characteristic of isomorphic modules is the same. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_congr {A B : Rep ℤ G_K} (e : A ≅ B) :
+    tateEulerChar K A = tateEulerChar K B := by
+  rw [tateEulerChar, tateEulerChar,
+    Nat.card_congr (ClassFieldTheory.tateProfiniteMapIso e 0).toLinearEquiv.toEquiv,
+    Nat.card_congr (ClassFieldTheory.tateProfiniteMapIso e 1).toLinearEquiv.toEquiv,
+    Nat.card_congr (ClassFieldTheory.tateProfiniteMapIso e 2).toLinearEquiv.toEquiv]
+
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+open ContinuousCohomology in
+/-- The Euler–Poincaré characteristic of a zero module is `1`: its Tate groups vanish. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_of_subsingleton (A : Rep ℤ G_K) [Subsingleton A] :
+    tateEulerChar K A = 1 := by
+  have h (i : ℤ) : Nat.card (tateProfinite A i) = 1 := by
+    have := ModuleCat.subsingleton_of_isZero (isZero_tateProfinite_of_subsingleton A i)
+    exact Nat.card_unique
+  rw [tateEulerChar, h, h, h]
+  norm_num
+
+/-- A `G`-isomorphism of representations from a bijective morphism. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.isIso_of_bijective {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
+    (f : A ⟶ B) (hf : Function.Bijective f.hom) : IsIso f := by
+  have : IsIso ((forget (Rep k G)).map f) := (isIso_iff_bijective _).2 hf
+  exact isIso_of_reflects_iso f (forget (Rep k G))
+
+/-- The kernel of a morphism of representations is stable under the action. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.ker_le_comap {k G : Type*} [CommRing k] [Monoid G] {Y Z : Rep k G}
+    (f : Y ⟶ Z) (g : G) :
+    LinearMap.ker f.hom.toLinearMap ≤ (LinearMap.ker f.hom.toLinearMap).comap (Y.ρ g) :=
+  fun y (hy : f.hom y = 0) => show f.hom (Y.ρ g y) = 0 by rw [Rep.hom_comm_apply, hy, map_zero]
+
+/-- The kernel of a morphism of representations, as a subrepresentation. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable abbrev _root_.Rep.kerSubrep {k G : Type*} [CommRing k] [Monoid G] {Y Z : Rep k G}
+    (f : Y ⟶ Z) : Rep k G :=
+  Rep.subrepresentation Y (LinearMap.ker f.hom.toLinearMap) (Rep.ker_le_comap f)
+
+/-- **The kernel sequence of a surjective morphism** `0 → ker f → Y → Z → 0` is short exact. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.kerSubrep_shortExact {k G : Type*} [CommRing k] [Monoid G] {Y Z : Rep k G}
+    (f : Y ⟶ Z) (hf : Function.Surjective f.hom) :
+    (ShortComplex.mk (Rep.subtype Y (LinearMap.ker f.hom.toLinearMap) (Rep.ker_le_comap f)) f
+      (by apply Rep.hom_ext; ext y; exact y.property)).ShortExact := by
+  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
+  · apply Functor.reflects_exact_of_faithful (forget₂ (Rep k G) (ModuleCat k))
+    rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
+    intro y
+    exact ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, fun ⟨w, hw⟩ => hw ▸ w.property⟩
+  · rw [Rep.mono_iff_injective]
+    exact Subtype.val_injective
+  · rw [Rep.epi_iff_surjective]
+    exact hf
+
+open ContinuousCohomology in
+/-- **Multiplicativity along a surjection**: for `f : Y → Z` a surjective morphism with `Y` finite,
+discrete and of order nonzero in `K`, `χ(Y) = χ(ker f) · χ(Z)`
+(`LocalField.tateEulerChar_mul` on `0 → ker f → Y → Z → 0`). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_eq_mul_of_surjective {Y Z : Rep ℤ G_K} [Finite Y] (hY : IsDiscrete Y)
+    [NeZero (Nat.card Y : K)] (f : Y ⟶ Z) (hf : Function.Surjective f.hom) :
+    tateEulerChar K Y = tateEulerChar K (Rep.kerSubrep f) * tateEulerChar K Z := by
+  have hS := Rep.kerSubrep_shortExact f hf
+  have h := tateEulerChar_mul K _ hS hY
+  exact h
+
+/-- For an additive homomorphism `f`, `#M = #(ker f) · #(range f)`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.AddMonoidHom.natCard_eq_mul_natCard_ker_range {M N : Type*} [AddGroup M]
+    [AddGroup N] (f : M →+ N) : Nat.card M = Nat.card f.ker * Nat.card f.range := by
+  rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker,
+    Nat.card_congr (QuotientAddGroup.quotientKerEquivRange f).toEquiv, mul_comm]
+
+/-- The powers of an endomorphism of a representation are equivariant. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.pow_toLinearMap_comm {k G : Type*} [CommRing k] [Monoid G] {Y : Rep k G}
+    (d : Y ⟶ Y) (j : ℕ) (g : G) (y : Y) :
+    (d.hom.toLinearMap ^ j) (Y.ρ g y) = Y.ρ g ((d.hom.toLinearMap ^ j) y) := by
+  induction j generalizing y with
+  | zero => rfl
+  | succ j ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih, mul_apply_eq_comp]
+    exact Rep.hom_comm_apply d g _
+
+/-- The image of the `j`-th power of an endomorphism `d` of a representation, as a
+subrepresentation. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable abbrev _root_.Rep.powRangeSubrep {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) (j : ℕ) : Rep k G :=
+  Rep.subrepresentation Y (LinearMap.range (d.hom.toLinearMap ^ j)) fun g => by
+    rintro _ ⟨z, rfl⟩
+    exact ⟨Y.ρ g z, Rep.pow_toLinearMap_comm d j g z⟩
+
+/-- An endomorphism `d` maps the image of `dʲ` onto the image of `dʲ⁺¹`. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def _root_.Rep.powRangeSubrepMap {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) (j : ℕ) : Rep.powRangeSubrep d j ⟶ Rep.powRangeSubrep d (j + 1) :=
+  Rep.ofHom ⟨{ toFun := fun y => ⟨d.hom y.val, by
+                obtain ⟨z, hz⟩ := y.property
+                exact ⟨z, by rw [pow_succ', mul_apply_eq_comp, hz]; rfl⟩⟩,
+               map_add' := fun y y' => Subtype.ext (map_add d.hom y.val y'.val),
+               map_smul' := fun r y => Subtype.ext (map_smul d.hom r y.val) },
+    fun g => LinearMap.ext fun y => Subtype.ext (Rep.hom_comm_apply d g y.val)⟩
+
+/-- `Rep.powRangeSubrepMap d j` is `d` on elements. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.powRangeSubrepMap_apply {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) (j : ℕ) (y : Rep.powRangeSubrep d j) :
+    ((Rep.powRangeSubrepMap d j).hom y).val = d.hom y.val :=
+  rfl
+
+/-- `Rep.powRangeSubrepMap d j` is onto. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.powRangeSubrepMap_surjective {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) (j : ℕ) : Function.Surjective (Rep.powRangeSubrepMap d j).hom := by
+  rintro ⟨_, z, rfl⟩
+  refine ⟨⟨(d.hom.toLinearMap ^ j) z, z, rfl⟩, Subtype.ext ?_⟩
+  rw [Rep.powRangeSubrepMap_apply]
+  change d.hom.toLinearMap ((d.hom.toLinearMap ^ j) z) = _
+  rw [← mul_apply_eq_comp, ← pow_succ']
+
+/-- The kernel of `Rep.powRangeSubrepMap d j` receives a morphism from `C` when `ι : C → Y`
+lands in `ker d` and in the image of `dʲ`. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def _root_.Rep.toKerPowRangeSubrepMap {k G : Type*} [CommRing k] [Monoid G]
+    {Y C : Rep k G} (d : Y ⟶ Y) (j : ℕ) (ι : C ⟶ Y) (h₁ : ∀ c, d.hom (ι.hom c) = 0)
+    (h₂ : ∀ c, ι.hom c ∈ LinearMap.range (d.hom.toLinearMap ^ j)) :
+    C ⟶ Rep.kerSubrep (Rep.powRangeSubrepMap d j) :=
+  Rep.ofHom ⟨{ toFun := fun c => ⟨⟨ι.hom c, h₂ c⟩, Subtype.ext (h₁ c)⟩,
+               map_add' := fun c c' => Subtype.ext (Subtype.ext (map_add ι.hom c c')),
+               map_smul' := fun r c => Subtype.ext (Subtype.ext (map_smul ι.hom r c)) },
+    fun g => LinearMap.ext fun c => Subtype.ext (Subtype.ext (Rep.hom_comm_apply ι g c))⟩
+
+/-- `Rep.toKerPowRangeSubrepMap` is `ι` on elements. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.toKerPowRangeSubrepMap_apply {k G : Type*} [CommRing k] [Monoid G]
+    {Y C : Rep k G} (d : Y ⟶ Y) (j : ℕ) (ι : C ⟶ Y) (h₁ : ∀ c, d.hom (ι.hom c) = 0)
+    (h₂ : ∀ c, ι.hom c ∈ LinearMap.range (d.hom.toLinearMap ^ j)) (c : C) :
+    (((Rep.toKerPowRangeSubrepMap d j ι h₁ h₂).hom c).val).val = ι.hom c :=
+  rfl
+
+/-- The inclusion of `Y` as the image of `d⁰ = 1`. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def _root_.Rep.toPowRangeSubrepZero {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) : Y ⟶ Rep.powRangeSubrep d 0 :=
+  Rep.ofHom ⟨{ toFun := fun y => ⟨y, y, by rw [pow_zero, one_apply_eq_self]⟩,
+               map_add' := fun _ _ => rfl,
+               map_smul' := fun _ _ => rfl },
+    fun _ => rfl⟩
+
+/-- `Rep.toPowRangeSubrepZero d` is bijective. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Rep.toPowRangeSubrepZero_bijective {k G : Type*} [CommRing k] [Monoid G]
+    {Y : Rep k G} (d : Y ⟶ Y) : Function.Bijective (Rep.toPowRangeSubrepZero d).hom :=
+  ⟨fun _ _ h => congrArg Subtype.val h, fun z => ⟨z.val, rfl⟩⟩
+
+open ContinuousCohomology in
+/-- **The Euler–Poincaré characteristic along a nilpotent endomorphism**: let `d` be an
+endomorphism of a finite discrete `G_K`-module `Y` of order nonzero in `K`, with `dᵐ = 0`, whose
+kernel is the image of an injective morphism `ι : C → Y`, and with `#Y = #Cᵐ`. Then
+`χ(Y) = χ(C)ᵐ`.
+
+The kernel of `dʲ` has at most `#Cʲ` elements (`d` maps it to the kernel of `dʲ⁻¹` with kernel
+`ker d`), so the image of `dᵐ⁻¹`, contained in `ker d`, has at least `#Y / #Cᵐ⁻¹ = #C` elements:
+it is `ker d`, which therefore lies in the image of every `dʲ`, `j < m`. In the filtration of `Y`
+by the images of the `dʲ` (`Rep.powRangeSubrep`), `d` maps the image of `dʲ` onto that of
+`dʲ⁺¹` with kernel `ker d ≅ C` (`LocalField.tateEulerChar_eq_mul_of_surjective`), and the image of
+`dᵐ` is `0`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : IsDiscrete Y)
+    [NeZero (Nat.card Y : K)] (d : Y ⟶ Y) (ι : C ⟶ Y) (hι : Function.Injective ι.hom)
+    (hker : ∀ y, d.hom y = 0 ↔ y ∈ Set.range ι.hom) {m : ℕ}
+    (hm : ∀ y, (d.hom.toLinearMap ^ m) y = 0) (hcard : Nat.card Y = Nat.card C ^ m) :
+    tateEulerChar K Y = tateEulerChar K C ^ m := by
+  set D : Module.End ℤ Y := d.hom.toLinearMap with hD
+  have : Finite C := Finite.of_injective _ hι
+  have hDy (y : Y) : D y = d.hom y := rfl
+  -- `ker D ≅ C`
+  have hC : Nat.card {y : Y // D y = 0} = Nat.card C := by
+    refine (Nat.card_congr (Equiv.ofBijective
+      (fun c => (⟨ι.hom c, (hker _).2 ⟨c, rfl⟩⟩ : {y : Y // D y = 0}))
+      ⟨fun c c' h => hι (congrArg Subtype.val h), fun ⟨y, hy⟩ => ?_⟩)).symm
+    obtain ⟨c, rfl⟩ := (hker y).1 hy
+    exact ⟨c, rfl⟩
+  -- `#ker Dʲ ≤ #Cʲ`
+  have hkerpow (j : ℕ) : Nat.card (D ^ j).toAddMonoidHom.ker ≤ Nat.card C ^ j := by
+    induction j with
+    | zero =>
+      rw [pow_zero]
+      refine Finite.card_le_one_iff_subsingleton.2 ⟨fun a b => Subtype.ext ?_⟩
+      have ha : a.val = 0 := a.property
+      have hb : b.val = 0 := b.property
+      rw [ha, hb]
+    | succ j ih =>
+      let f : (D ^ (j + 1)).toAddMonoidHom.ker →+ (D ^ j).toAddMonoidHom.ker :=
+        { toFun := fun y => ⟨D y.val, show (D ^ j) (D y.val) = 0 by
+            rw [← mul_apply_eq_comp, ← pow_succ]
+            exact y.property⟩
+          map_zero' := Subtype.ext (map_zero D)
+          map_add' := fun y y' => Subtype.ext (map_add D y.val y'.val) }
+      rw [f.natCard_eq_mul_natCard_ker_range, pow_succ' (Nat.card C) j]
+      refine Nat.mul_le_mul ?_ ((Nat.card_le_card_of_injective _ Subtype.val_injective).trans ih)
+      rw [← hC]
+      refine Nat.card_le_card_of_injective (fun z => (⟨z.val.val, ?_⟩ : {y : Y // D y = 0})) ?_
+      · exact congrArg Subtype.val z.property
+      · intro z z' h
+        have h' := congrArg Subtype.val h
+        exact Subtype.ext (Subtype.ext h')
+  -- `ker D` lies in the image of every `Dʲ`, `j < m`
+  have hsub : ∀ y, D y = 0 → ∀ j < m, y ∈ LinearMap.range (D ^ j) := by
+    intro y hy j hj
+    obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    let incl : (D ^ m').toAddMonoidHom.range → {y : Y // D y = 0} := fun z => ⟨z.val, by
+      obtain ⟨w, hw⟩ := z.property
+      rw [← hw]
+      change D ((D ^ m') w) = 0
+      rw [← mul_apply_eq_comp, ← pow_succ']
+      exact hm w⟩
+    have h2 : Nat.card {y : Y // D y = 0} ≤ Nat.card (D ^ m').toAddMonoidHom.range := by
+      have h := (D ^ m').toAddMonoidHom.natCard_eq_mul_natCard_ker_range
+      rw [hcard, pow_succ] at h
+      rw [hC]
+      refine Nat.le_of_mul_le_mul_left ?_ (pow_pos (Nat.card_pos (α := C)) m')
+      rw [h]
+      exact Nat.mul_le_mul_right _ (hkerpow m')
+    have hinj : Function.Injective incl := fun z z' h => by
+      have h' := congrArg Subtype.val h
+      exact Subtype.ext h'
+    obtain ⟨⟨z, w, hw⟩, hz⟩ := (hinj.bijective_of_nat_card_le h2).2 ⟨y, hy⟩
+    have hzy : z = y := congrArg Subtype.val hz
+    refine ⟨(D ^ (m' - j)) w, ?_⟩
+    rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' (by omega), ← hzy]
+    exact hw
+  -- the filtration by the images of the `Dʲ`
+  have hRfin (j : ℕ) : Finite (Rep.powRangeSubrep d j) :=
+    inferInstanceAs (Finite (LinearMap.range (D ^ j)))
+  have hRd (j : ℕ) : IsDiscrete (Rep.powRangeSubrep d j) :=
+    isDiscrete_subrepresentation _ _ hY
+  have hRne (j : ℕ) : NeZero (Nat.card (Rep.powRangeSubrep d j) : K) :=
+    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (NeZero.ne (Nat.card Y : K)) fun z =>
+      Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact card_nsmul_eq_zero')⟩
+  -- the kernel of `d` on the image of `dʲ` is `C`, for `j < m`
+  have hkerF (j : ℕ) (hj : j < m) :
+      tateEulerChar K (Rep.kerSubrep (Rep.powRangeSubrepMap d j)) = tateEulerChar K C := by
+    have h₁ (c : C) : d.hom (ι.hom c) = 0 := (hker _).2 ⟨c, rfl⟩
+    let ψ := Rep.toKerPowRangeSubrepMap d j ι h₁ fun c => hsub _ (h₁ c) j hj
+    have hψ : Function.Bijective ψ.hom := by
+      refine ⟨fun c c' h => hι ?_, fun ⟨⟨y, hy⟩, hy'⟩ => ?_⟩
+      · rw [← Rep.toKerPowRangeSubrepMap_apply d j ι h₁ (fun c => hsub _ (h₁ c) j hj) c,
+          ← Rep.toKerPowRangeSubrepMap_apply d j ι h₁ (fun c => hsub _ (h₁ c) j hj) c']
+        exact congrArg (fun z => z.val.val) h
+      · obtain ⟨c, rfl⟩ := (hker y).1 (congrArg Subtype.val hy')
+        exact ⟨c, rfl⟩
+    have := Rep.isIso_of_bijective ψ hψ
+    exact (tateEulerChar_congr K (asIso ψ)).symm
+  -- induction from the top of the filtration
+  have hstep : ∀ i ≤ m, tateEulerChar K (Rep.powRangeSubrep d (m - i)) =
+      tateEulerChar K C ^ i := by
+    intro i
+    induction i with
+    | zero =>
+      intro _
+      have : Subsingleton (Rep.powRangeSubrep d m) := ⟨fun x y => Subtype.ext (by
+        obtain ⟨a, ha⟩ := x.property
+        obtain ⟨b, hb⟩ := y.property
+        rw [← ha, ← hb, hm a, hm b])⟩
+      rw [Nat.sub_zero, tateEulerChar_of_subsingleton, pow_zero]
+    | succ i ih =>
+      intro hi
+      have := hRfin (m - (i + 1))
+      have := hRne (m - (i + 1))
+      have h := tateEulerChar_eq_mul_of_surjective K (hRd (m - (i + 1)))
+        (Rep.powRangeSubrepMap d (m - (i + 1))) (Rep.powRangeSubrepMap_surjective d _)
+      have h' : tateEulerChar K (Rep.powRangeSubrep d (m - (i + 1) + 1)) =
+          tateEulerChar K C ^ i := by
+        rw [show m - (i + 1) + 1 = m - i by omega]
+        exact ih (by omega)
+      rw [h, h', hkerF _ (by omega), pow_succ']
+  -- `Y` is the image of `d⁰`
+  have := Rep.isIso_of_bijective _ (Rep.toPowRangeSubrepZero_bijective d)
+  rw [tateEulerChar_congr K (asIso (Rep.toPowRangeSubrepZero d)), ← hstep m le_rfl,
+    Nat.sub_self]
 
 /-- **The local Euler–Poincaré characteristic, tame case**: for `A` a finite discrete
 `G_K`-module whose order is prime to the residue characteristic (nonzero in `𝓀[K]`),
