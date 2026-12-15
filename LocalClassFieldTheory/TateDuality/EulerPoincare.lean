@@ -27,8 +27,9 @@ VII 7.3.1).
 
 This file is the Stage 5 scaffold of blueprint chapter `chap:poitou-tate`: the statements are in
 place, and the nodes `def:module-norm` and `thm:tate-euler-char-mul` (the multiplicativity of the
-Euler–Poincaré characteristic) are proved; the proofs of the other nodes are open (the `sorry`s of
-this file are the blueprint-anchored frontier of the nodes named below).
+Euler–Poincaré characteristic) are proved; `LocalField.localEulerPoincare` is assembled from the
+tame and wild cases, whose proofs are open (the `sorry`s of this file are the blueprint-anchored
+frontier of the nodes named below).
 
 ## Main definitions
 
@@ -77,6 +78,9 @@ necessary: for `K` of characteristic `p > 0`, `H¹(G_K, ℤ/p) ≅ K/℘(K)` is 
 assumes instead that `#A` is nonzero in the residue field `𝓀[K]`, which implies it. The wild case
 `p ∣ #A` with `K` of characteristic `0` is covered by the main theorem; its node
 `LocalField.localEulerPoincare_of_natCard_eq_pow` isolates the modules of `p`-power order.
+`LocalField.localEulerPoincare` splits `A` along `0 → mA → A → A/mA → 0`, where `#A = pᵉ · m` with
+`p ∤ m`: the submodule `mA` is killed by `pᵉ`, so it has `p`-power order (the wild case), and the
+quotient `A/mA` is killed by `m`, so its order is nonzero in `𝓀[K]` (the tame case).
 
 The local-field instance arguments of `LocalField.moduleNorm` are binders of the definition
 itself, which needs them (through `LocalField.addVal` and the residue field); the theorems take
@@ -429,7 +433,52 @@ part is the tame case (`LocalField.tateEulerChar_eq_one`, `LocalField.moduleNorm
 `p`-primary part the wild case (`LocalField.localEulerPoincare_of_natCard_eq_pow`). -/
 -- blueprint: thm:local-euler-poincare
 theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomology.IsDiscrete A)
-    [NeZero (Nat.card A : K)] : tateEulerChar K A = moduleNorm K A :=
-  sorry
+    [NeZero (Nat.card A : K)] : tateEulerChar K A = moduleNorm K A := by
+  -- `p` the residue characteristic, `#A = pᵉ · m` with `p ∤ m`
+  have hp : (ringChar 𝓀[K]).Prime := CharP.prime_ringChar 𝓀[K]
+  set m := ordCompl[ringChar 𝓀[K]] (Nat.card A) with hm
+  have hpm : ¬ ringChar 𝓀[K] ∣ m :=
+    (Nat.Prime.coprime_iff_not_dvd hp).1 (Nat.coprime_ordCompl hp Nat.card_pos.ne')
+  -- `W = mA` is the `p`-primary part of `A`, killed by `pᵉ`; `A / W` is killed by `m`
+  let W : Submodule ℤ A := LinearMap.range (m • LinearMap.id)
+  have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
+    rintro g _ ⟨a, rfl⟩
+    exact ⟨A.ρ g a, by simp⟩
+  have hS := TateCohomology.subrep_quotient_shortExact A W hle
+  have : Finite (Rep.subrepresentation A W hle) := inferInstanceAs (Finite W)
+  have : Finite (Rep.quotient A W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
+  have hW : ∀ w : Rep.subrepresentation A W hle,
+      ordProj[ringChar 𝓀[K]] (Nat.card A) • w = 0 := by
+    rintro ⟨_, a, rfl⟩
+    refine Subtype.ext ?_
+    change ordProj[ringChar 𝓀[K]] (Nat.card A) • (m • a) = 0
+    rw [smul_smul, hm, Nat.ordProj_mul_ordCompl_eq_self, card_nsmul_eq_zero']
+  have hQ : ∀ b : Rep.quotient A W hle, m • b = 0 := by
+    intro b
+    obtain ⟨a, rfl⟩ := W.mkQ_surjective b
+    rw [← map_nsmul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    exact ⟨a, by simp⟩
+  have : NeZero (Nat.card (Rep.subrepresentation A W hle) : K) :=
+    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (NeZero.ne (Nat.card A : K)) fun w =>
+      Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact card_nsmul_eq_zero')⟩
+  have : NeZero (Nat.card (Rep.quotient A W hle) : 𝓀[K]) :=
+    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (by rwa [ne_eq, CharP.cast_eq_zero_iff 𝓀[K]
+      (ringChar 𝓀[K])]) hQ⟩
+  -- the order of `W` is a power of `p`: a prime dividing it is the order of an element killed
+  -- by `pᵉ` (Cauchy)
+  have hcard : Nat.card (Rep.subrepresentation A W hle) = ringChar 𝓀[K] ^
+      (Nat.card (Rep.subrepresentation A W hle)).primeFactorsList.length := by
+    refine Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {q} hq hqW => ?_
+    have : Fact q.Prime := ⟨hq⟩
+    obtain ⟨w, hw⟩ := exists_prime_addOrderOf_dvd_card' q hqW
+    have hdvd : q ∣ ringChar 𝓀[K] ^ (Nat.card A).factorization (ringChar 𝓀[K]) :=
+      hw ▸ addOrderOf_dvd_of_nsmul_eq_zero (hW w)
+    exact (Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow hdvd)
+  -- both sides are multiplicative; the `p`-primary part is the wild case, the quotient the tame
+  rw [tateEulerChar_mul K _ hS hA, moduleNorm_mul K _ hS,
+    localEulerPoincare_of_natCard_eq_pow K _
+      (ContinuousCohomology.isDiscrete_subrepresentation W hle hA) hcard,
+    tateEulerChar_eq_one K _ (ContinuousCohomology.isDiscrete_quotient W hle hA),
+    moduleNorm_eq_one K (Rep.quotient A W hle)]
 
 end LocalField

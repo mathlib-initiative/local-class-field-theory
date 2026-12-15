@@ -2696,7 +2696,10 @@ Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
 (the sorry census), except those of Definition~\ref{def:module-norm} and
 Theorem~\ref{thm:tate-euler-char-mul}, the multiplicativity of the Euler--Poincar\'e
-characteristic, which are proved. Of their other declarations only the free resolution itself and
+characteristic, which are proved. The proof of Theorem~\ref{thm:local-euler-poincare} is
+formalized as the assembly of the tame and wild cases
+(Theorems~\ref{thm:local-euler-poincare-tame} and~\ref{thm:local-euler-poincare-wild}), whose
+proofs are open, so it does not carry \texttt{\textbackslash leanok} either. Of their other declarations only the free resolution itself and
 the Euler--Poincar\'e characteristic are realised; only Definitions~\ref{def:module-norm}
 and~\ref{def:tate-euler-char} and Theorem~\ref{thm:tate-euler-char-mul} carry
 \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
@@ -3959,12 +3962,16 @@ and $A=\Z/p$, $\#H^0=p$, $\#H^2=\#\mu_p(\Q_p)=1$ and $\#H^1=\#(\Q_p^\times/\Q_p^
 $\chi=1/p=\lVert p\rVert_{\Q_p}$. The order hypothesis is necessary, as for the finiteness theorem.
 \end{theorem}
 \begin{proof}
-\uses{thm:tate-euler-char-mul, thm:local-euler-poincare-tame, thm:local-euler-poincare-wild}
-$A$ is the direct sum of its $p$-primary part and its prime-to-$p$ part, $p$ the residue
-characteristic, both $\GK$-stable. Both sides are multiplicative (Theorem~\ref{thm:tate-euler-char-mul},
-Definition~\ref{def:module-norm}); on the prime-to-$p$ part both are $1$
-(Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}), and on the
-$p$-primary part they agree by Theorem~\ref{thm:local-euler-poincare-wild}.
+\uses{thm:tate-euler-char-mul, thm:local-euler-poincare-tame, thm:local-euler-poincare-wild,
+  def:module-norm, thm:tate-profinite-devissage, thm:tate-profinite-two-finite}
+Let $p$ be the residue characteristic and write $\#A=p^e m$ with $p\nmid m$. The submodule $mA$
+is $\GK$-stable and killed by $p^e$, so its order is a power of $p$ (a prime dividing it is the
+order of an element killed by $p^e$, by Cauchy's theorem), and it is nonzero in $K$, as $mA$ is
+killed by $\#A$; the quotient $A/mA$ is killed by $m$, so its order is prime to $p$ (nonzero in the
+residue field). Both sides are multiplicative in $0\to mA\to A\to A/mA\to0$
+(Theorem~\ref{thm:tate-euler-char-mul}, Definition~\ref{def:module-norm}); on $mA$ they agree by
+Theorem~\ref{thm:local-euler-poincare-wild}, and on $A/mA$ both are $1$
+(Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}).
 \end{proof}
 
 %% ----- Stage 6: prose stub (pinned as anchored nodes after Stage 5) ------------------------------
