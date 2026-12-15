@@ -173,7 +173,6 @@ theorem exists_apply_eq_of_compactSpace {M N : Type*} [Group M] [TopologicalSpac
     have hrW : (r : N) ∈ (W : Subgroup N) := (QuotientGroup.eq_one_iff _).mp hr
     have : r ∈ Subtype.val ⁻¹' O := hW hrW
     rwa [hO] at this)
-  have : DiscreteTopology (N ⧸ (W : Subgroup N)) := QuotientGroup.discreteTopology W.isOpen
   have hψcont : Continuous (ψ₀.comp q) :=
     (continuous_of_discreteTopology : Continuous ψ₀).comp QuotientGroup.continuous_mk
   exact ⟨⟨ψ₀.comp q, hψcont⟩, fun m => (DFunLike.congr_fun hψ₀ (p m)).trans (hχ' m)⟩

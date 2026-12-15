@@ -128,7 +128,11 @@ theorem discreteTopology_aSideTopology {j : ℤ} (hj : 0 < j) :
 for `φ : Ĥʲ(G, A) → Ĥᵏ(G, B)` with `j, k ≤ 0`, if the projection of `φ` to each layer
 `Ĥᵏ(G/U, Bᵁ)` factors through the projection to some layer `Ĥʲ(G/V, Aⱽ)`, then `φ` is
 continuous for `ClassFieldTheory.aSideTopology`. The layers are finite and discrete, and the
-topology of `Ĥᵏ(G, B)` is the limit topology (`ClassFieldTheory.continuous_into_aSide`). -/
+topology of `Ĥᵏ(G, B)` is the limit topology (`ClassFieldTheory.continuous_into_aSide`). (This
+generalises, by its argument, CFT_clean's `ClassFieldTheory.continuous_tateProfiniteMap_aSide`
+(`…/TateCohomology/Duality/TateFunctorialityContinuity.lean`, stated for the coefficient maps and
+`ClassFieldTheory.aSideTopologyNonpos`); that module has no `.olean` in the shared package tree,
+so it is not imported.) -/
 -- blueprint: def:aside-les-dual
 theorem continuous_aSideTopology_of_forall_exists_tateProfiniteπ (B : Rep ℤ G)
     [Module.Finite ℤ B] {j k : ℤ} (hj : j ≤ 0) (hk : k ≤ 0)
@@ -221,7 +225,6 @@ theorem exists_pontryaginDual_tateProfinite_apply_eq (A B : Rep ℤ G) [Module.F
   · obtain ⟨hj, hcont⟩ := hφ hk
     have := ClassFieldTheory.compactSpace_aSideTopology A hj
     have := ClassFieldTheory.compactSpace_aSideTopology B hk
-    have := ClassFieldTheory.t2Space_aSideTopology B hk
     have := ClassFieldTheory.totallyDisconnectedSpace_aSideTopology B hk
     obtain ⟨ψ, hψ⟩ := PontryaginDual.exists_apply_eq_of_compactSpace φm hcont χ hker
     exact ⟨ψ, fun x => (hψ (Multiplicative.ofAdd x)).symm⟩
@@ -240,9 +243,6 @@ theorem exists_tateProfiniteMap_eq_of_forall_mem_range (A B : Rep ℤ G) [Module
     (hx : ∀ U : OpenNormalSubgroup G, ∃ y, ((_root_.tateCohomologyFunctor j).map
         (fixedRepMap A B f (U : Subgroup G))).hom y = (tateProfiniteπ B j hj U).hom x) :
     ∃ y, (tateProfiniteMap A B f j).hom y = x := by
-  have : IsCofiltered (OpenNormalSubgroup G) :=
-    { __ := (inferInstance : IsCofilteredOrEmpty (OpenNormalSubgroup G))
-      nonempty := inferInstance }
   obtain ⟨y', hy'⟩ := exists_limMap_eq_of_compact_fibres (tateProfiniteDiagramNatTrans A B f j hj)
     (fun _ => ⊥) (fun _ => @DiscreteTopology.toT2Space _ ⊥ (@DiscreteTopology.mk _ ⊥ rfl))
     (fun _ => continuous_bot) ((eqToHom (tateProfinite_of_nonpos B j hj)).hom x)
@@ -269,8 +269,8 @@ theorem exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (S : ShortComp
   have hU₀ : (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0).hom
       ((tateProfiniteπ S.X₃ 0 le_rfl U₀).hom x) = 0 := by
     apply (ModuleCat.mono_iff_injective _).mp (tateProfiniteδPSeam_target_mono S U₀)
-    rw [map_zero]
-    exact hx
+    rw [map_zero, ← hx, tateProfiniteδSeam]
+    rfl
   -- A layer `V ≤ U₀`: `δ_V(π_V x)` is the inflation of `δ_{U₀}(π_{U₀} x) = 0`.
   have hδV : ∀ (V : OpenNormalSubgroup G) (hV : (V : Subgroup G) ≤ (U₀ : Subgroup G)),
       (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V hV) 0).hom
@@ -315,8 +315,6 @@ theorem exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (S : ShortComp
     (hc : (tateProfiniteMap S.X₁ S.X₂ S.f 1).hom c = 0) :
     ∃ x, (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃).hom x = c := by
   have h10 : ¬ (1 : ℤ) ≤ 0 := by norm_num
-  have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat ℤ)) :=
-    inferInstance
   -- The identifications `H¹(G, Xᵢ) = colim_W H¹(G/W, Xᵢ^W)`.
   set e₁ := eqToHom (tateProfinite_of_pos S.X₁ 1 h10).symm with he₁
   set e₂ := eqToHom (tateProfinite_of_pos S.X₂ 1 h10).symm
@@ -380,7 +378,9 @@ theorem exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (S : ShortComp
           ((TateCohomology.tateCohomologyIsoGroupCohomology
             (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom.hom
               ((TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0).hom
-                ((tateProfiniteπ S.X₃ 0 le_rfl U₀).hom x)))) := rfl
+                ((tateProfiniteπ S.X₃ 0 le_rfl U₀).hom x)))) := by
+    rw [tateProfiniteδSeam]
+    rfl
   rw [hseam, ← ha₃, ← colimit.w (finiteLayerSystem S.X₁ 1) (homOfLE (show V ≤ U₀ from hVU₀)).op,
     ModuleCat.comp_apply, hπ]
   congr 2
