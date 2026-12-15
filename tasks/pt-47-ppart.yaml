@@ -140,3 +140,75 @@ notes: |
   to mirror. Its honest target is the scaffolded localEulerPoincare_of_natCard_eq_pow, with
   [NeZero (Nat.card A : K)], as pt-40 deviation (2) explains. In char p, Ĥ¹(G_K, ℤ/p) is infinite,
   so Nat.card = 0 and χ only takes junk values.
+
+  --- pt-47 revision 1 (2026-12-15; review of 7a6fbda: merge only, pt-50 landed) ---
+  The review approved the five theorems and the Lean side as written, and sent the branch back
+  only to be merged into poitou-tate. pt-50 had landed during the review (b0ab06d -> bd8bad0) and
+  rewritten the chapter-intro sentence this branch also edited. No Lean file is edited in this
+  round. Commits: 76c8381 (`git merge poitou-tate`, bd8bad0, on the reviewer's ledger commit
+  e6ce866), 0babca6 (the review's recommendation 6) and this one (task notes, status complete).
+  poitou-tate was still bd8bad0 at the merge and at the gate, so no later ledger commit needed
+  replaying.
+
+  RESOLUTION (the review's recipe, in its order):
+  * Conflicts: TechDebt.md and blueprint/src/content.tex. Auto-merged: dashboard/SUMMARY.md,
+    scripts/.sorry-baseline, TateDuality/EulerPoincare.lean and tasks/pt-50-module-norm.yaml.
+  * TechDebt.md: `git checkout --ours` (= e6ce866). Checked first:
+    - `git merge-file --ours` of (b0ab06d, e6ce866, bd8bad0) is byte-identical to e6ce866.
+    - Parts I-IV, V.3 and pt-50's V.5 entry are byte-identical to bd8bad0's.
+    - The 32 lines only bd8bad0 has are its V.1 sync header, three V.1 rows and the track
+      paragraph, each rewritten by e6ce866 over pt-50's figures, plus one V.2 line that e6ce866
+      extends with pt-47's sentence.
+    Part V is not otherwise touched.
+  * content.tex, chapter intro: bd8bad0's paragraph verbatim, ending "... to be expanded into
+    anchored nodes after Stage 5.", then the CharP sentence as a paragraph of its own. The
+    content.tex diff bd8bad0..76c8381 is exactly pt-47's three additions: that paragraph, the
+    rem:pt-stage4-route sentence, and node thm:local-tate-duality-char-p (byte-identical to
+    e6ce866's).
+  * dashboard/SUMMARY.md: `python3 dashboard/generate.py` regenerates the auto-merged file
+    byte-identical (41 modules, census 22, strict 0). scripts/.sorry-baseline auto-merged at 22;
+    `sorry_census.py --check` gives 22 <= 22, and the baseline is not raised.
+  * Targeted `git add` of the two conflicted files. CharP.lean, Perfectness.lean and
+    LocalClassFieldTheory.lean are byte-identical to 7a6fbda, and EulerPoincare.lean to bd8bad0.
+    poitou-tate is an ancestor of the head, so the merge back is a fast-forward.
+  * Sibling forecast, re-measured on 76c8381 (`git merge-tree --write-tree`, read-only):
+    - pt-41 (36fa201) and pt-51 (4af9806) each keep one content.tex conflict block. Markers aside,
+      it is identical to the block each already has with bd8bad0 alone, and the CharP paragraph
+      merges outside it.
+    - pt-42 (fce8006, and its merge bdfe52a) has no content.tex conflict.
+    So this merge adds no content.tex conflict for any in-flight sibling.
+
+  RECOMMENDATION 6 (taken, 0babca6): two commentary sentences of thm:local-tate-duality-char-p
+  move out of the \leanok statement into a closing paragraph of its proof, verbatim apart from an
+  added "by contrast". They are "So local Tate duality ... has no p-primary part in characteristic
+  p." and the characteristic-0 (wild-case) sentence citing rem:pt-stage4-route. The statement now
+  ends at "it fails for A = Z/p with trivial action and i = 2". No \lean{}, \uses{} or \leanok
+  change.
+
+  CHECKS:
+  * lake build, on the merge before committing it: green, 10755 jobs (EulerPoincare and the root
+    rebuilt), 0 errors.
+  * PDF blueprint (latexmk on /tmp copies of 76c8381 and 0babca6): 49 pp each, with the same
+    warning set (3 font, 8 hyperref token, 1 page.1 destination) and 0 undefined references.
+  * Uses walk on 0babca6 (the §V.3-repaired copy, ROOT pinned to this worktree, --deep):
+    - 195 nodes, 190 with \lean{}; 656 \lean{} names, each a constant listed once; 1481 project
+      constants; acyclic; 0 undefined labels.
+    - Default walk 8 pairs (1 real), deep walk 13 (3 real): the seed pairs, none from
+      thm:local-tate-duality-char-p or any Stage 4/5 node.
+    - Process slip: the first walk run called `lake env lean` while this worktree's gate was in its
+      axiom sweep. That breaks the §V.3 rule of one `lake` at a time on the shared package tree.
+      The gate's own `lake env` had already started (its config rewrite done). The walk run was
+      complete (1481 constants), and the gate's figures are the expected ones. I re-ran the walk
+      with the toolchain's `lean` and a fixed LEAN_PATH, so no lake process ran. It gave the same
+      report and the same raw probe dump, apart from the temp-dir name.
+  * GATE (`bash scripts/local-cft-gate.sh` under nohup on 0babca6, worktree clean): LOCAL-CFT
+    GATE PASS.
+    - Build green (10755 jobs). Census 22 <= baseline 22. Dashboard fresh, census agrees (22).
+      Aggregator OK.
+    - AXIOM SWEEP PASS: 1477 project decls scanned, 22 use sorryAx. Anchoring OK. Naming OK.
+    - 24 own-module notices: the `declaration uses sorry` warnings (Perfectness 18,
+      EulerPoincare 4) and the 2 Foundations/Basic deprecations.
+    The worktree was clean afterwards. The figures match the review's scratch merge.
+
+  FRONTIER: 22 -> 22 on the merge. The drop from 24 to 22 is pt-50's def:module-norm. This branch
+  adds no hole and closes none: the p = char K part of localTateDuality is a proved falsehood.
