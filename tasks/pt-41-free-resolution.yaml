@@ -215,3 +215,20 @@ notes: |
     (the 17 remaining holes), anchoring OK, naming OK, 19 own-module notices.
   Frontier unchanged: 11 sorries in Perfectness (pt-42..pt-46), 6 in EulerPoincare (pt-50..pt-53);
   none in this node.
+
+  MERGE FORECAST. Local poitou-tate has moved to bd8bad0 since the review: pt-50 landed, so the
+  review's fast-forward no longer holds. Not merged here, because this round fixes the baseline at 17
+  with SUMMARY.md unchanged, and the feedback reports no conflict. Read-only `git merge-tree` of this
+  branch against bd8bad0: no Lean conflict and no name clash (pt-50 edits only EulerPoincare.lean,
+  which does not import Perfectness). Conflicts, all mechanical:
+  - scripts/.sorry-baseline, 17 vs 22: the merged census is 15 (Perfectness 11, EulerPoincare 4),
+    so set it to 15.
+  - dashboard/SUMMARY.md: regenerate (15).
+  - blueprint/src/content.tex: one hunk, in the chapter intro's sentence on what Stages 4/5 have
+    proved, which both tasks rewrote. Union: "... and their proofs are open (the sorry census),
+    except those of Definitions~\ref{def:free-resolution-zfree} and~\ref{def:module-norm}, which are
+    proved. Of their other declarations only the Euler--Poincar\'e characteristic is realised; only
+    Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm} and~\ref{def:tate-euler-char}
+    carry \texttt{\textbackslash leanok}."
+  - TechDebt.md: 6 hunks, between the pt-41 review's ledger (7fe1089) and pt-50's (3c4a438's worker
+    note, bd8bad0's review). This is the ledger owner's merge (§V.1 re-synced to census 15).
