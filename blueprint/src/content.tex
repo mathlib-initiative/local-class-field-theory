@@ -2694,10 +2694,10 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census), but for the free resolution: Definition~\ref{def:free-resolution-zfree} is
-realised and proved. Of the other declarations only the module norm and the Euler--Poincar\'e
-characteristic are realised; Definitions~\ref{def:free-resolution-zfree}
-and~\ref{def:tate-euler-char} carry
+(the sorry census), except those of Definitions~\ref{def:free-resolution-zfree}
+and~\ref{def:module-norm}, which are proved. Of their other declarations only the
+Euler--Poincar\'e characteristic is realised; only Definitions~\ref{def:free-resolution-zfree},
+\ref{def:module-norm} and~\ref{def:tate-euler-char} carry
 \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
 
@@ -3799,7 +3799,11 @@ common trivialising subgroup, are CFT\_clean's in all degrees.
 
 \begin{definition}[Module norm]
 \label{def:module-norm}
-\lean{LocalField.moduleNorm, LocalField.moduleNorm_mul, LocalField.moduleNorm_eq_one}
+\lean{LocalField.moduleNorm, LocalField.moduleNorm_eq_zpow, LocalField.moduleNorm_eq_zero,
+  LocalField.moduleNorm_eq_of_natCard_eq, LocalField.moduleNorm_eq_mul_of_natCard_eq_mul,
+  LocalField.moduleNorm_prod, Rep.natCard_X₂_eq_mul_of_shortExact, LocalField.moduleNorm_mul,
+  LocalField.moduleNorm_eq_one}
+\leanok
 \uses{def:local-field, def:normalized-valuation}
 For a $\GK$-module $A$, the normalised absolute value $\lVert\#A\rVert_K=q^{-v_K(\#A)}\in\Q$ of
 its order, where $q$ is the order of the residue field and $v_K$ the normalised valuation
@@ -3808,6 +3812,19 @@ It is multiplicative in short exact sequences of finite modules
 ($\#X_2=\#X_1\cdot\#X_3$), and it is $1$ when $\#A$ is prime to the residue characteristic (nonzero
 in the residue field), as $\#A$ is then a unit of $\OO_K$.
 \end{definition}
+\begin{proof}
+\leanok
+$\lVert\#A\rVert_K$ depends only on the integer $\#A$, and it is completely multiplicative in it:
+if $\#A=\#B\cdot\#C$ and $\#B$ or $\#C$ is zero in $K$, so is $\#A$, and both sides vanish;
+otherwise $v_K(\#A)=v_K(\#B)+v_K(\#C)$, as $v_K$ is a homomorphism on $K^\times$. The same holds
+for a direct sum, of order $\#(A\oplus B)=\#A\cdot\#B$. In a short exact sequence
+$0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules, $X_1$ is the kernel of $X_2\to X_3$ and $X_3$ its
+image, so $\#X_2=\#X_1\cdot\#X_3$. (The Lean statement needs no finiteness hypothesis: for $X$
+infinite, $\#X$ is read as $\texttt{Nat.card}\,X=0$; if $X_2$ is infinite, so is $X_1$ or $X_3$, and
+both sides are $0$.) If $\#A$ is nonzero in the residue field $\OO_K/\mm_K$, then
+$\#A\in\OO_K\setminus\mm_K=\OO_K^\times$, so $\#A$ is nonzero in $K$, $v_K(\#A)=0$
+(Definition~\ref{def:normalized-valuation}) and $\lVert\#A\rVert_K=q^0=1$.
+\end{proof}
 
 \begin{definition}[Euler--Poincar\'e characteristic]
 \label{def:tate-euler-char}
