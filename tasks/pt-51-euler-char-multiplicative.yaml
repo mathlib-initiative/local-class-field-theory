@@ -302,8 +302,8 @@ notes: |
     { 17/17; backticks even; depth never negative. New prose lines at most 99 code points.
 
   CHECKS (merged tree; scratch in /tmp/pt51m2; the toolchain's `lean` with the LEAN_PATH captured
-  at the previous merge; the only lake run was the gate, started when `pgrep` showed one other
-  worktree's gate, in its `lean --run` sweep):
+  at the previous merge; the only lake runs were the two gates below, the first started when
+  `pgrep` showed one other worktree's gate, in its `lean --run` sweep):
   - lake build green (10755 jobs): CharP, Perfectness and the root built, EulerPoincare
     replayed; own-module notices 23 = 21 `declaration uses sorry` + the 2 pre-existing
     ramificationIdx' deprecations.
@@ -340,6 +340,14 @@ notes: |
     green (10755 jobs), census 21 <= baseline 21, dashboard fresh and agreeing (21), aggregator OK,
     AXIOM SWEEP PASS (1490 project decls, 21 use sorryAx = the 21 holes), anchoring OK, naming OK,
     23 own-module notices.
+  - GATE re-run on a clean committed tree (nohup, 06:09-06:31; started on 48a4714, the first
+    commit of these notes, whose tree differs from the head 25b6a09 only in TechDebt.md and this
+    file, which the gate does not read; no other lake process was running at its start): LOCAL-CFT
+    GATE PASS, identical figures (build green, 10755 jobs replayed; census 21 <= 21; dashboard
+    fresh, `git status` clean after the regeneration; aggregator OK; AXIOM SWEEP PASS, 1490 project
+    decls, 21 use sorryAx; anchoring OK; naming OK; 23 own-module notices). poitou-tate is still
+    a1c7a82, an ancestor of the head, so the merge back is a fast-forward unless a sibling lands
+    first.
   - Merge forecast for the remaining siblings (`git merge-tree --write-tree --name-only` of
     f241e32, read-only, at 06:15): pt-41 (6fc3a2d) and pt-42 (1254fab) have each merged a1c7a82
     meanwhile, so whichever of the three lands first fast-forwards poitou-tate and the others merge
