@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-43-homside-les
 title: "Stage 4: Hom/Cartier-side Tate LES — Ext¹(A,Gm)=0 (prime-to-p) ⇒ ihom(−)(Gm) preserves the SES"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-41-free-resolution
@@ -56,3 +56,139 @@ notes: |
   Filed at Stage-4 launch, 2026-12-14. THE crux lemma (prime-to-p). Launch plan §1 "Hom/Cartier side".
   If `dualSC_shortExact_of_pDivisible`/`DualTorsionFreeSESHom` are absent or differently named in the
   pinned cft, report the actual exported API in notes for pt-44/pt-45.
+
+  --- pt-43 worker session (2026-12-15) ---
+  DELIVERED. Node def:homside-les is proved: census 11 -> 9, baseline 9 (ratcheted DOWN).
+  Commit 1765fee (Lean, blueprint, dashboard, baseline); this notes commit on top. TechDebt.md is
+  not touched (no debt introduced; the ledger is the reviewer's).
+
+  The two pt-40 holes, closed with signatures UNCHANGED
+  (LocalClassFieldTheory/TateDuality/Perfectness.lean):
+  - SeparableClosure.exists_addMonoidHom_comp_subtype_eq (Ext¹_ℤ(N/M, (Kˢᵉᵖ)ˣ) = 0 for N/M finite of
+    order nonzero in K): N/M is killed by n = #(N/M) (AddSubgroup.nsmul_index_mem, through
+    AddSubgroup.index_eq_card) and C_K is n-divisible (SeparableClosure.surjective_nPowMap, read by
+    Function.surjInv_eq), so it is the general lemma below at n.
+  - SeparableClosure.shortExact_ihomShortComplex_unitsRep: ShortExact.mk'. Mono and middle exactness
+    are CFT_clean's left exactness of Hom(-, V), with no hypothesis on V
+    (TateCohomology.ihomShortComplex_mono_f, TateCohomology.ihomShortComplex_functionExact). Epi:
+    Rep.epi_iff_surjective, LinearMap.range_eq_top, Submodule.eq_top_iff'; a ℤ-linear
+    ψ : X₁ → C_K is extended along X₁ ↪ X₂. With f₀ the additive map of X.f, X₂ ⧸ range f₀ ≃+ X₃
+    (QuotientAddGroup.quotientAddEquivOfEq on ker g₀ = range f₀, then quotientKerEquivOfSurjective),
+    so it is finite of order #X₃, nonzero in K; ψ ∘ (AddMonoidHom.ofInjective hf)⁻¹ :
+    range f₀ →+ C_K extends by the lemma above, and the extension is re-packed as a LinearMap for
+    the Rep.hV2 module structures (map_smul' by Int.cast_smul_eq_zsmul on both sides:
+    AddMonoidHom.toIntLinearMap is hard-wired to AddCommGroup.toIntModule, the Module ℤ diamond);
+    TateCohomology.ihomPrecomp_hom then reduces the goal to the extension property.
+
+  Two general lemmas beside them, PROVED (namespace AddSubgroup, anchored in the node's \lean{}):
+  - AddSubgroup.exists_addMonoidHom_comp_inclusion_eq_of_addOrderOf_nsmul_eq: ψ : M →+ C extends to
+    M ⊔ zmultiples x as soon as m • y = ψ (m • x), m = addOrderOf (x : N ⧸ M); the hypothesis is
+    stated for every a : M with ↑a = m • x, so no membership proof is in the statement. Proof:
+    AddMonoidHom.liftOfSurjective along π : M × ℤ →+ M ⊔ ℤ ∙ x, (a, k) ↦ a + k • x, whose kernel
+    (a, k) ↦ ψ a + k • y kills (a + k • x = 0 forces m ∣ k).
+  - AddSubgroup.exists_addMonoidHom_comp_subtype_eq_of_nsmul_mem: for [M.FiniteIndex], n • x ∈ M for
+    all x and C n-divisible, every ψ : M →+ C extends to N; strong induction on M.index
+    (index_strictAnti on M < M ⊔ zmultiples x; the order of x mod M divides n).
+  They sit in Perfectness.lean, not in a new file, so that the root module's import list and
+  docstring (a merge hot spot with in-flight pt-52, which adds modules) are untouched. The module
+  docstring's namespace sentence now names AddSubgroup, its intro names def:homside-les as proved,
+  and the def:homside-les bullet names the general lemma.
+
+  Blueprint: def:homside-les \leanok on statement and proof; \lean{} gains the two AddSubgroup
+  lemmas (4 names); the statement now states the one-element extension and the general
+  Ext¹_ℤ(N/M, C) = 0 (N/M finite and killed by n, C n-divisible) before the C_K case; the proof is
+  the Lean route; the proof \uses gains def:n-pow-map (nPowMap_hom_apply, the walk's direct edge).
+  Chapter intro (both sentences on which Stage 4/5 nodes are proved / carry \leanok) and the %%
+  Stage 4 banner name def:homside-les.
+
+  Task-text points (the scaffold wins, as acceptance 1 requires):
+  (1) "prime to the residue characteristic p = char K": the scaffold's [NeZero (Nat.card _ : K)]
+      (order nonzero in K, i.e. prime to char K; automatic in characteristic 0) is kept verbatim and
+      is exactly what the proof uses (n-th roots in Kˢᵉᵖ for n nonzero in K). It covers the wild
+      case (p-power order, char 0, residue char p). TechDebt §V.2 "Watch, stale task texts", pt-43.
+  (2) Item 3, "its Tate LES for all i, with δ-naturality": no pt-40 scaffold declaration; the node
+      text says the positive-degree LES is CFT_clean's, and it is fit for purpose (scratch, below).
+      Degrees ≤ 0 need CFT_clean's Tate sequence for f.g. or level-compact modules, which
+      Hom(L, C_K) is not (rem:pt-stage4-route): the pt-45 question already recorded, not this
+      node's. No δ-naturality statement is scaffolded; none was added (no new holes).
+  (3) API report for pt-44/pt-45 (the names the task asked for, in the pinned cft cf9c176e):
+      - TateCohomology.dualSC_shortExact_of_pDivisible exists
+        (…/TateCohomology/Duality/GeneralBijectivityPosDualSES.lean L259), with its ℤ-module lemma
+        TateCohomology.exists_linearMap_extend_of_pDivisible_pPowerTorsion_cokernel (L152, Smith
+        normal form): ONE prime p, X₁ and X₂ f.g. ℤ-free, X₃ without prime-to-p torsion
+        (primeToPTorsion p hp X₃ = ⊥), C p-divisible (IsPDivisible). Not used: the scaffold
+        statement is for any short exact S with X₃ finite of order nonzero in K (several primes, no
+        freeness).
+      - DualTorsionFreeSESHom is a module, CFT.NumberTheory.ClassFieldTheory.ClassFormations.
+        DualTorsionFreeSESHom, exporting ClassFieldTheory.exists_SFT_retraction and
+        ClassFieldTheory.dualSC_SFT_shortExact (Hom(-, C) of the torsion/free SES
+        0 → T → A → A/T → 0, ℤ-split as A/T is free). Not applicable.
+      - TateCohomology.ihomShortComplex_shortExact (X ℤ-split) and
+        TateCohomology.ihomShortComplex_shortExact_of_injective (V injective) do not apply: a
+        resolution of a torsion A is not ℤ-split, and C_K is not divisible in characteristic p.
+      - Used: TateCohomology.ihomShortComplex_mono_f, TateCohomology.ihomShortComplex_functionExact,
+        TateCohomology.ihomShortComplex_g, TateCohomology.ihomPrecomp_hom (IhomShortExact.lean) and
+        TateCohomology.shortExact_function_exact (LongExactSequence.lean).
+
+  CHECKS (this session, on 1765fee; scratch files in /tmp/pt43scratch):
+  - lake build green (10759 jobs). 11 own-module notices: the 9 "declaration uses sorry"
+    (Perfectness 6, EulerPoincare 3) and the 2 old ramificationIdx' deprecations (13 before). A
+    first build flagged two numeric projections (linter.style.numericProjections, `.2` on a
+    Subtype); fixed to `.property`, no linter warning left.
+  - #print axioms on the node's 4 declarations: [propext, Classical.choice, Quot.sound]. Control:
+    localTateDuality shows sorryAx.
+  - #lint (14 linters) on a non-module copy of TateDuality.Perfectness: 0 errors in 28 declarations
+    (26 + the 2 AddSubgroup lemmas). Control: an undocumented def makes docBlame fire.
+  - No line over 100 characters in Perfectness.lean or in the added content.tex lines; no
+    tracked-debt marker and no change/convert in the added Lean (dashboard strict 0, soft
+    unchanged at 8).
+  - Seam rows: CFT_clean's dashboard/tools/seamcheck.py at the pin, `--jobs 1 --cache none
+    --upstream min`, whole module: 24 checked, 23 OK, 1 FAIL, 0 not captured.
+    The FAIL is shortExact_ihomShortComplex_unitsRep, needs [Rep.ihom] (Mathlib), captured,
+    default-ok, err "ARG ψ : ↑(ihomShortComplex S C_K).X₃ ≠ ↑S.X₁ →ₗ[ℤ] ↑C_K": the binder
+    `intro (ψ : S.X₁.V →ₗ[ℤ] (unitsRep K).V)`, an element of the internal hom read as a ℤ-linear
+    map. Inherent to Mathlib's API: Rep.ihom is a plain @[simps] def whose obj carrier is
+    A.V →ₗ[k] B.V only after unfolding; Mathlib has only the type equation Rep.ihom_obj_V (a
+    `cast` along it would trade the defeq for a transport), no element-level equivalence, and
+    Mathlib's own Rep.ihom_obj_ρ_apply and CFT_clean's TateCohomology.ihomPrecomp_hom state the
+    same crossing (both feed an `x : A →ₗ[k] B` to the internal hom). No lcft constant is crossed.
+    First drafts measured worse and were replaced: 3 FAIL rows on core's Function.Surjective
+    (NOT-A-PI: `rintro`/`intro` on a Surjective goal, and applying surjective_nPowMap as a
+    function), now AddMonoidHom.range_eq_top / LinearMap.range_eq_top with eq_top_iff' and
+    Function.surjInv_eq; and π as a `let` read by `rfl`, now `obtain ⟨π, hπ⟩` with its field
+    lemmas (codRestrict_apply, coprod_apply, zmultiplesHom_apply).
+  - Docstring names: the 46 qualified names in the module's docstrings resolve under
+    `import LocalClassFieldTheory`, but `TateDuality.CharP`, a module name (pt-47's, pre-existing).
+  - Uses walk (repaired /tmp copy, TechDebt §V.3 recipe: ROOT pinned, loop over
+    moduleData[idx].constNames): 197 nodes, 192 with \lean{}, 694 names (+2), 1544 project
+    constants (1542 at the base ad5ae9d with this copy's enumeration, the known +4 offset over the
+    reviewers' 1538), acyclic, 0 undefined labels, every \lean{} name a constant listed once.
+    Default walk 8 pairs (1 real), deep 13 (3 real): the seed pairs, the pair list identical to the
+    base ad5ae9d's.
+    --decl on the 4 declarations: every project edge same-node or direct (def:n-pow-map,
+    thm:surjective-n-pow-map, def:units-rep); the AddSubgroup one-step lemma has none.
+  - Fit for purpose (scratch Fit.lean): shortExact_ihomShortComplex_unitsRep instantiates at
+    LocalField.freeResolutionZFree (Finite X₃ and NeZero (Nat.card X₃ : K) found through pt-41's
+    transports), and CFT_clean's tateProfiniteLES_exact₁/₂/₃_pos_general apply to that dual sequence
+    in every degree n ≥ 1, discreteness by TateCohomology.isDiscrete_homRep from
+    exists_isFixedBy_freeResolutionZFree.
+  - PDF blueprint (/tmp copy, latexmk -pdf): 51 pp, 0 undefined references; warning set identical
+    to the base's (3 font notices, 8 hyperref token notices).
+  - Dashboard regenerated (9 sorries: Perfectness 6, EulerPoincare 3; strict 0); census 9 <=
+    baseline 9; blueprint_anchor, aggregator and naming lint OK.
+  - Gate on 1765fee (nohup): LOCAL-CFT GATE PASS. Build green (10759 jobs), census 9 <= 9,
+    dashboard fresh and agreeing (9 sorries, 43 modules), aggregator OK, AXIOM SWEEP PASS 1540
+    project decls / 9 sorryAx (the 9 remaining holes), anchoring OK, naming OK, 11 own-module
+    notices.
+
+  MERGE FORECAST. Local poitou-tate is still ad5ae9d, this branch's base, so the merge back is a
+  fast-forward unless a sibling lands first. Read-only `git merge-tree` against in-flight pt-52
+  (6111eb2, based on d697e09): conflicts in TechDebt.md, content.tex, SUMMARY.md and
+  .sorry-baseline, the same four files as ad5ae9d against 6111eb2 (pre-existing: pt-41/pt-42
+  landed after pt-52 branched). This branch's only stake is in the content.tex chapter-intro hunk
+  (it adds \ref{def:homside-les} to the "which are proved" and the "carry \leanok" lists); no Lean
+  conflict (pt-52 edits EulerPoincare.lean and its new modules only).
+
+  Frontier left: 9 sorries. Perfectness 6 (thm:duality-naturality 3, pt-44; thm:local-tate-duality
+  1, pt-45; def:local-tate-duality 2, pt-46) and EulerPoincare 3 (pt-52, pt-53, and
+  thm:local-euler-poincare); none in this node.
