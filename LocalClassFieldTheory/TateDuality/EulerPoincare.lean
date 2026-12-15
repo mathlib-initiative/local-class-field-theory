@@ -1192,13 +1192,68 @@ theorem tateEulerChar_eq_one_of_prime (A : Rep ℤ G_K) [Finite A]
   le_antisymm (tateEulerChar_le_one_of_prime K A hA hℓ h hℓA)
     (one_le_tateEulerChar_of_prime K A hA hℓ h hℓA)
 
+open ContinuousCohomology in
 /-- **The local Euler–Poincaré characteristic, tame case**: for `A` a finite discrete
 `G_K`-module whose order is prime to the residue characteristic (nonzero in `𝓀[K]`),
-`χ(G_K, A) = 1`. -/
+`χ(G_K, A) = 1`.
+
+By strong induction on `#A`: for a prime `ℓ ∣ #A` (so `ℓ ≠ p`), `0 → ℓA → A → A/ℓA → 0` has
+`ℓA` smaller (Cauchy) and `A/ℓA` killed by `ℓ`, where `χ = 1`
+(`LocalField.tateEulerChar_eq_one_of_prime`); conclude by multiplicativity
+(`LocalField.tateEulerChar_mul`). -/
 -- blueprint: thm:local-euler-poincare-tame
 theorem tateEulerChar_eq_one (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomology.IsDiscrete A)
-    [NeZero (Nat.card A : 𝓀[K])] : tateEulerChar K A = 1 :=
-  sorry
+    [NeZero (Nat.card A : 𝓀[K])] : tateEulerChar K A = 1 := by
+  suffices key : ∀ N (A : Rep ℤ G_K) [Finite A], IsDiscrete A → (Nat.card A : 𝓀[K]) ≠ 0 →
+      Nat.card A = N → tateEulerChar K A = 1 from key _ A hA (NeZero.ne _) rfl
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    intro A _ hA hA𝓀 hN
+    by_cases h1 : Nat.card A = 1
+    · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 h1).1
+      exact tateEulerChar_of_subsingleton K A
+    obtain ⟨ℓ, hℓ, hℓA⟩ := Nat.exists_prime_and_dvd h1
+    have hℓ𝓀 : (ℓ : 𝓀[K]) ≠ 0 := fun h0 => hA𝓀 (by
+      obtain ⟨c, hc⟩ := hℓA
+      rw [hc, Nat.cast_mul, h0, zero_mul])
+    have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
+    have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+    -- `0 → ℓA → A → A/ℓA → 0`
+    let W : Submodule ℤ A := LinearMap.range (ℓ • LinearMap.id)
+    have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
+      rintro g _ ⟨a, rfl⟩
+      exact ⟨A.ρ g a, by simp⟩
+    have hS := TateCohomology.subrep_quotient_shortExact A W hle
+    have : Finite (Rep.subrepresentation A W hle) := inferInstanceAs (Finite W)
+    have : Finite (Rep.quotient A W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
+    rw [tateEulerChar_mul K _ hS hA]
+    -- `A/ℓA` is killed by `ℓ`
+    have hQ : tateEulerChar K (Rep.quotient A W hle) = 1 := by
+      refine tateEulerChar_eq_one_of_prime K _ (isDiscrete_quotient W hle hA) hℓ hℓ𝓀 fun b => ?_
+      obtain ⟨a, rfl⟩ := W.mkQ_surjective b
+      rw [← map_nsmul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+      exact ⟨a, by simp⟩
+    -- `ℓA` is smaller: `ℓ • ·` is not injective by Cauchy, hence not onto
+    have hW : tateEulerChar K (Rep.subrepresentation A W hle) = 1 := by
+      have : Fact ℓ.Prime := ⟨hℓ⟩
+      obtain ⟨a, ha⟩ := exists_prime_addOrderOf_dvd_card' ℓ hℓA
+      have hnotinj : ¬ Function.Injective (fun x : A => ℓ • x) := by
+        intro hinj
+        have ha0 : a = 0 := hinj (show ℓ • a = ℓ • 0 by
+          rw [smul_zero, ← ha, addOrderOf_nsmul_eq_zero])
+        rw [ha0, addOrderOf_zero] at ha
+        exact hℓ.one_lt.ne ha
+      obtain ⟨x, hx⟩ : ∃ x : A, x ∉ W := by
+        by_contra! hall
+        exact hnotinj (Finite.injective_iff_surjective.2 fun x => by
+          obtain ⟨y, hy⟩ := hall x
+          exact ⟨y, by simpa using hy⟩)
+      refine ih _ (hN ▸ Finite.card_subtype_lt hx) _ (isDiscrete_subrepresentation W hle hA)
+        (natCast_natCard_ne_zero_of_nsmul_eq_zero hA𝓀 fun w => Subtype.ext ?_) rfl
+      rw [Submodule.coe_smul_of_tower]
+      exact card_nsmul_eq_zero'
+    rw [hW, hQ, one_mul]
 
 /-- **The local Euler–Poincaré characteristic, wild case**: for `A` a finite discrete
 `G_K`-module whose order is a power of the residue characteristic `p` and nonzero in `K` (so `K`
