@@ -233,8 +233,9 @@ complex `0 → L₁ → L₀ → A → 0` of `G_K`-modules whose last term is `A
 (`LocalField.moduleFinite_freeResolutionZFree_left`,
 `LocalField.moduleFree_freeResolutionZFree_left`, `LocalField.isDiscrete_freeResolutionZFree_left`
 and their `_middle` versions), and all three terms are fixed by a common open normal subgroup of
-`G_K` (`LocalField.exists_isFixedBy_freeResolutionZFree`). The finiteness and the order of `A` are
-transported to the last term as instances (`LocalField.finite_freeResolutionZFree_right`,
+`G_K` (`LocalField.exists_isFixedBy_freeResolutionZFree`). The finiteness of `A` and the
+nonvanishing of its order in `K` are transported to the last term as instances
+(`LocalField.finite_freeResolutionZFree_right`,
 `LocalField.neZero_natCard_freeResolutionZFree_right`), so that instance synthesis finds them there
 (and the finite generation of the last term from its finiteness); the discreteness of `A` is
 transported as a theorem (`LocalField.isDiscrete_freeResolutionZFree_right`).
