@@ -164,6 +164,13 @@ theorem isUnit_natCast_integer_of_ne_zero {m : ℕ} (h : (m : 𝓀[K]) ≠ 0) :
   rw [← IsLocalRing.residue_ne_zero_iff_isUnit, map_natCast]
   exact h
 
+/-- An integer prime to the residue characteristic of `K` (nonzero in `𝓀[K]`) is nonzero in `K`:
+it is a unit of `𝒪[K]` (`LocalField.isUnit_natCast_integer_of_ne_zero`). -/
+-- blueprint: thm:tame-h1-bound
+theorem natCast_ne_zero_of_natCast_residueField_ne_zero {m : ℕ} (h : (m : 𝓀[K]) ≠ 0) :
+    (m : K) ≠ 0 := fun h0 =>
+  (isUnit_natCast_integer_of_ne_zero K h).ne_zero (Subtype.ext (by simpa using h0))
+
 /-- **The residue characteristic is unchanged in a finite extension**: an integer nonzero in the
 residue field of `K` is a unit of `𝒪[K]`, hence of `𝒪[L]`, hence nonzero in the residue field of
 `L`. -/
@@ -183,7 +190,7 @@ unit `m` being `0`). -/
 theorem natCard_quotient_range_powMonoidHom_le {m : ℕ} (h : (m : 𝓀[K]) ≠ 0) :
     Nat.card (Kˣ ⧸ (powMonoidHom m : Kˣ →* Kˣ).range) ≤ m * m := by
   have hu := isUnit_natCast_integer_of_ne_zero K h
-  have hm : (m : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have hm := natCast_ne_zero_of_natCast_residueField_ne_zero K h
   have he : Units.mk0 (m : K) hm =
       Units.mk0 ((m : 𝒪[K]) : K) (by rwa [Subring.coe_natCast]) :=
     Units.ext (by rw [Units.val_mk0, Units.val_mk0, Subring.coe_natCast])
@@ -193,8 +200,7 @@ theorem natCard_quotient_range_powMonoidHom_le {m : ℕ} (h : (m : 𝓀[K]) ≠ 
   rw [he, addVal_integer K _ hu.ne_zero, h0, ENat.toNat_zero, Nat.cast_zero, Int.toNat_zero,
     pow_zero, mul_one] at hidx
   have : NeZero m := ⟨fun h0 => hm (by rw [h0, Nat.cast_zero])⟩
-  change (powMonoidHom m : Kˣ →* Kˣ).range.index ≤ m * m
-  rw [hidx]
+  rw [← Subgroup.index_eq_card, hidx]
   exact Nat.mul_le_mul_left m (card_rootsOfUnity ..)
 
 local notation "G_K" => Gal(SeparableClosure K/K)
@@ -214,8 +220,7 @@ theorem natCard_tateProfinite_one_le_of_tame (A : Rep ℤ G_K) [Finite A]
     (hA : ContinuousCohomology.IsDiscrete A) (h : (Nat.card A : 𝓀[K]) ≠ 0) :
     Nat.card (ContinuousCohomology.tateProfinite A 1) ≤
       Nat.card A ^ Nat.card A ^ Nat.card A * Nat.card A ^ (Nat.card A * Nat.card A) := by
-  have hu := isUnit_natCast_integer_of_ne_zero K h
-  have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+  have : NeZero (Nat.card A : K) := ⟨natCast_ne_zero_of_natCast_residueField_ne_zero K h⟩
   -- `U₀`: the kernel of the action, open (it contains an open subgroup fixing `A`) and normal
   obtain ⟨U₁, hU₁⟩ := ContinuousCohomology.exists_openNormal_fixed A hA
   have hK₀ : IsOpen ((A.ρ.ker : Subgroup G_K) : Set G_K) :=
@@ -282,10 +287,7 @@ theorem natCard_invariants_rootsOfUnityRep_le (ℓ : ℕ) [NeZero ℓ] :
   have hpow (z : (Rep.invariantsFunctor ℤ G_K).obj (rootsOfUnityRep K ℓ)) :
       Additive.toMul (unitsRepInvariantsEquiv K (w z)) ∈ rootsOfUnity ℓ K := by
     rw [mem_rootsOfUnity, ← toMul_nsmul, ← map_nsmul]
-    have : ℓ • w z = 0 :=
-      Subtype.ext (by
-        change ℓ • (rootsOfUnityRepIncl K ℓ).hom z.val = 0
-        exact nsmul_rootsOfUnityRepIncl_hom_apply K ℓ z.val)
+    have : ℓ • w z = 0 := Subtype.ext (nsmul_rootsOfUnityRepIncl_hom_apply K ℓ z.val)
     rw [this, map_zero, toMul_zero]
   refine Nat.card_le_card_of_injective (fun z => ⟨_, hpow z⟩) fun z z' h => hw ?_
   exact (unitsRepInvariantsEquiv K).injective
@@ -320,10 +322,8 @@ theorem natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one {ℓ : 
     have h := congrArg (fun φ => φ.hom y)
       (forgottenContCohomologyZeroIso.hom.naturality (nPowMap K ℓ))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-    change α.hom.hom (E.f.hom y) = α.hom.hom (ℓ • y)
     rw [map_nsmul]
     refine h.trans (Subtype.ext ?_)
-    change (nPowMap K ℓ).hom (α.hom.hom y).val = ℓ • (α.hom.hom y).val
     rfl
   -- `φ : Kˣ → H¹(μ_ℓ)`, `x ↦ δ x`, has kernel `Kˣ^ℓ`
   let φ : Kˣ →* Multiplicative E.X₃ :=
@@ -349,8 +349,8 @@ theorem natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one {ℓ : 
   have : Finite E.X₃ := by
     have := finite_tateProfinite_of_finite K (rootsOfUnityRep K ℓ) hdμ 1
     exact Finite.of_equiv _ hiso.toLinearEquiv.toEquiv
-  change (powMonoidHom ℓ : Kˣ →* Kˣ).range.index ≤ _
-  rw [← hker, Subgroup.index_ker, Nat.card_congr hiso.toLinearEquiv.toEquiv]
+  rw [← Subgroup.index_eq_card, ← hker, Subgroup.index_ker,
+    Nat.card_congr hiso.toLinearEquiv.toEquiv]
   exact (Nat.card_le_card_of_injective _ Subtype.val_injective).trans (Nat.card_congr
     Multiplicative.toAdd).le
 
@@ -366,8 +366,7 @@ theorem natCard_tateProfinite_rootsOfUnityRep_mul_le {ℓ : ℕ} (hℓ : ℓ.Pri
     Nat.card (tateProfinite (rootsOfUnityRep K ℓ) 0) *
         Nat.card (tateProfinite (rootsOfUnityRep K ℓ) 2) ≤
       Nat.card (tateProfinite (rootsOfUnityRep K ℓ) 1) := by
-  have hu := isUnit_natCast_integer_of_ne_zero K h
-  have hℓK : (ℓ : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have hℓK : (ℓ : K) ≠ 0 := natCast_ne_zero_of_natCast_residueField_ne_zero K h
   have : NeZero (ℓ : K) := ⟨hℓK⟩
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have : Finite (rootsOfUnityRep K ℓ) := finite_rootsOfUnityRep K ℓ

@@ -22,6 +22,10 @@ continuous cohomology of `G` with coefficients in the coinduced module
 * `ContinuousCohomology.coindQuot H A`: the coinduced module, on the functions `G ⧸ H → A` with
   the action `(g • f)(x) = g • f(g⁻¹ • x)`.
 * `ContinuousCohomology.coindQuotFunctor H`: `A ↦ coindQuot H A`, an exact functor.
+* `ContinuousCohomology.coindQuotConst H A`: the inclusion `A → coindQuot H A` as the constant
+  functions.
+* `ContinuousCohomology.coindQuotTranslate H A σ`: for `H` normal, the right translation
+  `(T_σ f)(x) = f(x σ)` by `σ ∈ G ⧸ H`, an endomorphism of `coindQuot H A`.
 
 ## Main statements
 
@@ -34,6 +38,8 @@ continuous cohomology of `G` with coefficients in the coinduced module
   acyclic.
 * `ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot`: **Shapiro's lemma**,
   `Hⁱ(G, Coind_H^G A) ≅ Hⁱ(H, A)` for every `i`.
+* `ContinuousCohomology.coindQuotTranslate_sub_id_eq_zero_iff`: when `σ` generates `G ⧸ H`, the
+  kernel of `T_σ - 1` is the constant functions.
 
 ## Implementation notes
 
@@ -55,7 +61,10 @@ Mathlib's `Rep.coind`, so that its elements are plain functions: exactness is ch
 and the comparison with `contInd` is the swap of two arguments.
 
 This file formalises the node `thm:shapiro-open` of blueprint chapter `chap:poitou-tate`, an input
-of `thm:local-euler-poincare-tame`.
+of `thm:local-euler-poincare-tame`. The constant functions and the right translations of the
+coinduced module, with their evaluation lemmas, are listed in the node
+`thm:local-euler-poincare-tame`, whose proof filters `Coind_H^G A` by the images of the powers of
+`T_σ - 1`.
 
 ## References
 
@@ -213,6 +222,21 @@ theorem coindQuotInvariantsEquiv_apply (A : Rep k G) (f : (coindQuot H A).ρ.inv
     (coindQuotInvariantsEquiv H A f).val = f.val (QuotientGroup.mk 1) :=
   rfl
 
+/-- `coindQuotInvariantsEquiv` is natural in `A`: evaluation at the coset `H` commutes with the
+maps induced by a morphism `φ : A ⟶ B` (`ContinuousCohomology.coindQuotInvariantsEquiv_apply`). -/
+-- blueprint: thm:shapiro-open
+theorem coindQuotInvariantsEquiv_naturality {A B : Rep k G} (φ : A ⟶ B) :
+    (Rep.invariantsFunctor k G).map ((coindQuotFunctor H).map φ) ≫
+        (coindQuotInvariantsEquiv H B).toModuleIso.hom =
+      (coindQuotInvariantsEquiv H A).toModuleIso.hom ≫
+        (Rep.invariantsFunctor k H).map ((Rep.resFunctor H.subtype).map φ) := by
+  ext f
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearEquiv.toModuleIso_hom, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
+    coindQuotInvariantsEquiv_apply]
+  exact congrArg ((Rep.resFunctor H.subtype).map φ).hom (coindQuotInvariantsEquiv_apply H A f).symm
+
 /-- **Frobenius reciprocity in degree `0`, natural version**: the invariants of the coinduced
 module are, naturally in `A`, the `H`-invariants of `A`. -/
 -- blueprint: thm:shapiro-open
@@ -220,9 +244,90 @@ noncomputable def coindQuotInvariantsNatIso :
     coindQuotFunctor H ⋙ Rep.invariantsFunctor k G ≅
       Rep.resFunctor H.subtype ⋙ Rep.invariantsFunctor k H :=
   NatIso.ofComponents (fun A => (coindQuotInvariantsEquiv H A).toModuleIso)
-    (by intro A B φ; ext f; rfl)
+    (coindQuotInvariantsEquiv_naturality H)
 
 end CoindQuot
+
+section ConstTranslate
+
+/-! ### The constant functions and the right translations -/
+
+variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G)
+
+/-- The inclusion of `A` into `coindQuot H A` as the constant functions. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def coindQuotConst (A : Rep k G) : A ⟶ coindQuot H A :=
+  Rep.ofHom ⟨{ toFun := fun a _ => a,
+               map_add' := fun _ _ => rfl,
+               map_smul' := fun _ _ => rfl },
+    fun _ => rfl⟩
+
+/-- `coindQuotConst H A a` is the constant function with value `a`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem coindQuotConst_hom_apply (A : Rep k G) (a : A) (x : G ⧸ H) :
+    (coindQuotConst H A).hom a x = a :=
+  rfl
+
+/-- The inclusion of `A` into `coindQuot H A` as the constant functions is injective: evaluate at
+the coset `H`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem coindQuotConst_injective (A : Rep k G) : Function.Injective (coindQuotConst H A).hom :=
+  fun _ _ h => congrFun h (QuotientGroup.mk 1)
+
+/-- Right translation by `σ ∈ G ⧸ H` on the coinduced module `coindQuot H A`, for `H` normal:
+`(T f)(x) = f(x σ)`; it commutes with the action. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def coindQuotTranslate [H.Normal] (A : Rep k G) (σ : G ⧸ H) :
+    coindQuot H A ⟶ coindQuot H A :=
+  Rep.ofHom ⟨{ toFun := fun f x => f (x * σ),
+               map_add' := fun _ _ => rfl,
+               map_smul' := fun _ _ => rfl },
+    fun g => LinearMap.ext fun f => funext fun x => by
+      change A.ρ g (f (g⁻¹ • (x * σ))) = A.ρ g (f (g⁻¹ • x * σ))
+      induction x using QuotientGroup.induction_on with | H x => ?_
+      induction σ using QuotientGroup.induction_on with | H s => ?_
+      simp only [← QuotientGroup.mk_mul, MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]⟩
+
+/-- `coindQuotTranslate H A σ` is the right translation by `σ`: `(T f)(x) = f(x σ)`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem coindQuotTranslate_hom_apply [H.Normal] (A : Rep k G) (σ : G ⧸ H) (f : coindQuot H A)
+    (x : G ⧸ H) : (coindQuotTranslate H A σ).hom f x = f (x * σ) :=
+  rfl
+
+/-- The powers of the right translation by `σ` are the right translations by the powers of `σ`:
+`(T_σʲ f)(x) = f(x σʲ)`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem coindQuotTranslate_pow_apply [H.Normal] (A : Rep k G) (σ : G ⧸ H) (j : ℕ)
+    (f : coindQuot H A) (x : G ⧸ H) :
+    (((coindQuotTranslate H A σ).hom.toLinearMap ^ j) f) x = f (x * σ ^ j) := by
+  induction j generalizing f with
+  | zero => rw [pow_zero, pow_zero, mul_one, one_apply_eq_self]
+  | succ j ih =>
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, ← mul_assoc,
+      Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply]
+
+/-- `T_σ - 1` vanishes exactly on the constant functions when `σ` generates `G ⧸ H`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem coindQuotTranslate_sub_id_eq_zero_iff [H.Normal] (A : Rep k G) (σ : G ⧸ H)
+    (hσ : ∀ x : G ⧸ H, ∃ i : ℕ, σ ^ i = x) (f : coindQuot H A) :
+    (coindQuotTranslate H A σ - 𝟙 _).hom f = 0 ↔ f ∈ Set.range (coindQuotConst H A).hom := by
+  rw [Rep.sub_hom, Representation.IntertwiningMap.coe_sub, Pi.sub_apply, Rep.hom_id,
+    Representation.IntertwiningMap.id_apply, sub_eq_zero]
+  constructor
+  · intro hf
+    have hpow (j : ℕ) (x : G ⧸ H) : f (x * σ ^ j) = f x := by
+      induction j with
+      | zero => rw [pow_zero, mul_one]
+      | succ j ih =>
+        rw [pow_succ, ← mul_assoc, ← coindQuotTranslate_hom_apply H A σ f (x * σ ^ j), hf, ih]
+    refine ⟨f 1, funext fun x => ?_⟩
+    obtain ⟨i, hi⟩ := hσ x
+    rw [coindQuotConst_hom_apply, ← hpow i 1, one_mul, hi]
+  · rintro ⟨a, rfl⟩
+    funext x
+    rw [coindQuotTranslate_hom_apply, coindQuotConst_hom_apply, coindQuotConst_hom_apply]
+
+end ConstTranslate
 
 section Discrete
 
@@ -268,8 +373,7 @@ theorem isDiscrete_coindQuot (hH : IsOpen (H : Set G)) [Finite (G ⧸ H)] {A : R
     rw [hT, Set.mem_iInter]
     intro x
     refine ⟨one_smul G x, ?_⟩
-    change A.ρ 1 (f x) = f x
-    rw [map_one, one_apply_eq_self]
+    rw [Set.mem_ofPred_eq, map_one, one_apply_eq_self]
   rw [← coe_repStab]
   exact Subgroup.isOpen_of_mem_nhds _ (Filter.mem_of_superset (hopen.mem_nhds h₁) hsub)
 
@@ -338,7 +442,6 @@ noncomputable def coindQuotContIndIso (A : Rep k G) :
   apply ContinuousMap.ext
   intro τ
   funext x
-  change A.ρ g (cA (F (g⁻¹ • x)) (g⁻¹ * τ)) = A.ρ g (cA (F (g⁻¹ • x)) (g⁻¹ * τ))
   rfl
 
 variable [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G]
@@ -398,15 +501,9 @@ theorem shapiroZeroIso_naturality [TopologicalSpace k] [DiscreteTopology k] [Top
     ((coindQuotFunctor.{u, u} (k := k) H).map φ)
   have h₂ := forgottenContCohomologyZeroIso.inv.naturality
     ((Rep.resFunctor.{u} (k := k) H.subtype).map φ)
-  have h₃ : (Rep.invariantsFunctor k G).map ((coindQuotFunctor.{u, u} H).map φ) ≫
-      (coindQuotInvariantsEquiv H B).toModuleIso.hom =
-      (coindQuotInvariantsEquiv H A).toModuleIso.hom ≫
-        (Rep.invariantsFunctor k H).map ((Rep.resFunctor H.subtype).map φ) := by
-    ext f
-    rfl
-  simp only [shapiroZeroIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
-    Category.assoc]
-  rw [reassoc_of% h₁, reassoc_of% h₃, h₂]
+  rw [shapiroZeroIso, shapiroZeroIso]
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv, Category.assoc]
+  rw [reassoc_of% h₁, reassoc_of% (coindQuotInvariantsEquiv_naturality H φ), h₂]
 
 end ShapiroZero
 

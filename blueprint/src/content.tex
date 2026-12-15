@@ -2702,10 +2702,11 @@ proved with Shapiro's lemma for an open subgroup (Theorem~\ref{thm:shapiro-open}
 (Theorems~\ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound},
 \texttt{TateDuality/TameBounds.lean}), all carrying \texttt{\textbackslash leanok}. The proof of
 Theorem~\ref{thm:local-euler-poincare} is formalized as the assembly of the tame and wild cases
-(Theorems~\ref{thm:local-euler-poincare-tame} and~\ref{thm:local-euler-poincare-wild}); the proof of
-the wild case is open, so it does not carry \texttt{\textbackslash leanok}. Definition~\ref{def:tate-euler-char},
-the Euler--Poincar\'e characteristic, is realised and carries \texttt{\textbackslash leanok}; of the
-Stage 4 declarations only the free resolution itself is realised. Stage 6 is a prose stub
+(Theorems~\ref{thm:local-euler-poincare-tame} and~\ref{thm:local-euler-poincare-wild}); the wild
+case is open, so neither it nor Theorem~\ref{thm:local-euler-poincare} carries
+\texttt{\textbackslash leanok}. Definition~\ref{def:tate-euler-char}, the Euler--Poincar\'e
+characteristic, is realised and carries \texttt{\textbackslash leanok}; of the Stage 4 declarations
+only the free resolution itself is realised. Stage 6 is a prose stub
 (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes after Stage 5.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
@@ -3833,7 +3834,7 @@ every finite module, and the modules of $p$-power order (the ``wild'' case) fall
 Theorem~\ref{thm:local-tate-duality} itself (Remark~\ref{rem:pt-stage4-route}).
 \end{proof}
 
-%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (scaffold; proofs open) --
+%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (the wild case open) -----
 
 \begin{definition}[Module norm]
 \label{def:module-norm}
@@ -3852,6 +3853,7 @@ in the residue field), as $\#A$ is then a unit of $\OO_K$.
 \end{definition}
 \begin{proof}
 \leanok
+\uses{thm:tame-h1-bound}
 $\lVert\#A\rVert_K$ depends only on the integer $\#A$, and it is completely multiplicative in it:
 if $\#A=\#B\cdot\#C$ and $\#B$ or $\#C$ is zero in $K$, so is $\#A$, and both sides vanish;
 otherwise $v_K(\#A)=v_K(\#B)+v_K(\#C)$, as $v_K$ is a homomorphism on $K^\times$. The same holds
@@ -3862,8 +3864,9 @@ short exact sequence $0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules the first map
 the second surjective, so $\#X_2=\#X_1\cdot\#X_3$. (The Lean statement needs no finiteness
 hypothesis: for $X$ infinite, $\#X$ is read as $\texttt{Nat.card}\,X=0$; if $X_2$ is infinite, so
 is $X_1$ or $X_3$, and both sides are $0$.) If $\#A$ is nonzero in the residue field
-$\OO_K/\mm_K$, then $\#A\in\OO_K\setminus\mm_K=\OO_K^\times$, so $\#A$ is nonzero in $K$,
-$v_K(\#A)=0$ (Definition~\ref{def:normalized-valuation}) and $\lVert\#A\rVert_K=q^0=1$.
+$\OO_K/\mm_K$, then $\#A\in\OO_K\setminus\mm_K=\OO_K^\times$, so $\#A$ is nonzero in $K$ (proof of
+Theorem~\ref{thm:tame-h1-bound}), $v_K(\#A)=0$ (Definition~\ref{def:normalized-valuation}) and
+$\lVert\#A\rVert_K=q^0=1$.
 \end{proof}
 
 \begin{definition}[Euler--Poincar\'e characteristic]
@@ -3924,6 +3927,7 @@ except the two terms $\hat H^0(X_3)$ and $H^1(X_1)$ of its seam $\hat H^0(X_3)\t
   ContinuousCohomology.inv_smul_mk, ContinuousCohomology.coindQuotOfInvariant,
   ContinuousCohomology.coindQuotOfInvariant_mk, ContinuousCohomology.coindQuotInvariantsEquiv,
   ContinuousCohomology.coindQuotInvariantsEquiv_apply,
+  ContinuousCohomology.coindQuotInvariantsEquiv_naturality,
   ContinuousCohomology.coindQuotInvariantsNatIso, ContinuousCohomology.isOpen_setOf_smul_eq,
   ContinuousCohomology.isDiscrete_coindQuot, ContinuousCohomology.coindQuotContIndIso,
   ContinuousCohomology.isZero_continuousCohomology_coindQuot_contInd,
@@ -3972,8 +3976,10 @@ continuous cochains.
 \label{thm:tame-h1-bound}
 \lean{ModuleCat.natCard_colimit_le_of_forall_natCard_le,
   LocalField.isUnit_natCast_integer_of_ne_zero,
+  LocalField.natCast_ne_zero_of_natCast_residueField_ne_zero,
   LocalField.natCast_ne_zero_residueField_of_valuativeExtension,
-  LocalField.natCard_quotient_range_powMonoidHom_le, LocalField.natCard_tateProfinite_one_le_of_tame,
+  LocalField.natCard_quotient_range_powMonoidHom_le,
+  LocalField.natCard_tateProfinite_one_le_of_tame,
   LocalField.natCard_invariants_rootsOfUnityRep_le,
   LocalField.natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one,
   LocalField.natCard_tateProfinite_rootsOfUnityRep_mul_le}
@@ -3987,31 +3993,37 @@ $\#\hat H^0(\GK,\mu_\ell)\cdot\#\hat H^2(\GK,\mu_\ell)\le\#\hat H^1(\GK,\mu_\ell
 \end{theorem}
 \begin{proof}
 \leanok
-An integer prime to $p$ is a unit of $\OO_K$, hence of the ring of integers of every finite
-extension, so it stays prime to the residue characteristic there, and its valuation is $0$; by the
-index formula (Theorem~\ref{thm:pow-subgroup-index}), $[F^\times:F^{\times m}]=m\cdot\#\mu_m(F)\le
-m^2$ for every finite extension $F$ of $K$ and $m$ prime to $p$. The kernel $U_0$ of the action of
+\uses{thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants}
+An integer prime to $p$ is a unit of $\OO_K$, so it is nonzero in $K$; it is a unit of the ring of
+integers of every finite extension too, so it stays prime to the residue characteristic there, and
+its valuation is $0$. By the index formula (Theorem~\ref{thm:pow-subgroup-index}),
+$[F^\times:F^{\times m}]=m\cdot\#\mu_m(F)\le m^2$ for every finite extension $F$ of $K$ and $m$
+prime to $p$. The kernel $U_0$ of the action of
 $\GK$ on $A$ is open and normal of index at most $\#(A\to A)=\#A^{\#A}$, and the finite layers of
 $\hat H^1(\GK,A)$ below $U_0$ have at most $\#A^{[\GK:U_0]}\cdot\#A^{[F_{U_0}^\times:F_{U_0}^{\times
 \#A}]}$ elements (proof of Theorem~\ref{thm:tate-profinite-one-finite}); a filtered colimit of
-modules of order at most $N$ has order at most $N$. For $\mu_\ell$: the invariants of $\mu_\ell$ are
-$\ell$-th roots of unity of $K$ ($\Ksep/K$ is Galois), so $\#\hat H^0\le\#\mu_\ell(K)$;
+modules of order at most $N$ has order at most $N$. For $\mu_\ell$: $\hat H^0(\GK,\mu_\ell)$ is the
+group of invariants (Theorem~\ref{thm:tate-profinite-zero-invariants}), which are $\ell$-th roots
+of unity of $K$ ($\Ksep/K$ is Galois), so $\#\hat H^0\le\#\mu_\ell(K)$;
 $\#\hat H^2=\ell$ (Theorem~\ref{thm:h2-coh-mu-iso}); and in the long exact sequence of
 continuous cohomology of the Kummer sequence (Definition~\ref{def:kummer-sequence}) the connecting
 map $K^\times=H^0(C_K)\to H^1(\mu_\ell)$ has kernel $K^{\times\ell}$, so
-$\ell\cdot\#\mu_\ell(K)\le[K^\times:K^{\times\ell}]\le\#\hat H^1(\mu_\ell)$.
+$\ell\cdot\#\mu_\ell(K)\le[K^\times:K^{\times\ell}]\le\#\hat H^1(\mu_\ell)$, the last group being
+finite (Theorem~\ref{thm:finite-cohomology-finite}).
 \end{proof}
 
 \begin{theorem}[Euler--Poincar\'e characteristic, tame case]
 \label{thm:local-euler-poincare-tame}
 \lean{LocalField.tateEulerChar_congr, LocalField.tateEulerChar_of_subsingleton,
-  Rep.isIso_of_bijective, Rep.ker_le_comap, Rep.kerSubrep, Rep.kerSubrep_shortExact,
-  LocalField.tateEulerChar_eq_mul_of_surjective, AddMonoidHom.natCard_eq_mul_natCard_ker_range,
-  Rep.pow_toLinearMap_comm, Rep.powRangeSubrep, Rep.powRangeSubrepMap,
-  Rep.powRangeSubrepMap_apply, Rep.powRangeSubrepMap_surjective, Rep.toKerPowRangeSubrepMap,
-  Rep.toKerPowRangeSubrepMap_apply, Rep.toPowRangeSubrepZero, Rep.toPowRangeSubrepZero_bijective,
-  LocalField.tateEulerChar_eq_pow_of_nilpotent, Module.End.sub_one_pow_prime_pow_apply,
-  ContinuousCohomology.coindQuotTranslate, ContinuousCohomology.coindQuotConst,
+  Rep.ker_le_comap, Rep.kerSubrep, Rep.kerSubrep_shortExact,
+  LocalField.tateEulerChar_eq_mul_of_surjective, Rep.pow_toLinearMap_comm, Rep.powRangeSubrep,
+  Rep.powRangeSubrepMap, Rep.powRangeSubrepMap_apply, Rep.powRangeSubrepMap_surjective,
+  Rep.toKerPowRangeSubrepMap, Rep.toKerPowRangeSubrepMap_apply, Rep.toPowRangeSubrepZero,
+  Rep.toPowRangeSubrepZero_bijective, LocalField.tateEulerChar_eq_pow_of_nilpotent,
+  Module.End.sub_one_pow_prime_pow_apply, ContinuousCohomology.coindQuotConst,
+  ContinuousCohomology.coindQuotConst_hom_apply, ContinuousCohomology.coindQuotConst_injective,
+  ContinuousCohomology.coindQuotTranslate, ContinuousCohomology.coindQuotTranslate_hom_apply,
+  ContinuousCohomology.coindQuotTranslate_pow_apply,
   ContinuousCohomology.coindQuotTranslate_sub_id_eq_zero_iff,
   ContinuousCohomology.coindQuotTranslate_sub_id_pow_apply,
   LocalField.tateEulerChar_coindQuot_eq_pow, LocalField.exists_isOpen_normal_isCyclic_quotient,
@@ -4042,12 +4054,13 @@ structure of the tame Galois group and no Brauer theory is needed.
 unramified extension $K'$ of degree $\ell^k$; $\GK/H\cong\Gal(K'/K)$ is cyclic, generated by some
 $\sigma$. In the coinduced module $X=\mathrm{Coind}_H^{\GK}A$ (functions $\GK/H\to A$), the
 endomorphism $d=T_\sigma-1$, $T_\sigma$ the right translation by $\sigma$, is equivariant, with
-kernel the constant functions ($\cong A$, as $\sigma$ generates) and $d^{\ell^k}=T_\sigma^{\ell^k}-1=0$
-($A$ is killed by $\ell$, and $(x-1)^{\ell^k}\equiv x^{\ell^k}-1\bmod\ell$). Since
-$\#X=\#A^{\ell^k}$, the kernel of $d^j$ has at most $\#A^j$ elements, so the image of $d^{\ell^k-1}$,
-contained in $\ker d$, is $\ker d$; in the filtration of $X$ by the images of the $d^j$, $d$ maps
-each step onto the next with kernel $\ker d\cong A$, whence $\chi(X)=\chi(A)^{\ell^k}$. On the other
-hand $\chi(X)\ge1/\#\hat H^1(\GK,X)$, and $\#\hat H^1(\GK,X)=\#\hat H^1(G_{K'},A)$ by Shapiro's lemma
+kernel the constant functions ($\cong A$, as $\sigma$ generates) and
+$d^{\ell^k}=T_\sigma^{\ell^k}-1=0$ ($A$ is killed by $\ell$, and
+$(x-1)^{\ell^k}\equiv x^{\ell^k}-1\bmod\ell$). Since $\#X=\#A^{\ell^k}$, the kernel of $d^j$ has at
+most $\#A^j$ elements, so the image of $d^{\ell^k-1}$, contained in $\ker d$, is $\ker d$; in the
+filtration of $X$ by the images of the $d^j$, $d$ maps each step onto the next with kernel
+$\ker d\cong A$, whence $\chi(X)=\chi(A)^{\ell^k}$. On the other hand
+$\chi(X)\ge1/\#\hat H^1(\GK,X)$, and $\#\hat H^1(\GK,X)=\#\hat H^1(G_{K'},A)$ by Shapiro's lemma
 (Theorem~\ref{thm:shapiro-open}) and the transport along $G_{K'}\cong H$
 (Theorems~\ref{thm:open-subgroup-absolute-galois} and~\ref{thm:tate-profinite-transport-card}),
 which is at most a constant $C$ depending only on $\#A$ (Theorem~\ref{thm:tame-h1-bound}). So
@@ -4057,10 +4070,10 @@ $\chi(A)^{\ell^k}\ge1/C$ for every $k$, which forces $\chi(A)\ge1$.
 $\ell$-th roots of unity, with fixed field $L$. In $0\to A\to\mathrm{Coind}_U^{\GK}A\to Q\to0$ (the
 constant functions), $\chi(Q)\ge1$ by the lower bound, and
 $\chi(\mathrm{Coind}_U^{\GK}A)=\chi(G_L,A)$ by Shapiro's lemma. Over $L$ the module $A$ has trivial
-action and exponent $\ell$, so a nonzero such module maps onto $\mu_\ell$ (characters into $\mu_\ell$
-separate points, Lemma~\ref{thm:finite-module-embeds-hom-mu}) with a smaller kernel of the same
-kind, and $\chi(G_L,\mu_\ell)\le1$ by the Kummer bound (Theorem~\ref{thm:tame-h1-bound}); by
-induction $\chi(G_L,A)\le1$. Hence $\chi(A)\le\chi(A)\chi(Q)=\chi(\mathrm{Coind}_U^{\GK}A)\le1$.
+action and exponent $\ell$, so a nonzero such module maps onto $\mu_\ell$ (characters into
+$\mu_\ell$ separate points, Lemma~\ref{thm:finite-module-embeds-hom-mu}) with a smaller kernel of
+the same kind, and $\chi(G_L,\mu_\ell)\le1$ by the Kummer bound (Theorem~\ref{thm:tame-h1-bound});
+by induction $\chi(G_L,A)\le1$. Hence $\chi(A)\le\chi(A)\chi(Q)=\chi(\mathrm{Coind}_U^{\GK}A)\le1$.
 \end{proof}
 
 \begin{theorem}[Euler--Poincar\'e characteristic, wild case]

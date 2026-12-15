@@ -307,10 +307,8 @@ is nonzero in the residue field `𝓀[K]`, it is a unit of `𝒪[K]`, so `v_K(#A
 `‖#A‖_K = 1`. -/
 -- blueprint: def:module-norm
 theorem moduleNorm_eq_one (A : Type*) [NeZero (Nat.card A : 𝓀[K])] : moduleNorm K A = 1 := by
-  have hu : IsUnit (Nat.card A : 𝒪[K]) := by
-    rw [← IsLocalRing.residue_ne_zero_iff_isUnit, map_natCast]
-    exact NeZero.ne _
-  have h : (Nat.card A : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have hu := isUnit_natCast_integer_of_ne_zero K (NeZero.ne (Nat.card A : 𝓀[K]))
+  have h := natCast_ne_zero_of_natCast_residueField_ne_zero K (NeZero.ne (Nat.card A : 𝓀[K]))
   have he : Units.mk0 (Nat.card A : K) h =
       Units.mk0 ((Nat.card A : 𝒪[K]) : K) (by rwa [Subring.coe_natCast]) :=
     Units.ext (by rw [Units.val_mk0, Units.val_mk0, Subring.coe_natCast])
@@ -468,13 +466,6 @@ theorem tateEulerChar_of_subsingleton (A : Rep ℤ G_K) [Subsingleton A] :
   rw [tateEulerChar, h, h, h]
   norm_num
 
-/-- A `G`-isomorphism of representations from a bijective morphism. -/
--- blueprint: thm:local-euler-poincare-tame
-theorem _root_.Rep.isIso_of_bijective {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
-    (f : A ⟶ B) (hf : Function.Bijective f.hom) : IsIso f := by
-  have : IsIso ((forget (Rep k G)).map f) := (isIso_iff_bijective _).2 hf
-  exact isIso_of_reflects_iso f (forget (Rep k G))
-
 /-- The kernel of a morphism of representations is stable under the action. -/
 -- blueprint: thm:local-euler-poincare-tame
 theorem _root_.Rep.ker_le_comap {k G : Type*} [CommRing k] [Monoid G] {Y Z : Rep k G}
@@ -511,17 +502,8 @@ discrete and of order nonzero in `K`, `χ(Y) = χ(ker f) · χ(Z)`
 -- blueprint: thm:local-euler-poincare-tame
 theorem tateEulerChar_eq_mul_of_surjective {Y Z : Rep ℤ G_K} [Finite Y] (hY : IsDiscrete Y)
     [NeZero (Nat.card Y : K)] (f : Y ⟶ Z) (hf : Function.Surjective f.hom) :
-    tateEulerChar K Y = tateEulerChar K (Rep.kerSubrep f) * tateEulerChar K Z := by
-  have hS := Rep.kerSubrep_shortExact f hf
-  have h := tateEulerChar_mul K _ hS hY
-  exact h
-
-/-- For an additive homomorphism `f`, `#M = #(ker f) · #(range f)`. -/
--- blueprint: thm:local-euler-poincare-tame
-theorem _root_.AddMonoidHom.natCard_eq_mul_natCard_ker_range {M N : Type*} [AddGroup M]
-    [AddGroup N] (f : M →+ N) : Nat.card M = Nat.card f.ker * Nat.card f.range := by
-  rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker,
-    Nat.card_congr (QuotientAddGroup.quotientKerEquivRange f).toEquiv, mul_comm]
+    tateEulerChar K Y = tateEulerChar K (Rep.kerSubrep f) * tateEulerChar K Z :=
+  (tateEulerChar_mul K _ (Rep.kerSubrep_shortExact f hf) hY :)
 
 /-- The powers of an endomorphism of a representation are equivariant. -/
 -- blueprint: thm:local-euler-poincare-tame
@@ -650,7 +632,7 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
             exact y.property⟩
           map_zero' := Subtype.ext (map_zero D)
           map_add' := fun y y' => Subtype.ext (map_add D y.val y'.val) }
-      rw [f.natCard_eq_mul_natCard_ker_range, pow_succ' (Nat.card C) j]
+      rw [← AddSubgroup.card_ker_mul_card_range f, pow_succ' (Nat.card C) j]
       refine Nat.mul_le_mul ?_ ((Nat.card_le_card_of_injective _ Subtype.val_injective).trans ih)
       rw [← hC]
       refine Nat.card_le_card_of_injective (fun z => (⟨z.val.val, ?_⟩ : {y : Y // D y = 0})) ?_
@@ -664,12 +646,10 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
     obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     let incl : (D ^ m').toAddMonoidHom.range → {y : Y // D y = 0} := fun z => ⟨z.val, by
       obtain ⟨w, hw⟩ := z.property
-      rw [← hw]
-      change D ((D ^ m') w) = 0
-      rw [← mul_apply_eq_comp, ← pow_succ']
+      rw [← hw, LinearMap.toAddMonoidHom_coe, ← mul_apply_eq_comp, ← pow_succ']
       exact hm w⟩
     have h2 : Nat.card {y : Y // D y = 0} ≤ Nat.card (D ^ m').toAddMonoidHom.range := by
-      have h := (D ^ m').toAddMonoidHom.natCard_eq_mul_natCard_ker_range
+      have h := (AddSubgroup.card_ker_mul_card_range (D ^ m').toAddMonoidHom).symm
       rw [hcard, pow_succ] at h
       rw [hC]
       refine Nat.le_of_mul_le_mul_left ?_ (pow_pos (Nat.card_pos (α := C)) m')
@@ -701,9 +681,12 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
       · rw [← Rep.toKerPowRangeSubrepMap_apply d j ι h₁ (fun c => hsub _ (h₁ c) j hj) c,
           ← Rep.toKerPowRangeSubrepMap_apply d j ι h₁ (fun c => hsub _ (h₁ c) j hj) c']
         exact congrArg (fun z => z.val.val) h
-      · obtain ⟨c, rfl⟩ := (hker y).1 (congrArg Subtype.val hy')
-        exact ⟨c, rfl⟩
-    have := Rep.isIso_of_bijective ψ hψ
+      · have hy0 : d.hom y = 0 := by
+          rw [← Rep.powRangeSubrepMap_apply d j ⟨y, hy⟩]
+          exact congrArg Subtype.val hy'
+        obtain ⟨c, rfl⟩ := (hker y).1 hy0
+        exact ⟨c, Subtype.ext (Subtype.ext (Rep.toKerPowRangeSubrepMap_apply d j ι h₁ _ c))⟩
+    have := (ConcreteCategory.isIso_iff_bijective ψ).2 hψ
     exact (tateEulerChar_congr K (asIso ψ)).symm
   -- induction from the top of the filtration
   have hstep : ∀ i ≤ m, tateEulerChar K (Rep.powRangeSubrep d (m - i)) =
@@ -729,7 +712,7 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
         exact ih (by omega)
       rw [h, h', hkerF _ (by omega), pow_succ']
   -- `Y` is the image of `d⁰`
-  have := Rep.isIso_of_bijective _ (Rep.toPowRangeSubrepZero_bijective d)
+  have := (ConcreteCategory.isIso_iff_bijective _).2 (Rep.toPowRangeSubrepZero_bijective d)
   rw [tateEulerChar_congr K (asIso (Rep.toPowRangeSubrepZero d)), ← hstep m le_rfl,
     Nat.sub_self]
 
@@ -758,75 +741,20 @@ theorem _root_.Module.End.sub_one_pow_prime_pow_apply {R M : Type*} [CommRing R]
   exact h
 
 universe w in
-/-- Right translation by `σ ∈ G ⧸ H` on the coinduced module `coindQuot H A`, for `H` normal:
-`(T f)(x) = f(x σ)`; it commutes with the action. -/
--- blueprint: thm:local-euler-poincare-tame
-noncomputable def _root_.ContinuousCohomology.coindQuotTranslate {k G : Type w} [CommRing k]
-    [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H) :
-    ContinuousCohomology.coindQuot H A ⟶ ContinuousCohomology.coindQuot H A :=
-  Rep.ofHom ⟨{ toFun := fun f x => f (x * σ),
-               map_add' := fun _ _ => rfl,
-               map_smul' := fun _ _ => rfl },
-    fun g => LinearMap.ext fun f => funext fun x => by
-      change A.ρ g (f (g⁻¹ • (x * σ))) = A.ρ g (f (g⁻¹ • x * σ))
-      induction x using QuotientGroup.induction_on with | H x => ?_
-      induction σ using QuotientGroup.induction_on with | H s => ?_
-      simp only [← QuotientGroup.mk_mul, MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]⟩
-
-universe w in
-/-- The inclusion of `A` into `coindQuot H A` as the constant functions. -/
--- blueprint: thm:local-euler-poincare-tame
-noncomputable def _root_.ContinuousCohomology.coindQuotConst {k G : Type w} [CommRing k]
-    [Group G] (H : Subgroup G) (A : Rep k G) : A ⟶ ContinuousCohomology.coindQuot H A :=
-  Rep.ofHom ⟨{ toFun := fun a _ => a,
-               map_add' := fun _ _ => rfl,
-               map_smul' := fun _ _ => rfl },
-    fun _ => rfl⟩
-
-universe w in
-/-- `T_σ - 1` vanishes exactly on the constant functions when `σ` generates `G ⧸ H`. -/
--- blueprint: thm:local-euler-poincare-tame
-theorem _root_.ContinuousCohomology.coindQuotTranslate_sub_id_eq_zero_iff {k G : Type w}
-    [CommRing k] [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H)
-    (hσ : ∀ x : G ⧸ H, ∃ i : ℕ, σ ^ i = x) (f : ContinuousCohomology.coindQuot H A) :
-    (ContinuousCohomology.coindQuotTranslate H A σ - 𝟙 _).hom f = 0 ↔
-      f ∈ Set.range (ContinuousCohomology.coindQuotConst H A).hom := by
-  change (fun x => f (x * σ)) - f = 0 ↔ _
-  rw [sub_eq_zero]
-  constructor
-  · intro hf
-    have hpow (j : ℕ) (x : G ⧸ H) : f (x * σ ^ j) = f x := by
-      induction j with
-      | zero => rw [pow_zero, mul_one]
-      | succ j ih => rw [pow_succ, ← mul_assoc, congrFun hf (x * σ ^ j), ih]
-    refine ⟨f 1, funext fun x => ?_⟩
-    obtain ⟨i, hi⟩ := hσ x
-    change f 1 = f x
-    rw [← hpow i 1, one_mul, hi]
-  · rintro ⟨a, rfl⟩
-    rfl
-
-universe w in
+open ContinuousCohomology in
 /-- `(T_σ - 1)^(ℓᵏ) = 0` on `coindQuot H A` when `σ^(ℓᵏ) = 1` and `A` is killed by the prime `ℓ`
-(`Module.End.sub_one_pow_prime_pow_apply`). -/
+(`Module.End.sub_one_pow_prime_pow_apply`, with `T_σ^(ℓᵏ) = T_{σ^(ℓᵏ)} = 1`,
+`ContinuousCohomology.coindQuotTranslate_pow_apply`). -/
 -- blueprint: thm:local-euler-poincare-tame
 theorem _root_.ContinuousCohomology.coindQuotTranslate_sub_id_pow_apply {k G : Type w}
     [CommRing k] [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H) {ℓ n : ℕ}
-    (hℓ : ℓ.Prime) (hσn : σ ^ (ℓ ^ n) = 1) (hℓA : ∀ a : A, ℓ • a = 0)
-    (f : ContinuousCohomology.coindQuot H A) :
-    ((ContinuousCohomology.coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap ^ (ℓ ^ n)) f = 0 := by
-  set T := ContinuousCohomology.coindQuotTranslate H A σ
-  have hTpow (j : ℕ) (f : ContinuousCohomology.coindQuot H A) (x : G ⧸ H) :
-      ((T.hom.toLinearMap ^ j) f) x = f (x * σ ^ j) := by
-    induction j generalizing f with
-    | zero => rw [pow_zero, pow_zero, mul_one]; rfl
-    | succ j ih =>
-      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, ← mul_assoc]
-      rfl
-  have hT1 : (T - 𝟙 _).hom.toLinearMap = T.hom.toLinearMap - 1 := rfl
+    (hℓ : ℓ.Prime) (hσn : σ ^ (ℓ ^ n) = 1) (hℓA : ∀ a : A, ℓ • a = 0) (f : coindQuot H A) :
+    ((coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap ^ (ℓ ^ n)) f = 0 := by
+  have hT1 : (coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap =
+      (coindQuotTranslate H A σ).hom.toLinearMap - 1 := rfl
   rw [hT1, Module.End.sub_one_pow_prime_pow_apply hℓ (fun f => funext fun x => hℓA (f x)),
     sub_eq_zero]
-  exact funext fun x => by rw [hTpow, hσn, mul_one]
+  exact funext fun x => by rw [coindQuotTranslate_pow_apply, hσn, mul_one]
 
 open ContinuousCohomology in
 /-- **The Euler–Poincaré characteristic of a coinduced module along a cyclic `ℓ`-group**: for
@@ -851,8 +779,7 @@ theorem tateEulerChar_coindQuot_eq_pow (H : Subgroup G_K) [H.Normal] (hH : IsOpe
     exact pow_ne_zero _ (NeZero.ne _)⟩
   have hσn : σ ^ (ℓ ^ k) = 1 := by rw [← hn]; exact pow_card_eq_one'
   exact tateEulerChar_eq_pow_of_nilpotent K (isDiscrete_coindQuot H hH hA)
-    (coindQuotTranslate H A σ - 𝟙 _) (coindQuotConst H A)
-    (fun a a' h => congrFun h (QuotientGroup.mk 1))
+    (coindQuotTranslate H A σ - 𝟙 _) (coindQuotConst H A) (coindQuotConst_injective H A)
     (coindQuotTranslate_sub_id_eq_zero_iff H A σ hσ)
     (coindQuotTranslate_sub_id_pow_apply H A σ hℓ hσn hℓA) hcard
 
@@ -867,8 +794,8 @@ theorem exists_isOpen_normal_isCyclic_quotient {n : ℕ} (hn : n ≠ 0) :
   set E := unramifiedOfDegree K (SeparableClosure K) n
   obtain ⟨W, hW⟩ := SeparableClosure.exists_openNormalSubgroup_coe_eq K E
   refine ⟨W, ?_, ?_⟩
-  · change (W : Subgroup G_K).index = n
-    rw [hW, ← IntermediateField.finrank_eq_fixingSubgroup_index, finrank_unramifiedOfDegree K _ hn]
+  · rw [← Subgroup.index_eq_card, hW, ← IntermediateField.finrank_eq_fixingSubgroup_index,
+      finrank_unramifiedOfDegree K _ hn]
   · -- `G_K ⧸ W ≅ Gal(E/K)`, which is cyclic
     let := valuativeRelOfFinite K E
     let := ValuativeRel.topologicalSpace E
@@ -978,8 +905,7 @@ As `χ(A) > 0`, `χ(A)^(ℓᵏ) ≥ 1 / C` for every `k` forces `χ(A) ≥ 1`. -
 theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A) {ℓ : ℕ}
     (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0) (hℓA : ∀ a : A, ℓ • a = 0) : 1 ≤ tateEulerChar K A := by
   have hA𝓀 : (Nat.card A : 𝓀[K]) ≠ 0 := natCast_natCard_ne_zero_of_nsmul_eq_zero h hℓA
-  have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
-  have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+  have : NeZero (Nat.card A : K) := ⟨natCast_ne_zero_of_natCast_residueField_ne_zero K hA𝓀⟩
   set C : ℕ := Nat.card A ^ Nat.card A ^ Nat.card A * Nat.card A ^ (Nat.card A * Nat.card A)
   have hCpos : 0 < C := Nat.mul_pos (pow_pos Nat.card_pos _) (pow_pos Nat.card_pos _)
   -- `χ(A)^(ℓᵏ) ≥ 1 / C` for every `k`
@@ -1036,7 +962,7 @@ theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
     pow_le_pow_of_le_one hχ.le hlt.le (Nat.lt_pow_self hℓ.one_lt).le
   exact absurd (key k) (not_le.2 (hle.trans_lt hk))
 
-/-- The image of an injective morphism is stable under the action. -/
+/-- The image of a morphism of representations is stable under the action. -/
 -- blueprint: thm:local-euler-poincare-tame
 theorem _root_.Rep.range_le_comap {k G : Type*} [CommRing k] [Monoid G] {A B : Rep k G}
     (f : A ⟶ B) (g : G) :
@@ -1079,8 +1005,7 @@ theorem tateEulerChar_le_one_of_trivial {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ
     (hμ : ∀ σ : G_K, ∀ ζ : SeparableClosure K, ζ ^ ℓ = 1 → σ ζ = ζ) :
     ∀ (B : Rep ℤ G_K) [Finite B], (∀ (g : G_K) (b : B), B.ρ g b = b) → (∀ b : B, ℓ • b = 0) →
       tateEulerChar K B ≤ 1 := by
-  have hu := isUnit_natCast_integer_of_ne_zero K h
-  have hℓK : (ℓ : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have hℓK : (ℓ : K) ≠ 0 := natCast_ne_zero_of_natCast_residueField_ne_zero K h
   have : NeZero (ℓ : K) := ⟨hℓK⟩
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -1154,8 +1079,7 @@ having trivial action over `K'`, which contains the `ℓ`-th roots of unity). -/
 theorem tateEulerChar_le_one_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A) {ℓ : ℕ}
     (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0) (hℓA : ∀ a : A, ℓ • a = 0) : tateEulerChar K A ≤ 1 := by
   have hA𝓀 : (Nat.card A : 𝓀[K]) ≠ 0 := natCast_natCard_ne_zero_of_nsmul_eq_zero h hℓA
-  have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
-  have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+  have : NeZero (Nat.card A : K) := ⟨natCast_ne_zero_of_natCast_residueField_ne_zero K hA𝓀⟩
   -- `U`: an open subgroup acting trivially on `A` and fixing the `ℓ`-th roots of unity
   obtain ⟨U₁, hU₁⟩ := exists_openNormal_fixed A hA
   let S : Finset (SeparableClosure K) := Polynomial.nthRootsFinset ℓ (1 : SeparableClosure K)
@@ -1168,9 +1092,7 @@ theorem tateEulerChar_le_one_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
   have hUc := U.isClosed_of_isOpen hU
   have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
   -- `0 → A → Coind_U A → Q → 0`
-  have hι : Function.Injective (coindQuotConst U A).hom := fun a a' h =>
-    congrFun h (QuotientGroup.mk 1)
-  have hS := Rep.mkQ_range_shortExact (coindQuotConst U A) hι
+  have hS := Rep.mkQ_range_shortExact (coindQuotConst U A) (coindQuotConst_injective U A)
   have : Finite (coindQuot U A) := inferInstanceAs (Finite (G_K ⧸ U → A))
   have hdX : IsDiscrete (coindQuot U A) := isDiscrete_coindQuot U hU hA
   have : NeZero (Nat.card (coindQuot U A) : K) := ⟨by
@@ -1252,8 +1174,7 @@ theorem tateEulerChar_eq_one (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomo
     have hℓ𝓀 : (ℓ : 𝓀[K]) ≠ 0 := fun h0 => hA𝓀 (by
       obtain ⟨c, hc⟩ := hℓA
       rw [hc, Nat.cast_mul, h0, zero_mul])
-    have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
-    have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+    have : NeZero (Nat.card A : K) := ⟨natCast_ne_zero_of_natCast_residueField_ne_zero K hA𝓀⟩
     -- `0 → ℓA → A → A/ℓA → 0`
     let W : Submodule ℤ A := LinearMap.range (ℓ • LinearMap.id)
     have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
@@ -1327,7 +1248,8 @@ theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomolo
       ordProj[ringChar 𝓀[K]] (Nat.card A) • w = 0 := by
     rintro ⟨_, a, rfl⟩
     refine Subtype.ext ?_
-    change ordProj[ringChar 𝓀[K]] (Nat.card A) • (m • a) = 0
+    simp only [Submodule.coe_smul_of_tower, LinearMap.smul_apply, LinearMap.id_apply,
+      ZeroMemClass.coe_zero]
     rw [smul_smul, hm, Nat.ordProj_mul_ordCompl_eq_self, card_nsmul_eq_zero']
   have hQ : ∀ b : Rep.quotient A W hle, m • b = 0 := by
     intro b
