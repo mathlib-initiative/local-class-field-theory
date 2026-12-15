@@ -237,3 +237,8 @@ notes: |
     read by the gate): LOCAL-CFT GATE PASS: build green (10753 jobs), census 21 <= baseline 21,
     dashboard fresh and agreeing (21), aggregator OK, AXIOM SWEEP PASS (1483 project decls, 21
     use sorryAx = the 21 holes), anchoring OK, naming OK, 23 own-module notices.
+  - GATE re-run on the committed head 9c8fe92 (merge abf5abc + these notes; clean tree, nohup):
+    LOCAL-CFT GATE PASS, identical figures (build green, 10753 jobs; census 21 <= 21; dashboard
+    fresh, SUMMARY.md byte-identical after the regeneration; aggregator OK; AXIOM SWEEP PASS, 1483
+    project decls, 21 use sorryAx; anchoring OK; naming OK; 23 own-module notices). poitou-tate is
+    still bd8bad0, an ancestor of the head, so the merge back is a fast-forward.
