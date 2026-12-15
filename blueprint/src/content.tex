@@ -3844,18 +3844,18 @@ $X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
   TateCohomology.dualityPairing₂_tateProfiniteδPosDisc}
 \leanok
 \uses{def:brauer-group, def:cyclic-target, def:formation-module, def:nakayama-tate-abstract}
-Let $G$ be a profinite group and $C$ a formation module for $G$. For a finitely generated discrete
+Let $G$ be a profinite group and $C$ a formation module for $G$. For a finitely generated
 $G$-module $X$ and $i\in\Z$, write $\langle x,y\rangle_X=\inv_G(x\cup y)$ for CFT\_clean's duality
 pairing $\hat H^i(G,\Hom(X,C))\times\hat H^{2-i}(G,X)\to\QZ$: the profinite cup product for the
 evaluation pairing $\Hom(X,C)\otimes X\to C$, followed by the invariant map $\inv_G$ of $C$
 (\texttt{dualityPairing} for $i\le0$, \texttt{dualityPairing}$_1$ for $i=1$,
 \texttt{dualityPairing}$_2$ for $i\ge2$).
 \begin{enumerate}
-\item If $X$ is also $\Z$-free, profinite Tate--Nakayama duality
+\item If $X$ is also discrete and $\Z$-free, profinite Tate--Nakayama duality
   $\hat H^i(G,\Hom(X,C))\cong\hat H^{2-i}(G,X)^\vee$
   (Definition~\ref{def:nakayama-tate-abstract}) sends $x$ to the character $y\mapsto\langle
   x,y\rangle_X$, read in the circle group through $\QZ\hookrightarrow$ circle.
-\item For a map $g\colon L\to X$ of finitely generated discrete $G$-modules,
+\item For a map $g\colon L\to X$ of finitely generated $G$-modules,
   $\langle x,g_*y\rangle_X=\langle g^*x,y\rangle_L$, where $g^*\colon\Hom(X,C)\to\Hom(L,C)$ is the
   precomposition with $g$.
 \item Let $0\to X_1\to X_2\to X_3\to0$ be a short exact sequence of $G$-modules fixed by an open

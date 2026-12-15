@@ -13,12 +13,12 @@ public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDelt
 # The duality pairings of a class formation: adjoint, naturality and connecting maps
 
 Let `G` be a profinite group and `C` a formation module for `G`. CFT_clean defines, for a finitely
-generated discrete `G`-module `A` and `i ∈ ℤ`, the duality pairing
+generated `G`-module `A` and `i ∈ ℤ`, the duality pairing
 `⟨x, y⟩ = inv_G(x ∪ y) : Ĥⁱ(G, Hom(A, C)) × Ĥ²⁻ⁱ(G, A) → ℚ/ℤ`, the profinite cup product for the
 evaluation pairing `Hom(A, C) ⊗ A → C` followed by the invariant map `inv_G` of the formation
 module (`TateCohomology.dualityPairing` for `i ≤ 0`, `TateCohomology.dualityPairing₁` for
-`i = 1`, `TateCohomology.dualityPairing₂` for `i ≥ 2`). For `A` also `ℤ`-free it defines profinite
-Tate–Nakayama duality, a topological isomorphism `Ĥⁱ(G, Hom(A, C)) ≅ Ĥ²⁻ⁱ(G, A)^∨`
+`i = 1`, `TateCohomology.dualityPairing₂` for `i ≥ 2`). For `A` also discrete and `ℤ`-free it
+defines profinite Tate–Nakayama duality, a topological isomorphism `Ĥⁱ(G, Hom(A, C)) ≅ Ĥ²⁻ⁱ(G, A)^∨`
 (`ClassFieldTheory.nakayamaTateProfinite`), through the finite layers. This file proves three
 facts about them:
 
