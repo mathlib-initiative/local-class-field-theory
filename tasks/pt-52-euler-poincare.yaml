@@ -220,3 +220,8 @@ notes: |
   fired. Lean lines <= 100. PDF blueprint (latexmk, temp copy): 51 pp, 0 undefined references.
   NOT MERGED. Local poitou-tate moved to cdb60d3 (pt-42 landed) after the review. The review asks
   for no merge and keeps the census at 19, so the branch still sits on d697e09.
+  GATE on d92916d (clean committed tree): LOCAL-CFT GATE PASS. Build green; census 19 <= 19;
+  dashboard fresh, census agrees (19); aggregator OK; axiom sweep: 1676 project decls, 20 use
+  sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node); anchoring OK;
+  naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2 pre-existing
+  ramificationIdx' deprecations). The tree stayed clean.
