@@ -3912,6 +3912,43 @@ the Tate sequence of the $X_i$: CFT\_clean proves the integral Tate sequence exa
 except the two terms $\hat H^0(X_3)$ and $H^1(X_1)$ of its seam $\hat H^0(X_3)\to H^1(X_1)$.
 \end{proof}
 
+\begin{theorem}[Shapiro's lemma for an open subgroup]
+\label{thm:shapiro-open}
+\lean{ContinuousCohomology.coindQuotRepr, ContinuousCohomology.coindQuot,
+  ContinuousCohomology.coindQuot_ρ_apply, ContinuousCohomology.coindQuotFunctor,
+  ContinuousCohomology.coindQuotFunctor_map_hom_apply,
+  ContinuousCohomology.coindQuotFunctor_map_shortExact, ContinuousCohomology.inv_smul_mk_one,
+  ContinuousCohomology.inv_smul_mk, ContinuousCohomology.coindQuotOfInvariant,
+  ContinuousCohomology.coindQuotOfInvariant_mk, ContinuousCohomology.coindQuotInvariantsEquiv,
+  ContinuousCohomology.coindQuotInvariantsEquiv_apply,
+  ContinuousCohomology.coindQuotInvariantsNatIso, ContinuousCohomology.isOpen_setOf_smul_eq,
+  ContinuousCohomology.isDiscrete_coindQuot, ContinuousCohomology.coindQuotContIndIso,
+  ContinuousCohomology.isZero_continuousCohomology_coindQuot_contInd,
+  CategoryTheory.ShortComplex.Exact.nonempty_iso_X₃, ContinuousCohomology.shapiroZeroIso,
+  ContinuousCohomology.shapiroZeroIso_naturality,
+  ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot}
+\leanok
+For a profinite group $G$, an open subgroup $H\le G$ and a discrete $G$-module $A$, let
+$\mathrm{Coind}_H^G A$ be the $G$-module of functions $f\colon G/H\to A$ with
+$(g\cdot f)(x)=g\cdot f(g^{-1}x)$ (it is discrete, and $A\mapsto\mathrm{Coind}_H^GA$ is exact).
+Then $H^i(G,\mathrm{Coind}_H^G A)\cong H^i(H,A)$ (continuous cohomology) for every $i\ge0$.
+\end{theorem}
+\begin{proof}
+\leanok
+In degree $0$, a $G$-invariant $f$ is determined by $f(H)\in A^H$, and every $a\in A^H$ is
+$f(H)$ for $f(gH)=g\cdot a$ (Frobenius reciprocity), naturally in $A$. For the higher degrees,
+dimension-shift along CFT\_clean's sequence $0\to A\to\mathrm{Ind}_G(A)\to A_1\to0$, with
+$\mathrm{Ind}_G(A)=C(G,A)$ the continuous coinduced module, for all discrete $A$ at once. Its
+restriction to $H$ has an $H$-acyclic middle term (CFT\_clean). Its image under
+$\mathrm{Coind}_H^G$ is short exact, with middle term
+$\mathrm{Coind}_H^G C(G,A)\cong C(G,\mathrm{Coind}_H^GA)$ (swap the two arguments of
+$G/H\to C(G,A)$; $G/H$ is finite), which is $G$-acyclic. In degree $1$ both
+$H^1(G,\mathrm{Coind}_H^GA)$ and $H^1(H,A)$ are therefore the cokernel of the map induced on $H^0$
+by $\mathrm{Ind}_G(A)\to A_1$, and the natural degree-$0$ isomorphism identifies the two
+cokernels; in degrees $i+1\ge2$ both connecting maps $H^i(-,A_1)\to H^{i+1}(-,A)$ are
+isomorphisms, and induction on $i$ concludes.
+\end{proof}
+
 \begin{theorem}[Euler--Poincar\'e characteristic, tame case]
 \label{thm:local-euler-poincare-tame}
 \lean{LocalField.tateEulerChar_eq_one}

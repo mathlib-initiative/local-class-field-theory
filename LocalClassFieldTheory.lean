@@ -49,6 +49,7 @@ public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.TateDuality.Perfectness
 public import LocalClassFieldTheory.TateDuality.CharP
+public import LocalClassFieldTheory.TateDuality.Shapiro
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
 
 /-!
@@ -95,8 +96,9 @@ The modules, in the order of the argument:
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero`, `TateDuality.Pairing` (the
   local Tate pairing), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect),
   `TateDuality.CharP` (the order hypothesis of local Tate duality is necessary: in characteristic
-  `p` the Cartier dual of a `p`-primary module vanishes) and `TateDuality.EulerPoincare` (the
-  local Euler–Poincaré characteristic).
+  `p` the Cartier dual of a `p`-primary module vanishes), `TateDuality.Shapiro` (Shapiro's lemma
+  for an open subgroup of a profinite group) and `TateDuality.EulerPoincare` (the local
+  Euler–Poincaré characteristic).
 
 ## Main definitions
 
