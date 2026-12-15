@@ -338,9 +338,11 @@ notes: |
 
   --- pt-42 revision 2, resumed session (2026-12-15; after 7d19107) ---
   The revision above was complete and committed when the session was resumed; final_result had not
-  been sent. This session changed no Lean, blueprint, dashboard, baseline or ledger file (this
-  note is its only edit) and re-verified the head independently:
-  - poitou-tate is still a1c7a82, an ancestor of HEAD (the branch fast-forwards it; no new merge).
+  been sent. Up to the merge in the next section, this session changed no Lean, blueprint,
+  dashboard, baseline or ledger file (9271d77 is notes only). It re-verified the head
+  independently:
+  - poitou-tate was still a1c7a82 at that check, an ancestor of HEAD. pt-51 landed minutes later
+    (d697e09); merged once, see the next section.
   - TechDebt.md re-derived with `git merge-file --diff3` (ours 574ed71, base bd8bad0, theirs
     a1c7a82): 7 conflicts. The 4 append hunks (§V.2/§V.3/§V.4 ends, §V.5) are exactly pt-47's lines
     then pt-42's; §V.5 reads pt-47's two entries, then pt-42's two. The 3 rewrite hunks: the
@@ -366,3 +368,73 @@ notes: |
   - Added lines against poitou-tate: at most 100 code points in every Lean file and content.tex.
   The gate result on 296d2d9 (LOCAL-CFT GATE PASS, /tmp/pt42r2/gate.log) applies to HEAD: only
   tasks/ differs, and the gate reads no task file.
+
+  --- pt-42 revision 2, resumed session: MERGE of d697e09 (pt-51 landed during this session) ---
+  After the checks above, poitou-tate moved a1c7a82 -> d697e09 (pt-51 merge revision 2 landed) and
+  the branch no longer fast-forwarded it. Merged once (3726d60), by the recipe the pt-51 merge
+  revision 2 review wrote for whoever lands second (TechDebt.md §V.2, merge-forecast watch).
+  Exactly the four forecast conflicts, no Lean file:
+  - .sorry-baseline and SUMMARY.md: our side taken, then `python3 dashboard/generate.py` and
+    `python3 scripts/sorry_census.py --set-baseline` on the merged tree: census 18 (Perfectness
+    15, EulerPoincare 3), 43 modules, baseline 19 -> 18, the forecast's "18 with pt-42 (15, 3)".
+    SUMMARY.md differs from each parent only in the census lines.
+  - content.tex, the chapter-intro sentence (one hunk). Kept the common lead "except those of
+    Definition module-norm and", then "Theorems aside-les-dual and tate-euler-char-mul (the
+    multiplicativity of the Euler–Poincaré characteristic), which are proved". "The inputs of the
+    latter" -> "The inputs of Theorem aside-les-dual" (with three items "the latter" would be
+    ambiguous). pt-42's rewritten second half kept, with thm:tate-euler-char-mul added to its
+    \leanok list. This matches the merged tree: the Stage 4/5 nodes with \leanok are exactly
+    module-norm, tate-euler-char, aside-les-dual, tate-seam-exact, tate-euler-char-mul and
+    circle-character-extension (pt-47's char-p node is the separate paragraph after it). The
+    diff-of-diffs residues (each side's delta against the merge's delta from the other parent)
+    are confined to this hunk in both directions.
+  - TechDebt.md, 8 hunks, by §V.3's line-set rules: both sides kept, poitou-tate's above ours,
+    rows folded, brackets counted.
+    - The 5 appends (§V.2 strict paragraph, §V.2, §V.3, §V.4 and §V.5 ends): pt-51's lines, then
+      ours.
+    - §V.2 term-level-seams summary: our rewritten lead (4 lines), then pt-51's three "adds none"
+      lines, then our pt-42 block (its "below" still points down).
+    - §V.1 seam row: word-merged with no overlap. pt-51's clauses sit at the head of the
+      newest-first "adds none" list, after our block, as pt-47's did at the last merge.
+    - §V.1 \uses row: base, then pt-51's clauses, then ours, at the shared anchor (landing order).
+    - §V.1 sorries row: ours with pt-51's sentences folded in. 18, Perfectness 15 ·
+      EulerPoincare 3; pt-51's closure clause joins the list of closures (our "and" becomes a
+      comma); "and 18 on pt-42 revision 2's merge of d697e09" follows our 19 sentence;
+      `thm:tate-euler-char-mul` **0** (closed by pt-51 at 16d4f74) in the by-node list.
+      DEVIATION (small): pt-51 deleted the "1 (pt-51)" entry, but this row's convention lists
+      closed nodes as **0** (def:aside-les-dual, def:module-norm). That entry and the "18 on …"
+      clause are in neither side's text; the folded row is new either way.
+    - No other ledger edit. §V.1's sync header is pt-51's, to be re-synced by the reviewer.
+    Audit on the committed blob (§V.3):
+    - (a) Of ours, 28 lines absent: 25 base §V.1 sync-header and track-paragraph lines that
+      pt-51's re-sync rewrote, and our 3 folded rows. Of theirs, 5: their 3 folded rows and the 2
+      base summary lines we had rewritten.
+    - (b) 3 lines in neither parent: the folded rows. Every other line's count = ours + theirs −
+      base. (c) 12 distinct boilerplate lines (53 with multiplicity).
+    - Each folded row's ( ) and [ ] are balanced and its backticks even.
+    - §V.5: 31 entries, 26 identical in both parents, our 2 and pt-51's 3 each identical to their
+      side's copy, none missing. Order: pt-50, pt-51 review, pt-47 ×2, pt-51 merge revisions ×2,
+      pt-42 ×2, i.e. pt-51's landed positions, then ours (the pt-47 precedent; the existing
+      pt-47/pt-42 order is already not strict ledger-commit order).
+    - Parts I–IV are byte-identical in both parents and the merge.
+  - Blob identity: EulerPoincare.lean and tasks/pt-51 are poitou-tate's blobs; the root and the
+    four pt-42 Lean files are ours. Only the root imports both sides' modules, so each module
+    elaborates in its reviewed context.
+  CHECKS on the merged head (plain `lean` or none; the gate's was the only lake):
+  - Blueprint PDF (latexmk on /tmp copies of HEAD's and d697e09's): 51 pp (50), 0 errors, 0
+    undefined references, identical warning sets.
+  - Repaired uses walk (the previous /tmp copy; toolchain lean, hand-built LEAN_PATH): 197 nodes,
+    192 with \lean{}, 687 names (none missing), 1532 project constants (1519 + pt-51's 13),
+    acyclic, 0 undefined labels. Default 8 pairs (1 real), deep 13 (3 real); the pair lists are
+    identical to the pre-merge run, i.e. the seed pairs.
+  - Lines added against d697e09: at most 100 code points (Lean and content.tex).
+  Gate on 3726d60 (nohup, 09:05–09:27; started with no lake or lean process running; another
+  worktree's sweep overlapped ours, but the two lake start-ups did not): LOCAL-CFT GATE PASS.
+  Build green (10759 jobs), census 18 <= 18, dashboard fresh and agreeing (18; SUMMARY.md
+  unchanged by the regeneration, tree clean after the gate), aggregator OK, AXIOM SWEEP PASS (1532
+  project decls, 18 use sorryAx), anchoring OK, naming OK, 20 own-module notices (18 `declaration
+  uses sorry`: Perfectness 15, EulerPoincare 3; plus the 2 pre-existing ramificationIdx'
+  deprecations; none from TateSequence, PontryaginDual or CharP). poitou-tate re-read after the
+  gate: still d697e09, an ancestor of HEAD.
+  FRONTIER: 21 -> 18 against d697e09 (the 3 def:aside-les-dual holes; baseline 18). TechDebt.md:
+  no edit beyond the merge resolution.
