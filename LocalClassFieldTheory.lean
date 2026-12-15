@@ -50,6 +50,7 @@ public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.Topology.Algebra.PontryaginDual
 public import LocalClassFieldTheory.TateDuality.TateSequence
 public import LocalClassFieldTheory.TateDuality.Perfectness
+public import LocalClassFieldTheory.TateDuality.CharP
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
 
 /-!
@@ -96,8 +97,10 @@ The modules, in the order of the argument:
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero`, `TateDuality.Pairing` (the
   local Tate pairing), `Topology.Algebra.PontryaginDual` (characters into the circle group
   extend), `TateDuality.TateSequence` (the Tate sequence of a profinite group at the seam, and its
-  characters), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect) and
-  `TateDuality.EulerPoincare` (the local Euler–Poincaré characteristic).
+  characters), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect),
+  `TateDuality.CharP` (the order hypothesis of local Tate duality is necessary: in characteristic
+  `p` the Cartier dual of a `p`-primary module vanishes) and `TateDuality.EulerPoincare` (the
+  local Euler–Poincaré characteristic).
 
 ## Main definitions
 
