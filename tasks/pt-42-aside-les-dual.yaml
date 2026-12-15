@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-42-aside-les-dual
 title: "Stage 4: A-side dualized Tate long exact sequence (apply tateProfinite(−,2−i) then Pontryagin dual)"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-40-perfectness-euler-scaffold
@@ -51,3 +51,83 @@ description: |
 notes: |
   Filed at Stage-4 launch, 2026-12-14. Covariant leg; pairs with pt-43 (Hom-side) into pt-44. Verified
   route: launch plan §1 "A-side (covariant)". Rep ℤ diamond risk on dualized carriers — see project note.
+
+  --- pt-42 worker session (2026-12-15) ---
+  DELIVERED. The three pt-40 sorries of node def:aside-les-dual are proved, axiom-clean (propext,
+  Classical.choice, Quot.sound): ContinuousCohomology.tateProfiniteLES_dual_exact_left, _middle,
+  _right (TateDuality/Perfectness.lean). Census 24 -> 21, baseline 21. Statements verbatim, with
+  one generalisation (DEVIATIONS (1)). Nothing in .lake/packages/cft touched.
+
+  New modules (imported by Perfectness and by the root aggregator; root docstring updated):
+  * LocalClassFieldTheory/Topology/Algebra/PontryaginDual.lean (Mathlib-only imports, movable to
+    Mathlib.Topology.Algebra.PontryaginDual): Circle.baer_additive (Circle is Baer-injective:
+    divisible), Circle.exists_monoidHom_comp_eq_of_injective, Circle.exists_monoidHom_comp_eq_of_ker_le,
+    PontryaginDual.exists_apply_eq_of_discreteTopology (discrete target: algebraic extension),
+    PontryaginDual.exists_apply_eq_of_compactSpace (compact source, profinite target, continuous
+    map: the corestriction is a quotient map, Circle has no small subgroups, extend through N/W).
+  * LocalClassFieldTheory/TateDuality/TateSequence.lean: ClassFieldTheory.aSideTopology_of_nonpos /
+    _of_pos, compactSpace_ / t2Space_ / totallyDisconnectedSpace_ / discreteTopology_aSideTopology,
+    continuous_aSideTopology_of_forall_exists_tateProfiniteπ (continuity read on finite layers);
+    ContinuousCohomology.continuous_tateProfiniteMap_aSideTopology (j <= 0),
+    continuous_tateProfiniteδNeg_aSideTopology (j <= -1), exists_pontryaginDual_tateProfinite_apply_eq
+    (a continuous character trivial on the kernel of a map of Tate groups factors through it;
+    continuity of the map needed only when the target degree is <= 0),
+    exists_tateProfiniteMap_eq_of_forall_mem_range (Kőnig lifting through the coefficient maps,
+    j <= 0), the seam exactness (not in CFT_clean integrally)
+    exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (at Ĥ⁰(G,X₃); needs only X₂ f.g.) and
+    exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (at H¹(G,X₁); needs only X₃ f.g.), and
+    the all-degree assemblies exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero (at Ĥʲ(G,X₃)) and
+    exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero (at Ĥʲ⁺¹(G,X₁)).
+  Route: pt-40's design point (A), as planned. At the seam (CFT_clean has no integral exactness
+  there): layerδ_eq_deflation_comp (δ_V = inflation ∘ δ_{U₀} ∘ deflation), injectivity of H¹
+  inflation (tateProfiniteδPSeam_target_mono), finite-group Tate exactness (TateCohomology.exact₃ /
+  exact₁ on layerShortExact), then Kőnig (exists_limMap_eq_of_compact_fibres, discrete finite
+  layers) at Ĥ⁰(G,X₃), and colimit representatives (Concrete.colimit_exists_rep /
+  colimit_exists_of_rep_eq) + tateProfiniteπ_zero_surjective at H¹(G,X₁). Ĥʲ(G,X₃), j >= 1:
+  tateProfiniteLES_exact₃_pos_general + tateProfiniteδPosDisc_eq_δPos. No continuity of δ at the
+  seam is needed (its target is discrete). CFT_clean's TateFunctorialityContinuity
+  (continuous_tateProfiniteMap_aSide) is not imported (its olean is not built in the shared package
+  directory); its proof route is redone once, generally, in
+  continuous_aSideTopology_of_forall_exists_tateProfiniteπ, which also gives δNeg's continuity.
+  For pt-44/pt-45: the three theorems are the nontrivial halves of exactness of the dual row at
+  every term (the other halves are g ∘ f = 0, δ ∘ g = 0, f ∘ δ = 0); the seam lemmas also serve the
+  effacement route of rem:pt-stage4-route (finite modules with a common trivialising subgroup).
+
+  DEVIATIONS / POINTS FOR REVIEW:
+  (1) tateProfiniteLES_dual_exact_left carries `omit [TotallyDisconnectedSpace G] in` (docstring
+      says so): its proof does not use total disconnectedness (the j <= -1 / j >= 1 exactness lemmas
+      it calls are `omit`ted upstream, the seam lemma needs none), and Lean's unusedSectionVars
+      linter flags the binder; omit is the project's documented fix (TechDebt Part I, lcft-u31).
+      This drops one instance-implicit hypothesis, a strict generalisation (compact G); the explicit
+      arguments are unchanged, so callers are unaffected. _middle and _right do use it
+      (tateProfiniteLES_exact₂_all, tateProfiniteLES_exact₃_pos_general).
+  (2) Task text item 3 ("δ-naturality") has no pt-42 scaffold: pt-40 placed the connecting-map
+      squares under thm:duality-naturality (pt-44's localTatePairing_connecting). Nothing to
+      discharge here. No naturality-in-the-SES lemma for tateProfiniteδ was added (CFT_clean has
+      none for the profinite δ; the ladder of a single resolution does not need one).
+  (3) The integral seam is exact at Ĥ⁰(G,X₃) with Ĥ⁰ the inverse limit (proved here). The
+      docstring of CFT_clean's tateProfiniteπPZero_seam_ker_le_range says "the integral seam
+      composite is not exact at the middle spot"; that is about the fixed-layer composite before
+      passing to the limit, not about the limit. No conflict, but misleading when reading CFT.
+  (4) Blueprint: def:aside-les-dual gets \leanok on statement and proof; proof text rewritten to
+      the formal route; proof \uses thm:tateTrivial-of-vanishing added (the repaired deep uses walk
+      flagged TateCohomology.tateCohomologyIsoGroupCohomology, anchored there; the only new pair).
+      The statement \uses (def:galois-group, def:brauer-group) is left as pt-40 wrote it.
+  (5) TechDebt.md not edited (reviewer-maintained); no strict debt, no new soft marker (the three
+      `change`s of a first draft were removed by restructuring, not by `show`), no linter disable,
+      no set_option, no erw.
+
+  CHECKS (this session): lake build green (10757 jobs; own-module warnings: the 21 "declaration
+  uses sorry" and the 2 pre-existing ramificationIdx' deprecations, nothing else); `#lint in
+  LocalClassFieldTheory` (14 linters): 0 errors in 697 declarations (it caught one unused
+  [Module.Finite ℤ S.X₃] on the seam lemma, removed); #print axioms on the three theorems and the
+  new helpers: propext, Classical.choice, Quot.sound; 49 docstring names resolve under `import
+  LocalClassFieldTheory`; blueprint_anchor OK; aggregator OK; naming lint OK; uses walk (scripts/
+  probe still broken at this pin, TechDebt §V.3; the §V.3 repair run from an in-worktree scratch
+  copy, since deleted): 194 nodes, 189 with \lean{}, 645 names, 1493 project constants, acyclic,
+  0 undefined labels, default walk 8 pairs (1 real) / deep 13 (3 real) = the seed pairs; PDF
+  blueprint (latexmk on an in-worktree copy, deleted): builds, 49 pp (48 before), warning set
+  identical to HEAD's; dashboard: census 21, strict 0, soft 8 in 4 files (unchanged).
+  Gate on e12c5e7 (nohup): LOCAL-CFT GATE PASS — build green, census 21 <= 21, dashboard fresh,
+  aggregator OK, AXIOM SWEEP PASS (1493 project decls, 21 use sorryAx), anchoring OK, naming OK,
+  23 own-module notices (21 sorry + 2 deprecations).
