@@ -22000,28 +22000,41 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
-*Synced 2026-12-15 by the reviewer at the pt-41-free-resolution revision 4 review, of `c2239b5`:
-the merge `d943437` of `poitou-tate` (`d697e09`, pt-51 landed) into the revision 3 review's ledger
-commit `51e6d3f`, made by that review's recipe, and the task notes `c2239b5`. `poitou-tate` =
-`origin/poitou-tate` = `d697e09` at the start of this review, after the head's gate and before this
-ledger commit. It is an ancestor of the head, so `origin/poitou-tate...HEAD` is `d697e09..c2239b5`
-and the merge back is a fast-forward. The head's tree is the revision 3 review's scratch merge (the
-`git merge-tree --write-tree` result `ce9d7d6`) in every file but the four that merge left
-conflicted: `git diff --stat ce9d7d6 d943437` lists exactly `TechDebt.md` (`51e6d3f`'s blob byte for
-byte), `content.tex` (the recipe's union), `SUMMARY.md` and `.sorry-baseline` (regenerated). So the
-figures the previous sync gave for the **merged** tree are now the head's own. The reviewer's gate
-run on `c2239b5` left the committed `SUMMARY.md` byte-identical: census 14
-(TateDuality.Perfectness 11, TateDuality.EulerPoincare 3), strict 0, soft 8 in 4 files, 41
-modules; baseline 14.
+*Synced 2026-12-15 by the reviewer at the pt-41-free-resolution revision 4 review, of `c2239b5` (the
+merge `d943437` of `poitou-tate` at `d697e09`, pt-51 landed, into the revision 3 review's ledger
+commit `51e6d3f`, made by that review's recipe, and the task notes `c2239b5`), on the head
+`9a5ba30`. `9a5ba30` is the ledger commit of this review's first session, which wrote an approving
+entry over the head's ledger and then exited before its verdict (`run.log`: "reviewer agent failed
+for worktree worktree_000012: exit_code=1"). This resumed session re-did the review and rewrites
+that entry (§V.5). pt-42 landed on `poitou-tate` at 11:59:57 (a fast-forward to `cdb60d3`, its
+revision 2 review's ledger commit on `4a16892`, after a staging batch merge whose gate started at
+about 11:37), after `9a5ba30`. `origin/poitou-tate` still reads `d697e09` (the fetch cannot reach
+GitHub), so `origin/poitou-tate...HEAD` is `d697e09..9a5ba30`. But the merge target is the local
+`poitou-tate`, `cdb60d3`, and it is not an ancestor of the head: `git merge-tree --write-tree` of
+the head against it (tree `93778cf`) reads four conflicted files (`TechDebt.md`, `content.tex`,
+`SUMMARY.md`, `.sorry-baseline`), and `Perfectness.lean` auto-merges. This review requests the merge
+(§V.5). This ledger is written over `cdb60d3`'s (pt-42's entries merged in by the reviewer, §V.5),
+so that the requested merge takes it whole. The rows below therefore give the **merged** tree,
+measured on the reviewer's scratch merge of the head into `cdb60d3`, with the head's own figures
+beside them. The scratch merge is `93778cf` with its conflicts resolved by the recipe, `SUMMARY.md`
+regenerated and the baseline re-ratcheted; `Perfectness` and the root were rebuilt with `lean`
+directly on pt-42's build, and the sweep ran through `lean --run`. The reviewer's gate run on
+`9a5ba30` (12:27–12:50) left the committed `SUMMARY.md` byte-identical: census 14
+(TateDuality.Perfectness 11, TateDuality.EulerPoincare 3), strict 0, soft 8 in 4 files, 41 modules;
+baseline 14. On the scratch merge the regenerated `SUMMARY.md` reads census 11 (Perfectness 8,
+EulerPoincare 3), strict 0, soft 8 in 4 files, 43 modules, and differs from `cdb60d3`'s only in the
+Perfectness rows and the total; baseline 11.
 
-Every row was re-checked against the head's `SUMMARY.md`. The term-level seam row and the `\uses`
-row are reviewer-measured (§V.5); neither is generated. The previous syncs are in their §V.5
-entries; the last, of `f0d0590` (pt-41 revision 3: census 15 on the head, 14 on its scratch merge
-`ce9d7d6` with `d697e09`), is superseded by this one.*
+Every row was re-checked against the head's `SUMMARY.md` and the scratch merge's. The term-level
+seam row and the `\uses` row are reviewer-measured (§V.5); neither is generated, and each folds in
+`cdb60d3`'s text for pt-42 ahead of this branch's. The previous syncs are in their §V.5 entries;
+the two this one supersedes are `9a5ba30`'s (of `c2239b5`, then read as a fast-forward onto
+`d697e09`: census 14) and `cdb60d3`'s (the pt-42 revision 2 review, of `4a16892`: census 18, 43
+modules; baseline 18).*
 
 | class | open | files | per-module breakdown | annotated |
 |---|---:|---:|---|---|
-| sorries (frontier) | 14 | 2 | TateDuality.Perfectness 11 · TateDuality.EulerPoincare 3 on the head `c2239b5`, the **merged tree** (the merge `d943437` of `d697e09` into `51e6d3f`: the previous review's scratch merge `ce9d7d6` with its four conflicted files resolved by the recipe; reviewer gate at `c2239b5`); `d697e09` reads 21 (Perfectness 18 · EulerPoincare 3), and pt-41's pre-merge head `f0d0590` 15 (Perfectness 11 · EulerPoincare 4): the **Stage 4/5 scaffold** of pt-40 (`58ee4ee`, the one baseline raise its task authorises, 0 → 24), less the 7 holes of `def:free-resolution-zfree`, **closed by pt-41** (`db58961`: field projections of CFT_clean's presentation, §V.2; 24 → 17; its revisions 1 to 4, `c187fdb`, `3dc0916` and the merges `6fc3a2d` and `d943437`, move no hole), the 2 holes of `def:module-norm`, **closed by pt-50** (`3c4a438`: `moduleNorm_mul` and `moduleNorm_eq_one`; 24 → 22), and the hole of `thm:tate-euler-char-mul`, **closed by pt-51** (`16d4f74`: `tateEulerChar_mul`; 24 → 23 on its branch, 22 → 21 at its merge of `bd8bad0`). The three close disjoint holes, so the merge closes all ten: 24 → 14. By node and owner task: `def:aside-les-dual` 3 (pt-42), `def:homside-les` 2 (pt-43), `thm:duality-naturality` 3 (pt-44), `thm:local-tate-duality` 1 (pt-45; degrees 0 and 1 not covered by the scaffolded ladder, §V.2; its `p = char K` part, pt-47's target, is false, refuted by the proved `thm:local-tate-duality-char-p`, so no hole is owed for it, §V.4), `def:local-tate-duality` 2 (pt-46), `thm:local-euler-poincare-tame` 1 and `thm:local-euler-poincare-wild` 1 (pt-52 and pt-53, whose task texts still need re-targeting, §V.2), `thm:local-euler-poincare` 1 (no owner yet, §V.2). `tateEulerChar_mul`'s elaborated type is `Expr`-equal to the scaffold's (reviewer probes at `5b8d0f9` and, in a copy of the module, at `6ed1f29`, §V.3), and the re-proved `Rep.natCard_X₂_eq_mul_of_shortExact`'s to pt-50's (reviewer probe at `6ed1f29`). Stages 0–3 stay closed (their last hole closed at pt-31, landed at `2cc1820`). pt-47 adds and closes none: its module `TateDuality.CharP` has no hole (census 24 → 24 on its first head `7a6fbda`, 22 → 22 on its merged head `a98fcf9`); nor does pt-51's merge of `a1c7a82` (21 → 21; reviewer gate at `9c65151`). pt-41's merge `d943437` realises the previous sync's merged figure, 14 (reviewer gate at `c2239b5`) | n/a (holes are anchored, gate check (4); not annotated) |
+| sorries (frontier) | 11 | 2 | TateDuality.Perfectness 8 · TateDuality.EulerPoincare 3 on the **merged tree** (the reviewer's scratch merge of the head into `cdb60d3`: tree `93778cf` resolved by the recipe); the head `9a5ba30` (`c2239b5`'s tree but for this ledger) reads 14 (Perfectness 11 · EulerPoincare 3, reviewer gate) and `cdb60d3` 18 (Perfectness 15 · EulerPoincare 3, the pt-42 revision 2 review's gate on `4a16892`): the **Stage 4/5 scaffold** of pt-40 (`58ee4ee`, the one baseline raise its task authorises, 0 → 24), less the 7 holes of `def:free-resolution-zfree`, **closed by pt-41** (`db58961`: field projections of CFT_clean's presentation, §V.2; 24 → 17; its revisions 1 to 4, `c187fdb`, `3dc0916` and the merges `e590df7`, `6fc3a2d` and `d943437`, move no hole), the 3 holes of `def:aside-les-dual`, **closed by pt-42** (`e12c5e7`, 24 → 21; `\leanok` on statement and proof; its two input nodes `thm:tate-seam-exact` and `thm:circle-character-extension`, new at pt-42 revision 1, hold no hole; `thm:tate-seam-exact` lists 13 declarations from revision 2 on, all proved), the 2 holes of `def:module-norm`, **closed by pt-50** (`3c4a438`: `moduleNorm_mul` and `moduleNorm_eq_one`; 24 → 22), and the hole of `thm:tate-euler-char-mul`, **closed by pt-51** (`16d4f74`: `tateEulerChar_mul`; 24 → 23 on its branch, 22 → 21 at its merge of `bd8bad0`). The four close disjoint holes, so the merge closes all thirteen: 24 → 11, as the pt-51 merge revision 2 review forecast. By node and owner task: `def:homside-les` 2 (pt-43), `thm:duality-naturality` 3 (pt-44), `thm:local-tate-duality` 1 (pt-45; degrees 0 and 1 not covered by the scaffolded ladder, §V.2; its `p = char K` part, pt-47's target, is false, refuted by the proved `thm:local-tate-duality-char-p`, so no hole is owed for it, §V.4), `def:local-tate-duality` 2 (pt-46), `thm:local-euler-poincare-tame` 1 and `thm:local-euler-poincare-wild` 1 (pt-52 and pt-53, whose task texts still need re-targeting, §V.2), `thm:local-euler-poincare` 1 (no owner yet, §V.2); `def:free-resolution-zfree`, `def:aside-les-dual`, `def:module-norm` and `thm:tate-euler-char-mul` **0**. `tateEulerChar_mul`'s elaborated type is `Expr`-equal to the scaffold's (reviewer probes at `5b8d0f9` and, in a copy of the module, at `6ed1f29`, §V.3), and the re-proved `Rep.natCard_X₂_eq_mul_of_shortExact`'s to pt-50's (reviewer probe at `6ed1f29`). Stages 0–3 stay closed (their last hole closed at pt-31, landed at `2cc1820`). pt-47 adds and closes none: its module `TateDuality.CharP` has no hole (census 24 → 24 on its first head `7a6fbda`, 22 → 22 on its merged head `a98fcf9`); nor does pt-51's merge of `a1c7a82` (21 → 21; reviewer gate at `9c65151`). Earlier merged figures: 19 at pt-42 revision 1's head `d34675f` and 18 on its revision 2's merge of `d697e09` (reviewer gates); 14 on pt-41's merge `d943437` of `d697e09` (reviewer gates at `c2239b5` and `9a5ba30`) | n/a (holes are anchored, gate check (4); not annotated) |
 | respectTransparency | 0 | 0 | — | — |
 | maxHeartbeats | 0 | 0 | — | — |
 | maxRecDepth | 0 | 0 | — | — |
@@ -22031,27 +22044,36 @@ entries; the last, of `f0d0590` (pt-41 revision 3: census 15 on the head, 14 on 
 | seam | 0 | 0 | — (`43e7519`: 1, `Cyclotomic.H2Cyclotomic`, retired by pt-11 revision 1) | — (its key deleted with it) |
 | **total (strict)** | **0** | **0** | — | |
 | change / convert *(soft)* | 8 | 4 | InvariantMap.Order 4 · Cyclotomic.H2Cyclotomic 2 · Foundations.Layers 1 · Unramified.Basic 1 (Cyclotomic.RootsOfUnityRep's last 2 retired by pt-21 revision 1) | all 8 sites under 6 keys (the 2 track sites under 1 key) |
-| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-41 revision 4 adds none: it edits no Lean (its merge `d943437` brings in pt-51's `EulerPoincare.lean`, `d697e09`'s blob, which imports neither `Perfectness` nor any module pt-41 changed), and the reviewer's re-run of the same driver on the head's build at `c2239b5` gave the same 55 rows (28 constants, 52 OK), every verdict and needs set identical to the run at `f0d0590`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; pt-41 revision 3 adds none: it edits no Lean of its own (its merge `6fc3a2d` brings in pt-47's `CharP.lean`, the root's import and two `Perfectness.lean` docstring lines, each `a1c7a82`'s blob), and the reviewer's re-run of the same driver on the head's build at `f0d0590` gave the same 55 rows (28 constants, 52 OK), every verdict and needs set identical to the run at `66b7f3a`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; the requested merge with `d697e09` brings in pt-51's `EulerPoincare.lean` (`d697e09`'s blob), which imports neither `Perfectness` nor any module the head changes, so neither side's rows can move on the merged tree; pt-51 merge revision 2 adds none, reviewer-confirmed at `9c65151`: the worker's driver, byte-identical to the pt-50 review's, re-run on the head's build (`lean` run directly, rows streamed to a file, its `moduleNorm` control in the same run): 38 names, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL, verdict for verdict and needs list for needs list the worker's merged-tree rows below and the previous review's at `6ed1f29`; the control FAILs wrapped on `[LocalField.moduleNorm]`; `tateEulerChar_mul` FAILs plain and wrapped on the same eight Mathlib/core constants, and the `(by omega)` auxiliary on the same 41 core constants, NOT-CAPTURED, none of lcft or CFT_clean. `EulerPoincare.lean` is the reviewed blob and its import closure reaches none of the files pt-47 changed, so the rows could not have moved; `TateDuality.CharP` is pt-47's landed code, outside this diff; pt-51's merge of `a1c7a82` adds none: it edits no Lean file, and the worker re-ran the previous merge's driver, byte-identical to the pt-50 review's, on the merged build (`lean` run directly, rows streamed to a file). For `TateDuality.EulerPoincare` it gives the 72 rows of the previous merge (34 plain, 38 wrapped; 65 OK and 7 FAIL), verdict for verdict and needs list for needs list, the control firing. A copy with the import widened to `LocalClassFieldTheory` (for the `moduleNorm` control) gives for `TateDuality.CharP` 14 rows: the five theorems plain and wrapped, the 2 private notation constants wrapped, and the control. These are the pt-47 reviews' verdicts and needs sets: `isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero`, `not_forall_nonempty_continuousAddEquiv_of_charP` and the 2 private constants OK; `eq_zero_of_pow_nsmul_eq_zero_unitsRep` FAIL on `[Function.Injective]`, `subsingleton_cartierDual_of_pow_nsmul_eq_zero` on `[Rep.ihom]` and `isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP` on the same 14 Mathlib/core constants, plain and wrapped, with no lcft or CFT constant; the control OK plain and FAIL wrapped on `[LocalField.moduleNorm]`; pt-51's merge revision adds none: reviewer re-run at `6ed1f29` of the worker's driver, byte-identical to the pt-50 review's (`lean` run directly, rows streamed to a file, the `dite_eq_right` control in the same run): 38 names, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL, verdict for verdict and needs list for needs list the worker's rows below; the control FAILs wrapped on `[LocalField.moduleNorm]` as it must; the `(by omega)` rows of `natCard_tateProfinite_eq_natCard_forgottenContCohomology._proof_1_1` record 41 core constants (`Lean.Omega.*`, `List.*`, `Int.*`/`Nat.*` and the arithmetic classes), none of lcft or CFT_clean; pt-51's merge of `bd8bad0` adds none: worker sweep of every constant of `TateDuality.EulerPoincare` on the merged tree with the pt-50 review's driver (CFT_clean's template cut at `end SeamCheck`, plain and `@id`-wrapped, `lean` run directly, its `dite_eq_right` control in the same run): 37 constants and the control, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL. The re-proved `Rep.natCard_X₂_eq_mul_of_shortExact` and `natCard_X₂_eq` row OK plain and wrapped, as do pt-50's other declarations, `isDiscrete_of_injective` and `natCard_tateProfinite_eq_natCard_forgottenContCohomology`. The FAILs: `tateEulerChar_mul`, plain and wrapped, on the same eight Mathlib/core constants as at `5b8d0f9` (`default-ok`, minimised, no lcft or CFT_clean constant); the realised equation lemmas `moduleNorm.eq_1` and `tateEulerChar.eq_1` (wrapped, on their own definitions, by design, §V.3) and the control (wrapped); and `natCard_tateProfinite_eq_natCard_forgottenContCohomology._proof_1_1`, the `(by omega)` side condition of `16d4f74`, a name the four-name `seamprobe` run at pt-51 did not reach: plain and wrapped NOT-CAPTURED on 41 core `Lean.Omega.*`/`List`/arithmetic constants, no lcft or CFT_clean constant even unminimised, the class of pt-40's `localTatePairing_connecting._proof_2`; pt-51 adds none: reviewer re-run of CFT_clean's seam oracle at `5b8d0f9` (`seamprobe.render` on the four declarations of `thm:tate-euler-char-mul`, plain `lean`, rows streamed): `natCard_X₂_eq`, `isDiscrete_of_injective` and `natCard_tateProfinite_eq_natCard_forgottenContCohomology` OK; `tateEulerChar_mul` FAIL on Mathlib and core constants only (`ConcreteCategory.hom`, `SetLike.coe`, `Function.Injective`, `Function.Surjective`, `List.foldr`, `List.prod`, `field_simp`'s `NF`/`NF.eval`), `default-ok`, `needs_ours` empty, first node `NOT-A-PI Function.Injective ⇑(Rep.Hom.hom S.f)` (the application `hf (…)`), 542 s and 54 checks to minimise: the worker's rows, identical; pt-41 revision 2 adds none: its one Lean edit is two lines of the definition's docstring, and the reviewer's re-run of the same driver on the head's build at `66b7f3a` gave the same 55 rows (the 21 constants, 20 plain and 21 `@id`-wrapped, and the 7 consumer and control probes, plain and wrapped), every verdict and needs set identical to the run at `36fa201`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; the merged `Perfectness.lean` differs from the head's by pt-47's two docstring lines only; pt-41 adds none, in its own code or, since its revision 1, in its `simp` API: reviewer sweep at `36fa201` of the 21 constants of `TateDuality.Perfectness` whose name contains `freeResolutionZFree` (12 theorems and instances, the definition, the realised `freeResolutionZFree.eq_1` and 7 `_proof_` auxiliaries), 20 plain and 21 `@id`-wrapped rows, all OK but the by-design control row `.eq_1` (wrapped FAIL `[LocalField.freeResolutionZFree]`); `freeResolutionZFree_X₃`, now proved through the equation lemma, is no `rfl`-theorem and rows OK both ways, and its `rw`, `simp only`, bare-`simp` and `Nat.card`-`simp` consumers and a `Module.Finite ℤ X₃` synthesis row OK plain and wrapped, with two controls in the same run (the round-1 `rfl` twin of the lemma and a bare `hA` in an `IsDiscrete X₃` slot, each wrapped FAIL `[LocalField.freeResolutionZFree]` only); at `16abf28` the sweep read 22 constants, the then-`rfl` lemma's wrapped row a resident crossing and its `simp` consumers FAILing plain and wrapped, sent back and **retired at revision 1** (`c187fdb`), §V.2; pt-47 revision 1 adds none: it edits no Lean file, and the reviewer's re-run of the same driver on the head's build at `a98fcf9` gave the same 16 rows (the 7 constants plain and `@id`-wrapped, plus the `moduleNorm` control, which fired), every verdict, needs set and class identical to the run at `7a6fbda`, heartbeats aside; pt-47 adds none: reviewer sweep at `7a6fbda` of every constant of `TateDuality.CharP`, auxiliaries included (7 constants: the five theorems and the 2 private constants of the module's `G_K` notation; 14 rows, plain and `@id`-wrapped). The 2 private constants and 2 of the theorems (`isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero`, `not_forall_nonempty_continuousAddEquiv_of_charP`) row OK both ways. 3 theorems FAIL both ways on Mathlib/core constants only: `eq_zero_of_pow_nsmul_eq_zero_unitsRep` on `[Function.Injective]`; `subsingleton_cartierDual_of_pow_nsmul_eq_zero` on `[Rep.ihom]`, the carrier ascription `CartierDual.lean` also uses; `isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP` on 14 constants of `PontryaginDual`/`Circle`/`AddChar`. No lcft or CFT constant, and the worker's rows reproduce. Control in the same run: the bare `dite_eq_left h` for `moduleNorm K A = 0`, OK plain, FAIL wrapped on `[LocalField.moduleNorm]`; pt-50 adds none: reviewer sweep at `7a259dc` of every constant of `TateDuality.EulerPoincare`, auxiliaries included (24 constants: 20 plain rows for the `Prop`s, 24 `@id`-wrapped rows), all OK but the realised equation lemma `moduleNorm.eq_1` (wrapped FAIL `[LocalField.moduleNorm]`, by design; it is where `rw [moduleNorm]` puts the unfolding), with a scratch control in the same run (the bare `dite_eq_right h` the worker replaced: OK plain, wrapped FAIL `[LocalField.moduleNorm]`); the worker's rows reproduced, and its two failing first drafts too (§V.3); pt-40 adds none: reviewer sweep at `1044d47` of every constant of its two new modules, auxiliaries included (36 + 17 constants: 23 plain rows for the sorried `Prop`s, 53 `@id`-wrapped rows, the four `def`s included), all OK but `localTatePairing_connecting._proof_2`, the statement's `(by omega)` side condition, whose rows FAIL on core `Lean.Omega.*` constants only, no lcft or CFT constant; pt-24's first-submission 2, `artinSchreier_shortExact` and `IntermediateType.continuous_absGalMulEquiv` (§V.2), retired at its revision 1 (`4e01364`) by the measured cures: worker sweep, re-run on the merge `d0b660d` with identical rows, and reviewer re-sweep at `34287f2` of every constant of the four new modules, pt-24's 14 declarations in `CohomologicalDimension` and the three `RootsOfUnityRep` names `94acec4` touches: 208 + 3 constants, 374 + 6 rows, no plain row with an lcft constant, the 77 wrapped ones all resident; pt-31's first-submission 1, `layerCohH2UnitsIso_wholeGroupLayerIso_inv` on main's `quotientUnitsHom`/`layerCoeffUnitsHom` (§V.2), retired at its revision 1 (`97516c6`) by the measured cure: reviewer re-sweep at `30f9476` of the module's 35 constants, 65 rows, no user declaration with a load-bearing lcft or CFT constant, the bridge row Mathlib-only with `blockOurs` OK, re-run unchanged on the landed merge at `2cc1820` with every verdict, leave-one-out line and heartbeat count identical; pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant, and at revision 3 (`19af7d3`, reviewer re-sweep) the module's 29 constants plus the 4 declarations it moved out or rewrote row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); pt-22's and pt-30's rows are unchanged on this merge (worker sweep: pt-22's 33 constants, 62 rows, 30 FAIL, none with an lcft or CFT constant; `TateDuality.DegreeZero`'s 23 constants, 43 rows, all OK, `.eq_1` excluded); 4 resident crossings in definitions' own API lemmas or limit data, plus pt-24's 12 `rfl` API lemmas, the synonym's conversion map and its instances, §V.2) | n/a |
-| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`), and at `19af7d3` (reviewer re-run, `lean` run directly: 173 nodes, 167 with `\lean{}`, 561 names, 1190 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed); pt-24's ten new and two updated nodes owe none (reviewer walk at `3afa8c8`). Same 3 on pt-24's merge with `9dd81c0` (worker walk, repaired copy run with `lean` directly: 183 nodes, 177 with `\lean{}`, 615 names, 1404 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed), and at `34287f2` (reviewer re-run, same copy: 183 nodes, 177 with `\lean{}`, 616 names, 1405 project constants, acyclic, 0 undefined labels, every `\lean{}` name a constant listed once; default 8 (1 real), deep 13 (3 real), all seed; pair list identical to the worker's at `94acec4`). Same 3 on pt-31's head at `8651ccd` and `97516c6` (pt-31 worker's runs of the repaired walk: 173 nodes, 167 with `\lean{}`, 563 names, 1195 and 1199 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), all seed, none from `def:local-tate-pairing`), and on the merge of `30f9476` into `77d3ca3` (reviewer, the same copy pointed at the scratch merge's build: 183 nodes, 177 with `\lean{}`, 618 names, 1410 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:local-tate-pairing`). That scratch merge is byte-identical to the landed merge `6a0177c` (head `2cc1820`) in every tracked file but the ledger and `tasks/`, so the walk's inputs are the head's: the same 3 there (pt-31 revision 2 review); same 3 at pt-40's head `1044d47` (reviewer, the repaired walk run with `lean` directly: 194 nodes, 189 with `\lean{}`, 645 names, 1463 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from pt-40's 12 new anchored nodes; the worker's figures); same 3 at pt-50's head `7a259dc` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 651 names, 1470 project constants, acyclic, 0 undefined labels, every `\lean{}` name a constant; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:module-norm`, whose nine declarations hit only same-node constants and `[direct]` ones of `def:normalized-valuation`, already a statement edge; the worker's figures); same 3 at pt-47's head `7a6fbda` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 195 nodes, 190 with `\lean{}`, 650 names, 1470 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from the new node `thm:local-tate-duality-char-p`, whose five declarations hit only same-node constants and `[direct]` ones of `def:roots-of-unity-rep`, `def:units-rep`, `def:cartier-dual`, `thm:tate-profinite-devissage-pgroup`, `thm:tate-profinite-zero-invariants` and `thm:cd-p-char-p`; the worker's figures) and on its scratch merge with `bd8bad0` (the copy pointed at the scratch build: 195 nodes, 190 with `\lean{}`, 656 names, 1477 project constants, acyclic, 0 undefined labels; default 8 (1 real), deep 13 (3 real), the same seed pairs); same 3 at pt-47 revision 1's head `a98fcf9`, the landing tree (reviewer, the same repaired copy, `lean` run directly: 195 nodes, 190 with `\lean{}`, 656 names, 1477 project constants, acyclic, 0 undefined labels; default 8 (1 real), deep 13 (3 real), the same seed pairs, none from `thm:local-tate-duality-char-p`; the worker's figures but for its copy's constant count, 1481, the known +4 offset of its enumeration, §V.5); same 3 at pt-51's head `5b8d0f9` (reviewer, the same repaired copy run with `lean` directly: 194 nodes, 189 with `\lean{}`, 648 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on the four declarations of `thm:tate-euler-char-mul`: every edge direct or same-node, so its re-pointed proof `\uses` is exact; the worker's figures); same 3 on pt-51's merge of `bd8bad0` (pt-51 worker, the same repaired copy run with `lean` directly on the merged tree: 194 nodes, 189 with `\lean{}`, 654 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:module-norm` or `thm:tate-euler-char-mul`; `--decl`: the re-proved `Rep.natCard_X₂_eq_mul_of_shortExact` hits `natCard_X₂_eq` same-node, and `tateEulerChar_mul` hits it `[direct]` through the new proof edge to `def:module-norm`, its other edges as at `5b8d0f9`); same 3 at the merge revision's head `6ed1f29` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 654 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on `Rep.natCard_X₂_eq_mul_of_shortExact`, `natCard_X₂_eq`, `isDiscrete_of_injective`, `natCard_tateProfinite_eq_natCard_forgottenContCohomology` and `tateEulerChar_mul`: the worker's edges, every one direct or same-node, so the proof `\uses` of `thm:tate-euler-char-mul`, `def:module-norm` included, is exact; the worker's figures. The merged row had lost two closing parentheses, 36 against 35 with both parents balanced; restored at this sync, §V.3); same 3 on pt-51's merge of `a1c7a82` (pt-51 worker, the same repaired copy run with `lean` directly on the merged tree: 195 nodes, 190 with `\lean{}`, 659 names, 1490 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair lists of the previous merge's run, only the edge counts grown by pt-47's node; `--decl` on pt-51's four declarations, the `Rep` count and pt-47's five theorems: every edge direct or same-node, as on each side); same 3 at the merge revision 2's head `9c65151` (reviewer, the repaired copy pointed at this worktree with the toolchain's `lean` and a hand-built `LEAN_PATH`: 195 nodes, 190 with `\lean{}`, 659 names, 1490 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on pt-51's four declarations and the `Rep` count: every edge direct or same-node, and the edges of `tateEulerChar_mul` and its helpers hit exactly the seven nodes of `thm:tate-euler-char-mul`'s statement and proof `\uses`; the worker's figures); same 3 at pt-41's head `16abf28` (reviewer, the same repair pointed at this worktree, `lean` with a hand-built `LEAN_PATH`: 194 nodes, 189 with `\lean{}`, 651 names, 1470 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs, none from `def:free-resolution-zfree` and its 6 new `\lean{}` names; the worker's figures); same 3 at pt-41 revision 1's head `36fa201` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 650 names (the deleted instance's entry gone), 1469 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs, none from `def:free-resolution-zfree`; the worker's figures), and on the reviewer's scratch merge of `36fa201` into `bd8bad0` (the same copy pointed at the scratch tree's build: 194 nodes, 189 with `\lean{}`, 656 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 2's head `66b7f3a` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 656 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to that of the previous review's scratch merge into `bd8bad0`; the worker's figures), and on the reviewer's scratch merge of `66b7f3a` into `a1c7a82` (the same copy pointed at the scratch tree's build: 195 nodes, 190 with `\lean{}`, 661 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 3's head `f0d0590`, the merged tree (reviewer, the same repaired copy pointed at this worktree with a hand-built `LEAN_PATH`, `lean` run directly: 195 nodes, 190 with `\lean{}`, 661 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to the previous review's walk of its scratch merge; the worker's figures); on the reviewer's scratch merge of `f0d0590` into `d697e09` (the same repaired copy pointed at the scratch tree's build, `lean` run directly: 195 nodes, 190 with `\lean{}`, 664 names, 1496 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 4's head `c2239b5`, the merge `d943437` (reviewer, the same repaired copy pointed at this worktree with a hand-built `LEAN_PATH`, `lean` run directly: 195 nodes, 190 with `\lean{}`, 664 names, 1496 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to the previous review's walk of its scratch merge `ce9d7d6`; the worker's figures) | n/a |
+| term-level seams on our defs *(unscanned; measured)* | 0 | 0 | — (pt-42's first-submission 2, load-bearing crossings of CFT_clean's `ContinuousCohomology.tateProfiniteδSeam` in `TateDuality.TateSequence` (`exact hx` in `hU₀` of `exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero`, `hseam := rfl` in `exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`), **retired at its revision 1** (`5aaddf5`) by the measured cures: reviewer re-sweep at `d34675f` of the module's 23 constants (46 rows) with the two first-submission proofs re-declared as renamed controls in the same run; the cured lemmas row `blockours=OK`, `oursWithheld=PASS`, plain and wrapped, `tateProfiniteδSeam` gone from their trace; the controls row `blockours=FAIL` at `ARG hx` and `LET rfl`, the first review's rows; the other 24 user rows OK, `exists_pontryaginDual_tateProfinite_apply_eq` Mathlib-only (`blockours=OK`), the 16 internal FAIL rows with no lcft or CFT constant; `PontryaginDual` (5 constants, 10 rows, all FAIL on Mathlib/core only, `blockours=OK`) and `Perfectness` (38, 70 rows, every user row OK, the three proofs included; 6 internal `omega` FAIL rows) re-swept with the first review's verdicts, §V.2). The row counts a user row with a load-bearing lcft **or CFT_clean** constant, the sweep standard since pt-31 revision 1 (its driver's `oursModule` is `CFT` or `LocalClassFieldTheory`). pt-42 adds no other: reviewer sweeps at `9680047` of every constant of `TateSequence` (23 constants, 46 rows), `PontryaginDual` (5, 10 rows, all FAIL on Mathlib/core only, `lcft=[] cft=[]`, captured, default-ok) and `Perfectness` (38, 70 rows; every user row OK plain and wrapped, the three proofs included; its 6 FAIL rows are `omega` auxiliaries on `Lean.Omega.*`). Nor does pt-42 revision 2 (`296d2d9`): reviewer re-run at `4a16892` of the worker's driver (`/tmp/pt42r2/scratch/SweepTS.lean`, the pt-31 revision 1 template, `blockOurs` at 400000), in a copy with a control appended (`/tmp/pt42r3-review/scratch/SweepTS.lean`; `lean` run directly, rows streamed to a file): `TateSequence`'s 35 constants and the control, 72 rows. The eight new declarations (`tateProfiniteMap_comp_tateProfiniteδSeam`, `tateProfiniteδSeam_comp_tateProfiniteMap`, `tateProfiniteLES_exact₃_seam`, `tateProfiniteLES_exact₁_seam`, `tateProfiniteMap_comp_tateProfiniteδ`, `tateProfiniteδ_comp_tateProfiniteMap`, `tateProfiniteLES_exact₃_all`, `tateProfiniteLES_exact₁_all`) row OK at `.implicit`, plain and wrapped. The three pre-existing user FAIL rows keep their recorded verdicts (the two seam inclusions `DEFAULT-FAIL`, not captured, `oursWithheld=PASS`, `blockours=OK`; `exists_pontryaginDual_tateProfinite_apply_eq` captured, default-ok, `cft=[ContinuousCohomology.tateProfinite]`, `oursWithheld=PASS`, `blockours=OK`), and the 24 internal FAIL rows are `_proof_1_1`/`_proof_1_2` auxiliaries with no lcft or CFT constant. The control, `seamControl` (`tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ = <its body>` by `rfl`), rows OK plain and FAIL wrapped, `oursWithheld=FAIL`, `blockours=FAIL` at `ARG`, leave-one-out `tateProfiniteδSeam` load-bearing: the oracle sees a crossing of that definition in the same run. Verdict for verdict the worker's rows on the gate's build (`/tmp/pt42r2/ts_rows_gate.tsv`, 70 rows). (pt-41 revision 4 adds none: it edits no Lean (its merge `d943437` brings in pt-51's `EulerPoincare.lean`, `d697e09`'s blob, which imports neither `Perfectness` nor any module pt-41 changed), and the reviewer's re-run of the same driver on the head's build at `c2239b5` gave the same 55 rows (28 constants, 52 OK), every verdict and needs set identical to the run at `f0d0590`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; pt-41 revision 3 adds none: it edits no Lean of its own (its merge `6fc3a2d` brings in pt-47's `CharP.lean`, the root's import and two `Perfectness.lean` docstring lines, each `a1c7a82`'s blob), and the reviewer's re-run of the same driver on the head's build at `f0d0590` gave the same 55 rows (28 constants, 52 OK), every verdict and needs set identical to the run at `66b7f3a`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; the requested merge with `d697e09` brings in pt-51's `EulerPoincare.lean` (`d697e09`'s blob), which imports neither `Perfectness` nor any module the head changes, so neither side's rows can move on the merged tree; pt-51 merge revision 2 adds none, reviewer-confirmed at `9c65151`: the worker's driver, byte-identical to the pt-50 review's, re-run on the head's build (`lean` run directly, rows streamed to a file, its `moduleNorm` control in the same run): 38 names, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL, verdict for verdict and needs list for needs list the worker's merged-tree rows below and the previous review's at `6ed1f29`; the control FAILs wrapped on `[LocalField.moduleNorm]`; `tateEulerChar_mul` FAILs plain and wrapped on the same eight Mathlib/core constants, and the `(by omega)` auxiliary on the same 41 core constants, NOT-CAPTURED, none of lcft or CFT_clean. `EulerPoincare.lean` is the reviewed blob and its import closure reaches none of the files pt-47 changed, so the rows could not have moved; `TateDuality.CharP` is pt-47's landed code, outside this diff; pt-51's merge of `a1c7a82` adds none: it edits no Lean file, and the worker re-ran the previous merge's driver, byte-identical to the pt-50 review's, on the merged build (`lean` run directly, rows streamed to a file). For `TateDuality.EulerPoincare` it gives the 72 rows of the previous merge (34 plain, 38 wrapped; 65 OK and 7 FAIL), verdict for verdict and needs list for needs list, the control firing. A copy with the import widened to `LocalClassFieldTheory` (for the `moduleNorm` control) gives for `TateDuality.CharP` 14 rows: the five theorems plain and wrapped, the 2 private notation constants wrapped, and the control. These are the pt-47 reviews' verdicts and needs sets: `isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero`, `not_forall_nonempty_continuousAddEquiv_of_charP` and the 2 private constants OK; `eq_zero_of_pow_nsmul_eq_zero_unitsRep` FAIL on `[Function.Injective]`, `subsingleton_cartierDual_of_pow_nsmul_eq_zero` on `[Rep.ihom]` and `isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP` on the same 14 Mathlib/core constants, plain and wrapped, with no lcft or CFT constant; the control OK plain and FAIL wrapped on `[LocalField.moduleNorm]`; pt-51's merge revision adds none: reviewer re-run at `6ed1f29` of the worker's driver, byte-identical to the pt-50 review's (`lean` run directly, rows streamed to a file, the `dite_eq_right` control in the same run): 38 names, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL, verdict for verdict and needs list for needs list the worker's rows below; the control FAILs wrapped on `[LocalField.moduleNorm]` as it must; the `(by omega)` rows of `natCard_tateProfinite_eq_natCard_forgottenContCohomology._proof_1_1` record 41 core constants (`Lean.Omega.*`, `List.*`, `Int.*`/`Nat.*` and the arithmetic classes), none of lcft or CFT_clean; pt-51's merge of `bd8bad0` adds none: worker sweep of every constant of `TateDuality.EulerPoincare` on the merged tree with the pt-50 review's driver (CFT_clean's template cut at `end SeamCheck`, plain and `@id`-wrapped, `lean` run directly, its `dite_eq_right` control in the same run): 37 constants and the control, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL. The re-proved `Rep.natCard_X₂_eq_mul_of_shortExact` and `natCard_X₂_eq` row OK plain and wrapped, as do pt-50's other declarations, `isDiscrete_of_injective` and `natCard_tateProfinite_eq_natCard_forgottenContCohomology`. The FAILs: `tateEulerChar_mul`, plain and wrapped, on the same eight Mathlib/core constants as at `5b8d0f9` (`default-ok`, minimised, no lcft or CFT_clean constant); the realised equation lemmas `moduleNorm.eq_1` and `tateEulerChar.eq_1` (wrapped, on their own definitions, by design, §V.3) and the control (wrapped); and `natCard_tateProfinite_eq_natCard_forgottenContCohomology._proof_1_1`, the `(by omega)` side condition of `16d4f74`, a name the four-name `seamprobe` run at pt-51 did not reach: plain and wrapped NOT-CAPTURED on 41 core `Lean.Omega.*`/`List`/arithmetic constants, no lcft or CFT_clean constant even unminimised, the class of pt-40's `localTatePairing_connecting._proof_2`; pt-51 adds none: reviewer re-run of CFT_clean's seam oracle at `5b8d0f9` (`seamprobe.render` on the four declarations of `thm:tate-euler-char-mul`, plain `lean`, rows streamed): `natCard_X₂_eq`, `isDiscrete_of_injective` and `natCard_tateProfinite_eq_natCard_forgottenContCohomology` OK; `tateEulerChar_mul` FAIL on Mathlib and core constants only (`ConcreteCategory.hom`, `SetLike.coe`, `Function.Injective`, `Function.Surjective`, `List.foldr`, `List.prod`, `field_simp`'s `NF`/`NF.eval`), `default-ok`, `needs_ours` empty, first node `NOT-A-PI Function.Injective ⇑(Rep.Hom.hom S.f)` (the application `hf (…)`), 542 s and 54 checks to minimise: the worker's rows, identical; pt-41 revision 2 adds none: its one Lean edit is two lines of the definition's docstring, and the reviewer's re-run of the same driver on the head's build at `66b7f3a` gave the same 55 rows (the 21 constants, 20 plain and 21 `@id`-wrapped, and the 7 consumer and control probes, plain and wrapped), every verdict and needs set identical to the run at `36fa201`, timings aside, the three controls (`.eq_1`, the `rfl` twin and the bare `hA`) wrapped FAIL `[LocalField.freeResolutionZFree]` only; the merged `Perfectness.lean` differs from the head's by pt-47's two docstring lines only; pt-41 adds none, in its own code or, since its revision 1, in its `simp` API: reviewer sweep at `36fa201` of the 21 constants of `TateDuality.Perfectness` whose name contains `freeResolutionZFree` (12 theorems and instances, the definition, the realised `freeResolutionZFree.eq_1` and 7 `_proof_` auxiliaries), 20 plain and 21 `@id`-wrapped rows, all OK but the by-design control row `.eq_1` (wrapped FAIL `[LocalField.freeResolutionZFree]`); `freeResolutionZFree_X₃`, now proved through the equation lemma, is no `rfl`-theorem and rows OK both ways, and its `rw`, `simp only`, bare-`simp` and `Nat.card`-`simp` consumers and a `Module.Finite ℤ X₃` synthesis row OK plain and wrapped, with two controls in the same run (the round-1 `rfl` twin of the lemma and a bare `hA` in an `IsDiscrete X₃` slot, each wrapped FAIL `[LocalField.freeResolutionZFree]` only); at `16abf28` the sweep read 22 constants, the then-`rfl` lemma's wrapped row a resident crossing and its `simp` consumers FAILing plain and wrapped, sent back and **retired at revision 1** (`c187fdb`), §V.2; pt-47 revision 1 adds none: it edits no Lean file, and the reviewer's re-run of the same driver on the head's build at `a98fcf9` gave the same 16 rows (the 7 constants plain and `@id`-wrapped, plus the `moduleNorm` control, which fired), every verdict, needs set and class identical to the run at `7a6fbda`, heartbeats aside; pt-47 adds none: reviewer sweep at `7a6fbda` of every constant of `TateDuality.CharP`, auxiliaries included (7 constants: the five theorems and the 2 private constants of the module's `G_K` notation; 14 rows, plain and `@id`-wrapped). The 2 private constants and 2 of the theorems (`isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero`, `not_forall_nonempty_continuousAddEquiv_of_charP`) row OK both ways. 3 theorems FAIL both ways on Mathlib/core constants only: `eq_zero_of_pow_nsmul_eq_zero_unitsRep` on `[Function.Injective]`; `subsingleton_cartierDual_of_pow_nsmul_eq_zero` on `[Rep.ihom]`, the carrier ascription `CartierDual.lean` also uses; `isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP` on 14 constants of `PontryaginDual`/`Circle`/`AddChar`. No lcft or CFT constant, and the worker's rows reproduce. Control in the same run: the bare `dite_eq_left h` for `moduleNorm K A = 0`, OK plain, FAIL wrapped on `[LocalField.moduleNorm]`; pt-50 adds none: reviewer sweep at `7a259dc` of every constant of `TateDuality.EulerPoincare`, auxiliaries included (24 constants: 20 plain rows for the `Prop`s, 24 `@id`-wrapped rows), all OK but the realised equation lemma `moduleNorm.eq_1` (wrapped FAIL `[LocalField.moduleNorm]`, by design; it is where `rw [moduleNorm]` puts the unfolding), with a scratch control in the same run (the bare `dite_eq_right h` the worker replaced: OK plain, wrapped FAIL `[LocalField.moduleNorm]`); the worker's rows reproduced, and its two failing first drafts too (§V.3); pt-40 adds none: reviewer sweep at `1044d47` of every constant of its two new modules, auxiliaries included (36 + 17 constants: 23 plain rows for the sorried `Prop`s, 53 `@id`-wrapped rows, the four `def`s included), all OK but `localTatePairing_connecting._proof_2`, the statement's `(by omega)` side condition, whose rows FAIL on core `Lean.Omega.*` constants only, no lcft or CFT constant; pt-24's first-submission 2, `artinSchreier_shortExact` and `IntermediateType.continuous_absGalMulEquiv` (§V.2), retired at its revision 1 (`4e01364`) by the measured cures: worker sweep, re-run on the merge `d0b660d` with identical rows, and reviewer re-sweep at `34287f2` of every constant of the four new modules, pt-24's 14 declarations in `CohomologicalDimension` and the three `RootsOfUnityRep` names `94acec4` touches: 208 + 3 constants, 374 + 6 rows, no plain row with an lcft constant, the 77 wrapped ones all resident; pt-31's first-submission 1, `layerCohH2UnitsIso_wholeGroupLayerIso_inv` on main's `quotientUnitsHom`/`layerCoeffUnitsHom` (§V.2), retired at its revision 1 (`97516c6`) by the measured cure: reviewer re-sweep at `30f9476` of the module's 35 constants, 65 rows, no user declaration with a load-bearing lcft or CFT constant, the bridge row Mathlib-only with `blockOurs` OK, re-run unchanged on the landed merge at `2cc1820` with every verdict, leave-one-out line and heartbeat count identical; pt-11's first-submission 2 and pt-01's first-submission 1 retired at their revisions 1; pt-23 adds none, and its own first version's 1 was retired before submission; pt-21 adds none, its Cartier proof crossing Mathlib/core constants only; pt-22 adds none: at revision 1 (`6cdecef`) its 12 declarations row 11 OK and 1 FAIL on core's `Function.Injective` only, plain and `@id`-wrapped, and at revision 2 (`309fa08`) the module's 33 constants row 62 times with no lcft or CFT constant, and at revision 3 (`19af7d3`, reviewer re-sweep) the module's 29 constants plus the 4 declarations it moved out or rewrote row 62 times with no lcft or CFT constant; pt-30 adds none, in all three rounds (re-measured at `c51c691`); pt-22's and pt-30's rows are unchanged on this merge (worker sweep: pt-22's 33 constants, 62 rows, 30 FAIL, none with an lcft or CFT constant; `TateDuality.DegreeZero`'s 23 constants, 43 rows, all OK, `.eq_1` excluded); 4 resident crossings in definitions' own API lemmas or limit data, plus pt-24's 12 `rfl` API lemmas, the synonym's conversion map and its instances, §V.2) | n/a |
+| blueprint `\uses` gaps *(unscanned; measured with the repaired walk, §V.3)* | 3 | — | the deep walk's 3 real pairs, all seed; one of them (`thm:h1-units-layer-vanish → thm:layer-h1-zero`) is also the default walk's only real pair. pt-01's `thm:tate-profinite-zero-invariants → def:brauer-group` (owner pt-30) was **closed at pt-30 revision 1** (`eb9cbb7`). Same 3 on the merged tree, and at `c51c691` after pt-30 revision 2 replaced the node's proof edges (reviewer re-run, §V.2). Same 3 on pt-22 revision 3's merge with `b196407` (the worker's run of the repaired walk on the merged tree: 1190 project constants, 561 `\lean{}` names, none missing; none of the pairs on pt-22's nodes or on the two nodes the revision edits, `def:roots-of-unity-rep` and `thm:tate-profinite-devissage`), and at `19af7d3` (reviewer re-run, `lean` run directly: 173 nodes, 167 with `\lean{}`, 561 names, 1190 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed); pt-24's ten new and two updated nodes owe none (reviewer walk at `3afa8c8`). Same 3 on pt-24's merge with `9dd81c0` (worker walk, repaired copy run with `lean` directly: 183 nodes, 177 with `\lean{}`, 615 names, 1404 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep walk 13 (3 real), all seed), and at `34287f2` (reviewer re-run, same copy: 183 nodes, 177 with `\lean{}`, 616 names, 1405 project constants, acyclic, 0 undefined labels, every `\lean{}` name a constant listed once; default 8 (1 real), deep 13 (3 real), all seed; pair list identical to the worker's at `94acec4`). Same 3 on pt-31's head at `8651ccd` and `97516c6` (pt-31 worker's runs of the repaired walk: 173 nodes, 167 with `\lean{}`, 563 names, 1195 and 1199 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), all seed, none from `def:local-tate-pairing`), and on the merge of `30f9476` into `77d3ca3` (reviewer, the same copy pointed at the scratch merge's build: 183 nodes, 177 with `\lean{}`, 618 names, 1410 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:local-tate-pairing`). That scratch merge is byte-identical to the landed merge `6a0177c` (head `2cc1820`) in every tracked file but the ledger and `tasks/`, so the walk's inputs are the head's: the same 3 there (pt-31 revision 2 review); same 3 at pt-40's head `1044d47` (reviewer, the repaired walk run with `lean` directly: 194 nodes, 189 with `\lean{}`, 645 names, 1463 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from pt-40's 12 new anchored nodes; the worker's figures); same 3 at pt-50's head `7a259dc` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 651 names, 1470 project constants, acyclic, 0 undefined labels, every `\lean{}` name a constant; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:module-norm`, whose nine declarations hit only same-node constants and `[direct]` ones of `def:normalized-valuation`, already a statement edge; the worker's figures); same 3 at pt-47's head `7a6fbda` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 195 nodes, 190 with `\lean{}`, 650 names, 1470 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from the new node `thm:local-tate-duality-char-p`, whose five declarations hit only same-node constants and `[direct]` ones of `def:roots-of-unity-rep`, `def:units-rep`, `def:cartier-dual`, `thm:tate-profinite-devissage-pgroup`, `thm:tate-profinite-zero-invariants` and `thm:cd-p-char-p`; the worker's figures) and on its scratch merge with `bd8bad0` (the copy pointed at the scratch build: 195 nodes, 190 with `\lean{}`, 656 names, 1477 project constants, acyclic, 0 undefined labels; default 8 (1 real), deep 13 (3 real), the same seed pairs); same 3 at pt-47 revision 1's head `a98fcf9`, the landing tree (reviewer, the same repaired copy, `lean` run directly: 195 nodes, 190 with `\lean{}`, 656 names, 1477 project constants, acyclic, 0 undefined labels; default 8 (1 real), deep 13 (3 real), the same seed pairs, none from `thm:local-tate-duality-char-p`; the worker's figures but for its copy's constant count, 1481, the known +4 offset of its enumeration, §V.5); same 3 at pt-51's head `5b8d0f9` (reviewer, the same repaired copy run with `lean` directly: 194 nodes, 189 with `\lean{}`, 648 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on the four declarations of `thm:tate-euler-char-mul`: every edge direct or same-node, so its re-pointed proof `\uses` is exact; the worker's figures); same 3 on pt-51's merge of `bd8bad0` (pt-51 worker, the same repaired copy run with `lean` directly on the merged tree: 194 nodes, 189 with `\lean{}`, 654 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:module-norm` or `thm:tate-euler-char-mul`; `--decl`: the re-proved `Rep.natCard_X₂_eq_mul_of_shortExact` hits `natCard_X₂_eq` same-node, and `tateEulerChar_mul` hits it `[direct]` through the new proof edge to `def:module-norm`, its other edges as at `5b8d0f9`); same 3 at the merge revision's head `6ed1f29` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 654 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on `Rep.natCard_X₂_eq_mul_of_shortExact`, `natCard_X₂_eq`, `isDiscrete_of_injective`, `natCard_tateProfinite_eq_natCard_forgottenContCohomology` and `tateEulerChar_mul`: the worker's edges, every one direct or same-node, so the proof `\uses` of `thm:tate-euler-char-mul`, `def:module-norm` included, is exact; the worker's figures. The merged row had lost two closing parentheses, 36 against 35 with both parents balanced; restored at this sync, §V.3); same 3 on pt-51's merge of `a1c7a82` (pt-51 worker, the same repaired copy run with `lean` directly on the merged tree: 195 nodes, 190 with `\lean{}`, 659 names, 1490 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair lists of the previous merge's run, only the edge counts grown by pt-47's node; `--decl` on pt-51's four declarations, the `Rep` count and pt-47's five theorems: every edge direct or same-node, as on each side); same 3 at the merge revision 2's head `9c65151` (reviewer, the repaired copy pointed at this worktree with the toolchain's `lean` and a hand-built `LEAN_PATH`: 195 nodes, 190 with `\lean{}`, 659 names, 1490 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs; `--decl` on pt-51's four declarations and the `Rep` count: every edge direct or same-node, and the edges of `tateEulerChar_mul` and its helpers hit exactly the seven nodes of `thm:tate-euler-char-mul`'s statement and proof `\uses`; the worker's figures); same 3 at pt-42's head `9680047` (reviewer, the same repaired copy run with `lean` directly: 194 nodes, 189 with `\lean{}`, 645 names, 1493 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none from `def:aside-les-dual`, whose proof gains `\uses{thm:tateTrivial-of-vanishing}` for `TateCohomology.tateCohomologyIsoGroupCohomology`, the edge the walk asks for; the worker's figures); same 3 at pt-42 revision 1's head `d34675f` (reviewer, the same repaired copy, `lean` directly: 196 nodes, 191 with `\lean{}`, 671 names, each a constant and listed once, 1500 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none on the two new nodes `thm:tate-seam-exact` and `thm:circle-character-extension` or on `def:aside-les-dual`, whose proof edge `thm:tateTrivial-of-vanishing` moved to `thm:tate-seam-exact`; the worker's figures); same 3 at pt-42 revision 2's head `4a16892` (reviewer, the worker's repaired copy `/tmp/pt42r2m/walk.py` (ROOT pinned to this worktree, the toolchain's `lean`) copied to `/tmp/pt42r3-review/walk.py`, hand-built `LEAN_PATH`: 197 nodes, 192 with `\lean{}`, 687 names, 1532 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep 13 (3 real), the same seed pairs, none on `thm:tate-seam-exact` or `def:aside-les-dual`; `--decl` on the eight new declarations: every project edge same-node, so the node's statement and proof `\uses` stand; the worker's figures); same 3 at pt-41's head `16abf28` (reviewer, the same repair pointed at this worktree, `lean` with a hand-built `LEAN_PATH`: 194 nodes, 189 with `\lean{}`, 651 names, 1470 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs, none from `def:free-resolution-zfree` and its 6 new `\lean{}` names; the worker's figures); same 3 at pt-41 revision 1's head `36fa201` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 650 names (the deleted instance's entry gone), 1469 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs, none from `def:free-resolution-zfree`; the worker's figures), and on the reviewer's scratch merge of `36fa201` into `bd8bad0` (the same copy pointed at the scratch tree's build: 194 nodes, 189 with `\lean{}`, 656 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 2's head `66b7f3a` (reviewer, the same repaired copy pointed at this worktree, `lean` run directly: 194 nodes, 189 with `\lean{}`, 656 names, 1476 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to that of the previous review's scratch merge into `bd8bad0`; the worker's figures), and on the reviewer's scratch merge of `66b7f3a` into `a1c7a82` (the same copy pointed at the scratch tree's build: 195 nodes, 190 with `\lean{}`, 661 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 3's head `f0d0590`, the merged tree (reviewer, the same repaired copy pointed at this worktree with a hand-built `LEAN_PATH`, `lean` run directly: 195 nodes, 190 with `\lean{}`, 661 names, 1483 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to the previous review's walk of its scratch merge; the worker's figures); on the reviewer's scratch merge of `f0d0590` into `d697e09` (the same repaired copy pointed at the scratch tree's build, `lean` run directly: 195 nodes, 190 with `\lean{}`, 664 names, 1496 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the pair list identical to the head's); same 3 at pt-41 revision 4's head `c2239b5`, the merge `d943437` (reviewer, the same repaired copy pointed at this worktree with a hand-built `LEAN_PATH`, `lean` run directly: 195 nodes, 190 with `\lean{}`, 664 names, 1496 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs; the output byte-identical to the previous review's walk of its scratch merge `ce9d7d6`; the worker's figures) | n/a |
 
-Track modules only (`Cyclotomic.*`, `TateDuality.*`), on the head `c2239b5` (the merged tree):
-sorries 14 (Perfectness 11, EulerPoincare 3, `CharP` none), strict 0, soft 2. The gate's
-own-module notices are 16 (reviewer gate run): one `declaration uses 'sorry'` per hole (14:
-Perfectness 11, EulerPoincare 3) plus the 2 pre-existing `Foundations/Basic`
-`Ideal.ramificationIdx'` deprecations (Part III 2026-12-03 entry). The axiom sweep counts 14
-`sorryAx` users of 1496 project declarations (1477 at `a1c7a82`, + 6 pt-41 glue, + 13 pt-51):
-exactly the 14 sorry-bodied declarations. These are the previous review's figures on its scratch
-merge `ce9d7d6` (run without `lake`) and the worker's on `d943437`. `d697e09` alone reads 21 of
-1490, 23 notices (the pt-51 merge revision 2 review). The node's 13 declarations (the definition
-and its 12 theorems and instances) and the two CFT_clean theorems they rest on
-(`TateCohomology.exists_profiniteFreePresentation`,
+Track modules only (`Cyclotomic.*`, `TateDuality.*` and `Topology.Algebra.PontryaginDual`), on
+the **merged tree** (the reviewer's scratch merge of the head into `cdb60d3`): sorries 11
+(Perfectness 8, EulerPoincare 3; `TateSequence`, `PontryaginDual` and `CharP` none), strict 0,
+soft 2. The expected own-module linter notices are 11, one `declaration uses 'sorry'` per hole:
+the scratch build recompiled only the merged `Perfectness.lean` (8 such notices, no other message)
+and the root (no message), with `lean` directly, and every other module is pt-42's build of
+`cdb60d3`'s Lean tree. The gate's expected total is 13: those 11 plus the 2 pre-existing
+`Foundations/Basic` `Ideal.ramificationIdx'` deprecations (Part III 2026-12-03 entry). The axiom
+sweep, run through `lean --run` on the scratch build, counts 11 `sorryAx` users of 1538 project
+declarations (1532 at `cdb60d3`, + 6 pt-41 glue): exactly the 11 sorry-bodied declarations. On the
+head `9a5ba30` (the reviewer's gate run): sorries 14 (Perfectness 11, EulerPoincare 3), 16
+own-module notices (14 + 2), and 14 `sorryAx` users of 1496 (1477 at `a1c7a82`, + 6 pt-41 glue,
++ 13 pt-51). `cdb60d3` alone reads 18 of 1532, 20 notices (the pt-42 revision 2 review). The
+node's 13 declarations (the definition and its 12 theorems and instances) and the two CFT_clean
+theorems they rest on (`TateCohomology.exists_profiniteFreePresentation`,
 `ContinuousCohomology.exists_trivializingSubgroup_int`) are `[propext, Classical.choice,
 Quot.sound]` on the head (`#print axioms`, reviewer probe, control `localTatePairing_perfect` with
-`sorryAx` in the same run). pt-47's five theorems were measured `[propext, Classical.choice,
-Quot.sound]` at its revision 1 review. pt-51's four declarations and `moduleNorm_mul` read the
-same at its merge revision 2 review (`isDiscrete_of_injective`: `[propext, Quot.sound]`), with
-the control `tateEulerChar_eq_one` showing `sorryAx` (§V.5). Each is its landed blob in the
-head's tree.
+`sorryAx` in the same run). The 31 declarations of pt-42's three nodes (`thm:tate-seam-exact` 13,
+`def:aside-les-dual` 13, `thm:circle-character-extension` 5) were measured `[propext,
+Classical.choice, Quot.sound]` at its revision 2 review (control
+`SeparableClosure.exists_addMonoidHom_comp_subtype_eq` with `sorryAx`). pt-47's five theorems were
+measured the same at its revision 1 review, and pt-51's four declarations and `moduleNorm_mul` at
+its merge revision 2 review (`isDiscrete_of_injective`: `[propext, Quot.sound]`), with the control
+`tateEulerChar_eq_one` showing `sorryAx` (§V.5). Each is its landed blob in the merged tree, but
+for `Perfectness.lean`, the auto-merge of the two sides plus the recipe's docstring sentence.
+Earlier counts, from the replaced paragraphs: 21 of 1490 on `d697e09`, 19 of 1500 at `d34675f`, 21
+of 1493 at `9680047`, 24 of 1463 at pt-40's head `1044d47`, 0 of 1410 before pt-40 (`2cc1820`).
 
 ## V.2 Open debt items (`module::marker::decl`)
 
@@ -22158,6 +22180,32 @@ module carries no tracked marker of any class (reviewer grep of the whole file: 
 `simp`-family calls are still the terminal `simp only`, `field_simp` and `simpa`), the gate's
 regeneration left `SUMMARY.md` byte-identical, and the site↔key audit (the generator's
 `RE_CHANGE` and `nearest_decl`) reads 8 sites under 6 keys, none unannotated, no orphan key.
+Nor does pt-42 (`e12c5e7`, `9680047`): the 668 Lean lines it
+adds (the two new modules, the three proofs in `Perfectness`, the root's imports and docstring)
+carry no `set_option`, `erw`, `change`/`convert`, reducibility attribute, `local instance`,
+`attribute` or `nolint`, and its four non-`only` simps are terminal (a `by simp` closing a structure
+field, three `simpa using`) (reviewer grep of the added lines at `9680047`). The gate's regeneration
+left `SUMMARY.md` byte-identical: soft 8 in 4 files, the same sites, `annotations.json` untouched (6
+keys). Its unscanned items (two term-level seams, four dead instance restatements, an uncredited
+re-derivation) are below.
+Nor does its revision 1 (`bdfe52a`, `5aaddf5`, `0b3e923`): against the merge base `bd8bad0` the
+branch adds 673 Lean lines with no `set_option`, `erw`, `change`/`convert`, reducibility attribute,
+`local instance`, `attribute`, `nolint`, `maxHeartbeats`, `native_decide` or `sorry`; its mid-proof
+simps are four `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at …`, and its non-`only`
+simps are terminal (a `by simp` closing a structure field, three `simpa using`); every line is at
+most 100 characters (reviewer grep and character count at `d34675f`). The gate's regeneration left
+`SUMMARY.md` byte-identical (soft 8 in 4 files, the same sites) and `annotations.json` is untouched
+(6 keys). All three unscanned items are retired (below).
+Nor does its revision 2 (`1254fab`, `296d2d9`, `3726d60`): against `d697e09` the branch adds 849
+Lean lines with no `set_option`, `erw`, `change`/`convert`, reducibility attribute, `local
+instance`, `attribute`, `nolint`, `maxHeartbeats`, `native_decide` or `sorry`. Revision 2's own Lean
+change is `TateSequence.lean` +220/−44 (`296d2d9`); its one new mid-proof simp, `simp only
+[Category.assoc]` in `tateProfiniteδSeam_comp_tateProfiniteMap`, is load-bearing (reviewer
+ablation: without it the next `rw [hcol, …]` finds no occurrence), and the other simps are
+revision 1's (reviewer grep of the added lines at `4a16892`). The merges add no Lean edit of their
+own: `EulerPoincare.lean` and `CharP.lean` are `d697e09`'s blobs, the four pt-42 Lean files the
+branch's. The gate's regeneration left `SUMMARY.md` byte-identical (soft 8 in 4 files, the same
+sites, 43 modules) and `annotations.json` is untouched (6 keys).
 Nor does pt-41 (`db58961`, `c187fdb`, `3dc0916`). The lines it adds to
 `TateDuality/Perfectness.lean` (the seven proofs, the six glue declarations and their docstrings)
 carry no `set_option`, `erw`, `change`/`convert`, `simp` call, reducibility attribute,
@@ -22202,8 +22250,12 @@ Retired at pt-20 (`7b003d6`): `…Cyclotomic.RootsOfUnityRep::change::isDiscrete
 reviewer-reproduced at `a584800`). The worker deleted its annotation key (§V.3).
 
 **Unscanned: term-level seams on our own definitions** (no marker; the dashboard cannot count them).
-**None open** (pt-31's first-submission one, below, is retired at its revision 1, `97516c6`).
-pt-40's scaffold adds none: the reviewer's sweep of its 53 constants at `1044d47` (§V.1 row, §V.5).
+**None open.** pt-42's first-submission two (`9680047`, below) are **retired at its revision 1**
+(`5aaddf5`); pt-31's first-submission one, further below, is retired at its revision 1
+(`97516c6`). pt-42 revision 2's eight declarations add none (reviewer re-run of the oracle at
+`4a16892`, a `tateProfiniteδSeam` control firing in the same run; §V.1 row). pt-40's scaffold adds
+none: the reviewer's sweep
+of its 53 constants at `1044d47` (§V.1 row, §V.5).
 pt-51 adds none: the reviewer's re-run of the oracle on its four declarations at `5b8d0f9` (three
 OK; `tateEulerChar_mul` FAIL on Mathlib and core constants only, `needs_ours` empty; §V.1 row,
 §V.5).
@@ -22212,6 +22264,52 @@ pt-51's merge of `bd8bad0` adds none: the worker's sweep of every constant of
 reviewer at `6ed1f29` (§V.1 row, §V.5).
 pt-51's merge of `a1c7a82` adds none: it edits no Lean file, and the worker's re-run of the same
 sweep on the merged tree is reproduced row for row by the reviewer at `9c65151` (§V.1 row, §V.5).
+pt-42's two (found by the reviewer's sweep of every constant of `TateDuality.TateSequence`; recipe
+in §V.3, *Decide an uncaptured `DEFAULT-FAIL` row by its `blockOurs` error*) cross CFT_clean's
+plain definition `ContinuousCohomology.tateProfiniteδSeam` (`ContCohomology/TateLES.lean` L1752:
+the composite `π_{U₀} ≫ δ_{U₀} ≫ (tateCohomologyIsoGroupCohomology _ 1).hom ≫ colimit.ι _ U₀ ≫
+eqToHom _`, which CFT_clean's own lemmas open with `rw [tateProfiniteδSeam, …]`:
+`tateProfiniteδPSeam_eq_map_δSeam`, `tateProfiniteδSeam_eq_π_comp_fixedLayer`). Owner: pt-42's
+revision.
+- `ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero`, step `hU₀`
+  (`TateSequence.lean` L271–273). After `apply (ModuleCat.mono_iff_injective _).mp
+  (tateProfiniteδPSeam_target_mono S U₀)` and `rw [map_zero]`, `exact hx` closes "the post-`δ`
+  composite applied to `δ_{U₀}(π_{U₀} x)` is `0`" with `hx : (tateProfiniteδSeam …).hom x = 0`, by
+  unfolding the definition.
+  - Before, plain and wrapped: FAIL, `DEFAULT-FAIL` (the `.default` re-check exhausts its 400000
+    heartbeats), not captured, `oursWithheld=FAIL`, `blockours=FAIL` with `ARG hx :
+    (ModuleCat.Hom.hom (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃)) x = 0 ≠ …` (the expected type is the
+    unfolded composite).
+  - Cure: `rw [map_zero, ← hx, tateProfiniteδSeam]`, then `rfl`.
+  - After (renamed copy, measured in the same run as the original, which is the control):
+    `blockours=OK`, `oursWithheld=PASS`, plain and wrapped. The row still FAILs at `.implicit`, on
+    Mathlib/core only (`Function.Injective` applied, the `ModuleCat` composite): not track debt
+    (§V.3, *Mathlib-only rows*). The trace still names `deflation`, `deflationTateZero`,
+    `tateProfinite`; none is load-bearing.
+- `ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`, step `hseam`
+  (L378–383): `:= rfl` restates `(tateProfiniteδSeam …).hom x` as the explicit composite.
+  - Before: the same shape, `blockours=FAIL` with `LET rfl : … ≠ …` at `hseam`.
+  - Cure: `:= by rw [tateProfiniteδSeam]; rfl` (two lines).
+  - After: `blockours=OK`, `oursWithheld=PASS`, plain and wrapped.
+- Both cures together, with the four dead restatements below deleted, compile the module copy
+  with no message (reviewer scratch, `lean` directly; an in-proof negative control fails as it
+  must).
+- **Retired at pt-42 revision 1** (`5aaddf5`), by exactly these two cures: the diff of `5aaddf5`
+  against the merge `bdfe52a` changes nothing else in either proof but the deletion of the dead
+  `PreservesColimitsOfShape` restatement. Reviewer re-measurement at `d34675f` with the pt-31
+  revision 1 driver (`/tmp/pt31r1-review/seam/Sweep.lean`, `blockOurs` at 400000; copy at
+  `/tmp/pt42r1-review/Sweep.lean`): the module's 23 constants, and in the same run, as controls,
+  the two first-submission proofs (from `9680047`) re-declared under renamed copies
+  `ctrlOld_…`.
+  - Cured lemmas, plain and wrapped: `blockours=OK`, `oursWithheld=PASS`; their `.default` trace
+    keeps `deflation`, `deflationTateZero`, `tateProfinite` (and `tateProfiniteMap` for the second),
+    none load-bearing, and no longer names `tateProfiniteδSeam`. What still fails at `.implicit`
+    is core's `Function.Injective` (`NOT-A-PI`, the post-`δ` composite, respectively `e₂`): not
+    track debt (§V.3, *Mathlib-only rows*).
+  - Controls, plain and wrapped: `blockours=FAIL`, `oursWithheld=FAIL`, at `ARG hx` and at
+    `LET rfl`, the first review's rows: the oracle still sees the seam in the same run, so the
+    cured rows' OK is not an artefact of the run.
+  - The worker's own before/after measurement (task notes, revision 1, item 2) agrees row for row.
 pt-41 adds none in its own code (reviewer sweeps at `16abf28` and `36fa201`, §V.1 row); the
 latent `simp`-consumer seam of its first `rfl` simp lemma, sent back at its review, is retired at
 its revision 1 (`c187fdb`; the item under *design debt and watch items*, below). pt-50 adds none
@@ -23698,6 +23796,26 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `SUMMARY.md` and set the baseline to the merged census; take the target's intro sentence and add
   the own node to both lists (pt-42 rewrote the sentence's second half, so add to its version);
   resolve the ledger by §V.3's line-set rules, rows folded and brackets counted.
+  *At the pt-42 revision 2 review* (reviewer; `git merge-tree --write-tree` of `4a16892` against
+  pt-41's head `c2239b5`, read-only; both heads have merged `d697e09`, pt-51 having landed, so
+  whichever of the two lands first fast-forwards `poitou-tate` and the other merges again):
+  conflicts in `TechDebt.md`, `content.tex` (one hunk, the chapter-intro sentence),
+  `SUMMARY.md` and `.sorry-baseline` (18 here, 14 at pt-41); `Perfectness.lean` auto-merges and
+  no Lean file conflicts. The merged census is 11 (Perfectness 8, EulerPoincare 3; counted with the
+  generator's regex on the merge-tree's blobs). Recipe for whoever lands second:
+  - regenerate `SUMMARY.md` and set the baseline to the merged census (11);
+  - the intro sentence is the union of the two sides: "except those of
+    Definitions~\ref{def:free-resolution-zfree} and~\ref{def:module-norm} and
+    Theorems~\ref{def:aside-les-dual} and~\ref{thm:tate-euler-char-mul} (the multiplicativity of the
+    Euler--Poincar\'e characteristic), which are proved", then pt-42's sentence on the inputs of
+    `def:aside-les-dual`, then "Of the other declarations of Stages 4 and 5 only the
+    Euler--Poincar\'e characteristic is realised" (pt-41 realises the free resolution), and the
+    `\leanok` list "Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm}
+    and~\ref{def:tate-euler-char}, Theorems~\ref{def:aside-les-dual}, \ref{thm:tate-seam-exact}
+    and~\ref{thm:tate-euler-char-mul}, and Lemma~\ref{thm:circle-character-extension}"; check it
+    against the merged tree's `\leanok` nodes;
+  - the ledger by §V.3's line-set rules: both sides kept, the landed side first, one row per row
+    both rewrote, brackets counted; §V.1 is re-synced by the reviewer.
   - *pt-41's side, measured at its revision 1 review* (`36fa201` against `bd8bad0`, after pt-50
     landed): `git merge-tree` reads the forecast `content.tex`, `SUMMARY.md` and
     `.sorry-baseline` conflicts plus `TechDebt.md` (6 hunks against the pt-41 review's ledger
@@ -23725,8 +23843,8 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     `git checkout --ours` (`51e6d3f`'s blob), the `content.tex` hunk to the recipe's union (a
     whitespace-normalised match, 5 lines of at most 99 code points), and `SUMMARY.md` and
     `.sorry-baseline` were regenerated (census 14, baseline 14). `git diff --stat ce9d7d6 d943437`
-    lists exactly those four files. `poitou-tate` read `d697e09` throughout the review, so the head
-    fast-forwards it.
+    lists exactly those four files. `poitou-tate` read `d697e09` until 11:59:57, when pt-42 landed
+    (`cdb60d3`), so the head no longer fast-forwards it (below, *pt-42 landed first*).
   - *pt-41 against pt-42, measured at the pt-41 revision 4 review* (`git merge-tree --write-tree`
     of `c2239b5` against pt-42's head `4a16892`, read-only, tree `e4951f9`; both heads have merged
     `d697e09`, so whichever lands first fast-forwards `poitou-tate` and the other merges again).
@@ -23759,6 +23877,19 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     lander: regenerate and re-ratchet, and take the target's sentence with the own node added; in
     pt-52's wording, "of the Stage 4 declarations only the free resolution itself is realised"
     becomes a clause saying `def:free-resolution-zfree` is proved and carries `\leanok`.
+  - *pt-42 landed first, during the pt-41 revision 4 review* (`cdb60d3`, 11:59:57, after a staging
+    batch merge). The forecast above held: `git merge-tree --write-tree` of the head `9a5ba30`
+    against `cdb60d3` (tree `93778cf`) reads the four files, and `Perfectness.lean` auto-merges.
+    Measured on a scratch merge built without `lake` (pt-42's build, `Perfectness` and the root
+    recompiled with `lean`): census 11 (Perfectness 8, EulerPoincare 3), baseline 11, 43 modules,
+    `AXIOM SWEEP PASS` 1538 declarations with 11 `sorryAx` users, aggregator, anchoring and naming
+    OK. Beyond the forecast, the recipe names `def:aside-les-dual` beside
+    `def:free-resolution-zfree` in two comments the auto-merge leaves stale (`Perfectness.lean`'s
+    module docstring, the `%%` banner over Stage 4). The review requests the merge with that
+    recipe (§V.5); its ledger commit is written over `cdb60d3`'s, so `TechDebt.md` resolves by
+    `git checkout --ours`. If pt-52 lands first, it will have merged `cdb60d3` itself; then take
+    its sentence, add `def:free-resolution-zfree` to the "proved" and `\leanok` lists, drop "the
+    free resolution itself" from the "realised" list, and set the baseline to the merged census.
 - **Watch, merge forecast for pt-47** (pt-47 review; owner: the revision's merge, then the
   operator's merge order).
   - Against `poitou-tate` = `bd8bad0`: one `content.tex` hunk, the chapter intro's scaffold-status
@@ -23870,6 +24001,182 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   6ed1f29` adds to `content.tex` exceeds 100. The Stage 5 range keeps two 101-point lines, both
   pt-40's untouched statement lines (`def:tate-euler-char`, `thm:tate-euler-char-mul`): reflow
   them at the next edit of those statements. **Closed** for the lines this watch named.
+- **Quality, dead instance restatements** (pt-42 review; not a tracked class, as at pt-31; owner
+  pt-42's revision). Of the 11 instance-typed `have`/`let` lines in pt-42's two modules, 4 are
+  dead: each module copy compiles with the line deleted, with no message (reviewer ablation, one
+  deletion per copy, `lean` directly; controls: the unmodified copy compiles silently, and both an
+  appended `1 = 2` and an in-proof `exact` mismatch fail).
+  - `TateSequence` L224 (`exists_pontryaginDual_tateProfinite_apply_eq`):
+    `have := ClassFieldTheory.t2Space_aSideTopology B hk`. `T2Space` is inferred from the total
+    disconnectedness and the topological group structure. The lemma can stay as API: it is the
+    third of the degree-`≤ 0` triple with `compactSpace_aSideTopology` and
+    `totallyDisconnectedSpace_aSideTopology`.
+  - `TateSequence` L243–245 (`exists_tateProfiniteMap_eq_of_forall_mem_range`): the hand-built
+    `IsCofiltered (OpenNormalSubgroup G)`.
+  - `TateSequence` L318–319 (`exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`):
+    `have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat ℤ)) :=
+    inferInstance`.
+  - `PontryaginDual` L176 (`PontryaginDual.exists_apply_eq_of_compactSpace`):
+    `have : DiscreteTopology (N ⧸ (W : Subgroup N)) := QuotientGroup.discreteTopology W.isOpen`.
+  The other 7 are load-bearing: each deletion fails (`synthInstanceFailed`, or "No goals" for the
+  `discreteTopology_aSideTopology` line). `#lint` passes with all 11 present (§V.3, pt-31's lesson:
+  no linter sees an unused `this`-named instance).
+  - **Resolved at pt-42 revision 1** (`5aaddf5`): the four lines are deleted, and nothing else
+    moves (diff read). `t2Space_aSideTopology` stays as API (in `def:aside-les-dual`'s `\lean{}`).
+    Reviewer ablation at `d34675f`, one deletion per scratch copy, `lean` directly: the 7 remaining
+    lines of the count above, plus the 5 topology-setting `let`s it left out (L146 `let :=
+    aSideTopologyNonpos A j hj`, L150 and L152 `let : TopologicalSpace … := ⊥`, L219–220 `let :=
+    aSideTopology …`), 12 lines in all (10 in `TateSequence`, 2 in `PontryaginDual`, the multi-line
+    `let : DivisibleBy` and `have : CompactSpace R` deleted whole). Every deletion fails
+    (`synthInstanceFailed`; an `rcases` stuck on an unsynthesised instance; "No goals" at L146).
+    Controls in the same run: both unmodified copies compile with no message, and an appended
+    `example : (1 : ℕ) = 2 := rfl` fails.
+- **Unscanned, a re-derived upstream lemma whose source is not credited** (pt-42 review; owner
+  pt-42's revision; the class of the pt-22/pt-23 copies above).
+  `ClassFieldTheory.continuous_aSideTopology_of_forall_exists_tateProfiniteπ` and its instance
+  `ContinuousCohomology.continuous_tateProfiniteMap_aSideTopology` re-prove, generalised (any map
+  read on finite layers; `aSideTopology` rather than `aSideTopologyNonpos`), CFT_clean's
+  `ClassFieldTheory.continuous_tateProfiniteMap_aSide`
+  (`…TateCohomology/Duality/TateFunctorialityContinuity.lean` L58), by its three steps:
+  `continuous_into_aSide`, `tateProfiniteπ_continuous_aSide`, continuity out of a discrete layer.
+  - Not importable: the module has no `.olean` in the shared package tree (reviewer-checked: no
+    `TateFunctorialityContinuity*` under `.lake/packages/cft/.lake/build`; `.lake/packages` is the
+    clone's, symlinked), so importing it would build CFT_clean outside this worktree.
+  - The worker's task notes say so; the docstrings do not. Fix: one clause naming the CFT_clean
+    lemma and why it is not imported, as pt-22's `isDiscrete_of_surjective` does. That name will
+    not resolve under the root import: the accepted exception.
+  - Retire the generalisation when that module is built, or upstream it beside CFT_clean's lemma
+    (it also gives `δNeg`'s continuity, which CFT_clean lacks).
+  - **Credit resolved at pt-42 revision 1** (`5aaddf5`): the docstring names
+    `ClassFieldTheory.continuous_tateProfiniteMap_aSide`, its file, its narrower statement (the
+    coefficient maps, `aSideTopologyNonpos`) and why the module is not imported. Reviewer-checked
+    at `d34675f`: still no `TateFunctorialityContinuity*.olean` under the package build; the name
+    does not resolve under the root import (the accepted exception), and the other 97 backticked
+    dotted names in the docstrings of the four touched files resolve (probe with a control that
+    fired). The worker's proof is a generalisation by the same three steps, not a copy: an
+    arbitrary layer `V` per target layer `U` and two degrees `j`, `k`. The retire-or-upstream bullet
+    above stays open, as a watch.
+- **Watch, unanchored helpers under `-- blueprint:` comments** (pt-42 review; recommended, not
+  blocking; owner pt-42's revision or the node's next editor). The 15 public declarations of
+  `TateDuality.TateSequence` carry `-- blueprint: def:aside-les-dual`, but no `\lean{}` list holds
+  them; the 5 of `Topology.Algebra.PontryaginDual` carry no comment.
+  - Every other track module (15 modules, 174 public declarations, reviewer count at `9680047`)
+    anchors all its public declarations. lcft `main` tolerates the second convention: 16 such
+    comments (Part III, the lcft-u0 revision 1 re-review; Part IV, *Repo-internal follow-up:
+    repair the pre-existing `\uses` edges*), left as input for lcft-u30's comment policy.
+  - The seam exactness lemmas are new mathematics (CFT_clean has no integral exactness at the seam)
+    that the effacement route of `rem:pt-stage4-route` would reuse. List them in the node's
+    `\lean{}`, or give them (and the circle-extension lemmas) nodes of their own with `\uses`
+    edges into `def:aside-les-dual`.
+  - **Resolved at pt-42 revision 1** (`0b3e923`), the second way. New Lemma
+    `thm:circle-character-extension` (the 5 `PontryaginDual` lemmas; no `\uses`, Mathlib only) and
+    new Theorem `thm:tate-seam-exact` (Kőnig lifting, the two seam lemmas, the two all-degree
+    assemblies; statement `\uses{def:brauer-group}`, proof `\uses{thm:tateTrivial-of-vanishing}`),
+    both `\leanok` on statement and proof, with `\uses` edges into `def:aside-les-dual`'s proof. The
+    other 10 `TateSequence` declarations are in `def:aside-les-dual`'s `\lean{}`. Every
+    `-- blueprint:` comment names the node that lists its declaration (reviewer check of the 20).
+    The node `thm:circle-character-extension` reads as its five declarations, each a
+    generalisation of a clause (the discrete case needs no topological group structure on `M`).
+    The node `thm:tate-seam-exact` claims more than its declarations: next item.
+- **Watch, a CFT_clean docstring that reads against a proved theorem** (pt-42 review; owner:
+  CFT_clean upstream; not our debt). `ContinuousCohomology.tateProfiniteπPZero_seam_ker_le_range`
+  (`ContCohomology/TateConnecting.lean` L1602) says "the integral seam composite is *not* exact at
+  the middle spot". pt-42's `exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero` proves,
+  axiom-clean, `ker δSeam ⊆ im g` on the limit `Ĥ⁰(G, X₃)`, and `ker δSeam = ker (π_{U₀} ≫ δ_{U₀})`
+  since the post-`δ` factor is mono. Read literally, the docstring is false. Its argument (the
+  deeper norms lie in `ker π_{U₀}`) shows only that the fixed layer alone does not give exactness.
+  Worth a one-line CFT_clean fix when that file is next touched (worker-found, deviation (3)).
+- **Watch, δ-naturality in the short exact sequence** (pt-42 review; owner pt-44; not debt).
+  pt-42's task text, item 3, asks for the dual sequence to be natural in the short exact sequence.
+  No scaffold holds it: pt-40 put the connecting squares in `thm:duality-naturality`
+  (`localTatePairing_connecting`), and CFT_clean has no naturality lemma for `tateProfiniteδ`. A
+  single resolution's ladder does not need one; pt-44 should confirm that when it writes the
+  squares.
+- **Faithfulness, `thm:tate-seam-exact` says "exact" where its declarations prove "kernel ⊆
+  image"** (pt-42 revision 1 review; owner pt-42 revision 2; **blocking**). The node is new at
+  `0b3e923` and carries `\leanok`. It states that the Tate sequence "is exact at both ends of the
+  seam" and "therefore exact at $\hat H^j(G,X_3)$ and at $\hat H^{j+1}(G,X_1)$ in every degree
+  $j$". Its five declarations prove one inclusion each.
+  - `exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero` is `ker δSeam ⊆ im g`, and
+    `exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero` is `ker f ⊆ im δSeam`. The two
+    all-degree assemblies are the same inclusions in every degree; Kőnig lifting is a lemma of the
+    proof.
+  - The reverse inclusions at the seam, `tateProfiniteMap S.X₂ S.X₃ S.g 0 ≫ tateProfiniteδSeam … =
+    0` and `tateProfiniteδSeam … ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1 = 0`, are declared nowhere in the
+    root import's closure. CFT_clean has the first only as a local `have` (`hcompM`,
+    `…/TateCohomology/Duality/GeneralBijectivityOnePrimaryLowerExactRows.lean` L343) and in
+    fixed-layer form (`tateProfiniteMap_g_comp_π_comp_layerδ`, same file L266). That module has no
+    `.olean` here and is not imported. The second is absent (reviewer grep of the package source).
+  - Read literally, the node claims a theorem its `\leanok` declarations do not formalise. Only a
+    charitable reading ("exact" meaning the nontrivial half) matches, which is the pt-23 standard
+    for a faithfulness defect of the node (§V.3, *State a supernatural-order hypothesis by its
+    quantifiers*). The five-lemma ladder of pt-44/pt-45 needs both halves, so the word matters
+    downstream (§V.4).
+  - The same word recurs in four places: `def:aside-les-dual`'s new proof ("The Tate sequence is
+    exact: …"; exact at $\hat H^j(G,X_2)$ by CFT_clean, only the inclusion at the other two
+    terms), the chapter intro ("the exactness of the Tate sequence at the seam"),
+    `rem:pt-stage4-route` ("exact at the seam by Theorem~\ref{thm:tate-seam-exact}") and the
+    module docstring of `TateDuality.TateSequence` ("This file proves exactness at those two
+    spots"; the three "Main statements" bullets and the opening of the implementation notes, which
+    say "exactness at"). The declaration docstrings are fine: each glosses
+    its bold "exact" after the colon, the convention of pt-40's `def:aside-les-dual` ("is exact at
+    every term: a continuous character … that vanishes on …").
+  - Fix, either way: (a) state in the node and in the four places the inclusion the declarations
+    prove ("an element killed by the next map comes from the previous term"), dropping "exact" or
+    glossing it as `def:aside-les-dual` does; or (b) prove and anchor the two seam composites, which
+    makes "exact at both ends of the seam" literal (route in §V.4, about ten lines each).
+  - **Resolved at pt-42 revision 2** (`296d2d9`), by fix (b); reviewer-checked at `4a16892`. Eight
+    new declarations in `TateDuality.TateSequence`, all anchored in the node's `\lean{}` (5 → 13
+    names) and axiom-clean:
+    - the seam composites `tateProfiniteMap_comp_tateProfiniteδSeam` (`g ≫ δSeam = 0`) and
+      `tateProfiniteδSeam_comp_tateProfiniteMap` (`δSeam ≫ f = 0`), with no finiteness hypothesis,
+      by the route of §V.4;
+    - exactness at the seam as `ShortComplex.Exact`: `tateProfiniteLES_exact₃_seam` (`[Module.Finite
+      ℤ S.X₂]`) and `tateProfiniteLES_exact₁_seam` (`[Module.Finite ℤ S.X₃]`), each the composite
+      plus the existing inclusion through `ShortComplex.moduleCat_exact_iff`;
+    - the composites and the `Exact` statements in every degree `j`, all three modules finitely
+      generated: `tateProfiniteMap_comp_tateProfiniteδ` and `tateProfiniteδ_comp_tateProfiniteMap`
+      (CFT_clean's `_w` lemmas off the seam; the first also `[TotallyDisconnectedSpace G]`, which
+      CFT_clean's `tateProfiniteδPosDisc_eq_δPos` needs for `j ≥ 1`),
+      `tateProfiniteLES_exact₃_all` and `tateProfiniteLES_exact₁_all`.
+    The node's statement now names both halves at the seam, each under the hypothesis its
+    declaration carries, and its every-degree sentence is literal. Its proof adds the composite
+    argument. The four places now read literally: `def:aside-les-dual`'s proof ("exact" at every
+    term, by `tateProfiniteLES_exact₂_all` and this node), the chapter intro, `rem:pt-stage4-route`
+    and `TateSequence`'s module docstring. The four inclusion lemmas' docstrings now headline the
+    inclusion and name the `Exact` theorem whose nontrivial half each is; their statements are
+    unchanged. The worker's small deviation from "the declaration docstrings may stay" is an
+    improvement: "exact" now names only `Exact` theorems.
+  - *[CORRECTED] at the revision 2 review.* "The second is absent" above is too strong.
+    CFT_clean states the integral composite in fixed-layer form as the local `have hfix`
+    (`tateProfiniteδPSeamFixedLayer ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1 = 0`) inside
+    `tateProfinitePadicLES_exact₁_w_seam` (`ContCohomology/TateLES.lean` L1529, imported). As a
+    local `have` it is still declared nowhere, so the item's conclusion stood. Upstream use: the
+    watch below.
+- **Watch, upstream: pt-42's seam composites replace three CFT_clean local `have`s** (pt-42 revision
+  2 review; for an upstream PR; not debt). CFT_clean proves the seam composites only inside other
+  proofs: `hcompM` (`g ≫ δSeam = 0`) in
+  `…/TateCohomology/Duality/GeneralBijectivityOnePrimaryLowerExactRows.lean` L343, and again in
+  `GeneralBijectivityPosBoundaryRows.lean` L315 for CFT_clean's wrapper
+  `tateProfiniteSeamZeroDeltaHom` (`π_{U₀} ≫ tateProfiniteδPSeamFixedLayer`, the composite of
+  `tateProfiniteδSeam`); neither module is built here. And `hfix` (`δSeam ≫ f = 0` in fixed-layer
+  form) in `tateProfinitePadicLES_exact₁_w_seam`. The first `hcompM` needs `set_option
+  backward.isDefEq.respectTransparency.types false in slice_lhs 1 3 => rw [hfront]`, and `hfix`'s
+  comment says the composite "is only type-correct at default transparency", so `simp only
+  [Category.assoc]` and `rw` refuse it, hence term-mode reassociation. pt-42's declarations close
+  the same composites with neither, by `rw` and one `simp only [Category.assoc]` (§V.3 lesson), and
+  their seam rows are OK at `.implicit`. An upstream PR of `TateSequence`'s seam lemmas could let
+  these three proofs cite them.
+- **Watch, CFT_clean's `p`-Sylow seam inclusion** (pt-42 revision 1 review; for upstreaming
+  `thm:tate-seam-exact`; not debt). `ContinuousCohomology.tateProfiniteδSeam_pSylow_ker_le_range`
+  (`ContCohomology/SeamPSylowForward.lean` L407; no `.olean` here, not imported) proves
+  `ker δSeam ⊆ im g` on the `p`-Sylow subgroup of $\hat H^0(G,X_3)$, with a preimage in the `p`-Sylow
+  subgroup of $\hat H^0(G,X_2)$. It assumes all three modules finitely generated and argues by a
+  dichotomy: `p`-adic when `p^∞` divides `#G`, finite layers otherwise. pt-42's integral lemma
+  duplicates nothing. It assumes only `X₂` finitely generated and argues by Kőnig on the finite
+  layers, and it implies the `p`-Sylow statement: project a preimage to its `p`-Sylow component,
+  which the continuous `g` respects. The first review's "CFT_clean has no integral exactness at the
+  seam" stands. An upstream PR of the integral lemma should say that it implies the `p`-Sylow one.
 
 ## V.3 Lessons learnt
 
@@ -24896,6 +25203,105 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     could not tell the two apart.
   - So a false `==` from an importing file is not evidence of a changed statement. Repeat the
     probe in a module copy before sending a "signature changed" finding back.
+- **Decide an uncaptured `DEFAULT-FAIL` row by its `blockOurs` error, not by its trace (pt-42
+  review; reviewer-measured).** pt-40's stock driver (`/tmp/pt40-review/probe/SeamAll.lean`:
+  `.implicit`, the `.default` trace, minimisation) rowed pt-42's two seam lemmas FAIL,
+  `DEFAULT-FAIL`, `NOT-CAPTURED`, with CFT_clean names in the trace (`tateProfiniteδSeam`,
+  `deflation`, `deflationTateZero`, `tateProfinite`). That decides nothing: a heartbeat
+  `DEFAULT-FAIL` trace is a prefix (CFT_clean Part II §20).
+  - The pt-31 revision 1 driver (`/tmp/pt31r1-review/seam/Sweep.lean`: `oursModule` is `CFT` or
+    `LocalClassFieldTheory`; `blockOurs` at 400000 heartbeats, `oursWithheld`, leave-one-out)
+    decided each row in under 2 s: `blockours=FAIL`, and its error names the step (`ARG hx`,
+    `LET rfl`).
+  - On the cured copy the trace keeps the same CFT_clean names, with `blockours=OK`: they were
+    never load-bearing. So a trace name is a candidate, and the `blockOurs` verdict is the measure.
+  - Recipe: swap the module name in that driver's `run_cmd`, or replace `modNames` by an explicit
+    list holding the original and a cured copy (renamed, in the driver file above the template),
+    so that one run measures both and the original is the control.
+- **Open a CFT_clean definition with its equation lemma, as CFT_clean does (pt-42 review).**
+  `exact h` or `:= rfl` against an unfolded CFT_clean composite is a term-level seam, just as on our
+  own definitions: a change of the body breaks it, and nothing scanned shows it. `rw
+  [tateProfiniteδSeam]` (CFT_clean's own spelling, in `tateProfiniteδPSeam_eq_map_δSeam` and
+  `tateProfiniteδSeam_eq_π_comp_fixedLayer`) followed by `rfl` on the `ModuleCat` composite leaves
+  a Mathlib-only row. When a hypothesis holds the folded form, rewrite the goal back into it
+  (`rw [map_zero, ← hx, tateProfiniteδSeam]`) rather than unfold the hypothesis.
+- **Ablate every instance `have`, not only those copied from a precedent (pt-42 review).** pt-31's
+  lesson was about statement shapes copied from a precedent; pt-42's four dead lines were written
+  fresh, each to feed one lemma: `T2Space` beside `TotallyDisconnectedSpace` on a topological group
+  (inferred), `DiscreteTopology (N ⧸ W)` for an open normal `W` (a Mathlib instance), and
+  `IsCofiltered (OpenNormalSubgroup G)` and `PreservesColimitsOfShape … (forget (ModuleCat ℤ))`
+  (both found by instance search at the use site). One deletion per scratch copy, compiled with
+  `lean` directly, takes about 2 s for these modules. Ablate before submitting.
+- **The integral Tate sequence is exact at the seam, from the finite layers (pt-42; the worker's
+  route, for reuse).**
+  - At `Ĥ⁰(G, X₃)`: `δ x = 0` gives `δ_{U₀}(π_{U₀} x) = 0`, as the post-`δ` factor is mono
+    (`tateProfiniteδPSeam_target_mono`). For `V ≤ U₀`, `δ_V` is the inflation of `δ_{U₀}` after
+    deflation (`layerδ_eq_deflation_comp`), so `π_V x` comes from `Ĥ⁰(G/V, X₂)` by finite-group
+    Tate exactness (`TateCohomology.exact₃`). Every layer `U` is reached through `U ⊓ U₀`, and
+    Kőnig on the finite layers of `X₂` (`exists_limMap_eq_of_compact_fibres`) assembles a preimage.
+  - At `H¹(G, X₁)`: a representative on a layer (`Concrete.colimit_exists_rep`), killed on a deeper
+    layer (`Concrete.colimit_exists_of_rep_eq`), is a layer boundary (`TateCohomology.exact₁`),
+    whose source lifts to `Ĥ⁰(G, X₃)` (`tateProfiniteπ_zero_surjective`).
+  - Only `X₂`, respectively `X₃`, need be finitely generated.
+  - Dual exactness then follows. A character trivial on the kernel of a map into a discrete group
+    extends, because `Circle` is divisible. Into a profinite group, it descends to the compact
+    image, is trivial on an open subgroup there (`Circle` has no small subgroups), and extends
+    through a finite discrete quotient. Both `Circle` lemmas are Mathlib-only; CFT_clean's
+    `circleChar_factor_extend` needs a finite target, and degree-`≥ 1` targets such as
+    `Ĥ²(Ẑ, ℤ) = ℚ/ℤ` are infinite.
+- **Retiring a term-level seam on an upstream definition: the cure held as measured (pt-42
+  revision 1; debt removed, for reuse).** Both seams on CFT_clean's plain `def`
+  `tateProfiniteδSeam` went with two moves, each a recipe:
+  - *A hypothesis holds the folded form, the goal the unfolded one.* Rewrite the goal back into the
+    hypothesis, then open the definition by its equation lemma, then close the rest by `rfl`:
+    `rw [map_zero, ← hx, tateProfiniteδSeam]` and `rfl`. The `rfl` is a Mathlib-only defeq on the
+    `ModuleCat` composite. The seam was `exact hx` against the unfolded goal.
+  - *A `have` restates the definition as its body.* Use `:= by rw [tateProfiniteδSeam]; rfl` in
+    place of `:= rfl`.
+  - Measure the cure with the uncured proof re-declared beside it as a renamed control, in the
+    same driver run. The control's `blockours=FAIL` shows the oracle still sees the seam in that
+    run. Without it, an "after" OK could be an artefact of the run (a changed driver, budget or
+    import set).
+- **A new node for proved helpers is a new statement: its prose must not claim more than they
+  prove (pt-42 revision 1 review).** Anchoring helpers that were already proved creates a new
+  `\leanok` claim, and the review reads it against its declarations like any other statement.
+  - Exactness lemmas are the usual trap. A lemma `exists_…_eq_of_…_eq_zero` is the inclusion
+    `ker ⊆ im`. The reverse inclusion (a composite vanishes) is a separate declaration, ours or
+    upstream, and a node that says "exact" needs both, cited.
+  - Otherwise gloss the word as pt-40's `def:aside-les-dual` does: "is exact at every term: <the
+    inclusion>".
+  - Before writing "exact" in a node, grep the import closure for the composite-zero lemma. At the
+    profinite Tate seam there is none (§V.4); away from it CFT_clean has the `_w` lemmas.
+- **A nested ledger sub-bullet stays with its parent in a merge (pt-42 revision 1; worker-found).**
+  When both sides append at the same anchor, the recipe "keep both sides, the landed side first"
+  can detach a nested sub-bullet from its parent item. pt-42's "*Resolved at pt-42*" bullet
+  belongs to pt-40's seam note in §V.4. Placed below pt-50's new top-level item, it would have read
+  as part of pt-50's module-norm note. The worker kept it under its parent and put pt-50's item
+  after it, and said so in the task notes. Do the same, and check the result with a script: every
+  line either side added must appear in the merge, apart from the rows folded on purpose.
+- **When a node over-claims and the missing half is short, prove the half (pt-42 revision 2; fix
+  (b) of the revision 1 review).** Rewording the node (fix (a)) would have been honest. Proving the
+  two seam composites cost about 40 lines of Lean (statements and proofs), made "exact" literal in
+  the node and in four other places, and gave pt-44/pt-45 the trivial halves of the five-lemma rows
+  (§V.4). Weigh fix (a) only when the missing half is genuinely hard.
+- **Composites through an unfolded upstream definition: state each layer fact in the goal's
+  spelling, then `rw [reassoc_of% h]` (pt-42 revision 2; worker-found, reviewer-ablated).** After
+  `rw [tateProfiniteδSeam]` (the equation lemma, §V.3 above), the goal spells the layer maps as the
+  definition does (`fixedRepMap …`, `finiteLayerSystem S.X₁ 1`, `tateCohomologyFunctor ↑1`), while
+  the lemmas that kill them spell them otherwise (`(S.map (quotientToInvariantsFunctor ℤ U₀)).g`,
+  `finiteLayerSystem S.X₁ (Int.toNat 1)`, `tateCohomologyFunctor (0 + 1)`).
+  - The cure: a `have` with the goal's spelling, closed by the lemma term
+    (`have hz : (tateCohomologyFunctor 0).map (fixedRepMap …) ≫ TateCohomology.δ … 0 = 0 :=
+    TateCohomology.map_δ … 0`), then `rw [reassoc_of% hz, zero_comp, comp_zero]`. The `have`'s
+    defeq check unfolds only Mathlib's `ShortComplex.map` and the `@[implicit_reducible]`
+    `fixedRepMap`, so the declarations row OK at `.implicit`.
+  - Ablation at the revision 2 review (scratch copies of the module, `lean` run directly, the
+    unmodified copy silent and a broken copy failing): inlining any of the three spelling `have`s
+    (`hz` twice, `hcol`) and dropping the `simp only [Category.assoc]` each fail with `rewrite`
+    "did not find an occurrence". All four lines are load-bearing.
+  - CFT_clean's local versions of the same composites use a
+    `backward.isDefEq.respectTransparency.types false` flag with `slice_lhs`, or term-mode
+    `Category.assoc` chains (§V.2, the upstream watch). The spelling `have` needs neither.
 - **An `rfl` simp lemma through a plain `def` is a seam in every `simp` consumer; prove it through
   the equation lemma (pt-41 review; reviewer-measured).** A `@[simp]` theorem proved by `rfl` is an
   `rfl`-theorem (`Lean.Meta.isRflTheorem`). `simp`, `simp only` and `dsimp` apply such a lemma as a
@@ -24990,6 +25396,19 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   in the four usual files. Whichever is approved second is bounced if the first lands before
   it. Ordering the two is the orchestrator's job. The reviewer can only measure the merge both
   ways and record it where the next round will look (§V.2, the pt-50 forecast watch).
+  pt-42 was approved first. It entered a staging batch merge at about 11:37, two minutes before
+  this review's first session committed its approving ledger (`9a5ba30`, 11:39:49), and landed at
+  11:59:57. The first session saw the staging `HEAD` at 11:40:43 and measured the merge against it
+  at once, as the revision 3 outcome says, but exited before the staging gate ended. The resumed
+  session sends the measured recipe (§V.5).
+- **Wait on a staging gate in short polls, and write the verdict lines last (pt-41 revision 4
+  review).** The shell tool kills a call at its timeout (60 s by default; `timeout_seconds` raises
+  it), so a bare `sleep 150` dies at 60 s. The first session of this review was doing exactly
+  that, waiting on pt-42's staging gate, when it exited without a verdict. Its ledger commit
+  already carried an approving entry, written before pt-42 entered staging, and the resumed
+  session had to rewrite it. So poll `git rev-parse poitou-tate` and `run.log` in calls shorter
+  than the timeout (or pass `timeout_seconds`). Commit the entry's verdict and *Integration* lines
+  only after the target is settled, re-reading it in the same command as the commit.
 - **Write the ledger over the moved target's copy when requesting a merge (pt-41 revision 1
   review; pt-47's review did the same in parallel, `e6ce866`, not landed when this was written).**
   The ledger is a merge's hardest conflict for a worker, and the reviewer owns the file, so the
@@ -25390,6 +25809,11 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     `H¹(X₁)`, the projection of `Ĥ⁰(X₃)` onto the `U₀`-layer is onto. So
     `tateProfiniteLES_dual_exact_left/_right` are true as stated at `j = 0`, and pt-42's seam work
     is a finite-layer compactness argument.
+  - *Resolved at pt-42* (`e12c5e7`; reviewer-checked at `9680047`): the `A`-side seam is exact,
+    proved by the route predicted here (§V.3, *The integral Tate sequence is exact at the seam*),
+    and the three dual exactness theorems hold at every `j` as stated; `_left` even drops
+    `[TotallyDisconnectedSpace G]` (an `omit`, by the generalisation rule). Items (i)–(iii) above
+    stand: the Hom-side seam is still the obstruction for degrees 0 and 1.
 - *`def:module-norm` (pt-50; worker note, reviewer-checked at `7a259dc`):* **closed; there was no
   obstruction.**
   `moduleNorm_mul` and `moduleNorm_eq_one` are proved (census 24 → 22, baseline 22), through five
@@ -25542,6 +25966,37 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   hypothesis `[NeZero (Nat.card A : K)]` already excludes that case. The open Stage 5 difficulty
   is unchanged: the tame and wild bases (pt-52, pt-53, task texts to re-target first, §V.2) and
   the primary decomposition of the assembly (no owner).
+- *The composites at the profinite Tate seam are not declared (pt-42 revision 1 review; owner
+  pt-42 revision 2 if it takes fix (b) of the §V.2 faithfulness item, else pt-44/pt-45).* The
+  five lemma needs exact rows. So the ladder of `thm:local-tate-duality` needs, besides pt-42's
+  nontrivial halves of the dual rows (`tateProfiniteLES_dual_exact_left/_middle/_right`), their
+  trivial halves: the dual composites vanish, which follows from the vanishing of the composites of
+  the Tate sequence itself.
+  - Away from the seam CFT_clean declares those: `tateProfiniteLES_exact₃_w` and
+    `tateProfiniteLES_exact₁_w_neg` (degrees `≤ -1`), `tateProfiniteLES_exact₁_w_pos` (degrees
+    `≥ 1`), and the short complexes of `tateProfiniteLES_exact₂_all`.
+  - At the seam it does not. `g ≫ δSeam = 0` is a local `have` in an unbuilt CFT_clean module
+    (§V.2), and `δSeam ≫ f = 0` is absent. Neither is in the root import's closure.
+  - Not hard; every name below resolves at the pin (reviewer `#check`). For `g`: unfold
+    `tateProfiniteδSeam` by its equation lemma, move `g` past `π_{U₀}` with
+    `ContinuousCohomology.tateProfiniteMap_comp_π`, and close with `TateCohomology.map_δ` on the
+    layer `U₀`. For `f`: move `colimit.ι … ≫ eqToHom` past `tateProfiniteMap S.f 1` with
+    `ContinuousCohomology.colimit_ι_comp_eqToHom_comp_tateProfiniteMap`, pass the layer `f` through
+    the iso by `TateCohomology.tateCohomologyFunctor_map_comp_isoGroupCohomology`, and close with
+    `TateCohomology.δ_map`.
+  - With the `_w` lemmas these give the composites in every degree. The trivial halves of the dual
+    rows follow by precomposing characters.
+  - *Resolved at pt-42 revision 2* (`296d2d9`; reviewer-checked at `4a16892`). Both seam composites
+    are declared and anchored in `thm:tate-seam-exact`
+    (`tateProfiniteMap_comp_tateProfiniteδSeam`, `tateProfiniteδSeam_comp_tateProfiniteMap`), by the
+    route above. So are the composites in every degree (`tateProfiniteMap_comp_tateProfiniteδ`,
+    `tateProfiniteδ_comp_tateProfiniteMap`) and exactness as `ShortComplex.Exact` at the seam and in
+    every degree (`tateProfiniteLES_exact₃_seam`, `tateProfiniteLES_exact₁_seam`,
+    `tateProfiniteLES_exact₃_all`, `tateProfiniteLES_exact₁_all`). With CFT_clean's
+    `tateProfiniteLES_exact₂_all`, the Tate sequence of a short exact sequence of finitely generated
+    modules with a common trivialising subgroup is exact at every term. pt-44/pt-45 get the dual
+    rows' trivial halves by precomposing characters with these composites; nothing at the seam is
+    left open for them.
 
 ## V.5 Log
 
@@ -30371,6 +30826,469 @@ byte-identical after the gate's regeneration.
 - §V.4: a reviewer line under the pt-51 note;
 - this entry.
 
+### 2026-12-15 — task pt-42-aside-les-dual (review of `9680047`; verdict request_changes)
+
+**Scope.** The `A`-side leg of the Stage 4 ladder: the three `def:aside-les-dual` holes.
+`origin/poitou-tate` read `b0ab06d` at the start and `bd8bad0` at the ledger commit (the snapshot
+push caught up); the local `poitou-tate`, the merge target, was `bd8bad0` (pt-50 landed)
+throughout. The merge base is `b0ab06d`. Worker commits:
+- `e12c5e7`:
+  - `Topology/Algebra/PontryaginDual.lean`, 5 Mathlib-only lemmas: `Circle` is Baer-injective,
+    characters into `Circle` extend, and dual exactness into a discrete group and from a compact
+    into a profinite group;
+  - `TateDuality/TateSequence.lean`, 15 declarations: the `aSideTopology` API, continuity of the
+    coefficient maps and of `δNeg`, character factorisation through maps of Tate groups, Kőnig
+    lifting, exactness at the seam (`Ĥ⁰(G, X₃)` and `H¹(G, X₁)`) and the all-degree assemblies;
+  - both imported by the root; the three proofs in `Perfectness`; the node's two `\leanok`, its
+    proof prose and one proof `\uses`; `SUMMARY.md`; baseline 24 → 21.
+- `9680047`: the task notes; `status: complete`.
+
+**Gate** (reviewer re-run on `9680047`, under `nohup`): `LOCAL-CFT GATE PASS`.
+- 10757 jobs green. Census 21 ≤ baseline 21.
+- Dashboard fresh and agreeing (21): strict 0, soft 8 in 4 files, 42 modules. `SUMMARY.md` was
+  byte-identical after the regeneration, and `git status` was clean after the gate.
+- Aggregator OK. `AXIOM SWEEP PASS — 1493 project decls scanned, 21 use sorryAx`: exactly the 21
+  holes.
+- Anchoring OK; naming OK; 23 own-module notices (21 `declaration uses 'sorry'` and the 2
+  pre-existing deprecations). The new modules emit none.
+- One breach of the one-`lake` rule (§V.3), by the reviewer: a `lake env lean` axiom probe (2 s)
+  ran while the gate's sweep was in its `lean --run` phase, after the gate's own `lake` had
+  started. Every other probe ran `lean` directly with a `LEAN_PATH` from the package tree. Other
+  worktrees' gates (000016 and one more) were running at the same time.
+
+**Statements.**
+- The three theorems are pt-40's byte for byte, except `omit [TotallyDisconnectedSpace G] in`
+  before `_left` (`#check @`: no `TotallyDisconnectedSpace` binder). That is a strict
+  generalisation, which the docstring states: the proof uses no total disconnectedness, and Lean's
+  `unusedSectionVars` flagged the binder. Callers are unaffected.
+- pt-40's review judged the statements faithful: character factorisation at `Ĥʲ(X₂)^∨`,
+  `Ĥʲ(X₃)^∨` and `Ĥʲ⁺¹(X₁)^∨`, with `aSideTopology`. They are the nontrivial halves of exactness of
+  the dual row; the other halves are `g ∘ f = 0`, `δ ∘ g = 0`, `f ∘ δ = 0`.
+- The 20 new declarations state what their docstrings and the node's new proof prose say. Read one
+  by one and checked mathematically, the compact case of the circle extension included
+  (corestriction a quotient map, compact image, no small subgroups, an open normal subgroup of the
+  profinite target, a finite discrete quotient).
+- The task's flagged headlines are untouched: the diff edits no Lean file but `Perfectness` and
+  the root. Task item 3 (δ-naturality) has no scaffold, and a single resolution needs none (§V.2
+  watch).
+
+**Independent checks on the head.** Every probe but the one above ran `lean` directly, and each
+oracle's control fired in the same run.
+- **Axioms.** `#print axioms` over the 23 names: all `[propext, Classical.choice, Quot.sound]`.
+- **Seam oracle, whole-module sweeps.** First pt-40's stock driver over `TateSequence`,
+  `PontryaginDual` and `Perfectness` (23 + 5 + 38 constants, 46 + 10 + 70 rows). Then the pt-31
+  revision 1 driver, with `blockOurs`, over `TateSequence` and `Perfectness`.
+  - `Perfectness`: every user row OK, plain and wrapped, the three proofs included. Its 6 FAIL rows
+    are `omega` auxiliaries on `Lean.Omega.*`.
+  - `PontryaginDual`: 10 FAIL rows, all on Mathlib/core constants (`Circle`, `Additive`,
+    `MonoidHom.rangeRestrict`, `Subgroup.subtype`, `PontryaginDual`'s `FunLike` auxiliary, …),
+    `lcft=[] cft=[]`, captured, default-ok: not track debt.
+  - `TateSequence`: user rows 24 OK and 6 FAIL. `exists_pontryaginDual_tateProfinite_apply_eq`
+    FAILs Mathlib-only (`blockours=OK`, `oursWithheld=PASS`; the `tateProfinite` in its trace is
+    not load-bearing). The two seam lemmas FAIL with `blockours=FAIL` at `exact hx` and at `hseam
+    := rfl`: **two term-level seams on CFT_clean's `tateProfiniteδSeam`** (§V.2). The 16 internal
+    FAIL rows are `omega` auxiliaries. `aSideTopology_of_nonpos := dite_eq_left hj` rows OK even
+    wrapped, correctly: CFT_clean tags `aSideTopology` `@[reducible]`.
+  - The cures, measured on renamed copies with the originals in the same run as controls: both
+    `blockours=OK`, `oursWithheld=PASS`, plain and wrapped.
+- **Ablation** of the 11 instance-typed `have`/`let` lines: 4 dead (§V.2). All fixes together
+  compile both module copies with no message.
+- **Lint.** `#lint` (14 linters): 0 errors in the 15, 5 and 21 declarations of `TateSequence`,
+  `PontryaginDual` and `Perfectness`; the `docBlame` control fired. Lines are at most 100
+  characters. No scanned marker in the 668 added Lean lines (§V.2).
+- **Docstring names.** All 97 backticked dotted names in the touched modules' docstrings resolve
+  under the root import, as constants or modules (control fired). The CFT_clean source of the
+  re-derived continuity lemma is not cited at all (§V.2).
+- **Blueprint.**
+  - Anchoring and aggregator OK.
+  - The repaired walk: 194 nodes, 189 with `\lean{}`, 645 names, 1493 project constants, acyclic,
+    0 undefined labels; default 8 pairs (1 real), deep 13 (3 real), the seed pairs. The new proof
+    edge `thm:tateTrivial-of-vanishing` is the one the walk asks for. `def:brauer-group` in the
+    statement `\uses` is the node of `tateProfinite`, so it is right.
+  - 20 public declarations unanchored (§V.2 watch).
+  - `latexmk -pdf print.tex` on `/tmp` copies of the head and of `b0ab06d`: 49 pages each,
+    identical warning sets (3 font notices, 8 hyperref token notices), 0 undefined references.
+- **Copying.** No Lubin–Tate or `kbuzzard/ClassFieldTheory` text and no `shosonoda/pontryagin`
+  code: the Pontryagin facts are proved from Mathlib (`PontryaginDual`, `Module.Baer`,
+  `ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one`). One CFT_clean argument is
+  re-derived, generalised, from an unbuilt module, with its source uncredited in the docstrings
+  (§V.2). CFT_clean's `circleChar_factor_extend` needs a finite target, so the general `Circle`
+  lemmas duplicate nothing.
+- **Dependency.** `.lake/packages/cft` is clean at the manifest pin `cf9c176e`.
+- **CFT_clean's ledger** (`/tmp/reshape-proof/TechDebt.md`) still dates from 2026-10-30, so the
+  Part V taxonomy stands.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: PASS.**
+- **Profinite stack: PASS.** `tateProfinite`, `tateProfiniteMap`/`δ`/`δSeam`/`δNeg`,
+  `aSideTopology`, `finiteLayerSystem`, `layerShortExact` and CFT_clean's layer exactness. The
+  finite-group `TateCohomology.exact₁`/`exact₃` appear only on the finite layers `G/V`, inside
+  proofs about `tateProfinite`, as in CFT_clean's own profinite stack. No `continuousCohomology`.
+- **Copying: PASS.** The uncredited re-derivation is a quality item.
+- **Proofs genuine: PASS.** 23 declarations axiom-clean, no hole in a helper, and the seam
+  exactness is a real proof.
+- **Quality: FAIL.** Two term-level seams on CFT_clean's `tateProfiniteδSeam`, four dead instance
+  restatements and one uncredited re-derivation, each with a measured fix.
+- **Integration: FAIL.** The branch conflicts with the local target (pt-50 landed).
+- **Debt ledger: PASS** (this entry, committed).
+
+**Sent back** (REQUIRED, in order):
+1. Merge the local `poitou-tate` (`bd8bad0`, or whatever it is by then; if it moves mid-merge,
+   abort and merge the newest) by the recipe below.
+2. Retire the two seams (§V.2): `rw [map_zero, ← hx, tateProfiniteδSeam]` then `rfl` at `hU₀`;
+   `:= by rw [tateProfiniteδSeam]; rfl` at `hseam`.
+3. Delete the four dead instance restatements (§V.2).
+4. Credit CFT_clean's `ClassFieldTheory.continuous_tateProfiniteMap_aSide` in the docstring of
+   `continuous_aSideTopology_of_forall_exists_tateProfiniteπ`, one clause (§V.2).
+5. Re-run the gate on the merged head, and update the task notes.
+Recommended: anchor the helpers (§V.2 watch).
+
+**Debt added:** scanned none (strict 0 → 0, soft 8 → 8).
+- Unscanned: 2 term-level seams on CFT_clean's `tateProfiniteδSeam` (`TateDuality.TateSequence`),
+  pending fix 2; 1 uncredited re-derivation of a CFT_clean lemma, pending fix 4.
+- Not a tracked class: 4 dead instance restatements, pending fix 3.
+
+**Removed:** none scanned. pt-40's §V.4 seam note is resolved: the `A`-side seam is exact.
+
+**Net delta vs the merge base `b0ab06d`:** strict 0 → 0; soft 8 → 8; term-level seams (lcft or
+CFT_clean definitions) 0 → 2, pending fix 2; resident crossings 4 → 4; blueprint `\uses`
+gaps 3 → 3.
+
+**Frontier:** 24 → 21 (`def:aside-les-dual` closed; baseline 21). Merged with pt-50: 19.
+
+**`annotations.json`:** unchanged (6 keys): no scanned site is added. `SUMMARY.md` was
+byte-identical after the gate's regeneration and after the reviewer's.
+
+*Placement and merge recipe.* The edits stay inside Part V:
+- §V.1 re-synced to the head;
+- §V.2: the strict paragraph, the term-level seam section (two items), and five new items (dead
+  restatements, the uncredited re-derivation, the unanchored-helpers watch, the CFT_clean
+  docstring watch, the δ-naturality watch);
+- §V.3: four lessons;
+- §V.4: pt-40's seam note marked resolved;
+- this entry.
+
+Measured with `git merge-tree --write-tree` against the local `poitou-tate` (`bd8bad0`; no ref
+moved). Before this ledger commit: conflicts in `dashboard/SUMMARY.md` and
+`scripts/.sorry-baseline` only; `content.tex` auto-merges (pt-50 edits `def:module-norm`, pt-42
+`def:aside-les-dual`), and no Lean file is touched by both. With this ledger commit (a
+`commit-tree` object of the same tree), `TechDebt.md` conflicts too, in 7 hunks: the §V.1 sync
+paragraph, the §V.1 table and track-modules paragraph, §V.2's strict paragraph, the end of §V.2,
+the end of §V.3, the end of §V.4 and the end of §V.5. In each, both reviews append at the same
+anchor. Resolution for the worker:
+1. `git merge poitou-tate` (if it has moved again, merge the newest, once).
+2. `scripts/.sorry-baseline`, `dashboard/SUMMARY.md`: take either side, then on the merged tree run
+   `python3 dashboard/generate.py` and `python3 scripts/sorry_census.py --set-baseline`. Expected:
+   census 19 (Perfectness 15, EulerPoincare 4), baseline 19. Never hand-merge `SUMMARY.md`.
+3. `TechDebt.md`: in every hunk keep both sides, `poitou-tate`'s (pt-50, landed first) above this
+   branch's. Where one table row was rewritten by both (the sorries row; the term-level seam row;
+   the `\uses` row), keep one row: this branch's text with pt-50's added sentences folded in, and
+   in the sorries row the merged figures (19; `TateDuality.Perfectness 15 ·
+   TateDuality.EulerPoincare 4`; `def:aside-les-dual` 0, closed by pt-42; `def:module-norm` 0,
+   closed by pt-50 at `3c4a438`). §V.5: pt-50's entry, then this one. Make no other ledger edit;
+   the reviewer re-syncs §V.1 at the re-review.
+4. Then the fixes of *Sent back* 2–4 in their own commit, and the gate on the merged head.
+
+### 2026-12-15 — task pt-42-aside-les-dual, revision 1 (review of `d34675f`; verdict request_changes)
+
+**Scope.** The revision of the `A`-side leg after the review of `9680047` (ledger `fce8006`).
+`poitou-tate` = `origin/poitou-tate` read `bd8bad0` at the start and through the gate (the merge
+base; the head descends from it), and `a1c7a82` at the ledger commit: pt-47 (`TateDuality.CharP`)
+landed during the review. Worker commits since the first review:
+- `bdfe52a`: merge of `poitou-tate` at `bd8bad0` (pt-50 landed), by the first review's recipe;
+- `5aaddf5`: the two seam cures, the four dead-line deletions, the credit clause;
+- `0b3e923`: the recommended anchoring. Two new nodes, `thm:circle-character-extension` and
+  `thm:tate-seam-exact`, and 10 more names in `def:aside-les-dual`'s `\lean{}`; `-- blueprint:`
+  comments and module docstrings follow; the chapter intro and `rem:pt-stage4-route` updated;
+- `d34675f`: task notes; `status: complete`.
+
+**Gate** (reviewer re-run on `d34675f`, under `nohup`): `LOCAL-CFT GATE PASS`.
+- 10757 jobs green. Census 19 ≤ baseline 19.
+- Dashboard fresh and agreeing (19): strict 0, soft 8 in 4 files, 42 modules. `SUMMARY.md` was
+  byte-identical after the regeneration, and `git status` was clean after the gate.
+- Aggregator OK. `AXIOM SWEEP PASS — 1500 project decls scanned, 19 use sorryAx`.
+- Anchoring OK, naming OK, 21 own-module notices (19 `declaration uses 'sorry'` and the 2
+  pre-existing deprecations).
+- No `lake` but the gate's: every probe ran `lean` directly with a `LEAN_PATH` assembled from
+  the build directories. Two other gates (worktree 000012 and staging) were in their sweeps at
+  the same time.
+
+**The first review's list, item by item.**
+1. *Merge*: done, correctly.
+   - The merge commit's parents are `fce8006` and `bd8bad0`.
+   - `.sorry-baseline` and `SUMMARY.md` were regenerated on the merged tree: 19, Perfectness 15,
+     EulerPoincare 4.
+   - `TechDebt.md`, script check: every line that either side added to the base `b0ab06d`
+     survives, except the three rows folded on purpose on each side and one re-split line.
+   - The folded sorries, seam and `\uses` rows carry both sides' text. The one deviation (the
+     nested *Resolved at pt-42* sub-bullet kept under its parent in §V.4) is right (§V.3).
+2. *Seams*: retired, as measured (§V.2: controls `blockours=FAIL`, cured `blockours=OK`, plain and
+   wrapped).
+3. *Dead lines*: deleted. The 12 instance lines that remain are all load-bearing (§V.2 ablation).
+4. *Credit*: done (§V.2). The name does not resolve, as the accepted exception allows; the 97
+   other docstring names do.
+5. *Gate and notes*: done; the worker's figures reproduce.
+
+Recommended item, the anchoring: done, and it opened the one new defect of this round (below).
+
+**Statements.**
+- The three `def:aside-les-dual` theorems are pt-40's byte for byte (`omit` on `_left` aside,
+  accepted at the first review). The statement prose of `def:aside-les-dual` is unchanged.
+- `thm:circle-character-extension` reads as its five declarations. Each is the clause it
+  realises or a generalisation: the discrete case needs no topological group structure on `M`,
+  the compact case only a compact `M`.
+- `thm:tate-seam-exact`: **FAIL.** The node says "exact at both ends of the seam" and "exact … in
+  every degree", but its five declarations prove only `ker ⊆ im`. The reverse inclusions at the
+  seam are declared nowhere in the import closure, and the same word recurs in four places
+  (§V.2, the new blocking item).
+- The node's statement `\uses{def:brauer-group}` (for `tateProfinite`) and proof
+  `\uses{thm:tateTrivial-of-vanishing}` (for `tateCohomologyIsoGroupCohomology`) are the edges the
+  walk asks for.
+
+**Independent checks on the head** (each oracle's control fired in the same run).
+- **Axioms.** `#print axioms` over the 23 names: all `[propext, Classical.choice, Quot.sound]`.
+  The control `localEulerPoincare` shows `sorryAx`.
+- **Seam oracle.** Two runs of the pt-31 revision 1 driver:
+  - `TateSequence` with the two `ctrlOld_…` controls (23 + 2 constants, 50 rows; under a minute);
+  - `PontryaginDual` and `Perfectness` (43 constants, 80 rows).
+  Verdicts in §V.1 and §V.2: no load-bearing lcft or CFT_clean constant in any user row of the
+  three modules. Only the two controls row `blockours=FAIL`, on `tateProfiniteδSeam`, as they must.
+- **Ablation.** 12 instance lines, 12 failures; controls OK (§V.2).
+- **Lint.** `#lint in LocalClassFieldTheory` (14 linters): 0 errors in 703 declarations (plus 797
+  automatic, 1500 in all). The `unusedArguments` control fired. Every line of the touched Lean
+  files is at most 100 characters.
+- **Blueprint.**
+  - Anchoring and aggregator OK.
+  - Repaired walk: §V.1 row; the seed pairs only.
+  - `\lean{}` names: 671, all distinct, each a constant.
+  - The chapter intro's `\leanok` list matches the nodes: `def:module-norm`, `def:tate-euler-char`
+    (statement), `def:aside-les-dual`, `thm:tate-seam-exact`, `thm:circle-character-extension`.
+  - `latexmk -pdf print.tex` on `/tmp` copies of the head and of `bd8bad0`: 50 and 49 pages,
+    identical warning sets (3 font, 8 hyperref token, 1 `pdfTeX` destination, 1 `infwarerr`
+    banner), 0 undefined references.
+  - Three added `.tex` lines exceed 100 characters (cosmetic; the file already has many). Fix (a)
+    rewraps two of them.
+- **Copying.** No Lubin–Tate, `kbuzzard/ClassFieldTheory` or `shosonoda/pontryagin` text. The
+  re-derived CFT_clean argument is now credited, and it is a generalisation, not a copy.
+  CFT_clean's `p`-Sylow seam inclusion is a different theorem by a different route, and pt-42's
+  integral lemma implies it (§V.2 watch).
+- **Dependency.** `.lake/packages/cft` is clean at the manifest pin `cf9c176e`.
+- **CFT_clean's ledger** (`/tmp/reshape-proof/TechDebt.md`) still dates from 2026-10-30, so the
+  Part V taxonomy stands.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: FAIL.** The three theorems are faithful, and so is
+  `thm:circle-character-extension`. `thm:tate-seam-exact` (new, `\leanok`) claims exactness where
+  its declarations give `ker ⊆ im`.
+- **Profinite stack: PASS.** Unchanged from the first review: `tateProfinite`, `tateProfiniteMap`,
+  `δ`/`δSeam`/`δNeg`, `aSideTopology`. The finite-group `TateCohomology` lemmas appear only on the
+  layers `G/V`.
+- **Copying: PASS.**
+- **Proofs genuine: PASS.** 23 declarations axiom-clean, no helper hole, and the seam proofs are
+  real. The revision changed no statement and only the two seam steps of the proofs.
+- **Quality: PASS.** Every item of the first review is retired; no marker, no dead line; lint 0.
+- **Integration: FAIL.** pt-47 landed at `a1c7a82` during the review, and the head no longer merges
+  cleanly: 3 files conflict (recipe below). It was clean against `bd8bad0` when the review began,
+  so this is not the worker's fault, but the branch cannot land as it is.
+- **Debt ledger: PASS** (this entry, committed).
+
+**Sent back** (REQUIRED, in order):
+1. Merge the local `poitou-tate` (`a1c7a82`, pt-47 landed; if it has moved again, merge the
+   newest, once) by the recipe below.
+2. `thm:tate-seam-exact` must not claim more than its declarations. Either (a) restate the node,
+   and the four places that repeat the word (`def:aside-les-dual`'s proof, the chapter intro,
+   `rem:pt-stage4-route`, `TateSequence`'s module docstring), as the inclusion the declarations
+   prove; or (b) prove and anchor `g ≫ δSeam = 0` and `δSeam ≫ f = 0` (route in §V.4), which
+   makes "exact at both ends of the seam" literal. The declaration docstrings may stay.
+3. Re-run the gate on the merged head, and update the task notes.
+
+**Debt added:** none scanned (strict 0 → 0, soft 8 → 8), none unscanned.
+
+**Removed:** 2 term-level seams on CFT_clean's `tateProfiniteδSeam` (unscanned, retired by the
+measured cures; lesson in §V.3); the uncredited re-derivation (credited); 4 dead instance lines (not
+a tracked class); the unanchored-helpers watch (two nodes).
+
+**Net delta vs the merge base `bd8bad0`:** strict 0 → 0; soft 8 → 8; term-level seams 0 → 0 (2 at
+the first submission, retired); resident crossings 4 → 4; blueprint `\uses` gaps 3 → 3. Against the
+first submission: unscanned 3 → 0.
+
+**Frontier:** 22 → 19 against the merge base (`def:aside-les-dual`'s 3 holes; baseline 19). The
+first submission's 24 → 21 on its own base, and 19 on the merged tree, as the first review
+forecast.
+
+**`annotations.json`:** unchanged (6 keys); no scanned site was added or removed. `SUMMARY.md` was
+byte-identical after the gate's regeneration and after the reviewer's.
+
+*Placement.* The edits stay inside Part V:
+- §V.1: a sync paragraph, three table rows updated in place (sorries, term-level seams,
+  `\uses`), and a track-modules paragraph;
+- §V.2: revision 1's line in the strict paragraph, the seam section marked retired with the
+  re-measurement, the dead-line, credit and anchoring items marked resolved, and two new items:
+  the blocking `thm:tate-seam-exact` faithfulness item and the `p`-Sylow watch;
+- §V.3: three lessons (the seam cure, prose for anchored helpers, nested sub-bullets in a merge);
+- §V.4: the seam-composites note;
+- this entry.
+
+*Merge recipe* (measured with `git merge-tree --write-tree` of this ledger commit against the
+local `poitou-tate` at `a1c7a82`). Conflicts:
+- `LocalClassFieldTheory.lean`: only the root docstring's module list. The imports auto-merge,
+  `TateSequence` and `PontryaginDual` before `Perfectness`, `CharP` after it.
+- `dashboard/SUMMARY.md`: only the module count (42 against 41).
+- `TechDebt.md`, 7 hunks: the §V.1 sorries row; the §V.1 seam and `\uses` rows; §V.2's strict
+  paragraph; the ends of §V.2, §V.3, §V.4 and §V.5. In each, both sides append at the same anchor.
+
+`content.tex`, `Perfectness.lean` and `.sorry-baseline` auto-merge, and so do the §V.1 sync
+paragraphs. Resolution for the worker:
+1. `git merge poitou-tate` (if it has moved again, merge the newest, once).
+2. Root docstring: one sentence with both lists, in import order: … `TateDuality.Pairing` (the
+   local Tate pairing), `Topology.Algebra.PontryaginDual` (…), `TateDuality.TateSequence` (…),
+   `TateDuality.Perfectness` (…), `TateDuality.CharP` (…) and `TateDuality.EulerPoincare` (…).
+3. `SUMMARY.md`: take either side, then on the merged tree run `python3 dashboard/generate.py` and
+   `python3 scripts/sorry_census.py --set-baseline`. Expected: census 19, 43 modules, baseline 19.
+   Never hand-merge `SUMMARY.md`.
+4. `TechDebt.md`: in every hunk keep both sides, `poitou-tate`'s (pt-47, landed first) above this
+   branch's. Where both rewrote one table row (sorries, term-level seams, `\uses`), keep one row:
+   this branch's text with pt-47's added sentences folded in, and the sorries row with the merged
+   figures (19; Perfectness 15 · EulerPoincare 4). §V.5: pt-47's two entries, then pt-42's two.
+   Make no other ledger edit; the reviewer re-syncs §V.1 at the re-review.
+5. Re-read the auto-merged chapter intro of `content.tex`. pt-47's paragraph on
+   `thm:local-tate-duality-char-p` (`\leanok`, "beside the scaffold") now follows this branch's
+   Stage 4/5 sentence. Keep that sentence's `\leanok` list scoped to Stages 4–5, and make the
+   fix-2 wording on the merged text.
+
+### 2026-12-15 — task pt-42-aside-les-dual, revision 2 (review of `4a16892`; verdict approve)
+
+**Scope.** The revision of the `A`-side leg after the revision 1 review of `d34675f` (ledger
+`574ed71`). `poitou-tate` = `origin/poitou-tate` = `d697e09` throughout this review, re-read before
+the ledger commit; it is the merge base and an ancestor of the head, so the merge back is a
+fast-forward. Worker commits since the revision 1 review:
+- `1254fab`: merge of `poitou-tate` at `a1c7a82` (pt-47 landed), by that review's recipe;
+- `296d2d9`: fix (b) of the `thm:tate-seam-exact` faithfulness item, eight new declarations in
+  `TateDuality.TateSequence`, the node's `\lean{}`, statement and proof, the four places that
+  repeated "exact", the module docstring;
+- `7d19107`, `9271d77`: task notes (the second from a resumed session that re-verified the head);
+- `3726d60`: merge of `poitou-tate` at `d697e09` (pt-51 landed during the session), by the recipe
+  of the pt-51 merge revision 2 review (§V.2, merge-forecast watch);
+- `4a16892`: task notes; `status: complete`.
+
+**Gate** (reviewer re-run on `4a16892`, under `nohup`, 10:16–10:41): `LOCAL-CFT GATE PASS`.
+- 10759 jobs green (a replay; nothing rebuilt). Census 18 ≤ baseline 18.
+- Dashboard fresh and agreeing (18): strict 0, soft 8 in 4 files, 43 modules. `SUMMARY.md` was
+  byte-identical after the regeneration, and `git status` was clean after the gate.
+- Aggregator OK. `AXIOM SWEEP PASS — 1532 project decls scanned, 18 use sorryAx`.
+- Anchoring OK, naming OK, 20 own-module notices (18 `declaration uses 'sorry'`, Perfectness 15
+  and EulerPoincare 3, plus the 2 pre-existing deprecations; none from `TateSequence`,
+  `PontryaginDual` or `CharP`).
+- The pt-41 review's gate (worktree 000012) was in its axiom sweep at the same time; its `lake`
+  had started at 10:11:37 and ours at 10:16:29, so the two start-ups did not overlap (§V.3, *Run
+  one `lake` at a time*). Every other probe ran the toolchain's `lean` with a hand-built
+  `LEAN_PATH`.
+
+**The revision 1 review's list, item by item.**
+1. *Merge of `a1c7a82`*: done, correctly. Line-multiset audit of `TechDebt.md` (expected count of
+   each line = ours + theirs − base, base `bd8bad0`): the only differences are the three rows
+   folded on purpose (sorries, term-level seams, `\uses`), each side's version replaced by one row.
+   The root docstring lists both sides' modules in import order; `SUMMARY.md` and the baseline were
+   regenerated on the merged tree (19, 43 modules).
+2. *`thm:tate-seam-exact`*: fixed by (b), and faithful now (below).
+3. *Gate and notes*: done; the worker's figures reproduce.
+
+Beyond the list, the merge of `d697e09`: done by the recipe. Line-multiset audit (base `a1c7a82`):
+again only the three folded rows differ; a word-level diff of each folded row against each parent
+loses no clause but one that our side had deleted before the merge (the base's "the one baseline
+raise its task authorises", absent from our row since the pt-42 review's ledger commit `fce8006`). The `content.tex` intro hunk is the
+union of both sides, and its `\leanok` list matches the Stage 4/5 nodes that carry `\leanok` on
+the head (`def:module-norm`, `def:tate-euler-char`, `def:aside-les-dual`, `thm:tate-seam-exact`,
+`thm:tate-euler-char-mul`, `thm:circle-character-extension`). `EulerPoincare.lean` and `CharP.lean`
+are `d697e09`'s blobs, and the four pt-42 Lean files are the branch's.
+
+**Statements.**
+- The eight new declarations read as the node's prose, clause by clause:
+  - the two composites at the seam have no finiteness hypothesis, as the node says;
+  - `tateProfiniteLES_exact₃_seam` assumes only `X₂` finitely generated and
+    `tateProfiniteLES_exact₁_seam` only `X₃`, the node's "if `X₂` … if `X₃` is";
+  - the four every-degree declarations assume all three finitely generated, plus
+    `[TotallyDisconnectedSpace G]` where the `j ≥ 1` branch needs it, as the node's "profinite
+    group";
+  - each `Exact` statement is about `ShortComplex.mk` of the right maps in the right degrees:
+    `tateProfiniteMap … S.g j` then `tateProfiniteδ … j`, and `tateProfiniteδ … j` then
+    `tateProfiniteMap … S.f (j + 1)`; at the seam the same maps with CFT_clean's
+    `tateProfiniteδSeam`.
+- The node's every-degree sentence is now literal, and its proof text names the CFT_clean lemmas
+  the declarations use. The four places of the revision 1 review now read literally.
+- The three `def:aside-les-dual` theorems are unchanged since `d34675f` (`Perfectness.lean` differs
+  only by pt-47's two landed docstring lines); `PontryaginDual.lean` is unchanged.
+
+**Independent checks on the head** (each oracle's control fired in the same run).
+- **Axioms.** `#print axioms` over the 31 declarations of the three nodes: all `[propext,
+  Classical.choice, Quot.sound]`. The control `SeparableClosure.exists_addMonoidHom_comp_subtype_eq`
+  shows `sorryAx`.
+- **Seam oracle.** §V.1 row: 72 rows, the eight new declarations OK plain and wrapped, the
+  `tateProfiniteδSeam` control caught, the rest as recorded.
+- **Ablation.** The three spelling `have`s and the mid-proof `simp only [Category.assoc]` are all
+  load-bearing (§V.3).
+- **Lint.** `#lint in` each of `TateDuality.TateSequence`, `Topology.Algebra.PontryaginDual` and
+  `TateDuality.Perfectness` (14 linters): 0 errors in 23, 5 and 21 declarations. The control (an
+  unused hypothesis, a syntactic tautology) gives 2 errors. Lines: at most 98 characters in
+  `TateSequence`, 100 elsewhere; no added `content.tex` line over 100. Docstring names in
+  `TateSequence`: 33 of 34 resolve, the 34th is the accepted credit exception
+  `ClassFieldTheory.continuous_tateProfiniteMap_aSide`.
+- **Blueprint.** Anchoring and aggregator OK. Every one of the 28 public declarations of the two
+  pt-42 modules is in exactly one `\lean{}`, and each `-- blueprint:` comment names its node.
+  Repaired walk: §V.1 row, the seed pairs only. `latexmk -pdf print.tex` on `/tmp` copies of the
+  head and of `d697e09`: 51 and 50 pages, identical warning sets (11), 0 undefined references, 0
+  errors.
+- **Copying.** No Lubin–Tate, `kbuzzard/ClassFieldTheory` or `shosonoda/pontryagin` text. The two
+  composites follow the revision 1 review's route. They resemble CFT_clean's local `have`s, which
+  are our own dependency, without lifting them (no transparency flag, no `slice_lhs`; §V.2 upstream
+  watch).
+- **Dependency.** `.lake/packages/cft` is clean at the manifest pin `cf9c176e`; no edit to
+  `lakefile.toml`, `lean-toolchain` or `lake-manifest.json`.
+- **CFT_clean's ledger** (`/tmp/reshape-proof/TechDebt.md`) still dates from 2026-10-30, so the
+  Part V taxonomy stands.
+
+**Judgement.**
+- **Gate: PASS.**
+- **Statements faithful: PASS.** The blocking item of the revision 1 review is resolved (§V.2).
+- **Profinite stack: PASS.** `tateProfinite`, `tateProfiniteMap`, `δ`/`δSeam`/`δNeg`,
+  `aSideTopology`; finite-group `TateCohomology` only on the layers `G/V`.
+- **Copying: PASS.**
+- **Proofs genuine: PASS.** 31 declarations axiom-clean, no helper hole. The composites unfold
+  `tateProfiniteδSeam` only by its equation lemma, and the `_all` theorems cite CFT_clean's
+  off-seam lemmas, whose hypotheses they carry.
+- **Quality: PASS.** No marker, no dead line, lint 0, docstrings on every declaration.
+- **Integration: PASS.** The head fast-forwards `poitou-tate` (`d697e09`). It conflicts with pt-41's
+  head in four files, for whichever lands second (§V.2, recipe).
+- **Debt ledger: PASS** (this entry, committed).
+
+**Debt added:** none scanned (strict 0 → 0, soft 8 → 8), none unscanned (term-level seams 0 → 0).
+
+**Removed:** the blocking `thm:tate-seam-exact` faithfulness item (resolved, §V.2) and the §V.4
+seam-composites note (resolved). One reviewer statement corrected in place (§V.2, *[CORRECTED]*).
+
+**Net delta vs the merge base `d697e09`:** strict 0 → 0; soft 8 → 8; term-level seams 0 → 0;
+resident crossings 4 → 4; blueprint `\uses` gaps 3 → 3.
+
+**Frontier:** 21 → 18 against the merge base (`def:aside-les-dual`'s 3 holes; baseline 18). pt-42
+adds and closes no other hole, and revision 2's eight declarations are all proved. On a tree with
+pt-41 as well the census is 11 (§V.2 forecast).
+
+**`annotations.json`:** unchanged (6 keys). No scanned site was added or removed. `SUMMARY.md` was
+byte-identical after the gate's regeneration and after the reviewer's.
+
+*Placement.* The edits stay inside Part V:
+- §V.1: one sync paragraph and one track-modules paragraph, each replacing the three that the
+  merges had stacked; three table rows updated in place (sorries, term-level seams, `\uses`);
+- §V.2: revision 2's line in the strict paragraph, the term-level seam summary, the faithfulness
+  item marked resolved with one correction, an upstream watch, and a pt-41/pt-42 merge-forecast
+  bullet with its recipe;
+- §V.3: two lessons (prove a short missing half; spelling `have`s for composites through an
+  unfolded definition);
+- §V.4: the seam-composites note marked resolved;
+- this entry.
+
 ### 2026-12-15 — task pt-41-free-resolution (review of `16abf28`; verdict request_changes)
 
 **Scope.** The first Stage 4 proof task, node `def:free-resolution-zfree`. `poitou-tate` =
@@ -31158,7 +32076,20 @@ review's edits added. The base is `a1c7a82`, ours is this review's working copy 
 - §V.5: pt-51's two merge-revision entries come above pt-41's three (landing order), then this
   entry.
 
-### 2026-12-15 — task pt-41-free-resolution, revision 4 (review of `c2239b5`; verdict approve)
+### 2026-12-15 — task pt-41-free-resolution, revision 4 (review of `c2239b5`; verdict request_changes)
+
+**Two sessions.** The first reviewer session (from 10:01) wrote this entry with an approving
+verdict and the Integration line "PASS (fast-forward onto `d697e09`)". It committed the entry as
+`9a5ba30` at 11:39:49, which was true when written: `poitou-tate` read `d697e09` at 11:34 and again
+at 11:40:43. But by 11:40:43 pt-42 had been approved and was in a staging batch merge, whose
+pre-merge gate started at about 11:37, with the staging worktree's `HEAD` at `cdb60d3`. As §V.3's
+staging lesson says, the session measured the merge against `cdb60d3` at once (a scratch merge and
+its axiom sweep) and waited for the staging gate. Its `sleep 150` overran the shell tool's 60 s
+default timeout (11:58:48, killed at 60 s). The session then exited (exit code 1) without a
+verdict, and pt-42 landed at 11:59:57 (`poitou-tate`'s reflog: a fast-forward to `cdb60d3`). This
+resumed session (from 12:01) re-did the review on `9a5ba30` (`c2239b5`'s tree but for the ledger):
+a fresh gate run, the scratch merge's checks re-run, pt-42's ledger merged in, and this entry
+rewritten. The figures below are from both sessions; each item says which.
 
 **Scope.** The integration round the revision 3 review requested (`f0d0590`, §V.5 above): pt-51
 had landed on `poitou-tate` (`d697e09`) during that review. Worker commits on top of that review's
@@ -31168,12 +32099,14 @@ ledger commit `51e6d3f`, which is kept unchanged as an ancestor:
   hunk by the recipe's union. `SUMMARY.md` and `.sorry-baseline` were resolved by `--ours`, then
   `generate.py` and `--set-baseline` (census 14, baseline 14, 41 modules).
 - `c2239b5`: task notes (the merge and its checks); `status: complete`.
-The branch edits no Lean and no statement this round; its one prose edit is the recipe's
-`content.tex` hunk. `poitou-tate` = `origin/poitou-tate` = `d697e09` at the start of this review,
-after the head's gate and before this ledger commit. It is an ancestor of the head, so the merge
-back is a fast-forward.
+The branch edits no Lean and no statement this round. Its one prose edit is the recipe's
+`content.tex` hunk. `poitou-tate` read `d697e09` from the start of the review until 11:59:57, when
+pt-42 landed (`cdb60d3`). The merge back is therefore no longer a fast-forward (*Integration*,
+below).
 
-**Gate** (reviewer re-run on `c2239b5`, under `nohup`, 10:11–10:33): `LOCAL-CFT GATE PASS`.
+**Gate**, run twice, both times `LOCAL-CFT GATE PASS`:
+- First session, on `c2239b5`, under `nohup`, 10:11–10:33. Second session, on `9a5ba30`, under
+  `nohup`, 12:27–12:50. `9a5ba30` changes only `TechDebt.md`, which no gate step reads.
 - 10755 jobs, replayed. Census 14 ≤ baseline 14.
 - Dashboard fresh and agreeing (14): strict 0, soft 8 in 4 files, 41 modules. `SUMMARY.md` was
   byte-identical after the regeneration, and `git status` was clean afterwards.
@@ -31182,11 +32115,12 @@ back is a fast-forward.
 - Anchoring OK; naming OK; 16 own-module notices (14 + the 2 pre-existing deprecations).
 - These are the figures of the previous review's scratch merge `ce9d7d6` (run without `lake`) and
   of the worker's gate on `d943437`.
-- The one-`lake` rule (§V.3) held. The gate was this review's only `lake` process, and no other
-  `lake` started with it (the pt-42 reviewer's sweep started at 10:16, the pt-52 worker's gate at
-  11:09). Every probe ran the toolchain's `lean` directly with a hand-built `LEAN_PATH` (this
-  build's `lib/lean` and each package's; no `lake env`). Probe files are in `/tmp/pt41r5`; nothing
-  but this ledger was written to the worktree.
+- The one-`lake` rule (§V.3) held in the first session. Its gate was its only `lake` process, and
+  no other `lake` started with it (the pt-42 reviewer's sweep started at 10:16, the pt-52 worker's
+  gate at 11:09). The second session's gate was its only `lake` process. Every probe in both
+  sessions ran the toolchain's `lean` directly with a hand-built `LEAN_PATH` (this build's
+  `lib/lean` and each package's; no `lake env`). Probe files are in `/tmp/pt41r5` (first session)
+  and `/tmp/pt41r6` (second). Nothing but this ledger was written to the worktree.
 
 **The merge `d943437`, checked.**
 - Its parents are `51e6d3f` and `d697e09`. `TechDebt.md` is `51e6d3f`'s blob (`3290e0a`) at
@@ -31262,18 +32196,73 @@ back is a fast-forward.
 - Copying: none. The round is a merge, one prose hunk and notes. The node's proofs are field
   projections of CFT_clean's presentation and a `ShortComplex.isoMk`.
 
-**Integration: PASS.**
-- `poitou-tate` read `d697e09` at the start, after the gate and before the verdict. `run.log`
-  showed no sibling in a staging batch merge, and the staging worktree's `HEAD` was `d697e09`.
-- pt-42 (worktree_000013, head `4a16892`, which has also merged `d697e09`) was under review at the
-  same time. Its head and this one conflict in the four usual files. The measured recipe for
-  whichever lands second is in §V.2 (the pt-50 forecast watch). Merged census 11.
-- pt-52 (worktree_000017, head `c3d3290`, on `d697e09`) entered review during this one. It
-  conflicts with this head in `content.tex` (the intro sentence), `SUMMARY.md` and
-  `.sorry-baseline`, and in no Lean file. Merged census 12; the recipe is in the same watch.
+**Integration: FAIL (merge race, not a defect).**
+- pt-42 (worktree_000013, head `4a16892`, which had also merged `d697e09`) was approved first. It
+  landed through a staging batch merge at 11:59:57 (`poitou-tate`'s reflog: a fast-forward to
+  `cdb60d3`, its review's ledger commit of 11:35:58; `run.log`: "merged async worktree via staging
+  (batched): worktree_000013"). `poitou-tate` still read `cdb60d3` when this ledger was committed
+  (re-read in the commit's command), and no batch was staging. The only other open worktree is
+  pt-52 (worktree_000017), whose review sent it back at 12:15; its worker is revising.
+- `git merge-tree --write-tree 9a5ba30 cdb60d3` (tree `93778cf`; the first session's `8b70f73`
+  differs only in the conflict-marker labels) conflicts in `TechDebt.md` (9 diff3 hunks against
+  this branch's ledger), `content.tex` (one hunk, the chapter-intro sentence, which pt-42 rewrote),
+  `SUMMARY.md` and `.sorry-baseline` (14 here, 18 at pt-42). No Lean file conflicts:
+  `Perfectness.lean` auto-merges, pt-42's import line, `def:aside-les-dual` bullet and three proofs
+  beside pt-41's free-resolution section and module-doc sentence. This is the pt-41/pt-42 forecast
+  of §V.2, measured both ways at the two reviews.
+- An approval would come back with the orchestrator's generic merge-failure message, so this
+  review requests the merge with the recipe below.
+- After the auto-merge, two comments of this branch go stale: neither knows that pt-42's node is
+  proved. `Perfectness.lean`'s module docstring says its proofs are "open but for the free
+  resolution". The `%%` banner over Stage 4 in `content.tex` says "proofs open but for
+  def:free-resolution-zfree". The recipe names `def:aside-les-dual` in both.
+- Scratch merge (first session, re-checked by the second):
+  - `/tmp/pt41r5/merge42`: `93778cf`'s files, the conflicts resolved by the recipe, the
+    regenerated pair, and pt-42's build (copied from worktree_000013 before its removal).
+  - `Perfectness.lean` was recompiled with `lean` directly: the 8 `declaration uses 'sorry'`
+    notices and no other message. The root module was recompiled too, with no message.
+  - `AXIOM SWEEP PASS — 1538 project decls scanned, 11 use sorryAx`, through `lean --run`, 12:16.
+  - Re-run by the second session: `sorry_census --check` (11 ≤ 11), `--total` 11, aggregator,
+    anchoring and naming lint OK. `generate.py` is stable: 43 modules, 11 sorries, strict 0.
+  - The sentence of the `content.tex` union matches the merged nodes. Among the Stage 4/5 nodes,
+    `\leanok` is on exactly the seven it lists (the second session parsed the environments).
+    The six nodes with a `\leanok` proof are exactly the ones it calls proved, or proved inputs.
+    Every label it cites occurs once.
+  - Not re-swept by the seam oracle and not walked. Each side's rows were measured on its own
+    head, the two sides' declarations are disjoint, and the merge adds only a docstring sentence
+    on top of the auto-merge.
+
+**Recipe sent back** (steps; also in the verdict's feedback):
+1. `git merge poitou-tate` (`cdb60d3`, or newer: re-read it first; if it moves mid-merge, abort
+   and merge the newest once).
+2. `TechDebt.md`: `git checkout --ours TechDebt.md`. This ledger commit is written over
+   `cdb60d3`'s ledger (*Placement*, below).
+   - If `poitou-tate` has moved past `cdb60d3`, replay only the newer ledger commits with
+     `git merge-file TechDebt.md <base> <theirs>`. Take `<base>` from `git show
+     cdb60d3:TechDebt.md` and `<theirs>` from `git show poitou-tate:TechDebt.md`.
+   - In §V.1 keep this branch's side. Elsewhere keep both sides, with the newer landing's text
+     above this branch's.
+3. `content.tex`, intro hunk: replace it by the union of the two sides. It is pt-42's sentence
+   with `def:free-resolution-zfree` added to its "proved" and `\leanok` lists. Its "only the free
+   resolution itself and the Euler--Poincar\'e characteristic are realised" becomes "only the
+   Euler--Poincar\'e characteristic is realised" (14 lines, at most 100 code points; the exact
+   text is in the feedback). The `%%` banner over Stage 4: "proofs open but for
+   def:free-resolution-zfree and def:aside-les-dual, proved at pt-41 and pt-42".
+4. `Perfectness.lean`'s module docstring: "their proofs are open but for those of the free
+   resolution (node `def:free-resolution-zfree`) and of the dual Tate sequence (node
+   `def:aside-les-dual`), which are proved (the `sorry`s of this file are the blueprint-anchored
+   frontier of the other nodes named below)".
+5. `SUMMARY.md` and `.sorry-baseline`: take either side, then `generate.py` and
+   `--set-baseline`. Expect census 11 (Perfectness 8, EulerPoincare 3), baseline 11, 43 modules.
+6. `lake build`, then the gate. Expect census 11 ≤ 11, `AXIOM SWEEP PASS` with 1538 decls and 11
+   `sorryAx`, 13 own-module notices (11 + 2), and anchoring and naming OK.
+7. Sanity check: diff the merge commit against the conflicted `git merge-tree --write-tree` tree
+   of this ledger commit and `cdb60d3`. It should list only the four conflicted files and
+   `Perfectness.lean`.
 
 **Judgement.**
-- **Gate: PASS** on the head (14 ≤ 14; 1496 decls, 14 `sorryAx`).
+- **Gate: PASS** on the head (14 ≤ 14; 1496 decls, 14 `sorryAx`), run in both sessions. The
+  gate's steps also pass on the scratch merge with `cdb60d3` (11 ≤ 11; 1538 decls, 11 `sorryAx`).
 - **Statements faithful: PASS.** No statement changed. The node's 13 declarations state exactly
   its clauses, and the flagged headlines read as pinned.
 - **Profinite stack: PASS.** CFT_clean's `ProfiniteFreePresentation`, `IsDiscrete`, `IsFixedBy`
@@ -31285,26 +32274,36 @@ back is a fast-forward.
 - **Quality: PASS.** Unchanged since revision 2: lint 0, the docstring names resolve, no marker,
   no line over 100 code points, and every seam row OK but the controls.
 - **Debt ledger: PASS** (this entry).
-- **Integration: PASS** (fast-forward onto `d697e09`).
+- **Integration: FAIL.** pt-42 landed during the review (`cdb60d3`); 4 conflicted files, no Lean
+  conflict. The measured recipe is above.
 
 **Debt added:** none (strict 0 → 0, soft 8 → 8, no term-level seam, no resident crossing).
 **Removed:** none this round.
 
-**Net delta vs the merge base `d697e09`:** strict 0 → 0; soft 8 → 8; term-level seams on our defs
-0 → 0; resident crossings 4 → 4; blueprint `\uses` gaps 3 → 3.
+**Net delta vs the merge base `d697e09`, and vs `cdb60d3` on the merged tree:** strict 0 → 0;
+soft 8 → 8; term-level seams on our defs 0 → 0; resident crossings 4 → 4; blueprint `\uses` gaps
+3 → 3.
 
 **Frontier:** 14 on the head, 21 → 14 against `d697e09`: pt-41's 7 (`def:free-resolution-zfree`
-closed), baseline 21 → 14. Against `b0ab06d`, 24 → 14 (pt-41 7, pt-50 2, pt-51 1). This round
-moves nothing beyond realising the forecast merge. Left: Perfectness 11 (pt-42 to pt-46) and
-EulerPoincare 3 (pt-52, pt-53, and `localEulerPoincare` with no owner).
+closed), baseline 21 → 14. On the merge with `cdb60d3`: 11, 18 → 11 against `cdb60d3` (pt-41's 7),
+baseline 18 → 11. Against `b0ab06d`, 24 → 11 (pt-41 7, pt-42 3, pt-50 2, pt-51 1). This round
+moves nothing beyond realising the forecast merge. Left on the merged tree: Perfectness 8 (pt-43
+to pt-46) and EulerPoincare 3 (pt-52, pt-53, and `localEulerPoincare` with no owner).
 
-**`annotations.json`:** unchanged (6 keys). `SUMMARY.md`: byte-identical after the gate's
-regeneration; this commit does not touch it.
+**`annotations.json`:** unchanged (6 keys; pt-42 adds none). `SUMMARY.md`: byte-identical after
+the gate's regeneration; this commit does not touch it.
 
-*Placement.* Written over the head's ledger (`51e6d3f`'s blob):
-- §V.1: re-synced to the head (the sync paragraph, the sorries, seam and `\uses` rows, and the
-  track paragraph).
-- §V.2: the Strict and term-level seam paragraphs and the pt-50 forecast watch each gain a
-  revision 4 clause. The watch also gains the measured pt-41/pt-42 and pt-41/pt-52 forecasts.
-- §V.3: the three merge lessons each gain an outcome.
-- §V.5: this entry is appended (34 entries).
+*Placement.* Written over `cdb60d3`'s ledger. `git merge-file --diff3` of `9a5ba30`'s ledger (ours)
+and `cdb60d3`'s (theirs) over `d697e09`'s gives 9 hunks:
+- the 4 in §V.1 resolved to ours, then re-synced, with pt-42's text folded into the seam and
+  `\uses` rows ahead of this branch's;
+- the 5 others are pure insertions on both sides (empty base), kept with theirs above ours: the
+  Strict and term-level seam paragraphs and the pt-50 forecast watch of §V.2, the lessons of
+  §V.3, and the §V.5 tail (pt-42's three entries, then pt-41's five).
+Superset audit by line multisets, outside §V.1: before the edits below, the merge is exactly
+ours + theirs − base (0 lines extra, 0 lacking). Then:
+- §V.2: the pt-50 forecast watch's revision 4 bullet is corrected (the fast-forward), and a bullet
+  records pt-42's landing and this recipe.
+- §V.3: the merge-race lesson gains this outcome, and one lesson is new.
+- §V.5: `9a5ba30`'s version of this entry is rewritten (heading, *Two sessions*, *Scope*, *Gate*,
+  *Integration*, the recipe, the judgement, the deltas and this note). There are 37 entries.
