@@ -68,6 +68,8 @@ is not trivial. The case of a module of `p`-power order over a field of characte
 residue characteristic `p` (the "wild" case) satisfies the hypothesis and is covered by the same
 dévissage: `Ext¹_ℤ(A, (Kˢᵉᵖ)ˣ) = 0` needs only that `(Kˢᵉᵖ)ˣ` is divisible by the elementary
 divisors of `A`, which holds when `#A` is nonzero in `K`.
+The necessity of the hypothesis is proved, in degree `2`, by
+`LocalField.not_forall_nonempty_continuousAddEquiv_of_charP` (in `TateDuality.CharP`).
 
 Both Tate groups of the headline are finite (`LocalField.finite_tateProfinite_of_finite`, and the
 Cartier dual of `A` is finite), and they are given the discrete topology: on a finite group this

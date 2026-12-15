@@ -2701,6 +2701,10 @@ Euler--Poincar\'e characteristic is realised; only Definitions~\ref{def:free-res
 \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
 
+Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
+Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
+$p$-primary module vanishes, so the order hypothesis of Stage 4 cannot be dropped.
+
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
 perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
 $K$ (that is, nonzero in $K$; automatic in characteristic $0$), as in NSW: for $K$ of characteristic
@@ -3778,7 +3782,9 @@ a finite group takes values in $\QZ\subseteq$ circle. Both groups are finite
 The order hypothesis is necessary and there is no separate ``$p$-part'' node. For $K$ of
 characteristic $p>0$ and $A=\Z/p$, $A'=\Hom(\Z/p,(\Ksep)^\times)=\mu_p(\Ksep)$ is trivial, so
 $\hat H^1(\GK,A')=0$, while $H^1(\GK,\Z/p)\cong K/\wp(K)$ is infinite with nontrivial Pontryagin
-dual: Theorem~\ref{thm:local-tate-duality} without the hypothesis is false. The modules of
+dual: Theorem~\ref{thm:local-tate-duality} without the hypothesis is false.
+Theorem~\ref{thm:local-tate-duality-char-p} proves the failure in degree $2$, where
+$\hat H^2(\GK,A')=0$ is set against $\hat H^0(\GK,\Z/p)\cong\Z/p$. The modules of
 $p$-power order over a field of characteristic $0$ with residue characteristic $p$ (the ``wild''
 case) satisfy the hypothesis, and the d\'evissage covers them: $\mathrm{Ext}^1_\Z(A,(\Ksep)^\times)=0$
 needs only that $\#A$ is nonzero in $K$ (Theorem~\ref{def:homside-les}).
@@ -3795,6 +3801,44 @@ effacing with finite modules (embed $A$ in a finite module induced from an open 
 classes of $H^1(\GK,A)$ restrict to zero), for which the Tate sequences of $A$ and of $A'$, with a
 common trivialising subgroup, are CFT\_clean's in all degrees.
 \end{remark}
+
+\begin{theorem}[The order hypothesis of local Tate duality is necessary]
+\label{thm:local-tate-duality-char-p}
+\lean{SeparableClosure.eq_zero_of_pow_nsmul_eq_zero_unitsRep,
+  LocalField.subsingleton_cartierDual_of_pow_nsmul_eq_zero,
+  LocalField.isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero,
+  LocalField.isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP,
+  LocalField.not_forall_nonempty_continuousAddEquiv_of_charP}
+\leanok
+\uses{def:units-rep, def:cartier-dual, def:brauer-group}
+Let $K$ be a field of characteristic $p>0$. Then $C_K=(\Ksep)^\times$ has no $p$-torsion, so the
+Cartier dual $A'=\Hom(A,C_K)$ of a $\GK$-module $A$ killed by a power of $p$ is $0$, and
+$\hat H^i(\GK,A')=0$ for every $i$. If moreover $K$ is a nonarchimedean local field and $A$ is
+finite and discrete, killed by a power of $p$, with $A^{\GK}\ne0$, there is no topological
+isomorphism $\hat H^2(\GK,A')\cong\hat H^0(\GK,A)^\vee$ (both groups discrete). In particular
+Theorem~\ref{thm:local-tate-duality} without its hypothesis that $\#A$ is nonzero in $K$ is false:
+it fails for $A=\Z/p$ with trivial action and $i=2$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:roots-of-unity-rep, thm:tate-profinite-devissage-pgroup,
+  thm:tate-profinite-zero-invariants, thm:cd-p-char-p}
+The $p^n$-torsion of $C_K$ is the group $\mu_{p^n}(\Ksep)$ of $p^n$-th roots of unity
+(Definition~\ref{def:roots-of-unity-rep}), which is trivial since $X^{p^n}-1=(X-1)^{p^n}$ in
+characteristic $p$. A homomorphism $A\to C_K$ takes values in that torsion, so $A'=0$, and the Tate
+cohomology of the zero module vanishes (Theorem~\ref{thm:tate-profinite-devissage-pgroup}). For the
+local field: $\hat H^0(\GK,A)\cong A^{\GK}$ (Theorem~\ref{thm:tate-profinite-zero-invariants}), a
+nonzero subgroup of the finite group $A$. A character of $A$ that is nontrivial at a nonzero
+invariant $a$ (the characters of a finite abelian group separate its points) restricts to a
+nontrivial character of $A^{\GK}$, hence of $\hat H^0(\GK,A)$, continuous for the discrete topology.
+So $\hat H^0(\GK,A)^\vee\ne0=\hat H^2(\GK,A')$. For $A=\Z/p$ with trivial action, which is discrete
+(the proof of Theorem~\ref{thm:cd-p-char-p}) and killed by $p$, the invariant is $a=1$.
+
+So local Tate duality for finite modules has no $p$-primary part in characteristic $p$. Over a
+field of characteristic $0$ with residue characteristic $p$, by contrast, the hypothesis holds for
+every finite module, and the modules of $p$-power order (the ``wild'' case) fall under
+Theorem~\ref{thm:local-tate-duality} itself (Remark~\ref{rem:pt-stage4-route}).
+\end{proof}
 
 %% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (scaffold; proofs open) --
 
