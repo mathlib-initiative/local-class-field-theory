@@ -48,6 +48,7 @@ public import LocalClassFieldTheory.TateDuality.CohomologicalDimension
 public import LocalClassFieldTheory.TateDuality.DegreeZero
 public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.TateDuality.Perfectness
+public import LocalClassFieldTheory.TateDuality.CharP
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
 
 /-!
@@ -92,8 +93,10 @@ The modules, in the order of the argument:
   `TateDuality.GroupTransport` (Tate cohomology under isomorphisms of profinite groups),
   `TateDuality.ArtinSchreier` (`cd_p ≤ 1` in characteristic `p`),
   `TateDuality.CohomologicalDimension`, `TateDuality.DegreeZero`, `TateDuality.Pairing` (the
-  local Tate pairing), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect) and
-  `TateDuality.EulerPoincare` (the local Euler–Poincaré characteristic).
+  local Tate pairing), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect),
+  `TateDuality.CharP` (the order hypothesis of local Tate duality is necessary: in characteristic
+  `p` the Cartier dual of a `p`-primary module vanishes) and `TateDuality.EulerPoincare` (the
+  local Euler–Poincaré characteristic).
 
 ## Main definitions
 
