@@ -698,6 +698,129 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
   rw [tateEulerChar_congr K (asIso (Rep.toPowRangeSubrepZero d)), ← hstep m le_rfl,
     Nat.sub_self]
 
+/-- **`(t - 1)^(ℓᵏ) = t^(ℓᵏ) - 1` on a module killed by a prime `ℓ`**: the polynomial
+`(X - 1)^(ℓᵏ) - (X^(ℓᵏ) - 1)` vanishes modulo `ℓ`, so it is `ℓ` times an integer polynomial. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.Module.End.sub_one_pow_prime_pow_apply {R M : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hM : ∀ m : M, ℓ • m = 0) (t : Module.End R M) (k : ℕ)
+    (m : M) :
+    ((t - 1) ^ (ℓ ^ k)) m = (t ^ (ℓ ^ k)) m - m := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  open Polynomial in
+  set P : ℤ[X] := (X - 1) ^ (ℓ ^ k) - (X ^ (ℓ ^ k) - 1) with hP
+  have hmap : P.map (Int.castRingHom (ZMod ℓ)) = 0 := by
+    rw [hP, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_sub,
+      Polynomial.map_pow, Polynomial.map_X, Polynomial.map_one, sub_pow_char_pow, one_pow,
+      sub_self]
+  obtain ⟨Q, hQ⟩ : Polynomial.C (ℓ : ℤ) ∣ P := (Polynomial.C_dvd_iff_dvd_coeff _ _).2 fun i => by
+    have := congrArg (·.coeff i) hmap
+    simp only [Polynomial.coeff_map, Polynomial.coeff_zero, eq_intCast] at this
+    exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 this
+  have h := congrArg (fun p => (Polynomial.aeval t p) m) hQ
+  simp only [hP, map_sub, map_pow, Polynomial.aeval_X, map_one, map_mul, map_natCast,
+    LinearMap.sub_apply, mul_apply_eq_comp, natCast_apply_eq_smul, hM] at h
+  rw [sub_eq_zero, one_apply_eq_self] at h
+  exact h
+
+universe w in
+/-- Right translation by `σ ∈ G ⧸ H` on the coinduced module `coindQuot H A`, for `H` normal:
+`(T f)(x) = f(x σ)`; it commutes with the action. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def _root_.ContinuousCohomology.coindQuotTranslate {k G : Type w} [CommRing k]
+    [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H) :
+    ContinuousCohomology.coindQuot H A ⟶ ContinuousCohomology.coindQuot H A :=
+  Rep.ofHom ⟨{ toFun := fun f x => f (x * σ),
+               map_add' := fun _ _ => rfl,
+               map_smul' := fun _ _ => rfl },
+    fun g => LinearMap.ext fun f => funext fun x => by
+      change A.ρ g (f (g⁻¹ • (x * σ))) = A.ρ g (f (g⁻¹ • x * σ))
+      induction x using QuotientGroup.induction_on with | H x => ?_
+      induction σ using QuotientGroup.induction_on with | H s => ?_
+      simp only [← QuotientGroup.mk_mul, MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]⟩
+
+universe w in
+/-- The inclusion of `A` into `coindQuot H A` as the constant functions. -/
+-- blueprint: thm:local-euler-poincare-tame
+noncomputable def _root_.ContinuousCohomology.coindQuotConst {k G : Type w} [CommRing k]
+    [Group G] (H : Subgroup G) (A : Rep k G) : A ⟶ ContinuousCohomology.coindQuot H A :=
+  Rep.ofHom ⟨{ toFun := fun a _ => a,
+               map_add' := fun _ _ => rfl,
+               map_smul' := fun _ _ => rfl },
+    fun _ => rfl⟩
+
+universe w in
+/-- `T_σ - 1` vanishes exactly on the constant functions when `σ` generates `G ⧸ H`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.ContinuousCohomology.coindQuotTranslate_sub_id_eq_zero_iff {k G : Type w}
+    [CommRing k] [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H)
+    (hσ : ∀ x : G ⧸ H, ∃ i : ℕ, σ ^ i = x) (f : ContinuousCohomology.coindQuot H A) :
+    (ContinuousCohomology.coindQuotTranslate H A σ - 𝟙 _).hom f = 0 ↔
+      f ∈ Set.range (ContinuousCohomology.coindQuotConst H A).hom := by
+  change (fun x => f (x * σ)) - f = 0 ↔ _
+  rw [sub_eq_zero]
+  constructor
+  · intro hf
+    have hpow (j : ℕ) (x : G ⧸ H) : f (x * σ ^ j) = f x := by
+      induction j with
+      | zero => rw [pow_zero, mul_one]
+      | succ j ih => rw [pow_succ, ← mul_assoc, congrFun hf (x * σ ^ j), ih]
+    refine ⟨f 1, funext fun x => ?_⟩
+    obtain ⟨i, hi⟩ := hσ x
+    change f 1 = f x
+    rw [← hpow i 1, one_mul, hi]
+  · rintro ⟨a, rfl⟩
+    rfl
+
+universe w in
+/-- `(T_σ - 1)^(ℓᵏ) = 0` on `coindQuot H A` when `σ^(ℓᵏ) = 1` and `A` is killed by the prime `ℓ`
+(`Module.End.sub_one_pow_prime_pow_apply`). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem _root_.ContinuousCohomology.coindQuotTranslate_sub_id_pow_apply {k G : Type w}
+    [CommRing k] [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H) {ℓ n : ℕ}
+    (hℓ : ℓ.Prime) (hσn : σ ^ (ℓ ^ n) = 1) (hℓA : ∀ a : A, ℓ • a = 0)
+    (f : ContinuousCohomology.coindQuot H A) :
+    ((ContinuousCohomology.coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap ^ (ℓ ^ n)) f = 0 := by
+  set T := ContinuousCohomology.coindQuotTranslate H A σ
+  have hTpow (j : ℕ) (f : ContinuousCohomology.coindQuot H A) (x : G ⧸ H) :
+      ((T.hom.toLinearMap ^ j) f) x = f (x * σ ^ j) := by
+    induction j generalizing f with
+    | zero => rw [pow_zero, pow_zero, mul_one]; rfl
+    | succ j ih =>
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, ← mul_assoc]
+      rfl
+  have hT1 : (T - 𝟙 _).hom.toLinearMap = T.hom.toLinearMap - 1 := rfl
+  rw [hT1, Module.End.sub_one_pow_prime_pow_apply hℓ (fun f => funext fun x => hℓA (f x)),
+    sub_eq_zero]
+  exact funext fun x => by rw [hTpow, hσn, mul_one]
+
+open ContinuousCohomology in
+/-- **The Euler–Poincaré characteristic of a coinduced module along a cyclic `ℓ`-group**: for
+`H ⊴ G_K` open with `G_K ⧸ H` cyclic of order `ℓᵏ` (`ℓ` prime, generated by `σ`), and `A` finite,
+discrete, killed by `ℓ` and of order nonzero in `K`, `χ(Coind_H^{G_K} A) = χ(A)^(ℓᵏ)`. The
+endomorphism `d = T_σ - 1` of `Coind_H^{G_K} A` has kernel the constant functions, `≅ A` (`σ`
+generates `G_K ⧸ H`), and `d^(ℓᵏ) = T_σ^(ℓᵏ) - 1 = 0` (`A` is killed by `ℓ`), so
+`LocalField.tateEulerChar_eq_pow_of_nilpotent` applies, with `#Coind_H^{G_K} A = #A^(ℓᵏ)`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_coindQuot_eq_pow (H : Subgroup G_K) [H.Normal] (hH : IsOpen (H : Set G_K))
+    (σ : G_K ⧸ H) (hσ : ∀ x : G_K ⧸ H, ∃ i : ℕ, σ ^ i = x) {ℓ k : ℕ} (hℓ : ℓ.Prime)
+    (hn : Nat.card (G_K ⧸ H) = ℓ ^ k) (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A)
+    (hℓA : ∀ a : A, ℓ • a = 0) [NeZero (Nat.card A : K)] :
+    tateEulerChar K (coindQuot H A) = tateEulerChar K A ^ (ℓ ^ k) := by
+  have : Finite (G_K ⧸ H) := H.quotient_finite_of_isOpen hH
+  have : Finite (coindQuot H A) := inferInstanceAs (Finite (G_K ⧸ H → A))
+  have hcard : Nat.card (coindQuot H A) = Nat.card A ^ ℓ ^ k := by
+    rw [← hn]
+    exact Nat.card_fun
+  have : NeZero (Nat.card (coindQuot H A) : K) := ⟨by
+    rw [hcard, Nat.cast_pow]
+    exact pow_ne_zero _ (NeZero.ne _)⟩
+  have hσn : σ ^ (ℓ ^ k) = 1 := by rw [← hn]; exact pow_card_eq_one'
+  exact tateEulerChar_eq_pow_of_nilpotent K (isDiscrete_coindQuot H hH hA)
+    (coindQuotTranslate H A σ - 𝟙 _) (coindQuotConst H A)
+    (fun a a' h => congrFun h (QuotientGroup.mk 1))
+    (coindQuotTranslate_sub_id_eq_zero_iff H A σ hσ)
+    (coindQuotTranslate_sub_id_pow_apply H A σ hℓ hσn hℓA) hcard
+
 /-- **The local Euler–Poincaré characteristic, tame case**: for `A` a finite discrete
 `G_K`-module whose order is prime to the residue characteristic (nonzero in `𝓀[K]`),
 `χ(G_K, A) = 1`. -/
