@@ -233,10 +233,11 @@ complex `0 → L₁ → L₀ → A → 0` of `G_K`-modules whose last term is `A
 (`LocalField.moduleFinite_freeResolutionZFree_left`,
 `LocalField.moduleFree_freeResolutionZFree_left`, `LocalField.isDiscrete_freeResolutionZFree_left`
 and their `_middle` versions), and all three terms are fixed by a common open normal subgroup of
-`G_K` (`LocalField.exists_isFixedBy_freeResolutionZFree`). The finiteness, finite generation,
-order and discreteness of `A` are transported to the last term
-(`LocalField.finite_freeResolutionZFree_right` and its siblings), so that instance synthesis finds
-them there.
+`G_K` (`LocalField.exists_isFixedBy_freeResolutionZFree`). The finiteness and the order of `A` are
+transported to the last term as instances (`LocalField.finite_freeResolutionZFree_right`,
+`LocalField.neZero_natCard_freeResolutionZFree_right`), so that instance synthesis finds them there
+(and the finite generation of the last term from its finiteness); the discreteness of `A` is
+transported as a theorem (`LocalField.isDiscrete_freeResolutionZFree_right`).
 
 It is CFT_clean's profinite free presentation (`TateCohomology.exists_profiniteFreePresentation`:
 descend to a finite quotient `G_K/U₀` acting on `A`, take the syzygy presentation
@@ -249,12 +250,14 @@ noncomputable def freeResolutionZFree (A : Rep ℤ G_K) [Finite A]
   ShortComplex.mk P.sa.f (P.sa.g ≫ eqToHom P.hX₃)
     (by rw [← Category.assoc, P.sa.zero, Limits.zero_comp])
 
-/-- The last term of the free resolution of a finite discrete module `A` is `A` itself. -/
+/-- The last term of the free resolution of a finite discrete module `A` is `A` itself. It is
+proved through the equation lemma of `LocalField.freeResolutionZFree` rather than by `rfl`, so that
+`simp` rewrites with it instead of unfolding the definition. -/
 -- blueprint: def:free-resolution-zfree
 @[simp]
 theorem freeResolutionZFree_X₃ (A : Rep ℤ G_K) [Finite A]
-    (hA : ContinuousCohomology.IsDiscrete A) : (freeResolutionZFree K A hA).X₃ = A :=
-  rfl
+    (hA : ContinuousCohomology.IsDiscrete A) : (freeResolutionZFree K A hA).X₃ = A := by
+  rw [freeResolutionZFree]
 
 /-- The free resolution `0 → L₁ → L₀ → A → 0` of a finite discrete module is short exact: it is
 isomorphic to the short exact profinite free presentation it is built on, by the identity on the
@@ -322,14 +325,6 @@ instance finite_freeResolutionZFree_right (A : Rep ℤ G_K) [Finite A]
   rw [freeResolutionZFree_X₃]
   infer_instance
 
-/-- The last term `A` of the free resolution of a finite discrete module `A` is a finitely
-generated `ℤ`-module. -/
--- blueprint: def:free-resolution-zfree
-instance moduleFinite_freeResolutionZFree_right (A : Rep ℤ G_K) [Finite A]
-    (hA : ContinuousCohomology.IsDiscrete A) : Module.Finite ℤ (freeResolutionZFree K A hA).X₃ := by
-  rw [freeResolutionZFree_X₃]
-  infer_instance
-
 /-- The order of the last term `A` of the free resolution of a finite discrete module `A` is
 nonzero in `K` if the order of `A` is. -/
 -- blueprint: def:free-resolution-zfree
@@ -349,17 +344,18 @@ theorem isDiscrete_freeResolutionZFree_right (A : Rep ℤ G_K) [Finite A]
 
 /-- The three terms of the free resolution `0 → L₁ → L₀ → A → 0` of a finite discrete module are
 fixed by a common open normal subgroup `U₀` of `G_K`, the trivialising subgroup of the connecting
-maps of its Tate sequence (`ContinuousCohomology.tateProfiniteδ`). -/
+maps of its Tate sequence (`ContinuousCohomology.tateProfiniteδ`). It exists since the three terms
+are finitely generated and discrete (`ContinuousCohomology.exists_trivializingSubgroup_int`). -/
 -- blueprint: def:free-resolution-zfree
 theorem exists_isFixedBy_freeResolutionZFree (A : Rep ℤ G_K) [Finite A]
     (hA : ContinuousCohomology.IsDiscrete A) :
     ∃ U₀ : OpenNormalSubgroup G_K,
       ContinuousCohomology.IsFixedBy (freeResolutionZFree K A hA).X₁ (U₀ : Subgroup G_K) ∧
         ContinuousCohomology.IsFixedBy (freeResolutionZFree K A hA).X₂ (U₀ : Subgroup G_K) ∧
-          ContinuousCohomology.IsFixedBy (freeResolutionZFree K A hA).X₃ (U₀ : Subgroup G_K) := by
-  rw [freeResolutionZFree]
-  let P := (TateCohomology.exists_profiniteFreePresentation A hA).some
-  exact ⟨P.U₀, P.hfixR, P.hfixF, P.hfixA⟩
+          ContinuousCohomology.IsFixedBy (freeResolutionZFree K A hA).X₃ (U₀ : Subgroup G_K) :=
+  ContinuousCohomology.exists_trivializingSubgroup_int _
+    (isDiscrete_freeResolutionZFree_left K A hA) (isDiscrete_freeResolutionZFree_middle K A hA)
+    (isDiscrete_freeResolutionZFree_right K A hA)
 
 /-! ### The local Tate duality isomorphism -/
 

@@ -3595,7 +3595,8 @@ change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv
 invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
-%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open) ----
+%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open but
+%% for def:free-resolution-zfree, proved at pt-41) ----
 %% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
 %% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
 
@@ -3606,8 +3607,7 @@ invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
   LocalField.moduleFinite_freeResolutionZFree_left, LocalField.moduleFree_freeResolutionZFree_left,
   LocalField.moduleFinite_freeResolutionZFree_middle, LocalField.moduleFree_freeResolutionZFree_middle,
   LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle,
-  LocalField.finite_freeResolutionZFree_right, LocalField.moduleFinite_freeResolutionZFree_right,
-  LocalField.neZero_natCard_freeResolutionZFree_right,
+  LocalField.finite_freeResolutionZFree_right, LocalField.neZero_natCard_freeResolutionZFree_right,
   LocalField.isDiscrete_freeResolutionZFree_right, LocalField.exists_isFixedBy_freeResolutionZFree}
 \leanok
 \uses{def:galois-group}
@@ -3617,8 +3617,9 @@ discrete, and all three terms fixed by a common open normal subgroup $U_0\triang
 sequence is CFT\_clean's profinite free presentation
 (\texttt{TateCohomology.exists\_profiniteFreePresentation}), with its last map composed with the
 identification of its last term with $A$. (CFT\_clean's \texttt{freeResShortComplex} is for finite
-groups.) The last term being $A$, it is finite, finitely generated and discrete, of order $\#A$; in
-Lean these facts are transported to it, so that instance synthesis finds them.
+groups.) The last term being $A$, it is finite, finitely generated and discrete, of order $\#A$. In
+Lean, finiteness and the order are transported to it as instances, so that instance synthesis
+finds them (and finite generation from finiteness), and discreteness as a theorem.
 \end{definition}
 \begin{proof}
 \leanok
@@ -3629,7 +3630,9 @@ generated and $\Z$-free (a subgroup of a finitely generated free abelian group i
 to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying groups, and all three
 terms are fixed by $U_0$, hence discrete. Composing the last map with the identification of the
 last term with $A$ is an isomorphism of short complexes (the identity on $L_1$ and $L_0$), so the
-result is short exact.
+result is short exact. In Lean the common $U_0$ of the statement is recovered from the three terms
+being finitely generated and discrete (CFT\_clean's \texttt{exists\_trivializingSubgroup\_int}),
+without unfolding the construction.
 \end{proof}
 
 \begin{theorem}[The dual Tate sequence is exact]
