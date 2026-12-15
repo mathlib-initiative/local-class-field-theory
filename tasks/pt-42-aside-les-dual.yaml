@@ -131,3 +131,85 @@ notes: |
   Gate on e12c5e7 (nohup): LOCAL-CFT GATE PASS — build green, census 21 <= 21, dashboard fresh,
   aggregator OK, AXIOM SWEEP PASS (1493 project decls, 21 use sorryAx), anchoring OK, naming OK,
   23 own-module notices (21 sorry + 2 deprecations).
+
+  --- pt-42 revision 1 (2026-12-15; review of 9680047, ledger fce8006) ---
+  DONE, in the review's order (its §V.5 merge recipe). Commits: bdfe52a (merge), 5aaddf5 (fixes
+  2-4), 0b3e923 (the recommended anchoring), then these notes. Statements and proofs of the three
+  def:aside-les-dual theorems unchanged.
+  1. MERGE (bdfe52a): `git merge poitou-tate` at bd8bad0 (pt-50 landed; it did not move during
+     the revision, re-read before the gate). .sorry-baseline and SUMMARY.md: one side taken, then
+     regenerated on the merged tree: census 19 (TateDuality.Perfectness 15,
+     TateDuality.EulerPoincare 4), baseline 21 -> 19, the review's figures. content.tex
+     auto-merged; no Lean file touched by both sides. TechDebt.md, 7 hunks, by the recipe: both
+     sides kept, poitou-tate's (pt-50) above this branch's; one row each for the sorries row (the
+     merged figures: 19; Perfectness 15 · EulerPoincare 4; def:aside-les-dual 0, closed by pt-42;
+     def:module-norm 0, closed by pt-50 at 3c4a438), the term-level seam row and the \uses row
+     (this branch's text, pt-50's sentences folded in at their places); §V.5: pt-50's entry, then
+     the pt-42 review's; no other ledger edit (script check: every line either side added is in
+     the result, except the 3 folded rows and the one re-split line of §V.2's strict paragraph).
+     DEVIATION, one hunk: at the end of §V.4 this branch's addition is a nested sub-bullet
+     ("*Resolved at pt-42*") of the pt-40 seam note that ends just above the hunk. Below pt-50's
+     new top-level item it would read as part of pt-50's module-norm note, so it stays attached
+     to its parent and pt-50's item follows it. For the reviewer's re-sync.
+  2. SEAMS RETIRED (5aaddf5), as the review measured: hU₀ `rw [map_zero, ← hx,
+     tateProfiniteδSeam]` then `rfl`; hseam `:= by rw [tateProfiniteδSeam]; rfl`. Re-measured with
+     the pt-31 revision 1 driver (/tmp/pt31r1-review/seam/Sweep.lean, blockOurs at 400000) on
+     driver copies of the module before and after (lean directly; 23 constants, 46 rows each).
+     Before (control): the two seam lemmas FAIL with blockours=FAIL at `ARG hx` / `LET rfl`, the
+     review's rows. After: both blockours=OK, oursWithheld=PASS, plain and wrapped, and
+     tateProfiniteδSeam is gone from their default trace; what still fails at .implicit is core's
+     Function.Injective (NOT-A-PI), not track debt. Unchanged: exists_pontryaginDual_tateProfinite_
+     apply_eq FAILs Mathlib-only (blockours=OK, oursWithheld=PASS); the 16 internal rows (omega
+     auxiliaries) blockours=OK with no lcft or CFT constant; the other 24 user rows OK.
+  3. DEAD LINES DELETED (5aaddf5): in TateSequence, `have := ClassFieldTheory.t2Space_aSideTopology
+     B hk` (the lemma stays as API), the hand-built `IsCofiltered (OpenNormalSubgroup G)` and the
+     `PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat ℤ))` restatement; in
+     PontryaginDual, `have : DiscreteTopology (N ⧸ (W : Subgroup N))`.
+  4. CREDIT (5aaddf5): the docstring of continuous_aSideTopology_of_forall_exists_tateProfiniteπ
+     names CFT_clean's ClassFieldTheory.continuous_tateProfiniteMap_aSide (…/TateCohomology/
+     Duality/TateFunctorialityContinuity.lean, stated for the coefficient maps and
+     aSideTopologyNonpos), which it generalises by the same argument, and says why that module is
+     not imported (no .olean in the shared package tree). The name does not resolve under the root
+     import (probe: false; aSideTopologyNonpos and continuous_into_aSide: true), the accepted
+     exception.
+  RECOMMENDED ITEM, done (0b3e923): all 20 helpers are anchored. Two new nodes, \leanok on
+  statement and proof: Lemma thm:circle-character-extension (the 5 PontryaginDual lemmas; no
+  \uses, Mathlib only) and Theorem thm:tate-seam-exact (Kőnig lifting, the two seam lemmas and the
+  two all-degree assemblies; statement \uses{def:brauer-group} for tateProfinite, proof
+  \uses{thm:tateTrivial-of-vanishing} for tateCohomologyIsoGroupCohomology, moved here from
+  def:aside-les-dual; its proof is the seam paragraph of def:aside-les-dual's former proof,
+  verbatim). def:aside-les-dual's \lean{} also lists the other 10 TateSequence declarations
+  (aSideTopology API, continuity of the coefficient maps and of δNeg, character factorisation);
+  its statement is unchanged and its proof is rewritten on the two nodes (proof
+  \uses{thm:tate-seam-exact, thm:circle-character-extension}). The `-- blueprint:` comments and
+  both module docstrings follow. Also in content.tex: the chapter intro, stale on the merged tree
+  (it named def:module-norm as the only proved Stage 4/5 node), now names def:aside-les-dual and
+  the two nodes with their modules; rem:pt-stage4-route notes that the effacement sequences are
+  exact at the seam by thm:tate-seam-exact.
+  CHECKS (this revision). No lake process but the gate's: scratch runs use lean directly with a
+  LEAN_PATH assembled from the worktree's and the packages' build directories (not even a `lake
+  env printenv`), started after the gate's build had finished or before the gate.
+  - Scratch copies of both modules compile with no message (controls: the unmodified copy silent,
+    an appended `1 = 2` fails).
+  - #lint (14 linters): 0 errors in the modules' 15 and 5 declarations (unusedArguments control
+    fired); on the gate's build, `#lint in LocalClassFieldTheory`: 0 errors in 703 declarations
+    (+ 797 automatic = 1500).
+  - #print axioms on the 23 declarations (the 3 theorems, the 20 helpers):
+    [propext, Classical.choice, Quot.sound]; control localEulerPoincare shows sorryAx.
+  - Repaired uses walk (§V.3 recipe; /tmp copy, ROOT pinned, constNames loop, lean directly) on
+    the gate's build: 196 nodes, 191 with \lean{}, 671 names, every one a constant listed once,
+    1500 project constants, acyclic, 0 undefined labels; default walk 8 pairs (1 real), deep 13
+    (3 real): the seed pairs, none on the two new nodes or on def:aside-les-dual.
+  - latexmk -pdf print.tex on /tmp copies of HEAD's and the new blueprint: 50 pp (49 before),
+    warning sets identical (3 font, 8 hyperref token notices), 0 undefined references.
+  - blueprint_anchor, aggregator_check, naming_lint OK; .lake/packages/cft clean at cf9c176
+    (the manifest pin).
+  Gate on 0b3e923 (nohup): LOCAL-CFT GATE PASS — build green (10757 jobs), census 19 <= 19,
+  dashboard fresh (SUMMARY.md unchanged by the regeneration, tree clean), aggregator OK, AXIOM
+  SWEEP PASS (1500 project decls, 19 use sorryAx: 1493 + pt-50's 7), anchoring OK, naming OK, 21
+  own-module notices (19 `declaration uses sorry` + the 2 pre-existing ramificationIdx'
+  deprecations; none from TateSequence or PontryaginDual).
+  TechDebt.md: no edit beyond the merge resolution (reviewer-maintained; §V.1 re-sync is the
+  reviewer's). For the re-sync: the term-level seam row's 2 TateSequence seams are retired here,
+  the four dead lines are gone, the re-derivation is credited and the unanchored-helpers watch is
+  addressed.
