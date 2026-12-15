@@ -2694,10 +2694,15 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census), except that of Definition~\ref{def:module-norm}, which is proved. Of their
-other declarations only the free resolution itself and the Euler--Poincar\'e characteristic are
-realised; only Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char} carry
-\texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
+(the sorry census), except those of Definition~\ref{def:module-norm} and
+Theorem~\ref{def:aside-les-dual}, which are proved. The inputs of the latter are proved in two
+further modules: \texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the
+seam, Theorem~\ref{thm:tate-seam-exact}, and the topology of the Tate groups) and
+\texttt{Topology/Algebra/PontryaginDual.lean} (Lemma~\ref{thm:circle-character-extension}). Of the
+other declarations of Stages 4 and 5 only the free resolution itself and the Euler--Poincar\'e
+characteristic are realised; only Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
+Theorems~\ref{def:aside-les-dual} and~\ref{thm:tate-seam-exact} and
+Lemma~\ref{thm:circle-character-extension} carry \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
 
 The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
@@ -3621,10 +3626,84 @@ to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying gro
 terms are fixed by $U_0$, hence discrete.
 \end{proof}
 
+\begin{lemma}[Characters into the circle group extend]
+\label{thm:circle-character-extension}
+\lean{Circle.baer_additive, Circle.exists_monoidHom_comp_eq_of_injective,
+  Circle.exists_monoidHom_comp_eq_of_ker_le, PontryaginDual.exists_apply_eq_of_discreteTopology,
+  PontryaginDual.exists_apply_eq_of_compactSpace}
+\leanok
+The circle group $\mathbb{T}=\{z\in\mathbb{C}:|z|=1\}$ is an injective abelian group: a character
+with values in $\mathbb{T}$ of a subgroup of an abelian group $N$ extends to $N$. Hence, for a
+homomorphism $\varphi\colon M\to N$ of groups with $N$ abelian, every character
+$\chi\colon M\to\mathbb{T}$ that is trivial on $\ker\varphi$ is $\psi\circ\varphi$ for a character
+$\psi$ of $N$. If $M$ and $N$ are topological groups and $\chi$ is continuous, $\psi$ can be taken
+continuous when $N$ is discrete, and when $M$ is compact, $N$ is profinite and $\varphi$ is
+continuous.
+\end{lemma}
+\begin{proof}
+\leanok
+$\mathbb{T}$ is divisible ($e^{it}$ has the $n$-th root $e^{it/n}$), hence injective by Baer's
+criterion. The character $\chi$ descends to the image $\varphi(M)\cong M/\ker\varphi$ and extends
+from there to $N$. If $N$ is discrete, every character of $N$ is continuous. In the compact case the
+corestriction $M\to\varphi(M)$ is a continuous surjection from a compact space onto a Hausdorff one,
+hence a quotient map, so the character $\chi'$ of $\varphi(M)$ induced by $\chi$ is continuous. The
+image $\varphi(M)$ is compact, hence profinite, and $\mathbb{T}$ has no small subgroups (a subgroup
+contained in the open arc $|\arg z|<\pi/2$ is trivial), so $\chi'$ is trivial on an open subgroup of
+$\varphi(M)$; that subgroup contains $\varphi(M)\cap W$ for an open normal subgroup $W$ of $N$. Then
+$\chi'$ factors through the image of $\varphi(M)$ in the discrete group $N/W$, extends to $N/W$ by
+the first part, and the composite $N\to N/W\to\mathbb{T}$ is continuous.
+\end{proof}
+
+\begin{theorem}[The Tate sequence is exact at the seam]
+\label{thm:tate-seam-exact}
+\lean{ContinuousCohomology.exists_tateProfiniteMap_eq_of_forall_mem_range,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of
+$G$-modules, all fixed by an open normal subgroup $U_0$. CFT\_clean's Tate long exact sequence
+\[\cdots\to\hat H^j(G,X_2)\to\hat H^j(G,X_3)\xrightarrow{\ \delta\ }\hat H^{j+1}(G,X_1)\to
+\hat H^{j+1}(G,X_2)\to\cdots,\]
+where $\hat H^j(G,X)$ is the limit of the Tate groups of the finite layers $G/V$ for $j\le0$ and
+their colimit for $j\ge1$, is exact at both ends of the seam
+$\delta\colon\hat H^0(G,X_3)\to H^1(G,X_1)$: at $\hat H^0(G,X_3)$ if $X_2$ is finitely generated,
+and at $H^1(G,X_1)$ if $X_3$ is. With CFT\_clean's exactness away from the seam, the sequence is
+therefore exact at $\hat H^j(G,X_3)$ and at $\hat H^{j+1}(G,X_1)$ in every degree $j$ when $X_1$,
+$X_2$ and $X_3$ are finitely generated.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tateTrivial-of-vanishing}
+Away from the seam this is CFT\_clean's (\texttt{tateProfiniteLES\_exact}$_1$ and
+\texttt{tateProfiniteLES\_exact}$_3$ in degrees $\le-1$, and their positive-degree versions). At the
+seam it is proved on the finite layers $G/V$, $V\le U_0$ open normal. At $\hat H^0(G,X_3)$: if
+$\delta x=0$, the boundary $\delta_{U_0}$ of the layer $G/U_0$ kills the projection of $x$, as
+inflation $H^1(G/U_0,X_1)\to H^1(G,X_1)$ is injective; the boundary $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation, so it kills the projection of $x$ to $\hat H^0(G/V,X_3)$ too, which
+therefore comes from $\hat H^0(G/V,X_2)$ by finite-group Tate exactness. The layers are finite, so
+by K\H{o}nig's lemma these preimages assemble to a preimage of $x$ in
+$\hat H^0(G,X_2)=\varprojlim_V\hat H^0(G/V,X_2)$. At $H^1(G,X_1)=\varinjlim_V H^1(G/V,X_1)$: a class
+killed by $X_1\to X_2$ comes from a layer $G/V$ on which it is already killed, there it is a
+boundary $\delta_Vz$ (read in $\hat H^1(G/V,X_1)\cong H^1(G/V,X_1)$,
+Theorem~\ref{thm:tateTrivial-of-vanishing}), and $z$ lifts to $\hat H^0(G,X_3)$ because the degree-$0$ layer projections are
+surjective; the lift maps to the class under $\delta$, again because $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation.
+\end{proof}
+
 \begin{theorem}[The dual Tate sequence is exact]
 \label{def:aside-les-dual}
 \lean{ContinuousCohomology.tateProfiniteLES_dual_exact_left, ContinuousCohomology.tateProfiniteLES_dual_exact_middle,
-  ContinuousCohomology.tateProfiniteLES_dual_exact_right}
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right, ClassFieldTheory.aSideTopology_of_nonpos,
+  ClassFieldTheory.aSideTopology_of_pos, ClassFieldTheory.compactSpace_aSideTopology,
+  ClassFieldTheory.t2Space_aSideTopology, ClassFieldTheory.totallyDisconnectedSpace_aSideTopology,
+  ClassFieldTheory.discreteTopology_aSideTopology,
+  ClassFieldTheory.continuous_aSideTopology_of_forall_exists_tateProfiniteπ,
+  ContinuousCohomology.continuous_tateProfiniteMap_aSideTopology,
+  ContinuousCohomology.continuous_tateProfiniteδNeg_aSideTopology,
+  ContinuousCohomology.exists_pontryaginDual_tateProfinite_apply_eq}
 \leanok
 \uses{def:galois-group, def:brauer-group}
 Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of finitely
@@ -3639,33 +3718,18 @@ following map with a continuous character of the next term.
 \end{theorem}
 \begin{proof}
 \leanok
-\uses{thm:tateTrivial-of-vanishing}
-The Tate sequence is exact. Away from the seam $\delta\colon\hat H^0(G,X_3)\to H^1(G,X_1)$ this is
-CFT\_clean's (\texttt{tateProfiniteLES\_exact}$_1$, \texttt{tateProfiniteLES\_exact}$_2$\texttt{\_all},
-\texttt{tateProfiniteLES\_exact}$_3$ in degrees $\le-1$, and their positive-degree versions). At the
-seam it is proved on the finite layers $G/V$, $V\le U_0$ open normal. At $\hat H^0(G,X_3)$: if
-$\delta x=0$, the boundary $\delta_{U_0}$ of the layer $G/U_0$ kills the projection of $x$, as
-inflation $H^1(G/U_0,X_1)\to H^1(G,X_1)$ is injective; the boundary $\delta_V$ is the inflation of
-$\delta_{U_0}$ after deflation, so it kills the projection of $x$ to $\hat H^0(G/V,X_3)$ too, which
-therefore comes from $\hat H^0(G/V,X_2)$ by finite-group Tate exactness. The layers are finite, so
-by K\H{o}nig's lemma these preimages assemble to a preimage of $x$ in
-$\hat H^0(G,X_2)=\varprojlim_V\hat H^0(G/V,X_2)$. At $H^1(G,X_1)=\varinjlim_V H^1(G/V,X_1)$: a class
-killed by $X_1\to X_2$ comes from a layer $G/V$ on which it is already killed, there it is a
-boundary $\delta_Vz$ (read in $\hat H^1(G/V,X_1)\cong H^1(G/V,X_1)$,
-Theorem~\ref{thm:tateTrivial-of-vanishing}), and $z$ lifts to $\hat H^0(G,X_3)$ because the degree-$0$ layer projections are
-surjective; the lift maps to the class under $\delta$, again because $\delta_V$ is the inflation of
-$\delta_{U_0}$ after deflation.
-
-Hence a character $\chi$ of a term that is trivial on the image of the preceding map is trivial on
-the kernel of the following map $\varphi$. If the target of $\varphi$ has degree $\ge1$ it is
-discrete, and $\chi$, read on the image of $\varphi$, extends to the target because the circle group
-is divisible, hence an injective abelian group. Otherwise both groups are profinite and $\varphi$ is
-continuous (the coefficient maps and the connecting maps in degrees $\le-1$ are read on the finite
-layers). Then $\chi$ descends to a continuous character of the image of $\varphi$ (the corestriction
-of $\varphi$ is a quotient map from a compact space onto a Hausdorff one); as the circle group has no
-small subgroups, this character is trivial on the trace of an open subgroup $W$ of the target, so it
-factors through the image of $\varphi$ in the discrete quotient of the target by $W$, extends
-algebraically to that quotient, and the resulting character of the target is continuous.
+\uses{thm:tate-seam-exact, thm:circle-character-extension}
+The Tate sequence is exact: at the terms $\hat H^j(G,X_2)$ this is CFT\_clean's
+\texttt{tateProfiniteLES\_exact}$_2$\texttt{\_all}, and at $\hat H^j(G,X_3)$ and $\hat H^{j+1}(G,X_1)$
+it is Theorem~\ref{thm:tate-seam-exact}. Hence a character $\chi$ of a term that is trivial on the
+image of the preceding map is trivial on the kernel of the following map $\varphi$. If the target
+of $\varphi$ has degree $\ge1$, it is discrete. Otherwise both groups are profinite (CFT\_clean's
+topology in degrees $\le0$ is the limit topology of the finite discrete layers) and $\varphi$ is
+continuous: the coefficient maps and the connecting maps in degrees $\le-1$ are read on the finite
+layers, and a map between Tate groups of degrees $\le0$ whose projection to each layer of the
+target factors through a layer of the source is continuous. In both cases
+Lemma~\ref{thm:circle-character-extension} gives a continuous character $\psi$ of the target with
+$\chi=\psi\circ\varphi$.
 \end{proof}
 
 \begin{theorem}[The Cartier dual of the resolution is short exact]
@@ -3798,7 +3862,8 @@ $\hat H^0\to\hat H^1$ (for $i=1$), or a reduction: $i=0$ for $A$ is $i=2$ for $A
 $A\cong A''$ and the graded commutativity of the cup product, and $i=1$ follows from $i=0,2$ by
 effacing with finite modules (embed $A$ in a finite module induced from an open subgroup on which the
 classes of $H^1(\GK,A)$ restrict to zero), for which the Tate sequences of $A$ and of $A'$, with a
-common trivialising subgroup, are CFT\_clean's in all degrees.
+common trivialising subgroup, are CFT\_clean's in all degrees (exact at the seam by
+Theorem~\ref{thm:tate-seam-exact}).
 \end{remark}
 
 %% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (scaffold; proofs open) --

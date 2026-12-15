@@ -44,8 +44,8 @@ has no small subgroups, that character is trivial on an open subgroup of the ran
 trace of an open normal subgroup `W` of `N`; it then extends algebraically to `N ⧸ W`, which is
 discrete.
 
-This file is used for the Stage 4 node `def:aside-les-dual` of blueprint chapter
-`chap:poitou-tate`.
+This file realises the node `thm:circle-character-extension` of blueprint chapter
+`chap:poitou-tate`, an input of the Stage 4 node `def:aside-les-dual`.
 
 ## Tags
 
@@ -60,6 +60,7 @@ namespace Circle
 
 /-- **`Circle` is an injective abelian group**: written additively, it satisfies Baer's
 criterion, because it is divisible (every element `exp(i t)` has the `n`-th root `exp(i t / n)`). -/
+-- blueprint: thm:circle-character-extension
 theorem baer_additive : Module.Baer ℤ (Additive Circle) := by
   let : DivisibleBy (Additive Circle) ℤ :=
     { div := fun x n =>
@@ -74,6 +75,7 @@ theorem baer_additive : Module.Baer ℤ (Additive Circle) := by
 /-- **Characters into `Circle` extend from subgroups**: for an injective homomorphism `f : M →* N`
 of commutative groups, every character `χ : M →* Circle` is `ψ ∘ f` for a character `ψ` of `N`
 (`Circle.baer_additive`). -/
+-- blueprint: thm:circle-character-extension
 theorem exists_monoidHom_comp_eq_of_injective {M N : Type*} [CommGroup M] [CommGroup N]
     (f : M →* N) (hf : Injective f) (χ : M →* Circle) : ∃ ψ : N →* Circle, ψ.comp f = χ := by
   obtain ⟨h, hh⟩ := baer_additive.extension_property_addMonoidHom (MonoidHom.toAdditive f) hf
@@ -85,6 +87,7 @@ theorem exists_monoidHom_comp_eq_of_injective {M N : Type*} [CommGroup M] [CommG
 `χ : M →* Circle` is trivial on the kernel of `φ : M →* N`, with `N` commutative, then `χ = ψ ∘ φ`
 for a character `ψ` of `N`. The character `χ` descends to the range of `φ`, and extends from
 there to `N` (`Circle.exists_monoidHom_comp_eq_of_injective`). -/
+-- blueprint: thm:circle-character-extension
 theorem exists_monoidHom_comp_eq_of_ker_le {M N : Type*} [Group M] [CommGroup N] (φ : M →* N)
     (χ : M →* Circle) (h : φ.ker ≤ χ.ker) : ∃ ψ : N →* Circle, ψ.comp φ = χ := by
   have hker : φ.rangeRestrict.ker ≤ χ.ker := by
@@ -108,6 +111,7 @@ namespace PontryaginDual
 the kernel of a homomorphism `φ : M →* N` to a discrete commutative group is `ψ ∘ φ` for a
 continuous character `ψ` of `N`. Neither the topology of `M` nor the continuity of `φ` plays a
 role. -/
+-- blueprint: thm:circle-character-extension
 theorem exists_apply_eq_of_discreteTopology {M N : Type*} [Group M] [TopologicalSpace M]
     [CommGroup N] [TopologicalSpace N] [DiscreteTopology N] (φ : M →* N)
     (χ : PontryaginDual M) (h : φ.ker ≤ (χ : M →* Circle).ker) :
@@ -118,6 +122,7 @@ theorem exists_apply_eq_of_discreteTopology {M N : Type*} [Group M] [Topological
 /-- **Dual exactness from a compact group into a profinite group**: a continuous character `χ` of
 a compact group `M` that is trivial on the kernel of a continuous homomorphism `φ : M →* N` to a
 profinite commutative group is `ψ ∘ φ` for a continuous character `ψ` of `N`. -/
+-- blueprint: thm:circle-character-extension
 theorem exists_apply_eq_of_compactSpace {M N : Type*} [Group M] [TopologicalSpace M]
     [CompactSpace M] [CommGroup N] [TopologicalSpace N] [IsTopologicalGroup N] [CompactSpace N]
     [T2Space N] [TotallyDisconnectedSpace N] (φ : M →* N) (hφ : Continuous φ)

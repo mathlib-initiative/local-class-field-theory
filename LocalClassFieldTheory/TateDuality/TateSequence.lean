@@ -61,8 +61,9 @@ The characters are Pontryagin characters into `Circle`
 (`PontryaginDual.exists_apply_eq_of_compactSpace`,
 `PontryaginDual.exists_apply_eq_of_discreteTopology`).
 
-This file is used for the Stage 4 node `def:aside-les-dual` of blueprint chapter
-`chap:poitou-tate`.
+This file realises the node `thm:tate-seam-exact` (exactness at the seam and around the
+connecting map) and the topological input of the Stage 4 node `def:aside-les-dual` of
+blueprint chapter `chap:poitou-tate`.
 
 ## References
 
@@ -237,7 +238,7 @@ theorem exists_pontryaginDual_tateProfinite_apply_eq (A B : Rep ℤ G) [Module.F
 /-- **Kőnig lifting for the coefficient maps in degrees `≤ 0`.** For `j ≤ 0`, an element `x` of
 `Ĥʲ(G, B)` whose projection to every finite layer `Ĥʲ(G/U, Bᵁ)` lies in the image of the layer
 map of `f : A → B` is in the image of `Ĥʲ(G, A) → Ĥʲ(G, B)`: the layers of `A` are finite. -/
--- blueprint: def:aside-les-dual
+-- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteMap_eq_of_forall_mem_range (A B : Rep ℤ G) [Module.Finite ℤ A]
     (f : A ⟶ B) {j : ℤ} (hj : j ≤ 0) (x : tateProfinite B j)
     (hx : ∀ U : OpenNormalSubgroup G, ∃ y, ((_root_.tateCohomologyFunctor j).map
@@ -258,7 +259,7 @@ theorem exists_tateProfiniteMap_eq_of_forall_mem_range (A B : Rep ℤ G) [Module
 sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₂` finitely generated, an
 element of `Ĥ⁰(G, X₃)` killed by the seam connecting map `δ : Ĥ⁰(G, X₃) → H¹(G, X₁)`
 (`ContinuousCohomology.tateProfiniteδSeam`) comes from `Ĥ⁰(G, X₂)`. -/
--- blueprint: def:aside-les-dual
+-- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₂] (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
@@ -306,7 +307,7 @@ theorem exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (S : ShortComp
 sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₃` finitely generated, a
 class of `H¹(G, X₁)` killed by `X₁ → X₂` is the image of the seam connecting map
 `δ : Ĥ⁰(G, X₃) → H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδSeam`). -/
--- blueprint: def:aside-les-dual
+-- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)
@@ -397,7 +398,7 @@ sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules 
 (`ContinuousCohomology.tateProfiniteLES_exact₃_pos_general`, with
 `ContinuousCohomology.tateProfiniteδPosDisc_eq_δPos`); the seam `j = 0` is
 `ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero`. -/
--- blueprint: def:aside-les-dual
+-- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero [TotallyDisconnectedSpace G]
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) [Module.Finite ℤ S.X₁]
     [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
@@ -426,7 +427,7 @@ sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules 
 degrees `j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₁`) and `j ≥ 1`
 (`ContinuousCohomology.tateProfiniteLES_exact₁_pos`); the seam `j = 0` is
 `ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`. -/
--- blueprint: def:aside-les-dual
+-- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)
