@@ -354,9 +354,9 @@ theorem dualityPairing₁_tateProfiniteMap {L A : Rep ℤ G} [Module.Finite ℤ 
       dualityPairing₁ L C fm hCd
         ((tateProfiniteMap (homRep A C) (homRep L C) (ihomPrecomp g C) 1).hom x) y := by
   obtain ⟨cupL, hcupL⟩ := exists_isProfiniteEvalCupPairingBothPos (homRep L C) L C
-    (groupCohomology.evalPairing L C) 1 1 le_rfl le_rfl
+    (evalPairingHomRep L C) 1 1 le_rfl le_rfl
   obtain ⟨cupA, hcupA⟩ := exists_isProfiniteEvalCupPairingBothPos (homRep A C) A C
-    (groupCohomology.evalPairing A C) 1 1 le_rfl le_rfl
+    (evalPairingHomRep A C) 1 1 le_rfl le_rfl
   have h := profiniteEvalCupBothPos_functoriality C g 1 1 le_rfl le_rfl cupL cupA hcupL hcupA
   have h' := congrArg (fun t => t.hom (x ⊗ₜ[ℤ] y)) h
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
@@ -411,7 +411,7 @@ with the degrees left free so that callers can keep their own spelling of `1`. -
 theorem dualityPairing₁_eqToHom_hom_eq_invG (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fm : FormationModule C) (hCd : IsDiscrete C) {p q : ℤ} (hp : p = 1) (hq : q = 1)
     (cup : tateProfinite (homRep A C) p ⊗ tateProfinite A q ⟶ tateProfinite C (p + q))
-    (hcup : IsProfiniteEvalCupPairing (homRep A C) A C (groupCohomology.evalPairing A C) p q cup)
+    (hcup : IsProfiniteEvalCupPairing (homRep A C) A C (evalPairingHomRep A C) p q cup)
     (x : tateProfinite (homRep A C) p) (y : tateProfinite A q) :
     dualityPairing₁ A C fm hCd ((eqToHom (congrArg (tateProfinite (homRep A C)) hp)).hom x)
         ((eqToHom (congrArg (tateProfinite A) hq)).hom y) =
@@ -445,7 +445,7 @@ theorem dualityPairing₂_tateProfiniteδPosDisc (S : ShortComplex (Rep ℤ G)) 
     (hd₂ : IsDiscrete (homRep S.X₂ C)) (hd₁ : IsDiscrete (homRep S.X₁ C)) (i : ℤ) (hi : 2 ≤ i)
     (cup : tateProfinite (homRep S.X₁ C) (i - 1) ⊗ tateProfinite S.X₁ (2 - (i - 1)) ⟶
       tateProfinite C (i - 1 + (2 - (i - 1))))
-    (hcup : IsProfiniteEvalCupPairing (homRep S.X₁ C) S.X₁ C (groupCohomology.evalPairing S.X₁ C)
+    (hcup : IsProfiniteEvalCupPairing (homRep S.X₁ C) S.X₁ C (evalPairingHomRep S.X₁ C)
       (i - 1) (2 - (i - 1)) cup)
     (x : tateProfinite (homRep S.X₁ C) (i - 1)) (y : tateProfinite S.X₃ (2 - i)) :
     dualityPairing₂ S.X₃ C fm hCd i hi

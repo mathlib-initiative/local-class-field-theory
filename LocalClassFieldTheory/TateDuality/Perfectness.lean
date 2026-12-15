@@ -675,7 +675,7 @@ theorem tateNakayamaDuality_naturality {L M : Rep ℤ G_K} [Module.Finite ℤ L]
       ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := by omega),
       TateCohomology.dualityPairing₁_tateProfiniteMap,
       ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := h1.symm)]
-  · have h2 : 2 ≤ i := h1
+  · have h2 : 2 ≤ i := by omega
     rw [toMul_tateNakayamaDuality_apply_of_two_le K M hM h2,
       toMul_tateNakayamaDuality_apply_of_two_le K L hL h2,
       TateCohomology.dualityPairing₂_tateProfiniteMap]
@@ -714,7 +714,7 @@ theorem localTatePairing_naturality {L A : Rep ℤ G_K} [Module.Finite ℤ L] [M
       ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := by omega),
       TateCohomology.dualityPairing₁_tateProfiniteMap,
       ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := h1.symm)]
-  · have h2 : 2 ≤ i := h1
+  · have h2 : 2 ≤ i := by omega
     rw [localTatePairing_of_two_le K A h2, toMul_tateNakayamaDuality_apply_of_two_le K L hL h2,
       TateCohomology.dualityPairing₂_tateProfiniteMap]
 
@@ -775,7 +775,8 @@ theorem localTatePairing_connecting (S : ShortComplex (Rep ℤ G_K)) (hS : S.Sho
   · -- `i = 2`: the right-hand side is the degree-`1` duality pairing of `X₁`
     obtain ⟨cup, hcup⟩ := ContinuousCohomology.exists_isProfiniteEvalCupPairingBothPos
       (TateCohomology.homRep S.X₁ (unitsRep K)) S.X₁ (unitsRep K)
-      (groupCohomology.evalPairing S.X₁ (unitsRep K)) (i - 1) (2 - (i - 1)) (by omega) (by omega)
+      (TateCohomology.evalPairingHomRep S.X₁ (unitsRep K)) (i - 1) (2 - (i - 1)) (by omega)
+      (by omega)
     rw [TateCohomology.dualityPairing₂_tateProfiniteδPosDisc S hS (unitsRep K) (formationModule K)
         (isDiscrete_unitsRep K) U₀ h₁ h₂ h₃ hS' _ _ _ i hi cup hcup x y,
       toMul_tateNakayamaDuality_apply_of_eq_one K S.X₁ _ (show i - 1 = 1 by omega),
