@@ -2694,20 +2694,30 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census), except those of Definition~\ref{def:module-norm} and
-Theorem~\ref{thm:tate-euler-char-mul}, the multiplicativity of the Euler--Poincar\'e
-characteristic, which are proved, and Theorem~\ref{thm:local-euler-poincare-tame}, the tame case,
-proved with Shapiro's lemma for an open subgroup (Theorem~\ref{thm:shapiro-open},
-\texttt{TateDuality/Shapiro.lean}) and the uniform bounds of the tame case
-(Theorems~\ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound},
-\texttt{TateDuality/TameBounds.lean}), all carrying \texttt{\textbackslash leanok}. The proof of
+(the sorry census), except those of Definitions~\ref{def:free-resolution-zfree}
+and~\ref{def:module-norm} and Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
+\ref{thm:tate-euler-char-mul} (the multiplicativity of the Euler--Poincar\'e characteristic)
+and~\ref{thm:local-euler-poincare-tame} (its tame case), which are proved. The inputs of
+Theorem~\ref{def:aside-les-dual} are proved in two further modules:
+\texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the seam and, in every
+degree, on either side of the connecting map, Theorem~\ref{thm:tate-seam-exact}, and the topology of
+the Tate groups) and \texttt{Topology/Algebra/PontryaginDual.lean}
+(Lemma~\ref{thm:circle-character-extension}), and those of
+Theorem~\ref{thm:local-euler-poincare-tame} in two more: \texttt{TateDuality/Shapiro.lean}
+(Shapiro's lemma for an open subgroup, Theorem~\ref{thm:shapiro-open}) and
+\texttt{TateDuality/TameBounds.lean} (the uniform bounds of the tame case,
+Theorems~\ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}). The proof of
 Theorem~\ref{thm:local-euler-poincare} is formalized as the assembly of the tame and wild cases
 (Theorems~\ref{thm:local-euler-poincare-tame} and~\ref{thm:local-euler-poincare-wild}); the wild
 case is open, so neither it nor Theorem~\ref{thm:local-euler-poincare} carries
-\texttt{\textbackslash leanok}. Definition~\ref{def:tate-euler-char}, the Euler--Poincar\'e
-characteristic, is realised and carries \texttt{\textbackslash leanok}; of the Stage 4 declarations
-only the free resolution itself is realised. Stage 6 is a prose stub
-(Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes after Stage 5.
+\texttt{\textbackslash leanok}. Of the other declarations of Stages 4 and 5 only the
+Euler--Poincar\'e characteristic is realised. Among the nodes of Stages 4 and 5 (the scaffold and
+these five input nodes), only Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm}
+and~\ref{def:tate-euler-char}, Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
+\ref{thm:tate-seam-exact}, \ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
+\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}, and
+Lemma~\ref{thm:circle-character-extension} carry \texttt{\textbackslash leanok}. Stage 6 is a prose
+stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes after Stage 5.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -3607,37 +3617,150 @@ change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv
 invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
-%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open) ----
+%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open but
+%% for def:free-resolution-zfree, def:aside-les-dual and def:homside-les, proved at pt-41, pt-42
+%% and pt-43) ----
 %% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
 %% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
 
 \begin{definition}[A free resolution of a finite module]
 \label{def:free-resolution-zfree}
-\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_shortExact,
+\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_X₃,
+  LocalField.freeResolutionZFree_shortExact,
   LocalField.moduleFinite_freeResolutionZFree_left, LocalField.moduleFree_freeResolutionZFree_left,
   LocalField.moduleFinite_freeResolutionZFree_middle, LocalField.moduleFree_freeResolutionZFree_middle,
-  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle}
+  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle,
+  LocalField.finite_freeResolutionZFree_right, LocalField.neZero_natCard_freeResolutionZFree_right,
+  LocalField.isDiscrete_freeResolutionZFree_right, LocalField.exists_isFixedBy_freeResolutionZFree}
+\leanok
 \uses{def:galois-group}
 For $A$ a finite discrete $\GK$-module, a short exact sequence $0\to L_1\to L_0\to A\to0$ of
 $\GK$-modules whose last term is $A$ itself, with $L_0$ and $L_1$ finitely generated, $\Z$-free and
-discrete. The sequence is CFT\_clean's profinite free presentation
+discrete, and all three terms fixed by a common open normal subgroup $U_0\trianglelefteq\GK$. The
+sequence is CFT\_clean's profinite free presentation
 (\texttt{TateCohomology.exists\_profiniteFreePresentation}), with its last map composed with the
 identification of its last term with $A$. (CFT\_clean's \texttt{freeResShortComplex} is for finite
-groups, and its cover $\mathrm{Ind}_G(\Z^{(A)})$ is not finitely generated over $\Z$.)
+groups.) The last term being $A$, it is finite, finitely generated and discrete, of order $\#A$. In
+Lean, finiteness and the nonvanishing of the order in $K$ are transported to it as instances, so
+that instance synthesis finds them (and finite generation from finiteness), and discreteness as a
+theorem.
 \end{definition}
 \begin{proof}
+\leanok
 An open normal subgroup $U_0\trianglelefteq\GK$ acts trivially on $A$ ($A$ is finite and
 discrete). Over the finite group $\GK/U_0$, a finite generating family of $A$ gives the syzygy
 presentation $0\to\Omega A\to\Z[\GK/U_0]^n\to A\to0$, whose first two terms are finitely
 generated and $\Z$-free (a subgroup of a finitely generated free abelian group is free). Restricted
 to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying groups, and all three
-terms are fixed by $U_0$, hence discrete.
+terms are fixed by $U_0$, hence discrete. Composing the last map with the identification of the
+last term with $A$ is an isomorphism of short complexes (the identity on $L_1$ and $L_0$), so the
+result is short exact. In Lean the common $U_0$ of the statement is recovered from the three terms
+being finitely generated and discrete (CFT\_clean's \texttt{exists\_trivializingSubgroup\_int}),
+without unfolding the construction.
+\end{proof}
+
+\begin{lemma}[Characters into the circle group extend]
+\label{thm:circle-character-extension}
+\lean{Circle.baer_additive, Circle.exists_monoidHom_comp_eq_of_injective,
+  Circle.exists_monoidHom_comp_eq_of_ker_le, PontryaginDual.exists_apply_eq_of_discreteTopology,
+  PontryaginDual.exists_apply_eq_of_compactSpace}
+\leanok
+The circle group $\mathbb{T}=\{z\in\mathbb{C}:|z|=1\}$ is an injective abelian group: a character
+with values in $\mathbb{T}$ of a subgroup of an abelian group $N$ extends to $N$. Hence, for a
+homomorphism $\varphi\colon M\to N$ of groups with $N$ abelian, every character
+$\chi\colon M\to\mathbb{T}$ that is trivial on $\ker\varphi$ is $\psi\circ\varphi$ for a character
+$\psi$ of $N$. If $M$ and $N$ are topological groups and $\chi$ is continuous, $\psi$ can be taken
+continuous when $N$ is discrete, and when $M$ is compact, $N$ is profinite and $\varphi$ is
+continuous.
+\end{lemma}
+\begin{proof}
+\leanok
+$\mathbb{T}$ is divisible ($e^{it}$ has the $n$-th root $e^{it/n}$), hence injective by Baer's
+criterion. The character $\chi$ descends to the image $\varphi(M)\cong M/\ker\varphi$ and extends
+from there to $N$. If $N$ is discrete, every character of $N$ is continuous. In the compact case the
+corestriction $M\to\varphi(M)$ is a continuous surjection from a compact space onto a Hausdorff one,
+hence a quotient map, so the character $\chi'$ of $\varphi(M)$ induced by $\chi$ is continuous. The
+image $\varphi(M)$ is compact, hence profinite, and $\mathbb{T}$ has no small subgroups (a subgroup
+contained in the open arc $|\arg z|<\pi/2$ is trivial), so $\chi'$ is trivial on an open subgroup of
+$\varphi(M)$; that subgroup contains $\varphi(M)\cap W$ for an open normal subgroup $W$ of $N$. Then
+$\chi'$ factors through the image of $\varphi(M)$ in the discrete group $N/W$, extends to $N/W$ by
+the first part, and the composite $N\to N/W\to\mathbb{T}$ is continuous.
+\end{proof}
+
+\begin{theorem}[The Tate sequence is exact at the seam]
+\label{thm:tate-seam-exact}
+\lean{ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδSeam,
+  ContinuousCohomology.tateProfiniteδSeam_comp_tateProfiniteMap,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_forall_mem_range,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero,
+  ContinuousCohomology.tateProfiniteLES_exact₃_seam,
+  ContinuousCohomology.tateProfiniteLES_exact₁_seam,
+  ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδ,
+  ContinuousCohomology.tateProfiniteδ_comp_tateProfiniteMap,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero,
+  ContinuousCohomology.tateProfiniteLES_exact₃_all,
+  ContinuousCohomology.tateProfiniteLES_exact₁_all}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of
+$G$-modules, all fixed by an open normal subgroup $U_0$. CFT\_clean's Tate long exact sequence
+\[\cdots\to\hat H^j(G,X_2)\to\hat H^j(G,X_3)\xrightarrow{\ \delta\ }\hat H^{j+1}(G,X_1)\to
+\hat H^{j+1}(G,X_2)\to\cdots,\]
+where $\hat H^j(G,X)$ is the limit of the Tate groups of the finite layers $G/V$ for $j\le0$ and
+their colimit for $j\ge1$, is exact at both ends of the seam
+$\delta\colon\hat H^0(G,X_3)\to H^1(G,X_1)$: the two composites
+$\hat H^0(G,X_2)\to\hat H^0(G,X_3)\xrightarrow{\delta}H^1(G,X_1)$ and
+$\hat H^0(G,X_3)\xrightarrow{\delta}H^1(G,X_1)\to H^1(G,X_2)$ vanish, the kernel of $\delta$ is the
+image of $\hat H^0(G,X_2)$ if $X_2$ is finitely generated, and the kernel of
+$H^1(G,X_1)\to H^1(G,X_2)$ is the image of $\delta$ if $X_3$ is. With CFT\_clean's exactness away
+from the seam, the sequence is therefore exact at $\hat H^j(G,X_3)$ and at $\hat H^{j+1}(G,X_1)$ in
+every degree $j$ when $X_1$, $X_2$ and $X_3$ are finitely generated.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tateTrivial-of-vanishing}
+Away from the seam this is CFT\_clean's: the kernels are the images by
+\texttt{tateProfiniteLES\_exact}$_1$ and \texttt{tateProfiniteLES\_exact}$_3$ in degrees $\le-1$
+and by their positive-degree versions, and the composites vanish by
+\texttt{tateProfiniteLES\_exact}$_3$\texttt{\_w} and
+\texttt{tateProfiniteLES\_exact}$_1$\texttt{\_w\_neg} in degrees $\le-1$, and by
+\texttt{tateProfiniteMap\_comp\_}$\delta$\texttt{PosDisc} and
+\texttt{tateProfiniteLES\_exact}$_1$\texttt{\_w\_pos} in degrees $\ge1$. At the seam, $\delta$ is
+the boundary $\delta_{U_0}$ of the layer $G/U_0$ applied to the projection to
+$\hat H^0(G/U_0,X_3)$, followed by the inclusion $H^1(G/U_0,X_1)\to H^1(G,X_1)$ (read through
+$\hat H^1(G/U_0,X_1)\cong H^1(G/U_0,X_1)$, Theorem~\ref{thm:tateTrivial-of-vanishing}). The two
+composites through $\delta$ therefore vanish: the projection commutes with $X_2\to X_3$, the
+inclusion commutes with $X_1\to X_2$, and the layer sequence
+$\hat H^0(G/U_0,X_2)\to\hat H^0(G/U_0,X_3)\xrightarrow{\delta_{U_0}}\hat H^1(G/U_0,X_1)\to
+\hat H^1(G/U_0,X_2)$ has zero composites by finite-group Tate exactness. That the kernels lie in
+the images is proved on the finite layers $G/V$, $V\le U_0$ open normal. At $\hat H^0(G,X_3)$: if
+$\delta x=0$, the boundary $\delta_{U_0}$ of the layer $G/U_0$ kills the projection of $x$, as
+inflation $H^1(G/U_0,X_1)\to H^1(G,X_1)$ is injective; the boundary $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation, so it kills the projection of $x$ to $\hat H^0(G/V,X_3)$ too, which
+therefore comes from $\hat H^0(G/V,X_2)$ by finite-group Tate exactness. The layers are finite, so
+by K\H{o}nig's lemma these preimages assemble to a preimage of $x$ in
+$\hat H^0(G,X_2)=\varprojlim_V\hat H^0(G/V,X_2)$. At $H^1(G,X_1)=\varinjlim_V H^1(G/V,X_1)$: a class
+killed by $X_1\to X_2$ comes from a layer $G/V$ on which it is already killed, there it is a
+boundary $\delta_Vz$ (read in $\hat H^1(G/V,X_1)\cong H^1(G/V,X_1)$,
+Theorem~\ref{thm:tateTrivial-of-vanishing}), and $z$ lifts to $\hat H^0(G,X_3)$ because the
+degree-$0$ layer projections are surjective; the lift maps to the class under $\delta$, again
+because $\delta_V$ is the inflation of $\delta_{U_0}$ after deflation.
 \end{proof}
 
 \begin{theorem}[The dual Tate sequence is exact]
 \label{def:aside-les-dual}
 \lean{ContinuousCohomology.tateProfiniteLES_dual_exact_left, ContinuousCohomology.tateProfiniteLES_dual_exact_middle,
-  ContinuousCohomology.tateProfiniteLES_dual_exact_right}
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right, ClassFieldTheory.aSideTopology_of_nonpos,
+  ClassFieldTheory.aSideTopology_of_pos, ClassFieldTheory.compactSpace_aSideTopology,
+  ClassFieldTheory.t2Space_aSideTopology, ClassFieldTheory.totallyDisconnectedSpace_aSideTopology,
+  ClassFieldTheory.discreteTopology_aSideTopology,
+  ClassFieldTheory.continuous_aSideTopology_of_forall_exists_tateProfiniteπ,
+  ContinuousCohomology.continuous_tateProfiniteMap_aSideTopology,
+  ContinuousCohomology.continuous_tateProfiniteδNeg_aSideTopology,
+  ContinuousCohomology.exists_pontryaginDual_tateProfinite_apply_eq}
+\leanok
 \uses{def:galois-group, def:brauer-group}
 Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of finitely
 generated discrete $G$-modules, all fixed by an open normal subgroup $U_0$ (for the connecting
@@ -3650,40 +3773,58 @@ $\hat H^{j+1}(G,X_1)$ that vanishes on the image of the preceding map is the com
 following map with a continuous character of the next term.
 \end{theorem}
 \begin{proof}
-The Tate sequence is exact (CFT\_clean's \texttt{tateProfiniteLES\_exact}$_1$,
-\texttt{tateProfiniteLES\_exact}$_2$, \texttt{tateProfiniteLES\_exact}$_3$ in their degree ranges;
-at the seam $j=0$ by the finite layers, which are finite for finitely generated modules). In
-degrees $\ge1$ all groups are discrete, and a character extends from a subgroup since the circle
-group is divisible. In degrees $\le0$ the groups are profinite and the maps continuous, so images
-are closed and the induced bijections onto them are homeomorphisms; a continuous character of a
-closed subgroup of a profinite abelian group has finite image, so it factors through a finite
-quotient and extends. At the seam the source is profinite and the target discrete, and the
-extension is algebraic.
+\leanok
+\uses{thm:tate-seam-exact, thm:circle-character-extension}
+The Tate sequence is exact: at the terms $\hat H^j(G,X_2)$ this is CFT\_clean's
+\texttt{tateProfiniteLES\_exact}$_2$\texttt{\_all}, and at $\hat H^j(G,X_3)$ and
+$\hat H^{j+1}(G,X_1)$ it is Theorem~\ref{thm:tate-seam-exact}. Hence a character $\chi$ of a term
+that is trivial on the image of the preceding map is trivial on the kernel of the following map
+$\varphi$. If the target of $\varphi$ has degree $\ge1$, it is discrete. Otherwise both groups are
+profinite (CFT\_clean's topology in degrees $\le0$ is the limit topology of the finite discrete
+layers) and $\varphi$ is continuous: the coefficient maps and the connecting maps in degrees $\le-1$
+are read on the finite layers, and a map between Tate groups of degrees $\le0$ whose projection to
+each layer of the target factors through a layer of the source is continuous. In both cases
+Lemma~\ref{thm:circle-character-extension} gives a continuous character $\psi$ of the target with
+$\chi=\psi\circ\varphi$.
 \end{proof}
 
 \begin{theorem}[The Cartier dual of the resolution is short exact]
 \label{def:homside-les}
-\lean{SeparableClosure.exists_addMonoidHom_comp_subtype_eq,
+\lean{AddSubgroup.exists_addMonoidHom_comp_inclusion_eq_of_addOrderOf_nsmul_eq,
+  AddSubgroup.exists_addMonoidHom_comp_subtype_eq_of_nsmul_mem,
+  SeparableClosure.exists_addMonoidHom_comp_subtype_eq,
   SeparableClosure.shortExact_ihomShortComplex_unitsRep}
+\leanok
 \uses{def:units-rep, def:cartier-dual}
-For any field $K$: if $M\le N$ are abelian groups with $N/M$ finite of order nonzero in $K$, every
-homomorphism $M\to(\Ksep)^\times$ extends to $N$, i.e.\ $\mathrm{Ext}^1_\Z(N/M,(\Ksep)^\times)=0$.
-Hence for a short exact sequence $0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules with $X_3$ finite of
-order nonzero in $K$, the sequence of internal homs into $C_K$,
-$0\to\Hom(X_3,C_K)\to\Hom(X_2,C_K)\to\Hom(X_1,C_K)\to0$, is short exact
-(\texttt{TateCohomology.ihomShortComplex}, CFT\_clean's \texttt{groupCohomology.dualSC}). For the
-free resolution of Definition~\ref{def:free-resolution-zfree} this is
+Let $M\le N$ and $C$ be abelian groups. If $x\in N$ has order $m$ modulo $M$, a homomorphism
+$\psi\colon M\to C$ with $\psi(mx)\in mC$ extends to $M+\Z x$. So, if $N/M$ is finite and killed
+by $n$ and every element of $C$ is divisible by $n$, every homomorphism $M\to C$ extends to $N$,
+i.e.\ $\mathrm{Ext}^1_\Z(N/M,C)=0$. In particular, for any field $K$: if $N/M$ is finite of order
+nonzero in $K$, every homomorphism $M\to(\Ksep)^\times$ extends to $N$, i.e.\
+$\mathrm{Ext}^1_\Z(N/M,(\Ksep)^\times)=0$. Hence for a short exact sequence
+$0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules with $X_3$ finite of order nonzero in $K$, the
+sequence of internal homs into $C_K$, $0\to\Hom(X_3,C_K)\to\Hom(X_2,C_K)\to\Hom(X_1,C_K)\to0$, is
+short exact (\texttt{TateCohomology.ihomShortComplex}, CFT\_clean's
+\texttt{groupCohomology.dualSC}). For the free resolution of
+Definition~\ref{def:free-resolution-zfree} this is
 $0\to A'\to L_0'\to L_1'\to0$. Its Tate long exact sequence in positive degrees is CFT\_clean's
 (\texttt{tateProfiniteLES\_exact}$_i$\texttt{\_pos\_general}, connecting map
 \texttt{tateProfinite}$\delta$\texttt{PosDisc}).
 \end{theorem}
 \begin{proof}
-\uses{thm:surjective-n-pow-map}
-$\Hom(-,C_K)$ is left exact. For the extension: $N/M$ is generated by finitely many elements; if
-$x\in N$ has order $m$ modulo a subgroup $M'\supseteq M$ to which the map $\psi$ already extends,
-then $m$ divides $\#(N/M)$, so $m$ is nonzero in $K$ and $t\mapsto t^m$ is surjective on
-$(\Ksep)^\times$ (Theorem~\ref{thm:surjective-n-pow-map}); choosing $y$ with $my=\psi(mx)$ extends
-$\psi$ to $M'+\Z x$ by $x\mapsto y$. Right exactness is this extension property for
+\leanok
+\uses{def:n-pow-map, thm:surjective-n-pow-map}
+One element: choose $y\in C$ with $my=\psi(mx)$. Then $a+kx\mapsto\psi(a)+ky$ ($a\in M$,
+$k\in\Z$) is a well-defined extension of $\psi$ to $M+\Z x$: if $a+kx=0$, then $kx\in M$, so $k=mj$
+for some $j\in\Z$, and $\psi(a)=\psi(-j\,mx)=-j\,my=-ky$. The extension to $N$ is by induction on
+the index of $M$ in $N$, adjoining one element at a time. If $M\ne N$, pick $x\in N\setminus M$ and
+let $m$ be its order modulo $M$. As $nx\in M$, $m$ divides $n$, say $n=ml$; if $nd=\psi(mx)$, then
+$m(ld)=\psi(mx)$, so $\psi$ extends to $M+\Z x$, which has smaller index, and $N/(M+\Z x)$ is killed
+by $n$, so the extension extends to $N$ by induction. For $C=(\Ksep)^\times$ take $n=\#(N/M)$, which
+kills $N/M$: it is nonzero in $K$, so $t\mapsto t^n$ is surjective on $(\Ksep)^\times$
+(Theorem~\ref{thm:surjective-n-pow-map}).
+$\Hom(-,C_K)$ is left exact (CFT\_clean's \texttt{ihomShortComplex\_mono\_f} and
+\texttt{ihomShortComplex\_functionExact}). Right exactness is the extension property for
 $X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
 \end{proof}
 
@@ -3793,7 +3934,8 @@ $\hat H^0\to\hat H^1$ (for $i=1$), or a reduction: $i=0$ for $A$ is $i=2$ for $A
 $A\cong A''$ and the graded commutativity of the cup product, and $i=1$ follows from $i=0,2$ by
 effacing with finite modules (embed $A$ in a finite module induced from an open subgroup on which the
 classes of $H^1(\GK,A)$ restrict to zero), for which the Tate sequences of $A$ and of $A'$, with a
-common trivialising subgroup, are CFT\_clean's in all degrees.
+common trivialising subgroup, are CFT\_clean's in all degrees (exact at the seam by
+Theorem~\ref{thm:tate-seam-exact}).
 \end{remark}
 
 \begin{theorem}[The order hypothesis of local Tate duality is necessary]
