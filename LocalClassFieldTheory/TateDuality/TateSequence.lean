@@ -22,40 +22,47 @@ long exact sequence
 `⋯ → Ĥʲ(G, X₁) → Ĥʲ(G, X₂) → Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁) → ⋯`
 (`ContinuousCohomology.tateProfiniteMap`, `ContinuousCohomology.tateProfiniteδ`) and its
 exactness in every spot except the two around the seam `δ : Ĥ⁰(G, X₃) → H¹(G, X₁)`
-(`ContinuousCohomology.tateProfiniteδSeam`). This file proves exactness at those two spots and
-assembles the "kernel of the next map is in the image of the previous one" half of exactness at
-every spot, in every degree. It also records the topological facts on CFT_clean's topology
-`ClassFieldTheory.aSideTopology` (profinite in degrees `≤ 0`, discrete in degrees `≥ 1`) that are
-needed to dualise the sequence: the coefficient maps and the connecting maps in degrees `≤ -1`
-are continuous, and a continuous character trivial on the kernel of a map between Tate groups
-factors through that map.
+(`ContinuousCohomology.tateProfiniteδSeam`). This file proves exactness at those two spots: the
+composites through the seam vanish, and the kernel of each map is the image of the previous one.
+It then assembles exactness at `Ĥʲ(G, X₃)` and at `Ĥʲ⁺¹(G, X₁)` in every degree `j`, so that,
+with CFT_clean's exactness at `Ĥʲ(G, X₂)`, the whole sequence is exact. It also records the
+topological facts on CFT_clean's topology `ClassFieldTheory.aSideTopology` (profinite in degrees
+`≤ 0`, discrete in degrees `≥ 1`) that are needed to dualise the sequence: the coefficient maps
+and the connecting maps in degrees `≤ -1` are continuous, and a continuous character trivial on
+the kernel of a map between Tate groups factors through that map.
 
 ## Main statements
 
-* `ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero`: exactness at
-  `Ĥ⁰(G, X₃)`, the source of the seam.
-* `ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`: exactness at
-  `H¹(G, X₁)`, the target of the seam.
-* `ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero` and
-  `ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero`: exactness at the
-  spots on either side of the connecting map, in every degree.
+* `ContinuousCohomology.tateProfiniteLES_exact₃_seam`: exactness at `Ĥ⁰(G, X₃)`, the source of
+  the seam (for `X₂` finitely generated).
+* `ContinuousCohomology.tateProfiniteLES_exact₁_seam`: exactness at `H¹(G, X₁)`, the target of
+  the seam (for `X₃` finitely generated).
+* `ContinuousCohomology.tateProfiniteLES_exact₃_all` and
+  `ContinuousCohomology.tateProfiniteLES_exact₁_all`: exactness at the spots on either side of the
+  connecting map, in every degree. Their two halves are stated separately: the composites vanish
+  (`ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδ`,
+  `ContinuousCohomology.tateProfiniteδ_comp_tateProfiniteMap`), and an element killed by the next
+  map comes from the previous term
+  (`ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero`,
+  `ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero`).
 * `ContinuousCohomology.exists_pontryaginDual_tateProfinite_apply_eq`: a continuous character of
   `Ĥʲ(G, A)` that is trivial on the kernel of a map `Ĥʲ(G, A) → Ĥᵏ(G, B)`, continuous when
   `k ≤ 0`, factors through it as a continuous character of `Ĥᵏ(G, B)`.
 
 ## Implementation notes
 
-Exactness at `Ĥ⁰(G, X₃)` is proved on the finite layers. If `δ x = 0`, then the layer boundary
-`δ_{U₀}` kills the projection of `x` to the layer `G/U₀`, because inflation
-`H¹(G/U₀, X₁) → H¹(G, X₁)` is injective. For a deeper layer `V ≤ U₀` the boundary `δ_V` is the
-inflation of `δ_{U₀}` after deflation (CFT_clean's `ContinuousCohomology.layerδ_eq_deflation_comp`),
-so it kills the projection of `x` too, and the projection lies in the image of the layer map of
-`X₂ → X₃` by finite-group Tate exactness. The layers are finite, so these preimages assemble to a
-preimage of `x` in the limit `Ĥ⁰(G, X₂)` (Kőnig's lemma, CFT_clean's
-`ContinuousCohomology.exists_limMap_eq_of_compact_fibres`). Exactness at `H¹(G, X₁)` goes the
-other way: a class of `H¹(G, X₁) = colim_V H¹(G/V, X₁)` killed by `X₁ → X₂` comes from a layer `V`
-on which it is already killed, there it is a layer boundary `δ_V z`, and `z` lifts to `Ĥ⁰(G, X₃)`
-because the degree-`0` layer projections are surjective.
+The seam map reads its argument on the layer `G/U₀`, where finite-group Tate cohomology is exact,
+so the composites through it vanish. The other half of exactness at `Ĥ⁰(G, X₃)` is proved on the
+finite layers. If `δ x = 0`, then the layer boundary `δ_{U₀}` kills the projection of `x` to the
+layer `G/U₀`, because inflation `H¹(G/U₀, X₁) → H¹(G, X₁)` is injective. For a deeper layer
+`V ≤ U₀` the boundary `δ_V` is the inflation of `δ_{U₀}` after deflation (CFT_clean's
+`ContinuousCohomology.layerδ_eq_deflation_comp`), so it kills the projection of `x` too, and the
+projection lies in the image of the layer map of `X₂ → X₃` by finite-group Tate exactness. The
+layers are finite, so these preimages assemble to a preimage of `x` in the limit `Ĥ⁰(G, X₂)`
+(Kőnig's lemma, CFT_clean's `ContinuousCohomology.exists_limMap_eq_of_compact_fibres`). The other
+half at `H¹(G, X₁)` goes the other way: a class of `H¹(G, X₁) = colim_V H¹(G/V, X₁)` killed by
+`X₁ → X₂` comes from a layer `V` on which it is already killed, there it is a layer boundary
+`δ_V z`, and `z` lifts to `Ĥ⁰(G, X₃)` because the degree-`0` layer projections are surjective.
 
 The characters are Pontryagin characters into `Circle`
 (`PontryaginDual.exists_apply_eq_of_compactSpace`,
@@ -235,6 +242,60 @@ theorem exists_pontryaginDual_tateProfinite_apply_eq (A B : Rep ℤ G) [Module.F
 
 /-! ### Exactness of the Tate sequence at the seam -/
 
+/-- **The composite `Ĥ⁰(G, X₂) → Ĥ⁰(G, X₃) → H¹(G, X₁)` through the seam is zero**: for a short
+exact sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, the coefficient map of
+`X₂ → X₃` followed by the seam connecting map `δ : Ĥ⁰(G, X₃) → H¹(G, X₁)`
+(`ContinuousCohomology.tateProfiniteδSeam`) vanishes. The seam map reads its argument on the
+layer `G/U₀`, where the composite is zero by finite-group Tate exactness. -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteMap_comp_tateProfiniteδSeam (S : ShortComplex (Rep ℤ G))
+    (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
+    tateProfiniteMap S.X₂ S.X₃ S.g 0 ≫ tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ = 0 := by
+  -- On the layer `G/U₀`: `g ≫ δ = 0` by finite-group Tate exactness.
+  have hz : (_root_.tateCohomologyFunctor 0).map (fixedRepMap S.X₂ S.X₃ S.g (U₀ : Subgroup G))
+      ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 = 0 :=
+    TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+  rw [tateProfiniteδSeam, reassoc_of% (tateProfiniteMap_comp_π S.X₂ S.X₃ S.g 0 le_rfl U₀),
+    reassoc_of% hz, zero_comp, comp_zero]
+
+/-- **The composite `Ĥ⁰(G, X₃) → H¹(G, X₁) → H¹(G, X₂)` through the seam is zero**: for a short
+exact sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, the seam connecting map
+`δ : Ĥ⁰(G, X₃) → H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδSeam`) followed by the
+coefficient map of `X₁ → X₂` vanishes. On the layer `G/U₀` the composite is zero by finite-group
+Tate exactness, and the inclusion `H¹(G/U₀, X₁) → H¹(G, X₁)` commutes with `X₁ → X₂`. -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteδSeam_comp_tateProfiniteMap (S : ShortComplex (Rep ℤ G))
+    (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
+    tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1 = 0 := by
+  have h10 : ¬ (1 : ℤ) ≤ 0 := by norm_num
+  -- On the layer `G/U₀`: `δ ≫ f = 0` by finite-group Tate exactness …
+  have hz : TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+      ≫ (_root_.tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
+        (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G)) = 0 :=
+    TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+  -- … read in group cohomology through `Ĥ¹ ≅ H¹`, which is natural in the coefficients.
+  have hlayer : TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+      ≫ (TateCohomology.tateCohomologyIsoGroupCohomology
+        (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+      ≫ (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app (Opposite.op U₀) = 0 := by
+    rw [finiteLayerSystemNatTrans_app,
+      ← TateCohomology.tateCohomologyFunctor_map_comp_isoGroupCohomology, reassoc_of% hz,
+      zero_comp]
+  -- The inclusion `H¹(G/U₀, X₁) → H¹(G, X₁)` commutes with `X₁ → X₂`.
+  have hcol : colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
+      ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 h10).symm ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1
+      = (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app (Opposite.op U₀)
+        ≫ colimit.ι (finiteLayerSystem S.X₂ 1) (Opposite.op U₀)
+        ≫ eqToHom (tateProfinite_of_pos S.X₂ 1 h10).symm :=
+    colimit_ι_comp_eqToHom_comp_tateProfiniteMap S.X₁ S.X₂ S.f 1 h10 (Opposite.op U₀)
+  rw [tateProfiniteδSeam]
+  simp only [Category.assoc]
+  rw [hcol, reassoc_of% hlayer, zero_comp, comp_zero]
+
 /-- **Kőnig lifting for the coefficient maps in degrees `≤ 0`.** For `j ≤ 0`, an element `x` of
 `Ĥʲ(G, B)` whose projection to every finite layer `Ĥʲ(G/U, Bᵁ)` lies in the image of the layer
 map of `f : A → B` is in the image of `Ĥʲ(G, A) → Ĥʲ(G, B)`: the layers of `A` are finite. -/
@@ -255,10 +316,12 @@ theorem exists_tateProfiniteMap_eq_of_forall_mem_range (A B : Rep ℤ G) [Module
     eqToHom_refl, Category.id_comp, ModuleCat.comp_apply, hy', ← ModuleCat.comp_apply,
     eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
 
-/-- **The Tate sequence is exact at `Ĥ⁰(G, X₃)`, the source of the seam**: for a short exact
-sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₂` finitely generated, an
-element of `Ĥ⁰(G, X₃)` killed by the seam connecting map `δ : Ĥ⁰(G, X₃) → H¹(G, X₁)`
-(`ContinuousCohomology.tateProfiniteδSeam`) comes from `Ĥ⁰(G, X₂)`. -/
+/-- **An element of `Ĥ⁰(G, X₃)` killed by the seam map comes from `Ĥ⁰(G, X₂)`**: for a short
+exact sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₂` finitely
+generated, an element of `Ĥ⁰(G, X₃)` killed by the seam connecting map
+`δ : Ĥ⁰(G, X₃) → H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδSeam`) comes from
+`Ĥ⁰(G, X₂)`. This is the nontrivial half of exactness at `Ĥ⁰(G, X₃)`
+(`ContinuousCohomology.tateProfiniteLES_exact₃_seam`). -/
 -- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₂] (U₀ : OpenNormalSubgroup G)
@@ -303,10 +366,12 @@ theorem exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero (S : ShortComp
   rw [← htr]
   exact congrArg _ hy
 
-/-- **The Tate sequence is exact at `H¹(G, X₁)`, the target of the seam**: for a short exact
-sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₃` finitely generated, a
-class of `H¹(G, X₁)` killed by `X₁ → X₂` is the image of the seam connecting map
-`δ : Ĥ⁰(G, X₃) → H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδSeam`). -/
+/-- **A class of `H¹(G, X₁)` killed by `X₁ → X₂` is in the image of the seam map**: for a
+short exact sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₃` finitely
+generated, a class of `H¹(G, X₁)` killed by `X₁ → X₂` is the image of the seam connecting map
+`δ : Ĥ⁰(G, X₃) → H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδSeam`). This is the
+nontrivial half of exactness at `H¹(G, X₁)` (`ContinuousCohomology.tateProfiniteLES_exact₁_seam`).
+-/
 -- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₃]
@@ -388,13 +453,91 @@ theorem exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero (S : ShortComp
   apply (ModuleCat.mono_iff_injective iso₁.inv).mp inferInstance
   exact (hz.symm.trans hδ).symm
 
+/-- **The Tate sequence is exact at `Ĥ⁰(G, X₃)`, the source of the seam**: for a short exact
+sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₂` finitely generated,
+`Ĥ⁰(G, X₂) → Ĥ⁰(G, X₃) → H¹(G, X₁)` is exact, the second map being the seam connecting map
+(`ContinuousCohomology.tateProfiniteδSeam`). -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
+    [Module.Finite ℤ S.X₂] (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
+    (ShortComplex.mk (tateProfiniteMap S.X₂ S.X₃ S.g 0) (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃)
+      (tateProfiniteMap_comp_tateProfiniteδSeam S hS U₀ h₁ h₂ h₃)).Exact :=
+  (ShortComplex.moduleCat_exact_iff _).mpr
+    (exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero S hS U₀ h₁ h₂ h₃)
+
+/-- **The Tate sequence is exact at `H¹(G, X₁)`, the target of the seam**: for a short exact
+sequence `0 → X₁ → X₂ → X₃ → 0` of `G`-modules fixed by `U₀`, with `X₃` finitely generated,
+`Ĥ⁰(G, X₃) → H¹(G, X₁) → H¹(G, X₂)` is exact, the first map being the seam connecting map
+(`ContinuousCohomology.tateProfiniteδSeam`). -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteLES_exact₁_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
+    [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
+    (ShortComplex.mk (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃) (tateProfiniteMap S.X₁ S.X₂ S.f 1)
+      (tateProfiniteδSeam_comp_tateProfiniteMap S hS U₀ h₁ h₂ h₃)).Exact :=
+  (ShortComplex.moduleCat_exact_iff _).mpr
+    (exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero S hS U₀ h₁ h₂ h₃)
+
 /-! ### Exactness of the Tate sequence around the connecting map, in every degree -/
 
-/-- **The Tate sequence is exact at `Ĥʲ(G, X₃)`**, in every degree `j`: for a short exact
-sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`, an element of
-`Ĥʲ(G, X₃)` killed by the connecting map `δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)`
-(`ContinuousCohomology.tateProfiniteδ`) comes from `Ĥʲ(G, X₂)`. CFT_clean proves this in degrees
-`j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₃`) and `j ≥ 1`
+/-- **The composite `Ĥʲ(G, X₂) → Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)` is zero**, in every degree `j`: for a
+short exact sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`, the
+coefficient map of `X₂ → X₃` followed by the connecting map `δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)`
+(`ContinuousCohomology.tateProfiniteδ`) vanishes. CFT_clean proves this in degrees `j ≤ -1`
+(`ContinuousCohomology.tateProfiniteLES_exact₃_w`) and `j ≥ 1`
+(`ContinuousCohomology.tateProfiniteMap_comp_δPosDisc`, with
+`ContinuousCohomology.tateProfiniteδPosDisc_eq_δPos`); the seam `j = 0` is
+`ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδSeam`. -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteMap_comp_tateProfiniteδ [TotallyDisconnectedSpace G]
+    (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) [Module.Finite ℤ S.X₁]
+    [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (j : ℤ) :
+    tateProfiniteMap S.X₂ S.X₃ S.g j ≫ tateProfiniteδ S hS U₀ h₁ h₂ h₃ j = 0 := by
+  rcases lt_trichotomy j 0 with hj | rfl | hj
+  · rw [tateProfiniteδ_neg S hS U₀ h₁ h₂ h₃ j (by omega)]
+    exact tateProfiniteLES_exact₃_w S hS U₀ h₁ h₂ h₃ j (by omega)
+  · rw [tateProfiniteδ_seam S hS U₀ h₁ h₂ h₃]
+    exact tateProfiniteMap_comp_tateProfiniteδSeam S hS U₀ h₁ h₂ h₃
+  · have hd₁ := TateCohomology.isDiscrete_of_isFixedBy U₀.toOpenSubgroup h₁
+    have hd₂ := TateCohomology.isDiscrete_of_isFixedBy U₀.toOpenSubgroup h₂
+    have hd₃ := TateCohomology.isDiscrete_of_isFixedBy U₀.toOpenSubgroup h₃
+    rw [tateProfiniteδ_pos S hS U₀ h₁ h₂ h₃ j (by omega),
+      ← tateProfiniteδPosDisc_eq_δPos S hS hd₁ hd₂ hd₃ U₀ h₁ h₂ h₃ j (by omega)]
+    exact tateProfiniteMap_comp_δPosDisc S hS hd₁ hd₂ hd₃ j (by omega)
+
+/-- **The composite `Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁) → Ĥʲ⁺¹(G, X₂)` is zero**, in every degree `j`:
+for a short exact sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by
+`U₀`, the connecting map `δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδ`)
+followed by the coefficient map of `X₁ → X₂` vanishes. CFT_clean proves this in degrees
+`j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₁_w_neg`) and `j ≥ 1`
+(`ContinuousCohomology.tateProfiniteLES_exact₁_w_pos`); the seam `j = 0` is
+`ContinuousCohomology.tateProfiniteδSeam_comp_tateProfiniteMap`. -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteδ_comp_tateProfiniteMap (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
+    [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
+    (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (j : ℤ) :
+    tateProfiniteδ S hS U₀ h₁ h₂ h₃ j ≫ tateProfiniteMap S.X₁ S.X₂ S.f (j + 1) = 0 := by
+  rcases lt_trichotomy j 0 with hj | rfl | hj
+  · rw [tateProfiniteδ_neg S hS U₀ h₁ h₂ h₃ j (by omega)]
+    exact tateProfiniteLES_exact₁_w_neg S hS U₀ h₁ h₂ h₃ j (by omega)
+  · rw [tateProfiniteδ_seam S hS U₀ h₁ h₂ h₃]
+    exact tateProfiniteδSeam_comp_tateProfiniteMap S hS U₀ h₁ h₂ h₃
+  · rw [tateProfiniteδ_pos S hS U₀ h₁ h₂ h₃ j (by omega)]
+    exact tateProfiniteLES_exact₁_w_pos S hS U₀ h₁ h₂ h₃ j (by omega)
+
+/-- **An element of `Ĥʲ(G, X₃)` killed by `δ` comes from `Ĥʲ(G, X₂)`**, in every degree `j`: for
+a short exact sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`,
+an element of `Ĥʲ(G, X₃)` killed by the connecting map `δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)`
+(`ContinuousCohomology.tateProfiniteδ`) comes from `Ĥʲ(G, X₂)`. This is the nontrivial half of
+exactness at `Ĥʲ(G, X₃)` (`ContinuousCohomology.tateProfiniteLES_exact₃_all`). CFT_clean proves
+it in degrees `j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₃`) and `j ≥ 1`
 (`ContinuousCohomology.tateProfiniteLES_exact₃_pos_general`, with
 `ContinuousCohomology.tateProfiniteδPosDisc_eq_δPos`); the seam `j = 0` is
 `ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero`. -/
@@ -420,12 +563,13 @@ theorem exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero [TotallyDisconnect
     exact (ShortComplex.moduleCat_exact_iff _).mp
       (tateProfiniteLES_exact₃_pos_general S hS hd₁ hd₂ hd₃ j (by omega)) y hy
 
-/-- **The Tate sequence is exact at `Ĥʲ⁺¹(G, X₁)`**, in every degree `j`: for a short exact
-sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`, an element of
-`Ĥʲ⁺¹(G, X₁)` killed by `X₁ → X₂` is in the image of the connecting map
-`δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδ`). CFT_clean proves this in
-degrees `j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₁`) and `j ≥ 1`
-(`ContinuousCohomology.tateProfiniteLES_exact₁_pos`); the seam `j = 0` is
+/-- **An element of `Ĥʲ⁺¹(G, X₁)` killed by `X₁ → X₂` is in the image of `δ`**, in every degree
+`j`: for a short exact sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by
+`U₀`, an element of `Ĥʲ⁺¹(G, X₁)` killed by `X₁ → X₂` is in the image of the connecting map
+`δ : Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)` (`ContinuousCohomology.tateProfiniteδ`). This is the nontrivial
+half of exactness at `Ĥʲ⁺¹(G, X₁)` (`ContinuousCohomology.tateProfiniteLES_exact₁_all`).
+CFT_clean proves it in degrees `j ≤ -1` (`ContinuousCohomology.tateProfiniteLES_exact₁`) and
+`j ≥ 1` (`ContinuousCohomology.tateProfiniteLES_exact₁_pos`); the seam `j = 0` is
 `ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero`. -/
 -- blueprint: thm:tate-seam-exact
 theorem exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero (S : ShortComplex (Rep ℤ G))
@@ -444,5 +588,37 @@ theorem exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero (S : ShortComplex 
   · rw [tateProfiniteδ_pos S hS U₀ h₁ h₂ h₃ j (by omega)]
     exact (ShortComplex.moduleCat_exact_iff _).mp
       (tateProfiniteLES_exact₁_pos S hS U₀ h₁ h₂ h₃ j (by omega)) c hc
+
+/-- **The Tate sequence is exact at `Ĥʲ(G, X₃)`**, in every degree `j`: for a short exact sequence
+`0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`,
+`Ĥʲ(G, X₂) → Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁)` is exact, the second map being the connecting map
+(`ContinuousCohomology.tateProfiniteδ`). With `ContinuousCohomology.tateProfiniteLES_exact₁_all`
+and CFT_clean's exactness at `Ĥʲ(G, X₂)` (`ContinuousCohomology.tateProfiniteLES_exact₂_all`),
+the Tate sequence is exact at every term. -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteLES_exact₃_all [TotallyDisconnectedSpace G] (S : ShortComplex (Rep ℤ G))
+    (hS : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
+    (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (j : ℤ) :
+    (ShortComplex.mk (tateProfiniteMap S.X₂ S.X₃ S.g j) (tateProfiniteδ S hS U₀ h₁ h₂ h₃ j)
+      (tateProfiniteMap_comp_tateProfiniteδ S hS U₀ h₁ h₂ h₃ j)).Exact :=
+  (ShortComplex.moduleCat_exact_iff _).mpr
+    (exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero S hS U₀ h₁ h₂ h₃ j)
+
+/-- **The Tate sequence is exact at `Ĥʲ⁺¹(G, X₁)`**, in every degree `j`: for a short exact
+sequence `0 → X₁ → X₂ → X₃ → 0` of finitely generated `G`-modules fixed by `U₀`,
+`Ĥʲ(G, X₃) → Ĥʲ⁺¹(G, X₁) → Ĥʲ⁺¹(G, X₂)` is exact, the first map being the connecting map
+(`ContinuousCohomology.tateProfiniteδ`). -/
+-- blueprint: thm:tate-seam-exact
+theorem tateProfiniteLES_exact₁_all (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
+    [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
+    (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (j : ℤ) :
+    (ShortComplex.mk (tateProfiniteδ S hS U₀ h₁ h₂ h₃ j) (tateProfiniteMap S.X₁ S.X₂ S.f (j + 1))
+      (tateProfiniteδ_comp_tateProfiniteMap S hS U₀ h₁ h₂ h₃ j)).Exact :=
+  (ShortComplex.moduleCat_exact_iff _).mpr
+    (exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero S hS U₀ h₁ h₂ h₃ j)
 
 end ContinuousCohomology
