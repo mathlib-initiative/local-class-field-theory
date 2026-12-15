@@ -5,9 +5,6 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
-public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPos
-public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityNonpos
-public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityOne
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.OneFunctorialitySquares
 public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDisc
@@ -31,7 +28,8 @@ facts about them:
   where `g^*` is precomposition with `g`;
 * the duality pairing in degree `i ≥ 2` is compatible with the connecting maps of a short exact
   sequence `0 → X₁ → X₂ → X₃ → 0` and of its dual `0 → Hom(X₃, C) → Hom(X₂, C) → Hom(X₁, C) → 0`,
-  up to the sign `(-1)ⁱ`: `⟨δ'x, y⟩ = (-1)ⁱ ⟨x, δy⟩`.
+  up to the sign `(-1)ⁱ`: `⟨δ'x, y⟩ = (-1)ⁱ inv_G(x ∪ δy)`, the right-hand side being the duality
+  pairing of `X₁` in degree `i - 1`.
 
 ## Main statements
 
@@ -67,7 +65,8 @@ input of the Stage 4 node `thm:duality-naturality`.
 
 ## References
 
-* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, Chapter I, §4 and §5
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, Chapter I, §4 (the cup
+  product) and Chapter III, §1 (duality for class formations)
 
 ## Tags
 
@@ -158,7 +157,7 @@ namespace ClassFieldTheory
 
 /-- **Profinite Tate–Nakayama duality is the adjoint of the duality pairing, in degrees
 `i ≤ 0`**: for a finitely generated `ℤ`-free discrete `A`, the profinite Tate–Nakayama isomorphism
-`nakayamaTateProfiniteNonpos` sends `x ∈ Ĥⁱ(G, Hom(A, C))` to the character
+`ClassFieldTheory.nakayamaTateProfiniteNonpos` sends `x ∈ Ĥⁱ(G, Hom(A, C))` to the character
 `y ↦ qCircleHom ⟨x, y⟩` of `Ĥ²⁻ⁱ(G, A)`, where `⟨x, y⟩ = inv_G(x ∪ y)` is CFT_clean's duality
 pairing `TateCohomology.dualityPairing`. Both sides are read on the finite layers: every `y` is
 inflated from a layer fixing `A` (`TateCohomology.exists_trivializing_layer_rep_aSide`), where
@@ -190,11 +189,12 @@ theorem toMul_nakayamaTateProfiniteNonpos_apply (A C : Rep ℤ G) [Module.Finite
     (tateProfiniteπ ((Rep.ihom A).obj C) i hi ((trivializingProperty A).ι.obj V) x) yU
 
 /-- **Profinite Tate–Nakayama duality is the adjoint of the duality pairing, in degree `1`**: for
-a finitely generated `ℤ`-free discrete `A`, the underlying additive isomorphism
-`nakayamaTateProfiniteOneAddEquiv` of degree-`1` profinite Tate–Nakayama duality sends
-`x ∈ Ĥ¹(G, Hom(A, C))` to the character `y ↦ qCircleHom ⟨x, y⟩` of `Ĥ¹(G, A)`, where `⟨x, y⟩` is
-CFT_clean's duality pairing `TateCohomology.dualityPairing₁`. Both sides are read on the layer
-`nakayamaTateOneLayer A hA` at which CFT_clean assembles the isomorphism. -/
+a finitely generated `ℤ`-free discrete `A`, the additive isomorphism
+`ClassFieldTheory.nakayamaTateProfiniteOneAddEquiv` underlying degree-`1` profinite Tate–Nakayama
+duality sends `x ∈ Ĥ¹(G, Hom(A, C))` to the character `y ↦ qCircleHom ⟨x, y⟩` of `Ĥ¹(G, A)`,
+where `⟨x, y⟩` is CFT_clean's duality pairing `TateCohomology.dualityPairing₁`. Both sides are
+read on the layer `ClassFieldTheory.nakayamaTateOneLayer A hA` at which CFT_clean assembles the
+isomorphism. -/
 -- blueprint: thm:nakayama-pairing
 theorem toMul_nakayamaTateProfiniteOneAddEquiv_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : IsDiscrete A) (fm : FormationModule C) (hCd : IsDiscrete C)
@@ -224,17 +224,18 @@ theorem toMul_nakayamaTateProfiniteOneAddEquiv_apply (A C : Rep ℤ G) [Module.F
     exact h
   rw [hpair, finiteLayerDualityPairing₁_eq_pontryagin A C fm _ htriv,
     nakayamaTateProfiniteOneAddEquiv_apply, toMul_addPontryaginDualCongr,
-    PontryaginDual.map_apply]
-  rw [qCircleHom_algDualPontryaginEquiv_symm_apply]
+    PontryaginDual.map_apply, qCircleHom_algDualPontryaginEquiv_symm_apply]
   rfl
 
 /-- **Profinite Tate–Nakayama duality is the adjoint of the duality pairing, in degrees
 `i ≥ 2`**: for a finitely generated `ℤ`-free discrete `A`, the profinite Tate–Nakayama isomorphism
-`nakayamaTateProfinitePos` sends `x ∈ Ĥⁱ(G, Hom(A, C))` to the character `y ↦ qCircleHom ⟨x, y⟩`
-of `Ĥ²⁻ⁱ(G, A)`, where `⟨x, y⟩` is CFT_clean's duality pairing `TateCohomology.dualityPairing₂`.
-This is CFT_clean's identification of the continuous adjoint of the duality pairing with
-profinite Tate–Nakayama duality (`TateCohomology.thetaGeTwoCts_eq_targetDualEquiv_nakayamaTateProfinitePos`),
-read through its identification of the two duals of `Ĥ²⁻ⁱ(G, A)`. -/
+`ClassFieldTheory.nakayamaTateProfinitePos` sends `x ∈ Ĥⁱ(G, Hom(A, C))` to the character
+`y ↦ qCircleHom ⟨x, y⟩` of `Ĥ²⁻ⁱ(G, A)`, where `⟨x, y⟩` is CFT_clean's duality pairing
+`TateCohomology.dualityPairing₂`. This is CFT_clean's identification of the continuous adjoint of
+the duality pairing with profinite Tate–Nakayama duality
+(`TateCohomology.thetaGeTwoCts_eq_targetDualEquiv_nakayamaTateProfinitePos`), read through its
+identification of the two duals of `Ĥ²⁻ⁱ(G, A)`
+(`TateCohomology.nakayamaTateProfinitePosTargetDualEquiv`). -/
 -- blueprint: thm:nakayama-pairing
 theorem toMul_nakayamaTateProfinitePos_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : IsDiscrete A) (fm : FormationModule C) (hCd : IsDiscrete C) (i : ℤ)

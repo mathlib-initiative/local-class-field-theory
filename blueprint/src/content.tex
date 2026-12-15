@@ -2695,18 +2695,24 @@ Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
 (the sorry census), except those of Definitions~\ref{def:free-resolution-zfree}
-and~\ref{def:module-norm} and Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les}
+and~\ref{def:module-norm} and Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
+\ref{thm:duality-naturality}
 and~\ref{thm:tate-euler-char-mul} (the multiplicativity of the Euler--Poincar\'e characteristic),
 which are proved. The inputs of
 Theorem~\ref{def:aside-les-dual} are proved in two further modules:
 \texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the seam and, in every
 degree, on either side of the connecting map, Theorem~\ref{thm:tate-seam-exact}, and the topology of
 the Tate groups) and \texttt{Topology/Algebra/PontryaginDual.lean}
-(Lemma~\ref{thm:circle-character-extension}). Of the other declarations of Stages 4 and 5 only the
+(Lemma~\ref{thm:circle-character-extension}). The input of Theorem~\ref{thm:duality-naturality}
+is proved in \texttt{TateDuality/DualityPairing.lean}: over any profinite group and formation
+module, Tate--Nakayama duality is the adjoint of the duality pairing, which is natural in the
+module and compatible with the connecting maps (Theorem~\ref{thm:nakayama-pairing}). Of the other
+declarations of Stages 4 and 5 only the
 Euler--Poincar\'e characteristic is realised. Among the nodes of Stages 4 and 5 (the scaffold and
-these two input nodes), only Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm}
+these three input nodes), only Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm}
 and~\ref{def:tate-euler-char}, Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
-\ref{thm:tate-seam-exact} and~\ref{thm:tate-euler-char-mul}, and
+\ref{thm:tate-seam-exact}, \ref{thm:nakayama-pairing}, \ref{thm:duality-naturality}
+and~\ref{thm:tate-euler-char-mul}, and
 Lemma~\ref{thm:circle-character-extension} carry
 \texttt{\textbackslash leanok}. Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be
 expanded into anchored nodes after Stage 5.
@@ -3610,8 +3616,8 @@ invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
 %% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open but
-%% for def:free-resolution-zfree, def:aside-les-dual and def:homside-les, proved at pt-41, pt-42
-%% and pt-43) ----
+%% for def:free-resolution-zfree, def:aside-les-dual, def:homside-les and thm:duality-naturality
+%% with its input thm:nakayama-pairing, proved at pt-41, pt-42, pt-43 and pt-44) ----
 %% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
 %% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
 
@@ -3820,17 +3826,83 @@ $\Hom(-,C_K)$ is left exact (CFT\_clean's \texttt{ihomShortComplex\_mono\_f} and
 $X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
 \end{proof}
 
+\begin{theorem}[Tate--Nakayama duality is the adjoint of the duality pairing]
+\label{thm:nakayama-pairing}
+\lean{ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom,
+  ContinuousCohomology.tateProfiniteδ_hom_eqToHom_hom,
+  ContinuousCohomology.profiniteCupSwapped_hom_tmul_eq_eqToHom_hom,
+  TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteNonpos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteOneAddEquiv_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinitePos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_nonpos,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_eq_one,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_two_le,
+  TateCohomology.dualityPairing_tateProfiniteMap, TateCohomology.dualityPairing₁_tateProfiniteMap,
+  TateCohomology.dualityPairing₂_tateProfiniteMap,
+  TateCohomology.dualityPairing₁_eqToHom_hom_eq_invG,
+  TateCohomology.dualityPairing₂_tateProfiniteδPosDisc}
+\leanok
+\uses{def:brauer-group, def:cyclic-target, def:formation-module, def:nakayama-tate-abstract}
+Let $G$ be a profinite group and $C$ a formation module for $G$. For a finitely generated discrete
+$G$-module $X$ and $i\in\Z$, write $\langle x,y\rangle_X=\inv_G(x\cup y)$ for CFT\_clean's duality
+pairing $\hat H^i(G,\Hom(X,C))\times\hat H^{2-i}(G,X)\to\QZ$: the profinite cup product for the
+evaluation pairing $\Hom(X,C)\otimes X\to C$, followed by the invariant map $\inv_G$ of $C$
+(\texttt{dualityPairing} for $i\le0$, \texttt{dualityPairing}$_1$ for $i=1$,
+\texttt{dualityPairing}$_2$ for $i\ge2$).
+\begin{enumerate}
+\item If $X$ is also $\Z$-free, profinite Tate--Nakayama duality
+  $\hat H^i(G,\Hom(X,C))\cong\hat H^{2-i}(G,X)^\vee$
+  (Definition~\ref{def:nakayama-tate-abstract}) sends $x$ to the character $y\mapsto\langle
+  x,y\rangle_X$, read in the circle group through $\QZ\hookrightarrow$ circle.
+\item For a map $g\colon L\to X$ of finitely generated discrete $G$-modules,
+  $\langle x,g_*y\rangle_X=\langle g^*x,y\rangle_L$, where $g^*\colon\Hom(X,C)\to\Hom(L,C)$ is the
+  precomposition with $g$.
+\item Let $0\to X_1\to X_2\to X_3\to0$ be a short exact sequence of $G$-modules fixed by an open
+  normal subgroup, with $X_3$ finitely generated, whose dual
+  $0\to\Hom(X_3,C)\to\Hom(X_2,C)\to\Hom(X_1,C)\to0$ is short exact and consists of discrete
+  modules, and let $i\ge2$. Then $\langle\delta'x,y\rangle_{X_3}=(-1)^i\inv_G(x\cup\delta y)$ for
+  $x\in\hat H^{i-1}(G,\Hom(X_1,C))$ and $y\in\hat H^{2-i}(G,X_3)$, where $\delta'$ and $\delta$ are
+  the connecting maps of the dual sequence and of the sequence, and $\cup$ is the profinite cup
+  product for the evaluation pairing of $X_1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+(1) CFT\_clean proves its adjoint pairing maps bijective by identifying them, on the finite
+layers, with the three degree regimes of \texttt{nakayamaTateProfinite}. For $i\le0$ every class
+of $\hat H^{2-i}(G,X)$ is inflated from a layer $G/V$ with $V$ fixing $X$, and there both characters
+are the finite-layer pairing $\inv_{G/V}(x_V\cup y_V)$. For $i=1$ both are read on the layer at
+which the isomorphism is assembled. For $i\ge2$ it is CFT\_clean's identification
+\texttt{thetaGeTwoCts\_eq\_targetDualEquiv\_nakayamaTateProfinitePos}, read through its
+identification of the two duals of the profinite group $\hat H^{2-i}(G,X)$. (2) is the
+functoriality of the profinite cup product for the evaluation pairings
+(\texttt{profiniteEvalCup\_functoriality} and its swapped and both-positive versions), whose input
+is the naturality of the evaluation $\Hom(X,C)\otimes X\to C$ in $X$
+(\texttt{evalPairing\_pre}). (3) is CFT\_clean's graded Leibniz rule
+\texttt{profiniteCup\_delta\_both\_posDisc\_neg}, $\delta'x\cup y+(-1)^{i-1}x\cup\delta y=0$, for
+the evaluation pairings of $X_1$, $X_2$ and $X_3$, whose compatibilities are again the naturality
+of evaluation, pushed through $\inv_G$. It needs the dual sequence only to consist of discrete
+modules, not to be fixed by an open subgroup. Degrees that are equal but not written alike are
+identified by casts, which commute with the coefficient maps, the connecting maps and the cup
+products.
+\end{proof}
+
 \begin{theorem}[Naturality of Tate--Nakayama duality]
 \label{thm:duality-naturality}
 \lean{LocalField.tateNakayamaDuality_naturality, LocalField.localTatePairing_naturality,
-  LocalField.localTatePairing_connecting}
+  LocalField.localTatePairing_connecting, LocalField.toMul_tateNakayamaDuality_apply_of_nonpos,
+  LocalField.toMul_tateNakayamaDuality_apply_of_eq_one,
+  LocalField.toMul_tateNakayamaDuality_apply_of_two_le}
+\leanok
 \uses{def:tate-nakayama-duality, def:local-tate-pairing, def:cartier-dual, def:units-rep,
-  thm:units-rep-discrete}
+  thm:units-rep-discrete, def:local-formation-module}
 Write $\theta_X\colon\hat H^i(\GK,\Hom(X,C_K))\to\hat H^{2-i}(\GK,X)^\vee$ for local
 Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) of a finitely generated $\Z$-free
 discrete $X$, and $\langle\,,\rangle_A$ for the local Tate pairing of a finite $A$
 (Definition~\ref{def:local-tate-pairing}), read in the circle group through $\QZ\hookrightarrow$
-circle.
+circle. Then $\theta_X(x)(y)=\inv_K(x\cup y)$, CFT\_clean's duality pairing of $X$ at the local
+formation module (Definition~\ref{def:local-formation-module}), and:
 \begin{enumerate}
 \item For $f\colon L\to M$ between finitely generated $\Z$-free discrete modules,
   $\theta_M(x)(f_*y)=\theta_L(f^*x)(y)$, with $f^*$ the precomposition with $f$.
@@ -3847,13 +3919,17 @@ These are the squares of the ladder comparing the Tate sequence of the Cartier d
 resolution with the Pontryagin dual of the Tate sequence of the resolution.
 \end{theorem}
 \begin{proof}
-Both pairings are the invariant of a cup product into $\Br(K)$ for an evaluation pairing. (1) and
-(2) are the naturality of the cup product and of the evaluation pairing $\Hom(X,C_K)\otimes X\to
-C_K$ in $X$ (CFT\_clean's \texttt{evalPairing\_pre}); the sign of (2) compares the cup-product
-conventions of \texttt{nakayamaTateProfinite} and of the duality pairings. (3) is the graded
-Leibniz rule for the connecting maps (CFT\_clean's \texttt{tateCup\_delta\_both}). The signs only
-need to be fixed in each degree: a ladder whose squares commute up to signs is turned into a
-commutative one by changing the signs of the rungs.
+\leanok
+\uses{thm:nakayama-pairing}
+Local Tate--Nakayama duality is profinite Tate--Nakayama duality for the local formation module,
+so $\theta_X(x)(y)=\inv_K(x\cup y)$ by Theorem~\ref{thm:nakayama-pairing}(1), and the local Tate
+pairing of a finite $A$ is the duality pairing of $A$ by definition. So (1) and (2) are
+Theorem~\ref{thm:nakayama-pairing}(2), and (2) holds with $\varepsilon=1$. For (3),
+$\theta_{X_1}(x)(\delta y)=\inv_K(x\cup\delta y)$ in degree $i-1\ge1$ (through the both-positive
+cup product for $i=2$ and the swapped one for $i\ge3$), so
+Theorem~\ref{thm:nakayama-pairing}(3) gives (3) with $\varepsilon=(-1)^i$. The signs only need to
+be fixed in each degree: a ladder whose squares commute up to signs is turned into a commutative one
+by changing the signs of the rungs.
 \end{proof}
 
 \begin{theorem}[Local Tate duality]

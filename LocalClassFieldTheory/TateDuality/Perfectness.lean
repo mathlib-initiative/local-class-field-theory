@@ -8,9 +8,6 @@ module
 public import LocalClassFieldTheory.TateDuality.DualityPairing
 public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.TateDuality.TateSequence
-public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
-public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
-public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
 
 /-!
 # Local Tate duality for finite modules: perfectness of the local Tate pairing
@@ -24,9 +21,10 @@ its adjoint is a topological isomorphism `Ĥⁱ(G_K, A') ≅ Ĥ²⁻ⁱ(G_K, A)^
 
 This file is the Stage 4 scaffold of blueprint chapter `chap:poitou-tate`: the statements are in
 place, and their proofs are open but for those of the free resolution (node
-`def:free-resolution-zfree`), of the dual Tate sequence (node `def:aside-les-dual`) and of the
-Cartier dual of the resolution (node `def:homside-les`), which are proved (the `sorry`s of this file
-are the blueprint-anchored frontier of the other nodes named below). The route is a dévissage from
+`def:free-resolution-zfree`), of the dual Tate sequence (node `def:aside-les-dual`), of the
+Cartier dual of the resolution (node `def:homside-les`) and of the squares of the ladder (node
+`thm:duality-naturality`), which are proved (the `sorry`s of this file are the blueprint-anchored
+frontier of the other nodes named below). The route is a dévissage from
 CFT_clean's Tate–Nakayama duality for finitely generated `ℤ`-free modules
 (`LocalField.tateNakayamaDuality`):
 
@@ -51,7 +49,12 @@ CFT_clean's Tate–Nakayama duality for finitely generated `ℤ`-free modules
 * Tate–Nakayama duality is natural in the module, and compatible with the local Tate pairing and
   with the connecting maps (`LocalField.tateNakayamaDuality_naturality`,
   `LocalField.localTatePairing_naturality`, `LocalField.localTatePairing_connecting`, node
-  `thm:duality-naturality`);
+  `thm:duality-naturality`; proved: Tate–Nakayama duality is the adjoint of CFT_clean's duality
+  pairing (`LocalField.toMul_tateNakayamaDuality_apply_of_nonpos`,
+  `LocalField.toMul_tateNakayamaDuality_apply_of_eq_one`,
+  `LocalField.toMul_tateNakayamaDuality_apply_of_two_le`), which is natural in the module and
+  compatible with the connecting maps over any profinite group (`TateDuality.DualityPairing`,
+  node `thm:nakayama-pairing`));
 * the five lemma on the resulting ladder gives the headline isomorphism
   `LocalField.localTateDuality` (node `thm:local-tate-duality`), which is the adjoint of the local
   Tate pairing (`LocalField.localTateDuality_apply`), so the pairing is perfect
@@ -105,9 +108,10 @@ Tate sequence in degrees `≤ 0` needs finitely generated (or level-compact) mod
 neither. So the ladder runs as stated for `i = 2`, both sides vanish outside `0 ≤ i ≤ 2`, and the
 degrees `i = 0, 1` need either that sequence for the Cartier dual of the resolution or the
 reductions of blueprint remark `rem:pt-stage4-route` (double duality `A ≅ A''` for `i = 0`,
-effacement by finite modules for `i = 1`). The squares of the module maps hold in every degree and
-commute on the nose, the squares with the local Tate pairing and with the connecting maps up to a
-sign depending only on the data, which suffices for the five lemma.
+effacement by finite modules for `i = 1`). The squares of the module maps and with the local Tate
+pairing hold in every degree and commute on the nose (the sign of
+`LocalField.localTatePairing_naturality` is `1`), and the connecting square commutes up to the
+sign `(-1)ⁱ` of the graded Leibniz rule, which suffices for the five lemma.
 
 This file formalises the Stage 4 nodes `def:free-resolution-zfree`, `def:aside-les-dual`,
 `def:homside-les`, `thm:duality-naturality`, `thm:local-tate-duality` and `def:local-tate-duality`
@@ -643,7 +647,10 @@ theorem toMul_tateNakayamaDuality_apply_of_two_le (A : Rep ℤ G_K) [Module.Fini
 generated `ℤ`-free discrete `G_K`-modules, `x ∈ Ĥⁱ(G_K, Hom(M, C_K))` and `y ∈ Ĥ²⁻ⁱ(G_K, L)`, the
 character `LocalField.tateNakayamaDuality` of `x` at `f_* y` is the character of `f^* x` at `y`,
 where `f^* : Hom(M, C_K) → Hom(L, C_K)` is precomposition with `f`
-(`TateCohomology.ihomPrecomp`). -/
+(`TateCohomology.ihomPrecomp`). Both characters are values of CFT_clean's duality pairing
+(`LocalField.toMul_tateNakayamaDuality_apply_of_nonpos` and its variants for `i = 1` and `i ≥ 2`),
+which is natural in the module (`TateCohomology.dualityPairing_tateProfiniteMap` and its
+variants). -/
 -- blueprint: thm:duality-naturality
 theorem tateNakayamaDuality_naturality {L M : Rep ℤ G_K} [Module.Finite ℤ L] [Module.Free ℤ L]
     [Module.Finite ℤ M] [Module.Free ℤ M] (hL : ContinuousCohomology.IsDiscrete L)
@@ -678,9 +685,12 @@ from a finitely generated `ℤ`-free discrete `G_K`-module to a finite one, ther
 `ε = ±1` such that for all `x ∈ Ĥⁱ(G_K, A')` and `y ∈ Ĥ²⁻ⁱ(G_K, L)`, `ε` times the local Tate
 pairing of `x` with `g_* y`, read in `Circle` through `ℚ/ℤ ↪ Circle`, is the character
 `LocalField.tateNakayamaDuality` of `g^* x` at `y`, where `g^* : A' = Hom(A, C_K) → Hom(L, C_K)` is
-precomposition with `g` (`TateCohomology.ihomPrecomp`). Both sides are the invariant of a cup
-product into `Br(K)`, natural in the module; the sign absorbs the cup-product conventions of the
-two constructions. -/
+precomposition with `g` (`TateCohomology.ihomPrecomp`). The sign `ε = 1` works: the local Tate
+pairing is CFT_clean's duality pairing of `A` (`LocalField.localTatePairing_of_nonpos` and its
+variants), the character is the duality pairing of `L`
+(`LocalField.toMul_tateNakayamaDuality_apply_of_nonpos` and its variants), and the duality
+pairing is natural in the module (`TateCohomology.dualityPairing_tateProfiniteMap` and its
+variants). -/
 -- blueprint: thm:duality-naturality
 theorem localTatePairing_naturality {L A : Rep ℤ G_K} [Module.Finite ℤ L] [Module.Free ℤ L]
     (hL : ContinuousCohomology.IsDiscrete L) [Finite A] (g : L ⟶ A) (i : ℤ) :
@@ -721,7 +731,9 @@ all `x ∈ Ĥⁱ⁻¹(G_K, X₁')` and `y ∈ Ĥ²⁻ⁱ(G_K, X₃)`, `ε` times
 `δ : Ĥ²⁻ⁱ(G_K, X₃) → Ĥ³⁻ⁱ(G_K, X₁)` that of the sequence itself
 (`ContinuousCohomology.tateProfiniteδ`), with the degrees `i - 1 + 1 = i` and
 `2 - i + 1 = 2 - (i - 1)` identified. It is the graded Leibniz rule for the cup product and the
-connecting maps. -/
+connecting maps (`TateCohomology.dualityPairing₂_tateProfiniteδPosDisc`), which gives the sign
+`ε = (-1)ⁱ`; the character is the duality pairing of `X₁` in degree `i - 1`, through the
+both-positive cup product for `i = 2` and the swapped one for `i ≥ 3`. -/
 -- blueprint: thm:duality-naturality
 theorem localTatePairing_connecting (S : ShortComplex (Rep ℤ G_K)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Free ℤ S.X₁] [Module.Finite ℤ S.X₂] [Finite S.X₃]
