@@ -120,8 +120,9 @@ noncomputable abbrev coindQuotFunctor : Rep k G ⥤ Rep k G where
   obj A := coindQuot H A
   map {A B} φ := Rep.ofHom ⟨LinearMap.compLeft φ.hom.toLinearMap (G ⧸ H), fun g => by
     refine LinearMap.ext fun f => funext fun x => ?_
-    change φ.hom (A.ρ g (f (g⁻¹ • x))) = B.ρ g (φ.hom (f (g⁻¹ • x)))
-    rw [Rep.hom_comm_apply]⟩
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.compLeft_apply, Function.comp_apply,
+      coindQuot_ρ_apply, coindQuot_ρ_apply, LinearMap.compLeft_apply, Function.comp_apply]
+    exact Rep.hom_comm_apply φ g _⟩
   map_id A := rfl
   map_comp φ ψ := rfl
 
@@ -180,7 +181,7 @@ noncomputable def coindQuotOfInvariant (A : Rep k G) (a : (Rep.res H.subtype A).
     G ⧸ H → A := fun x =>
   Quotient.liftOn' x (fun g => A.ρ g a.val) fun g g' hgg' => by
     have h := a.property ⟨g⁻¹ * g', QuotientGroup.leftRel_apply.1 hgg'⟩
-    change A.ρ (g⁻¹ * g') a.val = a.val at h
+    rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply, Subgroup.coe_mk] at h
     calc A.ρ g a.val = A.ρ g (A.ρ (g⁻¹ * g') a.val) := by rw [h]
       _ = A.ρ g' a.val := by rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
@@ -210,10 +211,8 @@ noncomputable def coindQuotInvariantsEquiv (A : Rep k G) :
     induction x using QuotientGroup.induction_on with | H g => ?_
     have hf := congrFun (f.property g) (QuotientGroup.mk g)
     rw [coindQuot_ρ_apply, inv_smul_mk] at hf
-    exact hf
-  right_inv a := by
-    apply Subtype.ext
-    change A.ρ 1 a.val = a.val
+    exact (coindQuotOfInvariant_mk H A _ g).trans hf
+  right_inv a := Subtype.ext <| (coindQuotOfInvariant_mk H A a 1).trans <| by
     rw [map_one, one_apply_eq_self]
 
 /-- `coindQuotInvariantsEquiv` evaluates a `G`-invariant function at the coset `H`. -/
@@ -260,7 +259,7 @@ noncomputable def coindQuotConst (A : Rep k G) : A ⟶ coindQuot H A :=
   Rep.ofHom ⟨{ toFun := fun a _ => a,
                map_add' := fun _ _ => rfl,
                map_smul' := fun _ _ => rfl },
-    fun _ => rfl⟩
+    fun g => LinearMap.ext fun a => funext fun x => (coindQuot_ρ_apply H A g (fun _ => a) x).symm⟩
 
 /-- `coindQuotConst H A a` is the constant function with value `a`. -/
 -- blueprint: thm:local-euler-poincare-tame
@@ -283,7 +282,9 @@ noncomputable def coindQuotTranslate [H.Normal] (A : Rep k G) (σ : G ⧸ H) :
                map_add' := fun _ _ => rfl,
                map_smul' := fun _ _ => rfl },
     fun g => LinearMap.ext fun f => funext fun x => by
-      change A.ρ g (f (g⁻¹ • (x * σ))) = A.ρ g (f (g⁻¹ • x * σ))
+      -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
+      simp -implicitDefEqProofs only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk]
+      rw [coindQuot_ρ_apply, coindQuot_ρ_apply]
       induction x using QuotientGroup.induction_on with | H x => ?_
       induction σ using QuotientGroup.induction_on with | H s => ?_
       simp only [← QuotientGroup.mk_mul, MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]⟩
@@ -442,7 +443,11 @@ noncomputable def coindQuotContIndIso (A : Rep k G) :
   apply ContinuousMap.ext
   intro τ
   funext x
-  rfl
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, contIndRepr_apply_apply, coindQuot_ρ_apply]
+  -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
+  simp -implicitDefEqProofs only [LinearMap.coe_mk, AddHom.coe_mk, ContinuousMap.coe_mk]
+  rw [coindQuot_ρ_apply]
+  exact contIndRepr_apply_apply A g (F (g⁻¹ • x)) τ
 
 variable [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G]
 

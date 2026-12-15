@@ -235,7 +235,7 @@ theorem natCard_tateProfinite_one_le_of_tame (A : Rep ℤ G_K) [Finite A]
   -- `[G_K : U₀] ≤ #(A → A)`
   have hidx : Nat.card (G_K ⧸ (U₀ : Subgroup G_K)) ≤ Nat.card A ^ Nat.card A := by
     have hker (g g' : G_K) : g⁻¹ * g' ∈ (U₀ : Subgroup G_K) ↔ A.ρ g = A.ρ g' := by
-      change A.ρ (g⁻¹ * g') = 1 ↔ _
+      refine MonoidHom.mem_ker.trans ?_
       constructor
       · intro h1
         rw [← mul_inv_cancel_left g g', map_mul A.ρ g, h1, mul_one]
@@ -333,7 +333,8 @@ theorem natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one {ℓ : 
   have hker : φ.ker = (powMonoidHom ℓ : Kˣ →* Kˣ).range := by
     ext x
     rw [MonoidHom.mem_ker, MonoidHom.mem_range]
-    change Multiplicative.ofAdd (E.g.hom (e.symm (Additive.ofMul x))) = 1 ↔ _
+    -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
+    simp -implicitDefEqProofs only [φ, MonoidHom.coe_mk, OneHom.coe_mk]
     rw [ofAdd_eq_one, ← LinearMap.mem_ker, ← hE.moduleCat_range_eq_ker, LinearMap.mem_range]
     constructor
     · rintro ⟨y, hy⟩

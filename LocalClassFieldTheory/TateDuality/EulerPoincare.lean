@@ -549,9 +549,8 @@ theorem _root_.Rep.powRangeSubrepMap_surjective {k G : Type*} [CommRing k] [Mono
     {Y : Rep k G} (d : Y ⟶ Y) (j : ℕ) : Function.Surjective (Rep.powRangeSubrepMap d j).hom := by
   rintro ⟨_, z, rfl⟩
   refine ⟨⟨(d.hom.toLinearMap ^ j) z, z, rfl⟩, Subtype.ext ?_⟩
-  rw [Rep.powRangeSubrepMap_apply]
-  change d.hom.toLinearMap ((d.hom.toLinearMap ^ j) z) = _
-  rw [← mul_apply_eq_comp, ← pow_succ']
+  rw [Rep.powRangeSubrepMap_apply, ← Representation.IntertwiningMap.toLinearMap_apply,
+    ← mul_apply_eq_comp, ← pow_succ']
 
 /-- The kernel of `Rep.powRangeSubrepMap d j` receives a morphism from `C` when `ι : C → Y`
 lands in `ker d` and in the image of `dʲ`. -/
@@ -560,7 +559,8 @@ noncomputable def _root_.Rep.toKerPowRangeSubrepMap {k G : Type*} [CommRing k] [
     {Y C : Rep k G} (d : Y ⟶ Y) (j : ℕ) (ι : C ⟶ Y) (h₁ : ∀ c, d.hom (ι.hom c) = 0)
     (h₂ : ∀ c, ι.hom c ∈ LinearMap.range (d.hom.toLinearMap ^ j)) :
     C ⟶ Rep.kerSubrep (Rep.powRangeSubrepMap d j) :=
-  Rep.ofHom ⟨{ toFun := fun c => ⟨⟨ι.hom c, h₂ c⟩, Subtype.ext (h₁ c)⟩,
+  Rep.ofHom ⟨{ toFun := fun c => ⟨⟨ι.hom c, h₂ c⟩,
+                 Subtype.ext ((Rep.powRangeSubrepMap_apply d j _).trans (h₁ c))⟩,
                map_add' := fun c c' => Subtype.ext (Subtype.ext (map_add ι.hom c c')),
                map_smul' := fun r c => Subtype.ext (Subtype.ext (map_smul ι.hom r c)) },
     fun g => LinearMap.ext fun c => Subtype.ext (Subtype.ext (Rep.hom_comm_apply ι g c))⟩
@@ -1248,8 +1248,9 @@ theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomolo
       ordProj[ringChar 𝓀[K]] (Nat.card A) • w = 0 := by
     rintro ⟨_, a, rfl⟩
     refine Subtype.ext ?_
-    simp only [Submodule.coe_smul_of_tower, LinearMap.smul_apply, LinearMap.id_apply,
-      ZeroMemClass.coe_zero]
+    -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
+    simp -implicitDefEqProofs only [Submodule.coe_smul_of_tower, LinearMap.smul_apply,
+      LinearMap.id_apply, ZeroMemClass.coe_zero]
     rw [smul_smul, hm, Nat.ordProj_mul_ordCompl_eq_self, card_nsmul_eq_zero']
   have hQ : ∀ b : Rep.quotient A W hle, m • b = 0 := by
     intro b
