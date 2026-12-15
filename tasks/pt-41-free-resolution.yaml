@@ -159,6 +159,7 @@ notes: |
        and the order are transported as instances (synthesis then finds finite generation from
        finiteness) and discreteness as a theorem. Neither text counts finite generation as a
        transport any more, nor says that instance synthesis finds discreteness.
+       [Revision 2, item 6: "the order" made exact as the nonvanishing of the order in K.]
   3. Corrections to the session notes above (each marked [CORRECTED] in place):
      (a) "the three X₃ transports instance synthesis cannot find through the plain def" is wrong for
          Module.Finite ℤ X₃: once the Finite transport exists, synthesis finds it (item 2). The
@@ -232,3 +233,52 @@ notes: |
     carry \texttt{\textbackslash leanok}."
   - TechDebt.md: 6 hunks, between the pt-41 review's ledger (7fe1089) and pt-50's (3c4a438's worker
     note, bd8bad0's review). This is the ledger owner's merge (§V.1 re-synced to census 15).
+  [Revision 2: merged as forecast, with the reviewer's ledger 50e201b; see below.]
+
+  --- pt-41 revision 2 (2026-12-15; review of 36fa201, integration only; ledger 50e201b kept) ---
+  Integration round, by the review's merge recipe. No statement or proof changes; the only Lean
+  edit is the optional docstring item. Local poitou-tate was bd8bad0 (pt-50 landed) throughout,
+  re-read before the merge, after the gate run and before the last commit; it is an ancestor of
+  this head, so the merge back is a fast-forward unless a sibling lands first.
+  Commits: e590df7 (the merge), 3dc0916 (item 6), this notes commit on top.
+
+  MERGE e590df7 = `git merge poitou-tate` (bd8bad0) into 50e201b.
+  - Conflicts as forecast: 4 files, none Lean. pt-50's EulerPoincare.lean and its task file merged
+    cleanly. This branch never touched either, so the merged Lean tree is bd8bad0's plus this
+    branch's Perfectness.lean.
+  - TechDebt.md: `git checkout --ours`, so byte-identical to the reviewer's 50e201b. Line-set check
+    against bd8bad0's ledger: the only bd8bad0 lines not in it are its §V.1 sync block (which the
+    reviewer re-synced) and one §V.2 line that 50e201b keeps with a "Moot since pt-41's" note
+    added. No other ledger edit.
+  - blueprint/src/content.tex: the chapter intro's sentence is the review's text exactly (checked
+    whitespace-normalised), wrapped at 100 characters.
+  - scripts/.sorry-baseline and dashboard/SUMMARY.md: regenerated on the merged tree
+    (python3 dashboard/generate.py; python3 scripts/sorry_census.py --set-baseline). Census 15
+    (Perfectness 11, EulerPoincare 4), baseline 15, 40 modules, strict 0. SUMMARY.md differs from
+    each parent only in the other side's count rows. Not hand-merged.
+
+  Item 6 (optional), taken in 3dc0916, prose only. The definition's docstring and the node's
+  statement text said "the order" is transported as an instance. They now say that finiteness and
+  the nonvanishing of the order in K are: the instance gives NeZero (Nat.card X₃ : K) from
+  NeZero (Nat.card A : K). No name, \lean{}, \uses or statement changed.
+
+  CHECKS (on 3dc0916, the merge plus item 6; scratch files in /tmp/pt41m):
+  - lake build green (10753 jobs). 17 own-module notices: the 15 "declaration uses sorry"
+    (Perfectness 11, EulerPoincare 4) and the 2 old ramificationIdx' deprecations. The merge commit
+    e590df7 alone also built green, with the same 17.
+  - #print axioms on the node's 13 declarations: {propext, Classical.choice, Quot.sound}. Control:
+    localTateDuality shows sorryAx. isRflTheorem freeResolutionZFree_X₃: false.
+  - Docstring names: the module's 36 qualified docstring names resolve (revision 1's list).
+  - Uses walk (revision 1's repaired copy, on this worktree): 194 nodes, 189 with \lean{}, 656
+    names, 1476 project constants, acyclic, 0 undefined labels, no \lean{} name missing. Default
+    walk 8 pairs (1 real), deep walk 13 (3 real). The pair list is identical to revision 1's: the
+    seed pairs only.
+  - PDF blueprint (/tmp copy of the head, latexmk -pdf): 49 pp, 0 undefined references. Warning
+    set unchanged (3 font notices, 8 hyperref token notices).
+  - Gate on 3dc0916 (nohup, 1294 s): LOCAL-CFT GATE PASS. Build green (10753 jobs), census
+    15 <= 15, dashboard fresh and agreeing (15 sorries, 40 modules), aggregator OK, AXIOM SWEEP
+    PASS 1476 project decls / 15 sorryAx (the 15 remaining holes), anchoring OK, naming OK,
+    17 own-module notices. The same figures as the review's trial merge into bd8bad0.
+  Frontier 15: 11 in Perfectness (pt-42..pt-46), 4 in EulerPoincare (pt-51..pt-53 and the
+  unowned thm:local-euler-poincare); none in this node. Against b0ab06d: 24 -> 15 (pt-41 7,
+  pt-50 2).
