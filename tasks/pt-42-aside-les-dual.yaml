@@ -335,3 +335,34 @@ notes: |
   blocking §V.2 faithfulness item is addressed by fix (b); the §V.4 seam-composites note's
   composites are declared (seam and every degree); frontier unchanged at 19; no tracked marker,
   no term-level seam, no new \uses gap.
+
+  --- pt-42 revision 2, resumed session (2026-12-15; after 7d19107) ---
+  The revision above was complete and committed when the session was resumed; final_result had not
+  been sent. This session changed no Lean, blueprint, dashboard, baseline or ledger file (this
+  note is its only edit) and re-verified the head independently:
+  - poitou-tate is still a1c7a82, an ancestor of HEAD (the branch fast-forwards it; no new merge).
+  - TechDebt.md re-derived with `git merge-file --diff3` (ours 574ed71, base bd8bad0, theirs
+    a1c7a82): 7 conflicts. The 4 append hunks (§V.2/§V.3/§V.4 ends, §V.5) are exactly pt-47's lines
+    then pt-42's; §V.5 reads pt-47's two entries, then pt-42's two. The 3 rewrite hunks: the
+    sorries row is this branch's with pt-47's two sentences folded in (19; Perfectness 15 ·
+    EulerPoincare 4); the term-level seam row is this branch's with pt-47's 1285-character clause
+    inserted after the "(" of "(pt-50 adds none"; the \uses row is base + pt-47's clause + this
+    branch's at the shared anchor; the §V.2 strict paragraph is pt-47's lines, then this branch's.
+    Context outside the hunks is byte-identical; no ledger edit after 1254fab.
+  - #print axioms (toolchain lean, the gate build's LEAN_PATH, no lake) on the 13 declarations of
+    thm:tate-seam-exact and the 3 of def:aside-les-dual: [propext, Classical.choice, Quot.sound];
+    control SeparableClosure.exists_addMonoidHom_comp_subtype_eq shows sorryAx.
+  - Build artifacts newer than the sources (TateSequence.olean 07:01 > source 06:32, unchanged
+    since 296d2d9); lake's trace logs no message for TateSequence or PontryaginDual and the 15
+    `declaration uses sorry` for Perfectness. Seam rows (gate build): the 8 new declarations OK
+    plain and wrapped; the 3 pre-existing user FAIL lemmas keep blockours=OK, oursWithheld=PASS.
+  - Perfectness.lean differs from d34675f only by pt-47's two auto-merged docstring lines;
+    PontryaginDual.lean is unchanged since d34675f.
+  - The \lean{} lists of thm:tate-seam-exact (13), def:aside-les-dual (13) and
+    thm:circle-character-extension (5) match the `-- blueprint:` comments one-to-one. The chapter
+    intro's \leanok sentence matches the Stage 4/5 nodes that carry \leanok (def:module-norm,
+    def:tate-euler-char, def:aside-les-dual, thm:tate-seam-exact, thm:circle-character-extension);
+    pt-47's thm:local-tate-duality-char-p is the separate "Beside the scaffold" paragraph.
+  - Added lines against poitou-tate: at most 100 code points in every Lean file and content.tex.
+  The gate result on 296d2d9 (LOCAL-CFT GATE PASS, /tmp/pt42r2/gate.log) applies to HEAD: only
+  tasks/ differs, and the gate reads no task file.
