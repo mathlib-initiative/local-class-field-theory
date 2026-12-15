@@ -294,7 +294,8 @@ theorem toMul_nakayamaTateProfinite_apply_of_eq_one (A C : Rep ℤ G) [Module.Fi
         ((eqToHom (congrArg (tateProfinite (homRep A C)) hi)).hom x)
         ((eqToHom (congrArg (tateProfinite A) (show 2 - i = 1 by omega))).hom y))) := by
   subst hi
-  rw [nakayamaTateProfinite, dite_eq_right (by norm_num), dite_eq_left rfl]
+  rw [nakayamaTateProfinite, dite_eq_right (by norm_num), dite_eq_left rfl,
+    nakayamaTateProfiniteOne]
   exact toMul_nakayamaTateProfiniteOneAddEquiv_apply A C hA fm hCd x y
 
 /-- **Profinite Tate–Nakayama duality is the adjoint of the duality pairing, in degrees
