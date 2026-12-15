@@ -242,3 +242,108 @@ notes: |
     fresh, SUMMARY.md byte-identical after the regeneration; aggregator OK; AXIOM SWEEP PASS, 1483
     project decls, 21 use sorryAx; anchoring OK; naming OK; 23 own-module notices). poitou-tate is
     still bd8bad0, an ancestor of the head, so the merge back is a fast-forward.
+
+  --- pt-51 merge revision 2 (2026-12-15): merge of poitou-tate at a1c7a82 (pt-47 landed) ---
+  WHY. The orchestrator's merge of 81459c2 (6ed1f29 and the merge-revision review's ledger commit)
+  into poitou-tate failed: pt-47 (158c7c7, 7a6fbda, its review's ledger commit e6ce866; revision 1
+  76c8381, 0babca6, a98fcf9, its review's ledger commit a1c7a82) had landed first from the same
+  base bd8bad0. `git merge poitou-tate` (merge commit f241e32) conflicted in TechDebt.md only, in 8
+  hunks (§V.1 two, §V.2 two, §V.3, §V.4, §V.5 two), as both reviews forecast (TechDebt §V.2: the
+  pt-51 merge-revision review's "against pt-47 (a98fcf9) in TechDebt.md only" and the pt-47
+  revision 1 review's "pt-51 (6ed1f29) conflict in TechDebt.md only"). content.tex and SUMMARY.md
+  auto-merged; CharP.lean, Perfectness.lean, the root and tasks/pt-47-ppart.yaml came in clean.
+  The merge edits no Lean file: on the merged tree EulerPoincare.lean is this branch's blob and
+  CharP.lean, Perfectness.lean and the root are a1c7a82's (git diff against both parents). No
+  statement changed.
+
+  RESOLUTION.
+  * content.tex (auto-merge, checked): pt-47's CharP paragraph follows the intro paragraph this
+    branch rewrote, and its node thm:local-tate-duality-char-p precedes the Stage 5 nodes; no edit
+    of one side overlaps the other's.
+  * SUMMARY.md regenerated on the merged tree: byte-identical to the auto-merge (census 21:
+    TateDuality.Perfectness 18, TateDuality.EulerPoincare 3; strict 0, soft 8 in 4 files; 41
+    modules). .sorry-baseline: this branch's 21 (pt-47 had left the base's 22);
+    `sorry_census.py --check`: 21 <= 21, so the baseline needs no change.
+  * TechDebt.md (reviewer-owned; resolved by a script in /tmp, not committed, by §V.3's rules):
+    - §V.1 re-synced by the worker: header and the paragraph after it; sorries row (this
+      branch's row with pt-47's two additions, the `p = char K` parenthetical on
+      thm:local-tate-duality and the "pt-47 adds and closes none" sentence, plus this merge);
+      seam row (this merge's sweep, then this branch's three entries, then poitou-tate's two,
+      then the common ones); \uses row (the common clauses, poitou-tate's two, this branch's
+      three, then this merge's walk); track paragraph. Each side's closing parenthesis is kept in
+      the \uses row: the previous merge's script cut ") | n/a |" from both sides and so lost two
+      (the merge-revision review's finding, §V.3); this script cuts " | n/a |" only.
+    - §V.2: strict paragraph: pt-47's sentences, then pt-51's, then one for this merge (no line
+      re-split). Watches: pt-50's merge forecast keeps this branch's two notes and gains one for
+      this merge; then pt-47's two watches (its forecast gains a pointer line); then pt-51's
+      three. The stale-task-texts watch gains a line: tasks/pt-52 and pt-53 are still at 3ca0949
+      on both sides, so the re-targeting is still due before pt-52's dispatch.
+    - §V.3 and §V.4: pt-47's items, then pt-51's (poitou-tate's block first, then this branch's,
+      as at the previous merge). One stale cross-reference refreshed: the pt-51 §V.4 note's
+      "previous item" meant the pt-40 item, which pt-50's item (previous merge) and now pt-47's
+      separate from it; it reads "pt-40's item".
+    - §V.5: every entry verbatim from a parent, in ledger-commit order: pt-50 (bd8bad0, 01:27),
+      pt-51 (4af9806, 01:46), pt-47 (e6ce866, 02:44), pt-47 revision 1 (a1c7a82, 04:23), the pt-51
+      merge revision (81459c2, 04:29). The two sides' entries interleave because their times do,
+      as at 73097a7 (§V.3's example: there pt-21's entries and those of pt-22, which had landed
+      first, alternate). No §V.5 entry of mine.
+    Audits on the committed blob (git show f241e32:TechDebt.md against 81459c2 and a1c7a82, base
+    bd8bad0): (a) 38 lines of the branch side and 29 of poitou-tate's absent from the merge: the
+    superseded §V.1 headers, follow paragraphs, three rows and track paragraphs, the base line that
+    pt-47 extended (its "… untouched (6 keys)." gained " Nor does pt-47"), and the refreshed
+    "previous item" line; (b) 59 lines in neither parent: the re-sync (header 16, follow 6, rows
+    3, track 13), the strict sentence 5, the three watch notes 8 + 4 + 3, the refreshed line 1;
+    (c) 71 distinct lines (102 with multiplicity): the 59 and 12 boilerplate lines that both
+    sides' new §V.5 entries contain. Outside the new lines, §V.1 and the refreshed line, every
+    line's count is ours + theirs - base. §V.5 entry by entry (trailing newlines stripped): 28
+    entries, 24 identical in both parents, pt-51's two identical to the branch's copies, pt-47's
+    two to poitou-tate's, none missing, in ledger-commit order. Brackets of the merged rows (each
+    parent's rows balanced): sorries ( 19/19; seam ( 38/38, [ 10/10; \uses ( 51/51, [ 3/3,
+    { 17/17; backticks even; depth never negative. New prose lines at most 99 code points.
+
+  CHECKS (merged tree; scratch in /tmp/pt51m2; the toolchain's `lean` with the LEAN_PATH captured
+  at the previous merge; the only lake run was the gate, started when `pgrep` showed one other
+  worktree's gate, in its `lean --run` sweep):
+  - lake build green (10755 jobs): CharP, Perfectness and the root built, EulerPoincare
+    replayed; own-module notices 23 = 21 `declaration uses sorry` + the 2 pre-existing
+    ramificationIdx' deprecations.
+  - #print axioms: pt-51's four declarations, Rep.natCard_X₂_eq_mul_of_shortExact, moduleNorm,
+    moduleNorm_mul, moduleNorm_eq_one and the five moduleNorm API lemmas, tateEulerChar,
+    freeResolutionZFree and pt-47's five theorems: [propext, Classical.choice, Quot.sound]
+    (isDiscrete_of_injective: [propext, Quot.sound]); the controls localEulerPoincare,
+    tateEulerChar_eq_one and localTateDuality: sorryAx.
+  - #lint (14 linters): TateDuality.EulerPoincare 0 errors in 18 declarations,
+    TateDuality.CharP 0 errors in 6; control (an undocumented def with an unused instance
+    argument, in a scratch file): 2 errors.
+  - Seam sweep: the previous merge's driver, byte-identical, `lean` run directly, rows streamed.
+    TateDuality.EulerPoincare: 38 names, 72 rows (34 plain, 38 wrapped), 65 OK and 7 FAIL, verdict
+    for verdict and needs list for needs list the previous merge's run (which the reviewer
+    reproduced at 6ed1f29), the control firing. TateDuality.CharP (a copy with
+    `import LocalClassFieldTheory`, so that the moduleNorm control elaborates): 8 names, 14 rows,
+    the pt-47 reviews' verdicts and needs sets
+    (isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero,
+    not_forall_nonempty_continuousAddEquiv_of_charP and the 2 private notation constants OK;
+    eq_zero_of_pow_nsmul_eq_zero_unitsRep FAIL [Function.Injective];
+    subsingleton_cartierDual_of_pow_nsmul_eq_zero FAIL [Rep.ihom];
+    isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP FAIL on 14 Mathlib/core
+    constants; plain and wrapped alike, no lcft or CFT constant); the control OK plain, FAIL
+    wrapped [LocalField.moduleNorm].
+  - Uses walk (the repaired copy, `lean` run directly): 195 nodes, 190 with \lean{}, 659 names,
+    1490 project constants, acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3
+    real): the pair lists of the previous merge's run, only the edge counts grown (pt-47's node);
+    --decl on pt-51's four declarations, the Rep count and pt-47's five theorems: every edge
+    direct or same-node.
+  - PDF blueprint (latexmk on a /tmp copy): 50 pp (49 at each parent), 0 undefined references,
+    the same 3 font + 8 hyperref notices.
+  - GATE: `bash scripts/local-cft-gate.sh` (nohup) on the merged tree before the commit (index with
+    TechDebt.md still unmerged; the gate reads neither it nor tasks/): LOCAL-CFT GATE PASS: build
+    green (10755 jobs), census 21 <= baseline 21, dashboard fresh and agreeing (21), aggregator OK,
+    AXIOM SWEEP PASS (1490 project decls, 21 use sorryAx = the 21 holes), anchoring OK, naming OK,
+    23 own-module notices.
+  - Merge forecast for the remaining siblings (`git merge-tree --write-tree --name-only` of
+    f241e32, read-only, at 06:15): pt-41 (6fc3a2d) and pt-42 (1254fab) have each merged a1c7a82
+    meanwhile, so whichever of the three lands first fast-forwards poitou-tate and the others merge
+    again. Against both: TechDebt.md, content.tex (one hunk, the chapter-intro paragraph each of the
+    three rewrites), SUMMARY.md (two hunks, the census lines) and .sorry-baseline (21 here, 15 at
+    pt-41, 19 at pt-42); no Lean file. The recipe of the merge-revision review's note (TechDebt
+    §V.2, pt-50's merge forecast) applies unchanged.
