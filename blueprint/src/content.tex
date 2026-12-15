@@ -3949,6 +3949,56 @@ cokernels; in degrees $i+1\ge2$ both connecting maps $H^i(-,A_1)\to H^{i+1}(-,A)
 isomorphisms, and induction on $i$ concludes.
 \end{proof}
 
+\begin{theorem}[Transport of continuous cohomology along an isomorphism of profinite groups]
+\label{thm:tate-profinite-transport-card}
+\lean{ContinuousCohomology.natCard_forgottenContCohomology_res_continuousMulEquiv}
+\leanok
+\uses{thm:tate-profinite-transport}
+For an isomorphism $\varphi\colon G_1\cong G_2$ of profinite groups, a discrete $G_2$-module $B$
+and $m\ge0$, $H^m(G_1,\varphi^*B)$ and $H^m(G_2,B)$ have the same order.
+\end{theorem}
+\begin{proof}
+\leanok
+Pulling continuous cochains back along $\varphi$ and along $\varphi^{-1}$ are mutually inverse
+isomorphisms of cochain complexes (the two composites are the identity, as in the proof of
+Theorem~\ref{thm:tate-profinite-transport}), and continuous cohomology is the cohomology of the
+continuous cochains.
+\end{proof}
+
+\begin{theorem}[Uniform bounds in the tame case]
+\label{thm:tame-h1-bound}
+\lean{ModuleCat.natCard_colimit_le_of_forall_natCard_le,
+  LocalField.isUnit_natCast_integer_of_ne_zero,
+  LocalField.natCast_ne_zero_residueField_of_valuativeExtension,
+  LocalField.natCard_quotient_range_powMonoidHom_le, LocalField.natCard_tateProfinite_one_le_of_tame,
+  LocalField.natCard_invariants_rootsOfUnityRep_le,
+  LocalField.natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one,
+  LocalField.natCard_tateProfinite_rootsOfUnityRep_mul_le}
+\leanok
+\uses{thm:tate-profinite-one-finite, thm:h2-coh-mu-iso, def:kummer-sequence,
+  thm:roots-of-unity-card, thm:pow-subgroup-index}
+Let $A$ be a finite discrete $\GK$-module and $\ell$ a prime, both of order prime to the residue
+characteristic $p$ of $K$. Then $\#\hat H^1(\GK,A)\le\#A^{\#A^{\#A}}\cdot\#A^{\#A^2}$, a bound
+depending only on $\#A$; and
+$\#\hat H^0(\GK,\mu_\ell)\cdot\#\hat H^2(\GK,\mu_\ell)\le\#\hat H^1(\GK,\mu_\ell)$.
+\end{theorem}
+\begin{proof}
+\leanok
+An integer prime to $p$ is a unit of $\OO_K$, hence of the ring of integers of every finite
+extension, so it stays prime to the residue characteristic there, and its valuation is $0$; by the
+index formula (Theorem~\ref{thm:pow-subgroup-index}), $[F^\times:F^{\times m}]=m\cdot\#\mu_m(F)\le
+m^2$ for every finite extension $F$ of $K$ and $m$ prime to $p$. The kernel $U_0$ of the action of
+$\GK$ on $A$ is open and normal of index at most $\#(A\to A)=\#A^{\#A}$, and the finite layers of
+$\hat H^1(\GK,A)$ below $U_0$ have at most $\#A^{[\GK:U_0]}\cdot\#A^{[F_{U_0}^\times:F_{U_0}^{\times
+\#A}]}$ elements (proof of Theorem~\ref{thm:tate-profinite-one-finite}); a filtered colimit of
+modules of order at most $N$ has order at most $N$. For $\mu_\ell$: the invariants of $\mu_\ell$ are
+$\ell$-th roots of unity of $K$ ($\Ksep/K$ is Galois), so $\#\hat H^0\le\#\mu_\ell(K)$;
+$\#\hat H^2=\ell$ (Theorem~\ref{thm:h2-coh-mu-iso}); and in the long exact sequence of
+continuous cohomology of the Kummer sequence (Definition~\ref{def:kummer-sequence}) the connecting
+map $K^\times=H^0(C_K)\to H^1(\mu_\ell)$ has kernel $K^{\times\ell}$, so
+$\ell\cdot\#\mu_\ell(K)\le[K^\times:K^{\times\ell}]\le\#\hat H^1(\mu_\ell)$.
+\end{proof}
+
 \begin{theorem}[Euler--Poincar\'e characteristic, tame case]
 \label{thm:local-euler-poincare-tame}
 \lean{LocalField.tateEulerChar_eq_one}
