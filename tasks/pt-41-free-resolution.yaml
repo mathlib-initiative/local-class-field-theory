@@ -289,6 +289,7 @@ notes: |
   the review's gate run. This round this branch edits no Lean, no prose and no statement; the merge
   brings in pt-47's tree. Local poitou-tate was a1c7a82 throughout: re-read before the merge,
   after it, after the gate run and before the last commit. It is an ancestor of this head.
+  [Revision 4: pt-51 landed during the review (d697e09), so this was merged in d943437; see below.]
   Commits: 6fc3a2d (the merge), this notes commit on top.
 
   MERGE 6fc3a2d = `git merge poitou-tate` (a1c7a82) into 6803f6e (the reviewer's ledger commit).
@@ -337,3 +338,65 @@ notes: |
   Frontier 15, unchanged by this round: 11 in Perfectness (pt-42..pt-46), 4 in EulerPoincare
   (pt-51..pt-53 and the unowned thm:local-euler-poincare); none in this node. Against a1c7a82
   (census 22): 22 -> 15, pt-41's 7.
+
+  --- pt-41 revision 4 (2026-12-15; review of f0d0590, integration only; ledger 51e6d3f kept) ---
+  Integration round, by the review's merge recipe (TechDebt.md §V.5, the pt-41 revision 3 entry).
+  pt-51 landed on poitou-tate (d697e09) during the review. This round edits no Lean and no
+  statement; the only prose edit is the content.tex hunk the review gives. Local poitou-tate was
+  d697e09 throughout: re-read before the merge, before committing it, after the gate run and
+  before the last commit. It is an ancestor of this head.
+  Commits: d943437 (the merge), this notes commit on top.
+
+  MERGE d943437 = `git merge poitou-tate` (d697e09) into 51e6d3f (the reviewer's ledger commit).
+  - Conflicts as the review forecast: 4 files, none Lean (TechDebt.md, blueprint/src/content.tex,
+    dashboard/SUMMARY.md, scripts/.sorry-baseline). pt-51's EulerPoincare.lean and its task file
+    merged cleanly. The merged Perfectness.lean is this branch's and the merged EulerPoincare.lean
+    is pt-51's, byte for byte; neither module imports the other, even transitively.
+  - TechDebt.md: `git checkout --ours`, so it is byte-identical to the reviewer's 51e6d3f.
+    Re-audited before taking it, with a multiset line check. Of d697e09's ledger, 40 non-blank
+    lines are absent: 39 of its superseded §V.1 sync block, and the stale-task-texts line of §V.2,
+    which 51e6d3f keeps with "Moot since pt-41's" appended. Of f0d0590's, 42 are absent: 40 in
+    §V.1 and the 2 rewords in §V.2. These are the review's figures. No other ledger edit.
+  - blueprint/src/content.tex: the hunk is replaced by the review's union, exactly (checked
+    whitespace-normalised), greedily wrapped at 100 characters (5 lines, the longest 99). The line
+    after it (`\texttt{\textbackslash leanok}. Stage 6 ...`) is unchanged. pt-51's clause "only the
+    free resolution itself and" is dropped.
+    - Away from the hunk both change sets are intact: pt-41's other 7 hunks and pt-51's 4 are
+      byte-identical to their diffs against a1c7a82.
+    - The sentence matches the merged nodes. Of the Stage 4/5 nodes, exactly
+      def:free-resolution-zfree, def:module-norm and thm:tate-euler-char-mul have a proof marked
+      \leanok, and those three and def:tate-euler-char are the ones that carry \leanok.
+    - No line over 100 characters is added: both parents and the merge have the same 134 longer
+      lines.
+  - dashboard/SUMMARY.md and scripts/.sorry-baseline: `git checkout --ours`, then python3
+    dashboard/generate.py and python3 scripts/sorry_census.py --set-baseline on the merged tree.
+    Census 14 (Perfectness 11, EulerPoincare 3), baseline 14, 41 modules, strict 0. SUMMARY.md
+    differs from each parent only in the other side's count rows.
+  - The review's sanity check: `git diff --stat ce9d7d6 d943437` lists only the four conflicted
+    files. The merged tree differs from d697e09 only in this branch's 6 files (Perfectness.lean,
+    TechDebt.md, content.tex, SUMMARY.md, .sorry-baseline, this task file), and from 51e6d3f only
+    in pt-51's 5 (EulerPoincare.lean, content.tex, SUMMARY.md, .sorry-baseline, its task file).
+
+  CHECKS (on d943437; scratch files in /tmp/pt41m4):
+  - lake build green (10755 jobs; EulerPoincare and the root module rebuilt). 16 own-module
+    notices: the 14 "declaration uses sorry" (Perfectness 11, EulerPoincare 3) and the 2 old
+    ramificationIdx' deprecations.
+  - #print axioms on the node's 13 declarations: {propext, Classical.choice, Quot.sound}. Control:
+    localTateDuality shows sorryAx. isRflTheorem freeResolutionZFree_X₃: false.
+  - #lint (14 linters) on TateDuality.Perfectness: 0 errors in 26 declarations.
+  - Docstring names: the module's 37 qualified docstring names resolve, with #check output
+    identical to revision 3's.
+  - Uses walk (revision 1's repaired copy): 195 nodes, 190 with \lean{}, 664 names, 1496 project
+    constants (pt-51 adds 3 names and 13 constants), acyclic, 0 undefined labels, no \lean{} name
+    missing. Default walk 8 pairs (1 real), deep walk 13 (3 real). The pair list is identical to
+    revision 3's: the seed pairs only.
+  - PDF blueprint (/tmp copy of the head, latexmk -pdf, 3 passes): 50 pp, as at pt-51, 0 undefined
+    references. Warning set unchanged (3 font notices, 8 hyperref token notices).
+  - Gate on d943437 (nohup, 1304 s): LOCAL-CFT GATE PASS. Build green (10755 jobs), census
+    14 <= 14, dashboard fresh and agreeing (14 sorries, 41 modules), aggregator OK, AXIOM SWEEP
+    PASS 1496 project decls / 14 sorryAx (the 14 remaining holes), anchoring OK, naming OK,
+    16 own-module notices. These are the figures of the review's scratch merge. git status was
+    clean afterwards.
+  Frontier 14: 11 in Perfectness (pt-42..pt-46), 3 in EulerPoincare (pt-52, pt-53, and
+  localEulerPoincare with no owner); none in this node. Against d697e09 (census 21): 21 -> 14,
+  pt-41's 7. Against b0ab06d: 24 -> 14 (pt-41 7, pt-50 2, pt-51 1).
