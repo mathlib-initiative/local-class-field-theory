@@ -26,8 +26,9 @@ normalised valuation (Tate's local Euler–Poincaré characteristic formula, Neu
 VII 7.3.1).
 
 This file is the Stage 5 scaffold of blueprint chapter `chap:poitou-tate`: the statements are in
-place, and the multiplicativity of the Euler–Poincaré characteristic is proved; the other proofs
-are open (the `sorry`s of this file are the blueprint-anchored frontier of the nodes named below).
+place, and the nodes `def:module-norm` and `thm:tate-euler-char-mul` (the multiplicativity of the
+Euler–Poincaré characteristic) are proved; the proofs of the other nodes are open (the `sorry`s of
+this file are the blueprint-anchored frontier of the nodes named below).
 
 ## Main definitions
 
@@ -63,8 +64,13 @@ with trivial action, `#H⁰ = p`, `#H² = #μ_p(ℚ_p) = 1` and `#H¹ = #(ℚ_p�
 `LocalField.tateEulerChar` is the alternating ratio itself, with `Nat.card` of the Tate groups
 (which are finite under the hypotheses of the theorems, `LocalField.finite_tateProfinite_of_finite`)
 and division in `ℚ`; it needs no hypothesis to be defined. `LocalField.moduleNorm` depends only on
-`#A = Nat.card A`; it is `q^(-v_K(#A))` through the normalised valuation `LocalField.addVal` when
-`#A` is nonzero in `K`, and `0 = ‖0‖_K` otherwise.
+`#A = Nat.card A` (`LocalField.moduleNorm_eq_of_natCard_eq`); it is `q^(-v_K(#A))` through the
+normalised valuation `LocalField.addVal` when `#A` is nonzero in `K`
+(`LocalField.moduleNorm_eq_zpow`), and `0 = ‖0‖_K` otherwise (`LocalField.moduleNorm_eq_zero`).
+It is completely multiplicative in `#A` (`LocalField.moduleNorm_eq_mul_of_natCard_eq_mul`), and
+`#X₂ = #X₁ · #X₃` for a short exact sequence of representations
+(`Rep.natCard_X₂_eq_mul_of_shortExact`), so `LocalField.moduleNorm_mul` needs no finiteness
+hypothesis (`Nat.card X = 0` for `X` infinite).
 
 The order hypothesis `[NeZero (Nat.card A : K)]` is the one of the finiteness theorem, and it is
 necessary: for `K` of characteristic `p > 0`, `H¹(G_K, ℤ/p) ≅ K/℘(K)` is infinite. The tame case
@@ -112,8 +118,9 @@ open CategoryTheory ValuativeRel
 then `#X₂ = #(im f) · #(im g)`, as the kernel of `g` is the image of `f` and `X₂ / ker g ≅ im g`.
 The orders are `Nat.card`s: if `X₂` is infinite, then so is `ker g` or `im g`, and both sides are
 `0`. At every term of a finite exact sequence of finite modules, it makes the alternating product
-of the orders telescope (`LocalField.tateEulerChar_mul`). -/
--- blueprint: thm:tate-euler-char-mul
+of the orders telescope (`LocalField.tateEulerChar_mul`); for a short exact sequence it is
+`#X₂ = #X₁ · #X₃` (`Rep.natCard_X₂_eq_mul_of_shortExact`). -/
+-- blueprint: def:module-norm
 theorem CategoryTheory.ShortComplex.Exact.natCard_X₂_eq {R : Type*} [Ring R]
     {S : ShortComplex (ModuleCat R)} (hS : S.Exact) :
     Nat.card S.X₂ = Nat.card (LinearMap.range S.f.hom) * Nat.card (LinearMap.range S.g.hom) := by
@@ -174,6 +181,103 @@ noncomputable def tateEulerChar (A : Rep ℤ G_K) : ℚ :=
 
 variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
+/-- The module norm through the normalised valuation: if the order `#A` is nonzero in `K`, then
+`‖#A‖_K = q^(-v_K(#A))`, with `q = #𝓀[K]` and `v_K = LocalField.addVal K`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_eq_zpow {A : Type*} (h : (Nat.card A : K) ≠ 0) :
+    moduleNorm K A =
+      (Nat.card 𝓀[K] : ℚ) ^ (-addVal K (Additive.ofMul (Units.mk0 (Nat.card A : K) h))) := by
+  rw [moduleNorm, dite_eq_right h]
+
+variable {K} in
+/-- The module norm `‖#A‖_K` is zero exactly when the order `#A` is zero in `K` (for instance
+when `A` is infinite): otherwise it is a power of `q = #𝓀[K] ≠ 0`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_eq_zero {A : Type*} : moduleNorm K A = 0 ↔ (Nat.card A : K) = 0 := by
+  refine ⟨fun h0 => ?_, fun h => by rw [moduleNorm, dite_eq_left h]⟩
+  by_contra h
+  rw [moduleNorm_eq_zpow K h] at h0
+  exact zpow_ne_zero _ (Nat.cast_ne_zero.2 Nat.card_pos.ne') h0
+
+/-- The module norm `‖#A‖_K` depends only on the order `#A`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_eq_of_natCard_eq {A B : Type*} (h : Nat.card A = Nat.card B) :
+    moduleNorm K A = moduleNorm K B := by
+  rw [moduleNorm, moduleNorm, h]
+
+/-- **The module norm is completely multiplicative in the order**: if `#A = #B · #C`, then
+`‖#A‖_K = ‖#B‖_K · ‖#C‖_K`. If `#B` or `#C` is zero in `K`, so is `#A`, and both sides are `0`;
+otherwise `v_K` is additive on `Kˣ`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_eq_mul_of_natCard_eq_mul {A B C : Type*}
+    (h : Nat.card A = Nat.card B * Nat.card C) :
+    moduleNorm K A = moduleNorm K B * moduleNorm K C := by
+  by_cases hB : (Nat.card B : K) = 0
+  · rw [moduleNorm_eq_zero.2 hB, zero_mul, moduleNorm_eq_zero, h, Nat.cast_mul, hB,
+      zero_mul]
+  by_cases hC : (Nat.card C : K) = 0
+  · rw [moduleNorm_eq_zero.2 hC, mul_zero, moduleNorm_eq_zero, h, Nat.cast_mul, hC,
+      mul_zero]
+  have hA : (Nat.card A : K) ≠ 0 := by
+    rw [h, Nat.cast_mul]
+    exact mul_ne_zero hB hC
+  have hu : Units.mk0 (Nat.card A : K) hA =
+      Units.mk0 (Nat.card B : K) hB * Units.mk0 (Nat.card C : K) hC :=
+    Units.ext (by rw [Units.val_mul, Units.val_mk0, Units.val_mk0, Units.val_mk0, h, Nat.cast_mul])
+  rw [moduleNorm_eq_zpow K hA, moduleNorm_eq_zpow K hB, moduleNorm_eq_zpow K hC, hu, ofMul_mul,
+    map_add, neg_add, zpow_add₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne')]
+
+/-- **The module norm of a direct sum** is the product of the module norms:
+`‖#(A × B)‖_K = ‖#A‖_K · ‖#B‖_K`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_prod (A B : Type*) : moduleNorm K (A × B) = moduleNorm K A * moduleNorm K B :=
+  moduleNorm_eq_mul_of_natCard_eq_mul K (Nat.card_prod A B)
+
+/-- **The order of the middle term of a short exact sequence** of representations is the product
+of the orders of the outer terms: for `0 → X₁ → X₂ → X₃ → 0` short exact, `#X₂ = #X₁ · #X₃`, as
+`X₁` is the kernel of `X₂ → X₃` and `X₃` its image
+(`CategoryTheory.ShortComplex.Exact.natCard_X₂_eq` for the underlying exact sequence of modules,
+whose first map is injective and second surjective). With the convention `Nat.card X = 0` for `X`
+infinite, no finiteness hypothesis is needed. -/
+-- blueprint: def:module-norm
+theorem _root_.Rep.natCard_X₂_eq_mul_of_shortExact {k G : Type*} [Ring k] [Monoid G]
+    {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
+    Nat.card S.X₂ = Nat.card S.X₁ * Nat.card S.X₃ := by
+  have hf : Function.Injective S.f.hom := (Rep.mono_iff_injective _).1 hS.mono_f
+  have hg : Function.Surjective S.g.hom := (Rep.epi_iff_surjective _).1 hS.epi_g
+  have h : Nat.card S.X₂ = Nat.card (LinearMap.range S.f.hom.toLinearMap) *
+      Nat.card (LinearMap.range S.g.hom.toLinearMap) :=
+    (hS.exact.map (forget₂ (Rep k G) (ModuleCat k))).natCard_X₂_eq
+  rw [h, Nat.card_congr (LinearEquiv.ofInjective _ hf).toEquiv.symm,
+    Nat.card_congr (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hg)).toEquiv]
+
+/-- **The module norm is multiplicative in short exact sequences**: for `0 → X₁ → X₂ → X₃ → 0`
+short exact, `‖#X₂‖_K = ‖#X₁‖_K · ‖#X₃‖_K`, since `#X₂ = #X₁ · #X₃`
+(`Rep.natCard_X₂_eq_mul_of_shortExact`) and the module norm is completely multiplicative in the
+order (`LocalField.moduleNorm_eq_mul_of_natCard_eq_mul`). No finiteness hypothesis is needed: if
+`X₂` is infinite, so is `X₁` or `X₃`, and both sides are `0`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_mul (S : ShortComplex (Rep ℤ G_K)) (hS : S.ShortExact) :
+    moduleNorm K S.X₂ = moduleNorm K S.X₁ * moduleNorm K S.X₃ :=
+  moduleNorm_eq_mul_of_natCard_eq_mul K (Rep.natCard_X₂_eq_mul_of_shortExact hS)
+
+/-- **The module norm of a module of order prime to the residue characteristic is `1`**: if `#A`
+is nonzero in the residue field `𝓀[K]`, it is a unit of `𝒪[K]`, so `v_K(#A) = 0` and
+`‖#A‖_K = 1`. -/
+-- blueprint: def:module-norm
+theorem moduleNorm_eq_one (A : Type*) [NeZero (Nat.card A : 𝓀[K])] : moduleNorm K A = 1 := by
+  have hu : IsUnit (Nat.card A : 𝒪[K]) := by
+    rw [← IsLocalRing.residue_ne_zero_iff_isUnit, map_natCast]
+    exact NeZero.ne _
+  have h : (Nat.card A : K) ≠ 0 := fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))
+  have he : Units.mk0 (Nat.card A : K) h =
+      Units.mk0 ((Nat.card A : 𝒪[K]) : K) (by rwa [Subring.coe_natCast]) :=
+    Units.ext (by rw [Units.val_mk0, Units.val_mk0, Subring.coe_natCast])
+  have h0 : IsDiscreteValuationRing.addVal 𝒪[K] (Nat.card A : 𝒪[K]) = 0 :=
+    hu.unit_spec ▸ IsDiscreteValuationRing.addVal_eq_zero_of_unit hu.unit
+  rw [moduleNorm_eq_zpow K h, he, addVal_integer K _ hu.ne_zero, h0, ENat.toNat_zero,
+    Nat.cast_zero, neg_zero, zpow_zero]
+
 open ContinuousCohomology in
 /-- **The Tate groups of a finite module in degrees `i ≥ 0` have the orders of its continuous
 cohomology groups**: for `A` finite and discrete, `#Ĥⁱ(G_K, A) = #Hⁱ(G_K, A)`, with `Hⁱ(G_K, A)`
@@ -190,21 +294,6 @@ theorem natCard_tateProfinite_eq_natCard_forgottenContCohomology (A : Rep ℤ G_
       (forgottenContCohomologyZeroIso.app A).symm).toLinearEquiv.toEquiv
   · exact Nat.card_congr
       (tateProfiniteForgottenContIso A hA (i + 1 : ℕ) (by omega)).toLinearEquiv.toEquiv
-
-/-- **The module norm is multiplicative in short exact sequences**: for `0 → X₁ → X₂ → X₃ → 0`
-short exact with `X₂` finite, `‖#X₂‖_K = ‖#X₁‖_K · ‖#X₃‖_K`, since `#X₂ = #X₁ · #X₃` and the
-normalised absolute value is multiplicative. -/
--- blueprint: def:module-norm
-theorem moduleNorm_mul (S : ShortComplex (Rep ℤ G_K)) (hS : S.ShortExact) [Finite S.X₂] :
-    moduleNorm K S.X₂ = moduleNorm K S.X₁ * moduleNorm K S.X₃ :=
-  sorry
-
-/-- **The module norm of a module of order prime to the residue characteristic is `1`**: if `#A`
-is nonzero in the residue field `𝓀[K]`, it is a unit of `𝒪[K]`, so `v_K(#A) = 0` and
-`‖#A‖_K = 1`. -/
--- blueprint: def:module-norm
-theorem moduleNorm_eq_one (A : Type*) [NeZero (Nat.card A : 𝓀[K])] : moduleNorm K A = 1 :=
-  sorry
 
 open ContinuousCohomology in
 /-- **The Euler–Poincaré characteristic is multiplicative in short exact sequences**: for
