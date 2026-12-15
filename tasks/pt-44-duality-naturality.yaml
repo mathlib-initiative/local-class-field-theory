@@ -141,15 +141,28 @@ notes: |
     NonposApply / OneAddEquiv / Pos / _of_eq_one (Mathlib coercion constants only). NOT-CAPTURED
     (3): the dualityPairing*_tateProfiniteMap rows; implicit head is the same Mathlib ihom seam
     ((MonoidalClosed.pre g).app C at the homRep type, from CFT_clean's functoriality statements);
-    their superset lists hold no lcft constant. One row crosses a CFT_clean definition:
-    qCircleHom_algDualPontryaginEquiv_symm_apply needs ContinuousCohomology.
-    characterModulePontryaginDualEquiv (CFT_clean has no evaluation lemma for it or for
-    characterModuleToPontryaginDualHom, and algDualPontryaginEquiv relies on CharacterModule M =
-    M →+ QModZ by defeq; measured: rewriting through characterModulePontryaginDualEquiv_apply and
-    the equation lemma is not type-correct at .implicit). Two crossings were retired during the
-    session: Int.lt (h2 : 2 ≤ i := h1 -> by omega) and ClassFieldTheory.nakayamaTateProfiniteOne
-    (now read through its equation lemma); evalPairingHomRep replaced groupCohomology.evalPairing
-    in the cup hypotheses/witnesses of the new lemmas.
+    their superset lists hold no lcft constant. One row crossed a CFT_clean definition, and that
+    crossing is RETIRED at revision 1 (below): at 4776515 the closing rfl of
+    qCircleHom_algDualPontryaginEquiv_symm_apply unfolded ContinuousCohomology.
+    characterModulePontryaginDualEquiv, a plain def (MulEquiv.ofBijective, built in tactic mode).
+    [Corrected at revision 1. This sentence called the crossing irremovable because "CFT_clean has
+    no evaluation lemma" and the rewrite "is not type-correct at .implicit". Both claims were
+    wrong. CFT_clean has the evaluation lemma characterModulePontryaginDualEquiv_apply
+    (ContCohomology/LayerPontryaginDual.lean L218), and the proof rewritten through it compiles.
+    Its row still FAILs at .implicit, but on Mathlib constants only, with blockours=OK, so the
+    crossing is gone. A rewritten proof whose row FAILs only on Mathlib or core constants has
+    retired the crossing: decide by the minimised needs list, classified by declaring module,
+    and by blockOurs, not by OK/FAIL. Rows (CFT_clean's seam oracle, the review's driver):
+    before (4776515), FAIL plain and wrapped, captured, needs
+    [characterModulePontryaginDualEquiv[CFT], AddMonoidHom.toMultiplicative,
+    PontryaginDual.instFunLikeCircle._aux_1, MulEquiv.ofBijective, AddEquiv.toMultiplicativeLeft],
+    blockours=FAIL; after (revision 1), FAIL plain and wrapped, captured, needs
+    [AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle._aux_1,
+    AddEquiv.toMultiplicativeLeft, MulEquiv.symm, AddEquiv.symm], all Mathlib, blockours=OK.]
+    Two further crossings were retired during the first session: Int.lt (h2 : 2 ≤ i := h1 ->
+    by omega) and ClassFieldTheory.nakayamaTateProfiniteOne (now read through its equation
+    lemma); evalPairingHomRep replaced groupCohomology.evalPairing in the cup
+    hypotheses/witnesses of the new lemmas.
   - Gate: LOCAL-CFT GATE PASS on 076ca5f (census 6 <= 6, AXIOM SWEEP PASS — 1601 project decls
     scanned, 6 use sorryAx) and on 32e85db after the seam clean-ups (census 6 <= 6, AXIOM SWEEP
     PASS — 1604 project decls scanned, 6 use sorryAx); the final run on the notes commit is in the
@@ -164,3 +177,85 @@ notes: |
   squares commute on the nose and the connecting square up to (-1)^i (re-sign the rung); the degree
   question of rem:pt-stage4-route (i = 0, 1 need the Cartier-dual Tate sequence in degrees ≤ 0 or
   the reductions) is unchanged by this node.
+
+  --- pt-44 revision 1 (2026-12-16) ---
+  Review of 4776515 (ledger 546bb6d): request_changes, one blocking item, a removable term-level
+  seam on a CFT_clean definition. poitou-tate did not move (518789d), so no merge. Done in one
+  commit, in the review's order:
+  1. Seam retired. TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply
+     (TateDuality/DualityPairing.lean) now reads the equivalence through CFT_clean's evaluation
+     lemma characterModulePontryaginDualEquiv_apply, at the apply_symm_apply of the multiplicative
+     equivalence: have h := (characterModulePontryaginDualEquiv M).apply_symm_apply χ.toMul;
+     rw [characterModulePontryaginDualEquiv_apply] at h; conv_rhs => rw [← h]; rfl. This is the
+     review's measured body, and the module is byte-identical to the review's compiled scratch copy
+     (/tmp/pt44-review/scratch/DualityPairing.lean).
+  2. The no-op `omit [TotallyDisconnectedSpace G] in` above that lemma is deleted (no G occurs in
+     it). The three other omits (L87, L100, L116) stay: they are needed.
+  3. The seam paragraph of the first session's CHECKS above is corrected in place (marked
+     "Corrected at revision 1"), with the before and after rows.
+  4. Nothing else changed. Every statement, the \lean{} lists, the blueprint, the baseline (6),
+     SUMMARY.md and TechDebt.md are as they were.
+
+  Re-measured row. Driver: the review's /tmp/pt44-review/probe/SeamVar.lean, header verbatim
+  (CFT_clean's seamcheck template: strict re-check at .implicit, .default recording, galloping
+  minimisation, blockOurs at 400000; ours = CFT.* or LocalClassFieldTheory.*). Run with lean
+  directly on this head's build, rows streamed to a file; scratch /tmp/pt44r1/SeamRow.lean. The
+  4776515 body is re-declared verbatim under a new name (pt44r1_before) in the same run.
+  - After (the landed lemma, read from the built olean): FAIL plain and wrapped, default=ok,
+    captured. Minimised needs [AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle.
+    _aux_1, AddEquiv.toMultiplicativeLeft, MulEquiv.symm, AddEquiv.symm], all Mathlib;
+    blockours=OK; 27 checks, |s0| = 30. No CFT_clean or lcft constant, so the row is not track
+    debt (TechDebt §V.3, Mathlib-only rows). This is the review's pt44V3 row.
+  - Before (pt44r1_before): FAIL plain and wrapped, default=ok, captured. Needs
+    [characterModulePontryaginDualEquiv[CFT], AddMonoidHom.toMultiplicative,
+    PontryaginDual.instFunLikeCircle._aux_1, MulEquiv.ofBijective, AddEquiv.toMultiplicativeLeft];
+    blockours=FAIL at the rfl (ARG Eq.refl …). This reproduces the review's row.
+  - The review's alternative pt44V2, same run: FAIL on Mathlib/core only
+    ([AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle._aux_1,
+    AddEquiv.toMultiplicativeLeft, CharacterModule, Function.Surjective]), blockours=OK.
+  - Controls, same run, both fired. pt44C_cftTwin (rfl twin of CFT_clean's qCircleHom_apply): OK
+    plain, FAIL wrapped on [qCircleHom[CFT]], blockours=FAIL. pt44C_rflTwin: OK plain, FAIL wrapped
+    on [LocalField.freeResolutionZFree[LCFT]], blockours=FAIL.
+  Full sweep: the review's SeamAll driver, same header, with its consumer list swapped for the two
+  controls, pt44r1_before and pt44r1_V2. It covers every constant of TateDuality.DualityPairing and
+  TateDuality.Perfectness, auxiliaries included, plain and @id-wrapped
+  (/tmp/pt44r1/SeamAll.lean, 20.6 min). Result: 109 constants, 214 rows, 104 OK, 110 FAIL, the
+  review's counts.
+  - Compared row by row with the review's run at 4776515, 206 rows have the same verdict, default,
+    captured, needs and blockours.
+  - The 2 rows of the fixed lemma changed as above.
+  - toMul_nakayamaTateProfiniteNonpos_apply's minimised needs moved (plain +1 Mathlib constant;
+    wrapped a 25-name subset of the review's 40). Its proof term is untouched; minimisation is
+    heartbeat-bounded and its result is minimal, not unique. It keeps blockours=OK, as at the
+    review, so its CFT names are not load-bearing.
+  - The 4 variant rows differ by name only.
+  - FAIL rows: 76 auxiliaries (core-only omega side conditions, blockours=OK); 28 user rows (the
+    review's 26 plus the fixed lemma's 2), every one blockours=OK; 6 consumer rows. No user row of
+    either module has a load-bearing CFT_clean or lcft constant.
+
+  CHECKS (revision 1; scratch /tmp/pt44r1):
+  - lake build green, 10895 jobs. DualityPairing rebuilt with no message; Perfectness and
+    EulerPoincare replayed (interface unchanged). Own-module notices: 8, the 6 "declaration uses
+    sorry" (Perfectness 3, EulerPoincare 3) and the 2 pre-existing Foundations/Basic deprecations.
+  - Signatures and axioms: the review's Check.lean (#check @ and #print axioms of the 21 new
+    declarations, with control localTatePairing_perfect), re-run unchanged on this build. Its
+    output is byte-identical to the review's at 4776515: all 21 [propext, Classical.choice,
+    Quot.sound], the control shows sorryAx, and the lemma's #check @ has no G binder.
+  - #lint (the review's Lint.lean): 0 errors in 16 (DualityPairing) and 31 (Perfectness)
+    declarations, auxiliary counts unchanged (29, 35); output identical to the review's.
+  - Uses walk (the review's repaired copy, LEAN_PATH re-pointed, --deep): output byte-identical
+    to the review's at 4776515. 198 nodes, 193 with \lean{}, 712 names, 1604 project constants,
+    acyclic, 0 undefined labels; default 9 pairs (1 real), deep 14 (3 real), the seed pairs.
+  - DualityPairing.lean: longest line 100 code points, no trailing whitespace, no tracked
+    marker. dashboard/generate.py: SUMMARY.md unchanged (44 files, 6 sorries, strict 0).
+  - Gate: `bash scripts/local-cft-gate.sh` on this revision's commit, clean worktree, 00:56-01:20,
+    printed LOCAL-CFT GATE PASS. The commit was then amended with this one notes item only; the
+    gate reads no task file. Results: build green, 10895 jobs; census 6 <= baseline 6; dashboard
+    fresh, census agrees (6 sorries), strict debt 0; aggregator OK; AXIOM SWEEP PASS, 1604
+    project decls scanned, 6 use sorryAx (the 6 holes); blueprint anchoring OK; naming lint OK;
+    8 own-module notices (6 sorry + 2 pre-existing deprecations). The worktree was still clean
+    after the gate (SUMMARY.md regenerated byte-identical).
+
+  Frontier unchanged by this revision: 6 sorries (Perfectness 3: pt-45, pt-46; EulerPoincare 3),
+  baseline 6. Net debt delta vs 4776515: term-level seams on our or CFT_clean defs 1 -> 0; strict
+  0, soft 8, resident crossings 4, real \uses gaps 3, all unchanged.

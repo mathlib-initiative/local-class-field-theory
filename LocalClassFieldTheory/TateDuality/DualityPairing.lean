@@ -137,7 +137,6 @@ end ContinuousCohomology
 
 namespace TateCohomology
 
-omit [TotallyDisconnectedSpace G] in
 /-- **Characters of a finite group read through the algebraic dual**: for a finite discrete
 abelian group `M`, a continuous character `χ` of `M` takes at `y` the value
 `qCircleHom (ψ y)`, where `ψ = (algDualPontryaginEquiv M).symm χ : M →+ ℚ/ℤ` is the algebraic
@@ -148,7 +147,9 @@ theorem qCircleHom_algDualPontryaginEquiv_symm_apply {M : Type} [AddCommGroup M]
     (χ : Additive (PontryaginDual (Multiplicative M))) (y : M) :
     qCircleHom (Multiplicative.ofAdd ((algDualPontryaginEquiv M).symm χ y)) =
       χ.toMul (Multiplicative.ofAdd y) := by
-  conv_rhs => rw [← (algDualPontryaginEquiv M).apply_symm_apply χ]
+  have h := (characterModulePontryaginDualEquiv M).apply_symm_apply χ.toMul
+  rw [characterModulePontryaginDualEquiv_apply] at h
+  conv_rhs => rw [← h]
   rfl
 
 end TateCohomology
