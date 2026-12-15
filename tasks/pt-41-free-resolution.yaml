@@ -78,7 +78,8 @@ notes: |
   (TechDebt.md §V.2, "Watch, scaffold API glue for the resolution"), so that no consumer unfolds the
   definition: freeResolutionZFree_X₃ (@[simp], rfl: X₃ = A); instances finite_freeResolutionZFree_right,
   moduleFinite_freeResolutionZFree_right, neZero_natCard_freeResolutionZFree_right (the three X₃
-  transports instance synthesis cannot find through the plain def); isDiscrete_freeResolutionZFree_right
+  transports instance synthesis cannot find through the plain def) [CORRECTED at revision 1, item 3(a)
+  below: wrong for Module.Finite, and that instance is deleted]; isDiscrete_freeResolutionZFree_right
   (so a consumer never passes hA in an IsDiscrete X₃ slot); exists_isFixedBy_freeResolutionZFree (a
   common trivialising U₀ of X₁, X₂, X₃, for tateProfiniteδ / localTatePairing_connecting /
   tateProfiniteLES_dual_exact_left/_right at the resolution). All six anchored in the node's \lean{}.
@@ -93,6 +94,7 @@ notes: |
       ContinuousCohomology.exists_trivializingSubgroup (stated at a general k, so its Module.Finite ℤ X.V
       hypotheses are for AddCommGroup.toIntModule: applying it to our instances is an application type
       mismatch, scratch check) -- hence exists_isFixedBy_freeResolutionZFree reads the presentation's U₀.
+      [CORRECTED at revision 1, item 3(b) below: CFT_clean's exists_trivializingSubgroup_int applies.]
   Blueprint: def:free-resolution-zfree now \leanok (statement and proof); its false clause "its cover
   Ind_G(ℤ^(A)) is not finitely generated" (pt-40 review, owner pt-41) is dropped; the statement adds the
   common U₀ and the X₃ transports; the proof adds the isomorphism step; chapter intro updated.
@@ -126,3 +128,90 @@ notes: |
     anchoring OK, naming OK.
   Frontier left for the other Stage 4/5 tasks: 11 sorries in Perfectness (pt-42..pt-46), 6 in
   EulerPoincare (pt-50..pt-53); none in this node.
+
+  --- pt-41 revision 1 (2026-12-15; review of 16abf28, request_changes; ledger 7fe1089 kept as is) ---
+  All five items of the review's fix list done, plus its optional banner item. Statements, census
+  (17) and baseline (17) are unchanged. Only the glue, its docstrings, the node's text and these notes
+  change. Commit c187fdb (Lean + blueprint); this notes commit on top. TechDebt.md is not touched.
+
+  1. freeResolutionZFree_X₃ is now proved `by rw [freeResolutionZFree]` instead of `rfl`, keeping
+     @[simp]; its docstring says why. Lean.Meta.isRflTheorem: false (true at 16abf28).
+     - Its own rows: plain OK, wrapped OK. The wrapped FAIL of 16abf28 is gone, and with it the
+       resident crossing the review added (resident crossings back to 4).
+     - Consumers, measured: IsDiscrete X₃ from hA after `rw [·]`, `simp only [·]` or bare `simp`,
+       and `Nat.card X₃ = Nat.card A` by `simp`, all row OK plain and wrapped.
+     - The price (TechDebt §V.3): `dsimp only [·]` no longer applies the lemma (fail_if_success,
+       scratch). The two `rw [freeResolutionZFree_X₃]; infer_instance` transports compile unchanged.
+  2. moduleFinite_freeResolutionZFree_right is deleted, with its \lean{} entry.
+     - Re-ablation (the §V.3 recipe, scratch): without it, Module.Finite ℤ X₃ is still synthesised,
+       as Module.IsNoetherian.finite through isNoetherian_of_finite from
+       finite_freeResolutionZFree_right (read off the constants of the synthesised term).
+     - Controls: with finite_…_right removed (attribute [-instance]), neither Finite X₃ nor
+       Module.Finite ℤ X₃ is synthesised; with neZero_natCard_…_right removed,
+       NeZero (Nat.card X₃ : K) is not. So both remaining transports are live.
+     - Not kept as a commented shortcut: the measured saving is too small to be a reason
+       (#count_heartbeats! 5, scratch, in maxHeartbeats units). A bare synthesis of Module.Finite ℤ X₃
+       costs 1606 without it and 776 with it. One declaration instantiating the three
+       tateProfiniteLES_dual_exact_* at the resolution costs 4113 without it and 3288 with it. So the
+       saving is about 830 per declaration that synthesises the instance, about 0.4% of the default
+       maxHeartbeats (200000).
+     - Reworded: the definition's docstring and the node's statement text now say that finiteness
+       and the order are transported as instances (synthesis then finds finite generation from
+       finiteness) and discreteness as a theorem. Neither text counts finite generation as a
+       transport any more, nor says that instance synthesis finds discreteness.
+  3. Corrections to the session notes above (each marked [CORRECTED] in place):
+     (a) "the three X₃ transports instance synthesis cannot find through the plain def" is wrong for
+         Module.Finite ℤ X₃: once the Finite transport exists, synthesis finds it (item 2). The
+         pt-40 probe that found all three missing ran before any transport existed.
+     (b) Deviation (3) gave a wrong reason for reading the presentation's U₀. CFT_clean's
+         ContinuousCohomology.exists_trivializingSubgroup_int (ContCohomology/TateLES.lean L109,
+         already imported by the module) restates exists_trivializingSubgroup over Rep ℤ's hV2, to
+         get around exactly that diamond, and it applies at the resolution (scratch, and item 4).
+         The mismatch I recorded is real only for the general-k exists_trivializingSubgroup, to
+         which my probe passed our hV2 instances; I had not looked for the _int restatement. The
+         deviation's first sentence stands: the scaffolded statements do not meet the diamond.
+  4. Taken. exists_isFixedBy_freeResolutionZFree is now the term
+     `ContinuousCohomology.exists_trivializingSubgroup_int _ (isDiscrete_freeResolutionZFree_left K A
+     hA) (isDiscrete_freeResolutionZFree_middle K A hA) (isDiscrete_freeResolutionZFree_right K A hA)`.
+     It no longer unfolds the definition, and its Module.Finite ℤ X₃ argument is the synthesised
+     one of item 2. Axiom-clean; rows OK plain and wrapped. Its docstring, and one added sentence
+     in the node's proof, say where U₀ comes from.
+  Optional item, taken: the %% banner over Stage 4 in content.tex now says that
+  def:free-resolution-zfree is proved.
+
+  CHECKS (revision 1, on c187fdb; scratch files in /tmp/pt41w2):
+  - lake build green (10753 jobs). 19 own-module notices: the 17 "declaration uses sorry" and the 2
+    old ramificationIdx' deprecations. Perfectness compiles with its 11 holes only.
+  - #print axioms on the node's 13 declarations (the def and 12 theorems/instances): {propext,
+    Classical.choice, Quot.sound}. Control: localTateDuality shows sorryAx.
+  - #lint (14 linters) on TateDuality.Perfectness: 0 errors in 26 declarations (27 minus the deleted
+    instance). Control: an undocumented def makes docBlame fire.
+  - No line over 100 characters; no tracked-debt marker in the added Lean lines.
+  - Seam rows (CFT_clean's seamcheck template via seamprobe.render, plain and @id-wrapped, .eq_1
+    included as a control):
+    - the module's 21 constants containing freeResolutionZFree (12 theorems/instances, the def, .eq_1,
+      7 _proof_ auxiliaries): 20 plain and 21 wrapped rows, all OK except .eq_1 wrapped (FAIL
+      [LocalField.freeResolutionZFree], by construction). freeResolutionZFree_X₃ wrapped is OK;
+    - 9 consumer probes, 18 rows, all OK: the rw, simp only, simp and Nat.card-simp consumers of the
+      simp lemma; Module.Finite ℤ X₃ by inferInstance; shortExact_ihomShortComplex_unitsRep at the
+      resolution; the three tateProfiniteLES_dual_exact_* (the U₀ ones through the ∃);
+      localTatePairing_connecting at i ≥ 2.
+  - Fit for purpose (scratch): everything the session listed instantiates at the resolution with no
+    unfolding and no hA in an X₃ slot: shortExact_ihomShortComplex_unitsRep, the three
+    tateProfiniteLES_dual_exact_*, localTatePairing_connecting, tateNakayamaDuality_naturality,
+    localTatePairing_naturality, and tateNakayamaDuality at X₁ and X₂. exists_trivializingSubgroup_int
+    applies there too.
+  - Docstring names: all 36 qualified names in the module's docstrings resolve.
+  - Uses walk (repaired /tmp copy): 194 nodes, 189 with \lean{}, 650 names, 1469 project constants
+    (one fewer each: the deleted instance). Acyclic, 0 undefined labels, no \lean{} name missing.
+    Default walk 8 pairs (1 real), deep walk 13 (3 real): the seed pairs, none from
+    def:free-resolution-zfree.
+  - PDF blueprint (/tmp copy, latexmk -pdf): 49 pp, 0 undefined references. Warning set unchanged
+    (3 font notices, 8 hyperref token notices).
+  - Dashboard regenerated; SUMMARY.md unchanged (sorries 17, strict 0). Census 17 <= baseline 17;
+    baseline left at 17. blueprint_anchor, aggregator and naming lint OK.
+  - Gate on c187fdb (nohup): LOCAL-CFT GATE PASS: build green (10753 jobs), census 17 <= 17,
+    dashboard fresh and agreeing, aggregator OK, AXIOM SWEEP PASS 1469 project decls / 17 sorryAx
+    (the 17 remaining holes), anchoring OK, naming OK, 19 own-module notices.
+  Frontier unchanged: 11 sorries in Perfectness (pt-42..pt-46), 6 in EulerPoincare (pt-50..pt-53);
+  none in this node.
