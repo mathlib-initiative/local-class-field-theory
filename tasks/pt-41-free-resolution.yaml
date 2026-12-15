@@ -240,6 +240,7 @@ notes: |
   edit is the optional docstring item. Local poitou-tate was bd8bad0 (pt-50 landed) throughout,
   re-read before the merge, after the gate run and before the last commit; it is an ancestor of
   this head, so the merge back is a fast-forward unless a sibling lands first.
+  [Revision 3: pt-47 landed first (a1c7a82), so this was merged in 6fc3a2d; see below.]
   Commits: e590df7 (the merge), 3dc0916 (item 6), this notes commit on top.
 
   MERGE e590df7 = `git merge poitou-tate` (bd8bad0) into 50e201b.
@@ -282,3 +283,57 @@ notes: |
   Frontier 15: 11 in Perfectness (pt-42..pt-46), 4 in EulerPoincare (pt-51..pt-53 and the
   unowned thm:local-euler-poincare); none in this node. Against b0ab06d: 24 -> 15 (pt-41 7,
   pt-50 2).
+
+  --- pt-41 revision 3 (2026-12-15; review of 66b7f3a, integration only; ledger 6803f6e kept) ---
+  Integration round, by the review's merge recipe. pt-47 landed on poitou-tate (a1c7a82) after
+  the review's gate run. This round this branch edits no Lean, no prose and no statement; the merge
+  brings in pt-47's tree. Local poitou-tate was a1c7a82 throughout: re-read before the merge,
+  after it, after the gate run and before the last commit. It is an ancestor of this head.
+  Commits: 6fc3a2d (the merge), this notes commit on top.
+
+  MERGE 6fc3a2d = `git merge poitou-tate` (a1c7a82) into 6803f6e (the reviewer's ledger commit).
+  - Conflicts as the review forecast: TechDebt.md only. Perfectness.lean, content.tex and
+    dashboard/SUMMARY.md merged automatically and were not hand-edited. pt-47's CharP.lean, its
+    root import and its task file merged cleanly.
+  - TechDebt.md: `git checkout --ours`, so it is byte-identical to the reviewer's 6803f6e.
+    Checked before taking it, with an LCS diff of a1c7a82's ledger against 6803f6e's. Every line
+    of a1c7a82's ledger survives, in order, except two kinds. One is its §V.1 sync block (30
+    non-blank lines), which the reviewer re-synced. The other is one line of §V.2's stale task
+    texts item, which 6803f6e keeps with pt-41's "Moot since pt-41's submission" note appended;
+    pt-47's "Resolved at pt-47" text in that item is kept. No other ledger edit.
+  - Perfectness.lean: this branch's file plus pt-47's two module-doc lines (the necessity of the
+    order hypothesis, LocalField.not_forall_nonempty_continuousAddEquiv_of_charP). This branch's
+    change set is the same 109 diff lines against bd8bad0 as against a1c7a82.
+  - blueprint/src/content.tex: the chapter intro keeps this branch's sentence, and pt-47's CharP
+    sentence follows it as its own paragraph. pt-47's change set (46 diff lines) and this
+    branch's (33) are each the same on both bases.
+  - dashboard/SUMMARY.md and scripts/.sorry-baseline: python3 dashboard/generate.py and python3
+    scripts/sorry_census.py --set-baseline re-run on the merged tree, with no change. Census 15
+    (Perfectness 11, EulerPoincare 4), baseline 15, 41 modules, strict 0. The automatically
+    merged SUMMARY.md was already byte-identical to a fresh regeneration.
+  - The merged tree differs from a1c7a82 only in this branch's 6 files (Perfectness.lean,
+    TechDebt.md, content.tex, SUMMARY.md, .sorry-baseline, this task file), and from 6803f6e only
+    in pt-47's 6 (CharP.lean, the root module, Perfectness.lean, content.tex, SUMMARY.md, its
+    task file).
+
+  CHECKS (on 6fc3a2d; scratch files in /tmp/pt41m3):
+  - lake build green (10755 jobs; CharP, Perfectness and the root module rebuilt). 17 own-module
+    notices: the 15 "declaration uses sorry" (Perfectness 11, EulerPoincare 4) and the 2 old
+    ramificationIdx' deprecations.
+  - #print axioms on the node's 13 declarations: {propext, Classical.choice, Quot.sound}. Control:
+    localTateDuality shows sorryAx. isRflTheorem freeResolutionZFree_X₃: false.
+  - Docstring names: the module's 37 qualified docstring names resolve (revision 1's 36 and
+    pt-47's LocalField.not_forall_nonempty_continuousAddEquiv_of_charP).
+  - Uses walk (revision 1's repaired copy): 195 nodes, 190 with \lean{}, 661 names, 1483 project
+    constants (pt-47 adds one node, 5 names and 7 constants), acyclic, 0 undefined labels, no
+    \lean{} name missing. Default walk 8 pairs (1 real), deep walk 13 (3 real). The pair list is
+    identical to revision 2's: the seed pairs only.
+  - PDF blueprint (/tmp copy of the head, latexmk -pdf): 49 pp, 0 undefined references. Warning
+    set unchanged (3 font notices, 8 hyperref token notices).
+  - Gate on 6fc3a2d (nohup, 1300 s): LOCAL-CFT GATE PASS. Build green (10755 jobs), census
+    15 <= 15, dashboard fresh and agreeing (15 sorries, 41 modules), aggregator OK, AXIOM SWEEP
+    PASS 1483 project decls / 15 sorryAx (the 15 remaining holes), anchoring OK, naming OK,
+    17 own-module notices. The same figures as the review's trial merge into a1c7a82.
+  Frontier 15, unchanged by this round: 11 in Perfectness (pt-42..pt-46), 4 in EulerPoincare
+  (pt-51..pt-53 and the unowned thm:local-euler-poincare); none in this node. Against a1c7a82
+  (census 22): 22 -> 15, pt-41's 7.
