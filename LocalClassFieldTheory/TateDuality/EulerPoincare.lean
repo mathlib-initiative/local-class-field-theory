@@ -904,6 +904,102 @@ theorem tateEulerChar_coindQuot (H : Subgroup G_K) (hH : IsOpen (H : Set G_K)) (
   simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat] at h0 h1 h2
   rw [tateEulerChar, tateEulerChar, h0, h1, h2]
 
+open ContinuousCohomology in
+/-- The Euler–Poincaré characteristic of a finite discrete module of order nonzero in `K` is at
+least `1 / #Ĥ¹(G_K, A)`, its Tate groups being finite
+(`LocalField.finite_tateProfinite_of_finite`). -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem one_div_le_tateEulerChar (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A)
+    [NeZero (Nat.card A : K)] :
+    (1 : ℚ) / Nat.card (tateProfinite A 1) ≤ tateEulerChar K A := by
+  have h (i : ℤ) : 0 < Nat.card (tateProfinite A i) := by
+    have := finite_tateProfinite_of_finite K A hA i
+    exact Nat.card_pos
+  rw [tateEulerChar]
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+  exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (h 0).ne' (h 2).ne')
+
+open ContinuousCohomology in
+/-- The Euler–Poincaré characteristic of a finite discrete module of order nonzero in `K` is
+positive. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem tateEulerChar_pos (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A)
+    [NeZero (Nat.card A : K)] : 0 < tateEulerChar K A :=
+  lt_of_lt_of_le (by
+    have := finite_tateProfinite_of_finite K A hA 1
+    exact div_pos one_pos (Nat.cast_pos.2 Nat.card_pos)) (one_div_le_tateEulerChar K A hA)
+
+open ContinuousCohomology SeparableClosure IntermediateField in
+/-- **The lower bound of the tame case**: for `A` a finite discrete `G_K`-module killed by a prime
+`ℓ` different from the residue characteristic, `χ(G_K, A) ≥ 1`.
+
+For `k ≥ 0` let `H ⊴ G_K` be the fixing subgroup of the unramified extension `K'` of degree `ℓᵏ`,
+with `G_K ⧸ H` cyclic. Then `χ(A)^(ℓᵏ) = χ(Coind_H^{G_K} A)`
+(`LocalField.tateEulerChar_coindQuot_eq_pow`) `≥ 1 / #Ĥ¹(G_K, Coind_H^{G_K} A)`, and
+`#Ĥ¹(G_K, Coind_H^{G_K} A) = #Ĥ¹(G_{K'}, A)` (`LocalField.natCard_tateProfinite_coindQuot`) is at
+most a constant `C` depending only on `#A` (`LocalField.natCard_tateProfinite_one_le_of_tame`).
+As `χ(A) > 0`, `χ(A)^(ℓᵏ) ≥ 1 / C` for every `k` forces `χ(A) ≥ 1`. -/
+-- blueprint: thm:local-euler-poincare-tame
+theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscrete A) {ℓ : ℕ}
+    (hℓ : ℓ.Prime) (h : (ℓ : 𝓀[K]) ≠ 0) (hℓA : ∀ a : A, ℓ • a = 0) : 1 ≤ tateEulerChar K A := by
+  have hA𝓀 : (Nat.card A : 𝓀[K]) ≠ 0 := natCast_natCard_ne_zero_of_nsmul_eq_zero h hℓA
+  have hu := isUnit_natCast_integer_of_ne_zero K hA𝓀
+  have : NeZero (Nat.card A : K) := ⟨fun h0 => hu.ne_zero (Subtype.ext (by simpa using h0))⟩
+  set C : ℕ := Nat.card A ^ Nat.card A ^ Nat.card A * Nat.card A ^ (Nat.card A * Nat.card A)
+  have hCpos : 0 < C := Nat.mul_pos (pow_pos Nat.card_pos _) (pow_pos Nat.card_pos _)
+  -- `χ(A)^(ℓᵏ) ≥ 1 / C` for every `k`
+  have key (k : ℕ) : (1 : ℚ) / C ≤ tateEulerChar K A ^ (ℓ ^ k) := by
+    obtain ⟨W, hWcard, σ, hσ⟩ :=
+      exists_isOpen_normal_isCyclic_quotient K (pow_ne_zero k hℓ.ne_zero)
+    have hWc := (W : Subgroup G_K).isClosed_of_isOpen W.isOpen
+    rw [← tateEulerChar_coindQuot_eq_pow K W W.isOpen σ hσ hℓ hWcard A hA hℓA]
+    have : Finite (G_K ⧸ (W : Subgroup G_K)) :=
+      (W : Subgroup G_K).quotient_finite_of_isOpen W.isOpen
+    have : Finite (coindQuot (W : Subgroup G_K) A) :=
+      inferInstanceAs (Finite (G_K ⧸ (W : Subgroup G_K) → A))
+    have : NeZero (Nat.card (coindQuot (W : Subgroup G_K) A) : K) := ⟨by
+      rw [show Nat.card (coindQuot (W : Subgroup G_K) A) = Nat.card A ^ Nat.card (G_K ⧸
+        (W : Subgroup G_K)) from Nat.card_fun, Nat.cast_pow]
+      exact pow_ne_zero _ (NeZero.ne _)⟩
+    refine le_trans ?_ (one_div_le_tateEulerChar K _ (isDiscrete_coindQuot _ W.isOpen hA))
+    -- `#Ĥ¹(G_K, Coind A) = #Ĥ¹(G_{K'}, A) ≤ C`
+    have h1 := natCard_tateProfinite_coindQuot K W W.isOpen A hA 1
+    simp only [Nat.cast_one] at h1
+    rw [h1]
+    have : FiniteDimensional K (fixedField (W : Subgroup G_K)) :=
+      finiteDimensional_fixedField K W.toOpenSubgroup
+    let := valuativeRelOfFinite K (IntermediateType (fixedField (W : Subgroup G_K)))
+    let := ValuativeRel.topologicalSpace (IntermediateType (fixedField (W : Subgroup G_K)))
+    have := isNonarchimedeanLocalField_of_finite K
+      (IntermediateType (fixedField (W : Subgroup G_K)))
+    have := valuativeExtension_valuativeRelOfFinite K
+      (IntermediateType (fixedField (W : Subgroup G_K)))
+    have : Finite (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K) hWc).toMulEquiv.toMonoidHom
+        (Rep.res (W : Subgroup G_K).subtype A)) := ‹Finite A›
+    have hB : IsDiscrete (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K)
+        hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) :=
+      isDiscrete_res_continuousMulEquiv _ (isDiscrete_res A _ hA)
+    have hbound := natCard_tateProfinite_one_le_of_tame _ _ hB
+      (natCast_ne_zero_residueField_of_valuativeExtension K _ hA𝓀)
+    have hpos : 0 < Nat.card (tateProfinite (Rep.res (absGalContinuousMulEquiv
+        (W : Subgroup G_K) hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) 1) := by
+      have : NeZero (Nat.card (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K)
+          hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) :
+          IntermediateType (fixedField (W : Subgroup G_K))) := ⟨by
+        rw [← map_natCast (algebraMap K (IntermediateType (fixedField (W : Subgroup G_K))))]
+        exact (map_ne_zero _).2 (NeZero.ne (Nat.card A : K))⟩
+      have := finite_tateProfinite_of_finite _ _ hB 1
+      exact Nat.card_pos
+    exact one_div_le_one_div_of_le (Nat.cast_pos.2 hpos) (by exact_mod_cast hbound)
+  -- conclusion
+  by_contra hlt
+  rw [not_le] at hlt
+  have hχ := tateEulerChar_pos K A hA
+  obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (div_pos one_pos (Nat.cast_pos.2 hCpos)) hlt
+  have hle : tateEulerChar K A ^ (ℓ ^ k) ≤ tateEulerChar K A ^ k :=
+    pow_le_pow_of_le_one hχ.le hlt.le (Nat.lt_pow_self hℓ.one_lt).le
+  exact absurd (key k) (not_le.2 (hle.trans_lt hk))
+
 /-- **The local Euler–Poincaré characteristic, tame case**: for `A` a finite discrete
 `G_K`-module whose order is prime to the residue characteristic (nonzero in `𝓀[K]`),
 `χ(G_K, A) = 1`. -/
