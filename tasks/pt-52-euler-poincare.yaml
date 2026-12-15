@@ -225,3 +225,105 @@ notes: |
   sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node); anchoring OK;
   naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2 pre-existing
   ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-52 revision 1, resumed session (2026-12-15) ---
+  The session resumed on 6111eb2 (the revision above; gate PASS on d92916d) and adds one commit,
+  8427fab, which changes proofs only. No statement, signature, declaration, \lean{} or \uses
+  changed; census 19, baseline 19. It supersedes the revision's "SOFT change: 27 -> 15"
+  paragraph: pt-52 now adds no soft site, and no proof field of a pt-52 definition crosses one of
+  our definitions.
+  1. HEAD RE-VERIFIED at 6111eb2 on its build (the toolchain's `lean`, this worktree's
+     LEAN_PATH). The stock seam run re-pointed to lcft (blockours=400000) reproduces the
+     revision's rows: Shapiro 20, TameBounds 10, EulerPoincare 40, needs_ours empty on every
+     FAIL row but the resident Rep.toPowRangeSubrepZero_bijective. The repaired uses walk gives
+     default 8 pairs (1 real) and deep 13 (3 real), all seed. #lint: 0 errors (30/11/49 decls),
+     control fired.
+  2. FULL SEAM SWEEP, run ahead of the revision review (the full recipe of §V.3). It covers every
+     constant of the three modules, auxiliaries included, plain and @id-wrapped. The driver is
+     pt-51's: the stock template cut at `end SeamCheck`, with its moduleNorm control, and the
+     needed constants classified lcft / CFT_clean / local. At 6111eb2 it found proof fields of
+     pt-52 definitions that cross our definitions; the stock run (theorem rows only) cannot see
+     them:
+     - Rep.toKerPowRangeSubrepMap._proof_2/_4/_5/_7/_8/_10 on [Rep.powRangeSubrepMap] (the
+       kernel membership in toFun was `Subtype.ext (h₁ c)`);
+     - coindQuotConst, value row (wrapped), on [coindQuotRepr] (its `fun _ => rfl`);
+     - coindQuotFunctor._proof_1 and coindQuotTranslate._proof_2 on [coindQuotRepr] (their
+       `change`s);
+     - coindQuotInvariantsEquiv._proof_3/_4 (left_inv, right_inv) on [coindQuotOfInvariant];
+     - coindQuotContIndIso._proof_16 (the equivariance, `funext x; rfl`) on [coindQuotRepr] and
+       CFT_clean's [contIndRepr].
+     All are cured through existing API lemmas, in proof fields only (no data changed):
+     - Rep.powRangeSubrepMap_apply;
+     - coindQuot_ρ_apply, by `rw` (`simp only` does not fire on `coindQuotRepr H A g f x`, the
+       review's caution);
+     - coindQuotOfInvariant_mk;
+     - CFT_clean's contIndRepr_apply_apply.
+     Sweep on the final build:
+     - Shapiro: 98 names, 186 rows (133 OK, 53 FAIL);
+     - TameBounds: 14 names, 26 rows (13/13);
+     - EulerPoincare: 116 names, 222 rows (148/74).
+     The only rows with an lcft constant are resident by design:
+     - the API lemmas, wrapped, on their own definitions: coindQuot_ρ_apply,
+       coindQuotConst_hom_apply, coindQuotConst_injective, coindQuotTranslate_hom_apply,
+       coindQuotOfInvariant_mk, coindQuotInvariantsEquiv_apply, Rep.powRangeSubrepMap_apply and
+       Rep.toKerPowRangeSubrepMap_apply;
+     - the equation lemmas shapiroZeroIso.eq_1, tateEulerChar.eq_1 and moduleNorm.eq_1;
+     - Rep.toPowRangeSubrepZero_bijective, plain and wrapped;
+     - the control, which FAILs wrapped on moduleNorm.
+     No row needs a CFT_clean constant. The NOT-CAPTURED rows have no lcft, CFT_clean or local
+     constant, even unminimised. They are the private `_proof_1_N` side goals of
+     nonempty_iso_forgottenContCohomology_coindQuot, natCard_colimit_le_of_forall_natCard_le,
+     tateEulerChar_eq_pow_of_nilpotent and natCard_tateProfinite_eq_natCard_forgottenContCohomology.
+  3. SOFT `change` 15 -> 8: pt-52 adds none. The 8 are pre-pt-52: Cyclotomic.H2Cyclotomic 2,
+     Foundations.Layers 1, InvariantMap.Order 4, Unramified.Basic 1. Each of the 7 sites is
+     replaced by `rw` with a named lemma, or by `simp -implicitDefEqProofs only`, commented at the
+     site as InvariantMap/Order.lean does. All 10 lemmas of those calls carry the @[defeq] tag
+     (Lean.defeqAttr.hasTag, re-checked), so a plain `simp only` would be a change in disguise
+     (§II, lcft-u13). Minimised rows, before (6111eb2) -> after (8427fab):
+     - Shapiro coindQuotFunctor._proof_1: [coindQuotRepr, LinearMap.compLeft] -> OK;
+     - Shapiro coindQuotTranslate._proof_2: [coindQuotRepr, Quotient.map₂, Quotient.mk, Quot.map,
+       Quotient.map'] -> the same without coindQuotRepr (the quotient computation's);
+     - Shapiro coindQuotInvariantsEquiv: right_inv [Quotient.liftOn', Representation.invariants,
+       Quotient.mk, coindQuotOfInvariant] -> OK; left_inv -> [Representation.invariants];
+     - Shapiro coindQuotOfInvariant._proof_1: [Subgroup.subtype, Representation.invariants] ->
+       [Representation.invariants] (rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply,
+       Subgroup.coe_mk] at h);
+     - EulerPoincare Rep.powRangeSubrepMap_surjective: [LinearMap.range, Set.range,
+       Submodule.copy] before and after (rw ← Representation.IntertwiningMap.toLinearMap_apply);
+     - TameBounds natCard_tateProfinite_one_le_of_tame: [MonoidHom.mker, Quotient.liftOn',
+       Quotient.mk, MonoidHom.ker, Submonoid.comap, Set.singleton, Function.Injective] ->
+       [Quotient.liftOn', Quotient.mk, Function.Injective] (refine MonoidHom.mem_ker.trans ?_);
+     - TameBounds natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one: the same 11
+       Mathlib/core constants before and after (simp -implicitDefEqProofs only [φ,
+       MonoidHom.coe_mk, OneHom.coe_mk]).
+     The revision's own retirement in localEulerPoincare was a plain `simp only` of four @[defeq]
+     lemmas, so by the same lesson it was a change in disguise. It is now
+     `simp -implicitDefEqProofs only` with the comment. Its row is FAIL [LinearMap.range,
+     Set.range, Function.Surjective, Submodule.copy] (Mathlib only), before and after; the first
+     failing node is the range membership in hle. No soft site is left to annotate, and
+     dashboard/annotations.json is unchanged.
+  4. CHECKS on 8427fab:
+     - lake build green (10759 jobs); Lean lines <= 100;
+     - #lint: 0 errors in 30 / 11 / 49 declarations, control fired;
+     - #print axioms gives [propext, Classical.choice, Quot.sound] for tateEulerChar_eq_one and
+       for every declaration the commit edits: the six Shapiro definitions,
+       Rep.toKerPowRangeSubrepMap, Rep.powRangeSubrepMap_surjective and the two TameBounds
+       theorems. localEulerPoincare reaches sorryAx only through the wild node;
+     - the stock seam run, re-run on the committed build: Shapiro 20 rows (13 OK, 7 FAIL),
+       TameBounds 10 (5/5), EulerPoincare 40 (25/15), every FAIL row minimised, needs_ours empty
+       but the resident Rep.toPowRangeSubrepZero_bijective. Verdicts and needs lists match the
+       final-build rows of item 2's measurements row for row;
+     - the repaired uses walk, re-run on the final build: 198 nodes, 193 with \lean{}, 729
+       names, 1678 project constants (+2 since d92916d: coindQuotInvariantsEquiv._proof_13/_14),
+       acyclic, 0 undefined labels. Default walk 8 pairs (1 real), deep walk 13 (3 real), all
+       seed; it exits 1 on those seed pairs, as before.
+  NOT MERGED: the review reports no conflict and asks to keep the census at 19. Local
+  poitou-tate is now 518789d (pt-42, pt-41 and pt-43 landed after the review). `git merge-tree
+  --write-tree HEAD poitou-tate` conflicts in TechDebt.md, blueprint/src/content.tex,
+  dashboard/SUMMARY.md and scripts/.sorry-baseline, and in no Lean file. The merged census would
+  be 7 (Perfectness 6 + EulerPoincare 1).
+  GATE on 8427fab (clean committed tree): LOCAL-CFT GATE PASS. Build green (10759 jobs); census
+  19 <= 19; dashboard fresh, census agrees (19); aggregator OK; axiom sweep: 1678 project decls,
+  20 use sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node);
+  anchoring OK; naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2
+  pre-existing ramificationIdx' deprecations). The tree stayed clean.
