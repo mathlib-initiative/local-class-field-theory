@@ -127,3 +127,10 @@ notes: |
   nonempty_iso_forgottenContCohomology_coindQuot, natCard_tateProfinite_one_le_of_tame clean;
   blueprint_anchor OK; every \uses/\ref label defined; PDF blueprint (latexmk, temp copy) 51 pp,
   0 undefined references.
+  GATE on e938f7b (clean committed tree): LOCAL-CFT GATE PASS — build green; census 19 <= 19;
+  dashboard fresh, census agrees (19); aggregator OK; axiom sweep 1673 project decls, 20 use
+  sorryAx (the 19 sorried decls + localEulerPoincare through the wild node); anchoring OK; naming
+  OK; 21 own-module standard-linter notices (19 sorry warnings + the 2 pre-existing
+  ramificationIdx' deprecations). #lint (14 linters) on TateDuality.Shapiro, .TameBounds,
+  .EulerPoincare: 0 errors (22, 10, 54 declarations). All 68 \lean{} names of the five touched
+  nodes resolve (#check sweep).
