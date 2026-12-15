@@ -25145,6 +25145,43 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   is unchanged: the tame and wild bases (pt-52, pt-53, task texts to re-target first, §V.2) and
   the primary decomposition of the assembly (no owner).
 
+- *Stage 5: `thm:local-euler-poincare-tame` closed and `thm:local-euler-poincare` assembled (pt-52;
+  worker note).* Census 21 → 19, no strict debt (no `set_option`, `erw`, transparency flag or
+  linter exception); soft `change` 8 → 27 (19 new, in `TateDuality.Shapiro` 5,
+  `TateDuality.TameBounds` 7, `TateDuality.EulerPoincare` 7: definitional restatements before a
+  rewrite, mostly unfolding a `Rep.ofHom`/`coindQuot` action to its pointwise formula).
+  `tateEulerChar_eq_one` is axiom-clean (`[propext, Classical.choice, Quot.sound]`);
+  `localEulerPoincare` is sorry-free in its own body (the split `0 → mA → A → A/mA → 0`,
+  `#A = pᵉm`), but `#print axioms` still reaches `sorryAx` through the wild node
+  `localEulerPoincare_of_natCard_eq_pow` (pt-53), so its headline sweep cannot be clean before
+  pt-53.
+  - *Route of the tame case* (no local duality, no tame-group structure, no Brauer theory): for
+    `A` killed by a prime `ℓ ≠ p`, `χ(A) ≥ 1` because `χ(A)^(ℓᵏ) = χ(Coind_H^{G_K} A)` for `H` the
+    fixing group of the unramified extension of degree `ℓᵏ` (the nilpotent endomorphism
+    `T_σ - 1` of the coinduced module, kernel the constants), while
+    `χ(Coind) ≥ 1/#Ĥ¹(G_{K'}, A) ≥ 1/C(#A)` (Shapiro, transport, and a uniform bound from
+    `[F^× : F^{×m}] ≤ m²` for `m` prime to `p`); and `χ(A) ≤ 1` by Shapiro to a field `L ⊇ μ_ℓ`
+    splitting `A`, where `χ(G_L, μ_ℓ) ≤ 1` by the Kummer sequence (connecting map
+    `L^× → H¹(μ_ℓ)` with kernel `L^{×ℓ}`, the index formula, `h2CohMuIso`).
+  - *New infrastructure, reusable for Stage 4 and pt-53:* Shapiro's lemma for an open subgroup of
+    a profinite group, in continuous cohomology and every degree
+    (`ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot`, by dimension shifting
+    along CFT_clean's `contShiftUpShortComplex`; `coindQuot H (contInd A) ≅ contInd (coindQuot H A)`
+    is the swap of two arguments); the order-transport of continuous cohomology along
+    `G₁ ≃ₜ* G₂` (`natCard_forgottenContCohomology_res_continuousMulEquiv`); the uniform tame
+    `Ĥ¹` bound and the Kummer bound (`TateDuality.TameBounds`).
+  - *Pitfalls met:* (1) universes: CFT_clean's `contInd`/`contShiftUpShortComplex` live in
+    `Rep.{max u w}`; a single-universe wrapper makes the elaborator stall on `max u ?w =?= u`, so
+    `coindQuot` stays carrier-polymorphic and the Shapiro statements pin `.{u, u}` explicitly;
+    (2) composites like `coindQuotFunctor H ⋙ forgottenContCohomologyFunctor 0` sent `whnf` into
+    the homology functor: the degree-0 isomorphism is stated object-wise
+    (`shapiroZeroIso`) with its naturality lemma; (3) the `Module ℤ` diamond on submodules of
+    `Rep ℤ` carriers (instance synthesis finds `AddCommGroup.toIntModule` instead of
+    `Submodule.module`): every morphism between subrepresentations is built over a general
+    commutative ring (`Rep.kerSubrep`, `Rep.powRangeSubrep`, `Rep.rangeQuotient`, …) or with
+    `ConcreteCategory.ofHom (C := Rep ℤ G_K)` and an anonymous intertwining map, never with
+    `Rep.ofHom`/`LinearMap.restrict` at `ℤ`.
+
 ## V.5 Log
 
 ### 2026-12-11 — task pt-11-h2-cyclotomic (review of `d8da9e9`; verdict request_changes)

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-52-euler-poincare
 title: "Stage 5: assemble the local Euler–Poincaré formula χ(G_K,A)=‖#A‖_K⁻¹ (prime-to-p / tame)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-50-module-norm
@@ -53,3 +53,77 @@ description: |
 notes: |
   Filed at Stage-5 launch, 2026-12-14. Stage-5 headline (prime-to-p / tame). The wild p-part is pt-53.
   The profinite-χ ↔ finite-cyclic-Herbrand bridge is the crux (asset map §B structural caveat).
+
+  --- pt-52 worker session (2026-12-15) ---
+  DELIVERED: the tame case is PROVED and the main theorem is ASSEMBLED. Census 21 -> 19, baseline
+  19. No strict debt (no set_option, erw, transparency flag, linter exception, native_decide).
+  * LocalField.tateEulerChar_eq_one (thm:local-euler-poincare-tame): proved, signature UNCHANGED,
+    #print axioms = [propext, Classical.choice, Quot.sound]. This is the prime-to-p headline.
+  * LocalField.localEulerPoincare (thm:local-euler-poincare): its own sorry is gone, signature
+    UNCHANGED; proof = split 0 -> mA -> A -> A/mA -> 0 (#A = p^e m, p the residue char, p ∤ m),
+    mA of p-power order (wild node), A/mA of order prime to p (tame node), both sides
+    multiplicative.
+  * ACCEPTANCE ITEM 2 IS NOT MET, AND CANNOT BE WITHIN THIS TASK: `#print axioms
+    LocalField.localEulerPoincare` still shows sorryAx, solely through
+    LocalField.localEulerPoincare_of_natCard_eq_pow (thm:local-euler-poincare-wild, pt-53's node,
+    untouched). The scaffold's localEulerPoincare covers every A with #A nonzero in K, wild
+    char-0 modules included, so it cannot be axiom-clean before pt-53. The prime-to-p content of
+    the task is tateEulerChar_eq_one, which is axiom-clean. (The task text's
+    `tateEulerChar A = (moduleNorm A)⁻¹` is a typo: the scaffold, unchanged, states
+    `tateEulerChar K A = moduleNorm K A`, which is the correct direction, see its docstring.)
+
+  ROUTE OF THE TAME CASE (no local duality, no tame-group structure, no Brauer theory). Dévissage
+  (strong induction on #A, splitting off A/ℓA) reduces to A killed by a prime ℓ ≠ p, where
+  χ(A) = 1 = le_antisymm of two bounds (tateEulerChar_eq_one_of_prime):
+  (1) χ(A) ≥ 1 (one_le_tateEulerChar_of_prime). H = fixing group of the unramified extension K' of
+      degree ℓ^k (exists_isOpen_normal_isCyclic_quotient; G_K/H ≅ Gal(K'/K) cyclic, generator σ).
+      In X = Coind_H^{G_K} A (functions G_K/H -> A, ContinuousCohomology.coindQuot) the
+      endomorphism d = T_σ - 1 has kernel the constants ≅ A and d^(ℓ^k) = 0
+      (Module.End.sub_one_pow_prime_pow_apply: (x-1)^(ℓ^k) ≡ x^(ℓ^k) - 1 mod ℓ), #X = #A^(ℓ^k), so
+      χ(X) = χ(A)^(ℓ^k) (tateEulerChar_eq_pow_of_nilpotent: filtration by the images of d^j;
+      counting shows ker d ⊆ im d^(m-1)). And χ(X) ≥ 1/#Ĥ¹(G_K, X) = 1/#Ĥ¹(G_{K'}, A) (Shapiro +
+      transport, natCard_tateProfinite_coindQuot) ≥ 1/C with C = #A^(#A^#A)·#A^(#A²)
+      (natCard_tateProfinite_one_le_of_tame). χ(A) > 0, so χ(A)^(ℓ^k) ≥ 1/C ∀k forces χ(A) ≥ 1.
+  (2) χ(A) ≤ 1 (tateEulerChar_le_one_of_prime). U ≤ G_K open, acting trivially on A, fixing μ_ℓ;
+      L its fixed field. 0 -> A -> Coind_U A -> Q -> 0 (constants): χ(Q) ≥ 1 by (1), and
+      χ(Coind_U A) = χ(G_L, A) (tateEulerChar_coindQuot) ≤ 1 (tateEulerChar_le_one_of_trivial:
+      induction, a nonzero trivial exponent-ℓ module maps onto μ_ℓ by a character, and
+      χ(G_L, μ_ℓ) ≤ 1 by natCard_tateProfinite_rootsOfUnityRep_mul_le: #Ĥ⁰ ≤ #μ_ℓ(L), #Ĥ² = ℓ
+      (h2CohMuIso), ℓ·#μ_ℓ(L) ≤ [L^×:L^×ℓ] (index_range_powMonoidHom) ≤ #Ĥ¹ (Kummer: the
+      connecting map L^× = H⁰(C_L) -> H¹(μ_ℓ) of the continuous LES has kernel L^×ℓ)).
+  The task's suggested route (reduce to ℤ/ℓ by multiplicativity; finite-cyclic Herbrand) does not
+  work as stated: simple F_ℓ[G_K]-modules need not be trivial, and multiplicativity alone does not
+  reduce χ to trivial modules (restriction to Sylow subgroups only sees the ℓ-singular part of the
+  Brauer character). The two-bound argument above replaces it.
+
+  NEW MODULES (wired into LocalClassFieldTheory.lean) AND NODES.
+  * TateDuality/Shapiro.lean, node thm:shapiro-open (\leanok): ContinuousCohomology.coindQuot (the
+    coinduced module on G/H -> A), exactness, discreteness, Frobenius reciprocity in degree 0,
+    coindQuot H (contInd A) ≅ contInd (coindQuot H A) (swap of arguments; hence acyclic), and
+    Shapiro's lemma nonempty_iso_forgottenContCohomology_coindQuot (every degree, any open H of a
+    profinite G, by dimension shifting along CFT_clean's contShiftUpShortComplex). Reusable for
+    Stage 4 and pt-53.
+  * TateDuality/TameBounds.lean, nodes thm:tate-profinite-transport-card and thm:tame-h1-bound
+    (\leanok): order transport of continuous cohomology along G₁ ≃ₜ* G₂, residue characteristic
+    preserved in finite extensions, [F^×:F^×m] ≤ m² (m prime to p), the uniform Ĥ¹ bound, the
+    Kummer bound for μ_ℓ, a filtered-colimit cardinality bound.
+  * EulerPoincare.lean: 37 new helper declarations, all listed in thm:local-euler-poincare-tame's
+    \lean{}; the node now carries \leanok (statement and proof); thm:local-euler-poincare does NOT
+    (its axioms reach sorryAx via the wild node); proof texts rewritten; chapter intro updated.
+  * TechDebt.md §V.4: pt-52 worker note (route, infrastructure, three pitfalls: carrier universes
+    of CFT_clean's contInd, whnf on functor composites with the homology functor, and the Module ℤ
+    diamond on submodules of Rep ℤ carriers — morphisms between subrepresentations are built over a
+    general ring or with ConcreteCategory.ofHom, never Rep.ofHom/LinearMap.restrict at ℤ).
+
+  FRONTIER LEFT IN THIS FILE: LocalField.localEulerPoincare_of_natCard_eq_pow (pt-53). Note for
+  pt-53: the lower-bound trick does not transfer as is — the uniform Ĥ¹ bound fails in the wild
+  case (q^{v(p)} grows along towers); the χ(μ_p) computation does (natCard_tateProfinite_
+  rootsOfUnityRep_mul_le's ingredients, with the index formula's q^{v_K(p)} = ‖p‖_K^{-1}).
+  SOFT DEBT: `change` 8 -> 27 (definitional restatements before rewrites, mostly unfolding Rep.ofHom
+  / coindQuot actions pointwise); not strict debt.
+
+  CHECKS. lake build green (only the 18 Perfectness sorries + 1 EulerPoincare sorry warn; no
+  linter warning in the three touched modules); #print axioms: tateEulerChar_eq_one,
+  nonempty_iso_forgottenContCohomology_coindQuot, natCard_tateProfinite_one_le_of_tame clean;
+  blueprint_anchor OK; every \uses/\ref label defined; PDF blueprint (latexmk, temp copy) 51 pp,
+  0 undefined references.
