@@ -5,6 +5,7 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
+public import LocalClassFieldTheory.TateDuality.DualityPairing
 public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.TateDuality.TateSequence
 public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
@@ -577,6 +578,67 @@ variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-! ### The ladder: naturality of Tate–Nakayama duality -/
 
+/-- **Local Tate–Nakayama duality is the adjoint of the duality pairing, in degrees `i ≤ 0`**: for
+a finitely generated `ℤ`-free discrete `G_K`-module `A`, `LocalField.tateNakayamaDuality` sends
+`x ∈ Ĥⁱ(G_K, Hom(A, C_K))` to the character `y ↦ ⟨x, y⟩` of `Ĥ²⁻ⁱ(G_K, A)`, read in `Circle`
+through `ℚ/ℤ ↪ Circle` (`ContinuousCohomology.qCircleHom`), where `⟨x, y⟩ = inv_K(x ∪ y)` is
+CFT_clean's duality pairing `TateCohomology.dualityPairing` at the local formation module
+(`ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_nonpos`). -/
+-- blueprint: thm:duality-naturality
+theorem toMul_tateNakayamaDuality_apply_of_nonpos (A : Rep ℤ G_K) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : ContinuousCohomology.IsDiscrete A) {i : ℤ} (hi : i ≤ 0)
+    (x : ContinuousCohomology.tateProfinite ((Rep.ihom A).obj (unitsRep K)) i)
+    (y : ContinuousCohomology.tateProfinite A (2 - i)) :
+    letI := ClassFieldTheory.aSideTopology A (2 - i)
+    (tateNakayamaDuality K A hA i x).toMul (Multiplicative.ofAdd y) =
+      ContinuousCohomology.qCircleHom (Multiplicative.ofAdd
+        (TateCohomology.dualityPairing A (unitsRep K) (formationModule K) (isDiscrete_unitsRep K) i
+          hi x y)) := by
+  rw [tateNakayamaDuality]
+  exact ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_nonpos A (unitsRep K) hA
+    (formationModule K) (isDiscrete_unitsRep K) hi x y
+
+/-- **Local Tate–Nakayama duality is the adjoint of the duality pairing, in degree `1`**: for a
+finitely generated `ℤ`-free discrete `G_K`-module `A` and `i = 1`, `LocalField.tateNakayamaDuality`
+sends `x ∈ Ĥⁱ(G_K, Hom(A, C_K))` to the character `y ↦ ⟨x, y⟩` of `Ĥ²⁻ⁱ(G_K, A)`, read in
+`Circle`, where `⟨x, y⟩ = inv_K(x ∪ y)` is CFT_clean's duality pairing
+`TateCohomology.dualityPairing₁` at the local formation module, with `x` and `y` read in degree `1`
+through `eqToHom` (`ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_eq_one`). -/
+-- blueprint: thm:duality-naturality
+theorem toMul_tateNakayamaDuality_apply_of_eq_one (A : Rep ℤ G_K) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : ContinuousCohomology.IsDiscrete A) {i : ℤ} (hi : i = 1)
+    (x : ContinuousCohomology.tateProfinite ((Rep.ihom A).obj (unitsRep K)) i)
+    (y : ContinuousCohomology.tateProfinite A (2 - i)) :
+    letI := ClassFieldTheory.aSideTopology A (2 - i)
+    (tateNakayamaDuality K A hA i x).toMul (Multiplicative.ofAdd y) =
+      ContinuousCohomology.qCircleHom (Multiplicative.ofAdd
+        (TateCohomology.dualityPairing₁ A (unitsRep K) (formationModule K) (isDiscrete_unitsRep K)
+          ((eqToHom (congrArg (ContinuousCohomology.tateProfinite (cartierDual K A)) hi)).hom x)
+          ((eqToHom (congrArg (ContinuousCohomology.tateProfinite A)
+            (show 2 - i = 1 by omega))).hom y))) := by
+  rw [tateNakayamaDuality]
+  exact ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_eq_one A (unitsRep K) hA
+    (formationModule K) (isDiscrete_unitsRep K) hi x y
+
+/-- **Local Tate–Nakayama duality is the adjoint of the duality pairing, in degrees `i ≥ 2`**: for
+a finitely generated `ℤ`-free discrete `G_K`-module `A`, `LocalField.tateNakayamaDuality` sends
+`x ∈ Ĥⁱ(G_K, Hom(A, C_K))` to the character `y ↦ ⟨x, y⟩` of `Ĥ²⁻ⁱ(G_K, A)`, read in `Circle`,
+where `⟨x, y⟩ = inv_K(x ∪ y)` is CFT_clean's duality pairing `TateCohomology.dualityPairing₂` at
+the local formation module (`ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_two_le`). -/
+-- blueprint: thm:duality-naturality
+theorem toMul_tateNakayamaDuality_apply_of_two_le (A : Rep ℤ G_K) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : ContinuousCohomology.IsDiscrete A) {i : ℤ} (hi : 2 ≤ i)
+    (x : ContinuousCohomology.tateProfinite ((Rep.ihom A).obj (unitsRep K)) i)
+    (y : ContinuousCohomology.tateProfinite A (2 - i)) :
+    letI := ClassFieldTheory.aSideTopology A (2 - i)
+    (tateNakayamaDuality K A hA i x).toMul (Multiplicative.ofAdd y) =
+      ContinuousCohomology.qCircleHom (Multiplicative.ofAdd
+        (TateCohomology.dualityPairing₂ A (unitsRep K) (formationModule K) (isDiscrete_unitsRep K) i
+          hi x y)) := by
+  rw [tateNakayamaDuality]
+  exact ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_two_le A (unitsRep K) hA
+    (formationModule K) (isDiscrete_unitsRep K) hi x y
+
 /-- **Local Tate–Nakayama duality is natural in the module.** For a map `f : L → M` of finitely
 generated `ℤ`-free discrete `G_K`-modules, `x ∈ Ĥⁱ(G_K, Hom(M, C_K))` and `y ∈ Ĥ²⁻ⁱ(G_K, L)`, the
 character `LocalField.tateNakayamaDuality` of `x` at `f_* y` is the character of `f^* x` at `y`,
@@ -595,8 +657,21 @@ theorem tateNakayamaDuality_naturality {L M : Rep ℤ G_K} [Module.Finite ℤ L]
       (tateNakayamaDuality K L hL i
           ((ContinuousCohomology.tateProfiniteMap _ _
             (TateCohomology.ihomPrecomp f (unitsRep K)) i).hom x)).toMul
-        (Multiplicative.ofAdd y) :=
-  sorry
+        (Multiplicative.ofAdd y) := by
+  rcases le_or_gt i 0 with h0 | h0
+  · rw [toMul_tateNakayamaDuality_apply_of_nonpos K M hM h0,
+      toMul_tateNakayamaDuality_apply_of_nonpos K L hL h0,
+      TateCohomology.dualityPairing_tateProfiniteMap]
+  rcases eq_or_lt_of_le (show 1 ≤ i by omega) with h1 | h1
+  · rw [toMul_tateNakayamaDuality_apply_of_eq_one K M hM h1.symm,
+      toMul_tateNakayamaDuality_apply_of_eq_one K L hL h1.symm,
+      ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := by omega),
+      TateCohomology.dualityPairing₁_tateProfiniteMap,
+      ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := h1.symm)]
+  · have h2 : 2 ≤ i := h1
+    rw [toMul_tateNakayamaDuality_apply_of_two_le K M hM h2,
+      toMul_tateNakayamaDuality_apply_of_two_le K L hL h2,
+      TateCohomology.dualityPairing₂_tateProfiniteMap]
 
 /-- **The local Tate pairing and Tate–Nakayama duality are compatible.** For a map `g : L → A`
 from a finitely generated `ℤ`-free discrete `G_K`-module to a finite one, there is a sign
@@ -617,8 +692,21 @@ theorem localTatePairing_naturality {L A : Rep ℤ G_K} [Module.Finite ℤ L] [M
         (tateNakayamaDuality K L hL i
             ((ContinuousCohomology.tateProfiniteMap _ _
               (TateCohomology.ihomPrecomp g (unitsRep K)) i).hom x)).toMul
-          (Multiplicative.ofAdd y) :=
-  sorry
+          (Multiplicative.ofAdd y) := by
+  refine ⟨1, fun x y => ?_⟩
+  rw [Units.val_one, one_smul]
+  rcases le_or_gt i 0 with h0 | h0
+  · rw [localTatePairing_of_nonpos K A h0, toMul_tateNakayamaDuality_apply_of_nonpos K L hL h0,
+      TateCohomology.dualityPairing_tateProfiniteMap]
+  rcases eq_or_lt_of_le (show 1 ≤ i by omega) with h1 | h1
+  · rw [localTatePairing_of_eq_one K A h1.symm,
+      toMul_tateNakayamaDuality_apply_of_eq_one K L hL h1.symm,
+      ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := by omega),
+      TateCohomology.dualityPairing₁_tateProfiniteMap,
+      ← ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom (h := h1.symm)]
+  · have h2 : 2 ≤ i := h1
+    rw [localTatePairing_of_two_le K A h2, toMul_tateNakayamaDuality_apply_of_two_le K L hL h2,
+      TateCohomology.dualityPairing₂_tateProfiniteMap]
 
 /-- **The local Tate pairing and Tate–Nakayama duality are compatible with the connecting maps**,
 in degrees `i ≥ 2`. Let `0 → X₁ → X₂ → X₃ → 0` be a short exact sequence of `G_K`-modules fixed
@@ -665,8 +753,29 @@ theorem localTatePairing_connecting (S : ShortComplex (Rep ℤ G_K)) (hS : S.Sho
           (Multiplicative.ofAdd
             ((eqToHom (congrArg (ContinuousCohomology.tateProfinite S.X₁)
                 (show 2 - i + 1 = 2 - (i - 1) by ring))).hom
-              ((ContinuousCohomology.tateProfiniteδ S hS U₀ h₁ h₂ h₃ (2 - i)).hom y))) :=
-  sorry
+              ((ContinuousCohomology.tateProfiniteδ S hS U₀ h₁ h₂ h₃ (2 - i)).hom y))) := by
+  refine ⟨(-1) ^ i.natAbs, fun x y => ?_⟩
+  have hε : (((-1 : ℤˣ) ^ i.natAbs : ℤˣ) : ℤ) * (-1 : ℤ) ^ i.natAbs = 1 := by
+    rw [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, ← mul_pow, neg_one_mul, neg_neg,
+      one_pow]
+  rw [localTatePairing_of_two_le K S.X₃ hi]
+  rcases eq_or_lt_of_le hi with h2 | h3
+  · -- `i = 2`: the right-hand side is the degree-`1` duality pairing of `X₁`
+    obtain ⟨cup, hcup⟩ := ContinuousCohomology.exists_isProfiniteEvalCupPairingBothPos
+      (TateCohomology.homRep S.X₁ (unitsRep K)) S.X₁ (unitsRep K)
+      (groupCohomology.evalPairing S.X₁ (unitsRep K)) (i - 1) (2 - (i - 1)) (by omega) (by omega)
+    rw [TateCohomology.dualityPairing₂_tateProfiniteδPosDisc S hS (unitsRep K) (formationModule K)
+        (isDiscrete_unitsRep K) U₀ h₁ h₂ h₃ hS' _ _ _ i hi cup hcup x y,
+      toMul_tateNakayamaDuality_apply_of_eq_one K S.X₁ _ (show i - 1 = 1 by omega),
+      TateCohomology.dualityPairing₁_eqToHom_hom_eq_invG _ _ _ _ (by omega) (by omega) cup hcup,
+      smul_smul, hε, one_smul]
+  · -- `i ≥ 3`: the right-hand side is the duality pairing of `X₁` in degree `i - 1 ≥ 2`
+    rw [TateCohomology.dualityPairing₂_tateProfiniteδPosDisc S hS (unitsRep K) (formationModule K)
+        (isDiscrete_unitsRep K) U₀ h₁ h₂ h₃ hS' _ _ _ i hi _
+        (TateCohomology.isProfiniteEvalCupPairing_profiniteCupSwapped _ _ _ _ (i - 1)
+          (2 - (i - 1)) (by omega) (by omega) (by omega)) x y,
+      toMul_tateNakayamaDuality_apply_of_two_le K S.X₁ _ (show 2 ≤ i - 1 by omega),
+      TateCohomology.dualityPairing₂_apply, smul_smul, hε, one_smul]
 
 /-! ### Perfectness of the local Tate pairing -/
 
