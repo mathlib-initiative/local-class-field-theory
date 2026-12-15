@@ -745,10 +745,9 @@ theorem _root_.ContinuousCohomology.coindQuotTranslate_sub_id_pow_apply {k G : T
     [CommRing k] [Group G] (H : Subgroup G) [H.Normal] (A : Rep k G) (σ : G ⧸ H) {ℓ n : ℕ}
     (hℓ : ℓ.Prime) (hσn : σ ^ (ℓ ^ n) = 1) (hℓA : ∀ a : A, ℓ • a = 0) (f : coindQuot H A) :
     ((coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap ^ (ℓ ^ n)) f = 0 := by
-  have hT1 : (coindQuotTranslate H A σ - 𝟙 _).hom.toLinearMap =
-      (coindQuotTranslate H A σ).hom.toLinearMap - 1 := rfl
-  rw [hT1, Module.End.sub_one_pow_prime_pow_apply hℓ (fun f => funext fun x => hℓA (f x)),
-    sub_eq_zero]
+  rw [Rep.sub_hom, Representation.IntertwiningMap.sub_toLinearMap, Rep.hom_id,
+    Representation.IntertwiningMap.toLinearMap_id, ← Module.End.one_eq_id,
+    Module.End.sub_one_pow_prime_pow_apply hℓ (fun f => funext fun x => hℓA (f x)), sub_eq_zero]
   exact funext fun x => by rw [coindQuotTranslate_pow_apply, hσn, mul_one]
 
 open ContinuousCohomology in
