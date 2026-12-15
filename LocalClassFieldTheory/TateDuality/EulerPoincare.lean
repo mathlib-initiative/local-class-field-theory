@@ -433,8 +433,6 @@ theorem tateEulerChar_mul (S : ShortComplex (Rep ℤ G_K)) (hS : S.ShortExact) [
     rw [← e₆, ← c₃₁]
     exact Nat.card_pos.ne'
   have h₃ : (r₃ : ℚ) ≠ 0 := by exact_mod_cast (Nat.mul_ne_zero_iff.1 p₁).1
-  have h₄ : (r₄ : ℚ) ≠ 0 := by exact_mod_cast (Nat.mul_ne_zero_iff.1 p₁).2
-  have h₅ : (r₅ : ℚ) ≠ 0 := by exact_mod_cast (Nat.mul_ne_zero_iff.1 p₃).1
   have h₆ : (r₆ : ℚ) ≠ 0 := by exact_mod_cast (Nat.mul_ne_zero_iff.1 p₃).2
   rw [tateEulerChar, tateEulerChar, tateEulerChar, c₁₀, c₁₁, c₁₂, c₂₀, c₂₁, c₂₂, c₃₀, c₃₁, c₃₂,
     e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈, e₉]
@@ -606,9 +604,8 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
     (hker : ∀ y, d.hom y = 0 ↔ y ∈ Set.range ι.hom) {m : ℕ}
     (hm : ∀ y, (d.hom.toLinearMap ^ m) y = 0) (hcard : Nat.card Y = Nat.card C ^ m) :
     tateEulerChar K Y = tateEulerChar K C ^ m := by
-  set D : Module.End ℤ Y := d.hom.toLinearMap with hD
+  set D : Module.End ℤ Y := d.hom.toLinearMap
   have : Finite C := Finite.of_injective _ hι
-  have hDy (y : Y) : D y = d.hom y := rfl
   -- `ker D ≅ C`
   have hC : Nat.card {y : Y // D y = 0} = Nat.card C := by
     refine (Nat.card_congr (Equiv.ofBijective
@@ -702,8 +699,6 @@ theorem tateEulerChar_eq_pow_of_nilpotent {Y C : Rep ℤ G_K} [Finite Y] (hY : I
       rw [Nat.sub_zero, tateEulerChar_of_subsingleton, pow_zero]
     | succ i ih =>
       intro hi
-      have := hRfin (m - (i + 1))
-      have := hRne (m - (i + 1))
       have h := tateEulerChar_eq_mul_of_surjective K (hRd (m - (i + 1)))
         (Rep.powRangeSubrepMap d (m - (i + 1))) (Rep.powRangeSubrepMap_surjective d _)
       have h' : tateEulerChar K (Rep.powRangeSubrep d (m - (i + 1) + 1)) =
@@ -770,7 +765,6 @@ theorem tateEulerChar_coindQuot_eq_pow (H : Subgroup G_K) [H.Normal] (hH : IsOpe
     (hℓA : ∀ a : A, ℓ • a = 0) [NeZero (Nat.card A : K)] :
     tateEulerChar K (coindQuot H A) = tateEulerChar K A ^ (ℓ ^ k) := by
   have : Finite (G_K ⧸ H) := H.quotient_finite_of_isOpen hH
-  have : Finite (coindQuot H A) := inferInstanceAs (Finite (G_K ⧸ H → A))
   have hcard : Nat.card (coindQuot H A) = Nat.card A ^ ℓ ^ k := by
     rw [← hn]
     exact Nat.card_fun
@@ -809,8 +803,6 @@ theorem exists_isOpen_normal_isCyclic_quotient {n : ℕ} (hn : n ≠ 0) :
         (QuotientGroup.quotientKerEquivOfSurjective _ (AlgEquiv.restrictNormalHom_surjective _))
     have : IsCyclic (G_K ⧸ (W : Subgroup G_K)) :=
       isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
-    have : Finite (G_K ⧸ (W : Subgroup G_K)) :=
-      (W : Subgroup G_K).quotient_finite_of_isOpen W.isOpen
     obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := G_K ⧸ (W : Subgroup G_K))
     exact ⟨σ, fun x => Submonoid.mem_powers_iff _ _ |>.1
       ((isOfFinOrder_of_finite σ).mem_powers_iff_mem_zpowers.2 (hσ x))⟩
@@ -839,11 +831,9 @@ theorem natCard_tateProfinite_coindQuot (H : Subgroup G_K) (hH : IsOpen (H : Set
   let := ValuativeRel.topologicalSpace (IntermediateType (fixedField H))
   have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField H))
   set φ := absGalContinuousMulEquiv H hHc
-  have : Finite (coindQuot H A) := inferInstanceAs (Finite (G_K ⧸ H → A))
   have hdX : IsDiscrete (coindQuot H A) := isDiscrete_coindQuot H hH hA
   have hdR : IsDiscrete (Rep.res H.subtype A) := isDiscrete_res A H hA
   have hdB := isDiscrete_res_continuousMulEquiv φ hdR
-  have : Finite (Rep.res φ.toMulEquiv.toMonoidHom (Rep.res H.subtype A)) := ‹Finite A›
   obtain ⟨e⟩ := nonempty_iso_forgottenContCohomology_coindQuot H hH i A hA
   rw [natCard_tateProfinite_eq_natCard_forgottenContCohomology K _ hdX i,
     Nat.card_congr e.toLinearEquiv.toEquiv,
@@ -914,10 +904,6 @@ theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
       exists_isOpen_normal_isCyclic_quotient K (pow_ne_zero k hℓ.ne_zero)
     have hWc := (W : Subgroup G_K).isClosed_of_isOpen W.isOpen
     rw [← tateEulerChar_coindQuot_eq_pow K W W.isOpen σ hσ hℓ hWcard A hA hℓA]
-    have : Finite (G_K ⧸ (W : Subgroup G_K)) :=
-      (W : Subgroup G_K).quotient_finite_of_isOpen W.isOpen
-    have : Finite (coindQuot (W : Subgroup G_K) A) :=
-      inferInstanceAs (Finite (G_K ⧸ (W : Subgroup G_K) → A))
     have : NeZero (Nat.card (coindQuot (W : Subgroup G_K) A) : K) := ⟨by
       rw [show Nat.card (coindQuot (W : Subgroup G_K) A) = Nat.card A ^ Nat.card (G_K ⧸
         (W : Subgroup G_K)) from Nat.card_fun, Nat.cast_pow]
@@ -935,8 +921,6 @@ theorem one_le_tateEulerChar_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
       (IntermediateType (fixedField (W : Subgroup G_K)))
     have := valuativeExtension_valuativeRelOfFinite K
       (IntermediateType (fixedField (W : Subgroup G_K)))
-    have : Finite (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K) hWc).toMulEquiv.toMonoidHom
-        (Rep.res (W : Subgroup G_K).subtype A)) := ‹Finite A›
     have hB : IsDiscrete (Rep.res (absGalContinuousMulEquiv (W : Subgroup G_K)
         hWc).toMulEquiv.toMonoidHom (Rep.res (W : Subgroup G_K).subtype A)) :=
       isDiscrete_res_continuousMulEquiv _ (isDiscrete_res A _ hA)
@@ -1007,7 +991,6 @@ theorem tateEulerChar_le_one_of_trivial {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ
       tateEulerChar K B ≤ 1 := by
   have hℓK : (ℓ : K) ≠ 0 := natCast_ne_zero_of_natCast_residueField_ne_zero K h
   have : NeZero (ℓ : K) := ⟨hℓK⟩
-  have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : Finite (rootsOfUnityRep K ℓ) := finite_rootsOfUnityRep K ℓ
   have hcardμ := natCard_rootsOfUnityRep K ℓ
@@ -1016,7 +999,6 @@ theorem tateEulerChar_le_one_of_trivial {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ
   have : NeZero (Nat.card (rootsOfUnityRep K ℓ) : K) := by rw [hcardμ]; infer_instance
   -- `χ(μ_ℓ) ≤ 1`
   have hμle : tateEulerChar K (rootsOfUnityRep K ℓ) ≤ 1 := by
-    have := finite_tateProfinite_of_finite K _ (isDiscrete_rootsOfUnityRep K ℓ) 1
     rw [tateEulerChar]
     refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
     exact_mod_cast natCard_tateProfinite_rootsOfUnityRep_mul_le K hℓ h
@@ -1050,16 +1032,11 @@ theorem tateEulerChar_le_one_of_trivial {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (ℓ
         Rep.natCard_X₂_eq_mul_of_shortExact (Rep.kerSubrep_shortExact f hf)
       rw [hcardμ] at h₀
       exact h₀
-    have : Finite (Rep.kerSubrep f) := inferInstanceAs (Finite (LinearMap.ker f.hom.toLinearMap))
     have hK := ih (Nat.card (Rep.kerSubrep f)) (by
         rw [← hN, hcardK]
         exact lt_mul_of_one_lt_right Nat.card_pos hℓ.one_lt) (Rep.kerSubrep f)
       (fun g x => Subtype.ext (htriv g x.val))
       (fun x => Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact hℓB x.val)) rfl
-    have : NeZero (Nat.card (Rep.kerSubrep f) : K) :=
-      ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero hℓK fun x =>
-        Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact hℓB x.val)⟩
-    have hKpos := tateEulerChar_pos K _ (isDiscrete_subrepresentation _ (Rep.ker_le_comap f) hdB)
     rw [hdec]
     calc tateEulerChar K (Rep.kerSubrep f) * tateEulerChar K (rootsOfUnityRep K ℓ)
         ≤ 1 * 1 := mul_le_mul hK hμle (tateEulerChar_pos K _
@@ -1093,7 +1070,6 @@ theorem tateEulerChar_le_one_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
   have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
   -- `0 → A → Coind_U A → Q → 0`
   have hS := Rep.mkQ_range_shortExact (coindQuotConst U A) (coindQuotConst_injective U A)
-  have : Finite (coindQuot U A) := inferInstanceAs (Finite (G_K ⧸ U → A))
   have hdX : IsDiscrete (coindQuot U A) := isDiscrete_coindQuot U hU hA
   have : NeZero (Nat.card (coindQuot U A) : K) := ⟨by
     rw [show Nat.card (coindQuot U A) = Nat.card A ^ Nat.card (G_K ⧸ U) from Nat.card_fun,
@@ -1116,8 +1092,6 @@ theorem tateEulerChar_le_one_of_prime (A : Rep ℤ G_K) [Finite A] (hA : IsDiscr
     let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
     have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
     have := valuativeExtension_valuativeRelOfFinite K (IntermediateType (fixedField U))
-    have : Finite (Rep.res (absGalContinuousMulEquiv U hUc).toMulEquiv.toMonoidHom
-        (Rep.res U.subtype A)) := ‹Finite A›
     refine tateEulerChar_le_one_of_trivial _ hℓ
       (natCast_ne_zero_residueField_of_valuativeExtension K _ h) (fun τ ζ hζ => ?_) _
       (fun g b => hU₁ b ⟨_, ((absGalContinuousMulEquiv U hUc) g).property.1⟩) hℓA
@@ -1181,7 +1155,6 @@ theorem tateEulerChar_eq_one (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomo
       rintro g _ ⟨a, rfl⟩
       exact ⟨A.ρ g a, by simp⟩
     have hS := TateCohomology.subrep_quotient_shortExact A W hle
-    have : Finite (Rep.subrepresentation A W hle) := inferInstanceAs (Finite W)
     have : Finite (Rep.quotient A W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
     rw [tateEulerChar_mul K _ hS hA]
     -- `A/ℓA` is killed by `ℓ`
@@ -1242,7 +1215,6 @@ theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomolo
     rintro g _ ⟨a, rfl⟩
     exact ⟨A.ρ g a, by simp⟩
   have hS := TateCohomology.subrep_quotient_shortExact A W hle
-  have : Finite (Rep.subrepresentation A W hle) := inferInstanceAs (Finite W)
   have : Finite (Rep.quotient A W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
   have hW : ∀ w : Rep.subrepresentation A W hle,
       ordProj[ringChar 𝓀[K]] (Nat.card A) • w = 0 := by

@@ -394,15 +394,9 @@ noncomputable def coindQuotContIndIso (A : Rep k G) :
     coindQuot H (contInd A) ≅ contInd (coindQuot H A) := by
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
-  haveI : IsTopologicalAddGroup A :=
-    { continuous_add := continuous_of_discreteTopology
-      continuous_neg := continuous_of_discreteTopology }
   haveI : ContinuousConstSMul k A := ⟨fun _ => continuous_of_discreteTopology⟩
   letI : TopologicalSpace (coindQuot H A) := ⊥
   haveI : DiscreteTopology (coindQuot H A) := ⟨rfl⟩
-  haveI : IsTopologicalAddGroup (coindQuot H A) :=
-    { continuous_add := continuous_of_discreteTopology
-      continuous_neg := continuous_of_discreteTopology }
   haveI : ContinuousConstSMul k (coindQuot H A) := ⟨fun _ => continuous_of_discreteTopology⟩
   let cA : contInd A → C(G, A) := fun f => f
   let cQ : contInd (coindQuot H A) → C(G, coindQuot H A) := fun f => f

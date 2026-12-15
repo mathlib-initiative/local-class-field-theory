@@ -265,8 +265,6 @@ theorem natCard_tateProfinite_one_le_of_tame (A : Rep ℤ G_K) [Finite A]
     (fun V hV => (natCard_groupCohomology_one_quotientToInvariants_le K A hU₀
       (leOfHom hV.unop)).trans (Nat.mul_le_mul (Nat.pow_le_pow_right Nat.card_pos hidx)
         (Nat.pow_le_pow_right Nat.card_pos hpow)))
-  have : Finite (A.quotientToInvariants (V.unop : Subgroup G_K)) :=
-    Finite.of_injective _ Subtype.val_injective
   exact TateCohomology.finite_groupCohomology _ 1
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
@@ -311,7 +309,7 @@ theorem natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one {ℓ : 
   -- the long exact sequence of continuous cohomology of the Kummer sequence
   have hS := kummerSequence_shortExact K ℓ
   have hE := mapShortComplex₃_exact hS (isDiscrete_unitsRep K) (i := 0) (j := 1) rfl
-  set E := mapShortComplex₃ hS (isDiscrete_unitsRep K) (i := 0) (j := 1) rfl with hEdef
+  set E := mapShortComplex₃ hS (isDiscrete_unitsRep K) (i := 0) (j := 1) rfl
   -- `H⁰(C_K) ≃+ Kˣ`
   let α := forgottenContCohomologyZeroIso.app (unitsRep K)
   let e : (forgottenContCohomologyFunctor 0).obj (unitsRep K) ≃+ Additive Kˣ :=
