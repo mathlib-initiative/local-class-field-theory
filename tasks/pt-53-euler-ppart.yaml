@@ -136,3 +136,61 @@ notes: |
     census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK; axiom sweep 1908 project decls,
     6 use sorryAx; anchoring OK; naming OK; 3 own-module notices: the coprime-case sorry and the 2
     pre-existing ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-53 revision 1 (review of 21e38c8: request_changes, two quality items; 2026-12-16) ---
+  The review passes every check except quality and sends back two items. Both are done, and so are
+  the three optional nits. No statement changed. localEulerPoincare_of_coprime is untouched (the
+  census stays 1, baseline 1). TechDebt.md is the reviewer's ledger 015da1d, unedited. One
+  Lean/blueprint commit on 015da1d: 9467096.
+  1. DELETED Rep.invariants_comp_subtype_le_comap (EulerPoincareWild.lean). It duplicated Mathlib's
+     Representation.le_comap_invariants (Mathlib/RepresentationTheory/Invariants.lean).
+     - Its one call site, hle in localEulerPoincare_of_nsmul_eq_zero_of_pow_mem, is now
+       `B.ρ.le_comap_invariants N g`.
+     - That lemma's docstring now cites Representation.le_comap_invariants.
+     - The name is gone from the \lean{} of thm:local-euler-poincare-wild.
+  2. LocalField.ringChar_residueField_eq (WildInertia.lean) is now
+     `(Algebra.ringChar_eq 𝓀[K] 𝓀[L]).symm`, through Mathlib's residue-field algebra coming from
+     the local homomorphism 𝒪[K] → 𝒪[L]. Its docstring cites Algebra.ringChar_eq.
+     - The name is kept: three call sites, and pt-54's text uses it.
+     - The signature is unchanged: #check @ shows the twelve section binders, which the
+       variable-inclusion rule gives whatever the body is.
+  3. OPTIONAL NITS, all three taken:
+     (a) hs in eq_one_of_mem_wildInertia_of_pow_eq_one is
+         `(MulSemiringAction.toRingHom_apply ..).symm` instead of rfl.
+     (b) Rep.exists_ne_zero_mem_invariants is renamed Rep.exists_mem_invariants_ne_zero (Mathlib's
+         exists_mem_..._ne_zero order). Updated: the declaration, its call site, the module
+         docstring, localEulerPoincare_of_nsmul_eq_zero_of_pow_mem's docstring, and the \lean{}
+         of thm:local-euler-poincare-wild. The old name still appears in TechDebt.md; those are
+         the reviewer's records of 21e38c8 and were left alone.
+     (c) The root docstring gives Ramification.WildInertia its own bullet ("ramification"), no
+         longer under the unramified layer.
+  CHECKS on 9467096:
+  - lake build green (10907 jobs). 3 own-module notices: the coprime-case sorry
+    (EulerPoincareWild.lean:202) and the 2 pre-existing ramificationIdx' deprecations.
+  - #check @ shows the same signatures as before for ringChar_residueField_eq,
+    eq_one_of_mem_wildInertia_of_pow_eq_one, Rep.exists_mem_invariants_ne_zero (as before up to
+    the name), localEulerPoincare_of_nsmul_eq_zero_of_pow_mem, localEulerPoincare_of_coprime, the
+    wild node and localEulerPoincare. Rep.invariants_comp_subtype_le_comap and
+    Rep.exists_ne_zero_mem_invariants are no longer constants.
+  - #print axioms is [propext, Classical.choice, Quot.sound] for ringChar_residueField_eq,
+    eq_one_of_mem_wildInertia_of_pow_eq_one, isPGroup_wildInertia,
+    exists_wild_tame_normal_subgroups, Rep.exists_mem_invariants_ne_zero, moduleNorm_eq_pow_finrank,
+    tateEulerChar_pow_eq_fixedField and tateEulerChar_eq_one. sorryAx appears exactly for the hole
+    and its 5 consumers, as before.
+  - #lint (14 linters): 0 errors in 25 (WildInertia) and 11 (EulerPoincareWild: 12 minus the
+    deleted lemma) declarations. The controls (an unused named hypothesis and an undocumented def)
+    fired. A `_`-named control does not fire, since unusedArguments exempts `_` names.
+  - SUMMARY.md is byte-identical after regeneration (50 modules; sorries 1, strict 0). Baseline 1;
+    census 1 <= 1. blueprint_anchor, aggregator and naming lint OK. Lean lines and added .tex lines
+    are <= 100 code points.
+  - Uses walk: the /tmp copy with the §V.3 pin repair (`.toArray` on kenv.constants.map₁), ROOT
+    pinned to this worktree.
+    - 205 nodes, 200 with \lean{}, 844 names (845 - 1), each a constant and listed once; acyclic,
+      0 undefined labels.
+    - 1900 project constants, against the review dump's 1908. Lost: the deleted lemma, its 7 private
+      _simp_1_* auxiliaries, and the renamed lemma's old name. Gained: the new name.
+    - Default walk 9 pairs (1 real: the seed thm:h1-units-layer-vanish -> thm:layer-h1-zero), deep
+      walk 14 (3 real, all seed). `diff` against the review's /tmp/pt53-review/walk/pairs_head.txt:
+      identical.
+  - PDF blueprint (latexmk, temp copy): 55 pp, 0 undefined references (the 2 pre-existing OMS/cmtt
+    font warnings).
