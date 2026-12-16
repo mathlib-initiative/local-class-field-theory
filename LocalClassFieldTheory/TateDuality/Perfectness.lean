@@ -1398,8 +1398,16 @@ theorem localTateDuality_apply (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCoho
     (y : ContinuousCohomology.tateProfinite A (2 - i)) :
     letI : TopologicalSpace (ContinuousCohomology.tateProfinite A (2 - i)) := ⊥
     (localTateDuality K A hA i x).toMul (Multiplicative.ofAdd y) =
-      ContinuousCohomology.qCircleHom (Multiplicative.ofAdd (localTatePairing K A i x y)) :=
-  sorry
+      ContinuousCohomology.qCircleHom (Multiplicative.ofAdd (localTatePairing K A i x y)) := by
+  let : TopologicalSpace (ContinuousCohomology.tateProfinite (cartierDual K A) i) := ⊥
+  let : TopologicalSpace (ContinuousCohomology.tateProfinite A (2 - i)) := ⊥
+  have : DiscreteTopology (ContinuousCohomology.tateProfinite A (2 - i)) := ⟨rfl⟩
+  have := finite_tateProfinite_of_finite K A hA (2 - i)
+  have h : (TateCohomology.algDualPontryaginEquiv _).symm (localTateDuality K A hA i x) =
+      localTatePairing K A i x := by
+    rw [localTateDuality, AddEquiv.symm_apply_eq]
+    rfl
+  rw [← TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply, h]
 
 /-- **The local Tate pairing is perfect** (Neukirch–Schmidt–Wingberg VII 7.2.6): for `A` a finite
 discrete `G_K`-module whose order is nonzero in `K` and `i ∈ ℤ`, both adjoints of the local Tate
@@ -1413,7 +1421,10 @@ finite. -/
 theorem localTatePairing_perfect (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomology.IsDiscrete A)
     [NeZero (Nat.card A : K)] (i : ℤ) :
     Function.Bijective (localTatePairing K A i) ∧
-      Function.Bijective (localTatePairing K A i).flip :=
-  sorry
+      Function.Bijective (localTatePairing K A i).flip := by
+  have := finite_tateProfinite_of_finite K A hA (2 - i)
+  have := finite_tateProfinite_of_finite K (cartierDual K A) (isDiscrete_cartierDual K A hA) i
+  exact ⟨bijective_localTatePairing K A hA i,
+    ClassFieldTheory.QModZ.bijective_flip_of_bijective _ (bijective_localTatePairing K A hA i)⟩
 
 end LocalField
