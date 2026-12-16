@@ -2693,31 +2693,42 @@ isomorphism Theorem~\ref{thm:local-tate-duality} and perfectness
 Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage4-route}) and
 \texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
-Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}), and their proofs are open
-(the sorry census), except those of Definitions~\ref{def:free-resolution-zfree}
-and~\ref{def:module-norm} and Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
-\ref{thm:tate-euler-char-mul} (the multiplicativity of the Euler--Poincar\'e characteristic)
-and~\ref{thm:local-euler-poincare-tame} (its tame case), which are proved. The inputs of
-Theorem~\ref{def:aside-les-dual} are proved in two further modules:
+Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}). Stage 4 is proved: local
+Tate duality for finite modules (NSW VII~7.2.6) holds in Lean with no open proof. Of Stage 5 the
+proofs are open (the sorry census), except those of Definition~\ref{def:module-norm} and
+Theorems~\ref{thm:tate-euler-char-mul} (the multiplicativity of the Euler--Poincar\'e
+characteristic) and~\ref{thm:local-euler-poincare-tame} (its tame case), which are proved.
+The inputs of Theorem~\ref{def:aside-les-dual} are proved in two further modules:
 \texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the seam and, in every
 degree, on either side of the connecting map, Theorem~\ref{thm:tate-seam-exact}, and the topology of
 the Tate groups) and \texttt{Topology/Algebra/PontryaginDual.lean}
-(Lemma~\ref{thm:circle-character-extension}), and those of
-Theorem~\ref{thm:local-euler-poincare-tame} in two more: \texttt{TateDuality/Shapiro.lean}
-(Shapiro's lemma for an open subgroup, Theorem~\ref{thm:shapiro-open}) and
-\texttt{TateDuality/TameBounds.lean} (the uniform bounds of the tame case,
-Theorems~\ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}). The proof of
-Theorem~\ref{thm:local-euler-poincare} is formalized as the assembly of the tame and wild cases
-(Theorems~\ref{thm:local-euler-poincare-tame} and~\ref{thm:local-euler-poincare-wild}); the wild
-case is open, so neither it nor Theorem~\ref{thm:local-euler-poincare} carries
-\texttt{\textbackslash leanok}. Of the other declarations of Stages 4 and 5 only the
-Euler--Poincar\'e characteristic is realised. Among the nodes of Stages 4 and 5 (the scaffold and
-these five input nodes), only Definitions~\ref{def:free-resolution-zfree}, \ref{def:module-norm}
-and~\ref{def:tate-euler-char}, Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les},
-\ref{thm:tate-seam-exact}, \ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
-\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}, and
-Lemma~\ref{thm:circle-character-extension} carry \texttt{\textbackslash leanok}. Stage 6 is a prose
-stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes after Stage 5.
+(Lemma~\ref{thm:circle-character-extension}). The input of Theorem~\ref{thm:duality-naturality}
+is proved in \texttt{TateDuality/DualityPairing.lean}: over any profinite group and formation
+module, Tate--Nakayama duality is the adjoint of the duality pairing, which is natural in the
+module and compatible with the connecting maps (Theorem~\ref{thm:nakayama-pairing}). The two
+further inputs of Theorem~\ref{thm:local-tate-duality} are proved in
+\texttt{TateDuality/DoubleDual.lean} (the characters of finite abelian groups into $\QZ$ and the
+double Cartier dual, Theorem~\ref{thm:finite-double-dual}) and \texttt{TateDuality/Effacement.lean}
+(a class of positive degree of a finite module dies in a finite module,
+Theorem~\ref{thm:finite-effacement}). The inputs of Theorem~\ref{thm:local-euler-poincare-tame}
+are proved in two more modules: \texttt{TateDuality/Shapiro.lean} (Shapiro's lemma for an open
+subgroup, Theorem~\ref{thm:shapiro-open}) and \texttt{TateDuality/TameBounds.lean} (the uniform
+bounds of the tame case, Theorems~\ref{thm:tate-profinite-transport-card}
+and~\ref{thm:tame-h1-bound}). The proof of Theorem~\ref{thm:local-euler-poincare} is formalized as
+the assembly of the tame and wild cases (Theorems~\ref{thm:local-euler-poincare-tame}
+and~\ref{thm:local-euler-poincare-wild}); the wild case is open, so neither it nor
+Theorem~\ref{thm:local-euler-poincare} carries \texttt{\textbackslash leanok}. Among the nodes of
+Stages 4 and 5 (the scaffold and these input nodes), all the nodes of Stage 4 and its inputs carry
+\texttt{\textbackslash leanok} (Definition~\ref{def:free-resolution-zfree},
+Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les}, \ref{thm:tate-seam-exact},
+\ref{thm:nakayama-pairing}, \ref{thm:duality-naturality}, \ref{thm:finite-double-dual},
+\ref{thm:finite-effacement}, \ref{thm:local-tate-duality} and~\ref{def:local-tate-duality}, and
+Lemma~\ref{thm:circle-character-extension}), and of Stage 5 and its inputs only
+Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char} and
+Theorems~\ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
+\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}.
+Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes
+after Stage 5.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -3617,9 +3628,11 @@ change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv
 invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
 \end{proof}
 
-%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (scaffold; proofs open but
-%% for def:free-resolution-zfree, def:aside-les-dual and def:homside-les, proved at pt-41, pt-42
-%% and pt-43) ----
+%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (proved: the scaffold of
+%% pt-40, the nodes def:free-resolution-zfree, def:aside-les-dual, def:homside-les and
+%% thm:duality-naturality with its input thm:nakayama-pairing at pt-41..pt-44, and
+%% thm:local-tate-duality and def:local-tate-duality with the inputs thm:finite-double-dual and
+%% thm:finite-effacement at pt-45) ----
 %% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
 %% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
 
@@ -3828,17 +3841,83 @@ $\Hom(-,C_K)$ is left exact (CFT\_clean's \texttt{ihomShortComplex\_mono\_f} and
 $X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
 \end{proof}
 
+\begin{theorem}[Tate--Nakayama duality is the adjoint of the duality pairing]
+\label{thm:nakayama-pairing}
+\lean{ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom,
+  ContinuousCohomology.tateProfiniteδ_hom_eqToHom_hom,
+  ContinuousCohomology.profiniteCupSwapped_hom_tmul_eq_eqToHom_hom,
+  TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteNonpos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteOneAddEquiv_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinitePos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_nonpos,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_eq_one,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_two_le,
+  TateCohomology.dualityPairing_tateProfiniteMap, TateCohomology.dualityPairing₁_tateProfiniteMap,
+  TateCohomology.dualityPairing₂_tateProfiniteMap,
+  TateCohomology.dualityPairing₁_eqToHom_hom_eq_invG,
+  TateCohomology.dualityPairing₂_tateProfiniteδPosDisc}
+\leanok
+\uses{def:brauer-group, def:cyclic-target, def:formation-module, def:nakayama-tate-abstract}
+Let $G$ be a profinite group and $C$ a formation module for $G$. For a finitely generated
+$G$-module $X$ and $i\in\Z$, write $\langle x,y\rangle_X=\inv_G(x\cup y)$ for CFT\_clean's duality
+pairing $\hat H^i(G,\Hom(X,C))\times\hat H^{2-i}(G,X)\to\QZ$: the profinite cup product for the
+evaluation pairing $\Hom(X,C)\otimes X\to C$, followed by the invariant map $\inv_G$ of $C$
+(\texttt{dualityPairing} for $i\le0$, \texttt{dualityPairing}$_1$ for $i=1$,
+\texttt{dualityPairing}$_2$ for $i\ge2$).
+\begin{enumerate}
+\item If $X$ is also discrete and $\Z$-free, profinite Tate--Nakayama duality
+  $\hat H^i(G,\Hom(X,C))\cong\hat H^{2-i}(G,X)^\vee$
+  (Definition~\ref{def:nakayama-tate-abstract}) sends $x$ to the character $y\mapsto\langle
+  x,y\rangle_X$, read in the circle group through $\QZ\hookrightarrow$ circle.
+\item For a map $g\colon L\to X$ of finitely generated $G$-modules,
+  $\langle x,g_*y\rangle_X=\langle g^*x,y\rangle_L$, where $g^*\colon\Hom(X,C)\to\Hom(L,C)$ is the
+  precomposition with $g$.
+\item Let $0\to X_1\to X_2\to X_3\to0$ be a short exact sequence of $G$-modules fixed by an open
+  normal subgroup, with $X_3$ finitely generated, whose dual
+  $0\to\Hom(X_3,C)\to\Hom(X_2,C)\to\Hom(X_1,C)\to0$ is short exact and consists of discrete
+  modules, and let $i\ge2$. Then $\langle\delta'x,y\rangle_{X_3}=(-1)^i\inv_G(x\cup\delta y)$ for
+  $x\in\hat H^{i-1}(G,\Hom(X_1,C))$ and $y\in\hat H^{2-i}(G,X_3)$, where $\delta'$ and $\delta$ are
+  the connecting maps of the dual sequence and of the sequence, and $\cup$ is the profinite cup
+  product for the evaluation pairing of $X_1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+(1) CFT\_clean proves its adjoint pairing maps bijective by identifying them, on the finite
+layers, with the three degree regimes of \texttt{nakayamaTateProfinite}. For $i\le0$ every class
+of $\hat H^{2-i}(G,X)$ is inflated from a layer $G/V$ with $V$ fixing $X$, and there both characters
+are the finite-layer pairing $\inv_{G/V}(x_V\cup y_V)$. For $i=1$ both are read on the layer at
+which the isomorphism is assembled. For $i\ge2$ it is CFT\_clean's identification
+\texttt{thetaGeTwoCts\_eq\_targetDualEquiv\_nakayamaTateProfinitePos}, read through its
+identification of the two duals of the profinite group $\hat H^{2-i}(G,X)$. (2) is the
+functoriality of the profinite cup product for the evaluation pairings
+(\texttt{profiniteEvalCup\_functoriality} and its swapped and both-positive versions), whose input
+is the naturality of the evaluation $\Hom(X,C)\otimes X\to C$ in $X$
+(\texttt{evalPairing\_pre}). (3) is CFT\_clean's graded Leibniz rule
+\texttt{profiniteCup\_delta\_both\_posDisc\_neg}, $\delta'x\cup y+(-1)^{i-1}x\cup\delta y=0$, for
+the evaluation pairings of $X_1$, $X_2$ and $X_3$, whose compatibilities are again the naturality
+of evaluation, pushed through $\inv_G$. It needs the dual sequence only to consist of discrete
+modules, not to be fixed by an open subgroup. Degrees that are equal but not written alike are
+identified by casts, which commute with the coefficient maps, the connecting maps and the cup
+products.
+\end{proof}
+
 \begin{theorem}[Naturality of Tate--Nakayama duality]
 \label{thm:duality-naturality}
 \lean{LocalField.tateNakayamaDuality_naturality, LocalField.localTatePairing_naturality,
-  LocalField.localTatePairing_connecting}
+  LocalField.localTatePairing_connecting, LocalField.toMul_tateNakayamaDuality_apply_of_nonpos,
+  LocalField.toMul_tateNakayamaDuality_apply_of_eq_one,
+  LocalField.toMul_tateNakayamaDuality_apply_of_two_le}
+\leanok
 \uses{def:tate-nakayama-duality, def:local-tate-pairing, def:cartier-dual, def:units-rep,
-  thm:units-rep-discrete}
+  thm:units-rep-discrete, def:local-formation-module}
 Write $\theta_X\colon\hat H^i(\GK,\Hom(X,C_K))\to\hat H^{2-i}(\GK,X)^\vee$ for local
 Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) of a finitely generated $\Z$-free
 discrete $X$, and $\langle\,,\rangle_A$ for the local Tate pairing of a finite $A$
 (Definition~\ref{def:local-tate-pairing}), read in the circle group through $\QZ\hookrightarrow$
-circle.
+circle. Then $\theta_X(x)(y)=\inv_K(x\cup y)$, CFT\_clean's duality pairing of $X$ at the local
+formation module (Definition~\ref{def:local-formation-module}), and:
 \begin{enumerate}
 \item For $f\colon L\to M$ between finitely generated $\Z$-free discrete modules,
   $\theta_M(x)(f_*y)=\theta_L(f^*x)(y)$, with $f^*$ the precomposition with $f$.
@@ -3855,47 +3934,150 @@ These are the squares of the ladder comparing the Tate sequence of the Cartier d
 resolution with the Pontryagin dual of the Tate sequence of the resolution.
 \end{theorem}
 \begin{proof}
-Both pairings are the invariant of a cup product into $\Br(K)$ for an evaluation pairing. (1) and
-(2) are the naturality of the cup product and of the evaluation pairing $\Hom(X,C_K)\otimes X\to
-C_K$ in $X$ (CFT\_clean's \texttt{evalPairing\_pre}); the sign of (2) compares the cup-product
-conventions of \texttt{nakayamaTateProfinite} and of the duality pairings. (3) is the graded
-Leibniz rule for the connecting maps (CFT\_clean's \texttt{tateCup\_delta\_both}). The signs only
-need to be fixed in each degree: a ladder whose squares commute up to signs is turned into a
-commutative one by changing the signs of the rungs.
+\leanok
+\uses{thm:nakayama-pairing}
+Local Tate--Nakayama duality is profinite Tate--Nakayama duality for the local formation module,
+so $\theta_X(x)(y)=\inv_K(x\cup y)$ by Theorem~\ref{thm:nakayama-pairing}(1), and the local Tate
+pairing of a finite $A$ is the duality pairing of $A$ by definition. So (1) and (2) are
+Theorem~\ref{thm:nakayama-pairing}(2), and (2) holds with $\varepsilon=1$. For (3),
+$\theta_{X_1}(x)(\delta y)=\inv_K(x\cup\delta y)$ in degree $i-1\ge1$ (through the both-positive
+cup product for $i=2$ and the swapped one for $i\ge3$), so
+Theorem~\ref{thm:nakayama-pairing}(3) gives (3) with $\varepsilon=(-1)^i$. The signs only need to
+be fixed in each degree: a ladder whose squares commute up to signs is turned into a commutative one
+by changing the signs of the rungs.
+\end{proof}
+
+\begin{theorem}[Characters of finite groups and the double Cartier dual]
+\label{thm:finite-double-dual}
+\lean{ClassFieldTheory.QModZ.exists_apply_ne_zero, ClassFieldTheory.QModZ.exists_comp_eq_of_ker_le,
+  ClassFieldTheory.QModZ.natCard_addMonoidHom, ClassFieldTheory.QModZ.finite_addMonoidHom,
+  ClassFieldTheory.QModZ.injective_flip_of_surjective,
+  ClassFieldTheory.QModZ.surjective_of_injective_flip,
+  ClassFieldTheory.QModZ.bijective_flip_of_bijective,
+  ClassFieldTheory.QModZ.bijective_of_surjective_of_natCard_eq, PontryaginDual.additive_ext,
+  LocalField.nsmul_cartierDual_eq_zero, LocalField.natCard_cartierDual_le,
+  LocalField.finite_cartierDual, LocalField.isDiscrete_cartierDual,
+  LocalField.neZero_natCard_cartierDual, LocalField.cartierDualDual,
+  LocalField.homRepApply_cartierDualDual_hom, LocalField.isIso_cartierDualDual,
+  LocalField.natCard_tateProfinite_cartierDual_cartierDual}
+\leanok
+\uses{def:cartier-dual, def:units-rep, def:roots-of-unity-rep, thm:units-rep-discrete}
+(1) For a finite abelian group $Y$, $\#\Hom(Y,\QZ)=\#Y$; the characters $Y\to\QZ$ separate the
+points of $Y$; and a character of an abelian group that vanishes on the kernel of a homomorphism
+$f$ factors through $f$. Hence for a bi-additive pairing $P\colon X\times Y\to\QZ$ of finite abelian
+groups: if the adjoint $Y\to\Hom(X,\QZ)$ is injective, the adjoint $X\to\Hom(Y,\QZ)$ is surjective;
+if the latter is bijective, so is the former; and a surjective adjoint $X\to\Hom(Y,\QZ)$ with
+$\#X=\#Y$ is bijective.
+
+(2) For a field $K$ and a finite $\GK$-module $A$ with $\#A$ nonzero in $K$, the Cartier dual $A'$
+is finite, killed by $\#A$ (so $\#A'$ is nonzero in $K$), discrete if $A$ is, of order
+$\#A'\le\#A$, and the evaluation map $A\to A''$, $a\mapsto(\varphi\mapsto\varphi(a))$, is an
+isomorphism of $\GK$-modules. In particular $\#\hat H^j(\GK,A'')=\#\hat H^j(\GK,A)$ for every $j$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:nakayama-pairing, thm:finite-module-embeds-hom-mu, thm:tate-profinite-two-finite}
+(1) The characters into $\QZ$ of a finite $Y$ are in bijection, through
+$\QZ\hookrightarrow$ circle, with its complex characters, of which there are $\#Y$; they separate
+points and extend along injections because $\QZ$ is divisible. If $Y\to\Hom(X,\QZ)$ is injective,
+the image $R$ of $X$ in $\Hom(Y,\QZ)$ separates the points of $Y$, so $Y$ embeds in $\Hom(R,\QZ)$
+and $\#Y\le\#R\le\#\Hom(Y,\QZ)=\#Y$: $R$ is everything. If $X\to\Hom(Y,\QZ)$ is surjective, a
+$y\neq0$ is detected by a character, which is some $P(x,-)$, so $Y\to\Hom(X,\QZ)$ is injective;
+both statements together give the symmetry of bijectivity.
+
+(2) $A'=\Hom(A,\mu_{\#A})$ (Definition~\ref{def:cartier-dual}) is finite and killed by $\#A$, and
+discrete as an internal hom of discrete modules. It injects into the homomorphisms
+$A\to(\Ksep)^\times$, of which there are $\#A$ since $\Ksep$ has enough roots of unity of order the
+exponent of $A$; so $\#A'\le\#A$. The evaluation map is injective since characters
+$A\to\mu_{\#A}$ separate points, hence bijective as $\#A''\le\#A'\le\#A$, and an isomorphism of
+$\GK$-modules induces isomorphisms on Tate cohomology.
+\end{proof}
+
+\begin{theorem}[Effacing a class of a finite module by a finite module]
+\label{thm:finite-effacement}
+\lean{ContinuousCohomology.isInduced_quotientToInvariants_res_ind,
+  ContinuousCohomology.exists_mono_tateProfiniteMap_eq_zero}
+\leanok
+\uses{def:galois-group, def:brauer-group, thm:tateTrivial-of-isInduced}
+Let $G$ be a profinite group, $A$ a finite discrete $G$-module, $k\ge1$ and
+$y\in\hat H^k(G,A)$. There are a finite discrete $G$-module $B$ killed by $\#A$ and an injective
+map $\varepsilon\colon A\to B$ with $\varepsilon_*y=0$ in $\hat H^k(G,B)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The class $y$ is inflated from a finite layer $G/V$, $V$ an open normal subgroup acting trivially
+on $A$. Let $B=\mathrm{Map}(G/V,A)$ with $(\sigma x)(\tau)=\sigma\cdot x(\sigma^{-1}\tau)$, and
+$\varepsilon$ the constant functions. The image of $y$ is inflated from $H^k(G/V,B^V)$, and
+$B^V=B$ is an induced module of the finite group $G/V$, which has no cohomology in positive
+degrees; so $\varepsilon_*y=0$.
 \end{proof}
 
 \begin{theorem}[Local Tate duality]
 \label{thm:local-tate-duality}
-\lean{LocalField.localTateDuality}
-\uses{def:cartier-dual, thm:finite-cohomology-finite}
+\lean{LocalField.localTateDuality, LocalField.bijective_localTatePairing,
+  LocalField.bijective_localTatePairing_of_shortExact,
+  LocalField.bijective_localTatePairing_of_two_le, LocalField.bijective_localTatePairing_of_neg,
+  LocalField.injective_localTatePairing_flip_of_bijective,
+  LocalField.localTatePairing_tateProfiniteδ_add, LocalField.localTatePairing_tateProfiniteMap,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_left_of_eq,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right_of_eq}
+\leanok
+\uses{def:cartier-dual, thm:finite-cohomology-finite, def:local-tate-pairing}
 For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$,
-and every $i\in\Z$: a topological isomorphism $\hat H^i(\GK,A')\cong\hat H^{2-i}(\GK,A)^\vee$ onto
-the Pontryagin dual. Both groups are finite (Theorem~\ref{thm:finite-cohomology-finite}) and carry
-the discrete topology.
+and every $i\in\Z$: the local Tate pairing $x\mapsto\langle x,-\rangle$ is a bijection
+$\hat H^i(\GK,A')\to\Hom(\hat H^{2-i}(\GK,A),\QZ)$, and it gives a topological isomorphism
+$\hat H^i(\GK,A')\cong\hat H^{2-i}(\GK,A)^\vee$ onto the Pontryagin dual. Both groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}) and carry the discrete topology.
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:free-resolution-zfree, def:aside-les-dual, def:homside-les, thm:duality-naturality,
   def:tate-nakayama-duality, thm:tate-negative-degrees-vanish, thm:cd-two,
-  thm:tate-profinite-zero-invariants}
-Outside $0\le i\le2$ both groups vanish (Theorems~\ref{thm:tate-negative-degrees-vanish}
-and~\ref{thm:cd-two}, for $A$ and for the finite module $A'$). Take the free resolution
-$0\to L_1\to L_0\to A\to0$ (Definition~\ref{def:free-resolution-zfree}); its Cartier dual
-$0\to A'\to L_0'\to L_1'\to0$ is short exact (Theorem~\ref{def:homside-les}). Compare
+  thm:tate-seam-exact, thm:finite-double-dual, thm:finite-effacement}
+For $i<0$ both groups vanish (Theorems~\ref{thm:tate-negative-degrees-vanish} and~\ref{thm:cd-two},
+for $A'$ and for $A$).
+
+For $i\ge2$, take the free resolution $0\to L_1\to L_0\to A\to0$
+(Definition~\ref{def:free-resolution-zfree}); its Cartier dual $0\to A'\to L_0'\to L_1'\to0$ is
+short exact (Theorem~\ref{def:homside-les}). Compare
 \[\hat H^{i-1}(L_0')\to\hat H^{i-1}(L_1')\xrightarrow{\delta'}\hat H^i(A')\to\hat H^i(L_0')
-\to\hat H^i(L_1')\]
-with the Pontryagin dual of
+\to\hat H^i(L_1'),\]
+exact as a piece of the Tate sequence in positive degrees of discrete modules, with the Pontryagin
+dual of
 $\hat H^{2-i}(L_1)\to\hat H^{2-i}(L_0)\to\hat H^{2-i}(A)\xrightarrow{\delta}\hat H^{3-i}(L_1)
 \to\hat H^{3-i}(L_0)$, exact by Theorem~\ref{def:aside-les-dual}. The rungs at $L_0$ and $L_1$ are
-Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}), isomorphisms; the rung at $A$ is
+Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}), bijections; the rung at $A$ is
 the adjoint of the local Tate pairing; the squares commute up to signs
-(Theorem~\ref{thm:duality-naturality}). The five lemma makes the rung at $A$ bijective, and a
-bijection of finite discrete groups is a homeomorphism. See Remark~\ref{rem:pt-stage4-route} for
-the degrees covered by the connecting maps available upstream.
+(Theorem~\ref{thm:duality-naturality}). The five lemma, run on elements with the signs absorbed in
+the preimages, makes the rung at $A$ bijective; the characters of the finite group
+$\hat H^{2-i}(A)$ are continuous, as it is finite and Hausdorff, hence discrete.
+
+For $i\in\{0,1\}$, let $y\in\hat H^{2-i}(A)$ with $\langle x,y\rangle=0$ for all
+$x\in\hat H^i(A')$. Embed $A$ in a finite discrete $B$ with $y\mapsto0$
+(Theorem~\ref{thm:finite-effacement}, as $2-i\ge1$), and let $C=B/A$; all three are finite of order
+nonzero in $K$, and the Cartier dual $0\to C'\to B'\to A'\to0$ is short exact
+(Theorem~\ref{def:homside-les}). The Tate sequences of both, being of finite modules with common
+trivialising subgroups, are exact in every degree (Theorem~\ref{thm:tate-seam-exact}), so
+$y=\delta c$ with $c\in\hat H^{1-i}(C)$. CFT\_clean's two-sided graded Leibniz rule
+$\langle\delta'x,c\rangle_C+(-1)^i\langle x,\delta c\rangle_A=0$ shows that $\langle-,c\rangle_C$
+vanishes on the image of $\delta'\colon\hat H^i(A')\to\hat H^{i+1}(C')$, the kernel of
+$\hat H^{i+1}(C')\to\hat H^{i+1}(B')$; so it extends to a character of $\hat H^{i+1}(B')$, which is
+$\langle-,b\rangle_B$ if the pairing of $B$ in degree $i+1$ is perfect. By naturality,
+$\langle-,c\rangle_C=\langle-,g_*b\rangle_C$, so $c=g_*b$ if the pairing of $C$ in degree $i+1$ is
+perfect, and $y=\delta g_*b=0$. Thus, knowing degree $i+1$ for all finite modules, the second
+adjoint in degree $i$ is injective and the first surjective (Theorem~\ref{thm:finite-double-dual}).
+For $i=1$ (from degree $2$): $\#\hat H^1(A)\le\#\hat H^1(A')$ for every $A$; for $A'$, with
+$A''\cong A$ (Theorem~\ref{thm:finite-double-dual}), $\#\hat H^1(A')\le\#\hat H^1(A)$; a surjection
+between finite groups of the same order is bijective. For $i=0$ (from degree $1$):
+$\#\hat H^0(A')=\#\hat H^2(A'')=\#\hat H^2(A)$ by degree $2$ for $A'$. Finally the adjoint followed
+by the identification of the characters into $\QZ$ with the continuous characters into the circle
+group is the isomorphism; it is continuous both ways between finite discrete groups.
 \end{proof}
 
 \begin{theorem}[The local Tate pairing is perfect]
 \label{def:local-tate-duality}
 \lean{LocalField.localTateDuality_apply, LocalField.localTatePairing_perfect}
+\leanok
 \uses{thm:local-tate-duality, def:local-tate-pairing}
 For $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$ and $i\in\Z$, the isomorphism of
 Theorem~\ref{thm:local-tate-duality} is the adjoint of the local Tate pairing: it sends $x$ to the
@@ -3905,11 +4087,13 @@ $\hat H^i(\GK,A')\to\Hom(\hat H^{2-i}(\GK,A),\QZ)$ and
 $\hat H^{2-i}(\GK,A)\to\Hom(\hat H^i(\GK,A'),\QZ)$ are bijective (NSW VII~7.2.6).
 \end{theorem}
 \begin{proof}
-\uses{thm:finite-cohomology-finite}
-The first adjoint is the isomorphism of Theorem~\ref{thm:local-tate-duality}, since a character of
-a finite group takes values in $\QZ\subseteq$ circle. Both groups are finite
-(Theorem~\ref{thm:finite-cohomology-finite}), so the second adjoint is injective by counting
-($\#\Hom(X,\QZ)=\#X$ for $X$ finite) once the first is bijective, hence bijective.
+\leanok
+\uses{thm:finite-cohomology-finite, thm:finite-double-dual}
+The first adjoint is bijective by Theorem~\ref{thm:local-tate-duality}, and the isomorphism of that
+theorem is the first adjoint followed by the identification of the characters into $\QZ$ with the
+continuous characters into the circle group. Both groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}), so the second adjoint is bijective too
+(Theorem~\ref{thm:finite-double-dual}).
 \end{proof}
 
 \begin{remark}[The Stage 4 route: hypothesis and degrees]
@@ -3927,15 +4111,19 @@ needs only that $\#A$ is nonzero in $K$ (Theorem~\ref{def:homside-les}).
 The connecting map $\delta'$ of the Tate sequence of $\Hom(-,C_K)$ is available upstream in
 positive degrees (\texttt{tateProfinite}$\delta$\texttt{PosDisc}); CFT\_clean's Tate sequence in degrees $\le0$
 needs finitely generated or level-compact modules, and $C_K$ is neither. So the ladder of
-Theorem~\ref{thm:local-tate-duality} runs as stated for $i=2$ (and trivially outside $0\le i\le2$),
-and Theorem~\ref{thm:duality-naturality}(3) is stated for $i\ge2$. For $i=0,1$ the proof needs
-either the Tate sequence of the Cartier dual in degrees $\le0$ (for $i=0$) and at the seam
-$\hat H^0\to\hat H^1$ (for $i=1$), or a reduction: $i=0$ for $A$ is $i=2$ for $A'$ by double duality
-$A\cong A''$ and the graded commutativity of the cup product, and $i=1$ follows from $i=0,2$ by
-effacing with finite modules (embed $A$ in a finite module induced from an open subgroup on which the
-classes of $H^1(\GK,A)$ restrict to zero), for which the Tate sequences of $A$ and of $A'$, with a
-common trivialising subgroup, are CFT\_clean's in all degrees (exact at the seam by
-Theorem~\ref{thm:tate-seam-exact}).
+Theorem~\ref{thm:local-tate-duality} runs for $i\ge2$, and
+Theorem~\ref{thm:duality-naturality}(3) is stated for $i\ge2$. The degrees $i=0,1$ are reached
+without the Tate sequence of the Cartier dual of the resolution in degrees $\le0$: a class of
+$\hat H^{2-i}(\GK,A)$ orthogonal to $\hat H^i(\GK,A')$ is effaced by embedding $A$ in a finite
+module induced from a finite layer (Theorem~\ref{thm:finite-effacement}), for which the Tate
+sequences of the sequence and of its Cartier dual, with a common trivialising subgroup, are
+CFT\_clean's in all degrees (exact at the seam by Theorem~\ref{thm:tate-seam-exact}); with
+CFT\_clean's two-sided graded Leibniz rule at the seam, degree $i+1$ gives the injectivity of the
+second adjoint in degree $i$, first for $i=1$, then for $i=0$. The orders are then matched through
+the double dual $A\cong A''$ (Theorem~\ref{thm:finite-double-dual}), which needs no compatibility
+of the pairings with $A\cong A''$: for $i=1$ the surjectivity for $A$ and for $A'$ gives
+$\#\hat H^1(A)\le\#\hat H^1(A')\le\#\hat H^1(A'')=\#\hat H^1(A)$, and for $i=0$ degree $2$ for $A'$
+gives $\#\hat H^0(A')=\#\hat H^2(A)$. No graded commutativity of the cup product is used.
 \end{remark}
 
 \begin{theorem}[The order hypothesis of local Tate duality is necessary]
