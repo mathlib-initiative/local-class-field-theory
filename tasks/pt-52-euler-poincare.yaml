@@ -327,3 +327,62 @@ notes: |
   20 use sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node);
   anchoring OK; naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2
   pre-existing ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-52 revision 2 (review of 3568191: request_changes, merge race + dead code; 2026-12-16) ---
+  No statement, signature, declaration, \lean{} or \uses changed. Three commits on 0f7062c (the
+  reviewer's ledger): 0503bce (dead code), a9b7e35 (optional hT1 item), 7771e5f (the merge).
+  1. MERGED poitou-tate 518789d (pt-42, pt-41, pt-43; poitou-tate did not move during the
+     session; pt-44 still in review), by the review's recipe:
+     - TechDebt.md: --ours (ledger 0f7062c, written over 518789d's). Audit outside V.1: the 2787
+       lines poitou-tate added since d697e09 are all in ours; none of the 4 it removed remain.
+     - content.tex intro conflict: replaced by the review's text. The \leanok list was checked
+       against the merged environments: exactly the 12 named nodes carry \leanok among the Stage
+       4/5 nodes (duality-naturality, the two duality theorems, the wild case and
+       thm:local-euler-poincare do not). No line added since d697e09 exceeds 100 code points.
+     - SUMMARY.md and .sorry-baseline regenerated: census 7 (Perfectness 6, EulerPoincare 1),
+       baseline 7, 45 modules (poitou-tate alone: 9 = 6 + 3).
+     - The root module auto-merged with both sides' imports and module-list entries.
+     - No Lean file conflicted. git diff --stat between git merge-tree --write-tree poitou-tate
+       0f7062c and 7771e5f lists the 4 conflicted files and the 3 modules of 0503bce/a9b7e35 only.
+  2. DEAD CODE deleted (0503bce, proofs only): the review's 21 blocks, plus the NeZero have that
+     only the deleted hKpos used, and its 2 unused `with` names.
+     - EulerPoincare: `with hD`, `have hDy` and hstep's two inner haves (hRfin/hRne are already
+       local instances) in tateEulerChar_eq_pow_of_nilpotent; the redundant Finite haves in
+       tateEulerChar_coindQuot_eq_pow, exists_isOpen_normal_isCyclic_quotient,
+       natCard_tateProfinite_coindQuot (2), one_le_tateEulerChar_of_prime (3),
+       tateEulerChar_le_one_of_prime (2), tateEulerChar_eq_one and localEulerPoincare; in
+       tateEulerChar_le_one_of_trivial, NeZero ℓ, hμle's finiteness have, the kernel's Finite,
+       hKpos and the kernel's NeZero.
+     - TameBounds: the Finite have of natCard_tateProfinite_one_le_of_tame and `with hEdef`.
+     - Shapiro: the two IsTopologicalAddGroup haveI blocks of coindQuotContIndIso.
+     - Optional item, also done: pt-51's dead h₄/h₅ in tateEulerChar_mul (field_simp needs only
+       h₃ and h₆).
+     Each file compiles with the same messages as before (only the wild-case sorry), also with
+     -Dlinter.unusedVariables.analyzeTactics=true. That flag flagged hD, hDy, hKpos and hEdef
+     before the deletions and flags nothing after.
+  3. OPTIONAL hT1 item, done (a9b7e35): coindQuotTranslate_sub_id_pow_apply now opens with
+     rw [Rep.sub_hom, IntertwiningMap.sub_toLinearMap, Rep.hom_id, IntertwiningMap.toLinearMap_id,
+     ← Module.End.one_eq_id, …] instead of the rfl-proved have. Its seam row goes from FAIL on
+     Mathlib's [Representation.IntertwiningMap.id] to OK.
+  CHECKS on 7771e5f (the merged build):
+  - lake build green (10763 jobs); 9 own-module notices (7 sorries + the 2 deprecations).
+  - #print axioms is [propext, Classical.choice, Quot.sound] for every declaration the two Lean
+    commits touch, tateEulerChar_mul included. localEulerPoincare reaches sorryAx only through
+    the wild node; the control localTatePairing_perfect shows sorryAx.
+  - #lint: 0 errors in 30 / 11 / 49 declarations; the control fired.
+  - Stock seam run (blockours=400000, rows streamed): Shapiro 20 rows (13 OK), TameBounds 10 (5
+    OK), EulerPoincare 40 (26 OK). Row for row, verdicts and minimised needs match the 8427fab
+    run (/tmp/pt52rev3), except the hT1 row above. needs_ours is empty on every FAIL row except
+    the resident Rep.toPowRangeSubrepZero_bijective.
+  - Repaired uses walk on the merged tree (lean run directly): 200 nodes, 195 with \lean{}, 764
+    names, 1721 project constants, acyclic, 0 undefined labels. Default 8 pairs (1 real), deep
+    13 (3 real), all seed: the review's scratch-merge figures, except the constant count.
+  - PDF blueprint (latexmk, temp copy): 52 pp, 0 undefined references. Lean lines <= 100.
+  The constant count goes 1728 (the review's scratch merge) -> 1721. All 7 are EulerPoincare
+  auxiliaries (#lint's automatically generated count: 66 -> 59).
+  GATE on 7771e5f (clean committed tree): LOCAL-CFT GATE PASS.
+  - Build green; census 7 <= 7; dashboard fresh, census agrees (7); aggregator OK.
+  - Axiom sweep: 1721 project decls, 8 use sorryAx (the 7 holes, plus localEulerPoincare through
+    the wild node).
+  - Anchoring OK; naming OK; 9 own-module notices.
+  - The tree stayed clean.
