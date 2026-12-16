@@ -86,8 +86,8 @@ open CategoryTheory ValuativeRel
 /-- **A finite module of exponent `p` has nonzero invariants under a group acting through a
 `p`-group**: if `B ≠ 0` is finite and killed by the prime `p`, and every element of `N` acts with
 `p`-power order, then some `b ≠ 0` is fixed by `N`. The image of `N` in the automorphisms of `B` is
-a `p`-group, so the number of its fixed points is `≡ #B ≡ 0 mod p`
-(`IsPGroup.card_modEq_card_fixedPoints`), and `0` is one of them. -/
+a `p`-group, so the number of its fixed points is `≡ #B ≡ 0 mod p`, and `0` is one of them
+(`IsPGroup.exists_fixed_point_of_prime_dvd_card_of_fixed_point`). -/
 -- blueprint: thm:local-euler-poincare-wild
 theorem Rep.exists_mem_invariants_ne_zero {G : Type*} [Group G] (B : Rep ℤ G) [Finite B]
     [Nontrivial B] {p : ℕ} (hp : p.Prime) (hpB : ∀ b : B, p • b = 0) (N : Subgroup G)
@@ -101,27 +101,14 @@ theorem Rep.exists_mem_invariants_ne_zero {G : Type*} [Group G] (B : Rep ℤ G) 
     obtain ⟨k, hk⟩ := hN g g.property
     refine ⟨k, Subtype.ext (Units.ext (LinearMap.ext fun b => ?_))⟩
     simpa [Representation.asGroupHom_apply] using hk b
-  have hcong := hH.card_modEq_card_fixedPoints B
-  -- `p ∣ #B`, so `p` divides the number of fixed points
+  -- `p ∣ #B`: a nonzero element has order `p`
   obtain ⟨b₀, hb₀⟩ := exists_ne (0 : B)
-  have hdvd : p ∣ Nat.card B := by
-    have h1 : addOrderOf b₀ = p := by
-      rcases (Nat.dvd_prime hp).1 (addOrderOf_dvd_of_nsmul_eq_zero (hpB b₀)) with h | h
-      · exact absurd (AddMonoid.addOrderOf_eq_one_iff.1 h) hb₀
-      · exact h
-    exact h1 ▸ addOrderOf_dvd_natCard b₀
-  have hfix : p ∣ Nat.card (MulAction.fixedPoints H B) :=
-    Nat.modEq_zero_iff_dvd.1 (hcong.symm.trans (Nat.modEq_zero_iff_dvd.2 hdvd))
-  have h0 : (0 : B) ∈ MulAction.fixedPoints H B := fun h => smul_zero _
-  have hpos : 0 < Nat.card (MulAction.fixedPoints H B) := Nat.card_pos_iff.2
-    ⟨⟨⟨0, h0⟩⟩, inferInstance⟩
-  have hlt : 1 < Nat.card (MulAction.fixedPoints H B) :=
-    lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hpos hfix)
-  have : Nontrivial (MulAction.fixedPoints H B) := Finite.one_lt_card_iff_nontrivial.1 hlt
-  obtain ⟨⟨b, hb⟩, hb0⟩ := exists_ne (⟨0, h0⟩ : MulAction.fixedPoints H B)
-  refine ⟨b, (Representation.mem_invariants _ _).2 fun g => ?_, fun h => hb0 (Subtype.ext h)⟩
-  have := hb ⟨_, g, rfl⟩
-  simpa [Subgroup.smul_def, Units.smul_def, Representation.asGroupHom_apply] using this
+  have hdvd : p ∣ Nat.card B := addOrderOf_eq_prime (hpB b₀) hb₀ ▸ addOrderOf_dvd_natCard b₀
+  -- so `H` has a fixed point besides `0`
+  obtain ⟨b, hb, h0b⟩ :=
+    hH.exists_fixed_point_of_prime_dvd_card_of_fixed_point B hdvd (a := 0) fun h => smul_zero _
+  refine ⟨b, (Representation.mem_invariants _ _).2 fun g => ?_, h0b.symm⟩
+  simpa [Subgroup.smul_def, Units.smul_def, Representation.asGroupHom_apply] using hb ⟨_, g, rfl⟩
 
 namespace LocalField
 
