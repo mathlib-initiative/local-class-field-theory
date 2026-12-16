@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-46-pairing-perfect
 title: "Stage 4: reconcile localTateDuality with pt-31's localTatePairing — 'the local Tate pairing is perfect'"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-45-five-lemma
@@ -46,3 +46,61 @@ description: |
 notes: |
   Filed at Stage-4 launch, 2026-12-14. The blueprint headline def:local-tate-duality (prime-to-p). With
   pt-47 (p-part) this completes NSW VII 7.2.6. Launch plan §0 + DAG row pt-46.
+
+  --- pt-46 worker session (2026-12-16) ---
+  DELIVERED, with no new Lean: verification and close-out. The whole deliverable landed with pt-45
+  (commit c4d0406), as pt-45's scope note (4) and the pt-45 review's TechDebt.md item "Watch, stale
+  task text: pt-46" record: node def:local-tate-duality's two declarations,
+  LocalField.localTatePairing_perfect and LocalField.localTateDuality_apply, are proved, signatures
+  unchanged, axiom-clean. This session re-checked every acceptance item on poitou-tate 8839dd2 (no
+  Lean, blueprint, dashboard or baseline change was needed; the only file changed is this one).
+
+  (1) Signature unchanged. The declaration heads of localTatePairing_perfect, localTateDuality_apply
+  and localTateDuality are textually identical to the pt-40 scaffold at 1044d47 (diff of each head up
+  to its `:=`; the only difference is `:=` -> `:= by` on localTatePairing_perfect). Same section
+  variables, (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
+  [IsNonarchimedeanLocalField K], and the definitions the statements mention are unchanged since the
+  scaffold (`git diff 1044d47 HEAD` of TateDuality/Pairing.lean, TateDuality/CartierDual.lean,
+  Cyclotomic/ and Reciprocity.lean is empty), so the elaborated statements are the scaffold's.
+  Elaborated (#check): for A : Rep ℤ G_K, [Finite A], IsDiscrete A, [NeZero (Nat.card A : K)], i : ℤ,
+    Function.Bijective ⇑(localTatePairing K A i) ∧ Function.Bijective ⇑(localTatePairing K A i).flip
+  i.e. BOTH adjoints Ĥⁱ(A') → Hom(Ĥ²⁻ⁱ(A), ℚ/ℤ) and Ĥ²⁻ⁱ(A) → Hom(Ĥⁱ(A'), ℚ/ℤ) are bijective (every
+  hom into ℚ/ℤ is continuous, both groups being finite and discrete): the standard "perfect", not a
+  one-sided weakening. The hypotheses are satisfiable (A = 0; ℤ/n with n nonzero in K).
+
+  (2) The compatibility "adjoint of localTatePairing = localTateDuality" holds on the nose, with no
+  sign or normalisation: localTateDuality K A hA i is AddEquiv.ofBijective (localTatePairing K A i)
+  (bijective_localTatePairing K A hA i) followed by CFT_clean's TateCohomology.algDualPontryaginEquiv,
+  and localTateDuality_apply states
+    (localTateDuality K A hA i x).toMul (ofAdd y) = qCircleHom (ofAdd (localTatePairing K A i x y)).
+  localTatePairing (pt-31) is CFT_clean's dualityPairing / dualityPairing₁ / dualityPairing₂ at the
+  formation module C = unitsRep K (TateCohomology.invG of the profinite cup product for evalPairing),
+  and invG = brauerAddEquiv (LocalField.invG_eq_brauerAddEquiv), so the pairing is
+  (x, y) ↦ inv_K(x ∪ y) and localTateDuality is its first adjoint read in Circle. The second
+  adjoint is bijective by counting (ClassFieldTheory.QModZ.bijective_flip_of_bijective, pt-45's
+  thm:finite-double-dual), both Tate groups being finite (finite_tateProfinite_of_finite).
+
+  (3) Headline axiom sweep (lake env lean on a scratch file importing LocalClassFieldTheory):
+  #print axioms of LocalField.localTatePairing_perfect, localTateDuality_apply, localTateDuality,
+  bijective_localTatePairing, localTatePairing and invG_eq_brauerAddEquiv: each
+  [propext, Classical.choice, Quot.sound]; no sorryAx.
+
+  (4) Frontier: census 3 (all Stage 5, TateDuality.EulerPoincare: tateEulerChar_eq_one,
+  localEulerPoincare_of_natCard_eq_pow, localEulerPoincare), baseline 3. Nothing left to ratchet:
+  pt-45 took the census 6 -> 3 with pt-46's two holes included. `python3 dashboard/generate.py` and
+  `python3 scripts/sorry_census.py --set-baseline` were run and change nothing (dashboard/SUMMARY.md
+  and scripts/.sorry-baseline byte-identical). No debt introduced; TechDebt.md untouched (the
+  reviewer's ledger; its "Watch, stale task text: pt-46" item can be retired with this close-out).
+
+  CHECKS (this session; scratch in .scratch/, not committed):
+  - lake build: "Build completed successfully (10899 jobs)"; own-module notices 5 (the 3
+    EulerPoincare `declaration uses sorry`, the 2 pre-existing Foundations/Basic deprecations).
+  - blueprint_anchor.py OK; aggregator_check.py OK; naming_lint.py OK.
+  - Gate: `bash scripts/local-cft-gate.sh` (nohup) on 8839dd2 plus this task-file edit (the gate does
+    not read tasks/), exit 0, printed LOCAL-CFT GATE PASS: build green; census 3 <= 3; dashboard
+    fresh, census agrees (3); aggregator OK; AXIOM SWEEP PASS, 1663 project decls scanned, 3 use
+    sorryAx (the 3 EulerPoincare holes); blueprint anchoring OK; naming lint OK; 5 own-module notices.
+
+  Frontier left: 3 sorries, all Stage 5 (EulerPoincare), none in Stage 4. Stage 4 (NSW VII 7.2.6 for
+  #A nonzero in K) is complete: thm:local-tate-duality (pt-45) and def:local-tate-duality (this
+  node) are \leanok and sorry-free.
