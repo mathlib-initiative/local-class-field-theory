@@ -262,3 +262,92 @@ notes: |
   - 3 own-module notices, unchanged: the coprime-case sorry (now EulerPoincareWild.lean:189) and the
     2 pre-existing ramificationIdx' deprecations.
   - The tree stayed clean.
+
+  --- pt-53 revision 3 (review of e7d982f: request_changes, one item in seven places; 2026-12-16) ---
+  The review passes every check except quality. Its one item is the class of rounds 1 and 2: seven
+  more proofs re-did a Mathlib lemma inline. All seven are done with the review's diffs
+  (/tmp/pt53r2-review/fix/full/*.diff), applied verbatim. The docstring re-point it asked for is
+  done, and both optional items are taken. No statement changed. localEulerPoincare_of_coprime is
+  untouched (census 1, baseline 1). TechDebt.md is the reviewer's ledger 3ce4f82, unedited. One
+  Lean commit on 3ce4f82: 2e79a2b (Lean +33/-83 against e7d982f).
+  1. coprime_relIndex_wildInertia_inertia: the body is the review's, closing with
+     FiniteField.card_cast_subgroup_card_ne_zero. The docstring now cites that lemma: the order of
+     a finite subgroup of the units of a field is nonzero in the field, that is, prime to p.
+  2. eq_one_of_mem_wildInertia_of_pow_eq_one, "hence L": IsFractionRing.ringHom_ext over 𝒪[L]
+     (Mathlib's instance ValuationRing.instIsFractionRingInteger) replaces the z / z⁻¹ case split.
+  3. IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ: the Nat.find block is
+     Nat.exists_not_and_succ_of_not_zero_of_exists.
+  4. Subgroup.exists_normal_isCyclic_quotient_index_eq_pow, four changes:
+     (a) hcomm and the hand-made Q.Normal are deleted (Mathlib's IsCyclic.isMulCommutative and
+         Subgroup.normal_of_isMulCommutative supply it);
+     (b) hIN is Subgroup.ker_le_comap;
+     (c) h is Subgroup.relIndex_ker, with the rwa wrapped before 100 columns;
+     (d) the cyclic bullet is QuotientGroup.map_surjective_of_surjective.
+  5. exists_wild_tame_normal_subgroups: `hker ▸ Subgroup.ker_le_comap ψ _` goes in the refine, and
+     the bullet is deleted.
+  6. tateEulerChar_pow_eq_fixedField: IsCyclic.exists_monoid_generator replaces hσ'.
+  7. localEulerPoincare_of_natCard_eq_pow, hpA: dvd_pow_self.
+  OPTIONAL, both taken:
+  (i) tameCharacter_eq_one_iff: `rw [Units.ext_iff, coe_tameCharacter_apply, Units.val_one]` now
+      comes before `set u`. So h1 is stated once, as `residue u = 1 ↔ u - 1 ∈ 𝓂[L]`, and hw uses
+      `h1.2 hu1` instead of repeating the rewrite chain.
+  (ii) localEulerPoincare: hpm is `Nat.not_dvd_ordCompl hp Nat.card_pos.ne'`.
+  Result: EulerPoincareWild.lean is byte-identical to the review's
+  fix/full/EulerPoincareWild_opt.lean. WildInertia.lean is the review's fix/full/WildInertia.lean
+  plus the docstring and (i).
+  LEFT UNCHANGED, on purpose:
+  - The blueprint. The review says it needs no change. thm:local-galois-structure's "ℓ^× has no
+    element of order p ((x-1)^p = 0)" is the argument that
+    FiniteField.card_cast_subgroup_card_ne_zero formalises, and the module docstring's matching
+    parenthetical stays for the same reason.
+  - pt-52's tateEulerChar_eq_one (EulerPoincare.lean; ledger watch (ii)): it is outside pt-53's
+    code.
+  - ker_galResidueHom's unneeded binders (watch (iii)): an upstreaming item.
+  CHECKS on 2e79a2b (a fresh build of these sources):
+  - lake build green (10907 jobs). WildInertia builds with no message. 3 own-module notices: the
+    hole, now at EulerPoincareWild.lean:186 (189 before: tateEulerChar_pow_eq_fixedField is 3
+    lines shorter), and the 2 pre-existing ramificationIdx' deprecations.
+  - Statements: every constant of the two modules was dumped (kind, axioms, type hash and the
+    type's full Expr.dbgToString), once on e7d982f's sources (stash and rebuild) and once on this
+    build.
+    - The 56 common constants have identical types (hash and full print) and identical axioms.
+    - The one constant gone is the private (by omega) auxiliary
+      IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ._proof_1_1 of the deleted Nat.find
+      block (57 -> 56 constants).
+  - #print axioms: the review's Probe.lean, run unchanged on this build. Its output is identical
+    to the review's out.txt but for the scratch file's own path. sorryAx appears exactly for the
+    hole and its 5 consumers. The other pt-53 declarations and the headlines are
+    [propext, Classical.choice, Quot.sound].
+  - #lint (14 linters; the review's driver with its unused-instance control): 0 errors on the
+    modules' declarations. Declarations: 26 in WildInertia (25 + control) and 12 in
+    EulerPoincareWild (11 + control); every report is on the control. Automatically generated:
+    17 (18 at e7d982f, minus the removed auxiliary) and 3.
+  - Seam sweep: the review's sweepFix drivers, regenerated from this tree's sources. (The generator
+    reproduces both review drivers byte-for-byte from the review's fix files.)
+    - The rows equal rowsFix_WildInertia.tsv (45 rows: 29 OK, 16 FAIL) and
+      rowsFix_EulerPoincareWild.tsv (22 rows: 11 OK, 11 FAIL), timings aside. So (i), (ii) and
+      the docstring move no row.
+    - Own constants in FAIL rows: only the 3 by-design resident rows (wrapped
+      coe_tameCharacter_apply, mem_wildInertia, smul_eq_mul_smulUniformizerUnit) and the control
+      (moduleNorm).
+  - SUMMARY.md and index.html are byte-identical after regeneration (50 modules; sorries 1,
+    strict 0). Baseline 1; census 1 <= 1. Lean lines are <= 100 code points; git diff --check is
+    clean.
+  - Uses walk: the review's copy, with only its LEAN_PATH file path re-pointed, run with --deep.
+    - 205 nodes, 200 with \lean{}, 844 names; acyclic, 0 undefined labels.
+    - 1899 project constants: 1900 minus the removed auxiliary.
+    - Against the review's walk.out, the only changed lines are that count and one same-node edge
+      fewer in each walk (default total 3845 -> 3844, deep aux same-node 2587 -> 2586).
+    - The pair lines are identical: default 9 pairs (1 real), deep 14 (3 real), all seed.
+  - Process note: lint, probe and walk were re-run on a fresh build, because their first run came
+    after the stash round trip had left e7d982f's oleans in .lake. The figures above are the
+    re-run's.
+  GATE on 2e79a2b (the code commit; clean committed tree, nohup, 23:21-23:49): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, and the census agrees (1);
+    aggregator OK.
+  - Axiom sweep: 1899 project decls (1900 at the review, minus the private auxiliary above). 6 use
+    sorryAx: the hole and its 5 consumers, unchanged.
+  - Anchoring OK; naming OK.
+  - 3 own-module notices: the coprime-case sorry (now EulerPoincareWild.lean:186) and the 2
+    pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.
