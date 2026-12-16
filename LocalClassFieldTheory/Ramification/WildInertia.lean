@@ -86,16 +86,8 @@ theorem IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ {R : Type*} [Com
     rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _ (maximalIdeal.isMaximal R).ne_top,
       Ideal.mem_bot] at h0
     exact hy h0
-  classical
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (n := Nat.find hex) fun h0 => by
-    have h := Nat.find_spec hex
-    rw [h0, pow_zero, Ideal.one_eq_top] at h
-    exact h Submodule.mem_top
-  refine ⟨m, ?_, ?_⟩
-  · by_contra h
-    exact Nat.find_min hex (m := m) (by omega) h
-  · rw [← Nat.succ_eq_add_one, ← hm]
-    exact Nat.find_spec hex
+  obtain ⟨m, hm, hm'⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists (by simp) hex
+  exact ⟨m, not_not.1 hm, hm'⟩
 
 /-- In a discrete valuation ring with uniformiser `π`, `x ∈ 𝔪ⁱ` iff `πⁱ ∣ x`. -/
 -- blueprint: thm:local-galois-structure
@@ -123,30 +115,23 @@ theorem Subgroup.exists_normal_isCyclic_quotient_index_eq_pow {G : Type*} [Group
   have hdvd : p ^ a ∣ orderOf c := hoc ▸ Nat.ordProj_dvd f p
   -- `Q`, the subgroup of `G ⧸ I` of order prime to `p` and index `pᵃ`
   set Q := Subgroup.zpowers (c ^ p ^ a)
-  have hcomm : ∀ x y : G ⧸ I, x * y = y * x := (IsCyclic.commGroup (α := G ⧸ I)).mul_comm
-  have : Q.Normal := ⟨fun n hn g => by rwa [hcomm g n, mul_inv_cancel_right]⟩
   have hQcard : Nat.card Q = ordCompl[p] f := by
     rw [Nat.card_zpowers, orderOf_pow_of_dvd (pow_ne_zero _ hp.ne_zero) hdvd, hoc]
   set N := Q.comap (QuotientGroup.mk' I)
-  have hIN : I ≤ N := fun g hg => by
-    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff g).2 hg]
-    exact Q.one_mem
+  have hIN : I ≤ N := QuotientGroup.ker_mk' I ▸ Subgroup.ker_le_comap _ Q
   refine ⟨N, inferInstance, hWI.trans hIN, ?_, ?_, a, ?_⟩
   · -- `[N : W] = [N : I] [I : W]` and `[N : I] = #Q`
     rw [← Subgroup.relIndex_mul_relIndex W I N hWI hIN, Nat.coprime_mul_iff_left]
     refine ⟨hcop, ?_⟩
     have h : I.relIndex N = Nat.card Q := by
-      have h1 := Subgroup.relIndex_comap (⊥ : Subgroup (G ⧸ I)) (QuotientGroup.mk' I) N
-      rw [MonoidHom.comap_bot, QuotientGroup.ker_mk',
-        Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective I),
-        Subgroup.relIndex_bot_left] at h1
-      exact h1
+      have h1 := Subgroup.relIndex_ker (K := N) (QuotientGroup.mk' I)
+      rwa [QuotientGroup.ker_mk',
+        Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective I)] at h1
     rw [h, hQcard]
     exact (Nat.coprime_ordCompl hp hf0).symm
   · -- `G ⧸ N` is a quotient of the cyclic group `G ⧸ I`
-    refine isCyclic_of_surjective (QuotientGroup.map I N (MonoidHom.id G) hIN) fun x => ?_
-    induction x using QuotientGroup.induction_on with
-    | H g => exact ⟨g, rfl⟩
+    exact isCyclic_of_surjective _ (QuotientGroup.map_surjective_of_surjective I N
+      (MonoidHom.id G) QuotientGroup.mk_surjective hIN)
   · rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective I)]
     have h := Q.card_mul_index
     rw [hQcard, ← Subgroup.index_eq_card, ← hf] at h
@@ -247,17 +232,10 @@ theorem eq_one_of_mem_wildInertia_of_pow_eq_one {σ : Gal(L/K)} (hσ : σ ∈ wi
     have h := key n
     rw [hn, one_smul, sub_self, zero_sub, neg_mem_iff] at h
     exact hym' ((Ideal.unit_mul_mem_iff_mem _ hu).1 h)
-  -- hence `L`: an element of `L` or its inverse lies in `𝒪[L]`
-  refine AlgEquiv.ext fun z => ?_
-  rcases le_total (valuation L z) 1 with hz | hz
-  · exact congrArg Subtype.val (hfix ⟨z, hz⟩)
-  · have hzi : valuation L z⁻¹ ≤ 1 := by
-      rw [map_inv₀]
-      exact inv_le_one_of_one_le₀ hz
-    have h := congrArg Subtype.val (hfix ⟨z⁻¹, hzi⟩)
-    rw [coe_smul_integer] at h
-    rw [AlgEquiv.one_apply]
-    simpa [map_inv₀] using h
+  -- hence `L`, the fraction field of `𝒪[L]`
+  refine AlgEquiv.ext (RingHom.congr_fun (IsFractionRing.ringHom_ext (A := 𝒪[L])
+    (f1 := (σ : L →+* L)) (f2 := RingHom.id L) fun x => ?_))
+  exact (coe_smul_integer K L σ x).symm.trans (congrArg Subtype.val (hfix x))
 
 /-- **The wild inertia group is a `p`-group**, `p` the residue characteristic: for `σ ∈ G₁` of
 order `pᵏ m` with `p ∤ m`, `σ^(pᵏ) ∈ G₁` has order dividing `m`, so it is trivial
@@ -353,11 +331,12 @@ variable {K L} in
 -- blueprint: thm:local-galois-structure
 theorem tameCharacter_eq_one_iff {π : 𝒪[L]} (hπ : Irreducible π) (σ : 𝓂[L].inertia Gal(L/K)) :
     tameCharacter hπ σ = 1 ↔ (σ : Gal(L/K)) ∈ wildInertia K L := by
+  rw [Units.ext_iff, coe_tameCharacter_apply, Units.val_one]
   set u := smulUniformizerUnit hπ (σ : Gal(L/K))
   have hu : (σ : Gal(L/K)) • π = π * u := smul_eq_mul_smulUniformizerUnit hπ _
-  have h1 : tameCharacter hπ σ = 1 ↔ (u : 𝒪[L]) - 1 ∈ 𝓂[L] := by
-    rw [Units.ext_iff, coe_tameCharacter_apply, Units.val_one, ← sub_eq_zero, ← map_one
-      (IsLocalRing.residue 𝒪[L]), ← map_sub, IsLocalRing.residue_eq_zero_iff]
+  have h1 : IsLocalRing.residue 𝒪[L] (u : 𝒪[L]) = 1 ↔ (u : 𝒪[L]) - 1 ∈ 𝓂[L] := by
+    rw [← sub_eq_zero, ← map_one (IsLocalRing.residue 𝒪[L]), ← map_sub,
+      IsLocalRing.residue_eq_zero_iff]
   rw [h1]
   constructor
   · intro hu1
@@ -366,12 +345,7 @@ theorem tameCharacter_eq_one_iff {π : 𝒪[L]} (hπ : Irreducible π) (σ : �
     rw [hπ.mem_maximalIdeal_pow_iff_dvd]
     have hw : (u : 𝒪[L]) ^ i * ((σ : Gal(L/K)) • z) - z ∈ 𝓂[L] := by
       rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_mul, map_pow,
-        residue_smul_of_mem_inertia σ.property]
-      have : IsLocalRing.residue 𝒪[L] (u : 𝒪[L]) = 1 := by
-        rw [← sub_eq_zero, ← map_one (IsLocalRing.residue 𝒪[L]), ← map_sub,
-          IsLocalRing.residue_eq_zero_iff]
-        exact hu1
-      rw [this, one_pow, one_mul, sub_self]
+        residue_smul_of_mem_inertia σ.property, h1.2 hu1, one_pow, one_mul, sub_self]
     obtain ⟨w, hw'⟩ := hπ.mem_maximalIdeal_pow_iff_dvd (i := 1).1 (by rwa [pow_one])
     refine ⟨w, ?_⟩
     rw [smul_mul', smul_pow', hu, mul_pow, mul_assoc, ← mul_sub, hw', pow_one, pow_succ, mul_assoc]
@@ -393,29 +367,18 @@ theorem ker_tameCharacter {π : 𝒪[L]} (hπ : Irreducible π) :
   rw [MonoidHom.mem_ker, tameCharacter_eq_one_iff, Subgroup.mem_subgroupOf]
 
 /-- **The index of the wild inertia group in the inertia group is prime to `p`**: `G₀/G₁` embeds
-in `𝓀[L]ˣ` by the tame character (`LocalField.ker_tameCharacter`), and a unit `x` of `𝓀[L]` with
-`xᵖ = 1` is `1`, as `(x - 1)ᵖ = xᵖ - 1` in characteristic `p`; so `G₀/G₁` has no element of order
-`p`. -/
+in `𝓀[L]ˣ` by the tame character (`LocalField.ker_tameCharacter`), and the order of a finite
+subgroup of the units of a field is nonzero in the field, that is, prime to `p`
+(`FiniteField.card_cast_subgroup_card_ne_zero`). -/
 -- blueprint: thm:local-galois-structure
 theorem coprime_relIndex_wildInertia_inertia :
     ((wildInertia K L).relIndex (𝓂[L].inertia Gal(L/K))).Coprime (ringChar 𝓀[L]) := by
-  have hp : (ringChar 𝓀[L]).Prime := CharP.prime_ringChar 𝓀[L]
-  have : Fact (ringChar 𝓀[L]).Prime := ⟨hp⟩
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
-  rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hp, Subgroup.relIndex, ← ker_tameCharacter hπ,
-    Subgroup.index_ker]
-  intro hdvd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (ringChar 𝓀[L]) hdvd
-  have h1 : ((x : 𝓀[L]ˣ) : 𝓀[L]) ^ ringChar 𝓀[L] = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow, ← hx, pow_orderOf_eq_one,
-      OneMemClass.coe_one, Units.val_one]
-  have h2 : ((x : 𝓀[L]ˣ) : 𝓀[L]) = 1 := by
-    have h3 : (((x : 𝓀[L]ˣ) : 𝓀[L]) - 1) ^ ringChar 𝓀[L] = 0 := by
-      rw [sub_pow_char, h1, one_pow, sub_self]
-    exact sub_eq_zero.1 (pow_eq_zero_iff hp.ne_zero |>.1 h3)
-  have hx1 : x = 1 := Subtype.ext (Units.ext h2)
-  rw [hx1, orderOf_one] at hx
-  exact hp.one_lt.ne hx
+  have := Fintype.ofFinite (tameCharacter (K := K) hπ).range
+  rw [Nat.coprime_comm, (CharP.prime_ringChar 𝓀[L]).coprime_iff_not_dvd, Subgroup.relIndex,
+    ← ker_tameCharacter hπ, Subgroup.index_ker, ← CharP.cast_eq_zero_iff 𝓀[L],
+    Nat.card_eq_fintype_card]
+  exact FiniteField.card_cast_subgroup_card_ne_zero _
 
 /-! ### The inertia group and the residue Galois group -/
 
@@ -505,14 +468,8 @@ theorem exists_wild_tame_normal_subgroups (U : Subgroup G_K) [U.Normal]
   have hker : ψ.ker = U := by
     rw [IntermediateField.restrictNormalHom_ker E,
       InfiniteGalois.fixingSubgroup_fixedField ⟨U, U.isClosed_of_isOpen hU⟩]
-  refine ⟨(wildInertia K E).comap ψ, N₀.comap ψ, inferInstance, inferInstance, ?_,
-    Subgroup.comap_mono hWN₀, ?_, ?_, ?_, a, ?_⟩
-  · intro g hg
-    have h1 : ψ g = 1 := by
-      rw [← MonoidHom.mem_ker, hker]
-      exact hg
-    rw [Subgroup.mem_comap, h1]
-    exact (wildInertia K E).one_mem
+  refine ⟨(wildInertia K E).comap ψ, N₀.comap ψ, inferInstance, inferInstance,
+    hker ▸ Subgroup.ker_le_comap ψ _, Subgroup.comap_mono hWN₀, ?_, ?_, ?_, a, ?_⟩
   · intro g hg
     obtain ⟨k, hk⟩ := isPGroup_wildInertia K E ⟨ψ g, hg⟩
     refine ⟨k, ?_⟩

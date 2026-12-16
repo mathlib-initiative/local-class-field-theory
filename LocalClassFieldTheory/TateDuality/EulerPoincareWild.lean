@@ -170,12 +170,9 @@ theorem tateEulerChar_pow_eq_fixedField (M : Subgroup G_K) [M.Normal] (hM : IsOp
       (Rep.res (absGalContinuousMulEquiv M (M.isClosed_of_isOpen hM)).toMulEquiv.toMonoidHom
         (Rep.res M.subtype A)) := by
   have : Finite (G_K ⧸ M) := M.quotient_finite_of_isOpen hM
-  obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := G_K ⧸ M)
-  have hσ' (x : G_K ⧸ M) : ∃ i : ℕ, σ ^ i = x :=
-    Submonoid.mem_powers_iff _ _ |>.1
-      ((isOfFinOrder_of_finite σ).mem_powers_iff_mem_zpowers.2 (hσ x))
-  rw [← tateEulerChar_coindQuot_eq_pow K M hM σ hσ' hℓ (by rw [← hMa, Subgroup.index]) A hA hℓA,
-    tateEulerChar_coindQuot K M hM A hA]
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_monoid_generator (α := G_K ⧸ M)
+  rw [← tateEulerChar_coindQuot_eq_pow K M hM σ (fun x => (Submonoid.mem_powers_iff _ _).1 (hσ x))
+    hℓ (by rw [← hMa, Subgroup.index]) A hA hℓA, tateEulerChar_coindQuot K M hM A hA]
 
 /-! ### The coprime case -/
 
@@ -357,11 +354,8 @@ theorem localEulerPoincare_of_natCard_eq_pow (A : Rep ℤ G_K) [Finite A]
     by_cases h1 : Nat.card A = 1
     · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 h1).1
       rw [tateEulerChar_of_subsingleton, moduleNorm_of_natCard_eq_one K h1]
-    have hpA : ringChar 𝓀[K] ∣ Nat.card A := by
-      rcases n with _ | n
-      · exact absurd (by rw [hn, pow_zero]) h1
-      · rw [hn, pow_succ]
-        exact dvd_mul_left _ _
+    have hpA : ringChar 𝓀[K] ∣ Nat.card A :=
+      hn ▸ dvd_pow_self _ fun h0 => h1 (by rw [hn, h0, pow_zero])
     -- `0 → pA → A → A/pA → 0`
     let W : Submodule ℤ A := LinearMap.range (ringChar 𝓀[K] • LinearMap.id)
     have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
@@ -421,8 +415,7 @@ theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomolo
   -- `p` the residue characteristic, `#A = pᵉ · m` with `p ∤ m`
   have hp : (ringChar 𝓀[K]).Prime := CharP.prime_ringChar 𝓀[K]
   set m := ordCompl[ringChar 𝓀[K]] (Nat.card A) with hm
-  have hpm : ¬ ringChar 𝓀[K] ∣ m :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 (Nat.coprime_ordCompl hp Nat.card_pos.ne')
+  have hpm : ¬ ringChar 𝓀[K] ∣ m := Nat.not_dvd_ordCompl hp Nat.card_pos.ne'
   -- `W = mA` is the `p`-primary part of `A`, killed by `pᵉ`; `A / W` is killed by `m`
   let W : Submodule ℤ A := LinearMap.range (m • LinearMap.id)
   have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
