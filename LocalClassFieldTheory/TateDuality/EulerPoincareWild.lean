@@ -30,7 +30,7 @@ sequences. The reduction:
   inertia group of `L / K`);
 * `A` has a filtration by `G_K`-submodules whose graded pieces are fixed by `N`: the invariants
   `A^N` are a `G_K`-submodule (`N` is normal), nonzero when `A ≠ 0`, as `N` acts through a
-  `p`-group (`Rep.exists_ne_zero_mem_invariants`); so it suffices to treat `A` fixed by `N`
+  `p`-group (`Rep.exists_mem_invariants_ne_zero`); so it suffices to treat `A` fixed by `N`
   (`LocalField.localEulerPoincare_of_nsmul_eq_zero_of_pow_mem`);
 * for `A` fixed by `N`, `φ(A)^(pᵃ) = φ_{K'}(A)` with `K'` the fixed field of `M`: the
   Euler–Poincaré characteristic of the coinduced module along the cyclic `p`-group `G_K/M` is
@@ -83,33 +83,13 @@ Euler–Poincaré characteristic, Galois cohomology, local field, wild ramificat
 
 open CategoryTheory ValuativeRel
 
-/-- The invariants of a normal subgroup `N` in a representation are stable under the whole group:
-for `n ∈ N` and `g`, `n g b = g (g⁻¹ n g) b = g b`. -/
--- blueprint: thm:local-euler-poincare-wild
-theorem Rep.invariants_comp_subtype_le_comap {k : Type*} [CommRing k] {G : Type*} [Group G]
-    (B : Rep k G) (N : Subgroup G) [N.Normal] (g : G) :
-    Representation.invariants (B.ρ.comp N.subtype) ≤
-      (Representation.invariants (B.ρ.comp N.subtype)).comap (B.ρ g) := by
-  intro b hb
-  rw [Submodule.mem_comap, Representation.mem_invariants]
-  intro h
-  have hh : g⁻¹ * (h : G) * g ∈ N := by
-    simpa using (inferInstance : N.Normal).conj_mem (h : G) h.property g⁻¹
-  have := (Representation.mem_invariants _ _).1 hb ⟨_, hh⟩
-  simp only [MonoidHom.coe_comp, Subgroup.coe_subtype, Function.comp_apply] at this ⊢
-  calc B.ρ h (B.ρ g b) = B.ρ g (B.ρ (g⁻¹ * h * g) b) := by
-        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
-        congr 2
-        group
-    _ = B.ρ g b := by rw [this]
-
 /-- **A finite module of exponent `p` has nonzero invariants under a group acting through a
 `p`-group**: if `B ≠ 0` is finite and killed by the prime `p`, and every element of `N` acts with
 `p`-power order, then some `b ≠ 0` is fixed by `N`. The image of `N` in the automorphisms of `B` is
 a `p`-group, so the number of its fixed points is `≡ #B ≡ 0 mod p`
 (`IsPGroup.card_modEq_card_fixedPoints`), and `0` is one of them. -/
 -- blueprint: thm:local-euler-poincare-wild
-theorem Rep.exists_ne_zero_mem_invariants {G : Type*} [Group G] (B : Rep ℤ G) [Finite B]
+theorem Rep.exists_mem_invariants_ne_zero {G : Type*} [Group G] (B : Rep ℤ G) [Finite B]
     [Nontrivial B] {p : ℕ} (hp : p.Prime) (hpB : ∀ b : B, p • b = 0) (N : Subgroup G)
     (hN : ∀ g ∈ N, ∃ k : ℕ, ∀ b : B, B.ρ (g ^ p ^ k) b = b) :
     ∃ b ∈ Representation.invariants (B.ρ.comp N.subtype), b ≠ 0 := by
@@ -282,8 +262,8 @@ theorem localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime (N M : Subgroup 
 `U ≤ N ≤ M` are subgroups of `G_K`, `U` open, `N` and `M` normal, every element of `N` having a
 `p`-power in `U`, `[M : N]` prime to `p` and `G_K ⧸ M` cyclic of order `pᵃ`:
 `χ(G_K, B) = ‖#B‖_K`. By induction on `#B`: the invariants `B^N` are a nonzero submodule
-(`Rep.exists_ne_zero_mem_invariants`, `N` acting through a `p`-group), stable under `G_K`
-(`Rep.invariants_comp_subtype_le_comap`); on `B^N` the formula holds
+(`Rep.exists_mem_invariants_ne_zero`, `N` acting through a `p`-group), stable under `G_K`
+(`Representation.le_comap_invariants`, `N` being normal); on `B^N` the formula holds
 (`LocalField.localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime`), on `B/B^N` by induction,
 and both sides are multiplicative (`LocalField.tateEulerChar_mul`, `LocalField.moduleNorm_mul`). -/
 -- blueprint: thm:local-euler-poincare-wild
@@ -310,7 +290,7 @@ theorem localEulerPoincare_of_nsmul_eq_zero_of_pow_mem (U N M : Subgroup G_K) [N
     have : Nontrivial B := not_subsingleton_iff_nontrivial.1 hsub
     -- `0 → B^N → B → B / B^N → 0`
     set W := Representation.invariants (B.ρ.comp N.subtype)
-    have hle (g : G_K) : W ≤ W.comap (B.ρ g) := Rep.invariants_comp_subtype_le_comap B N g
+    have hle (g : G_K) : W ≤ W.comap (B.ρ g) := B.ρ.le_comap_invariants N g
     have hS := TateCohomology.subrep_quotient_shortExact B W hle
     have : Finite (Rep.quotient B W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
     rw [tateEulerChar_mul K _ hS hB, moduleNorm_mul K _ hS]
@@ -326,7 +306,7 @@ theorem localEulerPoincare_of_nsmul_eq_zero_of_pow_mem (U N M : Subgroup G_K) [N
         (fun g hg w => Subtype.ext ((Representation.mem_invariants _ _).1 w.property ⟨g, hg⟩))
     -- `B / B^N` is smaller, as `B^N ≠ 0`
     have hQ : tateEulerChar K (Rep.quotient B W hle) = moduleNorm K (Rep.quotient B W hle) := by
-      obtain ⟨b, hbW, hb0⟩ := Rep.exists_ne_zero_mem_invariants B hp hpB N fun g hg => by
+      obtain ⟨b, hbW, hb0⟩ := Rep.exists_mem_invariants_ne_zero B hp hpB N fun g hg => by
         obtain ⟨k, hk⟩ := hpow g hg
         exact ⟨k, hUB _ hk⟩
       have hcard := Rep.natCard_X₂_eq_mul_of_shortExact hS

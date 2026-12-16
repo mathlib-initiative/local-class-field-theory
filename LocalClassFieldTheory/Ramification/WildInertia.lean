@@ -226,7 +226,8 @@ theorem eq_one_of_mem_wildInertia_of_pow_eq_one {σ : Gal(L/K)} (hσ : σ ∈ wi
     have hy' : σ • x = x + y := by
       rw [hy]
       abel
-    have hs (t : 𝒪[L]) : σ • t = MulSemiringAction.toRingHom Gal(L/K) 𝒪[L] σ t := rfl
+    have hs (t : 𝒪[L]) : σ • t = MulSemiringAction.toRingHom Gal(L/K) 𝒪[L] σ t :=
+      (MulSemiringAction.toRingHom_apply ..).symm
     obtain ⟨m, hym, hym'⟩ := IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ
       (sub_ne_zero.2 hne)
     have hσy := mem_wildInertia.1 hσ m y hym
@@ -464,25 +465,12 @@ theorem exists_normal_wildInertia_le_isCyclic_quotient :
     (wildInertia_le_inertia K L) (coprime_relIndex_wildInertia_inertia K L)
     (isCyclic_quotient_inertia K L)
 
-/-- **The residue characteristic is unchanged in a finite extension**: an integer is zero in
-`𝓀[K]` iff it lies in `𝓂[K]`, iff its image lies in `𝓂[L]` (`𝒪[K] → 𝒪[L]` is a local
-homomorphism, and an integer that is a unit of `𝒪[K]` stays a unit of `𝒪[L]`). -/
+/-- **The residue characteristic is unchanged in a finite extension**: `𝒪[K] → 𝒪[L]` is a local
+homomorphism, so `𝓀[L]` is an algebra over the field `𝓀[K]` and has the same characteristic
+(`Algebra.ringChar_eq`). -/
 -- blueprint: thm:local-galois-structure
-theorem ringChar_residueField_eq : ringChar 𝓀[L] = ringChar 𝓀[K] := by
-  have : CharP 𝓀[L] (ringChar 𝓀[K]) := ⟨fun n => by
-    rw [← CharP.cast_eq_zero_iff 𝓀[K] (ringChar 𝓀[K]), ← map_natCast (IsLocalRing.residue 𝒪[L]),
-      ← map_natCast (IsLocalRing.residue 𝒪[K]), IsLocalRing.residue_eq_zero_iff,
-      IsLocalRing.residue_eq_zero_iff]
-    constructor
-    · intro h
-      by_contra hn
-      rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, not_not] at hn
-      have hu := hn.map (algebraMap 𝒪[K] 𝒪[L])
-      rw [map_natCast] at hu
-      exact (IsLocalRing.mem_maximalIdeal _).1 h hu
-    · intro h
-      simpa using map_nonunit (algebraMap 𝒪[K] 𝒪[L]) _ h⟩
-  exact ringChar.eq 𝓀[L] _
+theorem ringChar_residueField_eq : ringChar 𝓀[L] = ringChar 𝓀[K] :=
+  (Algebra.ringChar_eq 𝓀[K] 𝓀[L]).symm
 
 /-! ### The finite quotients of the absolute Galois group -/
 

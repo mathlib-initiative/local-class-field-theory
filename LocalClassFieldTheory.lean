@@ -80,8 +80,9 @@ The modules, in the order of the argument:
   normal subgroups of `Gal(Kˢᵉᵖ/K)` and their fixed fields), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ`
   and the layer bridge to CFT_clean);
 * the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`, `Unramified.Kummer`
-  (unramified Kummer extensions), and `Ramification.WildInertia` (the wild inertia group, a normal
-  `p`-subgroup with quotient an extension of a cyclic group by a group of order prime to `p`);
+  (unramified Kummer extensions);
+* ramification: `Ramification.WildInertia` (the wild inertia group, a normal `p`-subgroup with
+  quotient an extension of a cyclic group by a group of order prime to `p`);
 * units are cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
 * the unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
