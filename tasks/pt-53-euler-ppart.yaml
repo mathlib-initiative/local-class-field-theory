@@ -132,3 +132,7 @@ notes: |
     0 undefined references (the 2 pre-existing OMS/cmtt font warnings).
   - GATE on 2a34871: LOCAL-CFT GATE PASS (build green; census 1 <= 1; dashboard fresh, census agrees;
     aggregator OK; axiom sweep 1907 project decls, 6 use sorryAx; anchoring OK; naming OK).
+  - GATE re-run on the head 2a2280d (clean committed tree, nohup): LOCAL-CFT GATE PASS (build green;
+    census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK; axiom sweep 1908 project decls,
+    6 use sorryAx; anchoring OK; naming OK; 3 own-module notices: the coprime-case sorry and the 2
+    pre-existing ramificationIdx' deprecations). The tree stayed clean.
