@@ -202,3 +202,63 @@ notes: |
   - 3 own-module notices, unchanged: the coprime-case sorry (EulerPoincareWild.lean:202) and the 2
     pre-existing ramificationIdx' deprecations.
   - The tree stayed clean.
+
+  --- pt-53 revision 2 (review of 8b77fff: request_changes, one quality item; 2026-12-16) ---
+  The review passes every check except quality and sends back one item, missed in round 1 and of
+  the same class as round 1's item (2). It is done, and so is the optional blueprint sentence. No
+  statement changed. localEulerPoincare_of_coprime is untouched (census 1, baseline 1). TechDebt.md
+  is the reviewer's ledger 486e86f, unedited. One Lean/blueprint commit on 486e86f: b209d20.
+  1. Rep.exists_mem_invariants_ne_zero (EulerPoincareWild.lean) no longer re-derives two Mathlib
+     lemmas. Its proof body is the review's replacement, verbatim; 29 -> 16 lines.
+     - The fixed-point count (hcong, hfix, h0, hpos, hlt, the Nontrivial instance, the closing
+       exists_ne) is Mathlib's IsPGroup.exists_fixed_point_of_prime_dvd_card_of_fixed_point
+       (Mathlib/GroupTheory/PGroup.lean), applied at the fixed point a := 0.
+     - addOrderOf b0 = p (the rcases on Nat.dvd_prime) is Mathlib's addOrderOf_eq_prime.
+     - The docstring cites IsPGroup.exists_fixed_point_of_prime_dvd_card_of_fixed_point instead of
+       IsPGroup.card_modEq_card_fixedPoints; the mathematical sentence is kept.
+     - Name and statement kept; no \lean{} or blueprint change (the wild node's prose stays true).
+  2. OPTIONAL, taken: the last sentence of thm:local-galois-structure's proof (content.tex) no
+     longer describes the hand proof that revision 1 replaced. It now says that O_K -> O_L is local,
+     so it induces a homomorphism of fields k -> l, and l, an algebra over the field k, has its
+     characteristic (matching Algebra.ringChar_eq).
+  CHECKS on b209d20:
+  - lake build green (10907 jobs). 3 own-module notices: the coprime-case sorry, now at
+    EulerPoincareWild.lean:189 (202 before: the proof is 13 lines shorter), and the 2 pre-existing
+    ramificationIdx' deprecations.
+  - The statement of 8b77fff, pasted verbatim into a scratch example, is rfl-equal to the type of
+    the new constant (explicit universes); #check @ prints the same binders and conclusion.
+  - #print axioms: Rep.exists_mem_invariants_ne_zero is [propext, Classical.choice, Quot.sound], and
+    so are tateEulerChar_pow_eq_fixedField, moduleNorm_eq_pow_finrank, ringChar_residueField_eq and
+    exists_wild_tame_normal_subgroups. sorryAx appears exactly for the hole and its 5 consumers, as
+    before.
+  - Constants of EulerPoincareWild: the same 14 names before and after (the 8b77fff file was
+    rebuilt from a stash and both lists compared); the new proof creates no auxiliary declaration.
+  - #lint (14 linters): 0 errors in 11 declarations (plus 3 automatically generated), as in round
+    1. A run with 2 controls in the scratch file (an unused named hypothesis, an undocumented def)
+    reported 4 errors, all on the controls.
+  - SUMMARY.md and index.html byte-identical after regeneration (50 modules; sorries 1, strict 0).
+    Baseline 1; census 1 <= 1. blueprint_anchor, aggregator and naming lint OK. Lean lines and added
+    .tex lines are <= 100 code points.
+  - Uses walk (the review's /tmp copy of the walk, rerun with --deep on this build): 205 nodes, 200
+    with \lean{}, 844 names, 1900 project constants, acyclic, 0 undefined labels. The output is
+    byte-identical to the review's walk.out, so the pair list equals its pairs_head.txt (9 default
+    pairs, 14 deep). The new proof term mentions no LocalClassFieldTheory or CFT constant (205
+    constants, all Mathlib or core), and neither did the old one.
+  - Seam sweep (the review's sweep_EulerPoincareWild.lean, rerun on this build): every row
+    identical to the review's, timings aside. 30 rows, 12 FAIL: 10 on the module's declarations, all
+    with lcft/CFT/local=[]; the control (moduleNorm); the resident crossing
+    IntermediateType.finrank_eq. Rep.exists_mem_invariants_ne_zero's two rows are unchanged
+    (Mathlib constants only, from the hH step that the replacement keeps).
+  - Project grep: the sibling Rep.exists_fixed_ne_zero_of_isPGroup (CohomologicalDimension.lean)
+    already uses the same two Mathlib lemmas. Its statement differs (U normal acting trivially, G/U
+    an l-group, a G-fixed vector), so the two lemmas share nothing beyond those calls.
+  - PDF blueprint (latexmk, temp copy): 55 pp, 0 undefined references (the 2 pre-existing OMS/cmtt
+    font warnings).
+  GATE on b209d20 (the code commit; clean committed tree, nohup, 20:25-20:53): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1900 project decls (as in round 1; the new proof adds or removes no auxiliary),
+    6 use sorryAx (the hole and its 5 consumers, unchanged).
+  - Anchoring OK; naming OK.
+  - 3 own-module notices, unchanged: the coprime-case sorry (now EulerPoincareWild.lean:189) and the
+    2 pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.
