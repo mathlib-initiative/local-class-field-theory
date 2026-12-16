@@ -194,42 +194,17 @@ theorem mem_wildInertia {σ : Gal(L/K)} :
 /-- The wild inertia group is normal: `Gal(L/K)` preserves the powers of `𝓂[L]`. -/
 -- blueprint: thm:local-galois-structure
 instance wildInertia_normal : (wildInertia K L).Normal where
-  conj_mem σ hσ τ i x hx := by
+  conj_mem σ hσ τ := mem_wildInertia.2 fun i x hx => by
     have h : (τ * σ * τ⁻¹) • x - x = τ • (σ • (τ⁻¹ • x) - τ⁻¹ • x) := by
       rw [smul_sub, mul_smul, mul_smul, smul_inv_smul]
     rw [h]
-    exact smul_mem_maximalIdeal_pow K L τ (hσ i _ (smul_mem_maximalIdeal_pow K L τ⁻¹ hx))
+    exact smul_mem_maximalIdeal_pow K L τ
+      (mem_wildInertia.1 hσ i _ (smul_mem_maximalIdeal_pow K L τ⁻¹ hx))
 
 /-- The wild inertia group is contained in the inertia group (the case `i = 0`). -/
 -- blueprint: thm:local-galois-structure
-theorem wildInertia_le_inertia : wildInertia K L ≤ 𝓂[L].inertia Gal(L/K) := fun σ hσ x => by
-  simpa using hσ 0 x (by simp)
-
-/-! ### The inertia group and the residue Galois group -/
-
-/-- The inertia group is the kernel of the reduction `Gal(L/K) → Gal(𝓀[L]/𝓀[K])`. -/
--- blueprint: thm:local-galois-structure
-theorem ker_galResidueHom : (galResidueHom K L).ker = 𝓂[L].inertia Gal(L/K) := by
-  ext σ
-  -- `galResidueHom σ` is induced by `σ` on representatives (`LocalField.galResidueHom_apply_mk`,
-  -- which is stated for local fields `L`)
-  have hmk (x : 𝒪[L]) : galResidueHom K L σ (Ideal.Quotient.mk 𝓂[L] x) =
-      Ideal.Quotient.mk 𝓂[L] (σ • x) := rfl
-  rw [MonoidHom.mem_ker, Ideal.mem_inertia, AlgEquiv.ext_iff]
-  constructor
-  · intro h x
-    have := h (Ideal.Quotient.mk 𝓂[L] x)
-    rw [hmk, AlgEquiv.one_apply, Ideal.Quotient.eq] at this
-    exact this
-  · intro h x
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    rw [hmk, AlgEquiv.one_apply, Ideal.Quotient.eq]
-    exact h x
-
-/-- The inertia group is normal (`LocalField.ker_galResidueHom`). -/
--- blueprint: thm:local-galois-structure
-instance inertia_normal : (𝓂[L].inertia Gal(L/K)).Normal :=
-  ker_galResidueHom K L ▸ MonoidHom.normal_ker _
+theorem wildInertia_le_inertia : wildInertia K L ≤ 𝓂[L].inertia Gal(L/K) := fun σ hσ =>
+  Ideal.mem_inertia.2 fun x => by simpa using mem_wildInertia.1 hσ 0 x (by simp)
 
 variable [TopologicalSpace L] [IsNonarchimedeanLocalField L]
 
@@ -254,7 +229,7 @@ theorem eq_one_of_mem_wildInertia_of_pow_eq_one {σ : Gal(L/K)} (hσ : σ ∈ wi
     have hs (t : 𝒪[L]) : σ • t = MulSemiringAction.toRingHom Gal(L/K) 𝒪[L] σ t := rfl
     obtain ⟨m, hym, hym'⟩ := IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ
       (sub_ne_zero.2 hne)
-    have hσy := hσ m y hym
+    have hσy := mem_wildInertia.1 hσ m y hym
     -- `σʲ x - x ≡ j y mod 𝔪ᵐ⁺¹`
     have key (j : ℕ) : σ ^ j • x - x - (j : 𝒪[L]) * y ∈ 𝓂[L] ^ (m + 1) := by
       induction j with
@@ -384,7 +359,8 @@ theorem tameCharacter_eq_one_iff {π : 𝒪[L]} (hπ : Irreducible π) (σ : �
       (IsLocalRing.residue 𝒪[L]), ← map_sub, IsLocalRing.residue_eq_zero_iff]
   rw [h1]
   constructor
-  · intro hu1 i x hx
+  · intro hu1
+    refine mem_wildInertia.2 fun i x hx => ?_
     obtain ⟨z, rfl⟩ := hπ.mem_maximalIdeal_pow_iff_dvd.1 hx
     rw [hπ.mem_maximalIdeal_pow_iff_dvd]
     have hw : (u : 𝒪[L]) ^ i * ((σ : Gal(L/K)) • z) - z ∈ 𝓂[L] := by
@@ -399,7 +375,8 @@ theorem tameCharacter_eq_one_iff {π : 𝒪[L]} (hπ : Irreducible π) (σ : �
     refine ⟨w, ?_⟩
     rw [smul_mul', smul_pow', hu, mul_pow, mul_assoc, ← mul_sub, hw', pow_one, pow_succ, mul_assoc]
   · intro hσ
-    have h := hσ 1 π (by rw [pow_one]; exact (IsLocalRing.mem_maximalIdeal _).2 hπ.not_isUnit)
+    have h := mem_wildInertia.1 hσ 1 π
+      (by rw [pow_one]; exact (IsLocalRing.mem_maximalIdeal _).2 hπ.not_isUnit)
     rw [hu, hπ.mem_maximalIdeal_pow_iff_dvd, ← mul_sub_one, pow_two,
       mul_dvd_mul_iff_left hπ.ne_zero] at h
     rw [hπ.maximalIdeal_eq, Ideal.mem_span_singleton]
@@ -438,6 +415,28 @@ theorem coprime_relIndex_wildInertia_inertia :
   have hx1 : x = 1 := Subtype.ext (Units.ext h2)
   rw [hx1, orderOf_one] at hx
   exact hp.one_lt.ne hx
+
+/-! ### The inertia group and the residue Galois group -/
+
+/-- The inertia group is the kernel of the reduction `Gal(L/K) → Gal(𝓀[L]/𝓀[K])`. -/
+-- blueprint: thm:local-galois-structure
+theorem ker_galResidueHom : (galResidueHom K L).ker = 𝓂[L].inertia Gal(L/K) := by
+  ext σ
+  rw [MonoidHom.mem_ker, Ideal.mem_inertia, AlgEquiv.ext_iff]
+  constructor
+  · intro h x
+    have := h (Ideal.Quotient.mk 𝓂[L] x)
+    rw [galResidueHom_apply_mk, AlgEquiv.one_apply, Ideal.Quotient.eq] at this
+    exact this
+  · intro h x
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    rw [galResidueHom_apply_mk, AlgEquiv.one_apply, Ideal.Quotient.eq]
+    exact h x
+
+/-- The inertia group is normal (`LocalField.ker_galResidueHom`). -/
+-- blueprint: thm:local-galois-structure
+instance inertia_normal : (𝓂[L].inertia Gal(L/K)).Normal :=
+  ker_galResidueHom K L ▸ MonoidHom.normal_ker _
 
 /-- **The quotient by the inertia group is cyclic**: it embeds in the Galois group of the residue
 extension (`LocalField.ker_galResidueHom`), which is cyclic, as the residue fields are finite. -/

@@ -133,6 +133,11 @@ instance : IsSepClosure (IntermediateType E) (SeparableClosure K) :=
 def equiv : E ≃ IntermediateType E :=
   Equiv.refl E
 
+/-- The degree of `IntermediateType E` over `K` is that of `E`. -/
+-- blueprint: thm:open-subgroup-absolute-galois
+theorem finrank_eq : Module.finrank K (IntermediateType E) = Module.finrank K E :=
+  rfl
+
 /-- The algebra map `IntermediateType E → Kˢᵉᵖ` is the inclusion of `E`. -/
 -- blueprint: thm:open-subgroup-absolute-galois
 theorem algebraMap_apply (x : IntermediateType E) :

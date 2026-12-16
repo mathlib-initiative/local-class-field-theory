@@ -254,11 +254,8 @@ theorem localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime (N M : Subgroup 
     rw [← map_natCast (algebraMap K K')]
     exact (map_ne_zero _).2 (NeZero.ne (Nat.card B : K))⟩
   have hfin : Module.finrank K K' = ringChar 𝓀[K] ^ a := by
-    rw [← hMa]
-    have h := IntermediateField.finrank_eq_fixingSubgroup_index (F := K) (SeparableClosure K)
-      (fixedField M)
-    rw [InfiniteGalois.fixingSubgroup_fixedField ⟨M, hMc⟩] at h
-    exact h
+    rw [IntermediateType.finrank_eq, IntermediateField.finrank_eq_fixingSubgroup_index,
+      InfiniteGalois.fixingSubgroup_fixedField ⟨M, hMc⟩, hMa]
   -- over `K'`, the module is in the coprime case
   have hK' : tateEulerChar K' B' = moduleNorm K' B' := by
     refine localEulerPoincare_of_coprime K' B' (fun b => ?_)
