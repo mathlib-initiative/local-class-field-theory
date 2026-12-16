@@ -1,0 +1,69 @@
+schema_version: "1"
+id: pt-54-euler-coprime
+title: "Stage 5 (hard): the coprime case of the wild Euler–Poincaré formula (G_K acting through a quotient of order prime to p)"
+status: open
+priority: default
+depends_on:
+  - pt-53-euler-ppart
+summary: >
+  The last hole of Stage 5. pt-53 reduced the wild case of NSW VII 7.3.1 to the coprime case
+  LocalField.localEulerPoincare_of_coprime (thm:local-euler-poincare-wild-coprime): A killed by the
+  residue characteristic p, of order nonzero in K, fixed by an open normal subgroup U of index prime
+  to p; then χ(G_K, A) = ‖#A‖_K. Prove it (Serre, Galois Cohomology II.5.7, the step after the
+  reduction to quotients of order prime to p). Deferrable: flag a precise obstruction if it stalls;
+  NEVER fake it.
+description: |
+  Realise `LocalField.localEulerPoincare_of_coprime`
+  (`LocalClassFieldTheory/TateDuality/EulerPoincareWild.lean`), signature UNCHANGED. It is the only
+  `sorry` of the tree at pt-53 (census 1); `localEulerPoincare_of_natCard_eq_pow` and
+  `localEulerPoincare` reach `sorryAx` only through it.
+
+  ## Goal
+      theorem localEulerPoincare_of_coprime (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.card A : K)]
+          (hpA : ∀ a : A, ringChar 𝓀[K] • a = 0) (U : Subgroup G_K) [U.Normal]
+          (hU : IsOpen (U : Set G_K)) (hUA : ∀ g ∈ U, ∀ a : A, A.ρ g a = a)
+          (hUp : U.index.Coprime (ringChar 𝓀[K])) : tateEulerChar K A = moduleNorm K A
+
+  ## Approach (blueprint proof of thm:local-euler-poincare-wild-coprime)
+  Shrink U so that its fixed field L contains μ_p (index still prime to p: [L(μ_p):L] | p - 1);
+  G = G_K/U = Gal(L/K) has order prime to p, so F_p[G] is semisimple (Mathlib's Maschke).
+  1. H^i(G_K, A) = H^i(G_L, A)^G: A is a direct summand of Coind_U^{G_K} A (average the
+     translations `ContinuousCohomology.coindQuotTranslate`, #G invertible on A); Shapiro
+     (`nonempty_iso_forgottenContCohomology_coindQuot`) identifies H^i(G_K, Coind) with H^i(G_L, A),
+     with G acting through the translations (functoriality, no conjugation action needed).
+  2. H^i(G_L, A) = H^i(G_L, F_p) ⊗ A (A trivial over L); H^1(G_L, μ_p) ≅ L^×/L^×p G-equivariantly
+     (naturality of the Kummer connecting map for the translation endomorphisms of the coinduced
+     Kummer sequence); H^2(G_L, μ_p) = ℤ/p with trivial G-action (`h2CohMuIso`).
+  3. In the Grothendieck group of F_p[G]-modules, [L^×/L^×p] = [F_p] + [μ_p] + [K:ℚ_p][F_p[G]]:
+     h(X) = [X/pX] - [X[p]] is additive and zero on finite modules; h(U_L^(1)) = h(U_L^(n)) =
+     h(𝔪_L^n) for n large (p-th power U^(n) → U^(n+e) bijective: the Hensel argument of
+     `LocalField.index_range_powMonoidHom_integerUnits`), and h(𝒪_L) = h(𝒪_K[G]θ) for a normal basis
+     element θ (Mathlib's `IsGalois.normalBasis`).
+  4. Invariants are additive on semisimple modules, (F_p[G] ⊗ A)^G ≅ A, so
+     χ(G_K, A) = #A^{-[K:ℚ_p]} = ‖#A‖_K.
+  The trivial-action case (χ(G_L, μ_p) = ‖p‖_L) follows from the index formula
+  `LocalField.index_range_powMonoidHom`, the Kummer sequence and `h2CohMuIso`.
+
+  ## Reuse (verified at pt-53)
+  - pt-53: `TateDuality/EulerPoincareWild.lean` (the reduction, `moduleNorm_eq_pow_finrank`,
+    `tateEulerChar_pow_eq_fixedField`), `Ramification/WildInertia.lean`
+    (`ringChar_residueField_eq`, the structure of local Galois groups).
+  - pt-52: Shapiro (`TateDuality/Shapiro.lean`), `tateEulerChar_coindQuot`, `coindQuotTranslate`,
+    the Kummer bound `natCard_tateProfinite_rootsOfUnityRep_mul_le` (`TateDuality/TameBounds.lean`).
+  - lcft: `Existence/Kummer.lean` (index formula, Hensel for units), `Cyclotomic/` (μ_n, Kummer
+    sequence, `h2CohMuIso`), `Hilbert90.lean`.
+  - Mathlib: `IsGalois.normalBasis`, `MonoidAlgebra.Submodule.exists_isCompl` (Maschke).
+
+  ## Acceptance
+  1. `localEulerPoincare_of_coprime` proved, signature UNCHANGED; its sorry gone; census 1 -> 0.
+  2. `#print axioms LocalField.localEulerPoincare` -> [propext, Classical.choice, Quot.sound].
+  3. dashboard + .sorry-baseline (DOWN) committed; `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE
+     PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. Split into anchored sub-lemmas if it is large; if it stalls, leave it sorried with a
+    precise obstruction. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed by pt-53 (2026-12-16), which reduced the wild case to this statement (see pt-53's notes and
+  TechDebt.md §V.4, "Stage 5: the wild case reduced to the coprime case").

@@ -26877,6 +26877,39 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
     revision's sole left-overs are dead `have`s, which no oracle of the gate sees (§V.3). The
     Stage 5 frontier is the wild case (pt-53), as above.
 
+- *Stage 5: the wild case reduced to the coprime case (pt-53; worker note).* Census 1 → 1: the hole
+  of `thm:local-euler-poincare-wild` (`localEulerPoincare_of_natCard_eq_pow`, signature unchanged,
+  now sorry-free in its own body) moves to the new node `thm:local-euler-poincare-wild-coprime`
+  (`localEulerPoincare_of_coprime`: `A` killed by `p`, fixed by an open normal subgroup of index
+  prime to `p`). No strict or soft debt (no `set_option`, `erw`, `change`, transparency flag or
+  linter exception); `#lint` clean on both new modules.
+  - *Route.* Brauer characters are avoided by the structure of local Galois groups, proved in the
+    new module `Ramification.WildInertia` (`thm:local-galois-structure`, axiom-clean): the wild
+    inertia group `G₁ = {σ : (σ - 1)𝔪ⁱ ⊆ 𝔪ⁱ⁺¹ ∀ i}` is a normal `p`-subgroup (an element of order
+    `n` prime to `p` satisfies `σʲx - x ≡ j(σx - x) mod 𝔪ᵐ⁺¹`, so it is trivial), the tame
+    character `σ ↦ σ(π)/π mod 𝔪` embeds `G₀/G₁` in `𝓀[L]ˣ`, and `G/G₀` embeds in the cyclic
+    residue Galois group. For `A` killed by `p`: the fixed points of the normal `p`-subgroup give a
+    filtration with pieces on which `G_K` acts through a group with a normal subgroup of index
+    prime to `p` and cyclic `p`-power quotient; along that quotient `φ(A)^(pᵃ) = φ_{K'}(A)` by
+    the nilpotent-endomorphism trick of pt-52 (`tateEulerChar_coindQuot_eq_pow` with `ℓ = p`),
+    Shapiro, and `‖#A‖_{K'} = ‖#A‖_K^[K':K]`.
+  - *Where the difficulty lies: the coprime case.* Serre's step after the reduction to quotients
+    of order prime to `p` (`G = Gal(L/K)`, `μ_p ⊆ L`) needs four pieces that the tree does not
+    have: (1) the action of `G` on `Hⁱ(G_L, -)` (through the translations of
+    `Coind_U^{G_K}`, as in pt-52's `coindQuotTranslate`) and `Hⁱ(G_K, A) = Hⁱ(G_L, A)^G` (the
+    averaging idempotent, `#G` invertible on `A`); (2) the `G`-equivariance of the Kummer
+    isomorphism `H¹(G_L, μ_p) ≅ Lˣ/Lˣᵖ` (naturality of the connecting map for the translation
+    endomorphisms of the coinduced Kummer sequence) and the triviality of the `G`-action on
+    `H²(G_L, μ_p) = ℤ/p`; (3) the class of `Lˣ/Lˣᵖ` in the Grothendieck group of
+    `𝔽_p[G]`-modules, `[𝔽_p] + [μ_p] + [K : ℚ_p][𝔽_p[G]]`, through `h(X) = [X/pX] - [X[p]]`
+    (additive, zero on finite modules), the `p`-th power map `U^{(n)} → U^{(n+e)}` for `n` large
+    (the Hensel argument of `Existence.Kummer`'s `index_range_powMonoidHom_integerUnits`) and the
+    normal basis theorem (Mathlib's `IsGalois.normalBasis`); (4) the bookkeeping that the
+    invariants are additive on semisimple `𝔽_p[G]`-modules (Mathlib's Maschke,
+    `MonoidAlgebra.Submodule.exists_isCompl`). The trivial-action case is within reach now
+    (`χ(G_L, μ_p) = ‖p‖_L` from the index formula `index_range_powMonoidHom`, the Kummer sequence and
+    `h2CohMuIso`), but it does not close the coprime case on its own.
+
 ## V.5 Log
 
 ### 2026-12-11 — task pt-11-h2-cyclotomic (review of `d8da9e9`; verdict request_changes)

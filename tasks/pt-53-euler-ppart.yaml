@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-53-euler-ppart
 title: "Stage 5 (hard, deferrable): the wild case p = char K of the Euler–Poincaré formula (‖p‖_K enters)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-52-euler-poincare
@@ -46,3 +46,89 @@ description: |
 notes: |
   Filed at Stage-5 launch, 2026-12-14. The acknowledged hard/deferrable wild node (asset map §A/§E: the
   wild case needs ‖p‖_K). Off critical path. Parallels Stage 4's pt-47.
+
+  --- pt-53 worker session (2026-12-16) ---
+  DELIVERED: the wild node is PROVED UP TO ONE PRECISE, SMALLER HOLE (deferral branch of acceptance
+  item 1, refined). LocalField.localEulerPoincare_of_natCard_eq_pow (thm:local-euler-poincare-wild)
+  has no sorry of its own any more, signature UNCHANGED; its proof reduces it to the coprime case
+  LocalField.localEulerPoincare_of_coprime (new node thm:local-euler-poincare-wild-coprime: A killed
+  by p, of order nonzero in K, fixed by an open normal subgroup U of index prime to p), which is the
+  one sorry of the tree. Census 1 -> 1, baseline 1 (unchanged). localEulerPoincare_of_natCard_eq_pow
+  and LocalField.localEulerPoincare (moved with it, signature unchanged) reach sorryAx only through
+  the coprime case. No strict or soft debt (no set_option, erw, change, transparency flag, linter
+  exception, native_decide); dashboard: sorries 1, strict 0, soft 8 in 4 files (unchanged).
+
+  ROUTE (no Brauer characters; the structure of local Galois groups instead).
+  * Devissage along 0 -> pA -> A -> A/pA -> 0: modules killed by p suffice
+    (localEulerPoincare_of_nsmul_eq_zero).
+  * For U open normal fixing A, L = F_U: the wild inertia group G1 of L/K is a normal p-subgroup,
+    [G0 : G1] is prime to p, G/G0 is cyclic, hence normal subgroups U <= N <= M of G_K with N/U a
+    p-group, [M : N] prime to p, G_K/M cyclic of order p^a (exists_wild_tame_normal_subgroups).
+  * Fixed points of the normal p-subgroup N: A^N is a nonzero G_K-submodule when A != 0
+    (Rep.exists_ne_zero_mem_invariants, IsPGroup.card_modEq_card_fixedPoints); induction on #A
+    (localEulerPoincare_of_nsmul_eq_zero_of_pow_mem).
+  * For A fixed by N: phi(A)^(p^a) = phi_{K'}(A), K' = F_M (tateEulerChar_pow_eq_fixedField: pt-52's
+    tateEulerChar_coindQuot_eq_pow with l = p, and tateEulerChar_coindQuot; moduleNorm_eq_pow_finrank:
+    ||#A||_{K'} = ||#A||_K^[K':K] from e f = [K':K], v_{K'} = e v_K, #k' = #k^f); over K' the module
+    is fixed by the image of N, of index [M : N] prime to p: the coprime case
+    (localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime). Both sides positive, so phi(A) = 1.
+
+  NEW MODULES (wired into LocalClassFieldTheory.lean) AND NODES.
+  * Ramification/WildInertia.lean, node thm:local-galois-structure (\leanok statement and proof,
+    axiom-clean, pure field/group theory): LocalField.wildInertia (G1 = {s : (s-1)m^i <= m^(i+1)}),
+    normal; isPGroup_wildInertia (an element of order n prime to p has s^j x - x = j(sx - x) mod
+    m^(m+1), so it is trivial); tameCharacter (s -> s(pi)/pi mod m on the inertia group
+    m.inertia = ker galResidueHom), ker_tameCharacter = G1, coprime_relIndex_wildInertia_inertia
+    (k_L^x has no element of order p); isCyclic_quotient_inertia; the group-theory lemma
+    Subgroup.exists_normal_isCyclic_quotient_index_eq_pow; ringChar_residueField_eq;
+    exists_wild_tame_normal_subgroups (the G_K version). 25 declarations.
+  * TateDuality/EulerPoincareWild.lean: the coprime-case hole, the reduction (12 declarations), the
+    wild node and localEulerPoincare (moved from EulerPoincare.lean, which now has no sorry; its
+    module docstring updated). thm:local-euler-poincare-wild lists the 9 reduction declarations;
+    neither it nor thm:local-euler-poincare carries \leanok (sorryAx through the coprime case).
+  * AbsoluteGaloisGroup.lean: API lemma SeparableClosure.IntermediateType.finrank_eq (rfl, beside the
+    definition; anchored in thm:open-subgroup-absolute-galois), so that no proof unfolds
+    IntermediateType. Our other definitions are read through their API lemmas too (mem_wildInertia,
+    galResidueHom_apply_mk, coe_tameCharacter_apply).
+  * Blueprint: the two new nodes, the wild node's statement unchanged and its proof rewritten, the
+    chapter intro (modules, \leanok list + thm:local-galois-structure), the Stage 5 comment.
+  * TechDebt.md §V.4: a worker note (route; where the difficulty lies).
+
+  FRONTIER LEFT (precise obstruction; follow-up task tasks/pt-54-euler-coprime.yaml):
+  localEulerPoincare_of_coprime. Serre's step after the reduction to quotients of order prime to p
+  (L ⊇ mu_p, G = Gal(L/K) of order prime to p) needs four pieces the tree does not have:
+  (1) the action of G on H^i(G_L, -) through the translations of Coind_U^{G_K} and
+  H^i(G_K, A) = H^i(G_L, A)^G (averaging idempotent); (2) G-equivariance of the Kummer isomorphism
+  H^1(G_L, mu_p) = L^x/L^xp (naturality of the connecting map) and the trivial G-action on
+  H^2(G_L, mu_p) = Z/p; (3) the class [L^x/L^xp] = [F_p] + [mu_p] + [K:Q_p][F_p[G]] in the
+  Grothendieck group (h(X) = [X/pX] - [X[p]], the p-th power map U^(n) -> U^(n+e), Mathlib's
+  IsGalois.normalBasis); (4) semisimple bookkeeping (Mathlib's Maschke). Crude bounds cannot
+  replace (3): along the unramified p-tower every count scales by p^k, so the multiplicities of
+  O_L/pO_L must be exactly those of F_p[G]^[K:Q_p] (the normal basis theorem mod p). The
+  trivial-action case is within reach (index formula, Kummer sequence, h2CohMuIso) but does not
+  close the coprime case. The task text's "Reduce (via pt-51 multiplicativity) to A = Z/p" does
+  not work as stated (as pt-52 found for the tame case): simple F_p[G_K]-modules need not be
+  trivial; the reduction above replaces it.
+
+  CHECKS (this session).
+  - lake build green (10907 jobs); own-module notices: the coprime-case sorry
+    (EulerPoincareWild.lean) and the 2 pre-existing ramificationIdx' deprecations; Lean lines <= 100.
+  - #print axioms [propext, Classical.choice, Quot.sound] for exists_wild_tame_normal_subgroups,
+    isPGroup_wildInertia, coprime_relIndex_wildInertia_inertia,
+    exists_normal_wildInertia_le_isCyclic_quotient, ringChar_residueField_eq,
+    moduleNorm_eq_pow_finrank, tateEulerChar_pow_eq_fixedField, Rep.exists_ne_zero_mem_invariants,
+    tateEulerChar_eq_one ([propext, Quot.sound] for Rep.invariants_comp_subtype_le_comap); sorryAx
+    exactly for localEulerPoincare_of_coprime and its 5 consumers (the reduction lemmas
+    localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime, _of_pow_mem, _of_nsmul_eq_zero, the wild
+    node, localEulerPoincare).
+  - #lint (14 linters): 0 errors in 25 (WildInertia) and 12 (EulerPoincareWild) declarations.
+  - Uses walk (scripts/blueprint_uses_walk.py, /tmp copy with `.toArray` on kenv.constants.map₁, the
+    pin repair of TechDebt §V.3): 205 nodes, 200 with \lean{}, 845 names, 1908 project constants,
+    acyclic, 0 undefined labels; reviewer walk 9 pairs (1 real: the seed
+    thm:h1-units-layer-vanish -> thm:layer-h1-zero; 8 aux-cache artifacts), none from pt-53's nodes
+    (the one real pair the first run found, thm:local-galois-structure -> thm:isUnramified-iff, is
+    fixed by a proof \uses edge, 2a34871).
+  - blueprint_anchor OK; aggregator OK; naming lint OK; PDF blueprint (latexmk, temp copy): 55 pp,
+    0 undefined references (the 2 pre-existing OMS/cmtt font warnings).
+  - GATE on 2a34871: LOCAL-CFT GATE PASS (build green; census 1 <= 1; dashboard fresh, census agrees;
+    aggregator OK; axiom sweep 1907 project decls, 6 use sorryAx; anchoring OK; naming OK).
