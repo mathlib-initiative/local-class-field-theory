@@ -18,6 +18,7 @@ public import LocalClassFieldTheory.Foundations.Layers
 public import LocalClassFieldTheory.Unramified.Basic
 public import LocalClassFieldTheory.Unramified.MaximalUnramified
 public import LocalClassFieldTheory.Unramified.Kummer
+public import LocalClassFieldTheory.Ramification.WildInertia
 public import LocalClassFieldTheory.GroupCohomology.Filtration
 public import LocalClassFieldTheory.GroupCohomology.Galois
 public import LocalClassFieldTheory.GroupCohomology.OrderBound
@@ -57,6 +58,7 @@ public import LocalClassFieldTheory.TateDuality.CharP
 public import LocalClassFieldTheory.TateDuality.Shapiro
 public import LocalClassFieldTheory.TateDuality.TameBounds
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
+public import LocalClassFieldTheory.TateDuality.EulerPoincareWild
 
 /-!
 # Local class field theory
@@ -78,7 +80,8 @@ The modules, in the order of the argument:
   normal subgroups of `Gal(Kˢᵉᵖ/K)` and their fixed fields), `Foundations.Layers` (`(Kˢᵉᵖ)ˣ`
   and the layer bridge to CFT_clean);
 * the unramified layer: `Unramified.Basic`, `Unramified.MaximalUnramified`, `Unramified.Kummer`
-  (unramified Kummer extensions);
+  (unramified Kummer extensions), and `Ramification.WildInertia` (the wild inertia group, a normal
+  `p`-subgroup with quotient an extension of a cyclic group by a group of order prime to `p`);
 * units are cohomologically trivial: `UnitsCohomology.Basic` (with the generalities in
   `GroupCohomology.Filtration`, `GroupCohomology.Galois`);
 * the unramified invariant map: `InvariantMap.Unramified` (with `GroupCohomology.OrderBound`);
@@ -110,8 +113,10 @@ The modules, in the order of the argument:
   `TateDuality.CharP` (the order hypothesis of local Tate duality is necessary: in characteristic
   `p` the Cartier dual of a `p`-primary module vanishes), `TateDuality.Shapiro` (Shapiro's lemma
   for an open subgroup of a profinite group), `TateDuality.TameBounds` (uniform bounds on the
-  cohomology of modules of order prime to `p`) and `TateDuality.EulerPoincare` (the local
-  Euler–Poincaré characteristic).
+  cohomology of modules of order prime to `p`), `TateDuality.EulerPoincare` (the local
+  Euler–Poincaré characteristic, multiplicativity and the tame case) and
+  `TateDuality.EulerPoincareWild` (the wild case, reduced to modules on which `G_K` acts through
+  a finite quotient of order prime to `p`, and the local Euler–Poincaré formula).
 
 ## Main definitions
 

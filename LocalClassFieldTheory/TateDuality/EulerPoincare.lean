@@ -27,12 +27,11 @@ the degrees `0`, `1`, `2`, and the Euler–Poincaré characteristic
 normalised valuation (Tate's local Euler–Poincaré characteristic formula, Neukirch–Schmidt–Wingberg
 VII 7.3.1).
 
-This file is the Stage 5 part of blueprint chapter `chap:poitou-tate`: the nodes
-`def:module-norm`, `thm:tate-euler-char-mul` (the multiplicativity of the Euler–Poincaré
+This file is the Stage 5 part of blueprint chapter `chap:poitou-tate` up to the tame case: the
+nodes `def:module-norm`, `thm:tate-euler-char-mul` (the multiplicativity of the Euler–Poincaré
 characteristic) and `thm:local-euler-poincare-tame` (the tame case, `χ(G_K, A) = 1` for `#A` prime
-to the residue characteristic) are proved; `LocalField.localEulerPoincare` is assembled from the
-tame and wild cases, and the proof of the wild case is open (the `sorry` of this file is the
-blueprint-anchored frontier of the node `thm:local-euler-poincare-wild`).
+to the residue characteristic) are proved. The wild case and the formula itself
+(`LocalField.localEulerPoincare`) are in `LocalClassFieldTheory.TateDuality.EulerPoincareWild`.
 
 ## Main definitions
 
@@ -57,11 +56,6 @@ blueprint-anchored frontier of the node `thm:local-euler-poincare-wild`).
   field of the open subgroup `H` (Shapiro's lemma).
 * `LocalField.tateEulerChar_eq_pow_of_nilpotent`: `χ(Y) = χ(C)ᵐ` along an endomorphism `d` of `Y`
   with `dᵐ = 0` and `ker d ≅ C`, `#Y = #Cᵐ`.
-* `LocalField.localEulerPoincare_of_natCard_eq_pow`: `χ(G_K, A) = ‖#A‖_K` when `#A` is a power of
-  the residue characteristic `p` and nonzero in `K` (the wild case: then `K` has characteristic `0`
-  and `‖p‖_K = p^(-[K : ℚ_p])`).
-* `LocalField.localEulerPoincare`: `χ(G_K, A) = ‖#A‖_K` for every finite discrete `A` of order
-  nonzero in `K`.
 * `LocalField.natCard_tateProfinite_eq_natCard_forgottenContCohomology`: for `A` finite and
   discrete, the Tate groups `Ĥⁱ(G_K, A)`, `i ≥ 0`, have the orders of the continuous cohomology
   groups `Hⁱ(G_K, A)`.
@@ -88,11 +82,11 @@ hypothesis (`Nat.card X = 0` for `X` infinite).
 The order hypothesis `[NeZero (Nat.card A : K)]` is the one of the finiteness theorem, and it is
 necessary: for `K` of characteristic `p > 0`, `H¹(G_K, ℤ/p) ≅ K/℘(K)` is infinite. The tame case
 assumes instead that `#A` is nonzero in the residue field `𝓀[K]`, which implies it. The wild case
-`p ∣ #A` with `K` of characteristic `0` is covered by the main theorem; its node
-`LocalField.localEulerPoincare_of_natCard_eq_pow` isolates the modules of `p`-power order.
-`LocalField.localEulerPoincare` splits `A` along `0 → mA → A → A/mA → 0`, where `#A = pᵉ · m` with
-`p ∤ m`: the submodule `mA` is killed by `pᵉ`, so it has `p`-power order (the wild case), and the
-quotient `A/mA` is killed by `m`, so its order is nonzero in `𝓀[K]` (the tame case).
+`p ∣ #A` with `K` of characteristic `0` (`LocalField.localEulerPoincare_of_natCard_eq_pow`, in
+`LocalClassFieldTheory.TateDuality.EulerPoincareWild`) isolates the modules of `p`-power order,
+and `LocalField.localEulerPoincare` splits `A` along `0 → mA → A → A/mA → 0`, where `#A = pᵉ · m`
+with `p ∤ m`: the submodule `mA` is killed by `pᵉ`, so it has `p`-power order (the wild case), and
+the quotient `A/mA` is killed by `m`, so its order is nonzero in `𝓀[K]` (the tame case).
 
 The tame case `LocalField.tateEulerChar_eq_one` reduces by dévissage to a module `A` killed by a
 prime `ℓ ≠ p` (`LocalField.tateEulerChar_eq_one_of_prime`), where `χ(A) = 1` comes from two bounds,
@@ -135,8 +129,8 @@ functor of invariants and `H³(X₁) ≅ Ĥ³(G_K, X₁)` vanishes (`cd(G_K) ≤
 `LocalField.isZero_tateProfinite_of_three_le`).
 
 This file formalises the Stage 5 nodes `def:module-norm`, `def:tate-euler-char`,
-`thm:tate-euler-char-mul`, `thm:local-euler-poincare-tame`, `thm:local-euler-poincare-wild` and
-`thm:local-euler-poincare` of blueprint chapter `chap:poitou-tate`.
+`thm:tate-euler-char-mul` and `thm:local-euler-poincare-tame` of blueprint chapter
+`chap:poitou-tate`.
 
 ## References
 
@@ -1182,73 +1176,5 @@ theorem tateEulerChar_eq_one (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomo
       rw [Submodule.coe_smul_of_tower]
       exact card_nsmul_eq_zero'
     rw [hW, hQ, one_mul]
-
-/-- **The local Euler–Poincaré characteristic, wild case**: for `A` a finite discrete
-`G_K`-module whose order is a power of the residue characteristic `p` and nonzero in `K` (so `K`
-has characteristic `0`, unless `A = 0`), `χ(G_K, A) = ‖#A‖_K`. For `A = ℤ/p` this is
-`‖p‖_K = p^(-[K : ℚ_p])`. -/
--- blueprint: thm:local-euler-poincare-wild
-theorem localEulerPoincare_of_natCard_eq_pow (A : Rep ℤ G_K) [Finite A]
-    (hA : ContinuousCohomology.IsDiscrete A) [NeZero (Nat.card A : K)] {n : ℕ}
-    (hn : Nat.card A = ringChar 𝓀[K] ^ n) : tateEulerChar K A = moduleNorm K A :=
-  sorry
-
-/-- **Tate's local Euler–Poincaré characteristic formula** (Neukirch–Schmidt–Wingberg VII 7.3.1):
-for `K` a nonarchimedean local field and `A` a finite discrete `G_K`-module whose order is nonzero
-in `K`, `χ(G_K, A) = #Ĥ⁰(G_K, A) · #Ĥ²(G_K, A) / #Ĥ¹(G_K, A) = ‖#A‖_K`. Write `A` as the direct
-sum of its `p`-primary part and its prime-to-`p` part, `p` the residue characteristic; both sides
-are multiplicative (`LocalField.tateEulerChar_mul`, `LocalField.moduleNorm_mul`), the prime-to-`p`
-part is the tame case (`LocalField.tateEulerChar_eq_one`, `LocalField.moduleNorm_eq_one`) and the
-`p`-primary part the wild case (`LocalField.localEulerPoincare_of_natCard_eq_pow`). -/
--- blueprint: thm:local-euler-poincare
-theorem localEulerPoincare (A : Rep ℤ G_K) [Finite A] (hA : ContinuousCohomology.IsDiscrete A)
-    [NeZero (Nat.card A : K)] : tateEulerChar K A = moduleNorm K A := by
-  -- `p` the residue characteristic, `#A = pᵉ · m` with `p ∤ m`
-  have hp : (ringChar 𝓀[K]).Prime := CharP.prime_ringChar 𝓀[K]
-  set m := ordCompl[ringChar 𝓀[K]] (Nat.card A) with hm
-  have hpm : ¬ ringChar 𝓀[K] ∣ m :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 (Nat.coprime_ordCompl hp Nat.card_pos.ne')
-  -- `W = mA` is the `p`-primary part of `A`, killed by `pᵉ`; `A / W` is killed by `m`
-  let W : Submodule ℤ A := LinearMap.range (m • LinearMap.id)
-  have hle : ∀ g, W ≤ W.comap (A.ρ g) := by
-    rintro g _ ⟨a, rfl⟩
-    exact ⟨A.ρ g a, by simp⟩
-  have hS := TateCohomology.subrep_quotient_shortExact A W hle
-  have : Finite (Rep.quotient A W hle) := Finite.of_surjective W.mkQ W.mkQ_surjective
-  have hW : ∀ w : Rep.subrepresentation A W hle,
-      ordProj[ringChar 𝓀[K]] (Nat.card A) • w = 0 := by
-    rintro ⟨_, a, rfl⟩
-    refine Subtype.ext ?_
-    -- `-implicitDefEqProofs`: each rewrite enters the term as its lemma, not as a defeq cast
-    simp -implicitDefEqProofs only [Submodule.coe_smul_of_tower, LinearMap.smul_apply,
-      LinearMap.id_apply, ZeroMemClass.coe_zero]
-    rw [smul_smul, hm, Nat.ordProj_mul_ordCompl_eq_self, card_nsmul_eq_zero']
-  have hQ : ∀ b : Rep.quotient A W hle, m • b = 0 := by
-    intro b
-    obtain ⟨a, rfl⟩ := W.mkQ_surjective b
-    rw [← map_nsmul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact ⟨a, by simp⟩
-  have : NeZero (Nat.card (Rep.subrepresentation A W hle) : K) :=
-    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (NeZero.ne (Nat.card A : K)) fun w =>
-      Subtype.ext (by rw [Submodule.coe_smul_of_tower]; exact card_nsmul_eq_zero')⟩
-  have : NeZero (Nat.card (Rep.quotient A W hle) : 𝓀[K]) :=
-    ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (by rwa [ne_eq, CharP.cast_eq_zero_iff 𝓀[K]
-      (ringChar 𝓀[K])]) hQ⟩
-  -- the order of `W` is a power of `p`: a prime dividing it is the order of an element killed
-  -- by `pᵉ` (Cauchy)
-  have hcard : Nat.card (Rep.subrepresentation A W hle) = ringChar 𝓀[K] ^
-      (Nat.card (Rep.subrepresentation A W hle)).primeFactorsList.length := by
-    refine Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {q} hq hqW => ?_
-    have : Fact q.Prime := ⟨hq⟩
-    obtain ⟨w, hw⟩ := exists_prime_addOrderOf_dvd_card' q hqW
-    have hdvd : q ∣ ringChar 𝓀[K] ^ (Nat.card A).factorization (ringChar 𝓀[K]) :=
-      hw ▸ addOrderOf_dvd_of_nsmul_eq_zero (hW w)
-    exact (Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow hdvd)
-  -- both sides are multiplicative; the `p`-primary part is the wild case, the quotient the tame
-  rw [tateEulerChar_mul K _ hS hA, moduleNorm_mul K _ hS,
-    localEulerPoincare_of_natCard_eq_pow K _
-      (ContinuousCohomology.isDiscrete_subrepresentation W hle hA) hcard,
-    tateEulerChar_eq_one K _ (ContinuousCohomology.isDiscrete_quotient W hle hA),
-    moduleNorm_eq_one K (Rep.quotient A W hle)]
 
 end LocalField

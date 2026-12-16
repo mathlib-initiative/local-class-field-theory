@@ -2691,13 +2691,16 @@ Theorem~\ref{def:aside-les-dual}, the Cartier dual of the resolution
 Theorem~\ref{def:homside-les}, the ladder squares Theorem~\ref{thm:duality-naturality}, the duality
 isomorphism Theorem~\ref{thm:local-tate-duality} and perfectness
 Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage4-route}) and
-\texttt{TateDuality/EulerPoincare.lean} (Stage 5, the Euler--Poincar\'e characteristic:
-Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char},
+\texttt{TateDuality/EulerPoincare.lean} and \texttt{TateDuality/EulerPoincareWild.lean} (Stage 5,
+the Euler--Poincar\'e characteristic: Definitions~\ref{def:module-norm}
+and~\ref{def:tate-euler-char},
 Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}). Stage 4 is proved: local
 Tate duality for finite modules (NSW VII~7.2.6) holds in Lean with no open proof. Of Stage 5 the
 proofs are open (the sorry census), except those of Definition~\ref{def:module-norm} and
 Theorems~\ref{thm:tate-euler-char-mul} (the multiplicativity of the Euler--Poincar\'e
-characteristic) and~\ref{thm:local-euler-poincare-tame} (its tame case), which are proved.
+characteristic) and~\ref{thm:local-euler-poincare-tame} (its tame case), which are proved, and
+those of Theorems~\ref{thm:local-euler-poincare-wild} and~\ref{thm:local-euler-poincare}, which are
+formalized up to the coprime case Theorem~\ref{thm:local-euler-poincare-wild-coprime}.
 The inputs of Theorem~\ref{def:aside-les-dual} are proved in two further modules:
 \texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the seam and, in every
 degree, on either side of the connecting map, Theorem~\ref{thm:tate-seam-exact}, and the topology of
@@ -2716,8 +2719,14 @@ subgroup, Theorem~\ref{thm:shapiro-open}) and \texttt{TateDuality/TameBounds.lea
 bounds of the tame case, Theorems~\ref{thm:tate-profinite-transport-card}
 and~\ref{thm:tame-h1-bound}). The proof of Theorem~\ref{thm:local-euler-poincare} is formalized as
 the assembly of the tame and wild cases (Theorems~\ref{thm:local-euler-poincare-tame}
-and~\ref{thm:local-euler-poincare-wild}); the wild case is open, so neither it nor
-Theorem~\ref{thm:local-euler-poincare} carries \texttt{\textbackslash leanok}. Among the nodes of
+and~\ref{thm:local-euler-poincare-wild}), in \texttt{TateDuality/EulerPoincareWild.lean}. The wild
+case is reduced there to the coprime case (Theorem~\ref{thm:local-euler-poincare-wild-coprime}: a
+module killed by $p$ on which $\GK$ acts through a finite quotient of order prime to $p$), by the
+structure of the Galois groups of local fields, proved in \texttt{Ramification/WildInertia.lean}
+(Theorem~\ref{thm:local-galois-structure}: the wild inertia group is a normal $p$-subgroup, of index
+prime to $p$ in the inertia group, which has cyclic quotient). The coprime case is open, so
+neither it nor Theorems~\ref{thm:local-euler-poincare-wild} and~\ref{thm:local-euler-poincare}
+carries \texttt{\textbackslash leanok}. Among the nodes of
 Stages 4 and 5 (the scaffold and these input nodes), all the nodes of Stage 4 and its inputs carry
 \texttt{\textbackslash leanok} (Definition~\ref{def:free-resolution-zfree},
 Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les}, \ref{thm:tate-seam-exact},
@@ -2726,7 +2735,8 @@ Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les}, \ref{thm:tate-seam-exa
 Lemma~\ref{thm:circle-character-extension}), and of Stage 5 and its inputs only
 Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char} and
 Theorems~\ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
-\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card} and~\ref{thm:tame-h1-bound}.
+\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card}, \ref{thm:tame-h1-bound}
+and~\ref{thm:local-galois-structure}.
 Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes
 after Stage 5.
 
@@ -4164,7 +4174,7 @@ every finite module, and the modules of $p$-power order (the ``wild'' case) fall
 Theorem~\ref{thm:local-tate-duality} itself (Remark~\ref{rem:pt-stage4-route}).
 \end{proof}
 
-%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (the wild case open) -----
+%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (coprime case open) ------
 
 \begin{definition}[Module norm]
 \label{def:module-norm}
@@ -4406,24 +4416,134 @@ the same kind, and $\chi(G_L,\mu_\ell)\le1$ by the Kummer bound (Theorem~\ref{th
 by induction $\chi(G_L,A)\le1$. Hence $\chi(A)\le\chi(A)\chi(Q)=\chi(\mathrm{Coind}_U^{\GK}A)\le1$.
 \end{proof}
 
+\begin{theorem}[The Galois group of a finite Galois extension of local fields]
+\label{thm:local-galois-structure}
+\lean{IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ,
+  Irreducible.mem_maximalIdeal_pow_iff_dvd,
+  Subgroup.exists_normal_isCyclic_quotient_index_eq_pow, LocalField.wildInertia,
+  LocalField.mem_wildInertia, LocalField.wildInertia_normal, LocalField.wildInertia_le_inertia,
+  LocalField.ker_galResidueHom, LocalField.inertia_normal,
+  LocalField.eq_one_of_mem_wildInertia_of_pow_eq_one, LocalField.isPGroup_wildInertia,
+  LocalField.exists_smul_eq_mul_unit, LocalField.smulUniformizerUnit,
+  LocalField.smul_eq_mul_smulUniformizerUnit, LocalField.residue_smul_of_mem_inertia,
+  LocalField.tameCharacter, LocalField.coe_tameCharacter_apply,
+  LocalField.tameCharacter_eq_one_iff, LocalField.ker_tameCharacter,
+  LocalField.coprime_relIndex_wildInertia_inertia, LocalField.isCyclic_quotient_inertia,
+  LocalField.exists_normal_wildInertia_le_isCyclic_quotient,
+  LocalField.ringChar_residueField_eq, LocalField.exists_wild_tame_normal_subgroups}
+\leanok
+\uses{def:gal-residue-hom, thm:finite-ext-local-field, thm:open-subgroup-fixed-field}
+Let $L/K$ be a finite Galois extension of nonarchimedean local fields with residue characteristic
+$p$, $G=\Gal(L/K)$, $G_0$ its inertia group (the kernel of $G\to\Gal(\ell/k)$) and
+$G_1=\{\sigma:(\sigma-1)\mm_L^i\subseteq\mm_L^{i+1}\ \forall i\}$ its wild inertia group. Then
+$G_1$ is a normal $p$-subgroup of $G$ contained in $G_0$, $[G_0:G_1]$ is prime to $p$ and $G/G_0$
+is cyclic. Hence $G$ has a normal subgroup $N\supseteq G_1$ with $[N:G_1]$ prime to $p$ and $G/N$
+cyclic of $p$-power order. For $U$ open and normal in $\GK$ there are normal subgroups
+$U\le N\le M$ of $\GK$ such that every element of $N$ has a $p$-power in $U$, $[M:N]$ is prime to
+$p$ and $\GK/M$ is cyclic of $p$-power order. The residue characteristic is the same for $K$ and
+$L$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:units-filtration, thm:integer-isInvariant}
+$G$ preserves the powers of $\mm_L$, so $G_1$ is a normal subgroup; it lies in $G_0$ (the case
+$i=0$), and $G_0$ is the kernel of the reduction $G\to\Gal(\ell/k)$
+(Definition~\ref{def:gal-residue-hom}). \emph{$G_1$ is a $p$-group}: let $\sigma\in G_1$ with
+$\sigma^n=1$, $p\nmid n$. If $y=\sigma x-x\ne0$ for some $x\in\OO_L$, let $y\in\mm_L^m\setminus
+\mm_L^{m+1}$ (Krull's intersection theorem). Since $\sigma y\equiv y\bmod\mm_L^{m+1}$, induction
+gives $\sigma^jx-x\equiv jy\bmod\mm_L^{m+1}$, and $j=n$ gives $ny\in\mm_L^{m+1}$; but $n$ is a
+unit of $\OO_L$. So $\sigma$ fixes $\OO_L$, hence $L$: an element of $G_1$ of order prime to $p$ is
+trivial, and every element of $G_1$ has $p$-power order. \emph{$[G_0:G_1]$ is prime to $p$}: for a
+uniformiser $\pi$ of $L$ write $\sigma\pi=\pi u_\sigma$ with $u_\sigma\in\OO_L^\times$ ($\sigma\pi$
+is again a uniformiser). On $G_0$, $\theta(\sigma)=u_\sigma\bmod\mm_L$ is a homomorphism
+$G_0\to\ell^\times$, as $u_{\sigma\tau}=u_\sigma\,\sigma(u_\tau)$ and $\sigma$ acts trivially on
+$\ell$. Its kernel is $G_1$: if $u_\sigma\equiv1$, then for $x=\pi^iz$,
+$\sigma x-x=\pi^i(u_\sigma^i\sigma(z)-z)\in\mm_L^{i+1}$; conversely
+$\sigma\pi-\pi=\pi(u_\sigma-1)\in\mm_L^2$ forces $u_\sigma\equiv1$. So $G_0/G_1$ embeds in
+$\ell^\times$, which has no element of order $p$ (in characteristic $p$, $x^p=1$ gives
+$(x-1)^p=0$). \emph{$G/G_0$ is cyclic}: it embeds in $\Gal(\ell/k)$, the Galois group of an
+extension of finite fields. \emph{The subgroup $N$}: if $\#(G/G_0)=p^af'$ with $p\nmid f'$, take for
+$N$ the preimage of the subgroup of order $f'$ of the cyclic group $G/G_0$; then
+$[N:G_1]=[N:G_0][G_0:G_1]=f'[G_0:G_1]$ and $G/N$ is cyclic of order $p^a$. \emph{The subgroups of
+$\GK$}: for $L$ the fixed field of $U$ (a finite Galois extension of $K$,
+Theorem~\ref{thm:open-subgroup-fixed-field}, and a local field,
+Theorem~\ref{thm:finite-ext-local-field}), take the preimages of $G_1$ and $N$ under the
+restriction $\GK\to\Gal(L/K)$, which is onto with kernel $U$. Finally an integer is $0$ in $k$ iff
+it lies in $\mm_K$, iff its image lies in $\mm_L$, as $\OO_K\to\OO_L$ is local and units stay units.
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, coprime case]
+\label{thm:local-euler-poincare-wild-coprime}
+\lean{LocalField.localEulerPoincare_of_coprime}
+\uses{def:tate-euler-char, def:module-norm}
+Let $A$ be a finite $\GK$-module killed by the residue characteristic $p$, of order nonzero in $K$
+(so $K$ has characteristic $0$ unless $A=0$), on which $\GK$ acts through a finite quotient of
+order prime to $p$: some open normal subgroup $U$ of index prime to $p$ fixes $A$. Then
+$\chi(\GK,A)=\lVert\#A\rVert_K$.
+\end{theorem}
+\begin{proof}
+\uses{thm:h2-coh-mu-iso, def:kummer-sequence, thm:pow-subgroup-index, thm:shapiro-open}
+This is the case of Serre's proof (\emph{Galois Cohomology} II.5.7; NSW VII~7.3.1, Milne,
+\emph{Arithmetic Duality Theorems} I.2.8) after the reduction to finite quotients of order prime
+to $p$; it is open. Shrinking $U$ (by a subgroup of index dividing $p-1$), let its fixed field $L$
+contain $\mu_p$, with $G=\GK/U=\Gal(L/K)$ of order prime to $p$. Then $\mathbb F_p[G]$ is
+semisimple and $A$ is a direct summand of $\mathrm{Coind}_U^{\GK}A$ (average the translations), so
+$H^i(\GK,A)=(H^i(G_L,\mathbb F_p)\otimes A)^G$ (Shapiro's lemma, Theorem~\ref{thm:shapiro-open},
+with $G$ acting through the translations of the coinduced module), with
+$H^0(G_L,\mathbb F_p)=\mathbb F_p$, $H^1(G_L,\mathbb F_p)=L^\times/L^{\times p}\otimes\mu_p^{-1}$
+(Kummer theory, Definition~\ref{def:kummer-sequence}, equivariantly) and
+$H^2(G_L,\mathbb F_p)=\mu_p^{-1}$ (Theorem~\ref{thm:h2-coh-mu-iso}). In the Grothendieck group of
+$\mathbb F_p[G]$-modules,
+$[L^\times/L^{\times p}]=[\mathbb F_p]+[\mu_p]+[K:\Q_p]\,[\mathbb F_p[G]]$:
+$h(X)=[X/pX]-[X[p]]$ is additive and vanishes on finite modules, $h(U_L^{(1)})=h(U_L^{(n)})=
+h(\mm_L^n)$ for $n$ large (the $p$-th power map sends $U_L^{(n)}$ onto $U_L^{(n+e_L)}$, with graded
+pieces $\mm_L^i/\mm_L^{i+1}$), and $h(\OO_L)=h(\OO_K[G]\theta)=[K:\Q_p][\mathbb F_p[G]]$ for a
+normal basis element $\theta\in\OO_L$. As the invariants are additive on semisimple modules, the
+alternating product of the orders is $\#((\mathbb F_p[G]\otimes A)^G)^{-[K:\Q_p]}=\#A^{-[K:\Q_p]}=
+\lVert\#A\rVert_K$. The index formula (Theorem~\ref{thm:pow-subgroup-index}) gives the trivial
+action case $\chi(G_L,\mu_p)=\lVert p\rVert_L$. Not yet formalised: the action of $G$ on
+$H^i(G_L,-)$ through the coinduced module and the equivariance of the Kummer isomorphism, the
+Grothendieck-group class of $L^\times/L^{\times p}$ (units filtration and normal basis theorem),
+and the semisimple bookkeeping.
+\end{proof}
+
 \begin{theorem}[Euler--Poincar\'e characteristic, wild case]
 \label{thm:local-euler-poincare-wild}
-\lean{LocalField.localEulerPoincare_of_natCard_eq_pow}
+\lean{Rep.invariants_comp_subtype_le_comap, Rep.exists_ne_zero_mem_invariants,
+  LocalField.moduleNorm_eq_pow_finrank, LocalField.moduleNorm_of_natCard_eq_one,
+  LocalField.tateEulerChar_pow_eq_fixedField,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero_of_pow_mem,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero, LocalField.localEulerPoincare_of_natCard_eq_pow}
 \uses{def:tate-euler-char, def:module-norm}
 For $A$ a finite discrete $\GK$-module whose order is a power of the residue characteristic $p$ and
 nonzero in $K$ (so $K$ has characteristic $0$ unless $A=0$), $\chi(\GK,A)=\lVert\#A\rVert_K$; for
 $A=\Z/p$ this is $\lVert p\rVert_K=p^{-[K:\Q_p]}$.
 \end{theorem}
 \begin{proof}
-\uses{thm:tate-euler-char-mul, thm:h2-coh-mu-iso, def:kummer-sequence}
-By multiplicativity it suffices to treat modules killed by $p$, and $K$ has characteristic $0$. For
-$\mu_p$, the Kummer sequence (Definition~\ref{def:kummer-sequence}) gives
-$\#H^1(\GK,\mu_p)=\#(K^\times/K^{\times p})=p\cdot\#\mu_p(K)/\lVert p\rVert_K$, while
-$\#H^2(\GK,\mu_p)=p$ (Theorem~\ref{thm:h2-coh-mu-iso}) and $\#H^0(\GK,\mu_p)=\#\mu_p(K)$, so
-$\chi(\GK,\mu_p)=\lVert p\rVert_K$. A general module killed by $p$ is reduced to $\mu_p$ over finite
-extensions of $K$ by Serre's argument (\emph{Galois Cohomology} II.5.7), which compares both sides
-as additive functions on the Grothendieck group of a finite quotient of $\GK$, through Shapiro's
-lemma for modules induced from open subgroups.
+\uses{thm:local-euler-poincare-wild-coprime, thm:local-galois-structure, thm:tate-euler-char-mul,
+  thm:local-euler-poincare-tame, thm:shapiro-open, thm:open-subgroup-absolute-galois,
+  thm:open-subgroup-fixed-field, thm:finite-ext-local-field, thm:addVal-algebraMap,
+  thm:unramified-splitting-field, thm:ef-eq-n, thm:tate-profinite-devissage,
+  thm:tate-profinite-two-finite}
+Write $\varphi(A)=\chi(\GK,A)/\lVert\#A\rVert_K$, positive and multiplicative in short exact
+sequences (Theorem~\ref{thm:tate-euler-char-mul}, Definition~\ref{def:module-norm}). By
+d\'evissage along $0\to pA\to A\to A/pA\to0$ ($pA$ is smaller, by Cauchy's theorem, and of
+$p$-power order) it suffices to treat $A$ killed by $p$. Let $U\trianglelefteq\GK$ be open, fixing
+$A$, and $U\le N\le M$ as in Theorem~\ref{thm:local-galois-structure}. The invariants $A^N$ are a
+$\GK$-submodule ($N$ is normal), nonzero if $A\ne0$: $N$ acts through a $p$-group, whose number of
+fixed points is $\equiv\#A\equiv0\bmod p$. By induction on $\#A$ along $0\to A^N\to A\to A/A^N\to0$
+it suffices to treat $A$ fixed by $N$. Let $K'$ be the fixed field of $M$, $\GK/M$ cyclic of order
+$p^a$. The Euler--Poincar\'e characteristic of the coinduced module along $\GK/M$ is
+$\chi(\GK,A)^{p^a}$ (proof of Theorem~\ref{thm:local-euler-poincare-tame}: $A$ is killed by $p$),
+and $\chi(G_{K'},A)$ by Shapiro's lemma (Theorem~\ref{thm:shapiro-open} and the transport along
+$G_{K'}\cong M$, Theorem~\ref{thm:open-subgroup-absolute-galois}); and
+$\lVert\#A\rVert_{K'}=\lVert\#A\rVert_K^{[K':K]}$, as $\#k'=\#k^f$ and $v_{K'}=e\,v_K$ on $K$ with
+$ef=[K':K]=p^a$ (Theorems~\ref{thm:unramified-splitting-field}, \ref{thm:addVal-algebraMap}
+and~\ref{thm:ef-eq-n}). So $\varphi(A)^{p^a}=\varphi_{K'}(A)$. Over $K'$ the module is fixed by the
+image of $N$, open and normal of index $[M:N]$ prime to $p$ in $G_{K'}\cong M$, and $p$ is still
+the residue characteristic: $\varphi_{K'}(A)=1$ by
+Theorem~\ref{thm:local-euler-poincare-wild-coprime}. Hence $\varphi(A)=1$.
 \end{proof}
 
 \begin{theorem}[Local Euler--Poincar\'e characteristic]
