@@ -386,3 +386,48 @@ notes: |
     the wild node).
   - Anchoring OK; naming OK; 9 own-module notices.
   - The tree stayed clean.
+
+  --- pt-52 revision 3 (review of 9b76d51: request_changes, merge race #2 only; 2026-12-16) ---
+  The review approves the work on every check and asks for one more merge only. No statement,
+  signature, declaration, \lean{}, \uses or proof changed; TechDebt.md is the reviewer's ledger
+  0c8610a, unedited. One merge commit on 0c8610a: dc73353.
+  1. MERGED local poitou-tate 22a12eb (pt-44, pt-45 and pt-46 landed; `git rev-parse poitou-tate`
+     read 22a12eb before and after the merge), by the review's recipe:
+     - TechDebt.md: --ours. Audit: every line of 22a12eb's ledger outside V.1 is in ours outside
+       V.1 (count-aware); the 22 lines poitou-tate added since 518789d that ours lacks are all V.1
+       lines, which ours re-syncs to the merged tree.
+     - content.tex: the region from the first <<<<<<< HEAD (L2696) through the second
+       >>>>>>> poitou-tate (L2748), the 4 unconflicted lines between the hunks included, replaced
+       by the review's 36 lines (/tmp/pt52rev2-review/intro_resolution.tex, sha256
+       4c857ea879c6c143..., identical to the feedback's text). The file is byte-identical to the
+       review's resolved_content.tex. Lines <= 100 code points; all 40 \ref resolve. Of the 20
+       Stage 4/5 nodes (scaffold and input nodes), exactly the 18 named carry \leanok; the wild
+       node and thm:local-euler-poincare do not. Outside the intro, every hunk of either side
+       since 518789d is reproduced in the merge.
+     - SUMMARY.md and .sorry-baseline regenerated: census 1 (TateDuality.EulerPoincare 1),
+       baseline 1, 48 modules, strict 0, soft 8 in 4 files. SUMMARY.md equals the review's
+       regeneration on the exported merge tree.
+     - The root module auto-merged with both sides' imports (DualityPairing, DoubleDual,
+       Effacement; Shapiro, TameBounds) and module-list entries, and poitou-tate's
+       main-definition and main-statement bullets.
+     - No Lean file conflicted. git diff --stat between git merge-tree --write-tree poitou-tate
+       0c8610a and dc73353 lists the 4 conflicted files only. pt-52's three modules are
+       byte-identical to 9b76d51, and poitou-tate's four TateDuality modules to 22a12eb.
+  CHECKS on dc73353:
+  - lake build green (10903 jobs); 3 own-module notices: the wild-case sorry
+    (EulerPoincare.lean:1191, localEulerPoincare_of_natCard_eq_pow) and the 2 pre-existing
+    ramificationIdx' deprecations.
+  - The sorryAx users by name (a copy of scripts/axiom_sweep.lean that prints them, run on the
+    build): exactly LocalField.localEulerPoincare_of_natCard_eq_pow (the wild hole) and
+    LocalField.localEulerPoincare (through it), of 1844 project decls; no violation.
+    #print axioms is [propext, Classical.choice, Quot.sound] for tateEulerChar_eq_one,
+    tateEulerChar_mul, nonempty_iso_forgottenContCohomology_coindQuot, and poitou-tate's
+    localTateDuality, localTateDuality_apply and localTatePairing_perfect.
+  - PDF blueprint (latexmk, temp copy): 54 pp, 0 undefined references (the 2 OMS/cmtt font
+    warnings are 22a12eb's too).
+  GATE on dc73353 (clean committed tree, nohup, 10:47:51-11:14:45): LOCAL-CFT GATE PASS.
+  - Build green; census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1844 project decls, 2 use sorryAx.
+  - Anchoring OK; naming OK; 3 own-module notices.
+  - The tree stayed clean.
+  FRONTIER: 7 -> 1 on the merge (baseline 1). Only thm:local-euler-poincare-wild (pt-53) is left.
