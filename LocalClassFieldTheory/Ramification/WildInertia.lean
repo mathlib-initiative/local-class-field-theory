@@ -491,8 +491,8 @@ open IntermediateField SeparableClosure
 local notation "G_K" => Gal(SeparableClosure K/K)
 
 /-- **Wild and tame subgroups of the finite quotients of `G_K`**: for `U` open and normal in
-`G_K = Gal(Kˢᵉᵖ/K)` there are normal subgroups `U ≤ N ≤ M` of `G_K` such that every element of `N`
-has a `p`-th power power in `U` (`p` the residue characteristic), `[M : N]` is prime to `p`, and
+`G_K = Gal(Kˢᵉᵖ/K)` there are normal subgroups `U ≤ N ≤ M` of `G_K` such that every `g ∈ N` has
+a power `g^(pᵏ)` in `U` (`p` the residue characteristic), `[M : N]` is prime to `p`, and
 `G_K ⧸ M` is cyclic of `p`-power order. These are the preimages, under `G_K → Gal(L/K)` for `L` the
 fixed field of `U`, of the wild inertia group of `L / K` and of the subgroup of
 `LocalField.exists_normal_wildInertia_le_isCyclic_quotient`. -/
