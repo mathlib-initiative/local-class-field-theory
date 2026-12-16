@@ -197,7 +197,7 @@ theorem surjective_of_injective_flip [Finite Y] (P : X →+ Y →+ QModZ)
 the adjoint `Y → Hom(X, ℚ/ℤ)` (`ClassFieldTheory.QModZ.injective_flip_of_surjective`,
 `ClassFieldTheory.QModZ.surjective_of_injective_flip`). -/
 -- blueprint: thm:finite-double-dual
-theorem bijective_flip_of_bijective [Finite X] [Finite Y] (P : X →+ Y →+ QModZ)
+theorem bijective_flip_of_bijective [Finite X] (P : X →+ Y →+ QModZ)
     (h : Function.Bijective P) : Function.Bijective P.flip := by
   have hff : P.flip.flip = P := AddMonoidHom.ext fun _ => AddMonoidHom.ext fun _ => rfl
   exact ⟨injective_flip_of_surjective P h.2,

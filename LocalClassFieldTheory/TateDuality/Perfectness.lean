@@ -20,12 +20,7 @@ and `i ∈ ℤ`, the local Tate pairing `Ĥⁱ(G_K, A') × Ĥ²⁻ⁱ(G_K, A) �
 (`LocalField.localTatePairing`) is perfect (Neukirch–Schmidt–Wingberg VII 7.2.6). Equivalently,
 its adjoint is a topological isomorphism `Ĥⁱ(G_K, A') ≅ Ĥ²⁻ⁱ(G_K, A)^∨` onto the Pontryagin dual.
 
-This file is the Stage 4 scaffold of blueprint chapter `chap:poitou-tate`: the statements are in
-place, and their proofs are open but for those of the free resolution (node
-`def:free-resolution-zfree`), of the dual Tate sequence (node `def:aside-les-dual`), of the
-Cartier dual of the resolution (node `def:homside-les`) and of the squares of the ladder (node
-`thm:duality-naturality`), which are proved (the `sorry`s of this file are the blueprint-anchored
-frontier of the other nodes named below). The route is a dévissage from
+This file proves it (blueprint chapter `chap:poitou-tate`, Stage 4). The route is a dévissage from
 CFT_clean's Tate–Nakayama duality for finitely generated `ℤ`-free modules
 (`LocalField.tateNakayamaDuality`):
 
@@ -56,9 +51,18 @@ CFT_clean's Tate–Nakayama duality for finitely generated `ℤ`-free modules
   `LocalField.toMul_tateNakayamaDuality_apply_of_two_le`), which is natural in the module and
   compatible with the connecting maps over any profinite group (`TateDuality.DualityPairing`,
   node `thm:nakayama-pairing`));
-* the five lemma on the resulting ladder gives the headline isomorphism
-  `LocalField.localTateDuality` (node `thm:local-tate-duality`), which is the adjoint of the local
-  Tate pairing (`LocalField.localTateDuality_apply`), so the pairing is perfect
+* the five lemma on the resulting ladder makes the local Tate pairing perfect in degrees `i ≥ 2`
+  (`LocalField.bijective_localTatePairing_of_shortExact`,
+  `LocalField.bijective_localTatePairing_of_two_le`), both groups vanish in degrees `i < 0`
+  (`LocalField.bijective_localTatePairing_of_neg`), and the degrees `1` and `0` follow, in this
+  order, by effacement with finite modules (`TateDuality.Effacement`,
+  `LocalField.injective_localTatePairing_flip_of_bijective`, with the graded Leibniz rule at the
+  seam `LocalField.localTatePairing_tateProfiniteδ_add`) and counting through the double Cartier
+  dual `A ≅ A''` (`TateDuality.DoubleDual`): `LocalField.bijective_localTatePairing`, node
+  `thm:local-tate-duality`;
+* the headline isomorphism `LocalField.localTateDuality` is the pairing followed by the
+  identification of the characters into `ℚ/ℤ` with the continuous characters into the circle
+  group (`LocalField.localTateDuality_apply`), and both adjoints of the pairing are bijective
   (`LocalField.localTatePairing_perfect`, node `def:local-tate-duality`).
 
 ## Main definitions
@@ -69,6 +73,8 @@ CFT_clean's Tate–Nakayama duality for finitely generated `ℤ`-free modules
 
 ## Main statements
 
+* `LocalField.bijective_localTatePairing`: the local Tate pairing `x ↦ ⟨x, -⟩` is a bijection
+  `Ĥⁱ(G_K, A') → Hom(Ĥ²⁻ⁱ(G_K, A), ℚ/ℤ)`, in every degree.
 * `LocalField.localTateDuality_apply`: `LocalField.localTateDuality` sends `x` to the character
   `y ↦ inv_K(x ∪ y)` (through `ℚ/ℤ ↪ Circle`).
 * `LocalField.localTatePairing_perfect`: both adjoints of the local Tate pairing are bijective.
@@ -106,13 +112,21 @@ The connecting square `LocalField.localTatePairing_connecting` is stated for `i 
 in which CFT_clean provides the connecting map of the Tate sequence of `Hom(-, C_K)`
 (`ContinuousCohomology.tateProfiniteδPosDisc`, positive degrees, discrete modules); CFT_clean's
 Tate sequence in degrees `≤ 0` needs finitely generated (or level-compact) modules, and `C_K` is
-neither. So the ladder runs as stated for `i = 2`, both sides vanish outside `0 ≤ i ≤ 2`, and the
-degrees `i = 0, 1` need either that sequence for the Cartier dual of the resolution or the
-reductions of blueprint remark `rem:pt-stage4-route` (double duality `A ≅ A''` for `i = 0`,
-effacement by finite modules for `i = 1`). The squares of the module maps and with the local Tate
-pairing hold in every degree and commute on the nose (the sign of
+neither. So the ladder runs in degrees `i ≥ 2` only. The squares of the module maps and with the
+local Tate pairing hold in every degree and commute on the nose (the sign of
 `LocalField.localTatePairing_naturality` is `1`), and the connecting square commutes up to the
-sign `(-1)ⁱ` of the graded Leibniz rule, which suffices for the five lemma.
+sign `(-1)ⁱ` of the graded Leibniz rule; the chase of the ladder is done on elements, the signs
+being absorbed in the preimages.
+
+The degrees `0` and `1` are reached from degree `2` without that sequence. For `i ∈ {0, 1}`, a
+class `y ∈ Ĥ²⁻ⁱ(G_K, A)` orthogonal to `Ĥⁱ(G_K, A')` is killed by an embedding of `A` into a finite
+discrete module `B` (`ContinuousCohomology.exists_mono_tateProfiniteMap_eq_zero`), so it is `δc`
+for the sequence `0 → A → B → C → 0` of finite modules, whose Tate sequence and that of its
+(short exact) Cartier dual are CFT_clean's in every degree; the Leibniz rule at the seam and the
+perfectness in degree `i + 1` for `B` and `C` give `y = 0`. So the second adjoint is injective,
+the first surjective, and a count of orders makes it bijective: `#Ĥ¹(A) ≤ #Ĥ¹(A')` for every `A`
+and `#Ĥ¹(A'') = #Ĥ¹(A)` (`LocalField.isIso_cartierDualDual`) in degree `1`, and
+`#Ĥ⁰(A') = #Ĥ²(A'') = #Ĥ²(A)` from degree `2` for `A'` in degree `0`.
 
 This file formalises the Stage 4 nodes `def:free-resolution-zfree`, `def:aside-les-dual`,
 `def:homside-les`, `thm:duality-naturality`, `thm:local-tate-duality` and `def:local-tate-duality`
@@ -840,23 +854,22 @@ theorem localTatePairing_tateProfiniteMap {L A : Rep ℤ G_K} [Finite L] [Finite
       TateCohomology.dualityPairing₂_tateProfiniteMap]
 
 /-- Two identifications of equal objects of `ModuleCat ℤ`, one after the other, are one. -/
--- blueprint: thm:local-tate-duality
-theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat.{0} ℤ} (h₁ : X = Y) (h₂ : Y = Z) (x : X) :
-    (eqToHom h₂).hom ((eqToHom h₁).hom x) = (eqToHom (h₁.trans h₂)).hom x := by
+private theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat.{0} ℤ} (h₁ : X = Y) (h₂ : Y = Z)
+    (x : X) : (eqToHom h₂).hom ((eqToHom h₁).hom x) = (eqToHom (h₁.trans h₂)).hom x := by
   rw [← ModuleCat.comp_apply, eqToHom_trans]
 
 open MonoidalCategory in
 /-- **The local Tate pairing and the connecting maps of finite modules, in degrees `0` and `1`.**
-Let `0 → X₁ → X₂ → X₃ → 0` be a short exact sequence of finite `G_K`-modules fixed by an open
-normal subgroup `U_T`, whose Cartier dual `0 → X₃' → X₂' → X₁' → 0`
+Let `0 → X₁ → X₂ → X₃ → 0` be a short exact sequence of `G_K`-modules fixed by an open normal
+subgroup `U_T`, with `X₁` and `X₃` finite, whose Cartier dual `0 → X₃' → X₂' → X₁' → 0`
 (`TateCohomology.ihomShortComplex`) is short exact and fixed by an open normal subgroup `U_S`.
 For `i ∈ {0, 1}`, `x ∈ Ĥⁱ(G_K, X₁')` and `c ∈ Ĥ¹⁻ⁱ(G_K, X₃)`,
 `⟨δ'x, c⟩_{X₃} + (-1)ⁱ ⟨x, δc⟩_{X₁} = 0`, where `δ' : Ĥⁱ(G_K, X₁') → Ĥⁱ⁺¹(G_K, X₃')` and
 `δ : Ĥ¹⁻ⁱ(G_K, X₃) → Ĥ²⁻ⁱ(G_K, X₁)` are the connecting maps of the two sequences
-(`ContinuousCohomology.tateProfiniteδ`, defined in every degree for finitely generated modules with
-a common trivialising subgroup), and the degrees `1 - i = 2 - (i + 1)` and `1 - i + 1 = 2 - i`
-are identified. For `i = 0` the connecting map `δ'` is at the seam `Ĥ⁰ → Ĥ¹`, for `i = 1` the
-connecting map `δ` is.
+(`ContinuousCohomology.tateProfiniteδ`, defined in every degree for modules with a common
+trivialising subgroup); `c` is taken in degree `2 - i - 1`, and the degrees
+`2 - i - 1 = 2 - (i + 1)` and `2 - i - 1 + 1 = 2 - i` are identified. For `i = 0` the connecting
+map `δ'` is at the seam `Ĥ⁰ → Ĥ¹`, for `i = 1` the connecting map `δ` is.
 
 It is CFT_clean's two-sided graded Leibniz rule `ContinuousCohomology.profiniteCup_delta_both`
 for the evaluation pairings (whose compatibilities are the naturality of evaluation,
@@ -865,14 +878,11 @@ for the evaluation pairings (whose compatibilities are the naturality of evaluat
 the one of degrees `(i + 1, 1 - i)`. -/
 -- blueprint: thm:local-tate-duality
 theorem localTatePairing_tateProfiniteδ_add (T : ShortComplex (Rep ℤ G_K)) (hT : T.ShortExact)
-    [Finite T.X₁] [Finite T.X₂] [Finite T.X₃] (UT : OpenNormalSubgroup G_K)
+    [Finite T.X₁] [Finite T.X₃] (UT : OpenNormalSubgroup G_K)
     (hT₁ : ContinuousCohomology.IsFixedBy T.X₁ (UT : Subgroup G_K))
     (hT₂ : ContinuousCohomology.IsFixedBy T.X₂ (UT : Subgroup G_K))
     (hT₃ : ContinuousCohomology.IsFixedBy T.X₃ (UT : Subgroup G_K))
     (hS : (TateCohomology.ihomShortComplex T (unitsRep K)).ShortExact)
-    [Module.Finite ℤ (TateCohomology.ihomShortComplex T (unitsRep K)).X₁]
-    [Module.Finite ℤ (TateCohomology.ihomShortComplex T (unitsRep K)).X₂]
-    [Module.Finite ℤ (TateCohomology.ihomShortComplex T (unitsRep K)).X₃]
     (US : OpenNormalSubgroup G_K)
     (hS₁ : ContinuousCohomology.IsFixedBy (TateCohomology.ihomShortComplex T (unitsRep K)).X₁
       (US : Subgroup G_K))
@@ -1039,10 +1049,11 @@ theorem bijective_localTatePairing_of_shortExact (S : ShortComplex (Rep ℤ G_K)
         (ihomShortComplex S (unitsRep K)).X₂ (ihomShortComplex S (unitsRep K)).f i).hom x = 0 := by
       rw [ihomShortComplex_f]
       exact hv
-    obtain ⟨z, hz⟩ := hex ((eqToHom (congrArg (tateProfinite (ihomShortComplex S (unitsRep K)).X₁)
-      (show i = i - 1 + 1 by ring))).hom x) (by
-        change (tateProfiniteMap _ _ (ihomShortComplex S (unitsRep K)).f (i - 1 + 1)).hom _ = 0
-        rw [tateProfiniteMap_hom_eqToHom_hom _ _ _ (show i = i - 1 + 1 by ring), hv', map_zero])
+    have hw : (tateProfiniteMap _ _ (ihomShortComplex S (unitsRep K)).f (i - 1 + 1)).hom
+        ((eqToHom (congrArg (tateProfinite (ihomShortComplex S (unitsRep K)).X₁)
+          (show i = i - 1 + 1 by ring))).hom x) = 0 := by
+      rw [tateProfiniteMap_hom_eqToHom_hom _ _ _ (show i = i - 1 + 1 by ring), hv', map_zero]
+    obtain ⟨z, hz⟩ := hex _ hw
     have hxz : (eqToHom (congrArg (tateProfinite (cartierDual K S.X₃))
         (show i - 1 + 1 = i by ring))).hom ((tateProfiniteδPosDisc
           (ihomShortComplex S (unitsRep K)) hS' hd₃' hd₂' hd₁' (i - 1) (by omega)).hom z) = x := by
@@ -1085,23 +1096,24 @@ theorem bijective_localTatePairing_of_shortExact (S : ShortComplex (Rep ℤ G_K)
       { toMonoidHom := qCircleHom.comp
           (φ.comp (tateProfiniteMap S.X₂ S.X₃ S.g (2 - i)).hom.toAddMonoidHom).toMultiplicative
         continuous_toFun := (hφc.comp hg₀).comp continuous_toAdd }
+    have hχ₀ (y : tateProfinite S.X₂ (2 - i)) : χ₀ (Multiplicative.ofAdd y) =
+        qCircleHom (Multiplicative.ofAdd (φ ((tateProfiniteMap S.X₂ S.X₃ S.g (2 - i)).hom y))) :=
+      rfl
     set t := (tateNakayamaDuality K S.X₂ hd₂ i).symm (Additive.ofMul χ₀) with ht
     have htw : (tateProfiniteMap _ _ (ihomPrecomp S.f (unitsRep K)) i).hom t = 0 := by
       apply (tateNakayamaDuality K S.X₁ hd₁ i).injective
       rw [map_zero]
       refine PontryaginDual.additive_ext fun y₁ => ?_
       rw [← tateNakayamaDuality_naturality K hd₁ hd₂ S.f i t y₁, ht,
-        ContinuousAddEquiv.apply_symm_apply, toMul_ofMul, toMul_zero, PontryaginDual.one_apply]
-      change qCircleHom (Multiplicative.ofAdd (φ ((tateProfiniteMap S.X₂ S.X₃ S.g (2 - i)).hom
-        ((tateProfiniteMap S.X₁ S.X₂ S.f (2 - i)).hom y₁)))) = 1
-      rw [hgf, map_zero, ofAdd_zero, map_one]
+        ContinuousAddEquiv.apply_symm_apply, toMul_ofMul, toMul_zero, PontryaginDual.one_apply,
+        hχ₀, hgf, map_zero, ofAdd_zero, map_one]
     obtain ⟨x, hx'⟩ : ∃ x : tateProfinite (cartierDual K S.X₃) i,
         (tateProfiniteMap _ _ (ihomPrecomp S.g (unitsRep K)) i).hom x = t := by
+      have htw' : (tateProfiniteMap _ _ (ihomShortComplex S (unitsRep K)).g i).hom t = 0 := by
+        rw [ihomShortComplex_g]
+        exact htw
       obtain ⟨x, hx⟩ := (ShortComplex.moduleCat_exact_iff _).mp
-        (tateProfiniteLES_exact₂_pos_general _ hS' hd₃' hd₂' hd₁' i (by omega)) t (by
-          change (tateProfiniteMap _ _ (ihomShortComplex S (unitsRep K)).g i).hom t = 0
-          rw [ihomShortComplex_g]
-          exact htw)
+        (tateProfiniteLES_exact₂_pos_general _ hS' hd₃' hd₂' hd₁' i (by omega)) t htw'
       refine ⟨x, ?_⟩
       have : (tateProfiniteMap _ _ (ihomShortComplex S (unitsRep K)).f i).hom x = t := hx
       rwa [ihomShortComplex_f] at this
@@ -1116,10 +1128,11 @@ theorem bijective_localTatePairing_of_shortExact (S : ShortComplex (Rep ℤ G_K)
     let χ₂ : PontryaginDual (Multiplicative (tateProfinite S.X₃ (2 - i))) :=
       { toMonoidHom := qCircleHom.comp φ₂.toMultiplicative
         continuous_toFun := continuous_of_discreteTopology }
+    have hχ₂ (y : tateProfinite S.X₃ (2 - i)) :
+        χ₂ (Multiplicative.ofAdd y) = qCircleHom (Multiplicative.ofAdd (φ₂ y)) := rfl
     obtain ⟨ψ, hψ⟩ := tateProfiniteLES_dual_exact_right_of_eq S hS U₀ h₁ h₂ h₃ (2 - i)
       (2 - (i - 1)) (by ring) χ₂ (fun y₀ => by
-        change qCircleHom (Multiplicative.ofAdd (φ₂ _)) = 1
-        rw [AddMonoidHom.sub_apply, toAdd_ofAdd, hφx, sub_self, ofAdd_zero, map_one])
+        rw [hχ₂, AddMonoidHom.sub_apply, hφx, sub_self, ofAdd_zero, map_one])
     set z := (tateNakayamaDuality K S.X₁ hd₁ (i - 1)).symm (Additive.ofMul ψ) with hz
     refine ⟨(ε : ℤ) • x + (ε' : ℤ) • (eqToHom (congrArg (tateProfinite (cartierDual K S.X₃))
       (show i - 1 + 1 = i by ring))).hom ((tateProfiniteδPosDisc (ihomShortComplex S (unitsRep K))
@@ -1258,8 +1271,8 @@ theorem injective_localTatePairing_flip_of_bijective (A : Rep ℤ G_K) [Finite A
     refine (QModZ.bijective_flip_of_bijective _ (h T.X₃ hd₃)).1 (AddMonoidHom.ext fun z => ?_)
     have h1 := DFunLike.congr_fun hψ z
     rw [← hb, ihomShortComplex_f] at h1
-    change localTatePairing K T.X₃ (i + 1) z _ = localTatePairing K T.X₃ (i + 1) z _
-    rw [localTatePairing_tateProfiniteMap K T.g (i + 1) z b]
+    rw [AddMonoidHom.flip_apply, AddMonoidHom.flip_apply,
+      localTatePairing_tateProfiniteMap K T.g (i + 1) z b]
     exact h1.symm
   -- so `y = δc = 0`
   have hc' : c = (tateProfiniteMap T.X₂ T.X₃ T.g (2 - i - 1)).hom ((eqToHom (congrArg

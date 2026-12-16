@@ -50,6 +50,8 @@ public import LocalClassFieldTheory.TateDuality.Pairing
 public import LocalClassFieldTheory.Topology.Algebra.PontryaginDual
 public import LocalClassFieldTheory.TateDuality.TateSequence
 public import LocalClassFieldTheory.TateDuality.DualityPairing
+public import LocalClassFieldTheory.TateDuality.DoubleDual
+public import LocalClassFieldTheory.TateDuality.Effacement
 public import LocalClassFieldTheory.TateDuality.Perfectness
 public import LocalClassFieldTheory.TateDuality.CharP
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
@@ -99,8 +101,10 @@ The modules, in the order of the argument:
   local Tate pairing), `Topology.Algebra.PontryaginDual` (characters into the circle group
   extend), `TateDuality.TateSequence` (the Tate sequence of a profinite group at the seam, and its
   characters), `TateDuality.DualityPairing` (Tate–Nakayama duality is the adjoint of the duality
-  pairing, which is natural and compatible with the connecting maps), `TateDuality.Perfectness`
-  (local Tate duality: the pairing is perfect),
+  pairing, which is natural and compatible with the connecting maps), `TateDuality.DoubleDual`
+  (characters of finite abelian groups into `ℚ/ℤ`, and the double Cartier dual `A ≅ A''`),
+  `TateDuality.Effacement` (a class of positive degree of a finite module dies in a finite induced
+  module), `TateDuality.Perfectness` (local Tate duality: the pairing is perfect),
   `TateDuality.CharP` (the order hypothesis of local Tate duality is necessary: in characteristic
   `p` the Cartier dual of a `p`-primary module vanishes) and `TateDuality.EulerPoincare` (the
   local Euler–Poincaré characteristic).
@@ -116,12 +120,17 @@ This module declares nothing. The main definitions of the development are:
   `Kˣ / N_{L/K}(Lˣ) ≃* Gal(L/K)ᵃᵇ`.
 * `LocalField.brauerAddEquiv` (in `Reciprocity`): the invariant map `Br(K) ≃+ ℚ/ℤ`.
 * `LocalField.tateNakayamaDuality` (in `Reciprocity`): local Tate–Nakayama duality.
+* `LocalField.localTateDuality` (in `TateDuality.Perfectness`): local Tate duality for finite
+  modules, `Ĥⁱ(G_K, A') ≅ Ĥ²⁻ⁱ(G_K, A)^∨`.
 
 ## Main statements
 
 * `LocalField.exists_range_units_map_norm_le` (in `Reciprocity`): the local existence theorem,
   every open subgroup of finite index of `Kˣ` contains the norm group of a finite Galois
   extension.
+* `LocalField.localTatePairing_perfect` (in `TateDuality.Perfectness`): the local Tate pairing of
+  a finite module of order prime to the characteristic is perfect (Neukirch–Schmidt–Wingberg VII
+  7.2.6).
 
 ## Implementation notes
 

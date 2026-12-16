@@ -83,8 +83,8 @@ theorem isInduced_quotientToInvariants_res_ind {k G : Type} [CommRing k] [Group 
     refine Submodule.eq_top_iff'.2 fun m => ?_
     rw [Representation.mem_invariants]
     rintro ⟨g, hg⟩
-    change N.ρ (QuotientGroup.mk' V g) m = m
-    rw [show QuotientGroup.mk' V g = 1 from (QuotientGroup.eq_one_iff g).2 hg, map_one]
+    rw [MonoidHom.comp_apply, Subgroup.coe_subtype, Rep.coe_res_obj_ρ',
+      show QuotientGroup.mk' V g = 1 from (QuotientGroup.eq_one_iff g).2 hg, map_one]
     rfl
   refine TateCohomology.IsInduced.of_iso (TateCohomology.isInduced_ind M) (Rep.mkIso ?_)
   refine Representation.Equiv.mk ((LinearEquiv.ofEq _ _ htop).trans Submodule.topEquiv)
@@ -129,8 +129,7 @@ theorem exists_mono_tateProfiniteMap_eq_zero (A : Rep ℤ G) [Finite A] (hA : Is
   refine ⟨B, ε, (Rep.mono_iff_injective ε).2 fun a a' h => ?_, ?_, ?_, fun b => ?_, ?_⟩
   · have := congrFun h 1
     rwa [hε, hε] at this
-  · change Finite (G ⧸ (V₀ : Subgroup G) → A)
-    infer_instance
+  · exact inferInstanceAs (Finite (G ⧸ (V₀ : Subgroup G) → A))
   · exact TateCohomology.isDiscrete_of_isFixedBy V₀.toOpenSubgroup
       (TateCohomology.isFixedBy_res_mk' V₀)
   · funext q
