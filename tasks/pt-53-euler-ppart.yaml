@@ -194,3 +194,11 @@ notes: |
       identical.
   - PDF blueprint (latexmk, temp copy): 55 pp, 0 undefined references (the 2 pre-existing OMS/cmtt
     font warnings).
+  GATE on b5806bc (the notes commit; clean committed tree, nohup, 18:18-18:52): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1900 project decls (1908 at the review, minus the 8 constants above), 6 use
+    sorryAx (the hole and its 5 consumers, unchanged).
+  - Anchoring OK; naming OK.
+  - 3 own-module notices, unchanged: the coprime-case sorry (EulerPoincareWild.lean:202) and the 2
+    pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.
