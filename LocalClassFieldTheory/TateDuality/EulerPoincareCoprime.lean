@@ -174,6 +174,18 @@ theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (
     coindQuotTranslateAlg H A e ≫ coindQuotTranslateAlg H A e = coindQuotTranslateAlg H A e :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => h f))
 
+/-- **The averaging element acts by summation**: `T_{∑ r σ} f` is the constant function
+`r ∑_y f(y)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_sum_single_apply [Fintype (G ⧸ H)] (A : Rep.{u} k G) (r : k)
+    (f : coindQuot H A) (x : G ⧸ H) :
+    (coindQuotTranslateAlg H A (∑ σ, MonoidAlgebra.single σ r)).hom f x = r • ∑ y, f y := by
+  rw [coindQuotTranslateAlg_hom_apply, map_sum, LinearMap.sum_apply, Finset.sum_apply,
+    Finset.smul_sum]
+  refine Fintype.sum_equiv (Equiv.mulLeft x) _ _ fun σ => ?_
+  rw [Representation.asAlgebraHom_single, LinearMap.smul_apply, coindQuotTranslateRep_apply]
+  rfl
+
 /-- The translations of `coindQuot H A` induce a representation of `G ⧸ H` on `F(coindQuot H A)`
 for every functor `F`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -299,6 +311,47 @@ theorem natCard_obj_rangeSubrep {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
     rfl
   rw [hrange]
   exact Nat.card_congr (LinearEquiv.ofInjective _ hinj).toEquiv
+
+/-- **The averaging element of `ℤ[Q]`**: for a finite group `Q` of order prime to `p`, there is
+`m` with `m #Q ≡ 1 mod p`; `e₀ = ∑_σ m σ` satisfies `σ e₀ = e₀` and `e₀² ≡ e₀ mod p`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem _root_.MonoidAlgebra.exists_average {Q : Type*} [Group Q] [Fintype Q] {p : ℕ} [NeZero p]
+    (hQp : (Nat.card Q).Coprime p) :
+    ∃ m : ℕ, ((m * Nat.card Q : ℕ) : ZMod p) = 1 ∧
+      (∀ σ : Q, MonoidAlgebra.single σ (1 : ℤ) * ∑ τ, MonoidAlgebra.single τ (m : ℤ) =
+        ∑ τ, MonoidAlgebra.single τ (m : ℤ)) ∧
+      ∃ c, (∑ τ, MonoidAlgebra.single τ (m : ℤ)) * (∑ τ, MonoidAlgebra.single τ (m : ℤ)) -
+        ∑ τ, MonoidAlgebra.single τ (m : ℤ) = (p : MonoidAlgebra ℤ Q) * c := by
+  set N := Nat.card Q
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, ((m * N : ℕ) : ZMod p) = 1 := by
+    refine ⟨((ZMod.unitOfCoprime N hQp)⁻¹ : (ZMod p)ˣ).val.val, ?_⟩
+    rw [Nat.cast_mul, ZMod.natCast_zmod_val, mul_comm]
+    exact (ZMod.unitOfCoprime N hQp).mul_inv
+  obtain ⟨t, ht⟩ : (p : ℤ) ∣ (m * N : ℕ) - 1 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_natCast, hm, Int.cast_one,
+      sub_self]
+  set e₀ : MonoidAlgebra ℤ Q := ∑ σ, MonoidAlgebra.single σ (m : ℤ)
+  have hσe₀ (σ : Q) : MonoidAlgebra.single σ (1 : ℤ) * e₀ = e₀ := by
+    rw [Finset.mul_sum]
+    refine Fintype.sum_equiv (Equiv.mulLeft σ) _ _ fun τ => ?_
+    rw [MonoidAlgebra.single_mul_single, one_mul]
+    rfl
+  refine ⟨m, hm, hσe₀, t • e₀, ?_⟩
+  have h1 : e₀ * e₀ = ((m * N : ℕ) : ℤ) • e₀ := by
+    rw [Finset.sum_mul]
+    have h2 (σ : Q) : MonoidAlgebra.single σ (m : ℤ) * e₀ = (m : ℤ) • e₀ := by
+      have h3 : MonoidAlgebra.single σ (m : ℤ) = (m : ℤ) • MonoidAlgebra.single σ (1 : ℤ) := by
+        rw [MonoidAlgebra.smul_single', mul_one]
+      rw [h3, smul_mul_assoc, hσe₀]
+    simp only [h2, Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card]
+    rw [Nat.cast_mul, mul_comm, mul_smul, natCast_zsmul]
+    rfl
+  rw [h1]
+  calc ((m * N : ℕ) : ℤ) • e₀ - e₀ = (((m * N : ℕ) : ℤ) - 1) • e₀ := by
+        rw [sub_smul, one_smul]
+    _ = ((p : ℤ) * t) • e₀ := by rw [ht]
+    _ = (p : MonoidAlgebra ℤ Q) * (t • e₀) := by
+        rw [mul_smul, zsmul_eq_mul, Int.cast_natCast]
 
 end ContinuousCohomology
 
@@ -588,6 +641,96 @@ theorem natCardRange_one_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U : 
     exact key.trans (by
       simp only [mem_nsmul]
       exact ⟨fun ⟨y, hy⟩ => ⟨y, Submodule.mem_top, hy⟩, fun ⟨y, _, hy⟩ => ⟨y, hy⟩⟩)
+
+/-- **The translations act trivially on `H²(G_K, Coind_U μ_p)`**, for `U` open, fixing `μ_p`,
+of index prime to `p`. The averaging element `e₀ = m ∑_σ σ` (`MonoidAlgebra.exists_average`)
+projects `V` onto the constants `≅ μ_p`, so `#e₀(H²(V)) = #H²(G_K, μ_p) = p = #H²(V)`
+(`LocalField.h2CohMuIso`, `LocalField.natCard_forgottenContCohomology_two_coindQuot`): `e₀`
+acts surjectively on `H²(V)`, and `σ e₀ = e₀`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateMapRep_two_apply [hp : Fact p.Prime] [U.Normal]
+    (hU : IsOpen (U : Set G_K)) (hμ : ∀ σ ∈ U, ∀ ζ : SeparableClosure K, ζ ^ p = 1 → σ ζ = ζ)
+    (hUp : (Nat.card (G_K ⧸ U)).Coprime p) (σ : G_K ⧸ U)
+    (x : (forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :
+    coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 2) (rootsOfUnityRep K p) σ x = x := by
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  have : Fintype (G_K ⧸ U) := Fintype.ofFinite _
+  have : NeZero p := ⟨hp.out.ne_zero⟩
+  have : Finite (rootsOfUnityRep K p) := finite_rootsOfUnityRep K p
+  set ρ := coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 2) (rootsOfUnityRep K p)
+  have hcard := natCard_forgottenContCohomology_two_coindQuot K p U hU hμ
+  have : Finite ((forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :=
+    Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.out.ne_zero)
+  obtain ⟨m, hm, hσe₀, he₀⟩ := MonoidAlgebra.exists_average (p := p) hUp
+  set e₀ : MonoidAlgebra ℤ (G_K ⧸ U) := ∑ σ, MonoidAlgebra.single σ (m : ℤ)
+  -- `T_{e₀}` is the projection onto the constants `≅ μ_p`
+  have hT (f : coindQuot U (rootsOfUnityRep K p)) (x : G_K ⧸ U) :
+      (coindQuotTranslateAlg U (rootsOfUnityRep K p) e₀).hom f x = m • ∑ y, f y := by
+    rw [coindQuotTranslateAlg_sum_single_apply]
+    exact Nat.cast_smul_eq_nsmul ℤ m _
+  have hc (a : rootsOfUnityRep K p) (x : G_K ⧸ U) :
+      (coindQuotConst U (rootsOfUnityRep K p)).hom a x = a := rfl
+  have hmN : m • (Nat.card (G_K ⧸ U) • ∑ _y : G_K ⧸ U, (0 : rootsOfUnityRep K p)) = 0 := by
+    simp
+  let iso := rangeSubrepIsoOfInjective (coindQuotTranslateAlg U (rootsOfUnityRep K p) e₀)
+    (coindQuotConst U (rootsOfUnityRep K p)) (coindQuotConst_injective U _) fun x => by
+      constructor
+      · rintro ⟨f, rfl⟩
+        exact ⟨m • ∑ y, f y, funext fun x => (hT f x).symm⟩
+      · rintro ⟨a, rfl⟩
+        refine ⟨(coindQuotConst U _).hom a, funext fun x => ?_⟩
+        rw [hT]
+        simp only [hc, Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card, smul_smul]
+        have hpa : p • a = 0 := nsmul_rootsOfUnityRep_eq_zero K p a
+        obtain ⟨t', ht'⟩ : ∃ t' : ℕ, m * Nat.card (G_K ⧸ U) = p * t' + 1 := by
+          have h3 : (m * Nat.card (G_K ⧸ U) : ℕ) % p = 1 := by
+            rw [← ZMod.val_natCast, hm, ZMod.val_one]
+          exact ⟨(m * Nat.card (G_K ⧸ U)) / p, by rw [← h3, Nat.div_add_mod]⟩
+        rw [ht', mul_comm p t', add_smul, one_smul, mul_smul, hpa, smul_zero, zero_add]
+  have h₀ : natCardRange ρ e₀ = p := by
+    rw [← natCard_forgottenContCohomology_range_coindQuotTranslateAlg K p U he₀ 2,
+      ← Nat.card_congr ((forgottenContCohomologyFunctor 2).mapIso iso).toLinearEquiv.toEquiv,
+      ← natCard_tateProfinite_eq_natCard_forgottenContCohomology K _
+        (isDiscrete_rootsOfUnityRep K p) 2, Nat.cast_ofNat,
+      Nat.card_congr (h2CohMuIso K p).toEquiv, ClassFieldTheory.cyclicTarget,
+      Nat.card_zmultiples, ClassFieldTheory.addOrderOf_cyclicGen hp.out.ne_zero]
+  -- `e₀` acts surjectively on `H²(V)`
+  have hbij := (Subtype.val_injective (p := fun x => x ∈ LinearMap.range
+    (ρ.asAlgebraHom e₀))).bijective_of_nat_card_le (by rw [hcard]; exact h₀.ge)
+  obtain ⟨⟨_, y, rfl⟩, rfl⟩ := hbij.2 x
+  rw [← Representation.asAlgebraHom_single_one, ← mul_apply_eq_comp, ← map_mul, hσe₀]
+
+/-- **`#e(H²(G_K, Coind_U μ_p)) = #e(ℤ / p)`** (trivial action), for `U` open, fixing `μ_p`, of
+index prime to `p`: both are trivial representations on cyclic groups of order `p`
+(`LocalField.coindQuotTranslateMapRep_two_apply`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_two_coindQuot_rootsOfUnityRep [hp : Fact p.Prime] [U.Normal]
+    (hU : IsOpen (U : Set G_K)) (hμ : ∀ σ ∈ U, ∀ ζ : SeparableClosure K, ζ ^ p = 1 → σ ζ = ζ)
+    (hUp : (Nat.card (G_K ⧸ U)).Coprime p) (e : MonoidAlgebra ℤ (G_K ⧸ U)) :
+    natCardRange (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 2)
+        (rootsOfUnityRep K p)) e =
+      natCardRange (Representation.trivial ℤ (G_K ⧸ U) (ZMod p)) e := by
+  have hcard := natCard_forgottenContCohomology_two_coindQuot K p U hU hμ
+  have : Finite ((forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :=
+    Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.out.ne_zero)
+  have : IsAddCyclic ((forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :=
+    isAddCyclic_of_prime_card hcard
+  have hcardp : Nat.card (ZMod p) = p := Nat.card_zmod p
+  have : IsAddCyclic (ZMod p) := isAddCyclic_of_prime_card hcardp
+  let φ := addEquivOfAddCyclicCardEq (hcard.trans hcardp.symm)
+  exact natCardRange_congr
+    { toFun := φ
+      invFun := φ.symm
+      map_add' := φ.map_add
+      map_smul' := fun r x => by
+        rw [RingHom.id_apply]
+        have h := φ.toAddMonoidHom.map_int_smul r x
+        rwa [AddEquiv.coe_toAddMonoidHom] at h
+      left_inv := φ.symm_apply_apply
+      right_inv := φ.apply_symm_apply }
+    (fun σ x => by
+      rw [coindQuotTranslateMapRep_two_apply K p U hU hμ hUp σ x, Representation.trivial_apply])
+    e
 
 end KummerLocal
 end LocalField

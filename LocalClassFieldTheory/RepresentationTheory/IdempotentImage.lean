@@ -53,6 +53,14 @@ group ring, idempotent, representation, exact sequence
 
 @[expose] public section
 
+/-- An additive map commutes with the scalar multiplication of any `ℤ`-module structures. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem AddMonoidHom.map_int_smul {M N : Type*} [AddCommGroup M] [AddCommGroup N]
+    {iM : Module ℤ M} {iN : Module ℤ N} (f : M →+ N) (r : ℤ) (x : M) : f (r • x) = r • f x := by
+  obtain rfl : iM = AddCommGroup.toIntModule M := Subsingleton.elim _ _
+  obtain rfl : iN = AddCommGroup.toIntModule N := Subsingleton.elim _ _
+  exact map_zsmul f r x
+
 /-- An additive map between `ℤ`-modules is `ℤ`-linear, for any `ℤ`-module structures (all
 `ℤ`-module structures agree; compare `AddMonoidHom.toIntLinearMap`, which uses the canonical
 ones). -/
