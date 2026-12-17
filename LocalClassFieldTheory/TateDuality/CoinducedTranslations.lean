@@ -49,8 +49,8 @@ idempotent modulo `p`; with Maschke's theorem
 * `ContinuousCohomology.natCardRange_coindQuotTranslateRep`: the translations of `Coind_H^G A`
   form the left regular representation `Representation.funLeft`.
 
-This file formalises part of the blueprint node `thm:local-euler-poincare-wild-coprime` of
-chapter `chap:poitou-tate`.
+This file formalises the blueprint node `thm:coinduced-translations` of chapter
+`chap:poitou-tate`, an input of `thm:local-euler-poincare-wild-coprime`.
 
 ## Tags
 
@@ -66,12 +66,12 @@ universe u
 namespace ContinuousCohomology
 
 /-- The forgetful functor from topological `ℤ`-modules is additive. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 instance forgetTopModuleCat_additive : (forgetTopModuleCat ℤ).Additive :=
   ⟨rfl⟩
 
 /-- Continuous cohomology `Hⁱ(G, -)` (with the topology forgotten) is an additive functor. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 instance forgottenContCohomologyFunctor_additive {G : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (i : ℕ) :
     (forgottenContCohomologyFunctor (k := ℤ) (H := G) i).Additive := by
@@ -88,7 +88,7 @@ variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
 
 /-- The right translations `T_σ` of `coindQuot H A`, `σ ∈ G ⧸ H`, as a representation of
 `G ⧸ H`: `T_σ T_τ = T_{στ}`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def coindQuotTranslateRep (A : Rep.{u} k G) :
     Representation k (G ⧸ H) (coindQuot H A) where
   toFun σ := (coindQuotTranslate H A σ).hom.toLinearMap
@@ -102,14 +102,14 @@ noncomputable def coindQuotTranslateRep (A : Rep.{u} k G) :
       coindQuotTranslate_hom_apply, mul_assoc]
 
 /-- `T_σ` in `ContinuousCohomology.coindQuotTranslateRep`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateRep_apply (A : Rep.{u} k G) (σ : G ⧸ H) (f : coindQuot H A) :
     coindQuotTranslateRep H A σ f = (coindQuotTranslate H A σ).hom f :=
   rfl
 
 /-- The action of `e ∈ k[G ⧸ H]` on `coindQuot H A` by translations, a morphism of
 representations (each `T_σ` is). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def coindQuotTranslateAlg (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H)) :
     coindQuot H A ⟶ coindQuot H A :=
   Rep.ofHom ⟨(coindQuotTranslateRep H A).asAlgebraHom e, fun g => LinearMap.ext fun f =>
@@ -118,21 +118,21 @@ noncomputable def coindQuotTranslateAlg (A : Rep.{u} k G) (e : MonoidAlgebra k (
       (fun σ v => (Rep.hom_comm_apply (coindQuotTranslate H A σ) g v).symm) e f |>.symm⟩
 
 /-- `coindQuotTranslateAlg H A e` acts as `e` through `coindQuotTranslateRep`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_hom_apply (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H))
     (f : coindQuot H A) :
     (coindQuotTranslateAlg H A e).hom f = (coindQuotTranslateRep H A).asAlgebraHom e f :=
   rfl
 
 /-- `T_1 = 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslate_one (A : Rep.{u} k G) : coindQuotTranslate H A 1 = 𝟙 _ :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => funext fun x => by
     rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply, mul_one]
     rfl))
 
 /-- `T_{στ} = T_σ ∘ T_τ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslate_mul (A : Rep.{u} k G) (σ τ : G ⧸ H) :
     coindQuotTranslate H A (σ * τ) = coindQuotTranslate H A τ ≫ coindQuotTranslate H A σ :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => funext fun x => by
@@ -141,7 +141,7 @@ theorem coindQuotTranslate_mul (A : Rep.{u} k G) (σ τ : G ⧸ H) :
     rfl))
 
 /-- `T_0 = 0`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_zero (A : Rep.{u} k G) : coindQuotTranslateAlg H A 0 = 0 :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
     rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
@@ -149,7 +149,7 @@ theorem coindQuotTranslateAlg_zero (A : Rep.{u} k G) : coindQuotTranslateAlg H A
     rfl))
 
 /-- `T_{a + b} = T_a + T_b`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_add (A : Rep.{u} k G) (a b : MonoidAlgebra k (G ⧸ H)) :
     coindQuotTranslateAlg H A (a + b) = coindQuotTranslateAlg H A a + coindQuotTranslateAlg H A b :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
@@ -158,7 +158,7 @@ theorem coindQuotTranslateAlg_add (A : Rep.{u} k G) (a b : MonoidAlgebra k (G �
     rfl))
 
 /-- `T_{r σ} = r T_σ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_single (A : Rep.{u} k G) (σ : G ⧸ H) (r : k) :
     coindQuotTranslateAlg H A (MonoidAlgebra.single σ r) = r • coindQuotTranslate H A σ :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
@@ -167,13 +167,13 @@ theorem coindQuotTranslateAlg_single (A : Rep.{u} k G) (σ : G ⧸ H) (r : k) :
     rfl))
 
 /-- `T_{1 σ} = T_σ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_single_one (A : Rep.{u} k G) (σ : G ⧸ H) :
     coindQuotTranslateAlg H A (MonoidAlgebra.single σ 1) = coindQuotTranslate H A σ := by
   rw [coindQuotTranslateAlg_single, one_smul]
 
 /-- `T_e` is idempotent when `e` acts idempotently. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H))
     (h : ∀ f, (coindQuotTranslateRep H A).asAlgebraHom e
       ((coindQuotTranslateRep H A).asAlgebraHom e f) =
@@ -183,7 +183,7 @@ theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (
 
 /-- **The averaging element acts by summation**: `T_{∑ r σ} f` is the constant function
 `r ∑_y f(y)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_sum_single_apply [Fintype (G ⧸ H)] (A : Rep.{u} k G) (r : k)
     (f : coindQuot H A) (x : G ⧸ H) :
     (coindQuotTranslateAlg H A (∑ σ, MonoidAlgebra.single σ r)).hom f x = r • ∑ y, f y := by
@@ -195,7 +195,7 @@ theorem coindQuotTranslateAlg_sum_single_apply [Fintype (G ⧸ H)] (A : Rep.{u} 
 
 /-- The translations of `coindQuot H A` induce a representation of `G ⧸ H` on `F(coindQuot H A)`
 for every functor `F`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def coindQuotTranslateMapRep (F : Rep.{u} k G ⥤ ModuleCat.{u} k) (A : Rep.{u} k G) :
     Representation k (G ⧸ H) (F.obj (coindQuot H A)) where
   toFun σ := (F.map (coindQuotTranslate H A σ)).hom
@@ -211,7 +211,7 @@ end Translate
 /-- **The action of `e` on `F(coindQuot H A)`**: for an additive functor `F`,
 `F(coindQuotTranslateAlg H A e)` is the action of `e` through
 `ContinuousCohomology.coindQuotTranslateMapRep`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem map_coindQuotTranslateAlg {G : Type} [Group G] (H : Subgroup G) [H.Normal]
     (F : Rep.{0} ℤ G ⥤ ModuleCat.{0} ℤ) [F.Additive] (A : Rep.{0} ℤ G)
     (e : MonoidAlgebra ℤ (G ⧸ H)) :
@@ -254,33 +254,33 @@ namespace ContinuousCohomology
 variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
 
 /-- The right translations are natural in the module. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslate_naturality {A B : Rep.{u} k G} (f : A ⟶ B) (σ : G ⧸ H) :
     (coindQuotFunctor H).map f ≫ coindQuotTranslate H B σ =
       coindQuotTranslate H A σ ≫ (coindQuotFunctor H).map f :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun _ => funext fun _ => rfl))
 
 /-- The image of a morphism of representations, as a representation. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable abbrev _root_.Rep.rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
     (f : A ⟶ B) : Rep.{u} k G' :=
   Rep.subrepresentation B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f)
 
 /-- The image of a morphism into a finite representation is finite. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.Rep.finite_rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'} [Finite B]
     (f : A ⟶ B) : Finite (Rep.rangeSubrep f) :=
   Subtype.finite
 
 /-- An element of the image of a morphism, as an element of the target. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.Rep.rangeSubrep_coe_mem {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
     (f : A ⟶ B) (x : Rep.rangeSubrep f) : ∃ a, f.hom a = (x : B) :=
   x.property
 
 /-- **An image as a representation, through an injective model**: if `ι : A ⟶ X` is injective
 with the image of `f : B ⟶ X`, then `A ≅ Rep.rangeSubrep f`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def rangeSubrepIsoOfInjective {G' : Type u} [Monoid G'] {A B X : Rep.{u} k G'}
     (f : B ⟶ X) (ι : A ⟶ X) (hι : Function.Injective ι.hom)
     (h : ∀ x, (∃ y, f.hom y = x) ↔ ∃ a, ι.hom a = x) : A ≅ Rep.rangeSubrep f :=
@@ -297,7 +297,7 @@ noncomputable def rangeSubrepIsoOfInjective {G' : Type u} [Monoid G'] {A B X : R
 /-- **The image of an idempotent endomorphism through a functor**: for `P : X ⟶ X` with
 `P ≫ P = P` and any functor `F`, `F(P X)` has the order of the image of `F(P)`: `P X` is a
 retract of `X`, through which `P` factors. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem natCard_obj_rangeSubrep {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
     (P : X ⟶ X) (hP : P ≫ P = P) (F : Rep.{u} k G' ⥤ ModuleCat.{u} k) :
     Nat.card (F.obj (Rep.rangeSubrep P)) = Nat.card (LinearMap.range (F.map P).hom) := by
@@ -333,7 +333,7 @@ theorem natCard_obj_rangeSubrep {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
 
 /-- **The averaging element of `ℤ[Q]`**: for a finite group `Q` of order prime to `p`, there is
 `m` with `m #Q ≡ 1 mod p`; `e₀ = ∑_σ m σ` satisfies `σ e₀ = e₀` and `e₀² ≡ e₀ mod p`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.MonoidAlgebra.exists_average {Q : Type*} [Group Q] [Fintype Q] {p : ℕ} [NeZero p]
     (hQp : (Nat.card Q).Coprime p) :
     ∃ m : ℕ, ((m * Nat.card Q : ℕ) : ZMod p) = 1 ∧
@@ -381,26 +381,26 @@ namespace ContinuousCohomology
 variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G)
 
 /-- The corestriction of a morphism of representations to its image. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def _root_.Rep.toRangeSubrep {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
     (f : A ⟶ B) : A ⟶ Rep.rangeSubrep f :=
   Rep.ofHom ⟨f.hom.toLinearMap.rangeRestrict, fun g => LinearMap.ext fun x =>
     Subtype.ext (Rep.hom_comm_apply f g x)⟩
 
 /-- `Rep.toRangeSubrep f` is `f`, into the image. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.Rep.coe_toRangeSubrep_hom_apply {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
     (f : A ⟶ B) (x : A) : ((Rep.toRangeSubrep f).hom x : B) = f.hom x :=
   rfl
 
 /-- `Rep.toRangeSubrep f` is onto. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.Rep.toRangeSubrep_surjective {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
     (f : A ⟶ B) : Function.Surjective (Rep.toRangeSubrep f).hom :=
   fun ⟨_, x, hx⟩ => ⟨x, Subtype.ext hx⟩
 
 /-- Subrepresentations with equal carriers are equal. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem _root_.Rep.subrepresentation_congr {G' : Type u} [Monoid G'] (A : Rep.{u} k G')
     {W W' : Submodule k A} (h : W = W') (hW : ∀ g, W ≤ W.comap (A.ρ g))
     (hW' : ∀ g, W' ≤ W'.comap (A.ρ g)) :
@@ -410,7 +410,7 @@ theorem _root_.Rep.subrepresentation_congr {G' : Type u} [Monoid G'] (A : Rep.{u
 
 /-- The function `gH ↦ g l(g⁻¹ a)` on `G ⧸ H`, for `l : A → B` linear and `H` fixing `A` and
 `B`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def coindQuotLiftFun (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) (a : A) : G ⧸ H → B := fun x =>
   Quotient.liftOn' x (fun g => B.ρ g (l (A.ρ g⁻¹ a))) fun g g' hgg' => by
@@ -426,7 +426,7 @@ noncomputable def coindQuotLiftFun (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A,
           rw [hρB, hρA, ← mul_inv_rev, mul_inv_cancel_left]
 
 /-- `coindQuotLiftFun H A B hA hB l a (gH) = g l(g⁻¹ a)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotLiftFun_mk (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) (a : A) (g : G) :
     coindQuotLiftFun H A B hA hB l a (QuotientGroup.mk g) = B.ρ g (l (A.ρ g⁻¹ a)) :=
@@ -435,7 +435,7 @@ theorem coindQuotLiftFun_mk (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h
 /-- **The coinduction map** `A → Coind_H^G B`, `a ↦ (gH ↦ g l(g⁻¹ a))`, attached to a linear
 map `l : A → B`, for `H` fixing `A` and `B` (the counit of the coinduction adjunction applied to
 `l`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 noncomputable def coindQuotLift (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) : A ⟶ coindQuot H B :=
   Rep.ofHom ⟨{ toFun := coindQuotLiftFun H A B hA hB l
@@ -455,14 +455,14 @@ noncomputable def coindQuotLift (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.
         ← mul_apply_eq_comp (B.ρ g), ← map_mul, mul_inv_cancel_left, mul_inv_rev, inv_inv]⟩
 
 /-- The coinduction map evaluates at the coset `gH` as `g l(g⁻¹ a)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotLift_hom_apply_mk (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) (a : A) (g : G) :
     (coindQuotLift H A B hA hB l).hom a (QuotientGroup.mk g) = B.ρ g (l (A.ρ g⁻¹ a)) :=
   rfl
 
 /-- The coinduction map evaluates at the coset `H` as `l`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotLift_hom_apply_one (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) (a : A) :
     (coindQuotLift H A B hA hB l).hom a (QuotientGroup.mk 1) = l a := by
@@ -477,7 +477,7 @@ namespace ContinuousCohomology
 variable {G : Type} [Group G] (H : Subgroup G) [H.Normal]
 
 /-- `T_{r σ} = r T_σ` on elements (`r ∈ ℤ`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_hom_single_apply (A : Rep ℤ G) (σ : G ⧸ H) (r : ℤ)
     (f : coindQuot H A) :
     (coindQuotTranslateAlg H A (MonoidAlgebra.single σ r)).hom f =
@@ -502,7 +502,7 @@ theorem coindQuotTranslateAlg_hom_single_apply (A : Rep ℤ G) (σ : G ⧸ H) (r
 
 open Classical in
 /-- **The action of `ℤ[G ⧸ H]` on `δ = Pi.single 1 ζ`**: `(T_c δ)(y) = c(y⁻¹) ζ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_hom_single_one_apply (A : Rep ℤ G) (ζ : A)
     (c : MonoidAlgebra ℤ (G ⧸ H)) (y : G ⧸ H) :
     (coindQuotTranslateAlg H A c).hom (Pi.single (1 : G ⧸ H) ζ) y = c.coeff y⁻¹ • ζ := by
@@ -524,7 +524,7 @@ theorem coindQuotTranslateAlg_hom_single_one_apply (A : Rep ℤ G) (ζ : A)
 
 open Classical in
 /-- `g δ = Pi.single gH (g ζ)` for `δ = Pi.single 1 ζ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem coindQuot_ρ_single_one (A : Rep ℤ G) (ζ : A) (g : G) :
     (coindQuot H A).ρ g (Pi.single (1 : G ⧸ H) ζ) =
       Pi.single (QuotientGroup.mk g : G ⧸ H) (A.ρ g ζ) := by
@@ -542,7 +542,7 @@ endomorphism `P` of the representation is `T_e` for some `e ∈ ℤ[G ⧸ H]`. W
 (`ContinuousCohomology.coindQuotTranslateAlg_hom_single_one_apply`), and the translates
 `g δ = Pi.single gH (g ζ)` generate (`ContinuousCohomology.coindQuot_ρ_single_one`; `g ζ ≠ 0`
 generates `A`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem exists_coindQuotTranslateAlg_eq [Finite (G ⧸ H)] (A : Rep ℤ G) {p : ℕ}
     [hp : Fact p.Prime] (hA : Nat.card A = p) (P : coindQuot H A ⟶ coindQuot H A) :
     ∃ e : MonoidAlgebra ℤ (G ⧸ H), coindQuotTranslateAlg H A e = P := by
@@ -583,7 +583,7 @@ theorem exists_coindQuotTranslateAlg_eq [Finite (G ⧸ H)] (A : Rep ℤ G) {p : 
 by the idempotents modulo `p`**: if `P = T_e`
 (`ContinuousCohomology.exists_coindQuotTranslateAlg_eq`) is idempotent, then `T_{e² - e} = 0`,
 so `p` divides every coefficient of `e² - e` (`(T_c δ)(y) = c(y⁻¹) ζ`, `ζ` of order `p`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem exists_coindQuotTranslateAlg_eq_of_comp_self [Finite (G ⧸ H)] (A : Rep ℤ G) {p : ℕ}
     [hp : Fact p.Prime] (hA : Nat.card A = p) (P : coindQuot H A ⟶ coindQuot H A)
     (hP : P ≫ P = P) :
@@ -622,7 +622,7 @@ theorem exists_coindQuotTranslateAlg_eq_of_comp_self [Finite (G ⧸ H)] (A : Rep
 
 /-- **The translations of `Coind_H^G A` form the left regular representation**, through
 `f ↦ (x ↦ f x⁻¹)`: `#e(Coind_H^G A) = #e(A[G ⧸ H])`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem natCardRange_coindQuotTranslateRep (A : Rep ℤ G) (e : MonoidAlgebra ℤ (G ⧸ H)) :
     Representation.natCardRange (coindQuotTranslateRep H A) e =
       Representation.natCardRange (Representation.funLeft ℤ (G ⧸ H) A) e := by
@@ -637,7 +637,7 @@ theorem natCardRange_coindQuotTranslateRep (A : Rep ℤ G) (e : MonoidAlgebra �
   rfl
 
 /-- The order of the image of `coindQuotTranslateAlg H A e` is `#e(Coind_H^G A)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:coinduced-translations
 theorem natCard_rangeSubrep_coindQuotTranslateAlg (A : Rep ℤ G) (e : MonoidAlgebra ℤ (G ⧸ H)) :
     Nat.card (Rep.rangeSubrep (coindQuotTranslateAlg H A e)) =
       Representation.natCardRange (coindQuotTranslateRep H A) e :=

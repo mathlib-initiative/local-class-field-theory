@@ -31,8 +31,8 @@ The units are compared with the maximal ideal through `V₁ = 1 + nϖ𝒪_L` and
 module `𝒪_Lˣ / V₂` then gives `#e(𝒪_Lˣ / n) = #e({x | xⁿ ∈ V₂} / V₂) = #e(μ_n) · #e(V₁ / V₂)`
 (`Subrepresentation.natCardRange_subquotient_eq_of_finite`).
 
-This file formalises part of the blueprint node `thm:local-euler-poincare-wild-coprime` of
-chapter `chap:poitou-tate`.
+This file formalises the blueprint node `thm:units-mod-powers-idempotent` of chapter
+`chap:poitou-tate`, an input of `thm:local-euler-poincare-wild-coprime`.
 
 ## References
 
@@ -55,7 +55,7 @@ variable (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchim
 
 omit [TopologicalSpace F] [IsNonarchimedeanLocalField F] in
 /-- **`n`-th powers of `1 + nϖ𝒪`**: if `nϖ ∣ u - 1`, then `n²ϖ ∣ uⁿ - 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem dvd_pow_sub_one_of_dvd_sub_one {n : ℕ} {ϖ u : 𝒪[F]} (hu : (n : 𝒪[F]) * ϖ ∣ u - 1) :
     (n : 𝒪[F]) * ((n : 𝒪[F]) * ϖ) ∣ u ^ n - 1 := by
   rcases n with _ | n
@@ -68,7 +68,7 @@ theorem dvd_pow_sub_one_of_dvd_sub_one {n : ℕ} {ϖ u : 𝒪[F]} (hu : (n : �
 
 /-- **Hensel's lemma for `n`-th roots in `1 + n²ϖ𝒪`**: for `n ≠ 0` in `F` and `ϖ` a uniformiser,
 every `w ≡ 1 mod n²ϖ` is `(1 + nϖy)ⁿ` for some `y ∈ 𝒪[F]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem exists_pow_eq_of_dvd_sub_one {n : ℕ} (hn : (n : F) ≠ 0) {ϖ : 𝒪[F]} (hϖ : Irreducible ϖ)
     {w : 𝒪[F]} (hw : (n : 𝒪[F]) * ((n : 𝒪[F]) * ϖ) ∣ w - 1) :
     ∃ y : 𝒪[F], (1 + (n : 𝒪[F]) * ϖ * y) ^ n = w := by
@@ -90,7 +90,7 @@ theorem exists_pow_eq_of_dvd_sub_one {n : ℕ} (hn : (n : F) ≠ 0) {ϖ : 𝒪[F
 
 /-- **`n`-th powers are injective on `1 + nϖ𝒪`**: for `n ≠ 0` in `F` and `ϖ` a uniformiser, if
 `nϖ ∣ u - 1` and `uⁿ = 1`, then `u = 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem eq_one_of_pow_eq_one_of_dvd_sub_one {n : ℕ} (hn : (n : F) ≠ 0) {ϖ : 𝒪[F]}
     (hϖ : Irreducible ϖ) {u : 𝒪[F]} (hu : (n : 𝒪[F]) * ϖ ∣ u - 1) (h1 : u ^ n = 1) : u = 1 := by
   have hn0 : n ≠ 0 := by rintro rfl; exact hn Nat.cast_zero
@@ -127,7 +127,7 @@ variable (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchim
   [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L]
 
 /-- Divisibility in `𝒪[L]` is `Gal(L/K)`-invariant: `σ` preserves the valuation. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem dvd_smul_of_dvd {a x : 𝒪[L]} (σ : Gal(L/K)) (h : a ∣ x) : a ∣ σ • x := by
   rcases eq_or_ne a 0 with rfl | ha
   · rw [zero_dvd_iff] at h ⊢
@@ -136,13 +136,13 @@ theorem dvd_smul_of_dvd {a x : 𝒪[L]} (σ : Gal(L/K)) (h : a ∣ x) : a ∣ σ
   exact IsDiscreteValuationRing.addVal_le_iff_dvd.2 h
 
 /-- The underlying additive group of `LocalField.integerUnitsRep K L` is `Additive 𝒪[L]ˣ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def integerUnitsRepEquiv : integerUnitsRep K L ≃+ Additive 𝒪[L]ˣ :=
   AddEquiv.refl _
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- `σ ∈ Gal(L/K)` acts on `LocalField.integerUnitsRep K L` through its action on `𝒪[L]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem coe_integerUnitsRepEquiv_ρ_apply (σ : Gal(L/K)) (u : integerUnitsRep K L) :
     ((Additive.toMul (integerUnitsRepEquiv K L ((integerUnitsRep K L).ρ σ u)) : 𝒪[L]ˣ) :
       𝒪[L]) = σ • ((Additive.toMul (integerUnitsRepEquiv K L u) : 𝒪[L]ˣ) : 𝒪[L]) :=
@@ -150,7 +150,7 @@ theorem coe_integerUnitsRepEquiv_ρ_apply (σ : Gal(L/K)) (u : integerUnitsRep K
 
 /-- The subgroup `1 + a 𝒪[L]` of the units `𝒪[L]ˣ`, a subrepresentation of
 `LocalField.integerUnitsRep K L`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def unitsDvdSubrep (a : 𝒪[L]) : Subrepresentation (integerUnitsRep K L).ρ where
   toSubmodule := (Subgroup.toAddSubgroup
     (Units.map (Ideal.Quotient.mk (Ideal.span {a}) : 𝒪[L] →* 𝒪[L] ⧸ Ideal.span {a})).ker)
@@ -166,7 +166,7 @@ noncomputable def unitsDvdSubrep (a : 𝒪[L]) : Subrepresentation (integerUnits
     exact key _ _ rfl hu
 
 /-- `u ∈ 1 + a 𝒪[L]` iff `a ∣ u - 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem mem_unitsDvdSubrep {a : 𝒪[L]} {u : integerUnitsRep K L} :
     u ∈ unitsDvdSubrep K L a ↔
       a ∣ ((Additive.toMul (integerUnitsRepEquiv K L u) : 𝒪[L]ˣ) : 𝒪[L]) - 1 := by
@@ -174,7 +174,7 @@ theorem mem_unitsDvdSubrep {a : 𝒪[L]} {u : integerUnitsRep K L} :
   rfl
 
 /-- The maximal ideal `𝓂[L]`, a subrepresentation of the Galois module `𝒪[L]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def maximalIdealSubrep :
     Subrepresentation (Representation.ofDistribMulAction ℤ Gal(L/K) 𝒪[L]) where
   toSubmodule := (𝓂[L]).restrictScalars ℤ
@@ -183,7 +183,7 @@ noncomputable def maximalIdealSubrep :
     rwa [pow_one] at h
 
 /-- `x ∈ 𝓂[L]` as a subrepresentation iff `x ∈ 𝓂[L]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem mem_maximalIdealSubrep {x : 𝒪[L]} : x ∈ maximalIdealSubrep K L ↔ x ∈ 𝓂[L] :=
   Iff.rfl
 
@@ -196,7 +196,7 @@ bijection `V₁ ≅ V₂` (`LocalField.exists_pow_eq_of_dvd_sub_one`,
 `F / nF = 𝒪_Lˣ / 𝒪_Lˣⁿ` and `F[n] = μ_n V₁ / V₂`, an extension of `μ_n` by `V₁ / V₂`; then
 `#e(F / nF) = #e(F[n])` (`Subrepresentation.natCardRange_subquotient_eq_of_finite`), and
 `1 + nx ↦ x` identifies `V₁ / V₂` with `𝓂_L / n 𝓂_L`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
     {e : MonoidAlgebra ℤ Gal(L/K)} (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
     natCardRange ((⊤ : Subrepresentation (integerUnitsRep K L).ρ).subquotient
@@ -403,7 +403,7 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
 /-! ### The valuation step: `Lˣ` and `𝒪_Lˣ` -/
 
 /-- The underlying additive group of `Rep.ofAlgebraAutOnUnits K L` is `Additive Lˣ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def unitsAutRepEquiv : Rep.ofAlgebraAutOnUnits K L ≃+ Additive Lˣ :=
   AddEquiv.refl _
 
@@ -411,14 +411,14 @@ omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] [ValuativeRel L]
   [ValuativeExtension K L] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
   [FiniteDimensional K L] in
 /-- `σ ∈ Gal(L/K)` acts on `Rep.ofAlgebraAutOnUnits K L` through its action on `L`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem unitsAutRepEquiv_ρ_apply (σ : Gal(L/K)) (x : Rep.ofAlgebraAutOnUnits K L) :
     Additive.toMul (unitsAutRepEquiv K L ((Rep.ofAlgebraAutOnUnits K L).ρ σ x)) =
       Units.map (σ : L →* L) (Additive.toMul (unitsAutRepEquiv K L x)) :=
   rfl
 
 /-- The inclusion of the units `𝒪[L]ˣ → Lˣ`, as a map of the Galois modules. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def integerUnitsRepIncl : integerUnitsRep K L →+ Rep.ofAlgebraAutOnUnits K L :=
   (unitsAutRepEquiv K L).symm.toAddMonoidHom.comp
     ((Units.map (𝒪[L].subtype : 𝒪[L] →* L)).toAdditive.comp
@@ -426,7 +426,7 @@ noncomputable def integerUnitsRepIncl : integerUnitsRep K L →+ Rep.ofAlgebraAu
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- The inclusion of the units into `Lˣ` is injective. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem integerUnitsRepIncl_injective : Function.Injective (integerUnitsRepIncl K L) := by
   intro u u' h
   apply (integerUnitsRepEquiv K L).injective
@@ -438,25 +438,25 @@ theorem integerUnitsRepIncl_injective : Function.Injective (integerUnitsRepIncl 
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- The inclusion of the units into `Lˣ` is `Gal(L/K)`-equivariant. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem integerUnitsRepIncl_ρ_apply (σ : Gal(L/K)) (u : integerUnitsRep K L) :
     integerUnitsRepIncl K L ((integerUnitsRep K L).ρ σ u) =
       (Rep.ofAlgebraAutOnUnits K L).ρ σ (integerUnitsRepIncl K L u) :=
   rfl
 
 /-- The valuation `v_L`, on the Galois module `Rep.ofAlgebraAutOnUnits K L`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def unitsAutRepVal : Rep.ofAlgebraAutOnUnits K L →+ ℤ :=
   (addVal L).comp (unitsAutRepEquiv K L).toAddMonoidHom
 
 /-- `v_L` is `Gal(L/K)`-invariant. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem unitsAutRepVal_ρ_apply (σ : Gal(L/K)) (x : Rep.ofAlgebraAutOnUnits K L) :
     unitsAutRepVal K L ((Rep.ofAlgebraAutOnUnits K L).ρ σ x) = unitsAutRepVal K L x :=
   addVal_algEquiv K L σ (Additive.toMul (unitsAutRepEquiv K L x))
 
 /-- An element of `Lˣ` of valuation `0` is a unit of `𝒪[L]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem exists_integerUnitsRepIncl_eq {x : Rep.ofAlgebraAutOnUnits K L}
     (hx : unitsAutRepVal K L x = 0) : ∃ u, integerUnitsRepIncl K L u = x := by
   have hmem : unitsAutRepEquiv K L x ∈ (addVal L).ker := hx
@@ -468,13 +468,13 @@ theorem exists_integerUnitsRepIncl_eq {x : Rep.ofAlgebraAutOnUnits K L}
   exact hw
 
 /-- The units of `𝒪[L]` have valuation `0`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem unitsAutRepVal_integerUnitsRepIncl (u : integerUnitsRep K L) :
     unitsAutRepVal K L (integerUnitsRepIncl K L u) = 0 :=
   (ker_addVal L).ge ⟨Additive.toMul (integerUnitsRepEquiv K L u), rfl⟩
 
 /-- The units `𝒪[L]ˣ ⊆ Lˣ`, a subrepresentation (the kernel of `v_L`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 noncomputable def integerUnitsSubrep : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ where
   toSubmodule := (unitsAutRepVal K L).ker.toIntSubmodule
   apply_mem_toSubmodule σ x hx :=
@@ -482,7 +482,7 @@ noncomputable def integerUnitsSubrep : Subrepresentation (Rep.ofAlgebraAutOnUnit
       unitsAutRepVal K L ((Rep.ofAlgebraAutOnUnits K L).ρ σ x) = 0)
 
 /-- `x ∈ 𝒪[L]ˣ ⊆ Lˣ` iff `v_L(x) = 0`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem mem_integerUnitsSubrep {x : Rep.ofAlgebraAutOnUnits K L} :
     x ∈ integerUnitsSubrep K L ↔ unitsAutRepVal K L x = 0 :=
   Iff.rfl
@@ -490,7 +490,7 @@ theorem mem_integerUnitsSubrep {x : Rep.ofAlgebraAutOnUnits K L} :
 /-- **The valuation step**: for `n ≠ 0` and `e ∈ ℤ[Gal(L/K)]` with `e² ≡ e mod n`,
 `#e(Lˣ / Lˣⁿ) = #e(𝒪_Lˣ / 𝒪_Lˣⁿ) · #e(ℤ / n)`: `v_L` gives `Lˣ / 𝒪_Lˣ Lˣⁿ ≅ ℤ / n` (trivial
 action), and `𝒪_Lˣ ∩ Lˣⁿ = 𝒪_Lˣⁿ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra ℤ Gal(L/K)}
     (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
     natCardRange ((⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ).subquotient
@@ -605,7 +605,7 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
   rw [h1, h2, ← h3, ← h4, mul_comm]
 
 /-- **The `n`-torsion of `Lˣ` is that of `𝒪_Lˣ`**: `#e(μ_n(L)) = #e(μ_n(𝒪_L))`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem natCardRange_units_torsion {n : ℕ} (hn : n ≠ 0) (e : MonoidAlgebra ℤ Gal(L/K)) :
     natCardRange
         (((⊥ : Subrepresentation (integerUnitsRep K L).ρ).comapNsmul n).subquotient ⊥) e =
@@ -659,7 +659,7 @@ theorem natCardRange_units_torsion {n : ℕ} (hn : n ≠ 0) (e : MonoidAlgebra �
 /-- **Clearing denominators into the maximal ideal**: every `y ∈ L` has a multiple `t y`,
 `0 ≠ t ∈ 𝒪[K]`, in `𝓂[L]`. Writing `y = a / s` with `a, s ∈ 𝒪[L]`, take `t = ϖ_K^(v_L(s) + 1)`:
 the image of `ϖ_K` lies in `𝓂[L]`, so `s ∣ ϖ_K^(v_L(s))` in `𝒪[L]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem exists_algebraMap_mul_mem_maximalIdeal (y : L) :
     ∃ t : 𝒪[K], t ≠ 0 ∧ ∃ z ∈ 𝓂[L], (z : L) = algebraMap K L t * y := by
   obtain ⟨a, s, hs, hy⟩ := IsFractionRing.div_surjective (A := 𝒪[L]) y
@@ -705,7 +705,7 @@ normal basis element `θ ∈ 𝓂_L` (`IsGalois.normalBasis`, scaled by
 finite index in `𝓂_L` (`LocalField.exists_mul_repr_mem_integer`), and in the finite module
 `F = 𝓂_L / nM`, `F / nF = 𝓂_L / n 𝓂_L` and `F[n] = M / nM`
 (`Subrepresentation.natCardRange_subquotient_eq_of_finite`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K) ≠ 0)
     {e : MonoidAlgebra ℤ Gal(L/K)} (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
     natCardRange ((maximalIdealSubrep K L).subquotient ((maximalIdealSubrep K L).nsmul n)) e =
@@ -895,7 +895,7 @@ of nonarchimedean local fields, `n` nonzero in `K` and `e ∈ ℤ[Gal(L/K)]` wit
 Cohomology* II.5.7). It assembles `LocalField.natCardRange_units_quotient`,
 `LocalField.natCardRange_units_torsion`, `LocalField.natCardRange_integerUnits_quotient` and
 `LocalField.natCardRange_maximalIdeal_quotient`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:units-mod-powers-idempotent
 theorem natCardRange_units_quotient_eq [IsGalois K L] {n : ℕ} (hn : (n : K) ≠ 0)
     {e : MonoidAlgebra ℤ Gal(L/K)} (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
     natCardRange ((⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ).subquotient

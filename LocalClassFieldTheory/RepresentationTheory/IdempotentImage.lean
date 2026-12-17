@@ -52,8 +52,8 @@ of endomorphisms is finite); `P` agrees with `e` on every module killed by `p`, 
 `#(PF / p PF) = #(PF)[p]` for the finite group `PF`. This replaces the lifting of `e` to an
 idempotent of `ℤ_p[G]`.
 
-This file formalises part of the blueprint node `thm:local-euler-poincare-wild-coprime` of
-chapter `chap:poitou-tate`.
+This file formalises the blueprint node `thm:idempotent-image-order` of chapter
+`chap:poitou-tate`, an input of `thm:local-euler-poincare-wild-coprime`.
 
 ## Tags
 
@@ -65,7 +65,7 @@ group ring, idempotent, representation, exact sequence
 /-- An additive map between `ℤ`-modules is `ℤ`-linear, for any `ℤ`-module structures (all
 `ℤ`-module structures agree; compare `AddMonoidHom.toIntLinearMap`, which uses the canonical
 ones). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 def AddMonoidHom.toIntLinearMapOfModule {M N : Type*} [AddCommGroup M] [Module ℤ M]
     [AddCommGroup N] [Module ℤ N] (f : M →+ N) : M →ₗ[ℤ] N where
   toFun := f
@@ -75,7 +75,7 @@ def AddMonoidHom.toIntLinearMapOfModule {M N : Type*} [AddCommGroup M] [Module �
     simpa using h
 
 /-- `AddMonoidHom.toIntLinearMapOfModule f` is `f`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 @[simp]
 theorem AddMonoidHom.toIntLinearMapOfModule_apply {M N : Type*} [AddCommGroup M] [Module ℤ M]
     [AddCommGroup N] [Module ℤ N] (f : M →+ N) (x : M) : f.toIntLinearMapOfModule x = f x :=
@@ -90,14 +90,14 @@ section
 variable {V : Type*} [AddCommGroup V] {_ : Module k V}
 
 /-- The order `#(e V)` of the image of `e ∈ ℤ[G]` acting on `V` through `ρ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 noncomputable def natCardRange (ρ : Representation k G V) (e : MonoidAlgebra k G) : ℕ :=
   Nat.card (LinearMap.range (ρ.asAlgebraHom e))
 
 variable {ρ : Representation k G V}
 
 /-- The left regular representation of `G` on the functions `G → N`: `(g f)(x) = f(g⁻¹ x)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 def funLeft (k G N : Type*) [CommRing k] [Group G] [AddCommGroup N] [Module k N] :
     Representation k G (G → N) where
   toFun g :=
@@ -112,14 +112,14 @@ def funLeft (k G N : Type*) [CommRing k] [Group G] [AddCommGroup N] [Module k N]
     simp [mul_assoc]
 
 /-- `(g f)(x) = f(g⁻¹ x)` in `Representation.funLeft`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 @[simp]
 theorem funLeft_apply {N : Type*} [AddCommGroup N] [Module k N] (g : G) (f : G → N) (x : G) :
     funLeft k G N g f x = f (g⁻¹ * x) :=
   rfl
 
 /-- An equivariant linear map commutes with the action of every element of `ℤ[G]`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] {_ : Module k W}
     {σ : Representation k G W} (f : V →ₗ[k] W) (hf : ∀ g v, f (ρ g v) = σ g (f v))
     (e : MonoidAlgebra k G) (v : V) : f (ρ.asAlgebraHom e v) = σ.asAlgebraHom e (f v) := by
@@ -131,7 +131,7 @@ theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] {_ : Module k W}
     rw [LinearMap.map_smul, hf]
 
 /-- `#(e V)` is invariant under equivariant linear equivalences. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_congr {W : Type*} [AddCommGroup W] {_ : Module k W} {σ : Representation k G W}
     (f : V ≃ₗ[k] W) (hf : ∀ g v, f (ρ g v) = σ g (f v)) (e : MonoidAlgebra k G) :
     natCardRange ρ e = natCardRange σ e := by
@@ -147,7 +147,7 @@ theorem natCardRange_congr {W : Type*} [AddCommGroup W] {_ : Module k W} {σ : R
 
 /-- `#(e V)` is invariant under equivariant additive equivalences, for representations over `ℤ`
 (with any `ℤ`-module structures, all of which agree). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_congr_addEquiv {G' V' W' : Type*} [Group G'] [AddCommGroup V']
     [AddCommGroup W'] {iV : Module ℤ V'} {iW : Module ℤ W'} {ρ' : Representation ℤ G' V'}
     {σ' : Representation ℤ G' W'} (f : V' ≃+ W') (hf : ∀ g v, f (ρ' g v) = σ' g (f v))
@@ -157,7 +157,7 @@ theorem natCardRange_congr_addEquiv {G' V' W' : Type*} [Group G'] [AddCommGroup 
   exact natCardRange_congr f.toIntLinearEquiv hf e
 
 /-- **Elements of `ℤ[G]` congruent modulo `p` act equally on elements killed by `p`.** -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem asAlgebraHom_apply_eq_of_sub_eq_mul {p : ℕ} {e e' : MonoidAlgebra k G}
     (h : ∃ c, e' - e = (p : MonoidAlgebra k G) * c) {v : V} (hv : (p • v : V) = 0) :
     ρ.asAlgebraHom e' v = ρ.asAlgebraHom e v := by
@@ -168,7 +168,7 @@ theorem asAlgebraHom_apply_eq_of_sub_eq_mul {p : ℕ} {e e' : MonoidAlgebra k G}
   exact sub_eq_zero.1 h
 
 /-- **`e` is idempotent on elements killed by `p`** when `e² ≡ e mod p`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem asAlgebraHom_apply_asAlgebraHom_apply {p : ℕ} {e : MonoidAlgebra k G}
     (he : ∃ c, e * e - e = (p : MonoidAlgebra k G) * c) {v : V} (hv : (p • v : V) = 0) :
     ρ.asAlgebraHom e (ρ.asAlgebraHom e v) = ρ.asAlgebraHom e v := by
@@ -176,7 +176,7 @@ theorem asAlgebraHom_apply_asAlgebraHom_apply {p : ℕ} {e : MonoidAlgebra k G}
   exact asAlgebraHom_apply_eq_of_sub_eq_mul he hv
 
 /-- If `e² ≡ e mod p`, then `eⁿ ≡ e mod p` for `n ≥ 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem _root_.MonoidAlgebra.exists_pow_sub_eq_mul {p : ℕ} {e : MonoidAlgebra k G}
     (he : ∃ c, e * e - e = (p : MonoidAlgebra k G) * c) {n : ℕ} (hn : 0 < n) :
     ∃ c, e ^ n - e = (p : MonoidAlgebra k G) * c := by
@@ -193,7 +193,7 @@ theorem _root_.MonoidAlgebra.exists_pow_sub_eq_mul {p : ℕ} {e : MonoidAlgebra 
 /-- **`#(e ·)` is multiplicative in short exact sequences** of `G`-modules killed by `p`, for
 `e² ≡ e mod p`: `e` acts by idempotents, so the image of `e` on `V₂` maps onto that on `V₃` with
 kernel the image of `e` on `V₁`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_eq_mul_of_exact {V₁ V₂ V₃ : Type*} [AddCommGroup V₁] {_ : Module k V₁}
     [AddCommGroup V₂] {_ : Module k V₂} [AddCommGroup V₃] {_ : Module k V₃}
     {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂} {ρ₃ : Representation k G V₃}
@@ -236,7 +236,7 @@ theorem natCardRange_eq_mul_of_exact {V₁ V₂ V₃ : Type*} [AddCommGroup V₁
     Nat.card_congr (ψ.quotKerEquivOfSurjective hψs).toEquiv, hker]
 
 /-- In a finite monoid every element has an idempotent power `xᵏ`, `k ≥ 1`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem _root_.exists_pow_mul_pow_self_eq_pow {M : Type*} [Monoid M] [Finite M] (x : M) :
     ∃ k : ℕ, 0 < k ∧ x ^ k * x ^ k = x ^ k := by
   obtain ⟨a, b, hab, h⟩ := Finite.exists_ne_map_eq_of_infinite fun n : ℕ => x ^ (n + 1)
@@ -269,7 +269,7 @@ through any `G`-modules `Z ≅ F / pF` (via a surjection `π` with kernel `pF`) 
 an injection `ι` with image `F[p]`). An idempotent power `P` of `e` on `F` acts as `e` on `Z` and
 on `F[p]`; the image of `e` on `Z` is `PF / p PF` and the image of `e` on `F[p]` is `(PF)[p]`,
 which have the same order as `PF` is finite. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k F} [Finite F]
     [AddCommGroup Z] {_ : Module k Z} [AddCommGroup Y] {_ : Module k Y} {τ : Representation k G F}
     {σ : Representation k G Z} {υ : Representation k G Y} {p : ℕ} (π : F →ₗ[k] Z)
@@ -360,7 +360,7 @@ theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k
   exact (Nat.eq_of_mul_eq_mul_left hpos h).symm
 
 /-- **Change of group**: `#e(V)` for `ρ ∘ α` is `#(α e)(V)` for `ρ`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_comp {H : Type*} [Group H] (ρ' : Representation k H V) (α : G →* H)
     (e : MonoidAlgebra k G) :
     natCardRange (ρ'.comp α) e = natCardRange ρ' (MonoidAlgebra.mapDomain α e) := by
@@ -377,7 +377,7 @@ theorem natCardRange_comp {H : Type*} [Group H] (ρ' : Representation k H V) (α
 /-- **The regular module with coefficients in an `𝔽_p`-vector space**: for `N` finite with an
 `𝔽_p`-structure, `#N = p^(dim N)` and `#e(N[G]) = #e(𝔽_p[G])^(dim N)` (`N ≅ 𝔽_pᵈ` and `e` acts
 coordinatewise). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_funLeft_eq_pow_of_module {N : Type*} [AddCommGroup N] [Module ℤ N]
     [Finite N] {p : ℕ} [Fact p.Prime] [Module (ZMod p) N] (e : MonoidAlgebra ℤ G) :
     Nat.card N = p ^ Module.finrank (ZMod p) N ∧
@@ -414,7 +414,7 @@ theorem natCardRange_funLeft_eq_pow_of_module {N : Type*} [AddCommGroup N] [Modu
 /-- **The regular module with coefficients in a group killed by `p`**: for `N` finite and killed by
 the prime `p`, of order `pᵈ`, `#e(N[G]) = #e(𝔽_p[G])ᵈ`
 (`Representation.natCardRange_funLeft_eq_pow_of_module`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_funLeft_eq_pow {N : Type*} [AddCommGroup N] [Module ℤ N] [Finite N]
     {p : ℕ} [hp : Fact p.Prime] (hN : ∀ x : N, p • x = 0) (e : MonoidAlgebra ℤ G) :
     ∃ d : ℕ, Nat.card N = p ^ d ∧
@@ -422,7 +422,7 @@ theorem natCardRange_funLeft_eq_pow {N : Type*} [AddCommGroup N] [Module ℤ N] 
   ⟨_, @natCardRange_funLeft_eq_pow_of_module G _ N _ _ _ p hp (AddCommGroup.zmodModule hN) e⟩
 
 /-- `#e(N[G])` depends only on the additive group `N`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_funLeft_congr {N N' : Type*} [AddCommGroup N] [Module ℤ N]
     [AddCommGroup N'] [Module ℤ N'] (φ : N ≃+ N') (e : MonoidAlgebra ℤ G) :
     natCardRange (funLeft ℤ G N) e = natCardRange (funLeft ℤ G N') e :=
@@ -434,7 +434,7 @@ end Representation
 
 /-- **A finite group killed by a prime `p` has `p`-power order**: it is an `𝔽_p`-vector space
 (`AddCommGroup.zmodModule`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem exists_natCard_eq_pow_of_nsmul_eq_zero {N : Type*} [AddCommGroup N] [Finite N] {p : ℕ}
     [hp : Fact p.Prime] (hN : ∀ x : N, p • x = 0) : ∃ d : ℕ, Nat.card N = p ^ d :=
   ⟨_, (@Representation.natCardRange_funLeft_eq_pow_of_module Unit _ N _ _ _ p hp
@@ -448,7 +448,7 @@ variable {k G : Type*} [CommRing k] [Group G] {X : Type*} [AddCommGroup X] {_ : 
   {ρ : Representation k G X}
 
 /-- The subrepresentation `n W` of the multiples of the elements of `W`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 def nsmul (W : Subrepresentation ρ) (n : ℕ) : Subrepresentation ρ where
   toSubmodule := W.toSubmodule.map (n • LinearMap.id)
   apply_mem_toSubmodule g x hx := by
@@ -456,13 +456,13 @@ def nsmul (W : Subrepresentation ρ) (n : ℕ) : Subrepresentation ρ where
     exact ⟨ρ g y, W.apply_mem_toSubmodule g hy, by simp⟩
 
 /-- `x ∈ n W` iff `x = n y` for some `y ∈ W`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem mem_nsmul {W : Subrepresentation ρ} {n : ℕ} {x : X} :
     x ∈ W.nsmul n ↔ ∃ y ∈ W, n • y = x :=
   Submodule.mem_map.trans (by simp only [LinearMap.smul_apply, LinearMap.id_apply]; rfl)
 
 /-- The subrepresentation `{x | n x ∈ W}`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 def comapNsmul (W : Subrepresentation ρ) (n : ℕ) : Subrepresentation ρ where
   toSubmodule := W.toSubmodule.comap (n • LinearMap.id)
   apply_mem_toSubmodule g x hx := by
@@ -471,13 +471,13 @@ def comapNsmul (W : Subrepresentation ρ) (n : ℕ) : Subrepresentation ρ where
     exact W.apply_mem_toSubmodule g hx
 
 /-- `x ∈ {y | n y ∈ W}` iff `n x ∈ W`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem mem_comapNsmul {W : Subrepresentation ρ} {n : ℕ} {x : X} :
     x ∈ W.comapNsmul n ↔ n • x ∈ W :=
   Submodule.mem_comap.trans (by simp only [LinearMap.smul_apply, LinearMap.id_apply]; rfl)
 
 /-- `#(e (B / A))` depends only on the subrepresentations `B` and `A`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_congr {A A' B B' : Subrepresentation ρ} (hB : B = B')
     (hA : A = A') (e : MonoidAlgebra k G) :
     natCardRange (B.subquotient A) e = natCardRange (B'.subquotient A') e := by
@@ -486,7 +486,7 @@ theorem natCardRange_subquotient_congr {A A' B B' : Subrepresentation ρ} (hB : 
 
 /-- **`#(e (B / A))` through a model**: if `f : B → Z` is an equivariant surjection with kernel
 `A ∩ B`, then `#(e (B / A)) = #(e Z)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] {_ : Module k Z}
     {σ : Representation k G Z} (B A : Subrepresentation ρ) (f : B.toSubmodule →ₗ[k] Z)
     (hf : ∀ g x, f (B.toRepresentation g x) = σ g (f x)) (hfs : Function.Surjective f)
@@ -507,7 +507,7 @@ theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] {
 
 /-- **`#(e (B / 0))` through an injective model**: if `g : Z → X` is an equivariant injection
 with image `B`, then `#(e (B / 0)) = #(e Z)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z] {_ : Module k Z}
     {σ : Representation k G Z} (B : Subrepresentation ρ) (g : Z →ₗ[k] X)
     (hg : ∀ h z, g (σ h z) = ρ h (g z)) (hgi : Function.Injective g)
@@ -531,7 +531,7 @@ theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z
 
 /-- **`#(e ·)` is multiplicative along `A ≤ B ≤ C`** when `C / A` is killed by `p`:
 `#(e (C / A)) = #(e (C / B)) · #(e (B / A))`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_eq_mul {A B C : Subrepresentation ρ} (hAB : A ≤ B) (hBC : B ≤ C)
     {p : ℕ} (hp : ∀ x ∈ C, (p • x : X) ∈ A) {e : MonoidAlgebra k G}
     (he : ∃ c, e * e - e = (p : MonoidAlgebra k G) * c) :
@@ -586,7 +586,7 @@ theorem natCardRange_subquotient_eq_mul {A B C : Subrepresentation ρ} (hAB : A 
 
 /-- **`#(e (F / pF)) = #(e F[p])` for the finite subquotient `F = C / A`**: the subquotients
 `C / (A + pC) ≅ F / pF` and `{x ∈ C | p x ∈ A} / A ≅ F[p]` have the same `#(e ·)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_eq_of_finite {A C : Subrepresentation ρ}
     [Finite (C.toSubmodule ⧸ A.toSubmodule.comap C.toSubmodule.subtype)] {p : ℕ}
     {e : MonoidAlgebra k G} (he : ∃ c, e * e - e = (p : MonoidAlgebra k G) * c) :
@@ -660,14 +660,14 @@ theorem natCardRange_subquotient_eq_of_finite {A C : Subrepresentation ρ}
         exact ⟨Submodule.Quotient.mk ⟨c, c.property, mem_comapNsmul.2 hc⟩, rfl⟩
 
 /-- A subrepresentation of `σ`, as a subrepresentation of `σ ∘ α`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 def comp {H : Type*} [Group H] {σ : Representation k H X} (B : Subrepresentation σ)
     (α : G →* H) : Subrepresentation (σ.comp α) where
   toSubmodule := B.toSubmodule
   apply_mem_toSubmodule g _ hv := B.apply_mem_toSubmodule (α g) hv
 
 /-- **Change of group for subquotients**: `#e((B / A)|_α) = #(α e)(B / A)`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_subquotient_comp {H : Type*} [Group H] {σ : Representation k H X}
     (B A : Subrepresentation σ) (α : G →* H) (e : MonoidAlgebra k G) :
     natCardRange ((B.comp α).subquotient (A.comp α)) e =
@@ -676,32 +676,32 @@ theorem natCardRange_subquotient_comp {H : Type*} [Group H] {σ : Representation
 
 omit [Group G] in
 /-- `⊤` as a subrepresentation of `σ ∘ α`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem top_comp [Group G] {H : Type*} [Group H] {σ : Representation k H X} (α : G →* H) :
     (⊤ : Subrepresentation σ).comp α = ⊤ :=
   rfl
 
 /-- `n B` as a subrepresentation of `σ ∘ α`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem nsmul_comp {H : Type*} [Group H] {σ : Representation k H X} (B : Subrepresentation σ)
     (n : ℕ) (α : G →* H) : (B.nsmul n).comp α = (B.comp α).nsmul n :=
   rfl
 
 /-- `{x | n x ∈ B}` as a subrepresentation of `σ ∘ α`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem comapNsmul_comp {H : Type*} [Group H] {σ : Representation k H X}
     (B : Subrepresentation σ) (n : ℕ) (α : G →* H) :
     (B.comapNsmul n).comp α = (B.comp α).comapNsmul n :=
   rfl
 
 /-- `⊥` as a subrepresentation of `σ ∘ α`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem bot_comp {H : Type*} [Group H] {σ : Representation k H X} (α : G →* H) :
     (⊥ : Subrepresentation σ).comp α = ⊥ :=
   rfl
 
 /-- **`#e(X / nX)` is invariant under equivariant additive equivalences** (over `ℤ`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_top_nsmul_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X']
     [AddCommGroup Y'] {iX : Module ℤ X'} {iY : Module ℤ Y'} {ρ' : Representation ℤ G' X'}
     {σ' : Representation ℤ G' Y'} (f : X' ≃+ Y') (hf : ∀ g x, f (ρ' g x) = σ' g (f x)) (n : ℕ)
@@ -735,7 +735,7 @@ theorem natCardRange_top_nsmul_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup
       rfl
 
 /-- **`#e(X[n])` is invariant under equivariant additive equivalences** (over `ℤ`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem natCardRange_torsion_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X']
     [AddCommGroup Y'] {iX : Module ℤ X'} {iY : Module ℤ Y'} {ρ' : Representation ℤ G' X'}
     {σ' : Representation ℤ G' Y'} (f : X' ≃+ Y') (hf : ∀ g x, f (ρ' g x) = σ' g (f x)) (n : ℕ)
@@ -771,7 +771,7 @@ end Subrepresentation
 /-- **A projection onto a subgroup of an `𝔽_p`-vector space**: for `V` with an `𝔽_p`-structure,
 every subgroup `S` is the image of an additive projection `π` (`π = 1` on `S`), from a complement
 of the `𝔽_p`-subspace `S`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem Submodule.exists_proj_of_zmodModule {V : Type*} [AddCommGroup V] [Module ℤ V] {p : ℕ}
     [Fact p.Prime] [Module (ZMod p) V] (S : Submodule ℤ V) :
     ∃ π : V →ₗ[ℤ] V, (∀ v, π v ∈ S) ∧ ∀ v ∈ S, π v = v := by
@@ -783,7 +783,7 @@ theorem Submodule.exists_proj_of_zmodModule {V : Type*} [AddCommGroup V] [Module
 
 /-- **A projection onto a subgroup of a group killed by a prime `p`**
 (`Submodule.exists_proj_of_zmodModule`, for `AddCommGroup.zmodModule`). -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem Submodule.exists_proj_of_nsmul_eq_zero {V : Type*} [AddCommGroup V] [Module ℤ V]
     {p : ℕ} [hp : Fact p.Prime] (hV : ∀ v : V, p • v = 0) (S : Submodule ℤ V) :
     ∃ π : V →ₗ[ℤ] V, (∀ v, π v ∈ S) ∧ ∀ v ∈ S, π v = v :=
@@ -794,7 +794,7 @@ the prime `p` acting on a group `V` killed by `p`, every subrepresentation `S` i
 equivariant projection `P` (`P = 1` on `S`). Average the conjugates `q⁻¹ π q` of a projection `π`
 onto `S` (`Submodule.exists_proj_of_nsmul_eq_zero`) and multiply by an inverse of `#Q` modulo
 `p`, as in Mathlib's `LinearMap.equivariantProjection`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
+-- blueprint: thm:idempotent-image-order
 theorem Representation.exists_equivariant_proj_of_nsmul_eq_zero {Q V : Type*} [Group Q]
     [Finite Q] [AddCommGroup V] {iV : Module ℤ V} (ρ : Representation ℤ Q V) {p : ℕ}
     [hp : Fact p.Prime] (hV : ∀ v : V, p • v = 0) (hQ : (Nat.card Q).Coprime p)
