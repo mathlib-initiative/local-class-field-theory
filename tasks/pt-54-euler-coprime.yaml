@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-54-euler-coprime
 title: "Stage 5 (hard): the coprime case of the wild Euler–Poincaré formula (G_K acting through a quotient of order prime to p)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-53-euler-ppart
@@ -67,3 +67,63 @@ description: |
 notes: |
   Filed by pt-53 (2026-12-16), which reduced the wild case to this statement (see pt-53's notes and
   TechDebt.md §V.4, "Stage 5: the wild case reduced to the coprime case").
+
+  --- pt-54 worker sessions (2026-12-17) ---
+  DELIVERED: LocalField.localEulerPoincare_of_coprime (thm:local-euler-poincare-wild-coprime) is
+  PROVED, signature UNCHANGED; its sorry is gone; census 1 -> 0, .sorry-baseline 1 -> 0 (the
+  frontier is closed). #print axioms LocalField.localEulerPoincare (and localEulerPoincare_of_coprime,
+  localEulerPoincare_of_natCard_eq_pow, localEulerPoincare_of_coprime_of_fixing) ->
+  [propext, Classical.choice, Quot.sound]. No tracked debt introduced (no set_option, erw,
+  change/convert, transparency flag, seam, linter exception, native_decide); dashboard: sorries 0,
+  strict debt 0. All new decls carry -- blueprint: comments and are listed in \lean{} nodes.
+
+  ROUTE (Serre II.5.7 after the reduction to quotients of order prime to p; Grothendieck-group
+  bookkeeping replaced by the orders #e(V) of images of idempotents e of Z[G] mod p, an exact
+  "multiplicity function" needing no semisimplicity).
+  * Shrink U (LocalField.exists_le_forall_pow_eq_one_fixed): U' = U ∩ ker(cyclotomic character
+    G_K -> (Z/p)^x, Mathlib's modularCyclotomicCharacter), open (contains the stabiliser of the p-th
+    roots of unity), of index dividing p-1, so [G_K : U'] stays prime to p.
+  * Idempotent images S = eV of V = Coind_U mu_p (U fixing mu_p): #H^i(S) = #e(H^i(V)) for the
+    translation action; the coinduced Kummer sequence gives H^0(V) = L^x[p], H^1(V) = L^x/L^xp
+    (H^1(Coind C_K) = 0 by Shapiro + Hilbert 90), H^2(V) = Z/p with trivial action (averaging
+    element + h2CohMuIso); with the Galois structure of L^x/L^xp up to idempotents
+    (natCardRange_units_quotient_eq: valuation step, Hensel on 1 + n pi O_L, normal basis lattice)
+    chi(S) = 1/#e((O_K/p)[G]) = 1/#e(F_p[G])^d (#(O_K/p) = p^d), and #S = #e(F_p[G]) = p^m, so
+    chi(S) = |#S|_K = #(O_K/p)^(-m) (tateEulerChar_rangeSubrep_coindQuotTranslateAlg_eq_moduleNorm).
+  * Induction on #A (localEulerPoincare_of_coprime_of_fixing): a character l : A -> mu_p with
+    l(a) != 0 gives the coinduction map Phi : A -> V (ContinuousCohomology.coindQuotLift); its
+    image is an idempotent image: Maschke as an equivariant projection
+    (Representation.exists_equivariant_proj_of_nsmul_eq_zero, for G_K/U acting through
+    Representation.ofQuotient) and "every endomorphism of Coind_U A, #A = p prime, is a translation
+    T_e; idempotent ones have e^2 = e mod p" (ContinuousCohomology.exists_coindQuotTranslateAlg_eq,
+    _of_comp_self). chi and |#.|_K are multiplicative in 0 -> ker Phi -> A -> Phi(A) -> 0.
+
+  MODULES. New: TateDuality/CoinducedTranslations.lean (the generic translations / idempotent-image
+  material, moved out of EulerPoincareCoprime.lean to keep both files < 1500 lines, plus the new
+  endomorphism, coinduction-map and corestriction lemmas). RepresentationTheory/IdempotentImage.lean
+  (e-calculus; new: natCardRange_funLeft_eq_pow(_of_module), natCardRange_funLeft_congr,
+  exists_natCard_eq_pow_of_nsmul_eq_zero, Submodule.exists_proj_of_zmodModule /
+  _of_nsmul_eq_zero, Representation.exists_equivariant_proj_of_nsmul_eq_zero),
+  UnitsCohomology/PowerQuotient.lean (L^x/L^xn up to idempotents), TateDuality/EulerPoincareCoprime
+  .lean (Kummer computations + new moduleNorm_eq_one_div_pow,
+  tateEulerChar_rangeSubrep_coindQuotTranslateAlg_eq_moduleNorm, exists_le_forall_pow_eq_one_fixed,
+  localEulerPoincare_of_coprime_of_fixing); EulerPoincareWild.lean now imports EulerPoincareCoprime
+  and proves localEulerPoincare_of_coprime. All wired into LocalClassFieldTheory.lean (root
+  docstring updated, LocalField.localEulerPoincare listed among the main statements).
+
+  BLUEPRINT. Three new proved input nodes, each with its module: thm:idempotent-image-order
+  (IdempotentImage), thm:units-mod-powers-idempotent (PowerQuotient), thm:coinduced-translations
+  (CoinducedTranslations); thm:local-euler-poincare-wild-coprime lists the EulerPoincareCoprime decls
+  and its proof prose now describes the formal route; \leanok on the coprime, wild and formula
+  nodes (statements and proofs); the Stage-5 status paragraph says Stage 5 is proved. print.tex
+  compiles with no undefined reference.
+
+  IMPLEMENTATION NOTE (no debt, but worth knowing). On carriers of Rep Z G built from Pi types
+  (coindQuot) the instance search for Module Z finds AddCommGroup.toIntModule before the
+  representation's own Rep.hV2, and Mathlib APIs with instance-implicit Module args (LinearMap.ext,
+  LinearMap.range, Representation.ofQuotient, IntertwiningMap.mk, ...) then fail with "synthesized
+  instance not defeq". Handled by (i) stating generic lemmas with an implicit {iV : Module Z V}
+  normalised by Subsingleton.elim, (ii) one local instance `let _ : Module Z V := V.hV2` in
+  localEulerPoincare_of_coprime_of_fixing, (iii) DFunLike.ext instead of LinearMap.ext, and
+  ConcreteCategory.ofHom / generic-k helpers (Rep.toRangeSubrep, coindQuotLift) for morphisms.
+
