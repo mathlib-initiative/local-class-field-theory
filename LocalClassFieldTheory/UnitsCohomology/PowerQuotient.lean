@@ -78,7 +78,7 @@ theorem exists_pow_eq_of_dvd_sub_one {n : ℕ} (hn : (n : F) ≠ 0) {ϖ : 𝒪[F
   have hϖm : ϖ ∈ 𝓂[F] := (IsLocalRing.mem_maximalIdeal ϖ).2 hϖ.not_isUnit
   set c : 𝒪[F] := N * ϖ with hcdef
   set h : 𝒪[F][X] := X ^ 2 * ∑ i ∈ Finset.range n',
-    C (((n' + 1).choose (i + 2) : 𝒪[F]) * c ^ i) * X ^ i with hhdef
+    C (((n' + 1).choose (i + 2) : 𝒪[F]) * c ^ i) * X ^ i
   have hpow (y : 𝒪[F]) : (1 + c * y) ^ (n' + 1) = 1 + N * c * (y + ϖ * h.eval y) := by
     rw [one_add_mul_pow_succ, hcdef]
     ring
@@ -129,7 +129,7 @@ variable (L : Type) [Field L] [ValuativeRel L] [TopologicalSpace L] [IsNonarchim
 /-- Divisibility in `𝒪[L]` is `Gal(L/K)`-invariant: `σ` preserves the valuation. -/
 -- blueprint: thm:units-mod-powers-idempotent
 theorem dvd_smul_of_dvd {a x : 𝒪[L]} (σ : Gal(L/K)) (h : a ∣ x) : a ∣ σ • x := by
-  rcases eq_or_ne a 0 with rfl | ha
+  rcases eq_or_ne a 0 with rfl | -
   · rw [zero_dvd_iff] at h ⊢
     rw [h, smul_zero]
   rw [← IsDiscreteValuationRing.addVal_le_iff_dvd, dvrAddVal_smul K L]
@@ -165,13 +165,22 @@ noncomputable def unitsDvdSubrep (a : 𝒪[L]) : Subrepresentation (integerUnits
       exact dvd_smul_of_dvd K L σ hv
     exact key _ _ rfl hu
 
+/-- `u ∈ 1 + a 𝒪[L]` iff the image of `u` in `(𝒪[L] ⧸ a)ˣ` is `1` (the definition of
+`LocalField.unitsDvdSubrep`). -/
+-- blueprint: thm:units-mod-powers-idempotent
+theorem mem_unitsDvdSubrep_iff_units_map_eq_one {a : 𝒪[L]} {u : integerUnitsRep K L} :
+    u ∈ unitsDvdSubrep K L a ↔
+      Units.map (Ideal.Quotient.mk (Ideal.span {a}) : 𝒪[L] →* 𝒪[L] ⧸ Ideal.span {a})
+        (Additive.toMul (integerUnitsRepEquiv K L u)) = 1 :=
+  Iff.rfl
+
 /-- `u ∈ 1 + a 𝒪[L]` iff `a ∣ u - 1`. -/
 -- blueprint: thm:units-mod-powers-idempotent
 theorem mem_unitsDvdSubrep {a : 𝒪[L]} {u : integerUnitsRep K L} :
     u ∈ unitsDvdSubrep K L a ↔
       a ∣ ((Additive.toMul (integerUnitsRepEquiv K L u) : 𝒪[L]ˣ) : 𝒪[L]) - 1 := by
-  rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.units_map_mk_eq_one_iff]
-  rfl
+  rw [mem_unitsDvdSubrep_iff_units_map_eq_one, Ideal.Quotient.units_map_mk_eq_one_iff,
+    Ideal.mem_span_singleton]
 
 /-- The maximal ideal `𝓂[L]`, a subrepresentation of the Galois module `𝒪[L]`. -/
 -- blueprint: thm:units-mod-powers-idempotent
@@ -258,11 +267,11 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
       |>.toIntLinearMapOfModule
     refine Finite.of_injective _ (LinearMap.ker_eq_bot.1 (Submodule.ker_liftQ_eq_bot _ ψ
       (fun x hx => ?_) (fun x hx => ?_)))
-    · rw [LinearMap.mem_ker]
+    · rw [LinearMap.mem_ker, AddMonoidHom.toIntLinearMapOfModule_apply]
       have h := (mem_unitsDvdSubrep K L).1 hx
       rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.units_map_mk_eq_one_iff] at h
       exact congrArg Additive.ofMul h
-    · rw [LinearMap.mem_ker] at hx
+    · rw [LinearMap.mem_ker, AddMonoidHom.toIntLinearMapOfModule_apply] at hx
       have h : Units.map (Ideal.Quotient.mk I : 𝒪[L] →* 𝒪[L] ⧸ I)
           (Additive.toMul (E (x : integerUnitsRep K L))) = 1 := congrArg Additive.toMul hx
       rw [Ideal.Quotient.units_map_mk_eq_one_iff, Ideal.mem_span_singleton] at h
@@ -293,7 +302,8 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
     refine natCardRange_subquotient_eq_of_surjective μ ⊥
       ((V₁.toSubmodule.comap (V₁ ⊔ μ).toSubmodule.subtype).mkQ ∘ₗ
         Submodule.inclusion (le_sup_right : μ ≤ V₁ ⊔ μ))
-      (fun σ x => rfl) (fun z => ?_) (fun x => ?_) e
+      (fun σ x => ?_) (fun z => ?_) (fun x => ?_) e
+    · exact (subquotient_apply_mk (V₁ ⊔ μ) V₁ σ (Submodule.inclusion le_sup_right x)).symm
     · induction z using Submodule.Quotient.induction_on with
       | H y =>
         obtain ⟨u, hu, ζ, hζ, hy⟩ := (Submodule.mem_sup (p := V₁.toSubmodule)
@@ -327,10 +337,11 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
         (hz : ((Additive.toMul (E u) : 𝒪[L]ˣ) : 𝒪[L]) - 1 = N * ϖ * z) : y u = z :=
       mul_left_cancel₀ hNϖ ((hy u).symm.trans hz)
     have hϖy (u : V₁.toSubmodule) : ϖ * y u ∈ (maximalIdealSubrep K L).toSubmodule :=
-      Ideal.mul_mem_right _ _ hϖm
+      (mem_maximalIdealSubrep K L).2 (Ideal.mul_mem_right _ _ hϖm)
     have hmemN {x : 𝒪[L]} :
         x ∈ ((maximalIdealSubrep K L).nsmul n).toSubmodule ↔ ∃ z ∈ 𝓂[L], N * z = x :=
-      mem_nsmul.trans (by simp only [mem_maximalIdealSubrep, nsmul_eq_mul]; rfl)
+      mem_nsmul.trans (exists_congr fun z => and_congr (mem_maximalIdealSubrep K L)
+        (by rw [nsmul_eq_mul]))
     let f : V₁.toSubmodule →+ (maximalIdealSubrep K L).toSubmodule ⧸
         ((maximalIdealSubrep K L).nsmul n).toSubmodule.comap
           (maximalIdealSubrep K L).toSubmodule.subtype :=
@@ -355,6 +366,7 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
       ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩
       (fun σ u => ?_) (fun z => ?_) (fun u => ?_) e
     · -- equivariance: `ϖ y(σ u) = σ (ϖ y u)`
+      refine Eq.trans ?_ (subquotient_apply_mk (maximalIdealSubrep K L) _ σ ⟨ϖ * y u, hϖy u⟩).symm
       refine congrArg Submodule.Quotient.mk (Subtype.ext (mul_left_cancel₀ hN ?_))
       have h1 := hy (V₁.toRepresentation σ u)
       have h2 : ((Additive.toMul (E (V₁.toRepresentation σ u : integerUnitsRep K L)) :
@@ -367,10 +379,10 @@ theorem natCardRange_integerUnits_quotient {n : ℕ} (hn : (n : L) ≠ 0)
     · -- surjectivity: `x ∈ 𝓂_L` is `ϖ t`, the image of `1 + n x`
       induction z using Submodule.Quotient.induction_on with
       | H x =>
+        have hx : (x : 𝒪[L]) ∈ 𝓂[L] := (mem_maximalIdealSubrep K L).1 x.property
         obtain ⟨t, ht⟩ : ϖ ∣ (x : 𝒪[L]) := by
-          have hx : (x : 𝒪[L]) ∈ 𝓂[L] := x.property
           rwa [hϖ.maximalIdeal_eq, Ideal.mem_span_singleton] at hx
-        have hu := hunit (Ideal.mul_mem_left _ N (x.property : (x : 𝒪[L]) ∈ 𝓂[L]))
+        have hu := hunit (Ideal.mul_mem_left _ N hx)
         have hmem : E.symm (Additive.ofMul hu.unit) ∈ V₁ := (mem_unitsDvdSubrep K L).2
           ⟨t, by rw [AddEquiv.apply_symm_apply, toMul_ofMul, IsUnit.unit_spec, ht]; ring⟩
         refine ⟨⟨_, hmem⟩, ?_⟩
@@ -425,6 +437,14 @@ noncomputable def integerUnitsRepIncl : integerUnitsRep K L →+ Rep.ofAlgebraAu
       (integerUnitsRepEquiv K L).toAddMonoidHom)
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
+/-- `LocalField.integerUnitsRepIncl` maps a unit `u` of `𝒪[L]` to its image in `Lˣ`. -/
+-- blueprint: thm:units-mod-powers-idempotent
+theorem integerUnitsRepIncl_apply (u : integerUnitsRep K L) :
+    integerUnitsRepIncl K L u = (unitsAutRepEquiv K L).symm (Additive.ofMul
+      (Units.map (𝒪[L].subtype : 𝒪[L] →* L) (Additive.toMul (integerUnitsRepEquiv K L u)))) :=
+  rfl
+
+omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
 /-- The inclusion of the units into `Lˣ` is injective. -/
 -- blueprint: thm:units-mod-powers-idempotent
 theorem integerUnitsRepIncl_injective : Function.Injective (integerUnitsRepIncl K L) := by
@@ -434,6 +454,8 @@ theorem integerUnitsRepIncl_injective : Function.Injective (integerUnitsRepIncl 
   apply Units.ext
   apply Subtype.ext
   have := congrArg (fun x => ((Additive.toMul (unitsAutRepEquiv K L x) : Lˣ) : L)) h
+  rw [integerUnitsRepIncl_apply, integerUnitsRepIncl_apply, AddEquiv.apply_symm_apply,
+    AddEquiv.apply_symm_apply] at this
   exact this
 
 omit [TopologicalSpace L] [IsNonarchimedeanLocalField L] in
@@ -449,6 +471,14 @@ theorem integerUnitsRepIncl_ρ_apply (σ : Gal(L/K)) (u : integerUnitsRep K L) :
 noncomputable def unitsAutRepVal : Rep.ofAlgebraAutOnUnits K L →+ ℤ :=
   (addVal L).comp (unitsAutRepEquiv K L).toAddMonoidHom
 
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] [ValuativeExtension K L]
+  [FiniteDimensional K L] in
+/-- `LocalField.unitsAutRepVal` is `v_L` through `LocalField.unitsAutRepEquiv`. -/
+-- blueprint: thm:units-mod-powers-idempotent
+theorem unitsAutRepVal_apply (x : Rep.ofAlgebraAutOnUnits K L) :
+    unitsAutRepVal K L x = addVal L (unitsAutRepEquiv K L x) :=
+  rfl
+
 /-- `v_L` is `Gal(L/K)`-invariant. -/
 -- blueprint: thm:units-mod-powers-idempotent
 theorem unitsAutRepVal_ρ_apply (σ : Gal(L/K)) (x : Rep.ofAlgebraAutOnUnits K L) :
@@ -459,19 +489,25 @@ theorem unitsAutRepVal_ρ_apply (σ : Gal(L/K)) (x : Rep.ofAlgebraAutOnUnits K L
 -- blueprint: thm:units-mod-powers-idempotent
 theorem exists_integerUnitsRepIncl_eq {x : Rep.ofAlgebraAutOnUnits K L}
     (hx : unitsAutRepVal K L x = 0) : ∃ u, integerUnitsRepIncl K L u = x := by
-  have hmem : unitsAutRepEquiv K L x ∈ (addVal L).ker := hx
+  have hmem : unitsAutRepEquiv K L x ∈ (addVal L).ker := by
+    rw [AddMonoidHom.mem_ker, ← unitsAutRepVal_apply]
+    exact hx
   rw [ker_addVal] at hmem
   obtain ⟨w, hw⟩ := hmem
   refine ⟨(integerUnitsRepEquiv K L).symm (Additive.ofMul w), ?_⟩
+  rw [integerUnitsRepIncl_apply, AddEquiv.apply_symm_apply, toMul_ofMul]
   apply (unitsAutRepEquiv K L).injective
+  rw [AddEquiv.apply_symm_apply]
   apply Additive.toMul.injective
   exact hw
 
 /-- The units of `𝒪[L]` have valuation `0`. -/
 -- blueprint: thm:units-mod-powers-idempotent
 theorem unitsAutRepVal_integerUnitsRepIncl (u : integerUnitsRep K L) :
-    unitsAutRepVal K L (integerUnitsRepIncl K L u) = 0 :=
-  (ker_addVal L).ge ⟨Additive.toMul (integerUnitsRepEquiv K L u), rfl⟩
+    unitsAutRepVal K L (integerUnitsRepIncl K L u) = 0 := by
+  rw [unitsAutRepVal_apply, ← AddMonoidHom.mem_ker, ker_addVal, integerUnitsRepIncl_apply,
+    AddEquiv.apply_symm_apply]
+  exact ⟨Additive.toMul (integerUnitsRepEquiv K L u), rfl⟩
 
 /-- The units `𝒪[L]ˣ ⊆ Lˣ`, a subrepresentation (the kernel of `v_L`). -/
 -- blueprint: thm:units-mod-powers-idempotent
@@ -505,8 +541,7 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
   have hvs : Function.Surjective v := fun k => by
     obtain ⟨y, hy⟩ := addVal_surjective L k
     exact ⟨(unitsAutRepEquiv K L).symm y, by
-      simp only [v, unitsAutRepVal, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
-        AddEquiv.apply_symm_apply, hy]⟩
+      rw [unitsAutRepVal_apply, AddEquiv.apply_symm_apply, hy]⟩
   -- `#e(Lˣ / n) = #e(Lˣ / 𝒪ˣ Lˣⁿ) · #e(𝒪ˣ Lˣⁿ / Lˣⁿ)`
   have h1 := natCardRange_subquotient_eq_mul (A := X.nsmul n) (B := U₀ ⊔ X.nsmul n) (C := X)
     le_sup_right le_top (fun x _ => mem_nsmul.2 ⟨x, Submodule.mem_top, rfl⟩) he
@@ -530,8 +565,8 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
           obtain ⟨y, hy⟩ := hvs k
           refine (Submodule.mem_sup (p := U₀.toSubmodule) (p' := (X.nsmul n).toSubmodule)).2
             ⟨x - n • y, ?_, n • y, mem_nsmul.2 ⟨y, Submodule.mem_top, rfl⟩, by abel⟩
-          exact (by rw [map_sub, map_nsmul, hy, hk, nsmul_eq_mul, sub_self] :
-            v ((x : Rep.ofAlgebraAutOnUnits K L) - n • y) = 0)
+          exact (mem_integerUnitsSubrep K L).2
+            (by rw [map_sub, map_nsmul, hy, hk, nsmul_eq_mul, sub_self])
         · intro hx
           obtain ⟨u, hu, w, hw, hx⟩ := (Submodule.mem_sup (p := U₀.toSubmodule)
             (p' := (X.nsmul n).toSubmodule)).1 hx
@@ -546,7 +581,10 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
     refine natCardRange_subquotient_eq_of_surjective U₀ (X.nsmul n)
       (((X.nsmul n).toSubmodule.comap (U₀ ⊔ X.nsmul n).toSubmodule.subtype).mkQ ∘ₗ
         Submodule.inclusion (le_sup_left : U₀ ≤ U₀ ⊔ X.nsmul n))
-      (fun σ x => rfl) (fun z => ?_) (fun x => ?_) e
+      (fun σ x => ?_) (fun z => ?_) (fun x => ?_) e
+    · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+        subquotient_apply_mk]
+      rfl
     · induction z using Submodule.Quotient.induction_on with
       | H y =>
         obtain ⟨u, hu, w, hw, hy⟩ := (Submodule.mem_sup (p := U₀.toSubmodule)
@@ -569,8 +607,8 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
       natCardRange (U₀.subquotient (X.nsmul n)) e := by
     let f : (⊤ : Subrepresentation (integerUnitsRep K L).ρ).toSubmodule →+
         U₀.toSubmodule ⧸ (X.nsmul n).toSubmodule.comap U₀.toSubmodule.subtype :=
-      { toFun := fun u =>
-          Submodule.Quotient.mk ⟨ι u.val, unitsAutRepVal_integerUnitsRepIncl K L u.val⟩
+      { toFun := fun u => Submodule.Quotient.mk
+          ⟨ι u.val, (mem_integerUnitsSubrep K L).2 (unitsAutRepVal_integerUnitsRepIncl K L u.val)⟩
         map_zero' := by
           rw [← Submodule.Quotient.mk_zero]
           exact congrArg Submodule.Quotient.mk
@@ -580,10 +618,14 @@ theorem natCardRange_units_quotient {n : ℕ} (hn : n ≠ 0) {e : MonoidAlgebra 
           exact congrArg Submodule.Quotient.mk
             (Subtype.ext (map_add ι _ _)) }
     refine natCardRange_subquotient_eq_of_surjective _ _
-      ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩ (fun σ x => rfl) (fun z => ?_) (fun u => ?_) e
+      ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩ (fun σ x => ?_) (fun z => ?_) (fun u => ?_) e
+    · exact (congrArg Submodule.Quotient.mk
+        (Subtype.ext (integerUnitsRepIncl_ρ_apply K L σ x.val))).trans
+          (subquotient_apply_mk U₀ (X.nsmul n) σ _).symm
     · induction z using Submodule.Quotient.induction_on with
       | H x =>
-        obtain ⟨u, hu⟩ := exists_integerUnitsRepIncl_eq K L x.property
+        obtain ⟨u, hu⟩ :=
+          exists_integerUnitsRepIncl_eq K L ((mem_integerUnitsSubrep K L).1 x.property)
         exact ⟨⟨u, Submodule.mem_top⟩, congrArg Submodule.Quotient.mk (Subtype.ext hu)⟩
     · refine (Submodule.Quotient.mk_eq_zero _).trans ?_
       rw [Submodule.mem_comap, Submodule.coe_subtype]
@@ -634,7 +676,10 @@ theorem natCardRange_units_torsion {n : ℕ} (hn : n ≠ 0) (e : MonoidAlgebra �
         exact congrArg Submodule.Quotient.mk
           (Subtype.ext (map_add ι _ _)) }
   refine natCardRange_subquotient_eq_of_surjective _ _
-    ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩ (fun σ x => rfl) (fun z => ?_) (fun u => ?_) e
+    ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩ (fun σ x => ?_) (fun z => ?_) (fun u => ?_) e
+  · exact (congrArg Submodule.Quotient.mk
+      (Subtype.ext (integerUnitsRepIncl_ρ_apply K L σ x.val))).trans
+        (subquotient_apply_mk _ ⊥ σ _).symm
   · induction z using Submodule.Quotient.induction_on with
     | H x =>
       have hx0 : n • (x : Rep.ofAlgebraAutOnUnits K L) = 0 :=
@@ -722,7 +767,8 @@ theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K
       Algebra.smul_def]
     exact (by rw [hθt, map_mul, AlgEquiv.commutes] :
       algebraMap K L (t₀ : K) * σ (b 1) = σ (θ : L)).trans rfl
-  have hσθ (σ : Gal(L/K)) : σ • θ ∈ 𝓂[L] := 𝔪.apply_mem_toSubmodule σ hθ
+  have hσθ (σ : Gal(L/K)) : σ • θ ∈ 𝓂[L] :=
+    (mem_maximalIdealSubrep K L).1 (𝔪.apply_mem_toSubmodule σ ((mem_maximalIdealSubrep K L).2 hθ))
   have hcoe (τ : Gal(L/K)) (y : 𝒪[L]) : ((τ • y : 𝒪[L]) : L) = τ (y : L) := rfl
   have hcomm (τ : Gal(L/K)) (c : 𝒪[K]) (y : 𝒪[L]) : τ • (c • y) = c • (τ • y) :=
     Subtype.ext (by simp [hcoe, Algebra.smul_def])
@@ -749,7 +795,7 @@ theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K
     rw [hΦ, hΦ, Finset.smul_sum]
     refine (Fintype.sum_equiv (Equiv.mulLeft τ) (fun ρ => a ρ • ((τ * ρ) • θ)) _
       fun ρ => ?_).symm.trans (Finset.sum_congr rfl fun ρ _ => ?_)
-    · simp
+    · rw [Equiv.coe_mulLeft, funLeft_apply, inv_mul_cancel_left]
     · rw [hcomm, mul_smul]
   -- the lattice `M = Φ(𝒪_K[G]) ⊆ 𝓂_L`
   let M : Subrepresentation (Representation.ofDistribMulAction ℤ Gal(L/K) 𝒪[L]) :=
@@ -757,10 +803,9 @@ theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K
       apply_mem_toSubmodule := fun τ x hx => by
         obtain ⟨a, rfl⟩ := hx
         exact ⟨funLeft ℤ Gal(L/K) 𝒪[K] τ a, hΦeq τ a⟩ }
-  have hmemM {x : 𝒪[L]} : x ∈ M ↔ ∃ a, Φ a = x := Iff.rfl
   have hM𝔪 : M ≤ 𝔪 := by
     rintro _ ⟨a, rfl⟩
-    rw [hΦ]
+    rw [hΦ, mem_maximalIdealSubrep]
     exact Ideal.sum_mem _ fun σ _ => by
       rw [Algebra.smul_def]
       exact Ideal.mul_mem_left _ _ (hσθ σ)
@@ -861,7 +906,10 @@ theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K
   · have hτ : g (M.toRepresentation τ m) = funLeft ℤ Gal(L/K) 𝒪[K] τ (g m) :=
       hgΦ _ _ (by rw [hΦeq, hg]; rfl)
     funext σ
-    exact congrArg (Ideal.Quotient.mk _) (congrFun hτ σ)
+    have h := congrFun hτ σ
+    rw [funLeft_apply] at h
+    rw [funLeft_apply]
+    exact congrArg (Ideal.Quotient.mk _) h
   · choose a ha using fun σ => Ideal.Quotient.mk_surjective (h σ)
     refine ⟨⟨Φ a, a, rfl⟩, funext fun σ => ?_⟩
     exact (congrArg (Ideal.Quotient.mk _) (congrFun (hgΦ a ⟨Φ a, a, rfl⟩ rfl) σ)).trans (ha σ)

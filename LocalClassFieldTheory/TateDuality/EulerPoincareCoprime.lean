@@ -91,6 +91,17 @@ noncomputable def unitsRepResHom (U : Subgroup G_K) (hU : IsClosed (U : Set G_K)
         rw [AlgEquiv.symm_apply_apply] at h
         exact h.symm)) }
 
+/-- `LocalField.unitsRepResHom` is the map of units of the isomorphism of separable closures. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem unitsRepResHom_hom_apply (U : Subgroup G_K) (hU : IsClosed (U : Set G_K))
+    (x : unitsRep (IntermediateType (fixedField U))) :
+    (Additive.toMul ((unitsRepResHom K U hU).hom x) : (SeparableClosure K)ˣ) =
+      Units.map (IsSepClosure.equiv (IntermediateType (fixedField U))
+        (SeparableClosure (IntermediateType (fixedField U))) (SeparableClosure K) :
+        SeparableClosure (IntermediateType (fixedField U)) →* SeparableClosure K)
+          (Additive.toMul x) :=
+  rfl
+
 /-- `LocalField.unitsRepResHom` is bijective. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem unitsRepResHom_bijective (U : Subgroup G_K) (hU : IsClosed (U : Set G_K)) :
@@ -101,9 +112,11 @@ theorem unitsRepResHom_bijective (U : Subgroup G_K) (hU : IsClosed (U : Set G_K)
     SeparableClosure K →* SeparableClosure (IntermediateType (fixedField U)))
       (Additive.toMul y)), ?_⟩⟩
   · refine Additive.toMul.injective (Units.ext (e.injective ?_))
-    exact congrArg (fun z => ((Additive.toMul z : (SeparableClosure K)ˣ) : SeparableClosure K)) h
+    have h' := congrArg (fun z => (Additive.toMul z : (SeparableClosure K)ˣ)) h
+    rw [unitsRepResHom_hom_apply, unitsRepResHom_hom_apply] at h'
+    exact congrArg Units.val h'
   · refine Additive.toMul.injective (Units.ext ?_)
-    exact e.apply_symm_apply _
+    exact (congrArg Units.val (unitsRepResHom_hom_apply K U hU _)).trans (e.apply_symm_apply _)
 
 /-- **`H¹(G_K, Coind_U^{G_K} C_K) = 0`** for `U ≤ G_K` open: by Shapiro's lemma
 (`ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot`) it is `H¹(U, C_K)`,
@@ -133,10 +146,15 @@ open Representation Subrepresentation
 
 variable (p : ℕ) [NeZero (p : K)] (U : Subgroup Gal(SeparableClosure K/K))
 
-/-- The coinduced Kummer sequence `0 → Coind_U μ_p → Coind_U C_K → Coind_U C_K → 0`. -/
+/-- The coinduced Kummer sequence `0 → Coind_U μ_p → Coind_U C_K → Coind_U C_K → 0`: the Kummer
+sequence through `coindQuotFunctor U`, with its objects written as `coindQuot U μ_p` and
+`coindQuot U C_K`, so that the maps it induces in cohomology are maps between the carriers of the
+representations `coindQuotTranslateMapRep`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 noncomputable abbrev coindKummerSequence : ShortComplex (Rep ℤ G_K) :=
-  (kummerSequence K p).map (coindQuotFunctor U)
+  ShortComplex.mk (X₁ := coindQuot U (rootsOfUnityRep K p)) (X₂ := coindQuot U (unitsRep K))
+    (X₃ := coindQuot U (unitsRep K)) ((coindQuotFunctor U).map (rootsOfUnityRepIncl K p))
+    ((coindQuotFunctor U).map (nPowMap K p)) ((kummerSequence K p).map (coindQuotFunctor U)).zero
 
 /-- The coinduced Kummer sequence is short exact. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -147,11 +165,32 @@ theorem coindKummerSequence_shortExact : (coindKummerSequence K p U).ShortExact 
 -- blueprint: thm:local-euler-poincare-wild-coprime
 noncomputable def coindKummerTranslate [U.Normal] (σ : G_K ⧸ U) :
     coindKummerSequence K p U ⟶ coindKummerSequence K p U where
-  τ₁ := coindQuotTranslate U _ σ
-  τ₂ := coindQuotTranslate U _ σ
-  τ₃ := coindQuotTranslate U _ σ
+  τ₁ := coindQuotTranslate U (rootsOfUnityRep K p) σ
+  τ₂ := coindQuotTranslate U (unitsRep K) σ
+  τ₃ := coindQuotTranslate U (unitsRep K) σ
   comm₁₂ := (coindQuotTranslate_naturality U _ σ).symm
   comm₂₃ := (coindQuotTranslate_naturality U _ σ).symm
+
+omit [NeZero (p : K)] in
+/-- The first component of `LocalField.coindKummerTranslate` is the translation by `σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindKummerTranslate_τ₁ [U.Normal] (σ : G_K ⧸ U) :
+    (coindKummerTranslate K p U σ).τ₁ = coindQuotTranslate U (rootsOfUnityRep K p) σ :=
+  rfl
+
+omit [NeZero (p : K)] in
+/-- The second component of `LocalField.coindKummerTranslate` is the translation by `σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindKummerTranslate_τ₂ [U.Normal] (σ : G_K ⧸ U) :
+    (coindKummerTranslate K p U σ).τ₂ = coindQuotTranslate U (unitsRep K) σ :=
+  rfl
+
+omit [NeZero (p : K)] in
+/-- The third component of `LocalField.coindKummerTranslate` is the translation by `σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindKummerTranslate_τ₃ [U.Normal] (σ : G_K ⧸ U) :
+    (coindKummerTranslate K p U σ).τ₃ = coindQuotTranslate U (unitsRep K) σ :=
+  rfl
 
 omit [NeZero (p : K)] in
 /-- `Coind_U μ_p` is killed by `p`. -/
@@ -175,8 +214,7 @@ theorem natCard_forgottenContCohomology_range_coindQuotTranslateAlg [U.Normal]
         (rootsOfUnityRep K p)) e := by
   have hP := coindQuotTranslateAlg_comp_self U (rootsOfUnityRep K p) e fun f =>
     asAlgebraHom_apply_asAlgebraHom_apply he (nsmul_coindQuot_rootsOfUnityRep_eq_zero K p U f)
-  rw [natCard_obj_rangeSubrep _ hP, map_coindQuotTranslateAlg]
-  rfl
+  rw [natCard_obj_rangeSubrep _ hP, map_coindQuotTranslateAlg, natCardRange]
 
 end Kummer
 
@@ -253,6 +291,22 @@ open Representation Subrepresentation
 variable (p : ℕ) [NeZero (p : K)] (U : Subgroup Gal(SeparableClosure K/K))
 
 
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] [NeZero (p : K)] in
+/-- `Hⁱ(Coind_U C_K) → Hⁱ(Coind_U C_K)` in the coinduced Kummer sequence is multiplication by
+`p`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem forgottenContCohomology_map_coindKummerSequence_g (i : ℕ)
+    (x : (forgottenContCohomologyFunctor i).obj (coindQuot U (unitsRep K))) :
+    ((forgottenContCohomologyFunctor i).map (X := coindQuot U (unitsRep K))
+      (Y := coindQuot U (unitsRep K)) (coindKummerSequence K p U).g).hom x = p • x := by
+  have h1 : ((coindKummerSequence K p U).g : coindQuot U (unitsRep K) ⟶ coindQuot U (unitsRep K)) =
+      p • 𝟙 (coindQuot U (unitsRep K)) := by
+    rw [show ((coindKummerSequence K p U).g : coindQuot U (unitsRep K) ⟶ coindQuot U (unitsRep K)) =
+      (coindQuotFunctor U).map (p • 𝟙 (unitsRep K)) from rfl, Functor.map_nsmul,
+      CategoryTheory.Functor.map_id]
+  rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
+    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H⁰(G_K, Coind_U μ_p)` is the `p`-torsion of `H⁰(G_K, Coind_U C_K)`**, compatibly with the
 translations: `#e(H⁰(V)) = #e(H⁰(W)[p])`. -/
@@ -264,51 +318,45 @@ theorem natCardRange_zero_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U :
       natCardRange (((⊥ : Subrepresentation (coindQuotTranslateMapRep U
         (forgottenContCohomologyFunctor 0) (unitsRep K))).comapNsmul p).subquotient ⊥) e := by
   have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
-  set S := coindKummerSequence K p U
-  have hS := coindKummerSequence_shortExact K p U
-  have hd : IsDiscrete S.X₂ := isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
-  set F := forgottenContCohomologyFunctor (k := ℤ) (H := G_K) 0
-  -- `F S.f` is injective: `H⁰` is the left exact functor of invariants
-  have hinj : Function.Injective (F.map S.f).hom := by
-    have := hS.mono_f
-    have : Mono (F.map S.f ≫ forgottenContCohomologyZeroIso.hom.app S.X₂) := by
-      rw [forgottenContCohomologyZeroIso.hom.naturality S.f]
+  -- the coinduced Kummer sequence with its objects written out, so that the maps it induces on
+  -- `H⁰` are maps between the carriers of the two representations
+  let f : coindQuot U (rootsOfUnityRep K p) ⟶ coindQuot U (unitsRep K) :=
+    (coindKummerSequence K p U).f
+  let g : coindQuot U (unitsRep K) ⟶ coindQuot U (unitsRep K) := (coindKummerSequence K p U).g
+  have hfg : f ≫ g = 0 := (coindKummerSequence K p U).zero
+  have hS : (ShortComplex.mk f g hfg).ShortExact := coindKummerSequence_shortExact K p U
+  have hd : IsDiscrete (ShortComplex.mk f g hfg).X₂ :=
+    isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
+  -- `H⁰(f)` is injective: `H⁰` is the left exact functor of invariants
+  have hinj : Function.Injective ((forgottenContCohomologyFunctor 0).map f).hom := by
+    have : Mono f := hS.mono_f
+    have : Mono ((forgottenContCohomologyFunctor 0).map f ≫
+        forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))) := by
+      rw [forgottenContCohomologyZeroIso.hom.naturality f]
       infer_instance
     exact (ModuleCat.mono_iff_injective _).1
-      (mono_of_mono _ (forgottenContCohomologyZeroIso.hom.app S.X₂))
-  -- `F S.g` is multiplication by `p`
-  have hg (x : F.obj S.X₂) : (F.map S.g).hom x = p • x := by
-    have h1 : S.g = p • 𝟙 _ := by
-      rw [show S.g = (coindQuotFunctor U).map (p • 𝟙 (unitsRep K)) from rfl,
-        Functor.map_nsmul, CategoryTheory.Functor.map_id]
-      rfl
-    rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
-      ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
-  have hex := (mapShortComplex₂_exact hS hd 0).moduleCat_range_eq_ker
+      (mono_of_mono _ (forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))))
+  -- `H⁰(g)` is multiplication by `p`
+  have hg (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
+      ((forgottenContCohomologyFunctor 0).map g).hom x = p • x :=
+    forgottenContCohomology_map_coindKummerSequence_g K p U 0 x
+  have hex : LinearMap.range ((forgottenContCohomologyFunctor 0).map f).hom =
+      LinearMap.ker ((forgottenContCohomologyFunctor 0).map g).hom :=
+    (mapShortComplex₂_exact hS hd 0).moduleCat_range_eq_ker
   symm
-  refine natCardRange_subquotient_bot_eq_of_injective _ (F.map S.f).hom (fun σ z => ?_) hinj
-    (fun x => ?_) e
-  · have h := congrArg (fun φ => (F.map φ).hom z) (coindKummerTranslate K p U σ).comm₁₂
-    simp only [F.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at h
+  refine natCardRange_subquotient_bot_eq_of_injective _
+    ((forgottenContCohomologyFunctor 0).map f).hom (fun σ z => ?_) hinj (fun x => ?_) e
+  · have hc := (coindKummerTranslate K p U σ).comm₁₂
+    rw [coindKummerTranslate_τ₁, coindKummerTranslate_τ₂] at hc
+    have hc' : coindQuotTranslate U (rootsOfUnityRep K p) σ ≫ f =
+        f ≫ coindQuotTranslate U (unitsRep K) σ := hc
+    have h := congrArg (fun φ => ((forgottenContCohomologyFunctor 0).map φ).hom z) hc'
+    simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at h
+    rw [← coindQuotTranslateMapRep_apply, ← coindQuotTranslateMapRep_apply] at h
     exact h
-  · have hex' : LinearMap.range (F.map S.f).hom = LinearMap.ker (F.map S.g).hom := hex
-    have key : p • x = 0 ↔ ∃ z, (F.map S.f).hom z = x := by
-      rw [← hg, ← LinearMap.mem_ker, ← hex', LinearMap.mem_range]
+  · have key : p • x = 0 ↔ ∃ z, ((forgottenContCohomologyFunctor 0).map f).hom z = x := by
+      rw [← hg, ← LinearMap.mem_ker, ← hex, LinearMap.mem_range]
     exact (mem_comapNsmul.trans (Submodule.mem_bot ℤ)).trans key
-
-omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] [NeZero (p : K)] in
-/-- `Hⁱ(Coind_U C_K) → Hⁱ(Coind_U C_K)` in the coinduced Kummer sequence is multiplication by
-`p`. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
-theorem forgottenContCohomology_map_coindKummerSequence_g (i : ℕ)
-    (x : (forgottenContCohomologyFunctor i).obj (coindKummerSequence K p U).X₂) :
-    ((forgottenContCohomologyFunctor i).map (coindKummerSequence K p U).g).hom x = p • x := by
-  have h1 : (coindKummerSequence K p U).g = p • 𝟙 _ := by
-    rw [show (coindKummerSequence K p U).g = (coindQuotFunctor U).map (p • 𝟙 (unitsRep K))
-      from rfl, Functor.map_nsmul, CategoryTheory.Functor.map_id]
-    rfl
-  rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
-    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H¹(G_K, Coind_U μ_p)` is `H⁰(G_K, Coind_U C_K) / p`**, compatibly with the translations:
@@ -325,32 +373,39 @@ theorem natCardRange_one_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U : 
           ((⊤ : Subrepresentation (coindQuotTranslateMapRep U
             (forgottenContCohomologyFunctor 0) (unitsRep K))).nsmul p)) e := by
   have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
-  set S := coindKummerSequence K p U
   have hS := coindKummerSequence_shortExact K p U
-  have hd : IsDiscrete S.X₂ := isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
-  set δ₀ := δ hS hd 0 1 rfl
+  have hd : IsDiscrete (coindKummerSequence K p U).X₂ :=
+    isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
+  -- the connecting map, with its objects written out
+  let δ₀ : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K)) ⟶
+      (forgottenContCohomologyFunctor 1).obj (coindQuot U (rootsOfUnityRep K p)) :=
+    δ hS hd 0 1 rfl
   have hepi : Function.Surjective δ₀.hom := (ModuleCat.epi_iff_surjective _).1
     (epi_δ_of_isZero hS hd 0 (isZero_forgottenContCohomology_one_coindQuot_unitsRep K U hU))
-  have hex : LinearMap.range ((forgottenContCohomologyFunctor 0).map S.g).hom =
-      LinearMap.ker δ₀.hom :=
+  have hex : LinearMap.range ((forgottenContCohomologyFunctor 0).map
+      (X := coindQuot U (unitsRep K)) (Y := coindQuot U (unitsRep K))
+        (coindKummerSequence K p U).g).hom = LinearMap.ker δ₀.hom :=
     (mapShortComplex₃_exact hS hd (i := 0) (j := 1) rfl).moduleCat_range_eq_ker
   symm
   refine natCardRange_subquotient_eq_of_surjective _ _
     (δ₀.hom ∘ₗ (⊤ : Subrepresentation (coindQuotTranslateMapRep U
       (forgottenContCohomologyFunctor 0) (unitsRep K))).toSubmodule.subtype)
     (fun σ x => ?_) (fun y => ?_) (fun x => ?_) e
-  · have h := congrArg (fun φ => φ.hom x.val)
-      (δ_naturality hS hS hd hd (coindKummerTranslate K p U σ) 0 1 rfl)
+  · have hn := δ_naturality hS hS hd hd (coindKummerTranslate K p U σ) 0 1 rfl
+    rw [coindKummerTranslate_τ₁, coindKummerTranslate_τ₃] at hn
+    have hn' : δ₀ ≫ (forgottenContCohomologyFunctor 1).map
+        (coindQuotTranslate U (rootsOfUnityRep K p) σ) =
+          (forgottenContCohomologyFunctor 0).map (coindQuotTranslate U (unitsRep K) σ) ≫ δ₀ := hn
+    have h := congrArg (fun φ => φ.hom x.val) hn'
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+    rw [← coindQuotTranslateMapRep_apply, ← coindQuotTranslateMapRep_apply] at h
     exact h.symm
   · obtain ⟨x, hx⟩ := hepi y
     exact ⟨⟨x, Submodule.mem_top⟩, hx⟩
   · have key : δ₀.hom x.val = 0 ↔
-        ∃ y : (forgottenContCohomologyFunctor 0).obj S.X₂, p • y = x.val := by
+        ∃ y : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K)), p • y = x.val := by
       rw [← LinearMap.mem_ker, ← hex, LinearMap.mem_range]
-      exact exists_congr fun y => by
-        rw [show ((forgottenContCohomologyFunctor 0).map S.g).hom y = p • y from
-          forgottenContCohomology_map_coindKummerSequence_g K p U 0 y]
+      exact exists_congr fun y => by rw [forgottenContCohomology_map_coindKummerSequence_g]
     exact key.trans (by
       simp only [mem_nsmul]
       exact ⟨fun ⟨y, hy⟩ => ⟨y, Submodule.mem_top, hy⟩, fun ⟨y, _, hy⟩ => ⟨y, hy⟩⟩)
@@ -375,7 +430,7 @@ theorem coindQuotTranslateMapRep_two_apply [hp : Fact p.Prime] [U.Normal]
   have hcard := natCard_forgottenContCohomology_two_coindQuot K p U hU hμ
   have : Finite ((forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact hp.out.ne_zero)
-  obtain ⟨m, hm, hσe₀, he₀⟩ := MonoidAlgebra.exists_average (p := p) hUp
+  obtain ⟨m, hm, hσe₀, he₀⟩ := MonoidAlgebra.exists_average hp.out.one_lt hUp
   set e₀ : MonoidAlgebra ℤ (G_K ⧸ U) := ∑ σ, MonoidAlgebra.single σ (m : ℤ)
   -- `T_{e₀}` is the projection onto the constants `≅ μ_p`
   have hT (f : coindQuot U (rootsOfUnityRep K p)) (x : G_K ⧸ U) :
@@ -383,24 +438,18 @@ theorem coindQuotTranslateMapRep_two_apply [hp : Fact p.Prime] [U.Normal]
     rw [coindQuotTranslateAlg_sum_single_apply]
     exact Nat.cast_smul_eq_nsmul ℤ m _
   have hc (a : rootsOfUnityRep K p) (x : G_K ⧸ U) :
-      (coindQuotConst U (rootsOfUnityRep K p)).hom a x = a := rfl
-  have hmN : m • (Nat.card (G_K ⧸ U) • ∑ _y : G_K ⧸ U, (0 : rootsOfUnityRep K p)) = 0 := by
-    simp
+      (coindQuotConst U (rootsOfUnityRep K p)).hom a x = a :=
+    coindQuotConst_hom_apply U _ a x
   let iso := rangeSubrepIsoOfInjective (coindQuotTranslateAlg U (rootsOfUnityRep K p) e₀)
     (coindQuotConst U (rootsOfUnityRep K p)) (coindQuotConst_injective U _) fun x => by
       constructor
       · rintro ⟨f, rfl⟩
-        exact ⟨m • ∑ y, f y, funext fun x => (hT f x).symm⟩
+        exact ⟨m • ∑ y, f y, funext fun x => (hc _ x).trans (hT f x).symm⟩
       · rintro ⟨a, rfl⟩
         refine ⟨(coindQuotConst U _).hom a, funext fun x => ?_⟩
         rw [hT]
         simp only [hc, Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card, smul_smul]
-        have hpa : p • a = 0 := nsmul_rootsOfUnityRep_eq_zero K p a
-        obtain ⟨t', ht'⟩ : ∃ t' : ℕ, m * Nat.card (G_K ⧸ U) = p * t' + 1 := by
-          have h3 : (m * Nat.card (G_K ⧸ U) : ℕ) % p = 1 := by
-            rw [← ZMod.val_natCast, hm, ZMod.val_one]
-          exact ⟨(m * Nat.card (G_K ⧸ U)) / p, by rw [← h3, Nat.div_add_mod]⟩
-        rw [ht', mul_comm p t', add_smul, one_smul, mul_smul, hpa, smul_zero, zero_add]
+        exact nsmul_eq_self_of_mod_eq_one hm (nsmul_rootsOfUnityRep_eq_zero K p a)
   have h₀ : natCardRange ρ e₀ = p := by
     rw [← natCard_forgottenContCohomology_range_coindQuotTranslateAlg K p U he₀ 2,
       ← Nat.card_congr ((forgottenContCohomologyFunctor 2).mapIso iso).toLinearEquiv.toEquiv,
@@ -410,7 +459,9 @@ theorem coindQuotTranslateMapRep_two_apply [hp : Fact p.Prime] [U.Normal]
       Nat.card_zmultiples, ClassFieldTheory.addOrderOf_cyclicGen hp.out.ne_zero]
   -- `e₀` acts surjectively on `H²(V)`
   have hbij := (Subtype.val_injective (p := fun x => x ∈ LinearMap.range
-    (ρ.asAlgebraHom e₀))).bijective_of_nat_card_le (by rw [hcard]; exact h₀.ge)
+    (ρ.asAlgebraHom e₀))).bijective_of_nat_card_le (by
+      rw [hcard]
+      exact h₀.ge.trans_eq (by rw [natCardRange]))
   obtain ⟨⟨_, y, rfl⟩, rfl⟩ := hbij.2 x
   rw [← Representation.asAlgebraHom_single_one, ← mul_apply_eq_comp, ← map_mul, hσe₀]
 
@@ -441,15 +492,17 @@ theorem natCardRange_two_coindQuot_rootsOfUnityRep [hp : Fact p.Prime] [U.Normal
 -- blueprint: thm:local-euler-poincare-wild-coprime
 noncomputable def quotientGalHom [U.Normal] (hU : IsClosed (U : Set G_K)) :
     G_K ⧸ U →* Gal(IntermediateType (fixedField U)/K) :=
-  (MulEquiv.refl _ : Gal(fixedField U/K) ≃* Gal(IntermediateType (fixedField U)/K)).toMonoidHom.comp
+  (AlgEquiv.autCongr (IntermediateType.algEquiv (fixedField U))).toMonoidHom.comp
     (InfiniteGalois.normalAutEquivQuotient (⟨U, hU⟩ : ClosedSubgroup G_K)).toMonoidHom
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- `LocalField.quotientGalHom` is bijective. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem quotientGalHom_bijective [U.Normal] (hU : IsClosed (U : Set G_K)) :
-    Function.Bijective (quotientGalHom K U hU) :=
-  (InfiniteGalois.normalAutEquivQuotient (⟨U, hU⟩ : ClosedSubgroup G_K)).bijective
+    Function.Bijective (quotientGalHom K U hU) := by
+  rw [quotientGalHom, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, MulEquiv.coe_toMonoidHom]
+  exact (AlgEquiv.autCongr _).bijective.comp
+    (InfiniteGalois.normalAutEquivQuotient (⟨U, hU⟩ : ClosedSubgroup G_K)).bijective
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- On the fixed field, `quotientGalHom` acts as any lift to `G_K`. -/
@@ -459,13 +512,12 @@ theorem algebraMap_quotientGalHom_apply [U.Normal] (hU : IsClosed (U : Set G_K))
     algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
       (quotientGalHom K U hU (QuotientGroup.mk s) v) =
         s (algebraMap (IntermediateType (fixedField U)) (SeparableClosure K) v) := by
-  have h := InfiniteGalois.normalAutEquivQuotient_apply (⟨U, hU⟩ : ClosedSubgroup G_K) s
-  have h2 := AlgEquiv.restrictNormal_commutes s (fixedField U) v
-  have h3 : (quotientGalHom K U hU (QuotientGroup.mk s)) v =
-      (AlgEquiv.restrictNormalHom (fixedField U) s) v :=
-    congrArg (fun τ : Gal(fixedField U/K) => τ v) h
-  rw [h3]
-  exact h2
+  obtain ⟨w, rfl⟩ := (IntermediateType.algEquiv (fixedField U)).surjective v
+  rw [quotientGalHom, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.coe_toMonoidHom,
+    AlgEquiv.autCongr_apply, AlgEquiv.trans_apply, AlgEquiv.trans_apply,
+    AlgEquiv.symm_apply_apply, IntermediateType.algebraMap_algEquiv_apply,
+    IntermediateType.algebraMap_algEquiv_apply, InfiniteGalois.normalAutEquivQuotient_apply]
+  exact AlgEquiv.restrictNormal_commutes s (fixedField U) w
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H⁰(G_K, Coind_U C_K) = Lˣ`**, `L` the fixed field of `U`: the invariants of the coinduced
@@ -478,8 +530,9 @@ noncomputable def coindQuotUnitsZeroEquiv :
   ((forgottenContCohomologyZeroIso.app (coindQuot U (unitsRep K))).toLinearEquiv.toAddEquiv.trans
     (coindQuotInvariantsEquiv U (unitsRep K)).toAddEquiv).trans
     ((unitsRepInvariantsEquivFixedField K U).trans
-      (AddEquiv.refl (Additive (fixedField U)ˣ) :
-        Additive (fixedField U)ˣ ≃+ Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))))
+      ((MulEquiv.toAdditive (Units.mapEquiv (IntermediateType.algEquiv (fixedField U) :
+        fixedField U ≃* IntermediateType (fixedField U)))).trans
+        (unitsAutRepEquiv K (IntermediateType (fixedField U))).symm))
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- The value of `LocalField.coindQuotUnitsZeroEquiv`: the value at the coset `U` of the invariant
@@ -488,14 +541,22 @@ function. -/
 theorem algebraMap_coindQuotUnitsZeroEquiv
     (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
     algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
-      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U x)) =
+      ((Additive.toMul (unitsAutRepEquiv K _ (coindQuotUnitsZeroEquiv K U x)) :
+        (IntermediateType (fixedField U))ˣ) : IntermediateType (fixedField U)) =
       ((Additive.toMul ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x
         |>.val (QuotientGroup.mk 1)) : (SeparableClosure K)ˣ) : SeparableClosure K) := by
-  have h1 := congrArg (fun z => ((Additive.toMul z.val : (SeparableClosure K)ˣ) :
-    SeparableClosure K)) ((unitsRepInvariantsEquivFixedField K U).symm_apply_apply
-      (coindQuotInvariantsEquiv U (unitsRep K)
-        ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x)))
-  exact h1
+  have h : (coindQuotInvariantsEquiv U (unitsRep K)
+      ((forgottenContCohomologyZeroIso.app (coindQuot U (unitsRep K))).toLinearEquiv x)).val =
+      ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x).val
+        (QuotientGroup.mk 1) := by
+    rw [coindQuotInvariantsEquiv_apply, Iso.toLinearEquiv_apply, Iso.app_hom]
+  rw [coindQuotUnitsZeroEquiv, AddEquiv.trans_apply, AddEquiv.trans_apply, AddEquiv.trans_apply,
+    AddEquiv.trans_apply, AddEquiv.apply_symm_apply, MulEquiv.toAdditive_apply_apply, toMul_ofMul,
+    Units.coe_mapEquiv, MulEquiv.coe_toMulEquiv, IntermediateType.algebraMap_algEquiv_apply,
+    coe_unitsRepInvariantsEquivFixedField_apply, LinearEquiv.coe_toAddEquiv,
+    LinearEquiv.coe_toAddEquiv]
+  exact congrArg (fun v => ((Additive.toMul (v : Additive (SeparableClosure K)ˣ) :
+    (SeparableClosure K)ˣ) : SeparableClosure K)) h
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H⁰(G_K, Coind_U C_K) ≅ Lˣ` is equivariant**: the translation by `σ ∈ G_K ⧸ U`
@@ -508,8 +569,9 @@ theorem coindQuotUnitsZeroEquiv_ρ_mk [U.Normal] (hU : IsClosed (U : Set G_K)) (
         (unitsRep K) (QuotientGroup.mk s) x) =
       (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ
         (quotientGalHom K U hU (QuotientGroup.mk s)) (coindQuotUnitsZeroEquiv K U x) := by
-  set y := (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0) (unitsRep K)
-    (QuotientGroup.mk s)) x
+  rw [coindQuotTranslateMapRep_apply]
+  set y := ((forgottenContCohomologyFunctor 0).map (coindQuotTranslate U (unitsRep K)
+    (QuotientGroup.mk s))).hom x
   set f := ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x).val
   -- `(T_σ f)(U) = f(sU) = s • f(U)`
   have hnat := congrArg (fun φ => (φ.hom x).val (QuotientGroup.mk 1))
@@ -523,26 +585,26 @@ theorem coindQuotUnitsZeroEquiv_ρ_mk [U.Normal] (hU : IsClosed (U : Set G_K)) (
   have h1 : (((Rep.invariantsFunctor ℤ G_K).map (coindQuotTranslate U (unitsRep K)
       (QuotientGroup.mk s))).hom
         ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x)).val
-        (QuotientGroup.mk 1) = f (QuotientGroup.mk s) := by
-    rw [Rep.invariantsFunctor_map_hom]
-    exact congrArg f (one_mul _)
+        (QuotientGroup.mk 1) = f (QuotientGroup.mk s) :=
+    (coindQuotTranslate_hom_apply U (unitsRep K) _ f _).trans (congrArg f (one_mul _))
   have hy : ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom y).val
       (QuotientGroup.mk 1) = (unitsRep K).ρ s (f (QuotientGroup.mk 1)) :=
     hnat.trans (h1.trans hinv.symm)
   -- the values in `Kˢᵉᵖ`
   have hval : algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
-      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U y)) =
+      ((Additive.toMul (unitsAutRepEquiv K _ (coindQuotUnitsZeroEquiv K U y)) :
+        (IntermediateType (fixedField U))ˣ) : IntermediateType (fixedField U)) =
       algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
-        ((@Additive.toMul (IntermediateType (fixedField U))ˣ)
+        ((Additive.toMul (unitsAutRepEquiv K _
           ((Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ
-            (quotientGalHom K U hU (QuotientGroup.mk s)) (coindQuotUnitsZeroEquiv K U x))) := by
-    refine (algebraMap_coindQuotUnitsZeroEquiv K U y).trans ?_
-    refine Eq.trans ?_ (algebraMap_quotientGalHom_apply K U hU s
-      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U x))).symm
-    rw [algebraMap_coindQuotUnitsZeroEquiv, hy]
+            (quotientGalHom K U hU (QuotientGroup.mk s)) (coindQuotUnitsZeroEquiv K U x))) :
+              (IntermediateType (fixedField U))ˣ) : IntermediateType (fixedField U)) := by
+    rw [algebraMap_coindQuotUnitsZeroEquiv, unitsAutRepEquiv_ρ_apply, Units.coe_map,
+      MonoidHom.coe_ofClass, algebraMap_quotientGalHom_apply, algebraMap_coindQuotUnitsZeroEquiv,
+      hy]
     rfl
-  exact (@Additive.toMul (IntermediateType (fixedField U))ˣ).injective (Units.ext
-    ((algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)).injective hval))
+  exact (unitsAutRepEquiv K _).injective (Additive.toMul.injective (Units.ext
+    ((algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)).injective hval)))
 
 omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H⁰(G_K, Coind_U C_K) ≅ Lˣ` is equivariant** for `G_K ⧸ U ≅ Gal(L/K)`
@@ -581,7 +643,8 @@ theorem natCardRange_coindQuotUnits_quotient [hp : Fact p.Prime] [U.Normal]
   let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
   have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
   have := valuativeExtension_valuativeRelOfFinite K (IntermediateType (fixedField U))
-  have : IsGalois K (IntermediateType (fixedField U)) := hGal
+  have : IsGalois K (IntermediateType (fixedField U)) :=
+    IsGalois.of_algEquiv (IntermediateType.algEquiv (fixedField U))
   set α := quotientGalHom K U hUc
   have he' : ∃ c, MonoidAlgebra.mapDomain α e * MonoidAlgebra.mapDomain α e -
       MonoidAlgebra.mapDomain α e =
@@ -625,16 +688,22 @@ theorem natCardRange_coindQuotUnits_quotient [hp : Fact p.Prime] [U.Normal]
           congrArg w ((Equiv.ofBijective α hα).symm_apply_apply σ)
         map_add' := fun _ _ => rfl }
     refine (natCardRange_congr_addEquiv F (fun σ v => funext fun x => ?_) e).symm
-    simp only [F, MonoidHom.coe_comp, Function.comp_apply, AddEquiv.coe_mk, Equiv.coe_fn_mk,
-      funLeft_apply, map_mul, map_inv]
+    rw [funLeft_apply]
+    have h : funLeft ℤ Gal(IntermediateType (fixedField U)/K) _ (α σ) v (α x) =
+        v (α (σ⁻¹ * x)) := by
+      rw [funLeft_apply, map_mul, map_inv]
+    exact h
   set ρL := (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ
   have h1'' : natCardRange ((⊤ : Subrepresentation (ρL.comp α)).subquotient
       ((⊤ : Subrepresentation (ρL.comp α)).nsmul p)) e =
       natCardRange ((⊤ : Subrepresentation ρL).subquotient
-        ((⊤ : Subrepresentation ρL).nsmul p)) (MonoidAlgebra.mapDomain α e) := h1'
+        ((⊤ : Subrepresentation ρL).nsmul p)) (MonoidAlgebra.mapDomain α e) :=
+    (natCardRange_subquotient_congr (top_comp α).symm (by rw [nsmul_comp, top_comp]) e).trans h1'
   have h2'' : natCardRange (((⊥ : Subrepresentation (ρL.comp α)).comapNsmul p).subquotient ⊥) e =
       natCardRange (((⊥ : Subrepresentation ρL).comapNsmul p).subquotient ⊥)
-        (MonoidAlgebra.mapDomain α e) := h2'
+        (MonoidAlgebra.mapDomain α e) :=
+    (natCardRange_subquotient_congr (by rw [comapNsmul_comp, bot_comp]) (bot_comp α).symm e).trans
+      h2'
   have h3' : natCardRange (Representation.trivial ℤ (G_K ⧸ U) (ZMod p)) e =
       natCardRange (Representation.trivial ℤ Gal(IntermediateType (fixedField U)/K) (ZMod p))
         (MonoidAlgebra.mapDomain α e) := h3
@@ -763,8 +832,12 @@ theorem tateEulerChar_rangeSubrep_coindQuotTranslateAlg_eq_moduleNorm (p : ℕ) 
     have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
     exact inferInstanceAs (Finite (G_K ⧸ U → rootsOfUnityRep K p))
   have : Finite S := Rep.finite_rangeSubrep _
-  obtain ⟨m, hm⟩ := exists_natCard_eq_pow_of_nsmul_eq_zero (N := S) (p := p) fun x =>
-    Subtype.ext (nsmul_coindQuot_rootsOfUnityRep_eq_zero K p U x.val)
+  -- `IsAddPGroup.iff_card` with the group structure of `S` given explicitly: instance search for
+  -- `AddGroup ↑S` on the carrier of `Rep.rangeSubrep` runs out of its budget
+  obtain ⟨m, hm⟩ := (@IsAddPGroup.iff_card p S (inferInstance : AddCommGroup S).toAddGroup _ _).1
+    fun x => ⟨1, by
+      rw [pow_one]
+      exact Subtype.ext (nsmul_coindQuot_rootsOfUnityRep_eq_zero K p U x.val)⟩
   rw [tateEulerChar_rangeSubrep_coindQuotTranslateAlg K p U hU hμ hUp he, hde, ← hS, hm,
     moduleNorm_eq_one_div_pow K hpK hm, hd]
   push_cast

@@ -52,6 +52,13 @@ of endomorphisms is finite); `P` agrees with `e` on every module killed by `p`, 
 `#(PF / p PF) = #(PF)[p]` for the finite group `PF`. This replaces the lifting of `e` to an
 idempotent of `ℤ_p[G]`.
 
+The module structures are implicit binders (`{_ : Module k V}`, and `{iV : Module ℤ V}` in the
+statements over `ℤ`), not instance arguments: on carriers of representations built from function
+types (coinduced modules), instance search finds `AddCommGroup.toIntModule` rather than the
+module structure of the representation, and an instance-implicit argument would then fail to
+unify with it. Over `ℤ` all module structures agree (`Subsingleton.elim`), which the `ℤ`-statements
+use to normalise `iV`.
+
 This file formalises the blueprint node `thm:idempotent-image-order` of chapter
 `chap:poitou-tate`, an input of `thm:local-euler-poincare-wild-coprime`.
 
@@ -183,7 +190,7 @@ theorem _root_.MonoidAlgebra.exists_pow_sub_eq_mul {p : ℕ} {e : MonoidAlgebra 
   obtain ⟨c, hc⟩ := he
   induction n, hn using Nat.le_induction with
   | base => exact ⟨0, by rw [pow_one, sub_self, mul_zero]⟩
-  | succ n hn ih =>
+  | succ n _ ih =>
     obtain ⟨d, hd⟩ := ih
     refine ⟨d * e + c, ?_⟩
     calc e ^ (n + 1) - e = (e ^ n - e) * e + (e * e - e) := by
@@ -231,8 +238,8 @@ theorem natCardRange_eq_mul_of_exact {V₁ V₂ V₃ : Type*} [AddCommGroup V₁
       refine ⟨⟨ρ₁.asAlgebraHom e x, x, rfl⟩, Subtype.ext (Subtype.ext ?_)⟩
       exact (by rw [hfE, ← hw, asAlgebraHom_apply_asAlgebraHom_apply he (hp w)] :
         f (ρ₁.asAlgebraHom e x) = f x)
-  simp only [natCardRange]
-  rw [Submodule.card_eq_card_quotient_mul_card (LinearMap.ker ψ),
+  rw [natCardRange, natCardRange, natCardRange,
+    Submodule.card_eq_card_quotient_mul_card (LinearMap.ker ψ),
     Nat.card_congr (ψ.quotKerEquivOfSurjective hψs).toEquiv, hker]
 
 /-- In a finite monoid every element has an idempotent power `xᵏ`, `k ≥ 1`. -/
@@ -303,6 +310,7 @@ theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k
       Nat.card_congr (f.quotKerEquivRange).toEquiv]
   -- the image of `e` on `Y` is `R[p]`
   have hY : natCardRange υ e = Nat.card (LinearMap.ker f) := by
+    rw [natCardRange]
     refine Nat.card_congr (Equiv.ofBijective (fun y => ⟨⟨ι y, ?_⟩, ?_⟩) ⟨fun y y' h => ?_,
       fun x => ?_⟩)
     · obtain ⟨w, hw⟩ := y.property
@@ -351,8 +359,7 @@ theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k
         exact (by rw [asAlgebraHom_apply_comm π hπ,
           asAlgebraHom_apply_eq_of_sub_eq_mul hen (hZp _)] : π (P w) = σ.asAlgebraHom e (π w))
     rw [Submodule.card_eq_card_quotient_mul_card (LinearMap.ker g),
-      Nat.card_congr (g.quotKerEquivRange).toEquiv, hker, hrange]
-    rfl
+      Nat.card_congr (g.quotKerEquivRange).toEquiv, hker, hrange, natCardRange]
   have hpos : 0 < Nat.card (LinearMap.range f) := Nat.card_pos
   have h := hRf.symm.trans hZ
   rw [mul_comm] at h
@@ -387,9 +394,10 @@ theorem natCardRange_funLeft_eq_pow_of_module {N : Type*} [AddCommGroup N] [Modu
   set d := Module.finrank (ZMod p) N
   let b := Module.finBasis (ZMod p) N
   refine ⟨by rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := N), Nat.card_zmod], ?_⟩
-  let E : (G → N) ≃+ (G → Fin d → ZMod p) :=
-    AddEquiv.piCongrRight fun _ => b.equivFun.toAddEquiv
-  rw [natCardRange_congr_addEquiv (σ' := funLeft ℤ G (Fin d → ZMod p)) E (fun g v => rfl) e]
+  rw [natCardRange_congr_addEquiv (σ' := funLeft ℤ G (Fin d → ZMod p))
+    (AddEquiv.piCongrRight fun _ => b.equivFun.toAddEquiv) (fun g v => funext fun x => by
+      rw [funLeft_apply, AddEquiv.piCongrRight_apply, AddEquiv.piCongrRight_apply,
+        funLeft_apply]) e]
   -- `e` acts coordinatewise on `(𝔽_p[G])ᵈ`
   set E₀ := (funLeft ℤ G (ZMod p)).asAlgebraHom e
   set E₁ := (funLeft ℤ G (Fin d → ZMod p)).asAlgebraHom e
@@ -398,7 +406,10 @@ theorem natCardRange_funLeft_eq_pow_of_module {N : Type*} [AddCommGroup N] [Modu
     asAlgebraHom_apply_comm (ρ := funLeft ℤ G (Fin d → ZMod p)) (σ := funLeft ℤ G (ZMod p))
       { toFun := fun f y => f y i
         map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl } (fun _ _ => rfl) e f
+        map_smul' := fun _ _ => rfl }
+      (fun g v => funext fun y => by
+        rw [funLeft_apply]
+        exact congrFun (funLeft_apply (k := ℤ) g v y) i) e f
   have key : Nat.card (LinearMap.range E₁) = Nat.card (Fin d → LinearMap.range E₀) := by
     refine Nat.card_congr (Equiv.ofBijective
       (fun F i => ⟨fun y => F.val y i, ?_⟩) ⟨fun F F' h => ?_, fun g => ?_⟩)
@@ -426,19 +437,12 @@ theorem natCardRange_funLeft_eq_pow {N : Type*} [AddCommGroup N] [Module ℤ N] 
 theorem natCardRange_funLeft_congr {N N' : Type*} [AddCommGroup N] [Module ℤ N]
     [AddCommGroup N'] [Module ℤ N'] (φ : N ≃+ N') (e : MonoidAlgebra ℤ G) :
     natCardRange (funLeft ℤ G N) e = natCardRange (funLeft ℤ G N') e :=
-  natCardRange_congr_addEquiv (AddEquiv.piCongrRight fun _ => φ) (fun _ _ => rfl) e
+  natCardRange_congr_addEquiv (AddEquiv.piCongrRight fun _ => φ) (fun g v => funext fun x => by
+    rw [funLeft_apply, AddEquiv.piCongrRight_apply, AddEquiv.piCongrRight_apply, funLeft_apply]) e
 
 end
 
 end Representation
-
-/-- **A finite group killed by a prime `p` has `p`-power order**: it is an `𝔽_p`-vector space
-(`AddCommGroup.zmodModule`). -/
--- blueprint: thm:idempotent-image-order
-theorem exists_natCard_eq_pow_of_nsmul_eq_zero {N : Type*} [AddCommGroup N] [Finite N] {p : ℕ}
-    [hp : Fact p.Prime] (hN : ∀ x : N, p • x = 0) : ∃ d : ℕ, Nat.card N = p ^ d :=
-  ⟨_, (@Representation.natCardRange_funLeft_eq_pow_of_module Unit _ N _ _ _ p hp
-    (AddCommGroup.zmodModule hN) 0).1⟩
 
 namespace Subrepresentation
 
@@ -516,18 +520,22 @@ theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z
   have hz (z : Z) : g z ∈ B.toSubmodule := (hgr _).2 ⟨z, rfl⟩
   let g' : Z →ₗ[k] B.toSubmodule := g.codRestrict B.toSubmodule hz
   let f := ((⊥ : Subrepresentation ρ).toSubmodule.comap B.toSubmodule.subtype).mkQ ∘ₗ g'
+  have hfb : Function.Bijective f := by
+    refine ⟨fun z z' h => hgi ?_, fun y => ?_⟩
+    · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+        Submodule.Quotient.eq, Submodule.mem_comap] at h
+      have h' : (↑(g' z - g' z') : X) = 0 := (Submodule.mem_bot k).1 h
+      rw [Submodule.coe_sub, sub_eq_zero] at h'
+      exact h'
+    · induction y using Submodule.Quotient.induction_on with
+      | H y =>
+        obtain ⟨z, hz⟩ := (hgr y).1 y.property
+        exact ⟨z, congrArg _ (Subtype.ext hz)⟩
   symm
-  refine natCardRange_congr (LinearEquiv.ofBijective f ⟨fun z z' h => hgi ?_, fun y => ?_⟩)
-    (fun h z => congrArg Submodule.Quotient.mk (Subtype.ext (hg h z))) e
-  · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
-      Submodule.Quotient.eq, Submodule.mem_comap] at h
-    have h' : (↑(g' z - g' z') : X) = 0 := (Submodule.mem_bot k).1 h
-    rw [Submodule.coe_sub, sub_eq_zero] at h'
-    exact h'
-  · induction y using Submodule.Quotient.induction_on with
-    | H y =>
-      obtain ⟨z, hz⟩ := (hgr y).1 y.property
-      exact ⟨z, congrArg _ (Subtype.ext hz)⟩
+  refine natCardRange_congr (LinearEquiv.ofBijective f hfb) (fun h z => ?_) e
+  rw [LinearEquiv.ofBijective_apply, LinearEquiv.ofBijective_apply]
+  exact (congrArg Submodule.Quotient.mk (Subtype.ext (hg h z))).trans
+    (subquotient_apply_mk B ⊥ h (g' z)).symm
 
 /-- **`#(e ·)` is multiplicative along `A ≤ B ≤ C`** when `C / A` is killed by `p`:
 `#(e (C / A)) = #(e (C / B)) · #(e (B / A))`. -/
@@ -547,9 +555,13 @@ theorem natCardRange_subquotient_eq_mul {A B C : Subrepresentation ρ} (hAB : A 
   refine natCardRange_eq_mul_of_exact f g (fun σ x => ?_) (fun σ x => ?_) ?_ ?_ ?_ (p := p)
     (fun x => ?_) he
   · induction x using Submodule.Quotient.induction_on with
-    | H y => rfl
+    | H y =>
+      rw [subquotient_apply_mk]
+      exact (subquotient_apply_mk C A σ (Submodule.inclusion hBC y)).symm
   · induction x using Submodule.Quotient.induction_on with
-    | H y => rfl
+    | H y =>
+      rw [subquotient_apply_mk]
+      exact (subquotient_apply_mk C B σ y).symm
   · rw [← LinearMap.ker_eq_bot, eq_bot_iff]
     intro x hx
     induction x using Submodule.Quotient.induction_on with
@@ -602,7 +614,9 @@ theorem natCardRange_subquotient_eq_of_finite {A C : Subrepresentation ρ}
   refine natCardRange_eq_of_finite (τ := C.subquotient A) π (fun g x => ?_) ?_ (fun x => ?_) ι
     (fun g y => ?_) ?_ (fun x => ?_) he
   · induction x using Submodule.Quotient.induction_on with
-    | H y => rfl
+    | H y =>
+      rw [subquotient_apply_mk]
+      exact (subquotient_apply_mk C (A ⊔ C.nsmul p) g y).symm
   · intro z
     induction z using Submodule.Quotient.induction_on with
     | H y => exact ⟨Submodule.Quotient.mk y, rfl⟩
@@ -629,7 +643,10 @@ theorem natCardRange_subquotient_eq_of_finite {A C : Subrepresentation ρ}
           rw [Submodule.coe_sub, Submodule.coe_smul_of_tower]
           abel
   · induction y using Submodule.Quotient.induction_on with
-    | H y => rfl
+    | H y =>
+      rw [subquotient_apply_mk]
+      exact (subquotient_apply_mk C A g (Submodule.inclusion
+        (inf_le_left : (C ⊓ A.comapNsmul p).toSubmodule ≤ C.toSubmodule) y)).symm
   · rw [← LinearMap.ker_eq_bot, eq_bot_iff]
     intro x hx
     induction x using Submodule.Quotient.induction_on with
@@ -715,8 +732,11 @@ theorem natCardRange_top_nsmul_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup
   let q := (T.nsmul n).toSubmodule.comap T.toSubmodule.subtype
   let g₀ : (⊤ : Subrepresentation ρ').toSubmodule →ₗ[ℤ] T.toSubmodule :=
     f.toIntLinearEquiv.toLinearMap.restrict fun _ _ => Submodule.mem_top
-  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀)
-    (fun g x => congrArg q.mkQ (Subtype.ext (hf g x))) (fun z => ?_) (fun x => ?_) e
+  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀) (fun g x => ?_) (fun z => ?_)
+    (fun x => ?_) e
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+      subquotient_apply_mk]
+    exact congrArg Submodule.Quotient.mk (Subtype.ext (hf g x))
   · induction z using Submodule.Quotient.induction_on with
     | H y =>
       exact ⟨⟨f.symm y, Submodule.mem_top⟩, congrArg q.mkQ (Subtype.ext (f.apply_symm_apply _))⟩
@@ -752,8 +772,11 @@ theorem natCardRange_torsion_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X
     rw [← map_nsmul, hx', map_zero]
   let q := (⊥ : Subrepresentation σ').toSubmodule.comap B'.toSubmodule.subtype
   let g₀ : B.toSubmodule →ₗ[ℤ] B'.toSubmodule := f.toIntLinearEquiv.toLinearMap.restrict hmem
-  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀)
-    (fun g x => congrArg q.mkQ (Subtype.ext (hf g x))) (fun z => ?_) (fun x => ?_) e
+  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀) (fun g x => ?_) (fun z => ?_)
+    (fun x => ?_) e
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+      subquotient_apply_mk]
+    exact congrArg Submodule.Quotient.mk (Subtype.ext (hf g x))
   · induction z using Submodule.Quotient.induction_on with
     | H y =>
       have hy : n • (f.symm y.val) = 0 := by
@@ -768,6 +791,18 @@ end Subrepresentation
 
 /-! ### Maschke's theorem, as an equivariant projection -/
 
+/-- **`N` acts as `1` on elements killed by `p`** when `N ≡ 1 mod p` (`nsmul_eq_nsmul_of_modEq`).
+With `Nat.exists_mul_mod_eq_one_of_coprime`, this inverts an integer prime to `p` on a group
+killed by `p`. -/
+-- blueprint: thm:idempotent-image-order
+theorem nsmul_eq_self_of_mod_eq_one {M : Type*} [AddMonoid M] {N p : ℕ} (hN : N % p = 1)
+    {v : M} (hv : p • v = 0) : N • v = v := by
+  have hp : p ≠ 1 := by
+    rintro rfl
+    rw [Nat.mod_one] at hN
+    exact zero_ne_one hN
+  rw [nsmul_eq_nsmul_of_modEq (hN.trans (Nat.one_mod_eq_one.2 hp).symm) hv, one_nsmul]
+
 /-- **A projection onto a subgroup of an `𝔽_p`-vector space**: for `V` with an `𝔽_p`-structure,
 every subgroup `S` is the image of an additive projection `π` (`π = 1` on `S`), from a complement
 of the `𝔽_p`-subspace `S`. -/
@@ -777,9 +812,11 @@ theorem Submodule.exists_proj_of_zmodModule {V : Type*} [AddCommGroup V] [Module
     ∃ π : V →ₗ[ℤ] V, (∀ v, π v ∈ S) ∧ ∀ v ∈ S, π v = v := by
   let S' : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p S.toAddSubgroup
   obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective S'.subtype S'.ker_subtype
-  refine ⟨(S'.subtype ∘ₗ g).toAddMonoidHom.toIntLinearMapOfModule, fun v => (g v).property,
-    fun v hv => ?_⟩
-  exact congrArg Subtype.val (LinearMap.congr_fun hg ⟨v, hv⟩)
+  refine ⟨(S'.subtype ∘ₗ g).toAddMonoidHom.toIntLinearMapOfModule, fun v => ?_, fun v hv => ?_⟩
+  · rw [AddMonoidHom.toIntLinearMapOfModule_apply]
+    exact (g v).property
+  · rw [AddMonoidHom.toIntLinearMapOfModule_apply]
+    exact congrArg Subtype.val (LinearMap.congr_fun hg ⟨v, hv⟩)
 
 /-- **A projection onto a subgroup of a group killed by a prime `p`**
 (`Submodule.exists_proj_of_zmodModule`, for `AddCommGroup.zmodModule`). -/
@@ -803,17 +840,10 @@ theorem Representation.exists_equivariant_proj_of_nsmul_eq_zero {Q V : Type*} [G
   obtain rfl : iV = AddCommGroup.toIntModule V := Subsingleton.elim _ _
   have : Fintype Q := Fintype.ofFinite Q
   obtain ⟨π, hπS, hπ⟩ := Submodule.exists_proj_of_nsmul_eq_zero hV S
-  -- `m #Q ≡ 1 mod p`
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, ((m * Nat.card Q : ℕ) : ZMod p) = 1 := by
-    refine ⟨((ZMod.unitOfCoprime _ hQ)⁻¹ : (ZMod p)ˣ).val.val, ?_⟩
-    rw [Nat.cast_mul, ZMod.natCast_zmod_val, mul_comm]
-    exact (ZMod.unitOfCoprime _ hQ).mul_inv
-  have hmQ (v : V) : (m * Nat.card Q) • v = v := by
-    obtain ⟨t, ht⟩ : ∃ t : ℕ, m * Nat.card Q = p * t + 1 := by
-      have h3 : (m * Nat.card Q) % p = 1 := by
-        rw [← ZMod.val_natCast, hm, ZMod.val_one]
-      exact ⟨(m * Nat.card Q) / p, by rw [← h3, Nat.div_add_mod]⟩
-    rw [ht, add_smul, one_smul, mul_comm, mul_smul, hV, smul_zero, zero_add]
+  -- `#Q m ≡ 1 mod p`
+  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hQ hp.out.one_lt
+  have hmQ (v : V) : (m * Nat.card Q) • v = v :=
+    nsmul_eq_self_of_mod_eq_one (by rwa [mul_comm]) (hV v)
   have hρ (a b : Q) (w : V) : ρ a (ρ b w) = ρ (a * b) w := by
     rw [map_mul, mul_apply_eq_comp]
   refine ⟨m • ∑ q : Q, ρ q⁻¹ ∘ₗ π ∘ₗ ρ q, fun r v => ?_, fun v => ?_, fun v hv => ?_⟩

@@ -24,7 +24,9 @@ of `G_K`: the fixed field of an open subgroup is a finite extension of `K`.
 ## Main definitions
 
 * `SeparableClosure.IntermediateType E`: an intermediate field `E` of `Kˢᵉᵖ / K`, as a type;
-  `SeparableClosure.IntermediateType.equiv E : E ≃ IntermediateType E` converts elements.
+  `SeparableClosure.IntermediateType.equiv E : E ≃ IntermediateType E` converts elements, and
+  `SeparableClosure.IntermediateType.algEquiv E : E ≃ₐ[K] IntermediateType E` is the same map as
+  an equivalence of `K`-algebras.
 * `SeparableClosure.IntermediateType.absGalMulEquiv E`: `Gal(Eˢᵉᵖ/E) ≃* E.fixingSubgroup`.
 * `SeparableClosure.absGalContinuousMulEquiv H hH`: for `H ≤ G_K` closed,
   `Gal(F_Hˢᵉᵖ/F_H) ≃ₜ* H`.
@@ -46,8 +48,9 @@ than of the coercion `↥E` of the intermediate field. Over `↥E`, instance syn
 instances of intermediate fields. The synonym carries only the instances declared below (field,
 `K`-algebra, `Kˢᵉᵖ` as an algebra over it, the scalar tower, finite dimensionality and
 `IsSepClosure`), all transported from `↥E` with `inferInstanceAs`, and its separable closure then
-elaborates at once. Elements pass between `↥E` and the synonym through the explicit equivalence
-`SeparableClosure.IntermediateType.equiv`, so that only the synonym's own declarations unfold it.
+elaborates at once. Elements pass between `↥E` and the synonym through the explicit equivalences
+`SeparableClosure.IntermediateType.equiv` and `SeparableClosure.IntermediateType.algEquiv`, so
+that only the synonym's own declarations unfold it.
 
 This file formalises the node `thm:open-subgroup-absolute-galois` of blueprint chapter
 `chap:poitou-tate`, an input of `thm:cd-two-open`.
@@ -143,6 +146,20 @@ theorem finrank_eq : Module.finrank K (IntermediateType E) = Module.finrank K E 
 theorem algebraMap_apply (x : IntermediateType E) :
     algebraMap (IntermediateType E) (SeparableClosure K) x =
       ((equiv E).symm x : SeparableClosure K) :=
+  rfl
+
+/-- The identity map from `E` to the synonym `IntermediateType E`, as an equivalence of
+`K`-algebras. Structures on `↥E` reach the synonym along it (`AlgEquiv.autCongr` for the Galois
+groups, `Units.mapEquiv` for the unit groups), not through the definition of the synonym. -/
+-- blueprint: thm:open-subgroup-absolute-galois
+noncomputable def algEquiv : E ≃ₐ[K] IntermediateType E :=
+  AlgEquiv.refl
+
+/-- The algebra map `IntermediateType E → Kˢᵉᵖ` on the image of `x ∈ E` under
+`IntermediateType.algEquiv` is the inclusion of `E`. -/
+-- blueprint: thm:open-subgroup-absolute-galois
+theorem algebraMap_algEquiv_apply (x : E) :
+    algebraMap (IntermediateType E) (SeparableClosure K) (algEquiv E x) = x :=
   rfl
 
 /-- The `E`-automorphisms of `Kˢᵉᵖ` are the elements of `G_K` fixing `E`

@@ -516,7 +516,8 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
 \lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
-  SeparableClosure.exists_units_fixedField_eq}
+  SeparableClosure.exists_units_fixedField_eq,
+  SeparableClosure.coe_unitsRepInvariantsEquivFixedField_apply}
 \leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
@@ -3386,7 +3387,8 @@ $c\equiv1\pmod\ell$ and $\sigma(\zeta)=\zeta$.
 \label{thm:open-subgroup-absolute-galois}
 \lean{AlgEquiv.continuous_of_isOpen_setOf_apply_eq, SeparableClosure.IntermediateType,
   SeparableClosure.IntermediateType.equiv, SeparableClosure.IntermediateType.finrank_eq,
-  SeparableClosure.IntermediateType.algebraMap_apply,
+  SeparableClosure.IntermediateType.algebraMap_apply, SeparableClosure.IntermediateType.algEquiv,
+  SeparableClosure.IntermediateType.algebraMap_algEquiv_apply,
   SeparableClosure.IntermediateType.galMulEquivFixingSubgroup,
   SeparableClosure.IntermediateType.coe_galMulEquivFixingSubgroup_apply,
   SeparableClosure.IntermediateType.absGalMulEquiv,
@@ -4493,8 +4495,7 @@ its characteristic.
   Representation.natCardRange_eq_mul_of_exact, exists_pow_mul_pow_self_eq_pow,
   Representation.natCardRange_eq_of_finite, Representation.natCardRange_comp,
   Representation.natCardRange_funLeft_eq_pow_of_module, Representation.natCardRange_funLeft_eq_pow,
-  Representation.natCardRange_funLeft_congr, exists_natCard_eq_pow_of_nsmul_eq_zero,
-  Subrepresentation.nsmul, Subrepresentation.mem_nsmul, Subrepresentation.comapNsmul,
+  Representation.natCardRange_funLeft_congr, Subrepresentation.nsmul, Subrepresentation.mem_nsmul, Subrepresentation.comapNsmul,
   Subrepresentation.mem_comapNsmul, Subrepresentation.natCardRange_subquotient_congr,
   Subrepresentation.natCardRange_subquotient_eq_of_surjective,
   Subrepresentation.natCardRange_subquotient_bot_eq_of_injective,
@@ -4504,8 +4505,9 @@ its characteristic.
   Subrepresentation.nsmul_comp, Subrepresentation.comapNsmul_comp, Subrepresentation.bot_comp,
   Subrepresentation.natCardRange_top_nsmul_congr, Subrepresentation.natCardRange_torsion_congr,
   Submodule.exists_proj_of_zmodModule, Submodule.exists_proj_of_nsmul_eq_zero,
-  Representation.exists_equivariant_proj_of_nsmul_eq_zero}
+  nsmul_eq_self_of_mod_eq_one, Representation.exists_equivariant_proj_of_nsmul_eq_zero}
 \leanok
+\uses{thm:complete-filtration}
 Let $G$ be a group, $p$ a natural number and $e\in\Z[G]$ with $e^2\equiv e\bmod p$; for a
 $G$-module $V$ write $\#e(V)$ for the order of the image of $e$ acting on $V$. Then $\#e$ is
 multiplicative in short exact sequences of $G$-modules killed by $p$, and $\#e(F/pF)=\#e(F[p])$
@@ -4533,18 +4535,20 @@ projection onto it.
 \lean{LocalField.dvd_pow_sub_one_of_dvd_sub_one, LocalField.exists_pow_eq_of_dvd_sub_one,
   LocalField.eq_one_of_pow_eq_one_of_dvd_sub_one, LocalField.dvd_smul_of_dvd,
   LocalField.integerUnitsRepEquiv, LocalField.coe_integerUnitsRepEquiv_ρ_apply,
-  LocalField.unitsDvdSubrep, LocalField.mem_unitsDvdSubrep, LocalField.maximalIdealSubrep,
+  LocalField.unitsDvdSubrep, LocalField.mem_unitsDvdSubrep_iff_units_map_eq_one,
+  LocalField.mem_unitsDvdSubrep, LocalField.maximalIdealSubrep,
   LocalField.mem_maximalIdealSubrep, LocalField.natCardRange_integerUnits_quotient,
   LocalField.unitsAutRepEquiv, LocalField.unitsAutRepEquiv_ρ_apply, LocalField.integerUnitsRepIncl,
-  LocalField.integerUnitsRepIncl_injective, LocalField.integerUnitsRepIncl_ρ_apply,
-  LocalField.unitsAutRepVal, LocalField.unitsAutRepVal_ρ_apply,
+  LocalField.integerUnitsRepIncl_apply, LocalField.integerUnitsRepIncl_injective,
+  LocalField.integerUnitsRepIncl_ρ_apply, LocalField.unitsAutRepVal, LocalField.unitsAutRepVal_apply,
+  LocalField.unitsAutRepVal_ρ_apply,
   LocalField.exists_integerUnitsRepIncl_eq, LocalField.unitsAutRepVal_integerUnitsRepIncl,
   LocalField.integerUnitsSubrep, LocalField.mem_integerUnitsSubrep,
   LocalField.natCardRange_units_quotient, LocalField.natCardRange_units_torsion,
   LocalField.exists_algebraMap_mul_mem_maximalIdeal, LocalField.natCardRange_maximalIdeal_quotient,
   LocalField.natCardRange_units_quotient_eq}
 \leanok
-\uses{thm:idempotent-image-order, def:integer-units-rep}
+\uses{thm:idempotent-image-order, def:integer-units-rep, thm:complete-filtration}
 Let $L/K$ be a finite Galois extension of nonarchimedean local fields with group $G$, $n$ nonzero
 in $K$ and $e\in\Z[G]$ with $e^2\equiv e\bmod n$. Then
 $\#e(L^\times/L^{\times n})=\#e(\mu_n(L))\cdot\#e(\Z/n)\cdot\#e((\OO_K/n)[G])$, with $G$ acting
@@ -4554,7 +4558,8 @@ $(\Z/n)[G]$-modules, $[L^\times/L^{\times n}]-[\mu_n(L)]=[\Z/n]+[(\OO_K/n)[G]]$.
 \begin{proof}
 \leanok
 \uses{def:normalized-valuation, thm:addVal-surjective-ker, thm:valuation-ses,
-  def:units-filtration, thm:pow-subgroup-index, thm:ef-eq-n, thm:isUnramified-iff}
+  def:units-filtration, thm:pow-subgroup-index, thm:ef-eq-n, thm:isUnramified-iff,
+  thm:normal-basis}
 The valuation gives $L^\times/\OO_L^\times L^{\times n}\cong\Z/n$ with trivial action, and
 $\OO_L^\times\cap L^{\times n}=\OO_L^{\times n}$, so (Theorem~\ref{thm:idempotent-image-order})
 $\#e(L^\times/L^{\times n})=\#e(\OO_L^\times/\OO_L^{\times n})\cdot\#e(\Z/n)$, and the $n$-torsion
@@ -4581,7 +4586,8 @@ $\#e(\mm_L/n\mm_L)=\#e(M/nM)=\#e((\OO_K/n)[G])$.
   ContinuousCohomology.coindQuotTranslateAlg_single_one,
   ContinuousCohomology.coindQuotTranslateAlg_comp_self,
   ContinuousCohomology.coindQuotTranslateAlg_sum_single_apply,
-  ContinuousCohomology.coindQuotTranslateMapRep, ContinuousCohomology.map_coindQuotTranslateAlg,
+  ContinuousCohomology.coindQuotTranslateMapRep, ContinuousCohomology.coindQuotTranslateMapRep_apply,
+  ContinuousCohomology.map_coindQuotTranslateAlg,
   ContinuousCohomology.coindQuotTranslate_naturality, Rep.rangeSubrep, Rep.finite_rangeSubrep,
   Rep.rangeSubrep_coe_mem, ContinuousCohomology.rangeSubrepIsoOfInjective,
   ContinuousCohomology.natCard_obj_rangeSubrep, MonoidAlgebra.exists_average, Rep.toRangeSubrep,
@@ -4597,7 +4603,7 @@ $\#e(\mm_L/n\mm_L)=\#e(M/nM)=\#e((\OO_K/n)[G])$.
   ContinuousCohomology.natCardRange_coindQuotTranslateRep,
   ContinuousCohomology.natCard_rangeSubrep_coindQuotTranslateAlg}
 \leanok
-\uses{thm:shapiro-open, thm:idempotent-image-order}
+\uses{thm:shapiro-open, thm:idempotent-image-order, thm:local-euler-poincare-tame}
 Let $H$ be a normal subgroup of a group $G$ and $A$ a $G$-module. The right translations
 $(T_\sigma f)(x)=f(x\sigma)$, $\sigma\in G/H$, of $\mathrm{Coind}_H^GA$ commute with the action, so
 $\mathrm{Coind}_H^GA$ is a module over $k[G/H]$ by endomorphisms of representations, which every
@@ -4622,9 +4628,11 @@ with the left regular representation.
 \begin{theorem}[Euler--Poincar\'e characteristic, coprime case]
 \label{thm:local-euler-poincare-wild-coprime}
 \lean{LocalField.localEulerPoincare_of_coprime, LocalField.unitsRepResHom,
-  LocalField.unitsRepResHom_bijective,
+  LocalField.unitsRepResHom_hom_apply, LocalField.unitsRepResHom_bijective,
   LocalField.isZero_forgottenContCohomology_one_coindQuot_unitsRep, LocalField.coindKummerSequence,
   LocalField.coindKummerSequence_shortExact, LocalField.coindKummerTranslate,
+  LocalField.coindKummerTranslate_τ₁, LocalField.coindKummerTranslate_τ₂,
+  LocalField.coindKummerTranslate_τ₃,
   LocalField.nsmul_coindQuot_rootsOfUnityRep_eq_zero,
   LocalField.natCard_forgottenContCohomology_range_coindQuotTranslateAlg,
   LocalField.natCard_forgottenContCohomology_two_coindQuot,

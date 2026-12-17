@@ -194,7 +194,9 @@ theorem localEulerPoincare_of_coprime (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.
     (hUp : U.index.Coprime (ringChar 𝓀[K])) : tateEulerChar K A = moduleNorm K A := by
   have : Fact (ringChar 𝓀[K]).Prime := ⟨CharP.prime_ringChar 𝓀[K]⟩
   by_cases hsub : Subsingleton A
-  · rw [tateEulerChar_of_subsingleton, moduleNorm_of_natCard_eq_one K Nat.card_unique]
+  · have : NeZero (Nat.card A : 𝓀[K]) :=
+      ⟨by rw [Nat.card_unique, Nat.cast_one]; exact one_ne_zero⟩
+    rw [tateEulerChar_of_subsingleton, moduleNorm_eq_one K A]
   have : Nontrivial A := not_subsingleton_iff_nontrivial.1 hsub
   -- `p ≠ 0` in `K`, as `p ∣ #A`
   obtain ⟨b, hb⟩ := exists_ne (0 : A)

@@ -115,7 +115,9 @@ noncomputable def coindQuotTranslateAlg (A : Rep.{u} k G) (e : MonoidAlgebra k (
   Rep.ofHom ⟨(coindQuotTranslateRep H A).asAlgebraHom e, fun g => LinearMap.ext fun f =>
     Representation.asAlgebraHom_apply_comm (ρ := coindQuotTranslateRep H A)
       (σ := coindQuotTranslateRep H A) ((coindQuot H A).ρ g)
-      (fun σ v => (Rep.hom_comm_apply (coindQuotTranslate H A σ) g v).symm) e f |>.symm⟩
+      (fun σ v => by
+        rw [coindQuotTranslateRep_apply, coindQuotTranslateRep_apply]
+        exact (Rep.hom_comm_apply (coindQuotTranslate H A σ) g v).symm) e f |>.symm⟩
 
 /-- `coindQuotTranslateAlg H A e` acts as `e` through `coindQuotTranslateRep`. -/
 -- blueprint: thm:coinduced-translations
@@ -136,9 +138,10 @@ theorem coindQuotTranslate_one (A : Rep.{u} k G) : coindQuotTranslate H A 1 = �
 theorem coindQuotTranslate_mul (A : Rep.{u} k G) (σ τ : G ⧸ H) :
     coindQuotTranslate H A (σ * τ) = coindQuotTranslate H A τ ≫ coindQuotTranslate H A σ :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => funext fun x => by
-    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply,
-      ← mul_assoc]
-    rfl))
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, coindQuotTranslate_hom_apply,
+      coindQuotTranslate_hom_apply, coindQuotTranslate_hom_apply, mul_assoc]))
 
 /-- `T_0 = 0`. -/
 -- blueprint: thm:coinduced-translations
@@ -153,18 +156,21 @@ theorem coindQuotTranslateAlg_zero (A : Rep.{u} k G) : coindQuotTranslateAlg H A
 theorem coindQuotTranslateAlg_add (A : Rep.{u} k G) (a b : MonoidAlgebra k (G ⧸ H)) :
     coindQuotTranslateAlg H A (a + b) = coindQuotTranslateAlg H A a + coindQuotTranslateAlg H A b :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
-    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
-      map_add]
-    rfl))
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, Rep.add_hom,
+      Representation.IntertwiningMap.coe_add, Pi.add_apply, coindQuotTranslateAlg_hom_apply,
+      coindQuotTranslateAlg_hom_apply, coindQuotTranslateAlg_hom_apply, map_add,
+      LinearMap.add_apply]))
 
 /-- `T_{r σ} = r T_σ`. -/
 -- blueprint: thm:coinduced-translations
 theorem coindQuotTranslateAlg_single (A : Rep.{u} k G) (σ : G ⧸ H) (r : k) :
     coindQuotTranslateAlg H A (MonoidAlgebra.single σ r) = r • coindQuotTranslate H A σ :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
-    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
-      Representation.asAlgebraHom_single]
-    rfl))
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
+      Representation.asAlgebraHom_single, LinearMap.smul_apply, coindQuotTranslateRep_apply,
+      Rep.smul_hom, Representation.IntertwiningMap.smul_apply]))
 
 /-- `T_{1 σ} = T_σ`. -/
 -- blueprint: thm:coinduced-translations
@@ -179,7 +185,12 @@ theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (
       ((coindQuotTranslateRep H A).asAlgebraHom e f) =
         (coindQuotTranslateRep H A).asAlgebraHom e f) :
     coindQuotTranslateAlg H A e ≫ coindQuotTranslateAlg H A e = coindQuotTranslateAlg H A e :=
-  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => h f))
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, coindQuotTranslateAlg_hom_apply,
+      coindQuotTranslateAlg_hom_apply]
+    exact h f))
 
 /-- **The averaging element acts by summation**: `T_{∑ r σ} f` is the constant function
 `r ∑_y f(y)`. -/
@@ -190,8 +201,8 @@ theorem coindQuotTranslateAlg_sum_single_apply [Fintype (G ⧸ H)] (A : Rep.{u} 
   rw [coindQuotTranslateAlg_hom_apply, map_sum, LinearMap.sum_apply, Finset.sum_apply,
     Finset.smul_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft x) _ _ fun σ => ?_
-  rw [Representation.asAlgebraHom_single, LinearMap.smul_apply, coindQuotTranslateRep_apply]
-  rfl
+  rw [Representation.asAlgebraHom_single, LinearMap.smul_apply, coindQuotTranslateRep_apply,
+    Pi.smul_apply, coindQuotTranslate_hom_apply, Equiv.coe_mulLeft]
 
 /-- The translations of `coindQuot H A` induce a representation of `G ⧸ H` on `F(coindQuot H A)`
 for every functor `F`. -/
@@ -205,6 +216,12 @@ noncomputable def coindQuotTranslateMapRep (F : Rep.{u} k G ⥤ ModuleCat.{u} k)
   map_mul' σ τ := by
     rw [coindQuotTranslate_mul, F.map_comp]
     rfl
+
+/-- `T_σ` on `F(coindQuot H A)` in `ContinuousCohomology.coindQuotTranslateMapRep` is `F(T_σ)`. -/
+-- blueprint: thm:coinduced-translations
+theorem coindQuotTranslateMapRep_apply (F : Rep.{u} k G ⥤ ModuleCat.{u} k) (A : Rep.{u} k G)
+    (σ : G ⧸ H) : coindQuotTranslateMapRep H F A σ = (F.map (coindQuotTranslate H A σ)).hom :=
+  rfl
 
 end Translate
 
@@ -225,8 +242,7 @@ theorem map_coindQuotTranslateAlg {G : Type} [Group G] (H : Subgroup G) [H.Norma
     rw [coindQuotTranslateAlg_add, F.map_add, ModuleCat.hom_add]
   have hone (σ : G ⧸ H) : (F.map (coindQuotTranslateAlg H A (MonoidAlgebra.single σ 1))).hom =
       coindQuotTranslateMapRep H F A σ := by
-    rw [coindQuotTranslateAlg_single_one]
-    rfl
+    rw [coindQuotTranslateAlg_single_one, coindQuotTranslateMapRep_apply]
   induction e using MonoidAlgebra.induction_linear with
   | zero => rw [hzero, map_zero]
   | add a b ha hb => rw [hadd, map_add, ha, hb]
@@ -258,7 +274,12 @@ variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
 theorem coindQuotTranslate_naturality {A B : Rep.{u} k G} (f : A ⟶ B) (σ : G ⧸ H) :
     (coindQuotFunctor H).map f ≫ coindQuotTranslate H B σ =
       coindQuotTranslate H A σ ≫ (coindQuotFunctor H).map f :=
-  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun _ => funext fun _ => rfl))
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun g => funext fun x => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, Rep.hom_comp, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.comp_apply,
+      coindQuotTranslate_hom_apply, coindQuotFunctor_map_hom_apply,
+      coindQuotFunctor_map_hom_apply, coindQuotTranslate_hom_apply]))
 
 /-- The image of a morphism of representations, as a representation. -/
 -- blueprint: thm:coinduced-translations
@@ -331,24 +352,22 @@ theorem natCard_obj_rangeSubrep {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
   rw [hrange]
   exact Nat.card_congr (LinearEquiv.ofInjective _ hinj).toEquiv
 
-/-- **The averaging element of `ℤ[Q]`**: for a finite group `Q` of order prime to `p`, there is
-`m` with `m #Q ≡ 1 mod p`; `e₀ = ∑_σ m σ` satisfies `σ e₀ = e₀` and `e₀² ≡ e₀ mod p`. -/
+/-- **The averaging element of `ℤ[Q]`**: for a finite group `Q` of order prime to `p > 1`, there
+is `m` with `m #Q ≡ 1 mod p` (`Nat.exists_mul_mod_eq_one_of_coprime`); `e₀ = ∑_σ m σ` satisfies
+`σ e₀ = e₀` and `e₀² ≡ e₀ mod p`. -/
 -- blueprint: thm:coinduced-translations
-theorem _root_.MonoidAlgebra.exists_average {Q : Type*} [Group Q] [Fintype Q] {p : ℕ} [NeZero p]
-    (hQp : (Nat.card Q).Coprime p) :
-    ∃ m : ℕ, ((m * Nat.card Q : ℕ) : ZMod p) = 1 ∧
+theorem _root_.MonoidAlgebra.exists_average {Q : Type*} [Group Q] [Fintype Q] {p : ℕ}
+    (hp : 1 < p) (hQp : (Nat.card Q).Coprime p) :
+    ∃ m : ℕ, m * Nat.card Q % p = 1 ∧
       (∀ σ : Q, MonoidAlgebra.single σ (1 : ℤ) * ∑ τ, MonoidAlgebra.single τ (m : ℤ) =
         ∑ τ, MonoidAlgebra.single τ (m : ℤ)) ∧
       ∃ c, (∑ τ, MonoidAlgebra.single τ (m : ℤ)) * (∑ τ, MonoidAlgebra.single τ (m : ℤ)) -
         ∑ τ, MonoidAlgebra.single τ (m : ℤ) = (p : MonoidAlgebra ℤ Q) * c := by
   set N := Nat.card Q
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, ((m * N : ℕ) : ZMod p) = 1 := by
-    refine ⟨((ZMod.unitOfCoprime N hQp)⁻¹ : (ZMod p)ˣ).val.val, ?_⟩
-    rw [Nat.cast_mul, ZMod.natCast_zmod_val, mul_comm]
-    exact (ZMod.unitOfCoprime N hQp).mul_inv
-  obtain ⟨t, ht⟩ : (p : ℤ) ∣ (m * N : ℕ) - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_natCast, hm, Int.cast_one,
-      sub_self]
+  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hQp hp
+  rw [mul_comm] at hm
+  obtain ⟨t, ht⟩ := Nat.modEq_iff_dvd.1 ((Nat.mod_eq_of_lt hp).trans hm.symm : 1 ≡ m * N [MOD p])
+  rw [Nat.cast_one] at ht
   set e₀ : MonoidAlgebra ℤ Q := ∑ σ, MonoidAlgebra.single σ (m : ℤ)
   have hσe₀ (σ : Q) : MonoidAlgebra.single σ (1 : ℤ) * e₀ = e₀ := by
     rw [Finset.mul_sum]
@@ -396,8 +415,9 @@ theorem _root_.Rep.coe_toRangeSubrep_hom_apply {G' : Type u} [Monoid G'] {A B : 
 /-- `Rep.toRangeSubrep f` is onto. -/
 -- blueprint: thm:coinduced-translations
 theorem _root_.Rep.toRangeSubrep_surjective {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
-    (f : A ⟶ B) : Function.Surjective (Rep.toRangeSubrep f).hom :=
-  fun ⟨_, x, hx⟩ => ⟨x, Subtype.ext hx⟩
+    (f : A ⟶ B) : Function.Surjective (Rep.toRangeSubrep f).hom := by
+  rintro ⟨_, x, rfl⟩
+  exact ⟨x, Subtype.ext (Rep.coe_toRangeSubrep_hom_apply f x)⟩
 
 /-- Subrepresentations with equal carriers are equal. -/
 -- blueprint: thm:coinduced-translations
@@ -433,8 +453,8 @@ theorem coindQuotLiftFun_mk (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h
   rfl
 
 /-- **The coinduction map** `A → Coind_H^G B`, `a ↦ (gH ↦ g l(g⁻¹ a))`, attached to a linear
-map `l : A → B`, for `H` fixing `A` and `B` (the counit of the coinduction adjunction applied to
-`l`). -/
+map `l : A → B`, for `H` fixing `A` and `B`: the adjoint transpose of `l` under restriction ⊣
+coinduction, i.e. the unit `A → Coind_H^G (Res_H A)` followed by `Coind_H^G (l)`. -/
 -- blueprint: thm:coinduced-translations
 noncomputable def coindQuotLift (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.ρ h a = a)
     (hB : ∀ h ∈ H, ∀ b : B, B.ρ h b = b) (l : A →ₗ[k] B) : A ⟶ coindQuot H B :=
@@ -445,8 +465,8 @@ noncomputable def coindQuotLift (A B : Rep k G) (hA : ∀ h ∈ H, ∀ a : A, A.
                    map_add, map_add, map_add]
                map_smul' := fun r a => funext fun x => by
                  induction x using QuotientGroup.induction_on with | H g => ?_
-                 rw [coindQuotLiftFun_mk, map_smul, map_smul, map_smul]
-                 rfl },
+                 rw [coindQuotLiftFun_mk, map_smul, map_smul, map_smul, RingHom.id_apply,
+                   Pi.smul_apply, coindQuotLiftFun_mk] },
     fun g => LinearMap.ext fun a => funext fun x => by
       induction x using QuotientGroup.induction_on with | H s => ?_
       rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk,
@@ -602,7 +622,8 @@ theorem exists_coindQuotTranslateAlg_eq_of_comp_self [Finite (G ⧸ H)] (A : Rep
     have hmul : coindQuotTranslateAlg H A (e * e) =
         coindQuotTranslateAlg H A e ≫ coindQuotTranslateAlg H A e :=
       Rep.hom_ext (DFunLike.ext _ _ fun f => by
-        rw [coindQuotTranslateAlg_hom_apply, map_mul]
+        rw [coindQuotTranslateAlg_hom_apply, map_mul, Rep.comp_apply,
+          coindQuotTranslateAlg_hom_apply, coindQuotTranslateAlg_hom_apply]
         rfl)
     have hsub : coindQuotTranslateAlg H A (e * e - e) =
         coindQuotTranslateAlg H A (e * e) - coindQuotTranslateAlg H A e := by
@@ -633,14 +654,21 @@ theorem natCardRange_coindQuotTranslateRep (A : Rep ℤ G) (e : MonoidAlgebra �
       left_inv := fun f => funext fun x => by simp
       right_inv := fun f => funext fun x => by simp
       map_add' := fun _ _ => rfl } (fun σ f => funext fun x => ?_) e
-  simp only [AddEquiv.coe_mk, Equiv.coe_fn_mk, Representation.funLeft_apply, mul_inv_rev, inv_inv]
-  rfl
+  rw [Representation.funLeft_apply]
+  have h : coindQuotTranslateRep H A σ f x⁻¹ = f (σ⁻¹ * x)⁻¹ := by
+    rw [coindQuotTranslateRep_apply, coindQuotTranslate_hom_apply, mul_inv_rev, inv_inv]
+  exact h
 
 /-- The order of the image of `coindQuotTranslateAlg H A e` is `#e(Coind_H^G A)`. -/
 -- blueprint: thm:coinduced-translations
-theorem natCard_rangeSubrep_coindQuotTranslateAlg (A : Rep ℤ G) (e : MonoidAlgebra ℤ (G ⧸ H)) :
+theorem natCard_rangeSubrep_coindQuotTranslateAlg {k : Type} [CommRing k] (A : Rep k G)
+    (e : MonoidAlgebra k (G ⧸ H)) :
     Nat.card (Rep.rangeSubrep (coindQuotTranslateAlg H A e)) =
-      Representation.natCardRange (coindQuotTranslateRep H A) e :=
-  rfl
+      Representation.natCardRange (coindQuotTranslateRep H A) e := by
+  rw [Representation.natCardRange]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun f => ?_)
+  rw [LinearMap.mem_range, LinearMap.mem_range]
+  refine exists_congr fun g => ?_
+  rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply]
 
 end ContinuousCohomology
