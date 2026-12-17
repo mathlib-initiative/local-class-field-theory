@@ -260,6 +260,18 @@ noncomputable abbrev _root_.Rep.rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep
     (f : A ⟶ B) : Rep.{u} k G' :=
   Rep.subrepresentation B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f)
 
+/-- The image of a morphism into a finite representation is finite. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem _root_.Rep.finite_rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'} [Finite B]
+    (f : A ⟶ B) : Finite (Rep.rangeSubrep f) :=
+  Subtype.finite
+
+/-- An element of the image of a morphism, as an element of the target. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem _root_.Rep.rangeSubrep_coe_mem {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
+    (f : A ⟶ B) (x : Rep.rangeSubrep f) : ∃ a, f.hom a = (x : B) :=
+  x.property
+
 /-- **An image as a representation, through an injective model**: if `ι : A ⟶ X` is injective
 with the image of `f : B ⟶ X`, then `A ≅ Rep.rangeSubrep f`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -928,6 +940,57 @@ theorem natCardRange_coindQuotUnits_quotient [hp : Fact p.Prime] [U.Normal]
         (MonoidAlgebra.mapDomain α e) := h3
   rw [h1, h2, h4, h3', h1'', h2'']
   exact hB
+
+/-- **The Euler–Poincaré characteristic of an idempotent image in `Coind_U μ_p`**: for `U` open
+normal, fixing `μ_p`, of index prime to `p`, and `e ∈ ℤ[G_K ⧸ U]` with `e² ≡ e mod p`, the image
+`S` of `e` on `Coind_U μ_p` has `χ(G_K, S) = 1 / #e((𝒪_K / p)[G_K ⧸ U])`. Its cohomology is the
+`e`-part of that of `Coind_U μ_p` (`LocalField.natCard_forgottenContCohomology_range_coindQuotTranslateAlg`),
+computed by the coinduced Kummer sequence: `H⁰ = Lˣ[p]`, `H¹ = Lˣ / p`, `H² = ℤ / p`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem tateEulerChar_rangeSubrep_coindQuotTranslateAlg [hp : Fact p.Prime] [U.Normal]
+    (hU : IsOpen (U : Set G_K)) (hμ : ∀ σ ∈ U, ∀ ζ : SeparableClosure K, ζ ^ p = 1 → σ ζ = ζ)
+    (hUp : (Nat.card (G_K ⧸ U)).Coprime p) {e : MonoidAlgebra ℤ (G_K ⧸ U)}
+    (he : ∃ c, e * e - e = (p : MonoidAlgebra ℤ (G_K ⧸ U)) * c) :
+    tateEulerChar K (Rep.rangeSubrep (coindQuotTranslateAlg U (rootsOfUnityRep K p) e)) =
+      1 / natCardRange (funLeft ℤ (G_K ⧸ U) (𝒪[K] ⧸ Ideal.span ({(p : 𝒪[K])} : Set 𝒪[K]))) e := by
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  have : NeZero p := ⟨hp.out.ne_zero⟩
+  have : Finite (rootsOfUnityRep K p) := finite_rootsOfUnityRep K p
+  have : Finite (coindQuot U (rootsOfUnityRep K p)) :=
+    inferInstanceAs (Finite (G_K ⧸ U → rootsOfUnityRep K p))
+  set S := Rep.rangeSubrep (coindQuotTranslateAlg U (rootsOfUnityRep K p) e)
+  have : Finite S := Rep.finite_rangeSubrep _
+  have hdS : IsDiscrete S := isDiscrete_subrepresentation _ _
+    (isDiscrete_coindQuot U hU (isDiscrete_rootsOfUnityRep K p))
+  have : NeZero (Nat.card S : K) := ⟨natCast_natCard_ne_zero_of_nsmul_eq_zero (NeZero.ne (p : K))
+    fun x => Subtype.ext (nsmul_coindQuot_rootsOfUnityRep_eq_zero K p U x.val)⟩
+  have hc (i : ℕ) : Nat.card (tateProfinite S i) = natCardRange (coindQuotTranslateMapRep U
+      (forgottenContCohomologyFunctor i) (rootsOfUnityRep K p)) e := by
+    rw [natCard_tateProfinite_eq_natCard_forgottenContCohomology K S hdS i,
+      natCard_forgottenContCohomology_range_coindQuotTranslateAlg K p U he i]
+  have hpos (i : ℤ) : 0 < Nat.card (tateProfinite S i) := by
+    have := finite_tateProfinite_of_finite K S hdS i
+    exact Nat.card_pos
+  have h0 := hc 0
+  have h1 := hc 1
+  have h2 := hc 2
+  simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat] at h0 h1 h2
+  rw [natCardRange_zero_coindQuot_rootsOfUnityRep K p U hU] at h0
+  rw [natCardRange_one_coindQuot_rootsOfUnityRep K p U hU,
+    natCardRange_coindQuotUnits_quotient K p U hU he] at h1
+  rw [natCardRange_two_coindQuot_rootsOfUnityRep K p U hU hμ hUp] at h2
+  have hp0 := hpos 0
+  have hp2 := hpos 2
+  rw [tateEulerChar, h1, h0, h2]
+  rw [h0] at hp0
+  rw [h2] at hp2
+  have hp0' : (natCardRange (((⊥ : Subrepresentation (coindQuotTranslateMapRep U
+      (forgottenContCohomologyFunctor 0) (unitsRep K))).comapNsmul p).subquotient ⊥) e : ℚ) ≠ 0 :=
+    by exact_mod_cast hp0.ne'
+  have hp2' : (natCardRange (Representation.trivial ℤ (G_K ⧸ U) (ZMod p)) e : ℚ) ≠ 0 := by
+    exact_mod_cast hp2.ne'
+  push_cast
+  field_simp
 
 end KummerLocal
 
