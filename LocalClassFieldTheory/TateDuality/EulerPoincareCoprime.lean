@@ -729,5 +729,124 @@ theorem natCardRange_two_coindQuot_rootsOfUnityRep [hp : Fact p.Prime] [U.Normal
   exact natCardRange_congr_addEquiv φ (fun σ x => by
     rw [coindQuotTranslateMapRep_two_apply K p U hU hμ hUp σ x, Representation.trivial_apply]) e
 
+/-- The quotient `G_K ⧸ U ≅ Gal(L/K)`, `L` the fixed field of `U` closed normal
+(`InfiniteGalois.normalAutEquivQuotient`), as a homomorphism to the Galois group of
+`IntermediateType (fixedField U)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def quotientGalHom [U.Normal] (hU : IsClosed (U : Set G_K)) :
+    G_K ⧸ U →* Gal(IntermediateType (fixedField U)/K) :=
+  (MulEquiv.refl _ : Gal(fixedField U/K) ≃* Gal(IntermediateType (fixedField U)/K)).toMonoidHom.comp
+    (InfiniteGalois.normalAutEquivQuotient (⟨U, hU⟩ : ClosedSubgroup G_K)).toMonoidHom
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- `LocalField.quotientGalHom` is bijective. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem quotientGalHom_bijective [U.Normal] (hU : IsClosed (U : Set G_K)) :
+    Function.Bijective (quotientGalHom K U hU) :=
+  (InfiniteGalois.normalAutEquivQuotient (⟨U, hU⟩ : ClosedSubgroup G_K)).bijective
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- On the fixed field, `quotientGalHom` acts as any lift to `G_K`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem algebraMap_quotientGalHom_apply [U.Normal] (hU : IsClosed (U : Set G_K)) (s : G_K)
+    (v : IntermediateType (fixedField U)) :
+    algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
+      (quotientGalHom K U hU (QuotientGroup.mk s) v) =
+        s (algebraMap (IntermediateType (fixedField U)) (SeparableClosure K) v) := by
+  have h := InfiniteGalois.normalAutEquivQuotient_apply (⟨U, hU⟩ : ClosedSubgroup G_K) s
+  have h2 := AlgEquiv.restrictNormal_commutes s (fixedField U) v
+  have h3 : (quotientGalHom K U hU (QuotientGroup.mk s)) v =
+      (AlgEquiv.restrictNormalHom (fixedField U) s) v :=
+    congrArg (fun τ : Gal(fixedField U/K) => τ v) h
+  rw [h3]
+  exact h2
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- **`H⁰(G_K, Coind_U C_K) = Lˣ`**, `L` the fixed field of `U`: the invariants of the coinduced
+module are `C_K^U` (`ContinuousCohomology.coindQuotInvariantsEquiv`), which are the units of the
+fixed field (`SeparableClosure.unitsRepInvariantsEquivFixedField`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def coindQuotUnitsZeroEquiv :
+    (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K)) ≃+
+      Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U)) :=
+  ((forgottenContCohomologyZeroIso.app (coindQuot U (unitsRep K))).toLinearEquiv.toAddEquiv.trans
+    (coindQuotInvariantsEquiv U (unitsRep K)).toAddEquiv).trans
+    ((unitsRepInvariantsEquivFixedField K U).trans
+      (AddEquiv.refl (Additive (fixedField U)ˣ) :
+        Additive (fixedField U)ˣ ≃+ Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))))
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- The value of `LocalField.coindQuotUnitsZeroEquiv`: the value at the coset `U` of the invariant
+function. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem algebraMap_coindQuotUnitsZeroEquiv
+    (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
+    algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
+      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U x)) =
+      ((Additive.toMul ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x
+        |>.val (QuotientGroup.mk 1)) : (SeparableClosure K)ˣ) : SeparableClosure K) := by
+  have h1 := congrArg (fun z => ((Additive.toMul z.val : (SeparableClosure K)ˣ) :
+    SeparableClosure K)) ((unitsRepInvariantsEquivFixedField K U).symm_apply_apply
+      (coindQuotInvariantsEquiv U (unitsRep K)
+        ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x)))
+  exact h1
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- **`H⁰(G_K, Coind_U C_K) ≅ Lˣ` is equivariant**: the translation by `σ ∈ G_K ⧸ U`
+corresponds to the Galois action of `σ ∈ Gal(L/K)` (`LocalField.quotientGalHom`): for an
+invariant function `f`, `(T_σ f)(U) = f(σ) = s • f(U)` for any lift `s` of `σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotUnitsZeroEquiv_ρ_mk [U.Normal] (hU : IsClosed (U : Set G_K)) (s : G_K)
+    (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
+    coindQuotUnitsZeroEquiv K U (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0)
+        (unitsRep K) (QuotientGroup.mk s) x) =
+      (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ
+        (quotientGalHom K U hU (QuotientGroup.mk s)) (coindQuotUnitsZeroEquiv K U x) := by
+  set y := (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0) (unitsRep K)
+    (QuotientGroup.mk s)) x
+  set f := ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x).val
+  -- `(T_σ f)(U) = f(sU) = s • f(U)`
+  have hnat := congrArg (fun φ => (φ.hom x).val (QuotientGroup.mk 1))
+    (forgottenContCohomologyZeroIso.hom.naturality (coindQuotTranslate U (unitsRep K)
+      (QuotientGroup.mk s)))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
+  have hinv := congrFun (((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x).property s)
+    (QuotientGroup.mk s)
+  rw [coindQuot_ρ_apply, inv_smul_mk] at hinv
+  have h1 : (((Rep.invariantsFunctor ℤ G_K).map (coindQuotTranslate U (unitsRep K)
+      (QuotientGroup.mk s))).hom ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom x)).val
+        (QuotientGroup.mk 1) = f (QuotientGroup.mk s) := by
+    rw [Rep.invariantsFunctor_map_hom]
+    exact congrArg f (one_mul _)
+  have hy : ((forgottenContCohomologyZeroIso.hom.app (coindQuot U (unitsRep K))).hom y).val (QuotientGroup.mk 1) =
+      (unitsRep K).ρ s (f (QuotientGroup.mk 1)) := hnat.trans (h1.trans hinv.symm)
+  -- the values in `Kˢᵉᵖ`
+  have hval : algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)
+      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U y)) =
+      algebraMap (IntermediateType (fixedField U)) (SeparableClosure K) ((@Additive.toMul (IntermediateType (fixedField U))ˣ)
+        ((Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ (quotientGalHom K U hU (QuotientGroup.mk s))
+          (coindQuotUnitsZeroEquiv K U x))) := by
+    refine (algebraMap_coindQuotUnitsZeroEquiv K U y).trans ?_
+    refine Eq.trans ?_ (algebraMap_quotientGalHom_apply K U hU s
+      ((@Additive.toMul (IntermediateType (fixedField U))ˣ) (coindQuotUnitsZeroEquiv K U x))).symm
+    rw [algebraMap_coindQuotUnitsZeroEquiv, hy]
+    rfl
+  exact (@Additive.toMul (IntermediateType (fixedField U))ˣ).injective (Units.ext
+    ((algebraMap (IntermediateType (fixedField U)) (SeparableClosure K)).injective hval))
+
+omit [NeZero (p : K)] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
+/-- **`H⁰(G_K, Coind_U C_K) ≅ Lˣ` is equivariant** for `G_K ⧸ U ≅ Gal(L/K)`
+(`LocalField.coindQuotUnitsZeroEquiv_ρ_mk`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotUnitsZeroEquiv_ρ [U.Normal] (hU : IsClosed (U : Set G_K)) (σ : G_K ⧸ U)
+    (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
+    coindQuotUnitsZeroEquiv K U
+        (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0) (unitsRep K) σ x) =
+      (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ (quotientGalHom K U hU σ)
+        (coindQuotUnitsZeroEquiv K U x) := by
+  induction σ using QuotientGroup.induction_on with
+  | H s => exact coindQuotUnitsZeroEquiv_ρ_mk K U hU s _
+
 end KummerLocal
+
 end LocalField

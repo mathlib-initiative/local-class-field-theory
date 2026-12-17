@@ -350,6 +350,21 @@ theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k
   rw [hY]
   exact (Nat.eq_of_mul_eq_mul_left hpos h).symm
 
+/-- **Change of group**: `#e(V)` for `ρ ∘ α` is `#(α e)(V)` for `ρ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_comp {H : Type*} [Group H] (ρ' : Representation k H V) (α : G →* H)
+    (e : MonoidAlgebra k G) :
+    natCardRange (ρ'.comp α) e = natCardRange ρ' (MonoidAlgebra.mapDomain α e) := by
+  have h : Representation.asAlgebraHom (ρ'.comp α) e =
+      ρ'.asAlgebraHom (MonoidAlgebra.mapDomain α e) := by
+    induction e using MonoidAlgebra.induction_linear with
+    | zero => simp
+    | add a b ha hb => rw [map_add, ha, hb, MonoidAlgebra.mapDomain_add, map_add]
+    | single g r =>
+      rw [asAlgebraHom_single, MonoidAlgebra.mapDomain_single, asAlgebraHom_single]
+      rfl
+  rw [natCardRange, natCardRange, h]
+
 end
 
 end Representation
@@ -572,5 +587,110 @@ theorem natCardRange_subquotient_eq_of_finite {A C : Subrepresentation ρ}
           exact A.toSubmodule.sub_mem h1 h2
       · intro hc
         exact ⟨Submodule.Quotient.mk ⟨c, c.property, mem_comapNsmul.2 hc⟩, rfl⟩
+
+/-- A subrepresentation of `σ`, as a subrepresentation of `σ ∘ α`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+def comp {H : Type*} [Group H] {σ : Representation k H X} (B : Subrepresentation σ)
+    (α : G →* H) : Subrepresentation (σ.comp α) where
+  toSubmodule := B.toSubmodule
+  apply_mem_toSubmodule g _ hv := B.apply_mem_toSubmodule (α g) hv
+
+/-- **Change of group for subquotients**: `#e((B / A)|_α) = #(α e)(B / A)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_subquotient_comp {H : Type*} [Group H] {σ : Representation k H X}
+    (B A : Subrepresentation σ) (α : G →* H) (e : MonoidAlgebra k G) :
+    natCardRange ((B.comp α).subquotient (A.comp α)) e =
+      natCardRange (B.subquotient A) (MonoidAlgebra.mapDomain α e) :=
+  natCardRange_comp (B.subquotient A) α e
+
+omit [Group G] in
+/-- `⊤` as a subrepresentation of `σ ∘ α`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem top_comp [Group G] {H : Type*} [Group H] {σ : Representation k H X} (α : G →* H) :
+    (⊤ : Subrepresentation σ).comp α = ⊤ :=
+  rfl
+
+/-- `n B` as a subrepresentation of `σ ∘ α`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem nsmul_comp {H : Type*} [Group H] {σ : Representation k H X} (B : Subrepresentation σ)
+    (n : ℕ) (α : G →* H) : (B.nsmul n).comp α = (B.comp α).nsmul n :=
+  rfl
+
+/-- `{x | n x ∈ B}` as a subrepresentation of `σ ∘ α`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem comapNsmul_comp {H : Type*} [Group H] {σ : Representation k H X}
+    (B : Subrepresentation σ) (n : ℕ) (α : G →* H) :
+    (B.comapNsmul n).comp α = (B.comp α).comapNsmul n :=
+  rfl
+
+/-- `⊥` as a subrepresentation of `σ ∘ α`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem bot_comp {H : Type*} [Group H] {σ : Representation k H X} (α : G →* H) :
+    (⊥ : Subrepresentation σ).comp α = ⊥ :=
+  rfl
+
+/-- **`#e(X / nX)` is invariant under equivariant additive equivalences** (over `ℤ`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_top_nsmul_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X']
+    [AddCommGroup Y'] {iX : Module ℤ X'} {iY : Module ℤ Y'} {ρ' : Representation ℤ G' X'}
+    {σ' : Representation ℤ G' Y'} (f : X' ≃+ Y') (hf : ∀ g x, f (ρ' g x) = σ' g (f x)) (n : ℕ)
+    (e : MonoidAlgebra ℤ G') :
+    natCardRange ((⊤ : Subrepresentation ρ').subquotient ((⊤ : Subrepresentation ρ').nsmul n)) e =
+      natCardRange ((⊤ : Subrepresentation σ').subquotient
+        ((⊤ : Subrepresentation σ').nsmul n)) e := by
+  obtain rfl : iX = AddCommGroup.toIntModule X' := Subsingleton.elim _ _
+  obtain rfl : iY = AddCommGroup.toIntModule Y' := Subsingleton.elim _ _
+  set T := (⊤ : Subrepresentation σ')
+  let q := (T.nsmul n).toSubmodule.comap T.toSubmodule.subtype
+  let g₀ : (⊤ : Subrepresentation ρ').toSubmodule →ₗ[ℤ] T.toSubmodule :=
+    f.toIntLinearEquiv.toLinearMap.restrict fun _ _ => Submodule.mem_top
+  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀)
+    (fun g x => congrArg q.mkQ (Subtype.ext (hf g x))) (fun z => ?_) (fun x => ?_) e
+  · induction z using Submodule.Quotient.induction_on with
+    | H y =>
+      exact ⟨⟨f.symm y, Submodule.mem_top⟩, congrArg q.mkQ (Subtype.ext (f.apply_symm_apply _))⟩
+  · rw [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
+      Submodule.mem_comap]
+    constructor
+    · intro h
+      obtain ⟨y, -, hy⟩ := mem_nsmul.1 h
+      refine mem_nsmul.2 ⟨f.symm y, Submodule.mem_top, f.injective ?_⟩
+      rw [map_nsmul, f.apply_symm_apply]
+      exact hy
+    · intro h
+      obtain ⟨y, -, hy⟩ := mem_nsmul.1 h
+      refine mem_nsmul.2 ⟨f y, Submodule.mem_top, ?_⟩
+      rw [← map_nsmul, hy]
+      rfl
+
+/-- **`#e(X[n])` is invariant under equivariant additive equivalences** (over `ℤ`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_torsion_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X']
+    [AddCommGroup Y'] {iX : Module ℤ X'} {iY : Module ℤ Y'} {ρ' : Representation ℤ G' X'}
+    {σ' : Representation ℤ G' Y'} (f : X' ≃+ Y') (hf : ∀ g x, f (ρ' g x) = σ' g (f x)) (n : ℕ)
+    (e : MonoidAlgebra ℤ G') :
+    natCardRange (((⊥ : Subrepresentation ρ').comapNsmul n).subquotient ⊥) e =
+      natCardRange (((⊥ : Subrepresentation σ').comapNsmul n).subquotient ⊥) e := by
+  obtain rfl : iX = AddCommGroup.toIntModule X' := Subsingleton.elim _ _
+  obtain rfl : iY = AddCommGroup.toIntModule Y' := Subsingleton.elim _ _
+  set B := (⊥ : Subrepresentation ρ').comapNsmul n
+  set B' := (⊥ : Subrepresentation σ').comapNsmul n
+  have hmem (x : X') (hx : x ∈ B.toSubmodule) : f x ∈ B'.toSubmodule := by
+    have hx' : n • x = 0 := (Submodule.mem_bot ℤ).1 (mem_comapNsmul.1 hx)
+    refine mem_comapNsmul.2 ((Submodule.mem_bot ℤ).2 ?_)
+    rw [← map_nsmul, hx', map_zero]
+  let q := (⊥ : Subrepresentation σ').toSubmodule.comap B'.toSubmodule.subtype
+  let g₀ : B.toSubmodule →ₗ[ℤ] B'.toSubmodule := f.toIntLinearEquiv.toLinearMap.restrict hmem
+  refine natCardRange_subquotient_eq_of_surjective _ _ (q.mkQ ∘ₗ g₀)
+    (fun g x => congrArg q.mkQ (Subtype.ext (hf g x))) (fun z => ?_) (fun x => ?_) e
+  · induction z using Submodule.Quotient.induction_on with
+    | H y =>
+      have hy : n • (f.symm y.val) = 0 := by
+        rw [← map_nsmul, (Submodule.mem_bot ℤ).1 (mem_comapNsmul.1 y.property), map_zero]
+      exact ⟨⟨f.symm y.val, mem_comapNsmul.2 ((Submodule.mem_bot ℤ).2 hy)⟩,
+        congrArg q.mkQ (Subtype.ext (f.apply_symm_apply _))⟩
+  · rw [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
+      Submodule.mem_comap]
+    exact ((Submodule.mem_bot ℤ).trans f.map_eq_zero_iff).trans (Submodule.mem_bot ℤ).symm
 
 end Subrepresentation
