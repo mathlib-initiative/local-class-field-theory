@@ -408,6 +408,30 @@ theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] [
       LinearMap.quotKerEquivOfSurjective_apply_mk]
     exact hf g y
 
+/-- **`#(e (B / 0))` through an injective model**: if `g : Z → X` is an equivariant injection
+with image `B`, then `#(e (B / 0)) = #(e Z)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z] [Module k Z]
+    {σ : Representation k G Z} (B : Subrepresentation ρ) (g : Z →ₗ[k] X)
+    (hg : ∀ h z, g (σ h z) = ρ h (g z)) (hgi : Function.Injective g)
+    (hgr : ∀ x, x ∈ B ↔ ∃ z, g z = x) (e : MonoidAlgebra k G) :
+    natCardRange (B.subquotient ⊥) e = natCardRange σ e := by
+  have hz (z : Z) : g z ∈ B.toSubmodule := (hgr _).2 ⟨z, rfl⟩
+  let g' : Z →ₗ[k] B.toSubmodule := g.codRestrict B.toSubmodule hz
+  let f := ((⊥ : Subrepresentation ρ).toSubmodule.comap B.toSubmodule.subtype).mkQ ∘ₗ g'
+  symm
+  refine natCardRange_congr (LinearEquiv.ofBijective f ⟨fun z z' h => hgi ?_, fun y => ?_⟩)
+    (fun h z => congrArg Submodule.Quotient.mk (Subtype.ext (hg h z))) e
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+      Submodule.Quotient.eq, Submodule.mem_comap] at h
+    have h' : (↑(g' z - g' z') : X) = 0 := (Submodule.mem_bot k).1 h
+    rw [Submodule.coe_sub, sub_eq_zero] at h'
+    exact h'
+  · induction y using Submodule.Quotient.induction_on with
+    | H y =>
+      obtain ⟨z, hz⟩ := (hgr y).1 y.property
+      exact ⟨z, congrArg _ (Subtype.ext hz)⟩
+
 /-- **`#(e ·)` is multiplicative along `A ≤ B ≤ C`** when `C / A` is killed by `p`:
 `#(e (C / A)) = #(e (C / B)) · #(e (B / A))`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime

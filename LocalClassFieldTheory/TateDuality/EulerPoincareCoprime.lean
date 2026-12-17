@@ -59,6 +59,23 @@ universe u
 
 namespace ContinuousCohomology
 
+/-- The forgetful functor from topological `ℤ`-modules is additive. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+instance forgetTopModuleCat_additive : (forgetTopModuleCat ℤ).Additive :=
+  ⟨rfl⟩
+
+/-- Continuous cohomology `Hⁱ(G, -)` (with the topology forgotten) is an additive functor. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+instance forgottenContCohomologyFunctor_additive {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] (i : ℕ) :
+    (forgottenContCohomologyFunctor (k := ℤ) (H := G) i).Additive := by
+  unfold forgottenContCohomologyFunctor forgottenContCochainComplex
+  infer_instance
+
+end ContinuousCohomology
+
+namespace ContinuousCohomology
+
 section Translate
 
 variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
