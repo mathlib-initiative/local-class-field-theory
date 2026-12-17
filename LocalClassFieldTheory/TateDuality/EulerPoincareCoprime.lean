@@ -344,10 +344,10 @@ theorem natCard_forgottenContCohomology_two_coindQuot (p : ℕ) [hp : Fact p.Pri
   rw [natCard_tateProfinite_coindQuot K U hU _ hdμ 2]
   -- over the fixed field `L`, the module is `μ_p` with trivial action
   have : FiniteDimensional K (fixedField U) := finiteDimensional_fixedField K ⟨U, hU⟩
-  let := valuativeRelOfFinite K (IntermediateType (fixedField U))
-  let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
-  have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
   set L := IntermediateType (fixedField U)
+  let := valuativeRelOfFinite K L
+  let := ValuativeRel.topologicalSpace L
+  have := isNonarchimedeanLocalField_of_finite K L
   set φ := absGalContinuousMulEquiv U hUc
   have : NeZero (p : L) := ⟨by
     rw [← map_natCast (algebraMap K L)]
@@ -382,7 +382,8 @@ theorem natCard_forgottenContCohomology_two_coindQuot (p : ℕ) [hp : Fact p.Pri
       inv_hom_id := Rep.hom_ext (Representation.IntertwiningMap.ext
         (LinearMap.ext fun z => e.apply_symm_apply z)) }
   rw [Nat.cast_ofNat, Nat.card_congr (tateProfiniteMapIso iso 2).toLinearEquiv.toEquiv,
-    Nat.card_congr (h2CohMuIso L p).toEquiv, ClassFieldTheory.cyclicTarget, Nat.card_zmultiples,
+    Nat.card_congr (h2CohMuIso L p).toEquiv, ClassFieldTheory.cyclicTarget,
+    Nat.card_zmultiples,
     ClassFieldTheory.addOrderOf_cyclicGen hp.out.ne_zero]
 
 end LocalField
