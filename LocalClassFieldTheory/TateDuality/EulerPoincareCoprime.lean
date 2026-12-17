@@ -247,6 +247,22 @@ noncomputable abbrev _root_.Rep.rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep
     (f : A ⟶ B) : Rep.{u} k G' :=
   Rep.subrepresentation B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f)
 
+/-- **An image as a representation, through an injective model**: if `ι : A ⟶ X` is injective
+with the image of `f : B ⟶ X`, then `A ≅ Rep.rangeSubrep f`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def rangeSubrepIsoOfInjective {G' : Type u} [Monoid G'] {A B X : Rep.{u} k G'}
+    (f : B ⟶ X) (ι : A ⟶ X) (hι : Function.Injective ι.hom)
+    (h : ∀ x, (∃ y, f.hom y = x) ↔ ∃ a, ι.hom a = x) : A ≅ Rep.rangeSubrep f :=
+  have hmem (a : A) : ι.hom a ∈ LinearMap.range f.hom.toLinearMap := (h _).2 ⟨a, rfl⟩
+  have hbij : Function.Bijective (ι.hom.toLinearMap.codRestrict _ hmem) :=
+    ⟨fun a b hab => hι (congrArg Subtype.val hab), fun ⟨x, hx⟩ => by
+      obtain ⟨a, rfl⟩ := (h x).1 hx
+      exact ⟨a, rfl⟩⟩
+  let φ : A ⟶ Rep.rangeSubrep f := Rep.ofHom ⟨ι.hom.toLinearMap.codRestrict _ hmem,
+    fun g => LinearMap.ext fun a => Subtype.ext (Rep.hom_comm_apply ι g a)⟩
+  have : IsIso φ := (ConcreteCategory.isIso_iff_bijective _).2 hbij
+  asIso φ
+
 /-- **The image of an idempotent endomorphism through a functor**: for `P : X ⟶ X` with
 `P ≫ P = P` and any functor `F`, `F(P X)` has the order of the image of `F(P)`: `P X` is a
 retract of `X`, through which `P` factors. -/
@@ -516,6 +532,62 @@ theorem natCardRange_zero_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U :
     have key : p • x = 0 ↔ ∃ z, (F.map S.f).hom z = x := by
       rw [← hg, ← LinearMap.mem_ker, ← hex', LinearMap.mem_range]
     exact (mem_comapNsmul.trans (Submodule.mem_bot ℤ)).trans key
+
+/-- `H⁰(Coind_U C_K) → H⁰(Coind_U C_K)` in the coinduced Kummer sequence is multiplication by `p`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem forgottenContCohomology_map_coindKummerSequence_g (i : ℕ)
+    (x : (forgottenContCohomologyFunctor i).obj (coindKummerSequence K p U).X₂) :
+    ((forgottenContCohomologyFunctor i).map (coindKummerSequence K p U).g).hom x = p • x := by
+  have h1 : (coindKummerSequence K p U).g = p • 𝟙 _ := by
+    rw [show (coindKummerSequence K p U).g = (coindQuotFunctor U).map (p • 𝟙 (unitsRep K))
+      from rfl, Functor.map_nsmul, CategoryTheory.Functor.map_id]
+    rfl
+  rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
+    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+
+/-- **`H¹(G_K, Coind_U μ_p)` is `H⁰(G_K, Coind_U C_K) / p`**, compatibly with the translations:
+the connecting map of the coinduced Kummer sequence is onto (`H¹(G_K, Coind_U C_K) = 0`,
+`LocalField.isZero_forgottenContCohomology_one_coindQuot_unitsRep`) with kernel the multiples of
+`p`; so `#e(H¹(V)) = #e(H⁰(W) / p)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_one_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U : Set G_K))
+    (e : MonoidAlgebra ℤ (G_K ⧸ U)) :
+    natCardRange (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 1)
+        (rootsOfUnityRep K p)) e =
+      natCardRange ((⊤ : Subrepresentation (coindQuotTranslateMapRep U
+        (forgottenContCohomologyFunctor 0) (unitsRep K))).subquotient
+          ((⊤ : Subrepresentation (coindQuotTranslateMapRep U
+            (forgottenContCohomologyFunctor 0) (unitsRep K))).nsmul p)) e := by
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  set S := coindKummerSequence K p U
+  have hS := coindKummerSequence_shortExact K p U
+  have hd : IsDiscrete S.X₂ := isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
+  set δ₀ := δ hS hd 0 1 rfl
+  have hepi : Function.Surjective δ₀.hom := (ModuleCat.epi_iff_surjective _).1
+    (epi_δ_of_isZero hS hd 0 (isZero_forgottenContCohomology_one_coindQuot_unitsRep K U hU))
+  have hex : LinearMap.range ((forgottenContCohomologyFunctor 0).map S.g).hom =
+      LinearMap.ker δ₀.hom :=
+    (mapShortComplex₃_exact hS hd (i := 0) (j := 1) rfl).moduleCat_range_eq_ker
+  symm
+  refine natCardRange_subquotient_eq_of_surjective _ _
+    (δ₀.hom ∘ₗ (⊤ : Subrepresentation (coindQuotTranslateMapRep U
+      (forgottenContCohomologyFunctor 0) (unitsRep K))).toSubmodule.subtype)
+    (fun σ x => ?_) (fun y => ?_) (fun x => ?_) e
+  · have h := congrArg (fun φ => φ.hom x.val)
+      (δ_naturality hS hS hd hd (coindKummerTranslate K p U σ) 0 1 rfl)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
+    exact h.symm
+  · obtain ⟨x, hx⟩ := hepi y
+    exact ⟨⟨x, Submodule.mem_top⟩, hx⟩
+  · have key : δ₀.hom x.val = 0 ↔
+        ∃ y : (forgottenContCohomologyFunctor 0).obj S.X₂, p • y = x.val := by
+      rw [← LinearMap.mem_ker, ← hex, LinearMap.mem_range]
+      exact exists_congr fun y => by
+        rw [show ((forgottenContCohomologyFunctor 0).map S.g).hom y = p • y from
+          forgottenContCohomology_map_coindKummerSequence_g K p U 0 y]
+    exact key.trans (by
+      simp only [mem_nsmul]
+      exact ⟨fun ⟨y, hy⟩ => ⟨y, Submodule.mem_top, hy⟩, fun ⟨y, _, hy⟩ => ⟨y, hy⟩⟩)
 
 end KummerLocal
 end LocalField
