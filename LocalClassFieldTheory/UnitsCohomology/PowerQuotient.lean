@@ -654,4 +654,265 @@ theorem natCardRange_units_torsion {n : ℕ} (hn : n ≠ 0) (e : MonoidAlgebra �
         fun h => by rw [h, map_zero]⟩
     exact key
 
+/-! ### The normal basis lattice -/
+
+/-- **Clearing denominators into the maximal ideal**: every `y ∈ L` has a multiple `t y`,
+`0 ≠ t ∈ 𝒪[K]`, in `𝓂[L]`. Writing `y = a / s` with `a, s ∈ 𝒪[L]`, take `t = ϖ_K^(v_L(s) + 1)`:
+the image of `ϖ_K` lies in `𝓂[L]`, so `s ∣ ϖ_K^(v_L(s))` in `𝒪[L]`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem exists_algebraMap_mul_mem_maximalIdeal (y : L) :
+    ∃ t : 𝒪[K], t ≠ 0 ∧ ∃ z ∈ 𝓂[L], (z : L) = algebraMap K L t * y := by
+  obtain ⟨a, s, hs, hy⟩ := IsFractionRing.div_surjective (A := 𝒪[L]) y
+  have hs0 : s ≠ 0 := nonZeroDivisors.ne_zero hs
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[K]
+  obtain ⟨ϖL, hϖL⟩ := IsDiscreteValuationRing.exists_irreducible 𝒪[L]
+  set π := algebraMap 𝒪[K] 𝒪[L] ϖ
+  have he : ramificationIdx K L ≠ 0 := by
+    intro h
+    have h' := ramificationIdx_mul_inertiaDeg K L
+    rw [h, zero_mul] at h'
+    exact Module.finrank_pos.ne' h'.symm
+  have hπ : π ∈ 𝓂[L] := by
+    have h1 : π ∈ (𝓂[K]).map (algebraMap 𝒪[K] 𝒪[L]) :=
+      Ideal.mem_map_of_mem _ ((IsLocalRing.mem_maximalIdeal ϖ).2 hϖ.not_isUnit)
+    rw [map_maximalIdeal_eq_pow] at h1
+    exact Ideal.pow_le_self he h1
+  set k := (IsDiscreteValuationRing.addVal 𝒪[L] s).toNat
+  have hk : IsDiscreteValuationRing.addVal 𝒪[L] s = k :=
+    (ENat.natCast_toNat (by rwa [Ne, IsDiscreteValuationRing.addVal_eq_top_iff])).symm
+  have hπ1 : 1 ≤ IsDiscreteValuationRing.addVal 𝒪[L] π := by
+    rw [← IsDiscreteValuationRing.addVal_uniformizer hϖL, IsDiscreteValuationRing.addVal_le_iff_dvd]
+    rwa [hϖL.maximalIdeal_eq, Ideal.mem_span_singleton] at hπ
+  have hdvd : s ∣ π ^ k := by
+    rw [← IsDiscreteValuationRing.addVal_le_iff_dvd, IsDiscreteValuationRing.addVal_pow, hk]
+    calc (k : ℕ∞) = k • (1 : ℕ∞) := by simp
+      _ ≤ k • IsDiscreteValuationRing.addVal 𝒪[L] π := nsmul_le_nsmul_right hπ1 k
+  obtain ⟨w, hw⟩ := hdvd
+  refine ⟨ϖ ^ (k + 1), pow_ne_zero _ hϖ.ne_zero, π * w * a,
+    Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _ hπ), ?_⟩
+  have h1 : algebraMap K L ((ϖ ^ (k + 1) : 𝒪[K]) : K) = ((π ^ (k + 1) : 𝒪[L]) : L) := by
+    simp [π]
+  have hsL : ((s : 𝒪[L]) : L) ≠ 0 := by simpa using hs0
+  have hal (x : 𝒪[L]) : algebraMap 𝒪[L] L x = (x : L) := rfl
+  rw [h1, pow_succ', hw, ← hy, hal, hal]
+  simp only [Subring.coe_mul]
+  field_simp
+
+/-- **The maximal ideal modulo `n`, up to an idempotent, is free**: for `L / K` Galois, `n ≠ 0`
+in `K` and `e ∈ ℤ[Gal(L/K)]` with `e² ≡ e mod n`, `#e(𝓂_L / n 𝓂_L) = #e((𝒪_K / n)[G])`. A
+normal basis element `θ ∈ 𝓂_L` (`IsGalois.normalBasis`, scaled by
+`LocalField.exists_algebraMap_mul_mem_maximalIdeal`) spans a lattice `M = 𝒪_K[G] θ ≅ 𝒪_K[G]` of
+finite index in `𝓂_L` (`LocalField.exists_mul_repr_mem_integer`), and in the finite module
+`F = 𝓂_L / nM`, `F / nF = 𝓂_L / n 𝓂_L` and `F[n] = M / nM`
+(`Subrepresentation.natCardRange_subquotient_eq_of_finite`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_maximalIdeal_quotient [IsGalois K L] {n : ℕ} (hn : (n : K) ≠ 0)
+    {e : MonoidAlgebra ℤ Gal(L/K)} (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
+    natCardRange ((maximalIdealSubrep K L).subquotient ((maximalIdealSubrep K L).nsmul n)) e =
+      natCardRange (funLeft ℤ Gal(L/K) (𝒪[K] ⧸ Ideal.span {(n : 𝒪[K])})) e := by
+  classical
+  set 𝔪 := maximalIdealSubrep K L
+  -- a normal basis element `θ ∈ 𝓂[L]`
+  set b := IsGalois.normalBasis K L
+  obtain ⟨t₀, ht₀, θ, hθ, hθt⟩ := exists_algebraMap_mul_mem_maximalIdeal K L (b 1)
+  have ht₀K : (t₀ : K) ≠ 0 := by simpa using ht₀
+  set bθ := b.unitsSMul (fun _ => Units.mk0 (t₀ : K) ht₀K)
+  have hbθ (σ : Gal(L/K)) : bθ σ = ((σ • θ : 𝒪[L]) : L) := by
+    rw [Module.Basis.unitsSMul_apply, Units.smul_def, Units.val_mk0, IsGalois.normalBasis_apply,
+      Algebra.smul_def]
+    exact (by rw [hθt, map_mul, AlgEquiv.commutes] :
+      algebraMap K L (t₀ : K) * σ (b 1) = σ (θ : L)).trans rfl
+  have hσθ (σ : Gal(L/K)) : σ • θ ∈ 𝓂[L] := 𝔪.apply_mem_toSubmodule σ hθ
+  have hcoe (τ : Gal(L/K)) (y : 𝒪[L]) : ((τ • y : 𝒪[L]) : L) = τ (y : L) := rfl
+  have hcomm (τ : Gal(L/K)) (c : 𝒪[K]) (y : 𝒪[L]) : τ • (c • y) = c • (τ • y) :=
+    Subtype.ext (by simp [hcoe, Algebra.smul_def])
+  -- `Φ : 𝒪_K[G] → 𝒪_L`, `a ↦ ∑ a_σ σ θ`
+  let Φ : (Gal(L/K) → 𝒪[K]) →+ 𝒪[L] :=
+    { toFun := fun a => ∑ σ, a σ • (σ • θ)
+      map_zero' := by simp
+      map_add' := fun a a' => by simp [add_smul, Finset.sum_add_distrib] }
+  have hΦ (a : Gal(L/K) → 𝒪[K]) : Φ a = ∑ σ, a σ • (σ • θ) := rfl
+  have hΦL (a : Gal(L/K) → 𝒪[K]) : ((Φ a : 𝒪[L]) : L) = ∑ σ, ((a σ : 𝒪[K]) : K) • bθ σ := by
+    rw [hΦ]
+    push_cast
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rw [hbθ, Algebra.smul_def]
+  have hΦinj : Function.Injective Φ := by
+    rw [injective_iff_map_eq_zero]
+    intro a ha
+    have h := Fintype.linearIndependent_iff.1 bθ.linearIndependent (fun σ => ((a σ : 𝒪[K]) : K))
+      (by rw [← hΦL, ha]; rfl)
+    funext σ
+    exact Subtype.ext (h σ)
+  have hΦeq (τ : Gal(L/K)) (a : Gal(L/K) → 𝒪[K]) :
+      Φ (funLeft ℤ Gal(L/K) 𝒪[K] τ a) = τ • Φ a := by
+    rw [hΦ, hΦ, Finset.smul_sum]
+    refine (Fintype.sum_equiv (Equiv.mulLeft τ) (fun ρ => a ρ • ((τ * ρ) • θ)) _
+      fun ρ => ?_).symm.trans (Finset.sum_congr rfl fun ρ _ => ?_)
+    · simp
+    · rw [hcomm, mul_smul]
+  -- the lattice `M = Φ(𝒪_K[G]) ⊆ 𝓂_L`
+  let M : Subrepresentation (Representation.ofDistribMulAction ℤ Gal(L/K) 𝒪[L]) :=
+    { toSubmodule := Φ.range.toIntSubmodule
+      apply_mem_toSubmodule := fun τ x hx => by
+        obtain ⟨a, rfl⟩ := hx
+        exact ⟨funLeft ℤ Gal(L/K) 𝒪[K] τ a, hΦeq τ a⟩ }
+  have hmemM {x : 𝒪[L]} : x ∈ M ↔ ∃ a, Φ a = x := Iff.rfl
+  have hM𝔪 : M ≤ 𝔪 := by
+    rintro _ ⟨a, rfl⟩
+    rw [hΦ]
+    exact Ideal.sum_mem _ fun σ _ => by
+      rw [Algebra.smul_def]
+      exact Ideal.mul_mem_left _ _ (hσθ σ)
+  -- `t₁ 𝒪_L ⊆ M` for some `t₁ ≠ 0` in `𝒪_K`
+  obtain ⟨t₁, ht₁, ht₁M⟩ : ∃ t₁ : 𝒪[K], t₁ ≠ 0 ∧ ∀ x : 𝒪[L], t₁ • x ∈ M := by
+    obtain ⟨c, hc0, hc⟩ := exists_mul_repr_mem_integer K L bθ
+    obtain ⟨a', s', hs', hcs⟩ := IsFractionRing.div_surjective (A := 𝒪[K]) c
+    have hs'0 : s' ≠ 0 := nonZeroDivisors.ne_zero hs'
+    have hal (x : 𝒪[K]) : algebraMap 𝒪[K] K x = (x : K) := rfl
+    rw [hal, hal] at hcs
+    have hs'K : (s' : K) ≠ 0 := by simpa using hs'0
+    have ha' : (a' : K) = (s' : K) * c := by
+      rw [← hcs]
+      field_simp
+    refine ⟨a', fun h => hc0 ?_, fun x => ⟨fun σ => ⟨(a' : K) * bθ.repr x σ, ?_⟩, ?_⟩⟩
+    · rw [← hcs, h]
+      simp
+    · rw [ha', mul_assoc]
+      exact Subring.mul_mem _ s'.property (hc x x.property σ)
+    · apply Subtype.ext
+      have hx : ((a' • x : 𝒪[L]) : L) = (a' : K) • (x : L) := by simp [Algebra.smul_def]
+      rw [hΦL, hx]
+      conv_rhs => rw [← bθ.sum_repr (x : L), Finset.smul_sum]
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [smul_smul]
+  have ht₁K : (t₁ : K) ≠ 0 := by simpa using ht₁
+  -- `𝓂_L / nM` is finite
+  set s₁ : 𝒪[L] := (n : 𝒪[L]) * algebraMap 𝒪[K] 𝒪[L] t₁
+  have hs₁ : s₁ ≠ 0 := by
+    refine mul_ne_zero (fun h => hn ?_) (fun h => ht₁K ?_)
+    · have h' := congrArg (fun z : 𝒪[L] => (z : L)) h
+      simp only [Subring.coe_natCast, ZeroMemClass.coe_zero] at h'
+      exact (map_eq_zero_iff (algebraMap K L) (algebraMap K L).injective).1
+        (by rw [map_natCast]; exact h')
+    · have h' := congrArg (fun z : 𝒪[L] => (z : L)) h
+      simp only [ZeroMemClass.coe_zero] at h'
+      have h'' : algebraMap K L (t₁ : K) = 0 := by simpa using h'
+      exact (map_eq_zero_iff (algebraMap K L) (algebraMap K L).injective).1 h''
+  have hs₁M (x : 𝒪[L]) : s₁ * x ∈ M.nsmul n := by
+    refine mem_nsmul.2 ⟨t₁ • x, ht₁M x, ?_⟩
+    rw [nsmul_eq_mul, Algebra.smul_def, ← mul_assoc]
+  have hnL : (n : 𝒪[L]) ≠ 0 := (mul_ne_zero_iff.1 hs₁).1
+  have hfin : Finite (𝔪.toSubmodule ⧸ (M.nsmul n).toSubmodule.comap 𝔪.toSubmodule.subtype) := by
+    set I := Ideal.span {s₁}
+    have : Finite (𝒪[L] ⧸ I) := Nat.finite_of_card_ne_zero (by
+      rw [IsDiscreteValuationRing.natCard_quotient_span_singleton hs₁]
+      exact pow_ne_zero _ Nat.card_pos.ne')
+    have : Finite (𝒪[L] ⧸ I.restrictScalars ℤ) :=
+      Finite.of_equiv _ (Submodule.Quotient.restrictScalarsEquiv ℤ I).symm.toEquiv
+    let φ := (I.restrictScalars ℤ).mkQ ∘ₗ 𝔪.toSubmodule.subtype
+    have : Finite (𝔪.toSubmodule ⧸ LinearMap.ker φ) :=
+      Finite.of_equiv _ φ.quotKerEquivRange.symm.toEquiv
+    have hker : LinearMap.ker φ ≤ (M.nsmul n).toSubmodule.comap 𝔪.toSubmodule.subtype := by
+      intro x hx
+      rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
+        Submodule.Quotient.mk_eq_zero, Submodule.coe_subtype] at hx
+      obtain ⟨y, hy⟩ := Ideal.mem_span_singleton'.1 hx
+      rw [Submodule.mem_comap, Submodule.coe_subtype, ← hy, mul_comm]
+      exact hs₁M y
+    exact Finite.of_surjective (Submodule.factor hker) fun z => by
+      induction z using Submodule.Quotient.induction_on with
+      | H y => exact ⟨Submodule.Quotient.mk y, rfl⟩
+  -- `#e(𝓂_L / n 𝓂_L) = #e(M / nM)`
+  have h1 := natCardRange_subquotient_eq_of_finite (A := M.nsmul n) (C := 𝔪) (p := n) he
+  have hsup : M.nsmul n ⊔ 𝔪.nsmul n = 𝔪.nsmul n := sup_eq_right.2 fun x hx => by
+    obtain ⟨y, hy, rfl⟩ := mem_nsmul.1 hx
+    exact mem_nsmul.2 ⟨y, hM𝔪 hy, rfl⟩
+  have hinf : 𝔪 ⊓ (M.nsmul n).comapNsmul n = M := by
+    apply le_antisymm
+    · rintro x ⟨-, hx⟩
+      obtain ⟨y, hy, hxy⟩ := mem_nsmul.1 (mem_comapNsmul.1 hx)
+      have hyx : y = x := by
+        rw [nsmul_eq_mul, nsmul_eq_mul] at hxy
+        exact mul_left_cancel₀ hnL hxy
+      rw [← hyx]
+      exact hy
+    · intro x hx
+      exact ⟨hM𝔪 hx, mem_comapNsmul.2 (mem_nsmul.2 ⟨x, hx, rfl⟩)⟩
+  rw [natCardRange_subquotient_congr rfl hsup, natCardRange_subquotient_congr hinf rfl] at h1
+  rw [h1]
+  -- `M / nM ≅ (𝒪_K / n)[G]` through the coordinates
+  have hgex (m : M.toSubmodule) : ∃ a, Φ a = m := m.property
+  choose g hg using hgex
+  have hgΦ (a : Gal(L/K) → 𝒪[K]) (m : M.toSubmodule) (h : Φ a = m) : g m = a :=
+    hΦinj ((hg m).trans h.symm)
+  let f : M.toSubmodule →+ (Gal(L/K) → 𝒪[K] ⧸ Ideal.span {(n : 𝒪[K])}) :=
+    { toFun := fun m σ => Ideal.Quotient.mk _ (g m σ)
+      map_zero' := by
+        funext σ
+        rw [hgΦ 0 0 (map_zero Φ)]
+        simp
+      map_add' := fun m m' => by
+        funext σ
+        rw [hgΦ (g m + g m') (m + m') (by rw [map_add, hg, hg]; rfl)]
+        simp }
+  refine natCardRange_subquotient_eq_of_surjective M (M.nsmul n)
+    ⟨⟨f, f.map_add⟩, fun r x => map_zsmul f r x⟩ (fun τ m => ?_) (fun h => ?_) (fun m => ?_) e
+  · have hτ : g (M.toRepresentation τ m) = funLeft ℤ Gal(L/K) 𝒪[K] τ (g m) :=
+      hgΦ _ _ (by rw [hΦeq, hg]; rfl)
+    funext σ
+    exact congrArg (Ideal.Quotient.mk _) (congrFun hτ σ)
+  · choose a ha using fun σ => Ideal.Quotient.mk_surjective (h σ)
+    refine ⟨⟨Φ a, a, rfl⟩, funext fun σ => ?_⟩
+    exact (congrArg (Ideal.Quotient.mk _) (congrFun (hgΦ a ⟨Φ a, a, rfl⟩ rfl) σ)).trans (ha σ)
+  · have key : f m = 0 ↔ (m : 𝒪[L]) ∈ M.nsmul n := by
+      constructor
+      · intro hm
+        have hdvd (σ : Gal(L/K)) : (n : 𝒪[K]) ∣ g m σ := by
+          have h' : Ideal.Quotient.mk (Ideal.span {(n : 𝒪[K])}) (g m σ) = 0 := congrFun hm σ
+          rwa [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at h'
+        choose a' ha' using hdvd
+        refine mem_nsmul.2 ⟨Φ a', ⟨a', rfl⟩, ?_⟩
+        rw [← map_nsmul, ← hg m]
+        congr 1
+        funext σ
+        rw [Pi.smul_apply, ha', nsmul_eq_mul]
+      · intro hm
+        obtain ⟨y, ⟨a', rfl⟩, hy⟩ := mem_nsmul.1 hm
+        have hgm : g m = n • a' := hgΦ _ _ (by rw [map_nsmul, hy])
+        funext σ
+        have h' : Ideal.Quotient.mk (Ideal.span {(n : 𝒪[K])}) (g m σ) = 0 := by
+          rw [hgm, Pi.smul_apply, nsmul_eq_mul, Ideal.Quotient.eq_zero_iff_mem,
+            Ideal.mem_span_singleton]
+          exact dvd_mul_right _ _
+        exact h'
+    exact key
+
+/-- **The Galois module `Lˣ / Lˣⁿ` up to an idempotent**: for `L / K` a finite Galois extension
+of nonarchimedean local fields, `n` nonzero in `K` and `e ∈ ℤ[Gal(L/K)]` with `e² ≡ e mod n`,
+`#e(Lˣ / Lˣⁿ) = #e(μ_n(L)) · #e(ℤ / n) · #e((𝒪_K / n)[G])`; in the Grothendieck group of
+`(ℤ / n)[G]`-modules, `[Lˣ / Lˣⁿ] - [μ_n] = [ℤ / n] + [(𝒪_K / n)[G]]` (Serre, *Galois
+Cohomology* II.5.7). It assembles `LocalField.natCardRange_units_quotient`,
+`LocalField.natCardRange_units_torsion`, `LocalField.natCardRange_integerUnits_quotient` and
+`LocalField.natCardRange_maximalIdeal_quotient`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_units_quotient_eq [IsGalois K L] {n : ℕ} (hn : (n : K) ≠ 0)
+    {e : MonoidAlgebra ℤ Gal(L/K)} (he : ∃ c, e * e - e = (n : MonoidAlgebra ℤ Gal(L/K)) * c) :
+    natCardRange ((⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ).subquotient
+        ((⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ).nsmul n)) e =
+      natCardRange
+          (((⊥ : Subrepresentation (Rep.ofAlgebraAutOnUnits K L).ρ).comapNsmul n).subquotient ⊥)
+          e *
+        natCardRange (Representation.trivial ℤ Gal(L/K) (ZMod n)) e *
+        natCardRange (funLeft ℤ Gal(L/K) (𝒪[K] ⧸ Ideal.span {(n : 𝒪[K])})) e := by
+  have hn0 : n ≠ 0 := by
+    rintro rfl
+    exact hn Nat.cast_zero
+  have hnL : (n : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap K L)]
+    exact (map_ne_zero _).2 hn
+  rw [natCardRange_units_quotient K L hn0 he, natCardRange_integerUnits_quotient K L hnL he,
+    natCardRange_units_torsion K L hn0, natCardRange_maximalIdeal_quotient K L hn he]
+  ring
+
 end LocalField
