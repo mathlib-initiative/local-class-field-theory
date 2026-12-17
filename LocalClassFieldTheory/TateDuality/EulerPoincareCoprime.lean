@@ -1,0 +1,388 @@
+/-
+Copyright (c) 2026 Local Class Field Theory contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Local Class Field Theory contributors
+-/
+module
+
+public import LocalClassFieldTheory.TateDuality.EulerPoincare
+public import LocalClassFieldTheory.UnitsCohomology.PowerQuotient
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyBiproductZero
+
+/-!
+# The local Euler–Poincaré characteristic in the coprime case
+
+For `K` a nonarchimedean local field with residue characteristic `p` (nonzero in `K`) and
+`U ⊴ G_K` open of index prime to `p` and fixing the `p`-th roots of unity, every finite
+`G_K`-module `A` killed by `p` and fixed by `U` satisfies `χ(G_K, A) = ‖#A‖_K`.
+
+## Main statements
+
+* `ContinuousCohomology.coindQuotTranslateRep`, `ContinuousCohomology.coindQuotTranslateAlg`: the
+  right translations of a coinduced module, as a representation of `G ⧸ H`, and the action of
+  `k[G ⧸ H]`.
+* `LocalField.tateEulerChar_range_coindQuotTranslateAlg`: for `e ∈ ℤ[G_K ⧸ U]` with
+  `e² ≡ e mod p`, the image `S` of `e` acting on `V = Coind_U^{G_K} μ_p` satisfies
+  `χ(G_K, S) = ‖#S‖_K`.
+* `LocalField.localEulerPoincare_of_coprime_of_fixing`: the coprime case of the formula, for `U`
+  fixing `μ_p`.
+
+## Implementation notes
+
+Let `L` be the fixed field of `U`, `G = G_K ⧸ U ≅ Gal(L/K)`. The cohomology of `V` is computed by
+the coinduced Kummer sequence `0 → V → W → W → 0`, `W = Coind_U^{G_K} C_K`: `H⁰(W) = Lˣ`,
+`H⁰(V) = Lˣ[p]`, `H¹(V) = Lˣ / Lˣᵖ` and `H²(V) = ℤ / p` (with trivial action), compatibly with
+the translations, so for `S = eV` (an idempotent image), `#Hⁱ(S) = #e(Hⁱ(V))`
+(`Representation.natCardRange`). The Galois structure of `Lˣ / Lˣᵖ`
+(`LocalField.natCardRange_units_quotient_eq`) then gives `χ(S) = ‖#S‖_K`. Every module of the
+statement is built from such `S` (Maschke's theorem: a submodule of `V` is an idempotent image),
+by induction on its order.
+
+This file formalises the blueprint node `thm:local-euler-poincare-wild-coprime` of chapter
+`chap:poitou-tate`.
+
+## References
+
+* J.-P. Serre, *Galois Cohomology*, Chapter II, §5.7
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, Chapter VII, §3
+
+## Tags
+
+Euler–Poincaré characteristic, Galois cohomology, local field, coinduced module
+-/
+
+@[expose] public section
+
+open CategoryTheory
+
+universe u
+
+namespace ContinuousCohomology
+
+section Translate
+
+variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
+
+/-- The right translations `T_σ` of `coindQuot H A`, `σ ∈ G ⧸ H`, as a representation of
+`G ⧸ H`: `T_σ T_τ = T_{στ}`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def coindQuotTranslateRep (A : Rep.{u} k G) :
+    Representation k (G ⧸ H) (coindQuot H A) where
+  toFun σ := (coindQuotTranslate H A σ).hom.toLinearMap
+  map_one' := LinearMap.ext fun f => funext fun x => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply, mul_one]
+    rfl
+  map_mul' σ τ := LinearMap.ext fun f => funext fun x => by
+    rw [mul_apply_eq_comp, Representation.IntertwiningMap.toLinearMap_apply,
+      coindQuotTranslate_hom_apply, Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply,
+      coindQuotTranslate_hom_apply, mul_assoc]
+
+/-- `T_σ` in `ContinuousCohomology.coindQuotTranslateRep`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateRep_apply (A : Rep.{u} k G) (σ : G ⧸ H) (f : coindQuot H A) :
+    coindQuotTranslateRep H A σ f = (coindQuotTranslate H A σ).hom f :=
+  rfl
+
+/-- The action of `e ∈ k[G ⧸ H]` on `coindQuot H A` by translations, a morphism of
+representations (each `T_σ` is). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def coindQuotTranslateAlg (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H)) :
+    coindQuot H A ⟶ coindQuot H A :=
+  Rep.ofHom ⟨(coindQuotTranslateRep H A).asAlgebraHom e, fun g => LinearMap.ext fun f =>
+    Representation.asAlgebraHom_apply_comm (ρ := coindQuotTranslateRep H A)
+      (σ := coindQuotTranslateRep H A) ((coindQuot H A).ρ g)
+      (fun σ v => (Rep.hom_comm_apply (coindQuotTranslate H A σ) g v).symm) e f |>.symm⟩
+
+/-- `coindQuotTranslateAlg H A e` acts as `e` through `coindQuotTranslateRep`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_hom_apply (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H))
+    (f : coindQuot H A) :
+    (coindQuotTranslateAlg H A e).hom f = (coindQuotTranslateRep H A).asAlgebraHom e f :=
+  rfl
+
+/-- `T_1 = 1`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslate_one (A : Rep.{u} k G) : coindQuotTranslate H A 1 = 𝟙 _ :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => funext fun x => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply, mul_one]
+    rfl))
+
+/-- `T_{στ} = T_σ ∘ T_τ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslate_mul (A : Rep.{u} k G) (σ τ : G ⧸ H) :
+    coindQuotTranslate H A (σ * τ) = coindQuotTranslate H A τ ≫ coindQuotTranslate H A σ :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => funext fun x => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslate_hom_apply,
+      ← mul_assoc]
+    rfl))
+
+/-- `T_0 = 0`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_zero (A : Rep.{u} k G) : coindQuotTranslateAlg H A 0 = 0 :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
+      map_zero]
+    rfl))
+
+/-- `T_{a + b} = T_a + T_b`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_add (A : Rep.{u} k G) (a b : MonoidAlgebra k (G ⧸ H)) :
+    coindQuotTranslateAlg H A (a + b) = coindQuotTranslateAlg H A a + coindQuotTranslateAlg H A b :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
+      map_add]
+    rfl))
+
+/-- `T_{r σ} = r T_σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_single (A : Rep.{u} k G) (σ : G ⧸ H) (r : k) :
+    coindQuotTranslateAlg H A (MonoidAlgebra.single σ r) = r • coindQuotTranslate H A σ :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => by
+    rw [Representation.IntertwiningMap.toLinearMap_apply, coindQuotTranslateAlg_hom_apply,
+      Representation.asAlgebraHom_single]
+    rfl))
+
+/-- `T_{1 σ} = T_σ`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_single_one (A : Rep.{u} k G) (σ : G ⧸ H) :
+    coindQuotTranslateAlg H A (MonoidAlgebra.single σ 1) = coindQuotTranslate H A σ := by
+  rw [coindQuotTranslateAlg_single, one_smul]
+
+/-- The translations of `coindQuot H A` induce a representation of `G ⧸ H` on `F(coindQuot H A)`
+for every functor `F`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def coindQuotTranslateMapRep (F : Rep.{u} k G ⥤ ModuleCat.{u} k) (A : Rep.{u} k G) :
+    Representation k (G ⧸ H) (F.obj (coindQuot H A)) where
+  toFun σ := (F.map (coindQuotTranslate H A σ)).hom
+  map_one' := by
+    rw [coindQuotTranslate_one, F.map_id]
+    rfl
+  map_mul' σ τ := by
+    rw [coindQuotTranslate_mul, F.map_comp]
+    rfl
+
+end Translate
+
+/-- **The action of `e` on `F(coindQuot H A)`**: for an additive functor `F`,
+`F(coindQuotTranslateAlg H A e)` is the action of `e` through
+`ContinuousCohomology.coindQuotTranslateMapRep`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem map_coindQuotTranslateAlg {G : Type} [Group G] (H : Subgroup G) [H.Normal]
+    (F : Rep.{0} ℤ G ⥤ ModuleCat.{0} ℤ) [F.Additive] (A : Rep.{0} ℤ G)
+    (e : MonoidAlgebra ℤ (G ⧸ H)) :
+    (F.map (coindQuotTranslateAlg H A e)).hom =
+      (coindQuotTranslateMapRep H F A).asAlgebraHom e := by
+  have hzero : (F.map (coindQuotTranslateAlg H A 0)).hom = 0 := by
+    rw [coindQuotTranslateAlg_zero, F.map_zero]
+    rfl
+  have hadd (a b : MonoidAlgebra ℤ (G ⧸ H)) : (F.map (coindQuotTranslateAlg H A (a + b))).hom =
+      (F.map (coindQuotTranslateAlg H A a)).hom + (F.map (coindQuotTranslateAlg H A b)).hom := by
+    rw [coindQuotTranslateAlg_add, F.map_add, ModuleCat.hom_add]
+  have hone (σ : G ⧸ H) : (F.map (coindQuotTranslateAlg H A (MonoidAlgebra.single σ 1))).hom =
+      coindQuotTranslateMapRep H F A σ := by
+    rw [coindQuotTranslateAlg_single_one]
+    rfl
+  induction e using MonoidAlgebra.induction_linear with
+  | zero => rw [hzero, map_zero]
+  | add a b ha hb => rw [hadd, map_add, ha, hb]
+  | single σ r =>
+    induction r using Int.induction_on with
+    | zero => rw [MonoidAlgebra.single_zero, hzero, map_zero]
+    | succ r ih =>
+      rw [MonoidAlgebra.single_add, hadd, map_add, ih, hone,
+        Representation.asAlgebraHom_single_one]
+    | pred r ih =>
+      have e1 : MonoidAlgebra.single σ (-(r : ℤ) - 1) + MonoidAlgebra.single σ 1 =
+          MonoidAlgebra.single σ (-(r : ℤ)) := by
+        rw [← MonoidAlgebra.single_add, sub_add_cancel]
+      have h1 := hadd (MonoidAlgebra.single σ (-(r : ℤ) - 1)) (MonoidAlgebra.single σ 1)
+      rw [e1, ih, hone] at h1
+      have h2 := map_add (coindQuotTranslateMapRep H F A).asAlgebraHom
+        (MonoidAlgebra.single σ (-(r : ℤ) - 1)) (MonoidAlgebra.single σ 1)
+      rw [e1, Representation.asAlgebraHom_single_one] at h2
+      exact add_right_cancel (h1.symm.trans h2)
+
+end ContinuousCohomology
+
+namespace ContinuousCohomology
+
+variable {k G : Type u} [CommRing k] [Group G] (H : Subgroup G) [H.Normal]
+
+/-- The right translations are natural in the module. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslate_naturality {A B : Rep.{u} k G} (f : A ⟶ B) (σ : G ⧸ H) :
+    (coindQuotFunctor H).map f ≫ coindQuotTranslate H B σ =
+      coindQuotTranslate H A σ ≫ (coindQuotFunctor H).map f :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun _ => funext fun _ => rfl))
+
+/-- **The image of an idempotent endomorphism through a functor**: for `P : X ⟶ X` with
+`P ≫ P = P` and any functor `F`, `F(P X)` has the order of the image of `F(P)`: `P X` is a
+retract of `X`, through which `P` factors. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCard_obj_subrepresentation_range {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
+    (P : X ⟶ X) (hP : P ≫ P = P) (F : Rep.{u} k G' ⥤ ModuleCat.{u} k) :
+    Nat.card (F.obj (Rep.subrepresentation X (LinearMap.range P.hom.toLinearMap)
+      (Rep.range_le_comap P))) = Nat.card (LinearMap.range (F.map P).hom) := by
+  set W := LinearMap.range P.hom.toLinearMap
+  have hPP (x : X) : P.hom (P.hom x) = P.hom x := by
+    have h := congrArg (fun f : X ⟶ X => f.hom x) hP
+    exact h
+  let ι := Rep.subtype X W (Rep.range_le_comap P)
+  let π : X ⟶ Rep.subrepresentation X W (Rep.range_le_comap P) :=
+    Rep.ofHom ⟨P.hom.toLinearMap.codRestrict W fun x => ⟨x, rfl⟩, fun g => LinearMap.ext fun x =>
+      Subtype.ext (Rep.hom_comm_apply P g x)⟩
+  have hπι : π ≫ ι = P :=
+    Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun _ => rfl))
+  have hιπ : ι ≫ π = 𝟙 _ := Rep.hom_ext (Representation.IntertwiningMap.ext
+    (LinearMap.ext fun w => Subtype.ext (by
+      obtain ⟨_, y, rfl⟩ := w
+      exact hPP y)))
+  have hinj : Function.Injective (F.map ι).hom := by
+    intro a b h
+    have h' := congrArg (F.map π).hom h
+    rwa [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← F.map_comp,
+      hιπ, F.map_id] at h'
+  have hFP : F.map P = F.map π ≫ F.map ι := by rw [← F.map_comp, hπι]
+  have hrange : LinearMap.range (F.map P).hom = LinearMap.range (F.map ι).hom := by
+    rw [hFP, ModuleCat.hom_comp, LinearMap.range_comp_of_range_eq_top]
+    rw [LinearMap.range_eq_top]
+    intro y
+    refine ⟨(F.map ι).hom y, ?_⟩
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← F.map_comp, hιπ, F.map_id]
+    rfl
+  rw [hrange]
+  exact Nat.card_congr (LinearEquiv.ofInjective _ hinj).toEquiv
+
+end ContinuousCohomology
+
+namespace LocalField
+
+open ContinuousCohomology SeparableClosure IntermediateField ClassFieldTheory
+
+variable (K : Type) [Field K]
+
+local notation "G_K" => Gal(SeparableClosure K/K)
+
+/-- The map `C_L → C_K|_U` for `U ≤ G_K` closed with fixed field `L`, through an isomorphism of
+separable closures `Lˢᵉᵖ ≅ Kˢᵉᵖ`, as a morphism of `G_L`-modules (`G_L ≅ U`,
+`SeparableClosure.absGalContinuousMulEquiv`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def unitsRepResHom (U : Subgroup G_K) (hU : IsClosed (U : Set G_K)) :
+    unitsRep (IntermediateType (fixedField U)) ⟶
+      Rep.res (absGalContinuousMulEquiv U hU).toMulEquiv.toMonoidHom
+        (Rep.res U.subtype (unitsRep K)) :=
+  Rep.ofHom
+    { toLinearMap := (Units.map (IsSepClosure.equiv (IntermediateType (fixedField U))
+          (SeparableClosure (IntermediateType (fixedField U))) (SeparableClosure K) :
+          SeparableClosure (IntermediateType (fixedField U)) →* SeparableClosure K)).toAdditive
+          |>.toIntLinearMap
+      isIntertwining' := fun τ => LinearMap.ext fun x => Additive.toMul.injective (Units.ext (by
+        have h := coe_absGalContinuousMulEquiv_apply U hU τ (IsSepClosure.equiv
+          (IntermediateType (fixedField U)) (SeparableClosure (IntermediateType (fixedField U)))
+          (SeparableClosure K) (Additive.toMul x :
+            (SeparableClosure (IntermediateType (fixedField U)))ˣ))
+        rw [AlgEquiv.symm_apply_apply] at h
+        exact h.symm)) }
+
+/-- `LocalField.unitsRepResHom` is bijective. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem unitsRepResHom_bijective (U : Subgroup G_K) (hU : IsClosed (U : Set G_K)) :
+    Function.Bijective (unitsRepResHom K U hU).hom := by
+  set e := IsSepClosure.equiv (IntermediateType (fixedField U))
+    (SeparableClosure (IntermediateType (fixedField U))) (SeparableClosure K)
+  refine ⟨fun x y h => ?_, fun y => ⟨Additive.ofMul (Units.map (e.symm :
+    SeparableClosure K →* SeparableClosure (IntermediateType (fixedField U)))
+      (Additive.toMul y)), ?_⟩⟩
+  · refine Additive.toMul.injective (Units.ext (e.injective ?_))
+    exact congrArg (fun z => ((Additive.toMul z : (SeparableClosure K)ˣ) : SeparableClosure K)) h
+  · refine Additive.toMul.injective (Units.ext ?_)
+    exact e.apply_symm_apply _
+
+/-- **`H¹(G_K, Coind_U^{G_K} C_K) = 0`** for `U ≤ G_K` open: by Shapiro's lemma
+(`ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot`) it is `H¹(U, C_K)`,
+which is `H¹(G_L, C_L) = 0` (Hilbert 90, `SeparableClosure.isZero_h1_unitsRep_profinite`) for `L`
+the fixed field of `U`, through `G_L ≅ U` and `LocalField.unitsRepResHom`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem isZero_forgottenContCohomology_one_coindQuot_unitsRep (U : Subgroup G_K)
+    (hU : IsOpen (U : Set G_K)) :
+    Limits.IsZero ((forgottenContCohomologyFunctor 1).obj (coindQuot U (unitsRep K))) := by
+  have hUc := U.isClosed_of_isOpen hU
+  have : CompactSpace U := isCompact_iff_compactSpace.mp hUc.isCompact
+  obtain ⟨e⟩ := nonempty_iso_forgottenContCohomology_coindQuot U hU 1 (unitsRep K)
+    (isDiscrete_unitsRep K)
+  refine Limits.IsZero.of_iso ?_ e
+  have hd : IsDiscrete (Rep.res U.subtype (unitsRep K)) :=
+    isDiscrete_res _ U (isDiscrete_unitsRep K)
+  refine Limits.IsZero.of_iso ?_ (tateProfiniteForgottenContIso _ hd 1 le_rfl).symm
+  refine isZero_tateProfinite_of_isZero_res_continuousMulEquiv (absGalContinuousMulEquiv U hUc) _
+    hd le_rfl ?_
+  have := (ConcreteCategory.isIso_iff_bijective _).2 (unitsRepResHom_bijective K U hUc)
+  exact (isZero_h1_unitsRep_profinite _).of_iso
+    (tateProfiniteMapIso (asIso (unitsRepResHom K U hUc)) 1).symm
+
+variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
+/-- **`#H²(G_K, Coind_U^{G_K} μ_p) = p`** for `U ≤ G_K` open fixing the `p`-th roots of unity
+(`p` prime, nonzero in `K`): by Shapiro's lemma and the transport to the fixed field `L` of `U`
+(`LocalField.natCard_tateProfinite_coindQuot`) it is `#Ĥ²(G_L, μ_p) = p`
+(`LocalField.h2CohMuIso`), `μ_p` having trivial action over `L`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCard_forgottenContCohomology_two_coindQuot (p : ℕ) [hp : Fact p.Prime]
+    [NeZero (p : K)] (U : Subgroup G_K) (hU : IsOpen (U : Set G_K))
+    (hμ : ∀ σ ∈ U, ∀ ζ : SeparableClosure K, ζ ^ p = 1 → σ ζ = ζ) :
+    Nat.card ((forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) = p := by
+  have hUc := U.isClosed_of_isOpen hU
+  have : NeZero p := ⟨hp.out.ne_zero⟩
+  have : Finite (rootsOfUnityRep K p) := finite_rootsOfUnityRep K p
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  have hdμ := isDiscrete_rootsOfUnityRep K p
+  have : Finite (coindQuot U (rootsOfUnityRep K p)) :=
+    inferInstanceAs (Finite (G_K ⧸ U → rootsOfUnityRep K p))
+  rw [← natCard_tateProfinite_eq_natCard_forgottenContCohomology K _
+    (isDiscrete_coindQuot U hU hdμ) 2]
+  rw [natCard_tateProfinite_coindQuot K U hU _ hdμ 2]
+  -- over the fixed field `L`, the module is `μ_p` with trivial action
+  have : FiniteDimensional K (fixedField U) := finiteDimensional_fixedField K ⟨U, hU⟩
+  let := valuativeRelOfFinite K (IntermediateType (fixedField U))
+  let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
+  have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
+  set L := IntermediateType (fixedField U)
+  set φ := absGalContinuousMulEquiv U hUc
+  have : NeZero (p : L) := ⟨by
+    rw [← map_natCast (algebraMap K L)]
+    exact (_root_.map_ne_zero _).2 (NeZero.ne (p : K))⟩
+  have hμL (τ : Gal(SeparableClosure L/L)) (ζ : SeparableClosure L) (hζ : ζ ^ p = 1) :
+      τ ζ = ζ := by
+    set e := IsSepClosure.equiv L (SeparableClosure L) (SeparableClosure K)
+    apply e.injective
+    have h := hμ (φ τ) (φ τ).property (e ζ) (by rw [← map_pow, hζ, map_one])
+    rw [coe_absGalContinuousMulEquiv_apply, e.symm_apply_apply] at h
+    exact h
+  set B := Rep.res φ.toMulEquiv.toMonoidHom (Rep.res U.subtype (rootsOfUnityRep K p))
+  have htrivB (τ : Gal(SeparableClosure L/L)) (b : B) : B.ρ τ b = b :=
+    rootsOfUnityRep_ρ_apply_of_forall K (hμ _ (φ τ).property) b
+  have htrivμ (τ : Gal(SeparableClosure L/L)) (z : rootsOfUnityRep L p) :
+      (rootsOfUnityRep L p).ρ τ z = z :=
+    rootsOfUnityRep_ρ_apply_of_forall L (hμL τ) z
+  have hcardB : Nat.card B = p := natCard_rootsOfUnityRep K p
+  have hcardμ : Nat.card (rootsOfUnityRep L p) = p := natCard_rootsOfUnityRep L p
+  have : IsAddCyclic B := isAddCyclic_of_prime_card hcardB
+  have : IsAddCyclic (rootsOfUnityRep L p) := isAddCyclic_of_prime_card hcardμ
+  let e : B ≃+ rootsOfUnityRep L p := addEquivOfAddCyclicCardEq (hcardB.trans hcardμ.symm)
+  let iso : B ≅ rootsOfUnityRep L p :=
+    { hom := ConcreteCategory.ofHom (C := Rep ℤ _) ⟨e.toIntLinearEquiv.toLinearMap,
+        fun g => LinearMap.ext fun b => by
+          rw [LinearMap.comp_apply, LinearMap.comp_apply, htrivB, htrivμ]⟩
+      inv := ConcreteCategory.ofHom (C := Rep ℤ _) ⟨e.symm.toIntLinearEquiv.toLinearMap,
+        fun g => LinearMap.ext fun z => by
+          rw [LinearMap.comp_apply, LinearMap.comp_apply, htrivB, htrivμ]⟩
+      hom_inv_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+        (LinearMap.ext fun b => e.symm_apply_apply b))
+      inv_hom_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+        (LinearMap.ext fun z => e.apply_symm_apply z)) }
+  rw [Nat.cast_ofNat, Nat.card_congr (tateProfiniteMapIso iso 2).toLinearEquiv.toEquiv,
+    Nat.card_congr (h2CohMuIso L p).toEquiv, ClassFieldTheory.cyclicTarget, Nat.card_zmultiples,
+    ClassFieldTheory.addOrderOf_cyclicGen hp.out.ne_zero]
+
+end LocalField
