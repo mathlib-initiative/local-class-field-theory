@@ -718,19 +718,8 @@ theorem natCardRange_two_coindQuot_rootsOfUnityRep [hp : Fact p.Prime] [U.Normal
   have hcardp : Nat.card (ZMod p) = p := Nat.card_zmod p
   have : IsAddCyclic (ZMod p) := isAddCyclic_of_prime_card hcardp
   let φ := addEquivOfAddCyclicCardEq (hcard.trans hcardp.symm)
-  exact natCardRange_congr
-    { toFun := φ
-      invFun := φ.symm
-      map_add' := φ.map_add
-      map_smul' := fun r x => by
-        rw [RingHom.id_apply]
-        have h := φ.toAddMonoidHom.map_int_smul r x
-        rwa [AddEquiv.coe_toAddMonoidHom] at h
-      left_inv := φ.symm_apply_apply
-      right_inv := φ.apply_symm_apply }
-    (fun σ x => by
-      rw [coindQuotTranslateMapRep_two_apply K p U hU hμ hUp σ x, Representation.trivial_apply])
-    e
+  exact natCardRange_congr_addEquiv φ (fun σ x => by
+    rw [coindQuotTranslateMapRep_two_apply K p U hU hμ hUp σ x, Representation.trivial_apply]) e
 
 end KummerLocal
 end LocalField

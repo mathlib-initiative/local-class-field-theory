@@ -53,14 +53,6 @@ group ring, idempotent, representation, exact sequence
 
 @[expose] public section
 
-/-- An additive map commutes with the scalar multiplication of any `ℤ`-module structures. -/
--- blueprint: thm:local-euler-poincare-wild-coprime
-theorem AddMonoidHom.map_int_smul {M N : Type*} [AddCommGroup M] [AddCommGroup N]
-    {iM : Module ℤ M} {iN : Module ℤ N} (f : M →+ N) (r : ℤ) (x : M) : f (r • x) = r • f x := by
-  obtain rfl : iM = AddCommGroup.toIntModule M := Subsingleton.elim _ _
-  obtain rfl : iN = AddCommGroup.toIntModule N := Subsingleton.elim _ _
-  exact map_zsmul f r x
-
 /-- An additive map between `ℤ`-modules is `ℤ`-linear, for any `ℤ`-module structures (all
 `ℤ`-module structures agree; compare `AddMonoidHom.toIntLinearMap`, which uses the canonical
 ones). -/
@@ -143,6 +135,17 @@ theorem natCardRange_congr {W : Type*} [AddCommGroup W] {_ : Module k W} {σ : R
     exact (asAlgebraHom_apply_comm (f : V →ₗ[k] W) hf e v).symm
   rw [natCardRange, natCardRange, h]
   exact Nat.card_congr (Submodule.equivMapOfInjective _ f.injective _).toEquiv
+
+/-- `#(e V)` is invariant under equivariant additive equivalences, for representations over `ℤ`
+(with any `ℤ`-module structures, all of which agree). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_congr_addEquiv {G' V' W' : Type*} [Group G'] [AddCommGroup V']
+    [AddCommGroup W'] {iV : Module ℤ V'} {iW : Module ℤ W'} {ρ' : Representation ℤ G' V'}
+    {σ' : Representation ℤ G' W'} (f : V' ≃+ W') (hf : ∀ g v, f (ρ' g v) = σ' g (f v))
+    (e : MonoidAlgebra ℤ G') : natCardRange ρ' e = natCardRange σ' e := by
+  obtain rfl : iV = AddCommGroup.toIntModule V' := Subsingleton.elim _ _
+  obtain rfl : iW = AddCommGroup.toIntModule W' := Subsingleton.elim _ _
+  exact natCardRange_congr f.toIntLinearEquiv hf e
 
 /-- **Elements of `ℤ[G]` congruent modulo `p` act equally on elements killed by `p`.** -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
