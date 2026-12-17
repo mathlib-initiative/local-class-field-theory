@@ -87,6 +87,28 @@ noncomputable def natCardRange (ρ : Representation k G V) (e : MonoidAlgebra k 
 
 variable {ρ : Representation k G V}
 
+/-- The left regular representation of `G` on the functions `G → N`: `(g f)(x) = f(g⁻¹ x)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+def funLeft (k G N : Type*) [CommRing k] [Group G] [AddCommGroup N] [Module k N] :
+    Representation k G (G → N) where
+  toFun g :=
+    { toFun := fun f x => f (g⁻¹ * x)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  map_one' := by
+    ext f x
+    simp
+  map_mul' g h := by
+    ext f x
+    simp [mul_assoc]
+
+/-- `(g f)(x) = f(g⁻¹ x)` in `Representation.funLeft`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+@[simp]
+theorem funLeft_apply {N : Type*} [AddCommGroup N] [Module k N] (g : G) (f : G → N) (x : G) :
+    funLeft k G N g f x = f (g⁻¹ * x) :=
+  rfl
+
 /-- An equivariant linear map commutes with the action of every element of `ℤ[G]`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] [Module k W]
