@@ -131,7 +131,8 @@ notes: |
   ConcreteCategory.ofHom / generic-k helpers (Rep.toRangeSubrep, coindQuotLift) for morphisms.
 
   --- pt-54 revision 1 (2026-12-17; review of e03e310, request_changes on quality) ---
-  No statement, signature or route changed. Code and blueprint: commit f8eb0a3.
+  No statement, signature or route changed. Code and blueprint: commit f8eb0a3 (and a rewrap of
+  three \lean{} lines, whitespace only).
   1. Blueprint \uses. thm:coinduced-translations gains thm:local-euler-poincare-tame (statement);
      thm:idempotent-image-order gains \uses{thm:complete-filtration}; thm:units-mod-powers-idempotent
      gains thm:complete-filtration (statement) and thm:normal-basis (proof). The inverted pair is
