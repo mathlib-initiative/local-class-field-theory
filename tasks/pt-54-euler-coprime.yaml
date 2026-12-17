@@ -73,9 +73,12 @@ notes: |
   PROVED, signature UNCHANGED; its sorry is gone; census 1 -> 0, .sorry-baseline 1 -> 0 (the
   frontier is closed). #print axioms LocalField.localEulerPoincare (and localEulerPoincare_of_coprime,
   localEulerPoincare_of_natCard_eq_pow, localEulerPoincare_of_coprime_of_fixing) ->
-  [propext, Classical.choice, Quot.sound]. No tracked debt introduced (no set_option, erw,
-  change/convert, transparency flag, seam, linter exception, native_decide); dashboard: sorries 0,
-  strict debt 0. All new decls carry -- blueprint: comments and are listed in \lean{} nodes.
+  [propext, Classical.choice, Quot.sound]. Scanned debt markers: 0 (dashboard: sorries 0, strict
+  debt 0; no set_option, erw, change/convert, transparency flag, linter exception, native_decide).
+  That held for the scanned markers only: the first submission also carried 38 unscanned term-level
+  seams on our definitions and 5 real blueprint \uses gaps (review of e03e310); both are cured in
+  revision 1 below, which records the measurements. All new decls carry -- blueprint: comments and
+  are listed in \lean{} nodes.
 
   ROUTE (Serre II.5.7 after the reduction to quotients of order prime to p; Grothendieck-group
   bookkeeping replaced by the orders #e(V) of images of idempotents e of Z[G] mod p, an exact
@@ -102,7 +105,7 @@ notes: |
   material, moved out of EulerPoincareCoprime.lean to keep both files < 1500 lines, plus the new
   endomorphism, coinduction-map and corestriction lemmas). RepresentationTheory/IdempotentImage.lean
   (e-calculus; new: natCardRange_funLeft_eq_pow(_of_module), natCardRange_funLeft_congr,
-  exists_natCard_eq_pow_of_nsmul_eq_zero, Submodule.exists_proj_of_zmodModule /
+  Submodule.exists_proj_of_zmodModule /
   _of_nsmul_eq_zero, Representation.exists_equivariant_proj_of_nsmul_eq_zero),
   UnitsCohomology/PowerQuotient.lean (L^x/L^xn up to idempotents), TateDuality/EulerPoincareCoprime
   .lean (Kummer computations + new moduleNorm_eq_one_div_pow,
@@ -127,3 +130,72 @@ notes: |
   localEulerPoincare_of_coprime_of_fixing, (iii) DFunLike.ext instead of LinearMap.ext, and
   ConcreteCategory.ofHom / generic-k helpers (Rep.toRangeSubrep, coindQuotLift) for morphisms.
 
+  --- pt-54 revision 1 (2026-12-17; review of e03e310, request_changes on quality) ---
+  No statement, signature or route changed. Code and blueprint: commit f8eb0a3.
+  1. Blueprint \uses. thm:coinduced-translations gains thm:local-euler-poincare-tame (statement);
+     thm:idempotent-image-order gains \uses{thm:complete-filtration}; thm:units-mod-powers-idempotent
+     gains thm:complete-filtration (statement) and thm:normal-basis (proof). The inverted pair is
+     gone: the subsingleton branch of localEulerPoincare_of_coprime uses def:module-norm's
+     moduleNorm_eq_one (NeZero from Nat.card_unique), not moduleNorm_of_natCard_eq_one. Walk re-run
+     (/tmp/pt54-review/walk/walk.py --deep on f8eb0a3): default 9 unreachable pairs (1 real, 8
+     aux-cache artifacts), deep 14 (3 real, 11 artifacts), the pre-pt-54 numbers; graph acyclic,
+     0 undefined labels.
+  2. Term-level seams. Every listed site rewrites with the definitions' API; the missing rfl lemmas
+     sit beside their definitions: ContinuousCohomology.coindQuotTranslateMapRep_apply,
+     LocalField.integerUnitsRepIncl_apply, unitsAutRepVal_apply,
+     mem_unitsDvdSubrep_iff_units_map_eq_one, unitsRepResHom_hom_apply,
+     coindKummerTranslate_τ₁/τ₂/τ₃ and SeparableClosure.coe_unitsRepInvariantsEquivFixedField_apply
+     (thm:units-invariants); mem_maximalIdealSubrep already existed. The conversion maps
+     integerUnitsRepEquiv and unitsAutRepEquiv (AddEquiv.refl between a carrier and Additive 𝒪[L]ˣ
+     resp. Lˣ) get no apply lemma, which could only be stated by unfolding them; their API is
+     coe_integerUnitsRepEquiv_ρ_apply, unitsAutRepEquiv_ρ_apply and AddEquiv.apply_symm_apply
+     (through integerUnitsRepIncl_apply), and no consumer unfolds them now. The synonym: SeparableClosure.IntermediateType.algEquiv :
+     E ≃ₐ[K] IntermediateType E, with algebraMap_algEquiv_apply, beside the synonym (module
+     docstring updated); quotientGalHom is AlgEquiv.autCongr of it, coindQuotUnitsZeroEquiv ends
+     with its Units.mapEquiv and unitsAutRepEquiv.symm, and the IsGalois instance on the synonym is
+     IsGalois.of_algEquiv, so only the synonym's own declarations unfold it again.
+     coindKummerSequence names its objects (ShortComplex.mk of the same coinduced maps and zero),
+     so the cohomology maps it induces are maps between the carriers of coindQuotTranslateMapRep
+     without unfolding. The watch row natCard_rangeSubrep_coindQuotTranslateAlg now goes through
+     natCardRange's equation (generic in k).
+     Stored-term sweep re-run: the reviewer's real_*.lean drivers (imported module constNames,
+     proof fields included, plain and @id-wrapped, minimised on FAIL) plus SeamCheck.blockOurs on
+     every FAIL row, on a snapshot of f8eb0a3's build: IdempotentImage 98 rows,
+     CoinducedTranslations 124, PowerQuotient 85, EulerPoincareCoprime 137, EulerPoincareWild 24,
+     Layers 4, AbsoluteGaloisGroup 15; the controls fire. Plain rows naming a project constant: 0.
+     The rows naming project constants are wrapped-only rows of rfl/apply lemmas on their own
+     definition (resident by design: the reviewer's 19, plus coindQuotTranslateMapRep_apply,
+     integerUnitsRepIncl_apply, unitsAutRepVal_apply, mem_unitsDvdSubrep_iff_units_map_eq_one,
+     unitsRepResHom_hom_apply, coindKummerTranslate_τ₁/τ₂/τ₃,
+     coe_unitsRepInvariantsEquivFixedField_apply, and the synonym's own IntermediateType.algEquiv
+     and algebraMap_algEquiv_apply) and the unchanged watch row
+     Subrepresentation.natCardRange_subquotient_comp. Every other FAIL row names Mathlib constants
+     only and is blockOurs-OK. The undecided rows, decided with blockOurs at 40000000 units:
+     natCardRange_one_coindQuot_rootsOfUnityRep plain and wrapped default OK (35 s), blockOurs OK
+     (44 s); algebraMap_coindQuotUnitsZeroEquiv plain and wrapped default OK (123 s), blockOurs OK
+     (153 s); natCardRange_zero_coindQuot_rootsOfUnityRep no longer fails at 400000 units. Their
+     DEFAULT-FAIL at 400000 units is the heartbeat budget, not an unfolding of our definitions.
+     Survivors: none.
+  3. exists_natCard_eq_pow_of_nsmul_eq_zero is deleted with its \lean{} entry; its one use is
+     Mathlib's IsAddPGroup.iff_card (the AddGroup structure of the Rep.rangeSubrep carrier is passed
+     explicitly: instance search for it exhausts its budget).
+  4. Quality. The hg of natCardRange_zero_coindQuot_rootsOfUnityRep is
+     forgottenContCohomology_map_coindKummerSequence_g, moved above it. m * #Q = 1 mod p comes from
+     Nat.exists_mul_mod_eq_one_of_coprime at both sites (MonoidAlgebra.exists_average now states
+     m * #Q % p = 1, for 1 < p), and (m * #Q) • v = v on p-torsion is the new
+     nsmul_eq_self_of_mod_eq_one (thm:idempotent-image-order), used by
+     Representation.exists_equivariant_proj_of_nsmul_eq_zero and coindQuotTranslateMapRep_two_apply.
+     Dead haves hmN, hmemM deleted; unused names hn, hhdef, ha dropped. Re-run of
+     linter.unusedVariables.analyzeTactics true on non-module copies of the seven touched modules:
+     no warning (the copies of Layers and PowerQuotient stop at one declaration each that only
+     elaborates inside the module system: an instance-search timeout in untouched Layers code, and
+     natCardRange_integerUnits_quotient's psi, the reviewer's note). coindQuotLift's docstring now
+     says the adjoint transpose of l under restriction -| coinduction (the unit, then Coind(l)).
+     The IdempotentImage module docstring explains the {_ : Module k V} / {iV : Module Z V}
+     binders. No blank line at the end of this file.
+  5. Gate re-run (bash scripts/local-cft-gate.sh on f8eb0a3 plus these notes, 20:19-20:49 UTC):
+     LOCAL-CFT GATE PASS. Build green (10915 jobs); census 0 <= baseline 0; dashboard fresh and
+     unchanged (sorries 0, strict debt 0); every module reachable from the root; AXIOM SWEEP PASS
+     (2186 project decls, 0 use sorryAx); anchoring OK; naming lint OK; 2 own-module notices (the
+     old Ideal.ramificationIdx' deprecations). #print axioms LocalField.localEulerPoincare and
+     LocalField.localEulerPoincare_of_coprime -> [propext, Classical.choice, Quot.sound].
