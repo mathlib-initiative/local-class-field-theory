@@ -59,6 +59,9 @@ public import LocalClassFieldTheory.TateDuality.Shapiro
 public import LocalClassFieldTheory.TateDuality.TameBounds
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
 public import LocalClassFieldTheory.TateDuality.EulerPoincareWild
+public import LocalClassFieldTheory.TateDuality.EulerPoincareCoprime
+public import LocalClassFieldTheory.UnitsCohomology.PowerQuotient
+public import LocalClassFieldTheory.RepresentationTheory.IdempotentImage
 
 /-!
 # Local class field theory

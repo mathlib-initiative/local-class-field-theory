@@ -170,7 +170,8 @@ theorem coindQuotTranslateAlg_single_one (A : Rep.{u} k G) (σ : G ⧸ H) :
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H))
     (h : ∀ f, (coindQuotTranslateRep H A).asAlgebraHom e
-      ((coindQuotTranslateRep H A).asAlgebraHom e f) = (coindQuotTranslateRep H A).asAlgebraHom e f) :
+      ((coindQuotTranslateRep H A).asAlgebraHom e f) =
+        (coindQuotTranslateRep H A).asAlgebraHom e f) :
     coindQuotTranslateAlg H A e ≫ coindQuotTranslateAlg H A e = coindQuotTranslateAlg H A e :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => h f))
 
@@ -453,6 +454,7 @@ theorem nsmul_coindQuot_rootsOfUnityRep_eq_zero (f : coindQuot U (rootsOfUnityRe
     p • f = 0 :=
   funext fun _ => nsmul_rootsOfUnityRep_eq_zero K p _
 
+omit [NeZero (p : K)] in
 /-- **The cohomology of an idempotent image in `Coind_U μ_p`**: for `e ∈ ℤ[G_K ⧸ U]` with
 `e² ≡ e mod p`, the image `S` of `e` acting on `V = Coind_U μ_p` has `#Hⁱ(G_K, S) = #e(Hⁱ(G_K, V))`
 (`ContinuousCohomology.natCard_obj_rangeSubrep`,
@@ -545,6 +547,7 @@ open Representation Subrepresentation
 variable (p : ℕ) [NeZero (p : K)] (U : Subgroup Gal(SeparableClosure K/K))
 
 
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H⁰(G_K, Coind_U μ_p)` is the `p`-torsion of `H⁰(G_K, Coind_U C_K)`**, compatibly with the
 translations: `#e(H⁰(V)) = #e(H⁰(W)[p])`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -565,7 +568,8 @@ theorem natCardRange_zero_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U :
     have : Mono (F.map S.f ≫ forgottenContCohomologyZeroIso.hom.app S.X₂) := by
       rw [forgottenContCohomologyZeroIso.hom.naturality S.f]
       infer_instance
-    exact (ModuleCat.mono_iff_injective _).1 (mono_of_mono _ (forgottenContCohomologyZeroIso.hom.app S.X₂))
+    exact (ModuleCat.mono_iff_injective _).1
+      (mono_of_mono _ (forgottenContCohomologyZeroIso.hom.app S.X₂))
   -- `F S.g` is multiplication by `p`
   have hg (x : F.obj S.X₂) : (F.map S.g).hom x = p • x := by
     have h1 : S.g = p • 𝟙 _ := by
@@ -586,7 +590,9 @@ theorem natCardRange_zero_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U :
       rw [← hg, ← LinearMap.mem_ker, ← hex', LinearMap.mem_range]
     exact (mem_comapNsmul.trans (Submodule.mem_bot ℤ)).trans key
 
-/-- `H⁰(Coind_U C_K) → H⁰(Coind_U C_K)` in the coinduced Kummer sequence is multiplication by `p`. -/
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] [NeZero (p : K)] in
+/-- `Hⁱ(Coind_U C_K) → Hⁱ(Coind_U C_K)` in the coinduced Kummer sequence is multiplication by
+`p`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem forgottenContCohomology_map_coindKummerSequence_g (i : ℕ)
     (x : (forgottenContCohomologyFunctor i).obj (coindKummerSequence K p U).X₂) :
@@ -598,6 +604,7 @@ theorem forgottenContCohomology_map_coindKummerSequence_g (i : ℕ)
   rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
     ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
 
+omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 /-- **`H¹(G_K, Coind_U μ_p)` is `H⁰(G_K, Coind_U C_K) / p`**, compatibly with the translations:
 the connecting map of the coinduced Kummer sequence is onto (`H¹(G_K, Coind_U C_K) = 0`,
 `LocalField.isZero_forgottenContCohomology_one_coindQuot_unitsRep`) with kernel the multiples of
@@ -652,7 +659,8 @@ theorem coindQuotTranslateMapRep_two_apply [hp : Fact p.Prime] [U.Normal]
     (hU : IsOpen (U : Set G_K)) (hμ : ∀ σ ∈ U, ∀ ζ : SeparableClosure K, ζ ^ p = 1 → σ ζ = ζ)
     (hUp : (Nat.card (G_K ⧸ U)).Coprime p) (σ : G_K ⧸ U)
     (x : (forgottenContCohomologyFunctor 2).obj (coindQuot U (rootsOfUnityRep K p))) :
-    coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 2) (rootsOfUnityRep K p) σ x = x := by
+    coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 2) (rootsOfUnityRep K p) σ x =
+      x := by
   have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
   have : Fintype (G_K ⧸ U) := Fintype.ofFinite _
   have : NeZero p := ⟨hp.out.ne_zero⟩
