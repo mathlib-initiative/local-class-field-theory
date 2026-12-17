@@ -6,7 +6,7 @@ Authors: Local Class Field Theory contributors
 module
 
 public import LocalClassFieldTheory.Ramification.WildInertia
-public import LocalClassFieldTheory.TateDuality.EulerPoincare
+public import LocalClassFieldTheory.TateDuality.EulerPoincareCoprime
 
 /-!
 # The wild case of the local Euler–Poincaré formula
@@ -15,9 +15,10 @@ For `K` a nonarchimedean local field with residue characteristic `p` and `A` a f
 `G_K`-module of `p`-power order, nonzero in `K` (so `K` has characteristic `0` unless `A = 0`),
 Tate's formula `χ(G_K, A) = ‖#A‖_K` (Neukirch–Schmidt–Wingberg VII 7.3.1) is reduced to the case
 of a module killed by `p` on which `G_K` acts through a finite quotient of order prime to `p`
-(`LocalField.localEulerPoincare_of_coprime`, the blueprint-anchored frontier of this file). With
-the tame case (`LocalField.tateEulerChar_eq_one`) this gives the formula for every finite discrete
-module of order nonzero in `K` (`LocalField.localEulerPoincare`).
+(`LocalField.localEulerPoincare_of_coprime`, proved in `TateDuality.EulerPoincareCoprime` after
+shrinking the quotient so that it fixes the `p`-th roots of unity). With the tame case
+(`LocalField.tateEulerChar_eq_one`) this gives the formula for every finite discrete module of
+order nonzero in `K` (`LocalField.localEulerPoincare`).
 
 Write `φ(A) = χ(G_K, A) / ‖#A‖_K`, a positive rational number, multiplicative in short exact
 sequences. The reduction:
@@ -43,7 +44,7 @@ sequences. The reduction:
 ## Main statements
 
 * `LocalField.localEulerPoincare_of_coprime`: `χ(G_K, A) = ‖#A‖_K` for `A` killed by `p`, on
-  which `G_K` acts through a finite quotient of order prime to `p` (open: the frontier).
+  which `G_K` acts through a finite quotient of order prime to `p`.
 * `LocalField.localEulerPoincare_of_nsmul_eq_zero`: `χ(G_K, A) = ‖#A‖_K` for `A` killed by `p`.
 * `LocalField.localEulerPoincare_of_natCard_eq_pow`: `χ(G_K, A) = ‖#A‖_K` when `#A` is a power of
   the residue characteristic `p` and nonzero in `K` (the wild case).
@@ -56,13 +57,14 @@ sequences. The reduction:
 
 ## Implementation notes
 
-The open input `LocalField.localEulerPoincare_of_coprime` is the step of Serre's proof
-(*Galois Cohomology* II.5.7) after the reduction to finite quotients of order prime to `p`. For
-`L` the fixed field of the subgroup, `μ_p ⊆ L` and `G = Gal(L/K)` of order prime to `p`, it amounts
-to `H^i(G_K, A) = (H^i(G_L, 𝔽_p) ⊗ A)^G` and to the class of `Lˣ/Lˣᵖ` in the Grothendieck group
-of `𝔽_p[G]`-modules, `[𝔽_p] + [μ_p] + [K : ℚ_p] [𝔽_p[G]]` (the logarithm and the normal basis
-theorem). Neither the conjugation action of `G` on the cohomology of `G_L` nor that structure
-theorem is available here; see the blueprint node `thm:local-euler-poincare-wild-coprime`.
+The coprime case `LocalField.localEulerPoincare_of_coprime` is the step of Serre's proof
+(*Galois Cohomology* II.5.7) after the reduction to finite quotients of order prime to `p`. The
+open normal subgroup is first shrunk, keeping its index prime to `p`, so that it fixes the
+`p`-th roots of unity (`LocalField.exists_le_forall_pow_eq_one_fixed`); then
+`LocalField.localEulerPoincare_of_coprime_of_fixing` computes the cohomology of the idempotent
+images of the coinduced module `Coind_U^{G_K} μ_p` through the Kummer sequence and the Galois
+structure of `Lˣ / Lˣᵖ`, `L` the fixed field of the subgroup (see the blueprint node
+`thm:local-euler-poincare-wild-coprime`).
 
 This file formalises the nodes `thm:local-euler-poincare-wild-coprime`,
 `thm:local-euler-poincare-wild` and `thm:local-euler-poincare` of blueprint chapter
@@ -181,13 +183,28 @@ through a finite quotient of order prime to `p`**, `p` the residue characteristi
 finite, killed by `p`, of order nonzero in `K` (so `K` has characteristic `0` unless `A = 0`),
 fixed by an open normal subgroup `U` of index prime to `p`, `χ(G_K, A) = ‖#A‖_K`. This is the
 case of Serre's proof (*Galois Cohomology* II.5.7) after the reduction to quotients of order prime
-to `p`. -/
+to `p`. If `A ≠ 0`, then `p ∣ #A`, so `p` is nonzero in `K`; shrinking `U` to an open normal
+subgroup of index prime to `p` fixing the `p`-th roots of unity
+(`LocalField.exists_le_forall_pow_eq_one_fixed`), the formula is
+`LocalField.localEulerPoincare_of_coprime_of_fixing`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
 theorem localEulerPoincare_of_coprime (A : Rep ℤ G_K) [Finite A] [NeZero (Nat.card A : K)]
     (hpA : ∀ a : A, ringChar 𝓀[K] • a = 0) (U : Subgroup G_K) [U.Normal]
     (hU : IsOpen (U : Set G_K)) (hUA : ∀ g ∈ U, ∀ a : A, A.ρ g a = a)
-    (hUp : U.index.Coprime (ringChar 𝓀[K])) : tateEulerChar K A = moduleNorm K A :=
-  sorry
+    (hUp : U.index.Coprime (ringChar 𝓀[K])) : tateEulerChar K A = moduleNorm K A := by
+  have : Fact (ringChar 𝓀[K]).Prime := ⟨CharP.prime_ringChar 𝓀[K]⟩
+  by_cases hsub : Subsingleton A
+  · rw [tateEulerChar_of_subsingleton, moduleNorm_of_natCard_eq_one K Nat.card_unique]
+  have : Nontrivial A := not_subsingleton_iff_nontrivial.1 hsub
+  -- `p ≠ 0` in `K`, as `p ∣ #A`
+  obtain ⟨b, hb⟩ := exists_ne (0 : A)
+  have : NeZero (ringChar 𝓀[K] : K) := ⟨fun h => NeZero.ne (Nat.card A : K) (by
+    obtain ⟨t, ht⟩ := addOrderOf_eq_prime (hpA b) hb ▸ addOrderOf_dvd_natCard b
+    rw [ht, Nat.cast_mul, h, zero_mul])⟩
+  -- shrink `U` to fix the `p`-th roots of unity
+  obtain ⟨U', _, hU', hU'U, hU'p, hμ⟩ := exists_le_forall_pow_eq_one_fixed K _ U hU hUp
+  exact localEulerPoincare_of_coprime_of_fixing K _ U' hU' hμ hU'p A hpA
+    fun g hg => hUA g (hU'U hg)
 
 /-- **The local Euler–Poincaré characteristic for a module of exponent `p` fixed by `N`**, where
 `N ≤ M` are open normal subgroups of `G_K` with `[M : N]` prime to `p` and `G_K ⧸ M` cyclic of

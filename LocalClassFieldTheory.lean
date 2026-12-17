@@ -60,6 +60,7 @@ public import LocalClassFieldTheory.TateDuality.TameBounds
 public import LocalClassFieldTheory.TateDuality.EulerPoincare
 public import LocalClassFieldTheory.TateDuality.EulerPoincareWild
 public import LocalClassFieldTheory.TateDuality.EulerPoincareCoprime
+public import LocalClassFieldTheory.TateDuality.CoinducedTranslations
 public import LocalClassFieldTheory.UnitsCohomology.PowerQuotient
 public import LocalClassFieldTheory.RepresentationTheory.IdempotentImage
 
@@ -118,9 +119,14 @@ The modules, in the order of the argument:
   `p` the Cartier dual of a `p`-primary module vanishes), `TateDuality.Shapiro` (Shapiro's lemma
   for an open subgroup of a profinite group), `TateDuality.TameBounds` (uniform bounds on the
   cohomology of modules of order prime to `p`), `TateDuality.EulerPoincare` (the local
-  Euler–Poincaré characteristic, multiplicativity and the tame case) and
-  `TateDuality.EulerPoincareWild` (the wild case, reduced to modules on which `G_K` acts through
-  a finite quotient of order prime to `p`, and the local Euler–Poincaré formula).
+  Euler–Poincaré characteristic, multiplicativity and the tame case),
+  `RepresentationTheory.IdempotentImage` (orders of images of idempotents of `ℤ[G]` modulo `p`,
+  and Maschke's theorem as an equivariant projection), `UnitsCohomology.PowerQuotient` (the
+  Galois module `Lˣ / Lˣⁿ` up to idempotents), `TateDuality.CoinducedTranslations` (the
+  translations of a coinduced module, and its endomorphisms for coefficients of prime order),
+  `TateDuality.EulerPoincareCoprime` (the coprime case: `G_K` acting through a finite quotient of
+  order prime to `p`) and `TateDuality.EulerPoincareWild` (the wild case, reduced to the coprime
+  case, and the local Euler–Poincaré formula).
 
 ## Main definitions
 
@@ -144,6 +150,9 @@ This module declares nothing. The main definitions of the development are:
 * `LocalField.localTatePairing_perfect` (in `TateDuality.Perfectness`): the local Tate pairing of
   a finite module of order prime to the characteristic is perfect (Neukirch–Schmidt–Wingberg VII
   7.2.6).
+* `LocalField.localEulerPoincare` (in `TateDuality.EulerPoincareWild`): Tate's local
+  Euler–Poincaré formula `χ(G_K, A) = ‖#A‖_K` for a finite discrete module of order nonzero in
+  `K` (Neukirch–Schmidt–Wingberg VII 7.3.1).
 
 ## Implementation notes
 

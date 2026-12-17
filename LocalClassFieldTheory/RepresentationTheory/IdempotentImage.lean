@@ -5,6 +5,10 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Quotient.Card
 public import Mathlib.RepresentationTheory.Basic
 public import LocalClassFieldTheory.GroupCohomology.Filtration
@@ -35,6 +39,11 @@ local Euler–Poincaré formula is computed in the coprime case (an exact functo
 * `Subrepresentation.natCardRange_subquotient_eq_mul`,
   `Subrepresentation.natCardRange_subquotient_eq_of_finite`: the same statements for subquotients
   `C / A ⊇ B / A` of a single `G`-module.
+* `Representation.natCardRange_funLeft_eq_pow`: for `N` killed by the prime `p`, of order `pᵈ`,
+  `#e(N[G]) = #e(𝔽_p[G])ᵈ`.
+* `Representation.exists_equivariant_proj_of_nsmul_eq_zero`: Maschke's theorem, as an equivariant
+  projection onto a subrepresentation, for a finite group of order prime to `p` acting on a module
+  killed by `p`.
 
 ## Implementation notes
 
@@ -365,9 +374,71 @@ theorem natCardRange_comp {H : Type*} [Group H] (ρ' : Representation k H V) (α
       rfl
   rw [natCardRange, natCardRange, h]
 
+/-- **The regular module with coefficients in an `𝔽_p`-vector space**: for `N` finite with an
+`𝔽_p`-structure, `#N = p^(dim N)` and `#e(N[G]) = #e(𝔽_p[G])^(dim N)` (`N ≅ 𝔽_pᵈ` and `e` acts
+coordinatewise). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_funLeft_eq_pow_of_module {N : Type*} [AddCommGroup N] [Module ℤ N]
+    [Finite N] {p : ℕ} [Fact p.Prime] [Module (ZMod p) N] (e : MonoidAlgebra ℤ G) :
+    Nat.card N = p ^ Module.finrank (ZMod p) N ∧
+      natCardRange (funLeft ℤ G N) e =
+        natCardRange (funLeft ℤ G (ZMod p)) e ^ Module.finrank (ZMod p) N := by
+  have : Module.Finite (ZMod p) N := Module.Finite.of_finite
+  set d := Module.finrank (ZMod p) N
+  let b := Module.finBasis (ZMod p) N
+  refine ⟨by rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := N), Nat.card_zmod], ?_⟩
+  let E : (G → N) ≃+ (G → Fin d → ZMod p) :=
+    AddEquiv.piCongrRight fun _ => b.equivFun.toAddEquiv
+  rw [natCardRange_congr_addEquiv (σ' := funLeft ℤ G (Fin d → ZMod p)) E (fun g v => rfl) e]
+  -- `e` acts coordinatewise on `(𝔽_p[G])ᵈ`
+  set E₀ := (funLeft ℤ G (ZMod p)).asAlgebraHom e
+  set E₁ := (funLeft ℤ G (Fin d → ZMod p)).asAlgebraHom e
+  have hcoord (i : Fin d) (f : G → Fin d → ZMod p) :
+      (fun y => E₁ f y i) = E₀ (fun y => f y i) :=
+    asAlgebraHom_apply_comm (ρ := funLeft ℤ G (Fin d → ZMod p)) (σ := funLeft ℤ G (ZMod p))
+      { toFun := fun f y => f y i
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl } (fun _ _ => rfl) e f
+  have key : Nat.card (LinearMap.range E₁) = Nat.card (Fin d → LinearMap.range E₀) := by
+    refine Nat.card_congr (Equiv.ofBijective
+      (fun F i => ⟨fun y => F.val y i, ?_⟩) ⟨fun F F' h => ?_, fun g => ?_⟩)
+    · obtain ⟨f, hf⟩ := F.property
+      exact ⟨fun y => f y i, by rw [← hcoord, ← hf]⟩
+    · exact Subtype.ext (funext fun y => funext fun i =>
+        congrArg (fun z => z.val y) (congrFun h i))
+    · choose f hf using fun i => (g i).property
+      refine ⟨⟨E₁ (fun y i => f i y), fun y i => f i y, rfl⟩, funext fun i => Subtype.ext ?_⟩
+      exact (hcoord i _).trans (hf i)
+  rw [natCardRange, natCardRange, key, Nat.card_fun, Nat.card_fin]
+
+/-- **The regular module with coefficients in a group killed by `p`**: for `N` finite and killed by
+the prime `p`, of order `pᵈ`, `#e(N[G]) = #e(𝔽_p[G])ᵈ`
+(`Representation.natCardRange_funLeft_eq_pow_of_module`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_funLeft_eq_pow {N : Type*} [AddCommGroup N] [Module ℤ N] [Finite N]
+    {p : ℕ} [hp : Fact p.Prime] (hN : ∀ x : N, p • x = 0) (e : MonoidAlgebra ℤ G) :
+    ∃ d : ℕ, Nat.card N = p ^ d ∧
+      natCardRange (funLeft ℤ G N) e = natCardRange (funLeft ℤ G (ZMod p)) e ^ d :=
+  ⟨_, @natCardRange_funLeft_eq_pow_of_module G _ N _ _ _ p hp (AddCommGroup.zmodModule hN) e⟩
+
+/-- `#e(N[G])` depends only on the additive group `N`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_funLeft_congr {N N' : Type*} [AddCommGroup N] [Module ℤ N]
+    [AddCommGroup N'] [Module ℤ N'] (φ : N ≃+ N') (e : MonoidAlgebra ℤ G) :
+    natCardRange (funLeft ℤ G N) e = natCardRange (funLeft ℤ G N') e :=
+  natCardRange_congr_addEquiv (AddEquiv.piCongrRight fun _ => φ) (fun _ _ => rfl) e
+
 end
 
 end Representation
+
+/-- **A finite group killed by a prime `p` has `p`-power order**: it is an `𝔽_p`-vector space
+(`AddCommGroup.zmodModule`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem exists_natCard_eq_pow_of_nsmul_eq_zero {N : Type*} [AddCommGroup N] [Finite N] {p : ℕ}
+    [hp : Fact p.Prime] (hN : ∀ x : N, p • x = 0) : ∃ d : ℕ, Nat.card N = p ^ d :=
+  ⟨_, (@Representation.natCardRange_funLeft_eq_pow_of_module Unit _ N _ _ _ p hp
+    (AddCommGroup.zmodModule hN) 0).1⟩
 
 namespace Subrepresentation
 
@@ -694,3 +765,67 @@ theorem natCardRange_torsion_congr {G' X' Y' : Type*} [Group G'] [AddCommGroup X
     exact ((Submodule.mem_bot ℤ).trans f.map_eq_zero_iff).trans (Submodule.mem_bot ℤ).symm
 
 end Subrepresentation
+
+/-! ### Maschke's theorem, as an equivariant projection -/
+
+/-- **A projection onto a subgroup of an `𝔽_p`-vector space**: for `V` with an `𝔽_p`-structure,
+every subgroup `S` is the image of an additive projection `π` (`π = 1` on `S`), from a complement
+of the `𝔽_p`-subspace `S`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem Submodule.exists_proj_of_zmodModule {V : Type*} [AddCommGroup V] [Module ℤ V] {p : ℕ}
+    [Fact p.Prime] [Module (ZMod p) V] (S : Submodule ℤ V) :
+    ∃ π : V →ₗ[ℤ] V, (∀ v, π v ∈ S) ∧ ∀ v ∈ S, π v = v := by
+  let S' : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p S.toAddSubgroup
+  obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective S'.subtype S'.ker_subtype
+  refine ⟨(S'.subtype ∘ₗ g).toAddMonoidHom.toIntLinearMapOfModule, fun v => (g v).property,
+    fun v hv => ?_⟩
+  exact congrArg Subtype.val (LinearMap.congr_fun hg ⟨v, hv⟩)
+
+/-- **A projection onto a subgroup of a group killed by a prime `p`**
+(`Submodule.exists_proj_of_zmodModule`, for `AddCommGroup.zmodModule`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem Submodule.exists_proj_of_nsmul_eq_zero {V : Type*} [AddCommGroup V] [Module ℤ V]
+    {p : ℕ} [hp : Fact p.Prime] (hV : ∀ v : V, p • v = 0) (S : Submodule ℤ V) :
+    ∃ π : V →ₗ[ℤ] V, (∀ v, π v ∈ S) ∧ ∀ v ∈ S, π v = v :=
+  @Submodule.exists_proj_of_zmodModule V _ _ p hp (AddCommGroup.zmodModule hV) S
+
+/-- **Maschke's theorem, as an equivariant projection**: for a finite group `Q` of order prime to
+the prime `p` acting on a group `V` killed by `p`, every subrepresentation `S` is the image of an
+equivariant projection `P` (`P = 1` on `S`). Average the conjugates `q⁻¹ π q` of a projection `π`
+onto `S` (`Submodule.exists_proj_of_nsmul_eq_zero`) and multiply by an inverse of `#Q` modulo
+`p`, as in Mathlib's `LinearMap.equivariantProjection`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem Representation.exists_equivariant_proj_of_nsmul_eq_zero {Q V : Type*} [Group Q]
+    [Finite Q] [AddCommGroup V] {iV : Module ℤ V} (ρ : Representation ℤ Q V) {p : ℕ}
+    [hp : Fact p.Prime] (hV : ∀ v : V, p • v = 0) (hQ : (Nat.card Q).Coprime p)
+    (S : Submodule ℤ V) (hS : ∀ q, S ≤ S.comap (ρ q)) :
+    ∃ P : V →ₗ[ℤ] V, (∀ q v, P (ρ q v) = ρ q (P v)) ∧ (∀ v, P v ∈ S) ∧ ∀ v ∈ S, P v = v := by
+  obtain rfl : iV = AddCommGroup.toIntModule V := Subsingleton.elim _ _
+  have : Fintype Q := Fintype.ofFinite Q
+  obtain ⟨π, hπS, hπ⟩ := Submodule.exists_proj_of_nsmul_eq_zero hV S
+  -- `m #Q ≡ 1 mod p`
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, ((m * Nat.card Q : ℕ) : ZMod p) = 1 := by
+    refine ⟨((ZMod.unitOfCoprime _ hQ)⁻¹ : (ZMod p)ˣ).val.val, ?_⟩
+    rw [Nat.cast_mul, ZMod.natCast_zmod_val, mul_comm]
+    exact (ZMod.unitOfCoprime _ hQ).mul_inv
+  have hmQ (v : V) : (m * Nat.card Q) • v = v := by
+    obtain ⟨t, ht⟩ : ∃ t : ℕ, m * Nat.card Q = p * t + 1 := by
+      have h3 : (m * Nat.card Q) % p = 1 := by
+        rw [← ZMod.val_natCast, hm, ZMod.val_one]
+      exact ⟨(m * Nat.card Q) / p, by rw [← h3, Nat.div_add_mod]⟩
+    rw [ht, add_smul, one_smul, mul_comm, mul_smul, hV, smul_zero, zero_add]
+  have hρ (a b : Q) (w : V) : ρ a (ρ b w) = ρ (a * b) w := by
+    rw [map_mul, mul_apply_eq_comp]
+  refine ⟨m • ∑ q : Q, ρ q⁻¹ ∘ₗ π ∘ₗ ρ q, fun r v => ?_, fun v => ?_, fun v hv => ?_⟩
+  · simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply, map_nsmul,
+      map_sum]
+    congr 1
+    refine Fintype.sum_equiv (Equiv.mulRight r) _ _ fun q => ?_
+    rw [Equiv.coe_mulRight, hρ q r, hρ r, mul_inv_rev, mul_inv_cancel_left]
+  · simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply]
+    exact S.nsmul_mem (S.sum_mem fun q _ => hS q⁻¹ (hπS _)) m
+  · simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.comp_apply]
+    have h (q : Q) : ρ q⁻¹ (π (ρ q v)) = v := by
+      rw [hπ _ (hS q hv), hρ, inv_mul_cancel, map_one, one_apply_eq_self]
+    rw [Finset.sum_congr rfl fun q _ => h q, Finset.sum_const, Finset.card_univ,
+      Fintype.card_eq_nat_card, smul_smul, hmQ]
