@@ -910,7 +910,7 @@ theorem natCardRange_units_quotient_eq [IsGalois K L] {n : ℕ} (hn : (n : K) �
     exact hn Nat.cast_zero
   have hnL : (n : L) ≠ 0 := by
     rw [← map_natCast (algebraMap K L)]
-    exact (map_ne_zero _).2 hn
+    exact (_root_.map_ne_zero _).2 hn
   rw [natCardRange_units_quotient K L hn0 he, natCardRange_integerUnits_quotient K L hnL he,
     natCardRange_units_torsion K L hn0, natCardRange_maximalIdeal_quotient K L hn he]
   ring
