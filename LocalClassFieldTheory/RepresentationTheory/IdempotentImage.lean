@@ -78,7 +78,7 @@ variable {k G : Type*} [CommRing k] [Group G]
 
 section
 
-variable {V : Type*} [AddCommGroup V] [Module k V]
+variable {V : Type*} [AddCommGroup V] {_ : Module k V}
 
 /-- The order `#(e V)` of the image of `e ∈ ℤ[G]` acting on `V` through `ρ`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -111,7 +111,7 @@ theorem funLeft_apply {N : Type*} [AddCommGroup N] [Module k N] (g : G) (f : G �
 
 /-- An equivariant linear map commutes with the action of every element of `ℤ[G]`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] [Module k W]
+theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] {_ : Module k W}
     {σ : Representation k G W} (f : V →ₗ[k] W) (hf : ∀ g v, f (ρ g v) = σ g (f v))
     (e : MonoidAlgebra k G) (v : V) : f (ρ.asAlgebraHom e v) = σ.asAlgebraHom e (f v) := by
   induction e using MonoidAlgebra.induction_linear with
@@ -123,7 +123,7 @@ theorem asAlgebraHom_apply_comm {W : Type*} [AddCommGroup W] [Module k W]
 
 /-- `#(e V)` is invariant under equivariant linear equivalences. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCardRange_congr {W : Type*} [AddCommGroup W] [Module k W] {σ : Representation k G W}
+theorem natCardRange_congr {W : Type*} [AddCommGroup W] {_ : Module k W} {σ : Representation k G W}
     (f : V ≃ₗ[k] W) (hf : ∀ g v, f (ρ g v) = σ g (f v)) (e : MonoidAlgebra k G) :
     natCardRange ρ e = natCardRange σ e := by
   have h : LinearMap.range (σ.asAlgebraHom e) =
@@ -174,8 +174,8 @@ theorem _root_.MonoidAlgebra.exists_pow_sub_eq_mul {p : ℕ} {e : MonoidAlgebra 
 `e² ≡ e mod p`: `e` acts by idempotents, so the image of `e` on `V₂` maps onto that on `V₃` with
 kernel the image of `e` on `V₁`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCardRange_eq_mul_of_exact {V₁ V₂ V₃ : Type*} [AddCommGroup V₁] [Module k V₁]
-    [AddCommGroup V₂] [Module k V₂] [AddCommGroup V₃] [Module k V₃]
+theorem natCardRange_eq_mul_of_exact {V₁ V₂ V₃ : Type*} [AddCommGroup V₁] {_ : Module k V₁}
+    [AddCommGroup V₂] {_ : Module k V₂} [AddCommGroup V₃] {_ : Module k V₃}
     {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂} {ρ₃ : Representation k G V₃}
     (f : V₁ →ₗ[k] V₂) (g : V₂ →ₗ[k] V₃) (hf : ∀ σ v, f (ρ₁ σ v) = ρ₂ σ (f v))
     (hg : ∀ σ v, g (ρ₂ σ v) = ρ₃ σ (g v)) (hfi : Function.Injective f)
@@ -250,8 +250,8 @@ an injection `ι` with image `F[p]`). An idempotent power `P` of `e` on `F` acts
 on `F[p]`; the image of `e` on `Z` is `PF / p PF` and the image of `e` on `F[p]` is `(PF)[p]`,
 which have the same order as `PF` is finite. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] [Module k F] [Finite F]
-    [AddCommGroup Z] [Module k Z] [AddCommGroup Y] [Module k Y] {τ : Representation k G F}
+theorem natCardRange_eq_of_finite {F Z Y : Type*} [AddCommGroup F] {_ : Module k F} [Finite F]
+    [AddCommGroup Z] {_ : Module k Z} [AddCommGroup Y] {_ : Module k Y} {τ : Representation k G F}
     {σ : Representation k G Z} {υ : Representation k G Y} {p : ℕ} (π : F →ₗ[k] Z)
     (hπ : ∀ g x, π (τ g x) = σ g (π x)) (hπs : Function.Surjective π)
     (hπk : ∀ x, π x = 0 ↔ ∃ y, x = (p • y : F)) (ι : Y →ₗ[k] F)
@@ -347,7 +347,7 @@ namespace Subrepresentation
 
 open Representation
 
-variable {k G : Type*} [CommRing k] [Group G] {X : Type*} [AddCommGroup X] [Module k X]
+variable {k G : Type*} [CommRing k] [Group G] {X : Type*} [AddCommGroup X] {_ : Module k X}
   {ρ : Representation k G X}
 
 /-- The subrepresentation `n W` of the multiples of the elements of `W`. -/
@@ -390,7 +390,7 @@ theorem natCardRange_subquotient_congr {A A' B B' : Subrepresentation ρ} (hB : 
 /-- **`#(e (B / A))` through a model**: if `f : B → Z` is an equivariant surjection with kernel
 `A ∩ B`, then `#(e (B / A)) = #(e Z)`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] [Module k Z]
+theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] {_ : Module k Z}
     {σ : Representation k G Z} (B A : Subrepresentation ρ) (f : B.toSubmodule →ₗ[k] Z)
     (hf : ∀ g x, f (B.toRepresentation g x) = σ g (f x)) (hfs : Function.Surjective f)
     (hfk : ∀ x, f x = 0 ↔ (x : X) ∈ A) (e : MonoidAlgebra k G) :
@@ -411,7 +411,7 @@ theorem natCardRange_subquotient_eq_of_surjective {Z : Type*} [AddCommGroup Z] [
 /-- **`#(e (B / 0))` through an injective model**: if `g : Z → X` is an equivariant injection
 with image `B`, then `#(e (B / 0)) = #(e Z)`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z] [Module k Z]
+theorem natCardRange_subquotient_bot_eq_of_injective {Z : Type*} [AddCommGroup Z] {_ : Module k Z}
     {σ : Representation k G Z} (B : Subrepresentation ρ) (g : Z →ₗ[k] X)
     (hg : ∀ h z, g (σ h z) = ρ h (g z)) (hgi : Function.Injective g)
     (hgr : ∀ x, x ∈ B ↔ ∃ z, g z = x) (e : MonoidAlgebra k G) :

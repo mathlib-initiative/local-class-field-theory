@@ -166,6 +166,14 @@ theorem coindQuotTranslateAlg_single_one (A : Rep.{u} k G) (σ : G ⧸ H) :
     coindQuotTranslateAlg H A (MonoidAlgebra.single σ 1) = coindQuotTranslate H A σ := by
   rw [coindQuotTranslateAlg_single, one_smul]
 
+/-- `T_e` is idempotent when `e` acts idempotently. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindQuotTranslateAlg_comp_self (A : Rep.{u} k G) (e : MonoidAlgebra k (G ⧸ H))
+    (h : ∀ f, (coindQuotTranslateRep H A).asAlgebraHom e
+      ((coindQuotTranslateRep H A).asAlgebraHom e f) = (coindQuotTranslateRep H A).asAlgebraHom e f) :
+    coindQuotTranslateAlg H A e ≫ coindQuotTranslateAlg H A e = coindQuotTranslateAlg H A e :=
+  Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun f => h f))
+
 /-- The translations of `coindQuot H A` induce a representation of `G ⧸ H` on `F(coindQuot H A)`
 for every functor `F`. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
@@ -233,14 +241,19 @@ theorem coindQuotTranslate_naturality {A B : Rep.{u} k G} (f : A ⟶ B) (σ : G 
       coindQuotTranslate H A σ ≫ (coindQuotFunctor H).map f :=
   Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun _ => funext fun _ => rfl))
 
+/-- The image of a morphism of representations, as a representation. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable abbrev _root_.Rep.rangeSubrep {G' : Type u} [Monoid G'] {A B : Rep.{u} k G'}
+    (f : A ⟶ B) : Rep.{u} k G' :=
+  Rep.subrepresentation B (LinearMap.range f.hom.toLinearMap) (Rep.range_le_comap f)
+
 /-- **The image of an idempotent endomorphism through a functor**: for `P : X ⟶ X` with
 `P ≫ P = P` and any functor `F`, `F(P X)` has the order of the image of `F(P)`: `P X` is a
 retract of `X`, through which `P` factors. -/
 -- blueprint: thm:local-euler-poincare-wild-coprime
-theorem natCard_obj_subrepresentation_range {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
+theorem natCard_obj_rangeSubrep {G' : Type u} [Monoid G'] {X : Rep.{u} k G'}
     (P : X ⟶ X) (hP : P ≫ P = P) (F : Rep.{u} k G' ⥤ ModuleCat.{u} k) :
-    Nat.card (F.obj (Rep.subrepresentation X (LinearMap.range P.hom.toLinearMap)
-      (Rep.range_le_comap P))) = Nat.card (LinearMap.range (F.map P).hom) := by
+    Nat.card (F.obj (Rep.rangeSubrep P)) = Nat.card (LinearMap.range (F.map P).hom) := by
   set W := LinearMap.range P.hom.toLinearMap
   have hPP (x : X) : P.hom (P.hom x) = P.hom x := by
     have h := congrArg (fun f : X ⟶ X => f.hom x) hP
@@ -338,6 +351,58 @@ theorem isZero_forgottenContCohomology_one_coindQuot_unitsRep (U : Subgroup G_K)
   exact (isZero_h1_unitsRep_profinite _).of_iso
     (tateProfiniteMapIso (asIso (unitsRepResHom K U hUc)) 1).symm
 
+section Kummer
+
+open Representation Subrepresentation
+
+variable (p : ℕ) [NeZero (p : K)] (U : Subgroup Gal(SeparableClosure K/K))
+
+/-- The coinduced Kummer sequence `0 → Coind_U μ_p → Coind_U C_K → Coind_U C_K → 0`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable abbrev coindKummerSequence : ShortComplex (Rep ℤ G_K) :=
+  (kummerSequence K p).map (coindQuotFunctor U)
+
+/-- The coinduced Kummer sequence is short exact. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem coindKummerSequence_shortExact : (coindKummerSequence K p U).ShortExact :=
+  coindQuotFunctor_map_shortExact U (kummerSequence_shortExact K p)
+
+/-- The right translation by `σ ∈ G_K ⧸ U`, an endomorphism of the coinduced Kummer sequence. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+noncomputable def coindKummerTranslate [U.Normal] (σ : G_K ⧸ U) :
+    coindKummerSequence K p U ⟶ coindKummerSequence K p U where
+  τ₁ := coindQuotTranslate U _ σ
+  τ₂ := coindQuotTranslate U _ σ
+  τ₃ := coindQuotTranslate U _ σ
+  comm₁₂ := (coindQuotTranslate_naturality U _ σ).symm
+  comm₂₃ := (coindQuotTranslate_naturality U _ σ).symm
+
+omit [NeZero (p : K)] in
+/-- `Coind_U μ_p` is killed by `p`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem nsmul_coindQuot_rootsOfUnityRep_eq_zero (f : coindQuot U (rootsOfUnityRep K p)) :
+    p • f = 0 :=
+  funext fun _ => nsmul_rootsOfUnityRep_eq_zero K p _
+
+/-- **The cohomology of an idempotent image in `Coind_U μ_p`**: for `e ∈ ℤ[G_K ⧸ U]` with
+`e² ≡ e mod p`, the image `S` of `e` acting on `V = Coind_U μ_p` has `#Hⁱ(G_K, S) = #e(Hⁱ(G_K, V))`
+(`ContinuousCohomology.natCard_obj_rangeSubrep`,
+`ContinuousCohomology.map_coindQuotTranslateAlg`). -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCard_forgottenContCohomology_range_coindQuotTranslateAlg [U.Normal]
+    {e : MonoidAlgebra ℤ (G_K ⧸ U)} (he : ∃ c, e * e - e = (p : MonoidAlgebra ℤ (G_K ⧸ U)) * c)
+    (i : ℕ) :
+    Nat.card ((forgottenContCohomologyFunctor i).obj
+      (Rep.rangeSubrep (coindQuotTranslateAlg U (rootsOfUnityRep K p) e))) =
+      natCardRange (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor i)
+        (rootsOfUnityRep K p)) e := by
+  have hP := coindQuotTranslateAlg_comp_self U (rootsOfUnityRep K p) e fun f =>
+    asAlgebraHom_apply_asAlgebraHom_apply he (nsmul_coindQuot_rootsOfUnityRep_eq_zero K p U f)
+  rw [natCard_obj_rangeSubrep _ hP, map_coindQuotTranslateAlg]
+  rfl
+
+end Kummer
+
 variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 /-- **`#H²(G_K, Coind_U^{G_K} μ_p) = p`** for `U ≤ G_K` open fixing the `p`-th roots of unity
@@ -403,4 +468,54 @@ theorem natCard_forgottenContCohomology_two_coindQuot (p : ℕ) [hp : Fact p.Pri
     Nat.card_zmultiples,
     ClassFieldTheory.addOrderOf_cyclicGen hp.out.ne_zero]
 
+
+section KummerLocal
+
+open Representation Subrepresentation
+
+variable (p : ℕ) [NeZero (p : K)] (U : Subgroup Gal(SeparableClosure K/K))
+
+
+/-- **`H⁰(G_K, Coind_U μ_p)` is the `p`-torsion of `H⁰(G_K, Coind_U C_K)`**, compatibly with the
+translations: `#e(H⁰(V)) = #e(H⁰(W)[p])`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_zero_coindQuot_rootsOfUnityRep [U.Normal] (hU : IsOpen (U : Set G_K))
+    (e : MonoidAlgebra ℤ (G_K ⧸ U)) :
+    natCardRange (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0)
+        (rootsOfUnityRep K p)) e =
+      natCardRange (((⊥ : Subrepresentation (coindQuotTranslateMapRep U
+        (forgottenContCohomologyFunctor 0) (unitsRep K))).comapNsmul p).subquotient ⊥) e := by
+  have : Finite (G_K ⧸ U) := U.quotient_finite_of_isOpen hU
+  set S := coindKummerSequence K p U
+  have hS := coindKummerSequence_shortExact K p U
+  have hd : IsDiscrete S.X₂ := isDiscrete_coindQuot U hU (isDiscrete_unitsRep K)
+  set F := forgottenContCohomologyFunctor (k := ℤ) (H := G_K) 0
+  -- `F S.f` is injective: `H⁰` is the left exact functor of invariants
+  have hinj : Function.Injective (F.map S.f).hom := by
+    have := hS.mono_f
+    have : Mono (F.map S.f ≫ forgottenContCohomologyZeroIso.hom.app S.X₂) := by
+      rw [forgottenContCohomologyZeroIso.hom.naturality S.f]
+      infer_instance
+    exact (ModuleCat.mono_iff_injective _).1 (mono_of_mono _ (forgottenContCohomologyZeroIso.hom.app S.X₂))
+  -- `F S.g` is multiplication by `p`
+  have hg (x : F.obj S.X₂) : (F.map S.g).hom x = p • x := by
+    have h1 : S.g = p • 𝟙 _ := by
+      rw [show S.g = (coindQuotFunctor U).map (p • 𝟙 (unitsRep K)) from rfl,
+        Functor.map_nsmul, CategoryTheory.Functor.map_id]
+      rfl
+    rw [h1, Functor.map_nsmul, CategoryTheory.Functor.map_id, ModuleCat.hom_nsmul,
+      ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+  have hex := (mapShortComplex₂_exact hS hd 0).moduleCat_range_eq_ker
+  symm
+  refine natCardRange_subquotient_bot_eq_of_injective _ (F.map S.f).hom (fun σ z => ?_) hinj
+    (fun x => ?_) e
+  · have h := congrArg (fun φ => (F.map φ).hom z) (coindKummerTranslate K p U σ).comm₁₂
+    simp only [F.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply] at h
+    exact h
+  · have hex' : LinearMap.range (F.map S.f).hom = LinearMap.ker (F.map S.g).hom := hex
+    have key : p • x = 0 ↔ ∃ z, (F.map S.f).hom z = x := by
+      rw [← hg, ← LinearMap.mem_ker, ← hex', LinearMap.mem_range]
+    exact (mem_comapNsmul.trans (Submodule.mem_bot ℤ)).trans key
+
+end KummerLocal
 end LocalField
