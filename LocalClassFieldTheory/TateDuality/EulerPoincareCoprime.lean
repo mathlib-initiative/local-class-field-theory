@@ -358,7 +358,7 @@ end ContinuousCohomology
 
 namespace LocalField
 
-open ContinuousCohomology SeparableClosure IntermediateField ClassFieldTheory
+open ContinuousCohomology SeparableClosure IntermediateField ClassFieldTheory ValuativeRel
 
 variable (K : Type) [Field K]
 
@@ -846,6 +846,88 @@ theorem coindQuotUnitsZeroEquiv_ρ [U.Normal] (hU : IsClosed (U : Set G_K)) (σ 
         (coindQuotUnitsZeroEquiv K U x) := by
   induction σ using QuotientGroup.induction_on with
   | H s => exact coindQuotUnitsZeroEquiv_ρ_mk K U hU s _
+
+/-- **`H⁰(G_K, Coind_U C_K) = Lˣ` up to an idempotent**: for `U` open normal and `e ∈ ℤ[G_K ⧸ U]`
+with `e² ≡ e mod p`, `#e(H⁰(W) / p) = #e(H⁰(W)[p]) · #e(ℤ / p) · #e((𝒪_K / p)[G_K ⧸ U])`: the
+Galois structure of `Lˣ / Lˣᵖ` (`LocalField.natCardRange_units_quotient_eq`), transported along
+`LocalField.coindQuotUnitsZeroEquiv` and `G_K ⧸ U ≅ Gal(L/K)`. -/
+-- blueprint: thm:local-euler-poincare-wild-coprime
+theorem natCardRange_coindQuotUnits_quotient [hp : Fact p.Prime] [U.Normal]
+    (hU : IsOpen (U : Set G_K)) {e : MonoidAlgebra ℤ (G_K ⧸ U)}
+    (he : ∃ c, e * e - e = (p : MonoidAlgebra ℤ (G_K ⧸ U)) * c) :
+    natCardRange ((⊤ : Subrepresentation (coindQuotTranslateMapRep U
+        (forgottenContCohomologyFunctor 0) (unitsRep K))).subquotient
+          ((⊤ : Subrepresentation (coindQuotTranslateMapRep U
+            (forgottenContCohomologyFunctor 0) (unitsRep K))).nsmul p)) e =
+      natCardRange (((⊥ : Subrepresentation (coindQuotTranslateMapRep U
+          (forgottenContCohomologyFunctor 0) (unitsRep K))).comapNsmul p).subquotient ⊥) e *
+        natCardRange (Representation.trivial ℤ (G_K ⧸ U) (ZMod p)) e *
+        natCardRange (funLeft ℤ (G_K ⧸ U) (𝒪[K] ⧸ Ideal.span ({(p : 𝒪[K])} : Set 𝒪[K]))) e := by
+  have hUc := U.isClosed_of_isOpen hU
+  have : FiniteDimensional K (fixedField U) := finiteDimensional_fixedField K ⟨U, hU⟩
+  have hGal : IsGalois K (fixedField U) :=
+    isGalois_fixedField K ⟨⟨U, hU⟩, inferInstance⟩
+  let := valuativeRelOfFinite K (IntermediateType (fixedField U))
+  let := ValuativeRel.topologicalSpace (IntermediateType (fixedField U))
+  have := isNonarchimedeanLocalField_of_finite K (IntermediateType (fixedField U))
+  have := valuativeExtension_valuativeRelOfFinite K (IntermediateType (fixedField U))
+  have : IsGalois K (IntermediateType (fixedField U)) := hGal
+  set α := quotientGalHom K U hUc
+  have he' : ∃ c, MonoidAlgebra.mapDomain α e * MonoidAlgebra.mapDomain α e -
+      MonoidAlgebra.mapDomain α e =
+        (p : MonoidAlgebra ℤ Gal(IntermediateType (fixedField U)/K)) * c := by
+    obtain ⟨c, hc⟩ := he
+    refine ⟨MonoidAlgebra.mapDomain α c, ?_⟩
+    have h := congrArg (MonoidAlgebra.mapDomainRingHom ℤ α) hc
+    simpa only [map_sub, map_mul, map_natCast, MonoidAlgebra.mapDomainRingHom_apply] using h
+  have hB := natCardRange_units_quotient_eq K (IntermediateType (fixedField U))
+    (NeZero.ne (p : K)) he'
+  have hΦ (σ : G_K ⧸ U) (x : (forgottenContCohomologyFunctor 0).obj (coindQuot U (unitsRep K))) :
+      coindQuotUnitsZeroEquiv K U
+          (coindQuotTranslateMapRep U (forgottenContCohomologyFunctor 0) (unitsRep K) σ x) =
+        ((Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ.comp α) σ
+          (coindQuotUnitsZeroEquiv K U x) :=
+    coindQuotUnitsZeroEquiv_ρ K U hUc σ x
+  have h1 := natCardRange_top_nsmul_congr (coindQuotUnitsZeroEquiv K U) hΦ p e
+  have h2 := natCardRange_torsion_congr (coindQuotUnitsZeroEquiv K U) hΦ p e
+  have h1' := natCardRange_subquotient_comp
+    (⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ)
+    ((⊤ : Subrepresentation (Rep.ofAlgebraAutOnUnits K
+      (IntermediateType (fixedField U))).ρ).nsmul p) α e
+  have h2' := natCardRange_subquotient_comp
+    ((⊥ : Subrepresentation (Rep.ofAlgebraAutOnUnits K
+      (IntermediateType (fixedField U))).ρ).comapNsmul p) ⊥ α e
+  have h3 := natCardRange_comp
+    (Representation.trivial ℤ Gal(IntermediateType (fixedField U)/K) (ZMod p)) α e
+  -- the regular module, reindexed along `α`
+  have h4 : natCardRange (funLeft ℤ (G_K ⧸ U) (𝒪[K] ⧸ Ideal.span ({(p : 𝒪[K])} : Set 𝒪[K]))) e =
+      natCardRange (funLeft ℤ Gal(IntermediateType (fixedField U)/K)
+        (𝒪[K] ⧸ Ideal.span ({(p : 𝒪[K])} : Set 𝒪[K]))) (MonoidAlgebra.mapDomain α e) := by
+    rw [← natCardRange_comp]
+    have hα := quotientGalHom_bijective K U hUc
+    let F : (Gal(IntermediateType (fixedField U)/K) → 𝒪[K] ⧸ Ideal.span {(p : 𝒪[K])}) ≃+
+        (G_K ⧸ U → 𝒪[K] ⧸ Ideal.span {(p : 𝒪[K])}) :=
+      { toFun := fun v => v ∘ α
+        invFun := fun w => w ∘ (Equiv.ofBijective α hα).symm
+        left_inv := fun v => funext fun τ => congrArg v ((Equiv.ofBijective α hα).apply_symm_apply τ)
+        right_inv := fun w => funext fun σ => congrArg w ((Equiv.ofBijective α hα).symm_apply_apply σ)
+        map_add' := fun _ _ => rfl }
+    refine (natCardRange_congr_addEquiv F (fun σ v => funext fun x => ?_) e).symm
+    simp only [F, MonoidHom.coe_comp, Function.comp_apply, AddEquiv.coe_mk, Equiv.coe_fn_mk,
+      funLeft_apply, map_mul, map_inv]
+  set ρL := (Rep.ofAlgebraAutOnUnits K (IntermediateType (fixedField U))).ρ
+  have h1'' : natCardRange ((⊤ : Subrepresentation (ρL.comp α)).subquotient
+      ((⊤ : Subrepresentation (ρL.comp α)).nsmul p)) e =
+      natCardRange ((⊤ : Subrepresentation ρL).subquotient
+        ((⊤ : Subrepresentation ρL).nsmul p)) (MonoidAlgebra.mapDomain α e) := h1'
+  have h2'' : natCardRange (((⊥ : Subrepresentation (ρL.comp α)).comapNsmul p).subquotient ⊥) e =
+      natCardRange (((⊥ : Subrepresentation ρL).comapNsmul p).subquotient ⊥)
+        (MonoidAlgebra.mapDomain α e) := h2'
+  have h3' : natCardRange (Representation.trivial ℤ (G_K ⧸ U) (ZMod p)) e =
+      natCardRange (Representation.trivial ℤ Gal(IntermediateType (fixedField U)/K) (ZMod p))
+        (MonoidAlgebra.mapDomain α e) := h3
+  rw [h1, h2, h4, h3', h1'', h2'']
+  exact hB
 
 end KummerLocal
 
