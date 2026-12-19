@@ -1,0 +1,50 @@
+schema_version: "1"
+id: pt-00-blueprint
+title: "Author the blueprint chapter for local Tate duality of finite modules (Poitou–Tate prerequisite)"
+status: complete
+priority: high
+depends_on: []
+summary: >
+  Append the Poitou–Tate chapter (chap:poitou-tate) to blueprint/src/content.tex: the staged DAG for
+  local Tate duality of finite Galois modules (NSW VII 7.2.6) + the local Euler–Poincaré characteristic
+  (VII 7.3.1), built over discrete G_K-modules reusing brauerAddEquiv / the profinite Tate stack.
+  Stages 0–3 are pinned as anchored nodes (\label/\lean/\uses); Stages 4–6 are prose remarks to be
+  expanded once Stage 3 lands. No Lean content changes; the blueprint fixes the decl names the scaffold
+  (pt-01) realises and the anchor (thm:h2-coh-mu-iso → LocalField.h2CohMuIso) the seed already carries.
+description: |
+  This is the design-the-statement-DAG task for the Poitou–Tate prerequisite track. Done by the
+  operator at track bootstrap (2026-12-11).
+
+  ## Delivered
+  - Chapter `chap:poitou-tate` appended to `blueprint/src/content.tex`, superseding
+    `rem:finite-tate-duality` (finite-module duality is NOT covered by CFT_clean's Tate–Nakayama
+    theorem, which needs a ℤ-free module).
+  - Built over the abelian category of discrete G_K-modules (ℤ-linear reps of
+    `G_K = Gal(Kˢᵉᵖ/K)`), NOT `TopRep` over `Field.absoluteGaloisGroup`, so it plugs into
+    `SeparableClosure.unitsRep` and `brauerAddEquiv`; the bridge to `continuousCohomology` /
+    `absoluteGaloisGroup` (where `Sha` lives) is Stage 6.
+  - Node structure:
+      Stage 1 (seed, \leanok except the anchor): def:n-pow-map, def:roots-of-unity-rep,
+        thm:surjective-n-pow-map, def:kummer-sequence, thm:cyclic-target-torsion,
+        def:whole-group-layer-iso-one, thm:h1-units-layer-vanish, thm:global-hilbert90;
+        the anchor thm:h2-coh-mu-iso (→ LocalField.h2CohMuIso) carries a sorried body.
+      Stage 0: thm:cyclotomic-character-roots-of-unity-rep.
+      Stage 2: def:cartier-dual, thm:finite-cohomology-finite, thm:cd-two.
+      Stage 3: thm:tate-profinite-zero-invariants, def:local-tate-pairing.
+      Stages 4–6 prose remarks: rem:pt-stage4-perfectness, rem:pt-stage5-euler-poincare,
+        rem:pt-stage6-bridge.
+
+  ## Verified
+  - `python3 scripts/blueprint_anchor.py` → OK (every sorried decl maps to a \lean{} node;
+    h2CohMuIso ← thm:h2-coh-mu-iso).
+  - `python3 scripts/blueprint_uses_walk.py` → graph acyclic, 0 undefined labels, unique labels /
+    \lean names (the Lean probe is a toolchain-incompatible auxiliary check, not gated; and would
+    fail by design on the intentionally-unrealised future \lean names).
+notes: |
+  Filed + completed by the operator at track bootstrap, 2026-12-11. The seed already realises all of
+  Stage 1 (LocalClassFieldTheory/Cyclotomic/RootsOfUnityRep.lean + H2Cyclotomic.lean) green, with the
+  single sorry at LocalField.h2CohMuIso (census baseline 1). pt-11 discharges that sorry; pt-01 lays
+  the Stage 0/2/3 scaffold; per-node proof tasks (pt-2x/pt-3x) fill the frontier in \uses order.
+  Design decisions carried from the approved plan (/home/edison/.claude/plans/harmonic-purring-widget.md):
+  Rep-over-Gal(Kˢᵉᵖ/K) not TopRep; Cartier dual = homRep A (unitsRep K) = Hom(A,μ) for finite A;
+  tateProfinite A 0 ≅ A^{G_K} must be pinned (Stage 3) before the i≥1 continuousCohomology bridge.

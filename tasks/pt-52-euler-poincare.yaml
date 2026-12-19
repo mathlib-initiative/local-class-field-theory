@@ -1,0 +1,433 @@
+schema_version: "1"
+id: pt-52-euler-poincare
+title: "Stage 5: assemble the local Euler–Poincaré formula χ(G_K,A)=‖#A‖_K⁻¹ (prime-to-p / tame)"
+status: complete
+priority: default
+depends_on:
+  - pt-50-module-norm
+  - pt-51-euler-char-multiplicative
+summary: >
+  The Stage-5 headline (prime-to-p). Using multiplicativity (pt-51) to reduce to simple modules A=ℤ/ℓ
+  (ℓ≠p), and the normalized module norm (pt-50), prove localEulerPoincare: χ(G_K,A) = ‖#A‖_K⁻¹, which for
+  order prime to the residue characteristic equals 1. The tame base case χ(G_K,ℤ/ℓ)=1 goes through the
+  bridge from profinite χ to the finite-cyclic Herbrand count. Ratchet DOWN.
+description: |
+  Realise `LocalField.localEulerPoincare` scaffolded in pt-40
+  (`LocalClassFieldTheory/TateDuality/EulerPoincare.lean`), for the prime-to-p (tame) case.
+
+  ## Goal
+  For finite discrete `A` with `#A` prime to `p = char K` (`[NeZero (Nat.card A : K)]`):
+      tateEulerChar A = (moduleNorm A)⁻¹   (= 1, since moduleNorm A = 1 for prime-to-p by pt-50).
+
+  ## Approach
+  1. Both sides are multiplicative in SES: χ by pt-51 `tateEulerChar_mul`; `(moduleNorm)⁻¹` by pt-50.
+     Every finite prime-to-p A is a successive extension of simple modules ℤ/ℓ (ℓ ≠ p). So reduce to the
+     base case A = ℤ/ℓ (or the ℓ-simple G_K-modules).
+  2. Base case χ(G_K, ℤ/ℓ) = 1: THE crux. The G_K-action on a finite ℓ-module factors through a finite
+     quotient; bridge the profinite χ (over `tateProfinite`, G_K) to a finite-group count. Reuse the
+     finite-cyclic Herbrand machinery (`herbrandG_eq_one_of_finite`, HerbrandG.lean:397) through the
+     bridge, OR compute #Ĥ⁰,#Ĥ¹,#Ĥ² directly for the tame base and show the alternating ratio is 1.
+     NOTE (asset map §B caveat): CFT's Herbrand is for finite-group `tateCohomology`, NOT profinite
+     `tateProfinite` — the bridge is explicit new work; build it honestly as its own lemma.
+
+  ## Reuse (verified file:line)
+  - pt-50 `moduleNorm` (=1 prime-to-p); pt-51 `tateEulerChar_mul`.
+  - Finiteness: pt-22 `finite_tateProfinite_of_finite` (`Finiteness.lean:780`).
+  - Finite-cyclic Herbrand: CFT `…/FiniteCyclic/HerbrandG.lean` `herbrandG:260`,
+    `herbrandG_eq_one_of_finite:397`, `herbrandG_mul:328`; `natCard_tateCohomology_zero_eq:156`,
+    `natCard_tateCohomology_negOne_eq:228`.
+  - Degree-0 pin + cd≤2: pt-30 `tateProfiniteZeroIso`, pt-24 `isZero_tateProfinite_of_three_le`.
+
+  ## Acceptance
+  1. `localEulerPoincare` proved (prime-to-p), signature UNCHANGED; its sorry gone.
+  2. `#print axioms LocalField.localEulerPoincare` → no sorryAx (headline sweep mandatory).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The bridge from profinite χ to the finite count must be a real proof, not an axiom or a
+    `sorry` dressed as a lemma. If the base case needs the full tame structure of G_K, build it; if it
+    stalls, leave sorried with a precise obstruction. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. Stage-5 headline (prime-to-p / tame). The wild p-part is pt-53.
+  The profinite-χ ↔ finite-cyclic-Herbrand bridge is the crux (asset map §B structural caveat).
+
+  --- pt-52 worker session (2026-12-15) ---
+  DELIVERED: the tame case is PROVED and the main theorem is ASSEMBLED. Census 21 -> 19, baseline
+  19. No strict debt (no set_option, erw, transparency flag, linter exception, native_decide).
+  * LocalField.tateEulerChar_eq_one (thm:local-euler-poincare-tame): proved, signature UNCHANGED,
+    #print axioms = [propext, Classical.choice, Quot.sound]. This is the prime-to-p headline.
+  * LocalField.localEulerPoincare (thm:local-euler-poincare): its own sorry is gone, signature
+    UNCHANGED; proof = split 0 -> mA -> A -> A/mA -> 0 (#A = p^e m, p the residue char, p ∤ m),
+    mA of p-power order (wild node), A/mA of order prime to p (tame node), both sides
+    multiplicative.
+  * ACCEPTANCE ITEM 2 IS NOT MET, AND CANNOT BE WITHIN THIS TASK: `#print axioms
+    LocalField.localEulerPoincare` still shows sorryAx, solely through
+    LocalField.localEulerPoincare_of_natCard_eq_pow (thm:local-euler-poincare-wild, pt-53's node,
+    untouched). The scaffold's localEulerPoincare covers every A with #A nonzero in K, wild
+    char-0 modules included, so it cannot be axiom-clean before pt-53. The prime-to-p content of
+    the task is tateEulerChar_eq_one, which is axiom-clean. (The task text's
+    `tateEulerChar A = (moduleNorm A)⁻¹` is a typo: the scaffold, unchanged, states
+    `tateEulerChar K A = moduleNorm K A`, which is the correct direction, see its docstring.)
+
+  ROUTE OF THE TAME CASE (no local duality, no tame-group structure, no Brauer theory). Dévissage
+  (strong induction on #A, splitting off A/ℓA) reduces to A killed by a prime ℓ ≠ p, where
+  χ(A) = 1 = le_antisymm of two bounds (tateEulerChar_eq_one_of_prime):
+  (1) χ(A) ≥ 1 (one_le_tateEulerChar_of_prime). H = fixing group of the unramified extension K' of
+      degree ℓ^k (exists_isOpen_normal_isCyclic_quotient; G_K/H ≅ Gal(K'/K) cyclic, generator σ).
+      In X = Coind_H^{G_K} A (functions G_K/H -> A, ContinuousCohomology.coindQuot) the
+      endomorphism d = T_σ - 1 has kernel the constants ≅ A and d^(ℓ^k) = 0
+      (Module.End.sub_one_pow_prime_pow_apply: (x-1)^(ℓ^k) ≡ x^(ℓ^k) - 1 mod ℓ), #X = #A^(ℓ^k), so
+      χ(X) = χ(A)^(ℓ^k) (tateEulerChar_eq_pow_of_nilpotent: filtration by the images of d^j;
+      counting shows ker d ⊆ im d^(m-1)). And χ(X) ≥ 1/#Ĥ¹(G_K, X) = 1/#Ĥ¹(G_{K'}, A) (Shapiro +
+      transport, natCard_tateProfinite_coindQuot) ≥ 1/C with C = #A^(#A^#A)·#A^(#A²)
+      (natCard_tateProfinite_one_le_of_tame). χ(A) > 0, so χ(A)^(ℓ^k) ≥ 1/C ∀k forces χ(A) ≥ 1.
+  (2) χ(A) ≤ 1 (tateEulerChar_le_one_of_prime). U ≤ G_K open, acting trivially on A, fixing μ_ℓ;
+      L its fixed field. 0 -> A -> Coind_U A -> Q -> 0 (constants): χ(Q) ≥ 1 by (1), and
+      χ(Coind_U A) = χ(G_L, A) (tateEulerChar_coindQuot) ≤ 1 (tateEulerChar_le_one_of_trivial:
+      induction, a nonzero trivial exponent-ℓ module maps onto μ_ℓ by a character, and
+      χ(G_L, μ_ℓ) ≤ 1 by natCard_tateProfinite_rootsOfUnityRep_mul_le: #Ĥ⁰ ≤ #μ_ℓ(L), #Ĥ² = ℓ
+      (h2CohMuIso), ℓ·#μ_ℓ(L) ≤ [L^×:L^×ℓ] (index_range_powMonoidHom) ≤ #Ĥ¹ (Kummer: the
+      connecting map L^× = H⁰(C_L) -> H¹(μ_ℓ) of the continuous LES has kernel L^×ℓ)).
+  The task's suggested route (reduce to ℤ/ℓ by multiplicativity; finite-cyclic Herbrand) does not
+  work as stated: simple F_ℓ[G_K]-modules need not be trivial, and multiplicativity alone does not
+  reduce χ to trivial modules (restriction to Sylow subgroups only sees the ℓ-singular part of the
+  Brauer character). The two-bound argument above replaces it.
+
+  NEW MODULES (wired into LocalClassFieldTheory.lean) AND NODES.
+  * TateDuality/Shapiro.lean, node thm:shapiro-open (\leanok): ContinuousCohomology.coindQuot (the
+    coinduced module on G/H -> A), exactness, discreteness, Frobenius reciprocity in degree 0,
+    coindQuot H (contInd A) ≅ contInd (coindQuot H A) (swap of arguments; hence acyclic), and
+    Shapiro's lemma nonempty_iso_forgottenContCohomology_coindQuot (every degree, any open H of a
+    profinite G, by dimension shifting along CFT_clean's contShiftUpShortComplex). Reusable for
+    Stage 4 and pt-53.
+  * TateDuality/TameBounds.lean, nodes thm:tate-profinite-transport-card and thm:tame-h1-bound
+    (\leanok): order transport of continuous cohomology along G₁ ≃ₜ* G₂, residue characteristic
+    preserved in finite extensions, [F^×:F^×m] ≤ m² (m prime to p), the uniform Ĥ¹ bound, the
+    Kummer bound for μ_ℓ, a filtered-colimit cardinality bound.
+  * EulerPoincare.lean: 37 new helper declarations, all listed in thm:local-euler-poincare-tame's
+    \lean{}; the node now carries \leanok (statement and proof); thm:local-euler-poincare does NOT
+    (its axioms reach sorryAx via the wild node); proof texts rewritten; chapter intro updated.
+  * TechDebt.md §V.4: pt-52 worker note (route, infrastructure, three pitfalls: carrier universes
+    of CFT_clean's contInd, whnf on functor composites with the homology functor, and the Module ℤ
+    diamond on submodules of Rep ℤ carriers — morphisms between subrepresentations are built over a
+    general ring or with ConcreteCategory.ofHom, never Rep.ofHom/LinearMap.restrict at ℤ).
+
+  FRONTIER LEFT IN THIS FILE: LocalField.localEulerPoincare_of_natCard_eq_pow (pt-53). Note for
+  pt-53: the lower-bound trick does not transfer as is — the uniform Ĥ¹ bound fails in the wild
+  case (q^{v(p)} grows along towers); the χ(μ_p) computation does (natCard_tateProfinite_
+  rootsOfUnityRep_mul_le's ingredients, with the index formula's q^{v_K(p)} = ‖p‖_K^{-1}).
+  SOFT DEBT: `change` 8 -> 27 (definitional restatements before rewrites, mostly unfolding Rep.ofHom
+  / coindQuot actions pointwise); not strict debt.
+
+  CHECKS. lake build green (only the 18 Perfectness sorries + 1 EulerPoincare sorry warn; no
+  linter warning in the three touched modules); #print axioms: tateEulerChar_eq_one,
+  nonempty_iso_forgottenContCohomology_coindQuot, natCard_tateProfinite_one_le_of_tame clean;
+  blueprint_anchor OK; every \uses/\ref label defined; PDF blueprint (latexmk, temp copy) 51 pp,
+  0 undefined references.
+  GATE on e938f7b (clean committed tree): LOCAL-CFT GATE PASS — build green; census 19 <= 19;
+  dashboard fresh, census agrees (19); aggregator OK; axiom sweep 1673 project decls, 20 use
+  sorryAx (the 19 sorried decls + localEulerPoincare through the wild node); anchoring OK; naming
+  OK; 21 own-module standard-linter notices (19 sorry warnings + the 2 pre-existing
+  ramificationIdx' deprecations). #lint (14 linters) on TateDuality.Shapiro, .TameBounds,
+  .EulerPoincare: 0 errors (22, 10, 54 declarations). All 68 \lean{} names of the five touched
+  nodes resolve (#check sweep).
+
+  --- pt-52 revision 1 (review of c3d3290, verdict request_changes; 2026-12-15) ---
+  No statement or signature changed; census 19, baseline 19. All seven items of the review are
+  done, the four recommended ones too, and one more seam that the review's run could not judge.
+  1. TERM-LEVEL SEAMS ON OUR DEFINITIONS: 5 -> 0. Measured with CFT_clean's stock seamcheck
+     template re-pointed to the LocalClassFieldTheory prefix (TechDebt §V.3), lean run directly,
+     SEAMCHECK_ROWS streamed, and the ours-blocked check switched on for uncaptured rows
+     (render_template(module, "", blockours=400000)). Final rows: TateDuality.Shapiro 20 (13 OK,
+     7 FAIL), .TameBounds 10 (5 OK, 5 FAIL), .EulerPoincare 40 (25 OK, 15 FAIL). Every FAIL row is
+     captured (min) and default-ok, with needs_ours empty, except the permitted resident
+     Rep.toPowRangeSubrepZero_bijective [Rep.toPowRangeSubrepZero].
+     (a) ContinuousCohomology.coindQuotConst_injective beside coindQuotConst (the measured term),
+         used by both consumers: tateEulerChar_coindQuot_eq_pow rows OK, tateEulerChar_le_one_of_prime
+         FAIL on Mathlib/core constants only.
+     (b) tateEulerChar_eq_pow_of_nilpotent, in hψ: d.hom y = 0 is read through
+         Rep.powRangeSubrepMap_apply, and the preimage is built through
+         Rep.toKerPowRangeSubrepMap_apply (Subtype.ext twice). Row: FAIL on Mathlib/core only.
+         (LinearMap.mem_ker.1 hy' cannot be used there: it synthesizes AddCommGroup.toIntModule on
+         the subrepresentation, the Module ℤ diamond of §V.4.)
+     (c) Evaluation lemmas beside the definitions: coindQuotConst_hom_apply
+         ((coindQuotConst H A).hom a x = a), coindQuotTranslate_hom_apply
+         ((coindQuotTranslate H A σ).hom f x = f (x * σ)) and coindQuotTranslate_pow_apply
+         ((T_σ^j f) x = f (x * σ^j)). Each is consumed by `rw`, which fires (rw matches up to
+         instances; the review's caution was about `simp only`). coindQuotTranslate_sub_id_eq_zero_iff
+         opens with rw [Rep.sub_hom, IntertwiningMap.coe_sub, Pi.sub_apply, Rep.hom_id,
+         IntertwiningMap.id_apply, sub_eq_zero] instead of the change, and closes through the
+         evaluation lemmas instead of rfl; coindQuotTranslate_sub_id_pow_apply applies
+         coindQuotTranslate_pow_apply instead of a closing rfl. Both rows: FAIL on Mathlib/core
+         only. The four API lemmas row OK.
+     (d) Extra, a sixth seam: ContinuousCohomology.shapiroZeroIso_naturality (round-1 code). Its
+         row is NOT-CAPTURED (the .default recording runs out of heartbeats), so a run without
+         the ours-blocked check cannot judge it. With the check on, blockours=FAIL: first on the
+         Eq.refl of its h₃ (`ext f; rfl`, which unfolds coindQuotInvariantsEquiv), then, once that
+         was cured, on `simp only [shapiroZeroIso, …]`, which applies the rfl equation lemma
+         definitionally. Cure: the square is one theorem, coindQuotInvariantsEquiv_naturality,
+         beside coindQuotInvariantsEquiv_apply and proved through it (row: FAIL on Mathlib/core
+         only). It is used by shapiroZeroIso_naturality and by coindQuotInvariantsNatIso, whose
+         naturality obligation was the same `ext f; rfl`. shapiroZeroIso is now unfolded with
+         rw [shapiroZeroIso, shapiroZeroIso]. Row now OK (anchored in thm:shapiro-open).
+  2. BLUEPRINT \uses GAPS: 2 -> 0. thm:tame-h1-bound gets a proof
+     \uses{thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants}, and its proof text
+     cites both. Item 4 makes moduleNorm_eq_one use two lemmas of thm:tame-h1-bound, so
+     def:module-norm's proof now \uses thm:tame-h1-bound. Without that edge the walk reports
+     def:module-norm -> thm:tame-h1-bound (control run on a copy of content.tex; no cycle). The
+     repaired walk (the /tmp copy, ROOT pinned to this worktree) gives 198 nodes, 193 with \lean{},
+     729 names, 1676 project constants, acyclic, 0 undefined labels, every name a constant listed
+     once; default 8 pairs (1 real), deep 13 (3 real), all seed.
+  3. MATHLIB DUPLICATES deleted: AddMonoidHom.natCard_eq_mul_natCard_ker_range (call sites use
+     AddSubgroup.card_ker_mul_card_range) and Rep.isIso_of_bijective (call sites use
+     ConcreteCategory.isIso_iff_bijective); both dropped from thm:local-euler-poincare-tame's \lean{}.
+  4. The idiom (m : 𝓀[K]) ≠ 0 → (m : K) ≠ 0 is one lemma,
+     LocalField.natCast_ne_zero_of_natCast_residueField_ne_zero, beside
+     isUnit_natCast_integer_of_ne_zero and anchored in thm:tame-h1-bound. It is used at all 8
+     sites, including pt-50's moduleNorm_eq_one, whose inline unit proof is now
+     isUnit_natCast_integer_of_ne_zero.
+  5. The 4 dead changes are deleted: Shapiro coindQuotContIndIso (now `funext x; rfl`), and
+     TameBounds natCard_invariants_rootsOfUnityRep_le plus the two in the hf of
+     natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one.
+  6. The Rep.range_le_comap docstring now reads "The image of a morphism of representations is
+     stable under the action."
+  7. content.tex: no line added since d697e09 exceeds 100 code points (reflowed: the chapter
+     intro, thm:tame-h1-bound's \lean{}, thm:local-euler-poincare-tame's proof).
+  RECOMMENDED, done. coindQuotConst, coindQuotTranslate, coindQuotTranslate_sub_id_eq_zero_iff and
+  the new API lemmas moved to TateDuality/Shapiro.lean, section ConstTranslate, under the file's
+  `universe u`. They are still anchored in thm:local-euler-poincare-tame, and the module
+  docstring says so. coindQuotTranslate_sub_id_pow_apply stays in EulerPoincare.lean beside
+  Module.End.sub_one_pow_prime_pow_apply, which it applies; one `universe w in` is left, for it.
+  tateEulerChar_eq_mul_of_surjective is now the term `(tateEulerChar_mul K _ (…) hY :)`; the
+  plain term times out at isDefEq, because the expected type is unified with `?S.X₂` first.
+  content.tex's Stage 5 comment now reads "(the wild case open)".
+  SOFT change: 27 -> 15 (pt-52's 19 -> 7). The 4 dead sites are deleted. 8 load-bearing sites are
+  retired by API lemmas or rewrites: coindQuotTranslate_sub_id_eq_zero_iff 2;
+  Subgroup.index_eq_card 3; LinearMap.toAddMonoidHom_coe 1; Set.mem_ofPred_eq 1; and
+  simp only [Submodule.coe_smul_of_tower, …] in localEulerPoincare 1. The 7 left are all measured
+  load-bearing by the §V.3 parallel recipe (7 blanked copies fail, 3 controls compile): Shapiro
+  coindQuotFunctor, coindQuotOfInvariant, coindQuotInvariantsEquiv and coindQuotTranslate;
+  TameBounds natCard_tateProfinite_one_le_of_tame and
+  natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one; EulerPoincare
+  Rep.powRangeSubrepMap_surjective.
+  CHECKS. lake build green (10759 jobs). #print axioms clean ([propext, Classical.choice,
+  Quot.sound]) for tateEulerChar_eq_one and every new or edited declaration checked;
+  localEulerPoincare reaches sorryAx only through the wild node, as before. #lint (14 linters):
+  0 errors in 30 / 11 / 49 declarations (Shapiro / TameBounds / EulerPoincare), and the control
+  fired. Lean lines <= 100. PDF blueprint (latexmk, temp copy): 51 pp, 0 undefined references.
+  NOT MERGED. Local poitou-tate moved to cdb60d3 (pt-42 landed) after the review. The review asks
+  for no merge and keeps the census at 19, so the branch still sits on d697e09.
+  GATE on d92916d (clean committed tree): LOCAL-CFT GATE PASS. Build green; census 19 <= 19;
+  dashboard fresh, census agrees (19); aggregator OK; axiom sweep: 1676 project decls, 20 use
+  sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node); anchoring OK;
+  naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2 pre-existing
+  ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-52 revision 1, resumed session (2026-12-15) ---
+  The session resumed on 6111eb2 (the revision above; gate PASS on d92916d) and adds one commit,
+  8427fab, which changes proofs only. No statement, signature, declaration, \lean{} or \uses
+  changed; census 19, baseline 19. It supersedes the revision's "SOFT change: 27 -> 15"
+  paragraph: pt-52 now adds no soft site, and no proof field of a pt-52 definition crosses one of
+  our definitions.
+  1. HEAD RE-VERIFIED at 6111eb2 on its build (the toolchain's `lean`, this worktree's
+     LEAN_PATH). The stock seam run re-pointed to lcft (blockours=400000) reproduces the
+     revision's rows: Shapiro 20, TameBounds 10, EulerPoincare 40, needs_ours empty on every
+     FAIL row but the resident Rep.toPowRangeSubrepZero_bijective. The repaired uses walk gives
+     default 8 pairs (1 real) and deep 13 (3 real), all seed. #lint: 0 errors (30/11/49 decls),
+     control fired.
+  2. FULL SEAM SWEEP, run ahead of the revision review (the full recipe of §V.3). It covers every
+     constant of the three modules, auxiliaries included, plain and @id-wrapped. The driver is
+     pt-51's: the stock template cut at `end SeamCheck`, with its moduleNorm control, and the
+     needed constants classified lcft / CFT_clean / local. At 6111eb2 it found proof fields of
+     pt-52 definitions that cross our definitions; the stock run (theorem rows only) cannot see
+     them:
+     - Rep.toKerPowRangeSubrepMap._proof_2/_4/_5/_7/_8/_10 on [Rep.powRangeSubrepMap] (the
+       kernel membership in toFun was `Subtype.ext (h₁ c)`);
+     - coindQuotConst, value row (wrapped), on [coindQuotRepr] (its `fun _ => rfl`);
+     - coindQuotFunctor._proof_1 and coindQuotTranslate._proof_2 on [coindQuotRepr] (their
+       `change`s);
+     - coindQuotInvariantsEquiv._proof_3/_4 (left_inv, right_inv) on [coindQuotOfInvariant];
+     - coindQuotContIndIso._proof_16 (the equivariance, `funext x; rfl`) on [coindQuotRepr] and
+       CFT_clean's [contIndRepr].
+     All are cured through existing API lemmas, in proof fields only (no data changed):
+     - Rep.powRangeSubrepMap_apply;
+     - coindQuot_ρ_apply, by `rw` (`simp only` does not fire on `coindQuotRepr H A g f x`, the
+       review's caution);
+     - coindQuotOfInvariant_mk;
+     - CFT_clean's contIndRepr_apply_apply.
+     Sweep on the final build:
+     - Shapiro: 98 names, 186 rows (133 OK, 53 FAIL);
+     - TameBounds: 14 names, 26 rows (13/13);
+     - EulerPoincare: 116 names, 222 rows (148/74).
+     The only rows with an lcft constant are resident by design:
+     - the API lemmas, wrapped, on their own definitions: coindQuot_ρ_apply,
+       coindQuotConst_hom_apply, coindQuotConst_injective, coindQuotTranslate_hom_apply,
+       coindQuotOfInvariant_mk, coindQuotInvariantsEquiv_apply, Rep.powRangeSubrepMap_apply and
+       Rep.toKerPowRangeSubrepMap_apply;
+     - the equation lemmas shapiroZeroIso.eq_1, tateEulerChar.eq_1 and moduleNorm.eq_1;
+     - Rep.toPowRangeSubrepZero_bijective, plain and wrapped;
+     - the control, which FAILs wrapped on moduleNorm.
+     No row needs a CFT_clean constant. The NOT-CAPTURED rows have no lcft, CFT_clean or local
+     constant, even unminimised. They are the private `_proof_1_N` side goals of
+     nonempty_iso_forgottenContCohomology_coindQuot, natCard_colimit_le_of_forall_natCard_le,
+     tateEulerChar_eq_pow_of_nilpotent and natCard_tateProfinite_eq_natCard_forgottenContCohomology.
+  3. SOFT `change` 15 -> 8: pt-52 adds none. The 8 are pre-pt-52: Cyclotomic.H2Cyclotomic 2,
+     Foundations.Layers 1, InvariantMap.Order 4, Unramified.Basic 1. Each of the 7 sites is
+     replaced by `rw` with a named lemma, or by `simp -implicitDefEqProofs only`, commented at the
+     site as InvariantMap/Order.lean does. All 10 lemmas of those calls carry the @[defeq] tag
+     (Lean.defeqAttr.hasTag, re-checked), so a plain `simp only` would be a change in disguise
+     (§II, lcft-u13). Minimised rows, before (6111eb2) -> after (8427fab):
+     - Shapiro coindQuotFunctor._proof_1: [coindQuotRepr, LinearMap.compLeft] -> OK;
+     - Shapiro coindQuotTranslate._proof_2: [coindQuotRepr, Quotient.map₂, Quotient.mk, Quot.map,
+       Quotient.map'] -> the same without coindQuotRepr (the quotient computation's);
+     - Shapiro coindQuotInvariantsEquiv: right_inv [Quotient.liftOn', Representation.invariants,
+       Quotient.mk, coindQuotOfInvariant] -> OK; left_inv -> [Representation.invariants];
+     - Shapiro coindQuotOfInvariant._proof_1: [Subgroup.subtype, Representation.invariants] ->
+       [Representation.invariants] (rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply,
+       Subgroup.coe_mk] at h);
+     - EulerPoincare Rep.powRangeSubrepMap_surjective: [LinearMap.range, Set.range,
+       Submodule.copy] before and after (rw ← Representation.IntertwiningMap.toLinearMap_apply);
+     - TameBounds natCard_tateProfinite_one_le_of_tame: [MonoidHom.mker, Quotient.liftOn',
+       Quotient.mk, MonoidHom.ker, Submonoid.comap, Set.singleton, Function.Injective] ->
+       [Quotient.liftOn', Quotient.mk, Function.Injective] (refine MonoidHom.mem_ker.trans ?_);
+     - TameBounds natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one: the same 11
+       Mathlib/core constants before and after (simp -implicitDefEqProofs only [φ,
+       MonoidHom.coe_mk, OneHom.coe_mk]).
+     The revision's own retirement in localEulerPoincare was a plain `simp only` of four @[defeq]
+     lemmas, so by the same lesson it was a change in disguise. It is now
+     `simp -implicitDefEqProofs only` with the comment. Its row is FAIL [LinearMap.range,
+     Set.range, Function.Surjective, Submodule.copy] (Mathlib only), before and after; the first
+     failing node is the range membership in hle. No soft site is left to annotate, and
+     dashboard/annotations.json is unchanged.
+  4. CHECKS on 8427fab:
+     - lake build green (10759 jobs); Lean lines <= 100;
+     - #lint: 0 errors in 30 / 11 / 49 declarations, control fired;
+     - #print axioms gives [propext, Classical.choice, Quot.sound] for tateEulerChar_eq_one and
+       for every declaration the commit edits: the six Shapiro definitions,
+       Rep.toKerPowRangeSubrepMap, Rep.powRangeSubrepMap_surjective and the two TameBounds
+       theorems. localEulerPoincare reaches sorryAx only through the wild node;
+     - the stock seam run, re-run on the committed build: Shapiro 20 rows (13 OK, 7 FAIL),
+       TameBounds 10 (5/5), EulerPoincare 40 (25/15), every FAIL row minimised, needs_ours empty
+       but the resident Rep.toPowRangeSubrepZero_bijective. Verdicts and needs lists match the
+       final-build rows of item 2's measurements row for row;
+     - the repaired uses walk, re-run on the final build: 198 nodes, 193 with \lean{}, 729
+       names, 1678 project constants (+2 since d92916d: coindQuotInvariantsEquiv._proof_13/_14),
+       acyclic, 0 undefined labels. Default walk 8 pairs (1 real), deep walk 13 (3 real), all
+       seed; it exits 1 on those seed pairs, as before.
+  NOT MERGED: the review reports no conflict and asks to keep the census at 19. Local
+  poitou-tate is now 518789d (pt-42, pt-41 and pt-43 landed after the review). `git merge-tree
+  --write-tree HEAD poitou-tate` conflicts in TechDebt.md, blueprint/src/content.tex,
+  dashboard/SUMMARY.md and scripts/.sorry-baseline, and in no Lean file. The merged census would
+  be 7 (Perfectness 6 + EulerPoincare 1).
+  GATE on 8427fab (clean committed tree): LOCAL-CFT GATE PASS. Build green (10759 jobs); census
+  19 <= 19; dashboard fresh, census agrees (19); aggregator OK; axiom sweep: 1678 project decls,
+  20 use sorryAx (the 19 sorried decls, plus localEulerPoincare through the wild node);
+  anchoring OK; naming OK; 21 own-module standard-linter notices (19 sorry warnings and the 2
+  pre-existing ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-52 revision 2 (review of 3568191: request_changes, merge race + dead code; 2026-12-16) ---
+  No statement, signature, declaration, \lean{} or \uses changed. Three commits on 0f7062c (the
+  reviewer's ledger): 0503bce (dead code), a9b7e35 (optional hT1 item), 7771e5f (the merge).
+  1. MERGED poitou-tate 518789d (pt-42, pt-41, pt-43; poitou-tate did not move during the
+     session; pt-44 still in review), by the review's recipe:
+     - TechDebt.md: --ours (ledger 0f7062c, written over 518789d's). Audit outside V.1: the 2787
+       lines poitou-tate added since d697e09 are all in ours; none of the 4 it removed remain.
+     - content.tex intro conflict: replaced by the review's text. The \leanok list was checked
+       against the merged environments: exactly the 12 named nodes carry \leanok among the Stage
+       4/5 nodes (duality-naturality, the two duality theorems, the wild case and
+       thm:local-euler-poincare do not). No line added since d697e09 exceeds 100 code points.
+     - SUMMARY.md and .sorry-baseline regenerated: census 7 (Perfectness 6, EulerPoincare 1),
+       baseline 7, 45 modules (poitou-tate alone: 9 = 6 + 3).
+     - The root module auto-merged with both sides' imports and module-list entries.
+     - No Lean file conflicted. git diff --stat between git merge-tree --write-tree poitou-tate
+       0f7062c and 7771e5f lists the 4 conflicted files and the 3 modules of 0503bce/a9b7e35 only.
+  2. DEAD CODE deleted (0503bce, proofs only): the review's 21 blocks, plus the NeZero have that
+     only the deleted hKpos used, and its 2 unused `with` names.
+     - EulerPoincare: `with hD`, `have hDy` and hstep's two inner haves (hRfin/hRne are already
+       local instances) in tateEulerChar_eq_pow_of_nilpotent; the redundant Finite haves in
+       tateEulerChar_coindQuot_eq_pow, exists_isOpen_normal_isCyclic_quotient,
+       natCard_tateProfinite_coindQuot (2), one_le_tateEulerChar_of_prime (3),
+       tateEulerChar_le_one_of_prime (2), tateEulerChar_eq_one and localEulerPoincare; in
+       tateEulerChar_le_one_of_trivial, NeZero ℓ, hμle's finiteness have, the kernel's Finite,
+       hKpos and the kernel's NeZero.
+     - TameBounds: the Finite have of natCard_tateProfinite_one_le_of_tame and `with hEdef`.
+     - Shapiro: the two IsTopologicalAddGroup haveI blocks of coindQuotContIndIso.
+     - Optional item, also done: pt-51's dead h₄/h₅ in tateEulerChar_mul (field_simp needs only
+       h₃ and h₆).
+     Each file compiles with the same messages as before (only the wild-case sorry), also with
+     -Dlinter.unusedVariables.analyzeTactics=true. That flag flagged hD, hDy, hKpos and hEdef
+     before the deletions and flags nothing after.
+  3. OPTIONAL hT1 item, done (a9b7e35): coindQuotTranslate_sub_id_pow_apply now opens with
+     rw [Rep.sub_hom, IntertwiningMap.sub_toLinearMap, Rep.hom_id, IntertwiningMap.toLinearMap_id,
+     ← Module.End.one_eq_id, …] instead of the rfl-proved have. Its seam row goes from FAIL on
+     Mathlib's [Representation.IntertwiningMap.id] to OK.
+  CHECKS on 7771e5f (the merged build):
+  - lake build green (10763 jobs); 9 own-module notices (7 sorries + the 2 deprecations).
+  - #print axioms is [propext, Classical.choice, Quot.sound] for every declaration the two Lean
+    commits touch, tateEulerChar_mul included. localEulerPoincare reaches sorryAx only through
+    the wild node; the control localTatePairing_perfect shows sorryAx.
+  - #lint: 0 errors in 30 / 11 / 49 declarations; the control fired.
+  - Stock seam run (blockours=400000, rows streamed): Shapiro 20 rows (13 OK), TameBounds 10 (5
+    OK), EulerPoincare 40 (26 OK). Row for row, verdicts and minimised needs match the 8427fab
+    run (/tmp/pt52rev3), except the hT1 row above. needs_ours is empty on every FAIL row except
+    the resident Rep.toPowRangeSubrepZero_bijective.
+  - Repaired uses walk on the merged tree (lean run directly): 200 nodes, 195 with \lean{}, 764
+    names, 1721 project constants, acyclic, 0 undefined labels. Default 8 pairs (1 real), deep
+    13 (3 real), all seed: the review's scratch-merge figures, except the constant count.
+  - PDF blueprint (latexmk, temp copy): 52 pp, 0 undefined references. Lean lines <= 100.
+  The constant count goes 1728 (the review's scratch merge) -> 1721. All 7 are EulerPoincare
+  auxiliaries (#lint's automatically generated count: 66 -> 59).
+  GATE on 7771e5f (clean committed tree): LOCAL-CFT GATE PASS.
+  - Build green; census 7 <= 7; dashboard fresh, census agrees (7); aggregator OK.
+  - Axiom sweep: 1721 project decls, 8 use sorryAx (the 7 holes, plus localEulerPoincare through
+    the wild node).
+  - Anchoring OK; naming OK; 9 own-module notices.
+  - The tree stayed clean.
+
+  --- pt-52 revision 3 (review of 9b76d51: request_changes, merge race #2 only; 2026-12-16) ---
+  The review approves the work on every check and asks for one more merge only. No statement,
+  signature, declaration, \lean{}, \uses or proof changed; TechDebt.md is the reviewer's ledger
+  0c8610a, unedited. One merge commit on 0c8610a: dc73353.
+  1. MERGED local poitou-tate 22a12eb (pt-44, pt-45 and pt-46 landed; `git rev-parse poitou-tate`
+     read 22a12eb before and after the merge), by the review's recipe:
+     - TechDebt.md: --ours. Audit: every line of 22a12eb's ledger outside V.1 is in ours outside
+       V.1 (count-aware); the 22 lines poitou-tate added since 518789d that ours lacks are all V.1
+       lines, which ours re-syncs to the merged tree.
+     - content.tex: the region from the first <<<<<<< HEAD (L2696) through the second
+       >>>>>>> poitou-tate (L2748), the 4 unconflicted lines between the hunks included, replaced
+       by the review's 36 lines (/tmp/pt52rev2-review/intro_resolution.tex, sha256
+       4c857ea879c6c143..., identical to the feedback's text). The file is byte-identical to the
+       review's resolved_content.tex. Lines <= 100 code points; all 40 \ref resolve. Of the 20
+       Stage 4/5 nodes (scaffold and input nodes), exactly the 18 named carry \leanok; the wild
+       node and thm:local-euler-poincare do not. Outside the intro, every hunk of either side
+       since 518789d is reproduced in the merge.
+     - SUMMARY.md and .sorry-baseline regenerated: census 1 (TateDuality.EulerPoincare 1),
+       baseline 1, 48 modules, strict 0, soft 8 in 4 files. SUMMARY.md equals the review's
+       regeneration on the exported merge tree.
+     - The root module auto-merged with both sides' imports (DualityPairing, DoubleDual,
+       Effacement; Shapiro, TameBounds) and module-list entries, and poitou-tate's
+       main-definition and main-statement bullets.
+     - No Lean file conflicted. git diff --stat between git merge-tree --write-tree poitou-tate
+       0c8610a and dc73353 lists the 4 conflicted files only. pt-52's three modules are
+       byte-identical to 9b76d51, and poitou-tate's four TateDuality modules to 22a12eb.
+  CHECKS on dc73353:
+  - lake build green (10903 jobs); 3 own-module notices: the wild-case sorry
+    (EulerPoincare.lean:1191, localEulerPoincare_of_natCard_eq_pow) and the 2 pre-existing
+    ramificationIdx' deprecations.
+  - The sorryAx users by name (a copy of scripts/axiom_sweep.lean that prints them, run on the
+    build): exactly LocalField.localEulerPoincare_of_natCard_eq_pow (the wild hole) and
+    LocalField.localEulerPoincare (through it), of 1844 project decls; no violation.
+    #print axioms is [propext, Classical.choice, Quot.sound] for tateEulerChar_eq_one,
+    tateEulerChar_mul, nonempty_iso_forgottenContCohomology_coindQuot, and poitou-tate's
+    localTateDuality, localTateDuality_apply and localTatePairing_perfect.
+  - PDF blueprint (latexmk, temp copy): 54 pp, 0 undefined references (the 2 OMS/cmtt font
+    warnings are 22a12eb's too).
+  GATE on dc73353 (clean committed tree, nohup, 10:47:51-11:14:45): LOCAL-CFT GATE PASS.
+  - Build green; census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1844 project decls, 2 use sorryAx.
+  - Anchoring OK; naming OK; 3 own-module notices.
+  - The tree stayed clean.
+  FRONTIER: 7 -> 1 on the merge (baseline 1). Only thm:local-euler-poincare-wild (pt-53) is left.

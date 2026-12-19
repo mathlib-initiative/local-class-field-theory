@@ -1,0 +1,353 @@
+schema_version: "1"
+id: pt-53-euler-ppart
+title: "Stage 5 (hard, deferrable): the wild case p = char K of the Euler–Poincaré formula (‖p‖_K enters)"
+status: complete
+priority: default
+depends_on:
+  - pt-52-euler-poincare
+summary: >
+  The wild node of 7.3.1. For the p-primary part of a finite module (p = residue characteristic), the
+  Euler characteristic is no longer 1: χ(G_K, A) = ‖#A‖_K⁻¹ with ‖p‖_K = q^(−[K:ℚ_p])-type factor
+  entering. Extend localEulerPoincare to drop the prime-to-p hypothesis. Deferrable: flag a precise
+  obstruction if it stalls; NEVER fake it.
+description: |
+  Realise the wild p-part of `LocalField.localEulerPoincare` scaffolded in pt-40. The clean tame base
+  (χ=1) fails for the p-part; the norm ‖p‖_K < 1 enters and makes χ = ‖#A‖_K⁻¹ nontrivial.
+
+  ## Goal
+  Extend `localEulerPoincare` to finite discrete `A` whose order involves `p = char K`:
+      tateEulerChar A = (moduleNorm A)⁻¹
+  (dropping `[NeZero (Nat.card A : K)]`). Combined with the tame part (pt-52), this is the full NSW VII
+  7.3.1 for all finite A.
+
+  ## Approach
+  Reduce (via pt-51 multiplicativity) to A = ℤ/p. Compute χ(G_K, ℤ/p): the p-part of local Galois
+  cohomology uses the characteristic-p / Artin–Schreier description; the answer is ‖p‖_K⁻¹ = q^{[K:ℚ_p]}
+  (the local degree). Mirror Stage 4's p-part (pt-47) and Stage 2's wild cd≤2 (pt-24).
+
+  ## Reuse (verified file:line)
+  - Artin–Schreier: lcft `…/TateDuality/ArtinSchreier.lean` (pt-24 p=char K case).
+  - pt-50 `moduleNorm` (the ‖p‖_K value); pt-51 `tateEulerChar_mul`; pt-52 (tame part).
+  - NSW VII 7.3.1 wild case.
+
+  ## Acceptance
+  1. The p-part proved (or, if deferred, left sorried with a PRECISE obstruction in notes and the
+     blueprint node flagged) — signature UNCHANGED either way.
+  2. If proved: `#print axioms` clean (no sorryAx); ratchet census DOWN (dashboard + .sorry-baseline +
+     TechDebt.md committed).
+  3. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. EXPLICITLY deferrable: if closing it would require weakening any statement, STOP and
+    surface — leave honestly sorried with the obstruction documented. The prime-to-p localEulerPoincare
+    (pt-52) is a complete result on its own; do NOT let this block the Stage-5 PR. Never fake the p-value.
+    Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. The acknowledged hard/deferrable wild node (asset map §A/§E: the
+  wild case needs ‖p‖_K). Off critical path. Parallels Stage 4's pt-47.
+
+  --- pt-53 worker session (2026-12-16) ---
+  DELIVERED: the wild node is PROVED UP TO ONE PRECISE, SMALLER HOLE (deferral branch of acceptance
+  item 1, refined). LocalField.localEulerPoincare_of_natCard_eq_pow (thm:local-euler-poincare-wild)
+  has no sorry of its own any more, signature UNCHANGED; its proof reduces it to the coprime case
+  LocalField.localEulerPoincare_of_coprime (new node thm:local-euler-poincare-wild-coprime: A killed
+  by p, of order nonzero in K, fixed by an open normal subgroup U of index prime to p), which is the
+  one sorry of the tree. Census 1 -> 1, baseline 1 (unchanged). localEulerPoincare_of_natCard_eq_pow
+  and LocalField.localEulerPoincare (moved with it, signature unchanged) reach sorryAx only through
+  the coprime case. No strict or soft debt (no set_option, erw, change, transparency flag, linter
+  exception, native_decide); dashboard: sorries 1, strict 0, soft 8 in 4 files (unchanged).
+
+  ROUTE (no Brauer characters; the structure of local Galois groups instead).
+  * Devissage along 0 -> pA -> A -> A/pA -> 0: modules killed by p suffice
+    (localEulerPoincare_of_nsmul_eq_zero).
+  * For U open normal fixing A, L = F_U: the wild inertia group G1 of L/K is a normal p-subgroup,
+    [G0 : G1] is prime to p, G/G0 is cyclic, hence normal subgroups U <= N <= M of G_K with N/U a
+    p-group, [M : N] prime to p, G_K/M cyclic of order p^a (exists_wild_tame_normal_subgroups).
+  * Fixed points of the normal p-subgroup N: A^N is a nonzero G_K-submodule when A != 0
+    (Rep.exists_ne_zero_mem_invariants, IsPGroup.card_modEq_card_fixedPoints); induction on #A
+    (localEulerPoincare_of_nsmul_eq_zero_of_pow_mem).
+  * For A fixed by N: phi(A)^(p^a) = phi_{K'}(A), K' = F_M (tateEulerChar_pow_eq_fixedField: pt-52's
+    tateEulerChar_coindQuot_eq_pow with l = p, and tateEulerChar_coindQuot; moduleNorm_eq_pow_finrank:
+    ||#A||_{K'} = ||#A||_K^[K':K] from e f = [K':K], v_{K'} = e v_K, #k' = #k^f); over K' the module
+    is fixed by the image of N, of index [M : N] prime to p: the coprime case
+    (localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime). Both sides positive, so phi(A) = 1.
+
+  NEW MODULES (wired into LocalClassFieldTheory.lean) AND NODES.
+  * Ramification/WildInertia.lean, node thm:local-galois-structure (\leanok statement and proof,
+    axiom-clean, pure field/group theory): LocalField.wildInertia (G1 = {s : (s-1)m^i <= m^(i+1)}),
+    normal; isPGroup_wildInertia (an element of order n prime to p has s^j x - x = j(sx - x) mod
+    m^(m+1), so it is trivial); tameCharacter (s -> s(pi)/pi mod m on the inertia group
+    m.inertia = ker galResidueHom), ker_tameCharacter = G1, coprime_relIndex_wildInertia_inertia
+    (k_L^x has no element of order p); isCyclic_quotient_inertia; the group-theory lemma
+    Subgroup.exists_normal_isCyclic_quotient_index_eq_pow; ringChar_residueField_eq;
+    exists_wild_tame_normal_subgroups (the G_K version). 25 declarations.
+  * TateDuality/EulerPoincareWild.lean: the coprime-case hole, the reduction (12 declarations), the
+    wild node and localEulerPoincare (moved from EulerPoincare.lean, which now has no sorry; its
+    module docstring updated). thm:local-euler-poincare-wild lists the 9 reduction declarations;
+    neither it nor thm:local-euler-poincare carries \leanok (sorryAx through the coprime case).
+  * AbsoluteGaloisGroup.lean: API lemma SeparableClosure.IntermediateType.finrank_eq (rfl, beside the
+    definition; anchored in thm:open-subgroup-absolute-galois), so that no proof unfolds
+    IntermediateType. Our other definitions are read through their API lemmas too (mem_wildInertia,
+    galResidueHom_apply_mk, coe_tameCharacter_apply).
+  * Blueprint: the two new nodes, the wild node's statement unchanged and its proof rewritten, the
+    chapter intro (modules, \leanok list + thm:local-galois-structure), the Stage 5 comment.
+  * TechDebt.md §V.4: a worker note (route; where the difficulty lies).
+
+  FRONTIER LEFT (precise obstruction; follow-up task tasks/pt-54-euler-coprime.yaml):
+  localEulerPoincare_of_coprime. Serre's step after the reduction to quotients of order prime to p
+  (L ⊇ mu_p, G = Gal(L/K) of order prime to p) needs four pieces the tree does not have:
+  (1) the action of G on H^i(G_L, -) through the translations of Coind_U^{G_K} and
+  H^i(G_K, A) = H^i(G_L, A)^G (averaging idempotent); (2) G-equivariance of the Kummer isomorphism
+  H^1(G_L, mu_p) = L^x/L^xp (naturality of the connecting map) and the trivial G-action on
+  H^2(G_L, mu_p) = Z/p; (3) the class [L^x/L^xp] = [F_p] + [mu_p] + [K:Q_p][F_p[G]] in the
+  Grothendieck group (h(X) = [X/pX] - [X[p]], the p-th power map U^(n) -> U^(n+e), Mathlib's
+  IsGalois.normalBasis); (4) semisimple bookkeeping (Mathlib's Maschke). Crude bounds cannot
+  replace (3): along the unramified p-tower every count scales by p^k, so the multiplicities of
+  O_L/pO_L must be exactly those of F_p[G]^[K:Q_p] (the normal basis theorem mod p). The
+  trivial-action case is within reach (index formula, Kummer sequence, h2CohMuIso) but does not
+  close the coprime case. The task text's "Reduce (via pt-51 multiplicativity) to A = Z/p" does
+  not work as stated (as pt-52 found for the tame case): simple F_p[G_K]-modules need not be
+  trivial; the reduction above replaces it.
+
+  CHECKS (this session).
+  - lake build green (10907 jobs); own-module notices: the coprime-case sorry
+    (EulerPoincareWild.lean) and the 2 pre-existing ramificationIdx' deprecations; Lean lines <= 100.
+  - #print axioms [propext, Classical.choice, Quot.sound] for exists_wild_tame_normal_subgroups,
+    isPGroup_wildInertia, coprime_relIndex_wildInertia_inertia,
+    exists_normal_wildInertia_le_isCyclic_quotient, ringChar_residueField_eq,
+    moduleNorm_eq_pow_finrank, tateEulerChar_pow_eq_fixedField, Rep.exists_ne_zero_mem_invariants,
+    tateEulerChar_eq_one ([propext, Quot.sound] for Rep.invariants_comp_subtype_le_comap); sorryAx
+    exactly for localEulerPoincare_of_coprime and its 5 consumers (the reduction lemmas
+    localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime, _of_pow_mem, _of_nsmul_eq_zero, the wild
+    node, localEulerPoincare).
+  - #lint (14 linters): 0 errors in 25 (WildInertia) and 12 (EulerPoincareWild) declarations.
+  - Uses walk (scripts/blueprint_uses_walk.py, /tmp copy with `.toArray` on kenv.constants.map₁, the
+    pin repair of TechDebt §V.3): 205 nodes, 200 with \lean{}, 845 names, 1908 project constants,
+    acyclic, 0 undefined labels; reviewer walk 9 pairs (1 real: the seed
+    thm:h1-units-layer-vanish -> thm:layer-h1-zero; 8 aux-cache artifacts), none from pt-53's nodes
+    (the one real pair the first run found, thm:local-galois-structure -> thm:isUnramified-iff, is
+    fixed by a proof \uses edge, 2a34871).
+  - blueprint_anchor OK; aggregator OK; naming lint OK; PDF blueprint (latexmk, temp copy): 55 pp,
+    0 undefined references (the 2 pre-existing OMS/cmtt font warnings).
+  - GATE on 2a34871: LOCAL-CFT GATE PASS (build green; census 1 <= 1; dashboard fresh, census agrees;
+    aggregator OK; axiom sweep 1907 project decls, 6 use sorryAx; anchoring OK; naming OK).
+  - GATE re-run on the head 2a2280d (clean committed tree, nohup): LOCAL-CFT GATE PASS (build green;
+    census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK; axiom sweep 1908 project decls,
+    6 use sorryAx; anchoring OK; naming OK; 3 own-module notices: the coprime-case sorry and the 2
+    pre-existing ramificationIdx' deprecations). The tree stayed clean.
+
+  --- pt-53 revision 1 (review of 21e38c8: request_changes, two quality items; 2026-12-16) ---
+  The review passes every check except quality and sends back two items. Both are done, and so are
+  the three optional nits. No statement changed. localEulerPoincare_of_coprime is untouched (the
+  census stays 1, baseline 1). TechDebt.md is the reviewer's ledger 015da1d, unedited. One
+  Lean/blueprint commit on 015da1d: 9467096.
+  1. DELETED Rep.invariants_comp_subtype_le_comap (EulerPoincareWild.lean). It duplicated Mathlib's
+     Representation.le_comap_invariants (Mathlib/RepresentationTheory/Invariants.lean).
+     - Its one call site, hle in localEulerPoincare_of_nsmul_eq_zero_of_pow_mem, is now
+       `B.ρ.le_comap_invariants N g`.
+     - That lemma's docstring now cites Representation.le_comap_invariants.
+     - The name is gone from the \lean{} of thm:local-euler-poincare-wild.
+  2. LocalField.ringChar_residueField_eq (WildInertia.lean) is now
+     `(Algebra.ringChar_eq 𝓀[K] 𝓀[L]).symm`, through Mathlib's residue-field algebra coming from
+     the local homomorphism 𝒪[K] → 𝒪[L]. Its docstring cites Algebra.ringChar_eq.
+     - The name is kept: three call sites, and pt-54's text uses it.
+     - The signature is unchanged: #check @ shows the twelve section binders, which the
+       variable-inclusion rule gives whatever the body is.
+  3. OPTIONAL NITS, all three taken:
+     (a) hs in eq_one_of_mem_wildInertia_of_pow_eq_one is
+         `(MulSemiringAction.toRingHom_apply ..).symm` instead of rfl.
+     (b) Rep.exists_ne_zero_mem_invariants is renamed Rep.exists_mem_invariants_ne_zero (Mathlib's
+         exists_mem_..._ne_zero order). Updated: the declaration, its call site, the module
+         docstring, localEulerPoincare_of_nsmul_eq_zero_of_pow_mem's docstring, and the \lean{}
+         of thm:local-euler-poincare-wild. The old name still appears in TechDebt.md; those are
+         the reviewer's records of 21e38c8 and were left alone.
+     (c) The root docstring gives Ramification.WildInertia its own bullet ("ramification"), no
+         longer under the unramified layer.
+  CHECKS on 9467096:
+  - lake build green (10907 jobs). 3 own-module notices: the coprime-case sorry
+    (EulerPoincareWild.lean:202) and the 2 pre-existing ramificationIdx' deprecations.
+  - #check @ shows the same signatures as before for ringChar_residueField_eq,
+    eq_one_of_mem_wildInertia_of_pow_eq_one, Rep.exists_mem_invariants_ne_zero (as before up to
+    the name), localEulerPoincare_of_nsmul_eq_zero_of_pow_mem, localEulerPoincare_of_coprime, the
+    wild node and localEulerPoincare. Rep.invariants_comp_subtype_le_comap and
+    Rep.exists_ne_zero_mem_invariants are no longer constants.
+  - #print axioms is [propext, Classical.choice, Quot.sound] for ringChar_residueField_eq,
+    eq_one_of_mem_wildInertia_of_pow_eq_one, isPGroup_wildInertia,
+    exists_wild_tame_normal_subgroups, Rep.exists_mem_invariants_ne_zero, moduleNorm_eq_pow_finrank,
+    tateEulerChar_pow_eq_fixedField and tateEulerChar_eq_one. sorryAx appears exactly for the hole
+    and its 5 consumers, as before.
+  - #lint (14 linters): 0 errors in 25 (WildInertia) and 11 (EulerPoincareWild: 12 minus the
+    deleted lemma) declarations. The controls (an unused named hypothesis and an undocumented def)
+    fired. A `_`-named control does not fire, since unusedArguments exempts `_` names.
+  - SUMMARY.md is byte-identical after regeneration (50 modules; sorries 1, strict 0). Baseline 1;
+    census 1 <= 1. blueprint_anchor, aggregator and naming lint OK. Lean lines and added .tex lines
+    are <= 100 code points.
+  - Uses walk: the /tmp copy with the §V.3 pin repair (`.toArray` on kenv.constants.map₁), ROOT
+    pinned to this worktree.
+    - 205 nodes, 200 with \lean{}, 844 names (845 - 1), each a constant and listed once; acyclic,
+      0 undefined labels.
+    - 1900 project constants, against the review dump's 1908. Lost: the deleted lemma, its 7 private
+      _simp_1_* auxiliaries, and the renamed lemma's old name. Gained: the new name.
+    - Default walk 9 pairs (1 real: the seed thm:h1-units-layer-vanish -> thm:layer-h1-zero), deep
+      walk 14 (3 real, all seed). `diff` against the review's /tmp/pt53-review/walk/pairs_head.txt:
+      identical.
+  - PDF blueprint (latexmk, temp copy): 55 pp, 0 undefined references (the 2 pre-existing OMS/cmtt
+    font warnings).
+  GATE on b5806bc (the notes commit; clean committed tree, nohup, 18:18-18:52): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1900 project decls (1908 at the review, minus the 8 constants above), 6 use
+    sorryAx (the hole and its 5 consumers, unchanged).
+  - Anchoring OK; naming OK.
+  - 3 own-module notices, unchanged: the coprime-case sorry (EulerPoincareWild.lean:202) and the 2
+    pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.
+
+  --- pt-53 revision 2 (review of 8b77fff: request_changes, one quality item; 2026-12-16) ---
+  The review passes every check except quality and sends back one item, missed in round 1 and of
+  the same class as round 1's item (2). It is done, and so is the optional blueprint sentence. No
+  statement changed. localEulerPoincare_of_coprime is untouched (census 1, baseline 1). TechDebt.md
+  is the reviewer's ledger 486e86f, unedited. One Lean/blueprint commit on 486e86f: b209d20.
+  1. Rep.exists_mem_invariants_ne_zero (EulerPoincareWild.lean) no longer re-derives two Mathlib
+     lemmas. Its proof body is the review's replacement, verbatim; 29 -> 16 lines.
+     - The fixed-point count (hcong, hfix, h0, hpos, hlt, the Nontrivial instance, the closing
+       exists_ne) is Mathlib's IsPGroup.exists_fixed_point_of_prime_dvd_card_of_fixed_point
+       (Mathlib/GroupTheory/PGroup.lean), applied at the fixed point a := 0.
+     - addOrderOf b0 = p (the rcases on Nat.dvd_prime) is Mathlib's addOrderOf_eq_prime.
+     - The docstring cites IsPGroup.exists_fixed_point_of_prime_dvd_card_of_fixed_point instead of
+       IsPGroup.card_modEq_card_fixedPoints; the mathematical sentence is kept.
+     - Name and statement kept; no \lean{} or blueprint change (the wild node's prose stays true).
+  2. OPTIONAL, taken: the last sentence of thm:local-galois-structure's proof (content.tex) no
+     longer describes the hand proof that revision 1 replaced. It now says that O_K -> O_L is local,
+     so it induces a homomorphism of fields k -> l, and l, an algebra over the field k, has its
+     characteristic (matching Algebra.ringChar_eq).
+  CHECKS on b209d20:
+  - lake build green (10907 jobs). 3 own-module notices: the coprime-case sorry, now at
+    EulerPoincareWild.lean:189 (202 before: the proof is 13 lines shorter), and the 2 pre-existing
+    ramificationIdx' deprecations.
+  - The statement of 8b77fff, pasted verbatim into a scratch example, is rfl-equal to the type of
+    the new constant (explicit universes); #check @ prints the same binders and conclusion.
+  - #print axioms: Rep.exists_mem_invariants_ne_zero is [propext, Classical.choice, Quot.sound], and
+    so are tateEulerChar_pow_eq_fixedField, moduleNorm_eq_pow_finrank, ringChar_residueField_eq and
+    exists_wild_tame_normal_subgroups. sorryAx appears exactly for the hole and its 5 consumers, as
+    before.
+  - Constants of EulerPoincareWild: the same 14 names before and after (the 8b77fff file was
+    rebuilt from a stash and both lists compared); the new proof creates no auxiliary declaration.
+  - #lint (14 linters): 0 errors in 11 declarations (plus 3 automatically generated), as in round
+    1. A run with 2 controls in the scratch file (an unused named hypothesis, an undocumented def)
+    reported 4 errors, all on the controls.
+  - SUMMARY.md and index.html byte-identical after regeneration (50 modules; sorries 1, strict 0).
+    Baseline 1; census 1 <= 1. blueprint_anchor, aggregator and naming lint OK. Lean lines and added
+    .tex lines are <= 100 code points.
+  - Uses walk (the review's /tmp copy of the walk, rerun with --deep on this build): 205 nodes, 200
+    with \lean{}, 844 names, 1900 project constants, acyclic, 0 undefined labels. The output is
+    byte-identical to the review's walk.out, so the pair list equals its pairs_head.txt (9 default
+    pairs, 14 deep). The new proof term mentions no LocalClassFieldTheory or CFT constant (205
+    constants, all Mathlib or core), and neither did the old one.
+  - Seam sweep (the review's sweep_EulerPoincareWild.lean, rerun on this build): every row
+    identical to the review's, timings aside. 30 rows, 12 FAIL: 10 on the module's declarations, all
+    with lcft/CFT/local=[]; the control (moduleNorm); the resident crossing
+    IntermediateType.finrank_eq. Rep.exists_mem_invariants_ne_zero's two rows are unchanged
+    (Mathlib constants only, from the hH step that the replacement keeps).
+  - Project grep: the sibling Rep.exists_fixed_ne_zero_of_isPGroup (CohomologicalDimension.lean)
+    already uses the same two Mathlib lemmas. Its statement differs (U normal acting trivially, G/U
+    an l-group, a G-fixed vector), so the two lemmas share nothing beyond those calls.
+  - PDF blueprint (latexmk, temp copy): 55 pp, 0 undefined references (the 2 pre-existing OMS/cmtt
+    font warnings).
+  GATE on b209d20 (the code commit; clean committed tree, nohup, 20:25-20:53): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, census agrees (1); aggregator OK.
+  - Axiom sweep: 1900 project decls (as in round 1; the new proof adds or removes no auxiliary),
+    6 use sorryAx (the hole and its 5 consumers, unchanged).
+  - Anchoring OK; naming OK.
+  - 3 own-module notices, unchanged: the coprime-case sorry (now EulerPoincareWild.lean:189) and the
+    2 pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.
+
+  --- pt-53 revision 3 (review of e7d982f: request_changes, one item in seven places; 2026-12-16) ---
+  The review passes every check except quality. Its one item is the class of rounds 1 and 2: seven
+  more proofs re-did a Mathlib lemma inline. All seven are done with the review's diffs
+  (/tmp/pt53r2-review/fix/full/*.diff), applied verbatim. The docstring re-point it asked for is
+  done, and both optional items are taken. No statement changed. localEulerPoincare_of_coprime is
+  untouched (census 1, baseline 1). TechDebt.md is the reviewer's ledger 3ce4f82, unedited. One
+  Lean commit on 3ce4f82: 2e79a2b (Lean +33/-83 against e7d982f).
+  1. coprime_relIndex_wildInertia_inertia: the body is the review's, closing with
+     FiniteField.card_cast_subgroup_card_ne_zero. The docstring now cites that lemma: the order of
+     a finite subgroup of the units of a field is nonzero in the field, that is, prime to p.
+  2. eq_one_of_mem_wildInertia_of_pow_eq_one, "hence L": IsFractionRing.ringHom_ext over 𝒪[L]
+     (Mathlib's instance ValuationRing.instIsFractionRingInteger) replaces the z / z⁻¹ case split.
+  3. IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ: the Nat.find block is
+     Nat.exists_not_and_succ_of_not_zero_of_exists.
+  4. Subgroup.exists_normal_isCyclic_quotient_index_eq_pow, four changes:
+     (a) hcomm and the hand-made Q.Normal are deleted (Mathlib's IsCyclic.isMulCommutative and
+         Subgroup.normal_of_isMulCommutative supply it);
+     (b) hIN is Subgroup.ker_le_comap;
+     (c) h is Subgroup.relIndex_ker, with the rwa wrapped before 100 columns;
+     (d) the cyclic bullet is QuotientGroup.map_surjective_of_surjective.
+  5. exists_wild_tame_normal_subgroups: `hker ▸ Subgroup.ker_le_comap ψ _` goes in the refine, and
+     the bullet is deleted.
+  6. tateEulerChar_pow_eq_fixedField: IsCyclic.exists_monoid_generator replaces hσ'.
+  7. localEulerPoincare_of_natCard_eq_pow, hpA: dvd_pow_self.
+  OPTIONAL, both taken:
+  (i) tameCharacter_eq_one_iff: `rw [Units.ext_iff, coe_tameCharacter_apply, Units.val_one]` now
+      comes before `set u`. So h1 is stated once, as `residue u = 1 ↔ u - 1 ∈ 𝓂[L]`, and hw uses
+      `h1.2 hu1` instead of repeating the rewrite chain.
+  (ii) localEulerPoincare: hpm is `Nat.not_dvd_ordCompl hp Nat.card_pos.ne'`.
+  Result: EulerPoincareWild.lean is byte-identical to the review's
+  fix/full/EulerPoincareWild_opt.lean. WildInertia.lean is the review's fix/full/WildInertia.lean
+  plus the docstring and (i).
+  LEFT UNCHANGED, on purpose:
+  - The blueprint. The review says it needs no change. thm:local-galois-structure's "ℓ^× has no
+    element of order p ((x-1)^p = 0)" is the argument that
+    FiniteField.card_cast_subgroup_card_ne_zero formalises, and the module docstring's matching
+    parenthetical stays for the same reason.
+  - pt-52's tateEulerChar_eq_one (EulerPoincare.lean; ledger watch (ii)): it is outside pt-53's
+    code.
+  - ker_galResidueHom's unneeded binders (watch (iii)): an upstreaming item.
+  CHECKS on 2e79a2b (a fresh build of these sources):
+  - lake build green (10907 jobs). WildInertia builds with no message. 3 own-module notices: the
+    hole, now at EulerPoincareWild.lean:186 (189 before: tateEulerChar_pow_eq_fixedField is 3
+    lines shorter), and the 2 pre-existing ramificationIdx' deprecations.
+  - Statements: every constant of the two modules was dumped (kind, axioms, type hash and the
+    type's full Expr.dbgToString), once on e7d982f's sources (stash and rebuild) and once on this
+    build.
+    - The 56 common constants have identical types (hash and full print) and identical axioms.
+    - The one constant gone is the private (by omega) auxiliary
+      IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ._proof_1_1 of the deleted Nat.find
+      block (57 -> 56 constants).
+  - #print axioms: the review's Probe.lean, run unchanged on this build. Its output is identical
+    to the review's out.txt but for the scratch file's own path. sorryAx appears exactly for the
+    hole and its 5 consumers. The other pt-53 declarations and the headlines are
+    [propext, Classical.choice, Quot.sound].
+  - #lint (14 linters; the review's driver with its unused-instance control): 0 errors on the
+    modules' declarations. Declarations: 26 in WildInertia (25 + control) and 12 in
+    EulerPoincareWild (11 + control); every report is on the control. Automatically generated:
+    17 (18 at e7d982f, minus the removed auxiliary) and 3.
+  - Seam sweep: the review's sweepFix drivers, regenerated from this tree's sources. (The generator
+    reproduces both review drivers byte-for-byte from the review's fix files.)
+    - The rows equal rowsFix_WildInertia.tsv (45 rows: 29 OK, 16 FAIL) and
+      rowsFix_EulerPoincareWild.tsv (22 rows: 11 OK, 11 FAIL), timings aside. So (i), (ii) and
+      the docstring move no row.
+    - Own constants in FAIL rows: only the 3 by-design resident rows (wrapped
+      coe_tameCharacter_apply, mem_wildInertia, smul_eq_mul_smulUniformizerUnit) and the control
+      (moduleNorm).
+  - SUMMARY.md and index.html are byte-identical after regeneration (50 modules; sorries 1,
+    strict 0). Baseline 1; census 1 <= 1. Lean lines are <= 100 code points; git diff --check is
+    clean.
+  - Uses walk: the review's copy, with only its LEAN_PATH file path re-pointed, run with --deep.
+    - 205 nodes, 200 with \lean{}, 844 names; acyclic, 0 undefined labels.
+    - 1899 project constants: 1900 minus the removed auxiliary.
+    - Against the review's walk.out, the only changed lines are that count and one same-node edge
+      fewer in each walk (default total 3845 -> 3844, deep aux same-node 2587 -> 2586).
+    - The pair lines are identical: default 9 pairs (1 real), deep 14 (3 real), all seed.
+  - Process note: lint, probe and walk were re-run on a fresh build, because their first run came
+    after the stash round trip had left e7d982f's oleans in .lake. The figures above are the
+    re-run's.
+  GATE on 2e79a2b (the code commit; clean committed tree, nohup, 23:21-23:49): LOCAL-CFT GATE PASS.
+  - Build green (10907 jobs); census 1 <= 1; dashboard fresh, and the census agrees (1);
+    aggregator OK.
+  - Axiom sweep: 1899 project decls (1900 at the review, minus the private auxiliary above). 6 use
+    sorryAx: the hole and its 5 consumers, unchanged.
+  - Anchoring OK; naming OK.
+  - 3 own-module notices: the coprime-case sorry (now EulerPoincareWild.lean:186) and the 2
+    pre-existing ramificationIdx' deprecations.
+  - The tree stayed clean.

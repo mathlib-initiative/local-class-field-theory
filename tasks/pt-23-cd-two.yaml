@@ -1,0 +1,247 @@
+schema_version: "1"
+id: pt-23-cd-two
+title: "Stage 2 (HARD): prove cohomological dimension ≤ 2 (LocalField.isZero_tateProfinite_of_three_le)"
+status: complete
+priority: high
+depends_on:
+  - pt-01-scaffold
+  - pt-11-h2-cyclotomic
+summary: >
+  Fill the Stage 2 node thm:cd-two: for a finite discrete G_K-module A and 3 ≤ i, tateProfinite A i = 0
+  (cd(G_K) ≤ 2). Dimension-shift from the degree-2 top (thm:h2-coh-mu-iso) along the Kummer and
+  Cartier-dual resolutions; the prime-to-p part uses the μ_n top, the p-part the explicit G_K structure.
+  Hard node — split into sub-lemmas. Ratchet the baseline down for whatever lands.
+description: |
+  Realise `LocalField.isZero_tateProfinite_of_three_le` (scaffolded in pt-01): for `A` finite discrete
+  and `3 ≤ i`, `IsZero (tateProfinite A i)`. This is the hard Stage 2 node and a prerequisite for Stage 4
+  perfectness.
+
+  ## Approach (break into sub-lemmas)
+  - Reduce to A = ℤ/ℓ (ℓ prime) by multiplicativity / dévissage in short exact sequences of finite
+    modules (the Tate LES, `ContinuousDimensionShiftLES.lean`).
+  - Prime-to-p part (ℓ ≠ residue char): use the μ_ℓ top — `h2CohMuIso` (pt-11) gives Ĥ²(μ_ℓ) and the
+    dimension shift kills i ≥ 3 via the Kummer resolution.
+  - p-part (ℓ = residue char): the explicit G_K structure (the p-cohomological dimension of a local
+    field is ≤ 2; Artin–Schreier / the existing p-torsion vanishing nodes
+    `PrimeToPTorsionTateVanish`, `PrimeToOrderVanishing` in CFT_clean may apply).
+  - If the full node is out of budget, land the sub-lemmas that build (e.g. the prime-to-p part, or the
+    dévissage scaffold) and leave the residual sorried with the obstruction in notes — ratchet the
+    baseline down by whatever is cleared.
+
+  ## Deliverables
+  1. Node (or its sub-lemmas) proved, statement/signature unchanged; `#print axioms` clean for whatever
+     lands (no sorryAx on a decl claimed proved).
+  2. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (ratchet DOWN);
+     commit dashboard/SUMMARY.md + scripts/.sorry-baseline.
+  3. `bash scripts/local-cft-gate.sh` → PASS.
+
+  ## Honesty rules (binding)
+  - sorry is the only placeholder. No linter disables / nolint / maxHeartbeats masking / statement
+    weakening. If Mathlib/CFT_clean forces a signature change, STOP and surface it in notes.
+  - Record the sub-lemma decomposition and per-sub-lemma status in notes.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. One of the two largest Stage-2/4 nodes; depends
+  on the degree-2 anchor (pt-11). On the critical path to Stage 4 perfectness (priority high). Expect
+  to split and land incrementally over several worker budgets.
+
+  ## pt-23 worker session 1 (2026-12-12): node split, every input proved, residual anchored
+
+  STATUS: open. The node is not closed. Census 6 -> 6 (baseline unchanged): the node's one hole
+  moved from `LocalField.isZero_tateProfinite_of_three_le` (now proved from the residual by
+  dévissage) into the anchored residual `LocalField.isZero_tateProfinite_of_three_le_of_prime`
+  (new node thm:cd-two-prime, the case `A` killed by a prime). Every other declaration below is
+  axiom-clean ([propext, Classical.choice, Quot.sound]). No scanned debt: no set_option, erw,
+  change/convert, linter disable or reducibility tag. Strict debt 0, soft unchanged.
+  Statement and signature of `isZero_tateProfinite_of_three_le` are unchanged.
+
+  Sub-lemma decomposition and status (new module TateDuality/NegativeDegrees.lean, wired into the
+  root aggregator; the rest in TateDuality/CohomologicalDimension.lean):
+    PROVED  thm:deflation-transition-vanish (NegativeDegrees): groupHomology.chainsMap_add / map_add /
+            map_nsmul (group homology is additive in the coefficient morphism; not in Mathlib),
+            TateCohomology.natCard_smul_tateCohomology (any Fintype instance),
+            TateCohomology.card_smul_mem_coinvariantsKer_of_norm_eq_zero (#Γ • w ∈ I_Γ M when Nw = 0),
+            ContinuousCohomology.coinvariantsToInvariantsOfTrivial (+ rfl API lemma _hom_apply_mk),
+            coeffNorm_eq_natCard_smul (N_Q = #Q • id when Q acts trivially),
+            exists_tateProfiniteTransition_eq_natCard_smul / tateProfiniteTransition_eq_zero_of_dvd
+            (degrees ≤ -2: the deflation transition V → U is [U:V] times a map, zero if #(G/U) ∣ [U:V]),
+            tateProfiniteTransition_negOne_eq_zero_of_dvd (degree -1, torsion of A killed by c,
+            #(G/U)·c ∣ [U:V]).
+    PROVED  thm:tate-negative-degrees-vanish: ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index,
+            isZero_tateProfinite_of_forall_exists_transition_eq_zero (the inverse-limit argument),
+            isZero_tateProfinite_of_le_neg_two, isZero_tateProfinite_negOne, isZero_tateProfinite_of_neg,
+            isZero_tateProfinite_trivial_of_neg (for G profinite whose open normal subgroups have
+            indices divisible by every m > 0); LocalField.exists_openNormalSubgroup_dvd_index (G_K has
+            that property: fixing subgroup of unramifiedOfDegree m), LocalField.isZero_tateProfinite_
+            trivial_of_neg (Ĥⁱ(G_K, ℤ) = 0, i < 0), isZero_tateProfinite_of_neg_of_finite (A finite
+            discrete), isZero_tateProfinite_of_neg_of_free (A f.g. ℤ-free discrete).
+    PROVED  thm:units-high-degree-vanish: LocalField.isZero_tateProfinite_unitsRep_of_three_le,
+            Ĥⁱ(G_K, C_K) = 0 for i ≥ 3 (tateNakayamaDuality at A = ℤ, ihomTrivialObjIso, Ĥ^{2-i}(G_K,ℤ) = 0).
+    PROVED  thm:brauer-divisible: LocalField.surjective_nsmul_tateProfinite_unitsRep_two.
+    PROVED  thm:roots-of-unity-high-degree-vanish: LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le,
+            Ĥⁱ(G_K, μ_n) = 0 for i ≥ 3, n ≠ 0 in K (Kummer LES exact₁/exact₃; δ = 0 because n is onto
+            Ĥⁱ⁻¹(C_K): Br(K) divisible for i = 3, Ĥⁱ⁻¹(C_K) = 0 for i ≥ 4). The μ_n case of the node.
+    PROVED  thm:tate-profinite-devissage: ContinuousCohomology.isZero_tateProfinite_of_shortExact,
+            isDiscrete_subrepresentation, isDiscrete_quotient (a copy of CFT_clean's
+            TateCohomology.isDiscrete_repQuotient, whose module HomRepPPartIsoDisc has no built olean
+            in the shared package tree; importing it would build CFT modules outside this worktree),
+            isZero_tateProfinite_of_forall_prime (strong induction on #A; 0 → ℓA → A → A/ℓA → 0 via
+            CFT_clean's TateCohomology.subrep_quotient_shortExact; ℓA proper by Cauchy).
+    PROVED  thm:cd-two (modulo the residual): isZero_tateProfinite_of_three_le :=
+            isZero_tateProfinite_of_forall_prime + isZero_tateProfinite_of_three_le_of_prime.
+    OPEN    thm:cd-two-prime: LocalField.isZero_tateProfinite_of_three_le_of_prime (A finite discrete,
+            ℓ • A = 0, i ≥ 3). The one remaining sorry of the node.
+
+  What the residual needs (the obstruction; why it did not land this session):
+    (a) ℓ ≠ char K. The μ_ℓ top is proved for G_K itself, but a general A killed by ℓ is not an
+        iterated extension of copies of μ_ℓ over G_K; it is over H = preimage of an ℓ-Sylow of G_K/U
+        (U fixing A and μ_ℓ). Two missing pieces:
+        (i) restriction to an open subgroup is injective on ℓ-torsion classes when ℓ ∤ [G:H], i.e.
+            cor ∘ res = [G:H] on Ĥⁿ (n ≥ 1). CFT_clean has tateProfiniteRes / tateProfiniteCor in
+            positive degrees and the finite-layer identities (FiniteLayerCorSquare, FiniteLayerCoeffTrace),
+            but no profinite composite lemma. Alternatively CFT_clean's closed-Sylow restriction
+            continuousRes_injOn_primaryComponent_of_isProSylow (ResSylowClosed, continuous model)
+            composed through H ⊇ G_ℓ.
+        (ii) Ĥⁱ(H, res μ_ℓ) = 0 for i ≥ 3, H ≤ G_K open. Either transport from G_{K'} (K' = fixedField H,
+            a local field): an iso SeparableClosure K ≃ₐ[K'] SeparableClosure K' (IsSepClosure.equiv),
+            the induced topological group iso H ≃ Gal(K'ˢᵉᵖ/K'), unitsRep transported, and a tateProfinite
+            transport along it (positive degrees: tateProfiniteForgottenContIso + CFT_clean's
+            continuousCohomologyTransport); or intrinsically over G_K: Shapiro in positive degrees,
+            Ĥⁱ(H, res C_K) ≅ Ĥⁱ(G_K, Hom(ℤ[G_K/H], C_K)) ≅ Ĥ²⁻ⁱ(G_K, ℤ[G_K/H])^∨ (tateNakayamaDuality),
+            which vanishes for i ≥ 3 by LocalField.isZero_tateProfinite_of_neg_of_free (landed here for
+            exactly this use), plus the divisibility of Ĥ²(H, res C_K) for the Kummer step.
+        Then dévissage over H (the H-version of thm:tate-profinite-devissage is the same lemma at the
+        profinite group H).
+    (b) ℓ = char K = p > 0: Artin–Schreier 0 → ℤ/p → Kˢᵉᵖ →℘ Kˢᵉᵖ → 0 (lcft's Existence/ArtinSchreier
+        files may help) with Ĥⁱ(G_{K'}, Kˢᵉᵖ) = 0 for i ≥ 1 (normal basis theorem layerwise), giving
+        cd_p ≤ 1, and the same restriction step (i). The task text's pointers PrimeToOrderVanishing /
+        PrimeToPTorsionTateVanish do not apply: they need [G:U] invertible on A, false for G_K and
+        p-torsion A.
+  Suggested split of the residual for the next sessions (census-neutral: keep one sorry): first
+  the profinite cor ∘ res = index lemma (pure CFT-level), then (a)(ii) by the intrinsic Shapiro
+  route, then (b).
+
+  For other tasks: pt-22 can take the i < 0 part of thm:finite-cohomology-finite from
+  LocalField.isZero_tateProfinite_of_neg_of_finite and the i ≥ 3 part from
+  LocalField.isZero_tateProfinite_of_three_le (sorry-free modulo thm:cd-two-prime). pt-22's
+  blueprint proof could gain a \uses edge to thm:tate-negative-degrees-vanish (not added here, to
+  avoid editing pt-22's node in parallel).
+
+  Blueprint: new nodes thm:deflation-transition-vanish, thm:tate-negative-degrees-vanish,
+  thm:units-high-degree-vanish, thm:brauer-divisible, thm:roots-of-unity-high-degree-vanish,
+  thm:tate-profinite-devissage (all \leanok, statement and proof), thm:cd-two-prime (open, with a
+  proof sketch); thm:cd-two gains a \leanok proof (\uses{thm:tate-profinite-devissage,
+  thm:cd-two-prime}) and its statement \uses is now {def:units-rep} (the old statement edges were
+  proof edges; the route now sits in the input nodes); chapter intro updated. Checks: every \lean{}
+  name of the new nodes resolves (30 names, #check against the root); uses-walk graph half: 168
+  nodes, acyclic, 0 duplicate anchors, 0 undefined labels; PDF (/tmp copy, latexmk -g -pdf
+  print.tex): 41 pages, 0 undefined references, only the 2 pre-existing OMS/cmtt font notices.
+
+  Seam oracle (CFT_clean seamprobe.render, recipe of TechDebt §V.3), every new Prop-typed
+  declaration of both modules: no row crosses an lcft-defined constant. Rows OK: map_add, map_nsmul,
+  natCard_smul_tateCohomology, card_smul_mem_coinvariantsKer_of_norm_eq_zero,
+  coinvariantsToInvariantsOfTrivial_hom_apply_mk, isZero_tateProfinite_of_forall_exists_transition_eq_zero,
+  isZero_tateProfinite_of_le_neg_two, isZero_tateProfinite_negOne, isZero_tateProfinite_of_neg,
+  exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg, _of_finite,
+  _of_free, isZero_tateProfinite_of_shortExact, isZero_tateProfinite_of_three_le(_of_prime). Rows
+  FAIL (default-ok, min) crossing only Mathlib/core definitions: chainsMap_add [Finsupp.lmapDomain, …],
+  coeffNorm_eq_natCard_smul [Fintype.card, Function.Injective] (corrected at revision 1: the row
+  first recorded here, [Coinvariants.lift, Submodule.liftQ, Fintype.card, …], was stale),
+  exists_tateProfiniteTransition_eq_natCard_smul [Representation.ofQuotient, Subgroup.map, …],
+  tateProfiniteTransition_eq_zero_of_dvd [Subgroup.index], tateProfiniteTransition_negOne_eq_zero_of_dvd,
+  exists_openNormalSubgroup_le_dvd_index [Subgroup.relIndex, Subgroup.index],
+  ContinuousCohomology.isZero_tateProfinite_trivial_of_neg [Representation.trivial],
+  isDiscrete_subrepresentation / isDiscrete_quotient [Representation.subrepresentation / quotient, …],
+  isZero_tateProfinite_of_forall_prime [LinearMap.range, Submodule.copy, …],
+  surjective_nsmul_tateProfinite_unitsRep_two, isZero_tateProfinite_rootsOfUnityRep_of_three_le
+  [Function.Surjective], isZero_tateProfinite_unitsRep_of_three_le [Circle, Function.Injective].
+  The one lcft crossing of the first version (coeffNorm_eq_natCard_smul unfolding
+  coinvariantsToInvariantsOfTrivial by a closing rfl) was retired by the rfl API lemma
+  coinvariantsToInvariantsOfTrivial_hom_apply_mk.
+
+  Gate: bash scripts/local-cft-gate.sh -> LOCAL-CFT GATE PASS on d69a44a (census 6 <= 6; AXIOM SWEEP
+  PASS, 1130 project decls, 7 use sorryAx: the 6 anchored holes plus isZero_tateProfinite_of_three_le,
+  which depends on its residual; anchoring OK; naming OK; 8 own-module notices = 2 pre-existing
+  deprecations + 6 `declaration uses sorry`). Re-run on b2028ee (the last code commit; later commits
+  touch only this task file): LOCAL-CFT GATE PASS (build green; census 6 <= baseline 6; dashboard
+  fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 1138 project decls, 7 use sorryAx; anchoring
+  OK; naming OK; 8 own-module notices as above). Lint: `#lint only simpNF unusedArguments docBlame
+  unusedHavesSuffices checkType synTaut in LocalClassFieldTheory.TateDuality` -> 0 errors in 45
+  declarations. Lines <= 100 columns in both modules; both build with no warning besides the
+  residual's `declaration uses sorry`.
+
+  ## pt-23 worker session 2 (revision 1, 2026-12-12): review of 7a66538 addressed; status complete
+
+  STATUS: complete. The node's one remaining hole, `LocalField.isZero_tateProfinite_of_three_le_of_prime`
+  (thm:cd-two-prime), keeps an owner: follow-up task pt-24-cd-two-prime (new file
+  tasks/pt-24-cd-two-prime.yaml, depends_on pt-23-cd-two; the obstruction, the suggested split and the
+  build constraints of session 1 and of TechDebt.md Part V §V.4 are copied there), as review item 9
+  asks. The residual's SCAFFOLD comment and the CohomologicalDimension module docstring now name
+  pt-24-cd-two-prime. No Lean statement or proof changed in this revision.
+
+  Merge: poitou-tate (62e6246: pt-20 landed, with its review's ledger commit) merged in 130a376.
+  Conflicts: the content.tex chapter-intro paragraph (combined, with review item 4 folded in) and six
+  TechDebt.md Part V hunks, resolved as both reviews' merge notes say: both sides' §V.2–§V.4 items and
+  §V.3 lessons kept; the two §V.5 entries in ledger-commit order (pt-23's 04:29, then pt-20's 05:22);
+  §V.1 re-synced from the merged SUMMARY.md and marked as a worker re-sync at the merge, for the
+  reviewer to re-sync. The resident-crossing count becomes 4 (pt-23's `_hom_apply_mk`, the seed's
+  two, pt-20's `mono_rootsOfUnityRepIncl`). SUMMARY.md regenerated: byte-identical to the auto-merge
+  (census 5 in 5 files, strict 0, soft 10 in 5 files, 34 modules). Baseline 5, pt-20's: census 5 with
+  both branches (pt-20 closed one hole; pt-23's hole moved, census-neutral).
+
+  Review items:
+    1. thm:tate-negative-degrees-vanish proof \uses += thm:gal-max-unramified (carrier: the instance
+       LocalField.isGalois_unramifiedOfDegree used by exists_openNormalSubgroup_dvd_index); its proof
+       prose now says K_m/K is Galois (Theorem thm:gal-max-unramified).
+    2. Statement \uses{def:brauer-group} on thm:tate-negative-degrees-vanish and
+       thm:tate-profinite-devissage (Ĥ = ContinuousCohomology.tateProfinite).
+    3. Index hypothesis stated by its quantifiers, as hG says it ("every positive integer divides the
+       index of some open normal subgroup"): the node statement, and NegativeDegrees.lean's module
+       docstring (twice; it names the hypothesis "the index condition") and the docstrings of
+       exists_openNormalSubgroup_le_dvd_index, isZero_tateProfinite_of_le_neg_two,
+       isZero_tateProfinite_negOne, isZero_tateProfinite_of_neg, isZero_tateProfinite_trivial_of_neg
+       and LocalField.exists_openNormalSubgroup_dvd_index.
+    4. Chapter intro: thm:cd-two carries \leanok on its proof only (its proof, the dévissage from
+       thm:cd-two-prime, is formalised; its statement waits on thm:cd-two-prime); "one module per node,
+       with two exceptions": CohomologicalDimension.lean (thm:cd-two, thm:cd-two-prime and the four
+       proved inputs thm:units-high-degree-vanish–thm:tate-profinite-devissage) and NegativeDegrees.lean
+       (the two proved nodes thm:deflation-transition-vanish, thm:tate-negative-degrees-vanish).
+    5. isDiscrete_subrepresentation's docstring names its source, CFT_clean's
+       TateCohomology.isDiscrete_primeToPTorsionSubrep (PrimeToPTorsion.lean L317).
+    6. `universe u` moved to the top of CohomologicalDimension.lean.
+    7. NegativeDegrees.lean's LocalField section writes IsZero (CategoryTheory.Limits is open there).
+    8. The stale seam row of coeffNorm_eq_natCard_smul in the session-1 notes is corrected:
+       [Fintype.card, Function.Injective] (re-measured below).
+    9. status complete; pt-24-cd-two-prime filed (see STATUS).
+
+  Checks on the revision (ca792d6, merged tree):
+  - #check @ and #print axioms of all 30 declarations: byte-identical to the review's output at
+    7a66538 (the review's check file re-run). The 6 sorryAx users are the 5 holes and
+    isZero_tateProfinite_of_three_le (#print axioms on each; pt-20's cyclotomicCharacter_rootsOfUnityRep
+    is clean).
+  - Seam oracle (the review's seamprobe renders re-run on the merged tree): verdicts and constant
+    lists identical for every row (NegativeDegrees 21 rows, CohomologicalDimension 10, @id-wrapped 4);
+    coeffNorm_eq_natCard_smul FAIL [Fintype.card, Function.Injective], Mathlib only.
+  - Repaired uses walk (the review's /tmp copy; default and deep walks): pt-23's nodes have 0 real
+    unreachable pairs; 168 nodes, 1145 project constants, acyclic, 0 undefined labels. The real pairs
+    left (default 1, deep 4) are the pre-existing ones TechDebt.md §V.2 records as not requested
+    (thm:h1-units-layer-vanish ×2 and def:whole-group-layer-iso-one, seed; and
+    thm:tate-profinite-zero-invariants → def:brauer-group, pt-01, owner pt-30), untouched here.
+  - `#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut
+    explicitVarsOfIff in LocalClassFieldTheory.TateDuality` -> 0 errors in 45 declarations.
+  - Lines <= 100 columns in both modules; the build shows no warning in them besides the residual's
+    `declaration uses sorry`.
+  - PDF (/tmp copy of blueprint/src, latexmk -g -pdf print.tex): 41 pages, 0 undefined references,
+    only the 2 pre-existing OMS/cmtt font notices.
+  - Gate on ca792d6: LOCAL-CFT GATE PASS (build green, 10741 jobs; census 5 <= baseline 5; dashboard
+    fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 1145 project decls, 6 use sorryAx;
+    anchoring OK; naming OK; 7 own-module notices = 2 pre-existing deprecations + 5 `declaration
+    uses sorry`).
+  - Gate re-run on 9422fe3 (the last commit touching Lean or blueprint; it changes only the residual's
+    comments and the task files, and later commits touch only this file): LOCAL-CFT GATE PASS (build
+    green, 10741 jobs; census 5 <= baseline 5; dashboard fresh, census agrees, 34 modules; aggregator
+    OK; AXIOM SWEEP PASS, 1145 project decls, 6 use sorryAx; anchoring OK; naming OK; 7 own-module
+    notices as above).
+  Merge forecast (git merge-tree on this head, no ref moved): against pt-21 (worktree_000005,
+  59bcea0) conflicts in the content.tex chapter-intro paragraph (combine: pt-21 proves
+  def:cartier-dual), dashboard/SUMMARY.md (regenerate) and TechDebt.md Part V; against pt-22
+  (worktree_000006, aef4759) and pt-30 (worktree_000007, bf679fd) only in TechDebt.md Part V.

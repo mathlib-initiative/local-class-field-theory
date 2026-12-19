@@ -1,0 +1,214 @@
+schema_version: "1"
+id: pt-47-ppart
+title: "Stage 4 (hard, deferrable): the p = char K part of localTateDuality (wild/Artin–Schreier case)"
+status: complete
+priority: default
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  The hard node of 7.2.6. For the p-primary part of a finite module (p = residue characteristic =
+  char of the residue field, equivalently the wild case where (Kˢᵉᵖ)ˣ is NOT p-divisible so the clean
+  Hom-side SES fails), prove localTateDuality by the Artin–Schreier / wild route, mirroring Stage 2's
+  cd≤2 p-case treatment. Deferrable: flag with a precise obstruction if it stalls; NEVER fake it.
+description: |
+  Realise the p-part of `LocalField.localTateDuality` scaffolded in pt-40. Runs in parallel with the
+  prime-to-p chain (pt-41..pt-46); only the pt-40 scaffold is a hard dependency.
+
+  ## Goal
+  Extend `localTateDuality A i` to finite discrete `A` whose order involves `p = char K` (the residue
+  characteristic). The prime-to-p route's Hom-side SES fails here because `(Kˢᵉᵖ)ˣ` is not p-divisible
+  (`Ext¹(ℤ/p, Gm) ≠ 0`). Use the characteristic-p / Artin–Schreier description of the p-part of Galois
+  cohomology, mirroring how Stage 2 (pt-24) handled cd≤2 in the p = char K case.
+
+  ## Prove (discharge the p-part scaffold sorry)
+  - `localTateDuality` on the p-part (combine with the prime-to-p part pt-45 to cover all finite A), or
+    the dedicated p-part lemma as scaffolded. Then the full `localTateDuality` for all finite A follows
+    by the primary decomposition A = A[p^∞] ⊕ A[prime-to-p].
+
+  ## Reuse (verified file:line)
+  - Artin–Schreier: lcft `…/TateDuality/ArtinSchreier.lean` (pt-24 built the p=char K cd≤2 case here).
+  - Stage 2 p-case: pt-24 `…/TateDuality/CohomologicalDimension.lean` + ArtinSchreier.lean.
+  - NSW VII handles this via the wild case; follow the blueprint node for the p-part.
+
+  ## Acceptance
+  1. The p-part proved (or, if deferred, the node left sorried with a PRECISE obstruction in notes and
+     the blueprint node flagged) — signatures UNCHANGED either way.
+  2. If proved: `#print axioms` clean (no sorryAx); ratchet census DOWN
+     (dashboard + scripts/.sorry-baseline + TechDebt.md committed).
+  3. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. This node is EXPLICITLY deferrable: if closing it would require weakening any statement,
+    STOP and surface — leave it honestly sorried with the obstruction documented. Never fake a p-part
+    proof to make the headline look complete. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. The acknowledged hard/deferrable node (launch plan §1 "The
+  p-part", memory pt-duality-swarm). Off critical path; the prime-to-p localTateDuality (pt-45/pt-46)
+  is a complete, publishable result on its own. Do NOT let this block the Stage-4 PR.
+
+  --- pt-47 worker session (2026-12-15) ---
+  RESOLVED BY DISPROOF. The target of this task, the p = char K part of
+  LocalField.localTateDuality, is FALSE, and that is now a proved theorem. No separate p-part
+  node exists or can exist: the scaffold's [NeZero (Nat.card A : K)] already admits every case
+  where the statement holds. Signatures unchanged; census 24 -> 24 (nothing sorried was touched,
+  nothing new is sorried). This takes the deferral branch of acceptance 1 (precise obstruction +
+  blueprint flagged), with the obstruction a machine-checked theorem rather than prose. This
+  confirms pt-40's deviation (2) and the pt-40 review's watch "stale task texts ... pt-47: targets
+  a false statement. Close or re-scope". OPERATOR: please treat pt-47 as closed by this
+  resolution. There is nothing left to schedule for the p-part of 7.2.6.
+
+  WHY (the two readings of "p-part" in the task text):
+  (a) p = char K > 0. C_K = (Kˢᵉᵖ)ˣ has no p-torsion, since μ_{pⁿ}(Kˢᵉᵖ) = 1 as
+      X^{pⁿ} - 1 = (X - 1)^{pⁿ}. So for A killed by pⁿ, A' = Hom(A, C_K) = 0 and Ĥⁱ(G_K, A') = 0
+      for every i. The conclusion of localTateDuality would then force Ĥ²⁻ⁱ(G_K, A)^∨ = 0 for all
+      i. That is false at i = 2 for A = ℤ/p with trivial action, since
+      Ĥ⁰(G_K, ℤ/p) ≅ (ℤ/p)^{G_K} = ℤ/p (pt-30's tateProfiniteZeroIso), and also at i = 1, since
+      H¹ ≅ K/℘K is infinite. So no Artin–Schreier argument can prove it: the STATEMENT is false,
+      not just the Hom-side SES route. (pt-24's Artin–Schreier input, cd_p ≤ 1 in char p, is
+      consistent with this: it gives Ĥ²(G_K, ℤ/p) = 0, i.e. the i = 0 instance is 0 = 0.) In
+      characteristic p, the true p-primary duality pairs Galois cohomology with the FLAT
+      cohomology of the Cartier dual group scheme. For A = ℤ/p it is the Artin–Schreier pairing
+      K/℘K × Kˣ/Kˣᵖ → ℤ/p (lcft has the symbol [a, x), Existence/ArtinSchreierSymbol, with left
+      kernel ℘K). Milne ADT III treats this. It is not a statement about tateProfinite over
+      Rep ℤ G_K, so it is out of this track's framework.
+  (b) p = residue characteristic, char K = 0 (the "wild" case). Here #A is nonzero in K for every
+      finite A, so localTateDuality's hypothesis holds. The pt-41..pt-45 dévissage covers these
+      modules unchanged: Ext¹_ℤ(A, C_K) = 0, as C_K is divisible in char 0. There is nothing
+      separate to prove. The task summary's "equivalently the wild case where (Kˢᵉᵖ)ˣ is NOT
+      p-divisible" conflates (a) and (b): in characteristic 0, (Kˢᵉᵖ)ˣ is p-divisible.
+  The task's "full localTateDuality for all finite A by A = A[p^∞] ⊕ A[prime-to-p]" needs no
+  decomposition in char 0, where the headline already covers all finite A. In char p, the
+  A[p^∞] summand is exactly where the statement fails.
+
+  DELIVERED (commit 158c7c7). New module LocalClassFieldTheory/TateDuality/CharP.lean, 5
+  theorems, all proved, #print axioms = {propext, Classical.choice, Quot.sound}:
+  * SeparableClosure.eq_zero_of_pow_nsmul_eq_zero_unitsRep (any field): in char p an element of
+    C_K killed by pⁿ is 0. It goes through nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity and
+    Mathlib's mem_rootsOfUnity_prime_pow_mul_iff.
+  * LocalField.subsingleton_cartierDual_of_pow_nsmul_eq_zero (any field): A' = 0 for A killed
+    by pⁿ.
+  * LocalField.isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero (any field, every i).
+  * LocalField.isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP (local field; A
+    finite, discrete, killed by pⁿ, with a nonzero G_K-invariant). It shows there is no
+    ContinuousAddEquiv Ĥ²(A') ≃ₜ+ Additive (PontryaginDual (Multiplicative Ĥ⁰(A))), both ⊥. The
+    nontrivial character comes from Mathlib's AddChar.exists_apply_ne_zero through
+    AddChar.circleEquivComplex, composed with tateProfiniteZeroIso.
+  * LocalField.not_forall_nonempty_continuousAddEquiv_of_charP (local field, char p > 0): it
+    refutes ∀ A [Finite A], IsDiscrete A → ∀ i, Nonempty (that equivalence in degree i). That is
+    the statement of localTateDuality without [NeZero (Nat.card A : K)]. The witness is
+    A = Rep.trivial ℤ G_K (ZMod p), i = 2.
+  Blueprint: new node thm:local-tate-duality-char-p (\leanok). Statement \uses: def:units-rep,
+  def:cartier-dual, def:brauer-group. Proof \uses: def:roots-of-unity-rep,
+  thm:tate-profinite-devissage-pgroup, thm:tate-profinite-zero-invariants, thm:cd-p-char-p.
+  rem:pt-stage4-route now cites the node for the failure in degree 2, and the chapter intro
+  records the module beside the Stage 4/5 scaffold. Root aggregator imports TateDuality.CharP,
+  and its docstring module list is updated. Perfectness.lean gets one module-docstring
+  cross-reference line and no Lean change. Dashboard regenerated (41 modules, census 24, strict
+  0). TechDebt.md not edited (the reviewer's file).
+
+  CHECKS (this session):
+  * lake build green (10755 jobs). The new module builds with no warning.
+  * #lint (14 linters) gives 0 errors in the module's 6 declarations.
+  * Every backticked name in CharP.lean's docstrings resolves under `import LocalClassFieldTheory`.
+  * The ¬∀ theorem's conclusion is localTateDuality's exact type: a scratch file inhabits
+    `∀ A [Finite A] (hA) [NeZero ..] i, Nonempty (…)` by `with_reducible exact
+    ⟨localTateDuality K A hA i⟩`.
+  * Seam rows (CFT_clean scripts/seamprobe.py, probe() on the 5 decls): 2 are OK
+    (isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero, not_forall_…). 3 FAIL with
+    needs_ours = [], Mathlib/core only, captured, default-ok:
+    eq_zero_of_pow_nsmul_eq_zero_unitsRep [Function.Injective];
+    subsingleton_cartierDual_of_pow_nsmul_eq_zero [Rep.ihom], the same carrier ascription as
+    CartierDual.lean; isEmpty_… [14 Mathlib constants: PontryaginDual/Circle/AddChar coercions,
+    AddChar.circleEquivComplex, Submodule.subtype, …]. These are not track debt by §V.3
+    "Mathlib-only rows". No lcft or CFT constant is crossed. The 2 - 2 = 0 crossing was removed
+    by `rw [sub_self] at e`.
+  * Uses walk (scripts/ copy repaired per §V.3, ROOT pinned to this worktree): 195 nodes, 190
+    with \lean{}, 650 names, 1474 project constants, acyclic, 0 undefined labels, every \lean{}
+    name a constant. The default walk has 8 pairs (1 real), the deep walk 13 (3 real): the seed
+    pairs, none from the new node. Every edge of the new node's 5 decls is direct or same-node.
+  * PDF blueprint (latexmk on a /tmp copy): 49 pp against HEAD's 48. The warning set is identical
+    (3 font, 8 hyperref token, 1 page.1 destination), with 0 undefined references.
+  * Gate (`bash scripts/local-cft-gate.sh` under nohup on commit 158c7c7): LOCAL-CFT GATE PASS.
+    Build green. Census 24 <= baseline 24 (baseline re-set, unchanged). Dashboard fresh, census
+    agrees. Aggregator OK. AXIOM SWEEP PASS: 1470 project decls, 24 use sorryAx, the 24
+    scaffold holes; none of the new decls. Anchoring OK. Naming lint OK. 26 own-module linter
+    notices: the 24 `declaration uses sorry` and the 2 pre-existing ramificationIdx'
+    deprecations; the new module adds none.
+
+  SIDE NOTE for pt-53 (not touched): it says "Mirror Stage 4's p-part (pt-47)". There is nothing
+  to mirror. Its honest target is the scaffolded localEulerPoincare_of_natCard_eq_pow, with
+  [NeZero (Nat.card A : K)], as pt-40 deviation (2) explains. In char p, Ĥ¹(G_K, ℤ/p) is infinite,
+  so Nat.card = 0 and χ only takes junk values.
+
+  --- pt-47 revision 1 (2026-12-15; review of 7a6fbda: merge only, pt-50 landed) ---
+  The review approved the five theorems and the Lean side as written, and sent the branch back
+  only to be merged into poitou-tate. pt-50 had landed during the review (b0ab06d -> bd8bad0) and
+  rewritten the chapter-intro sentence this branch also edited. No Lean file is edited in this
+  round. Commits: 76c8381 (`git merge poitou-tate`, bd8bad0, on the reviewer's ledger commit
+  e6ce866), 0babca6 (the review's recommendation 6) and this one (task notes, status complete).
+  poitou-tate was still bd8bad0 at the merge and at the gate, so no later ledger commit needed
+  replaying.
+
+  RESOLUTION (the review's recipe, in its order):
+  * Conflicts: TechDebt.md and blueprint/src/content.tex. Auto-merged: dashboard/SUMMARY.md,
+    scripts/.sorry-baseline, TateDuality/EulerPoincare.lean and tasks/pt-50-module-norm.yaml.
+  * TechDebt.md: `git checkout --ours` (= e6ce866). Checked first:
+    - `git merge-file --ours` of (b0ab06d, e6ce866, bd8bad0) is byte-identical to e6ce866.
+    - Parts I-IV, V.3 and pt-50's V.5 entry are byte-identical to bd8bad0's.
+    - The 32 lines only bd8bad0 has are its V.1 sync header, three V.1 rows and the track
+      paragraph, each rewritten by e6ce866 over pt-50's figures, plus one V.2 line that e6ce866
+      extends with pt-47's sentence.
+    Part V is not otherwise touched.
+  * content.tex, chapter intro: bd8bad0's paragraph verbatim, ending "... to be expanded into
+    anchored nodes after Stage 5.", then the CharP sentence as a paragraph of its own. The
+    content.tex diff bd8bad0..76c8381 is exactly pt-47's three additions: that paragraph, the
+    rem:pt-stage4-route sentence, and node thm:local-tate-duality-char-p (byte-identical to
+    e6ce866's).
+  * dashboard/SUMMARY.md: `python3 dashboard/generate.py` regenerates the auto-merged file
+    byte-identical (41 modules, census 22, strict 0). scripts/.sorry-baseline auto-merged at 22;
+    `sorry_census.py --check` gives 22 <= 22, and the baseline is not raised.
+  * Targeted `git add` of the two conflicted files. CharP.lean, Perfectness.lean and
+    LocalClassFieldTheory.lean are byte-identical to 7a6fbda, and EulerPoincare.lean to bd8bad0.
+    poitou-tate is an ancestor of the head, so the merge back is a fast-forward.
+  * Sibling forecast, re-measured on 76c8381 (`git merge-tree --write-tree`, read-only):
+    - pt-41 (36fa201) and pt-51 (4af9806) each keep one content.tex conflict block. Markers aside,
+      it is identical to the block each already has with bd8bad0 alone, and the CharP paragraph
+      merges outside it.
+    - pt-42 (fce8006, and its merge bdfe52a) has no content.tex conflict.
+    So this merge adds no content.tex conflict for any in-flight sibling.
+
+  RECOMMENDATION 6 (taken, 0babca6): two commentary sentences of thm:local-tate-duality-char-p
+  move out of the \leanok statement into a closing paragraph of its proof, verbatim apart from an
+  added "by contrast". They are "So local Tate duality ... has no p-primary part in characteristic
+  p." and the characteristic-0 (wild-case) sentence citing rem:pt-stage4-route. The statement now
+  ends at "it fails for A = Z/p with trivial action and i = 2". No \lean{}, \uses{} or \leanok
+  change.
+
+  CHECKS:
+  * lake build, on the merge before committing it: green, 10755 jobs (EulerPoincare and the root
+    rebuilt), 0 errors.
+  * PDF blueprint (latexmk on /tmp copies of 76c8381 and 0babca6): 49 pp each, with the same
+    warning set (3 font, 8 hyperref token, 1 page.1 destination) and 0 undefined references.
+  * Uses walk on 0babca6 (the §V.3-repaired copy, ROOT pinned to this worktree, --deep):
+    - 195 nodes, 190 with \lean{}; 656 \lean{} names, each a constant listed once; 1481 project
+      constants; acyclic; 0 undefined labels.
+    - Default walk 8 pairs (1 real), deep walk 13 (3 real): the seed pairs, none from
+      thm:local-tate-duality-char-p or any Stage 4/5 node.
+    - Process slip: the first walk run called `lake env lean` while this worktree's gate was in its
+      axiom sweep. That breaks the §V.3 rule of one `lake` at a time on the shared package tree.
+      The gate's own `lake env` had already started (its config rewrite done). The walk run was
+      complete (1481 constants), and the gate's figures are the expected ones. I re-ran the walk
+      with the toolchain's `lean` and a fixed LEAN_PATH, so no lake process ran. It gave the same
+      report and the same raw probe dump, apart from the temp-dir name.
+  * GATE (`bash scripts/local-cft-gate.sh` under nohup on 0babca6, worktree clean): LOCAL-CFT
+    GATE PASS.
+    - Build green (10755 jobs). Census 22 <= baseline 22. Dashboard fresh, census agrees (22).
+      Aggregator OK.
+    - AXIOM SWEEP PASS: 1477 project decls scanned, 22 use sorryAx. Anchoring OK. Naming OK.
+    - 24 own-module notices: the `declaration uses sorry` warnings (Perfectness 18,
+      EulerPoincare 4) and the 2 Foundations/Basic deprecations.
+    The worktree was clean afterwards. The figures match the review's scratch merge.
+
+  FRONTIER: 22 -> 22 on the merge. The drop from 24 to 22 is pt-50's def:module-norm. This branch
+  adds no hole and closes none: the p = char K part of localTateDuality is a proved falsehood.

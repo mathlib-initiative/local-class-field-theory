@@ -1,0 +1,173 @@
+schema_version: "1"
+id: pt-45-five-lemma
+title: "Stage 4: assemble localTateDuality (finite, prime-to-p A) via the four/five-lemma on the ladder"
+status: complete
+priority: default
+depends_on:
+  - pt-44-duality-naturality
+summary: >
+  The payoff. Feed the pt-44 ladder (two long exact sequences, vertical isos at L₀/L₁ from
+  tateNakayamaDuality) into Mathlib's four/five-lemma to conclude the middle vertical map at A is an
+  iso: localTateDuality A i : tateProfinite (cartierDual A) i ≅ (tateProfinite A (2-i))^∨, for finite
+  discrete A of order prime to the residue characteristic. Headline node. Ratchet DOWN.
+description: |
+  Realise the headline perfectness node `LocalField.localTateDuality` scaffolded in pt-40
+  (`…/TateDuality/Perfectness.lean`), for the PRIME-TO-p part.
+
+  ## Goal
+  Using the ladder from pt-44 (morphism of LES with iso components at L₀, L₁ and known exactness from
+  pt-42/pt-43), apply the five-lemma to show the component at A is an isomorphism:
+      localTateDuality A i :
+        ContinuousAddEquiv (tateProfinite (cartierDual A) i)
+          (Additive (PontryaginDual (Multiplicative (tateProfinite A (2 - i)))))
+  for `A : Rep ℤ G_K`, `[Finite A]`, `hA : IsDiscrete A`, order prime to `p = char K`, all `i : ℤ`.
+  Both sides are finite (pt-22 finiteness + pt-21 cartierDual finiteness), so the AddEquiv is honest and
+  continuity is automatic (discrete). Promote the bare AddEquiv to `ContinuousAddEquiv` as scaffolded.
+
+  ## Prove (discharge the pt-40 scaffold sorry for the headline)
+  - `localTateDuality` (prime-to-p), signature EXACTLY as scaffolded.
+
+  ## Reuse (verified file:line)
+  - Five-lemma: Mathlib `CategoryTheory/Abelian/DiagramLemmas/Four.lean:136`
+    `isIso_of_epi_of_isIso_of_isIso_of_mono` (and the companion mono/epi lemmas in that file).
+  - Vertical isos: lcft `tateNakayamaDuality` `Reciprocity.lean:721` (via pt-44 naturality).
+  - Finiteness: pt-22 `finite_tateProfinite_of_finite`; cartierDual finiteness pt-21
+    `cartierDual_eq_hom_rootsOfUnity`.
+
+  ## Acceptance
+  1. `localTateDuality` proved (prime-to-p), signature UNCHANGED; its sorry gone.
+  2. `#print axioms LocalField.localTateDuality` → only {propext, Classical.choice, Quot.sound};
+     NO sorryAx.  (This is a headline — the axiom sweep on it is mandatory per the plan.)
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. If the five-lemma hypotheses are not fully met by the ladder, STOP and surface the gap —
+    do NOT weaken `localTateDuality`'s signature (e.g. do not drop continuity, do not swap the honest
+    PontryaginDual target for something easier). Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. THE Stage-4 headline (prime-to-p). pt-46 then reconciles it with
+  pt-31's localTatePairing as "the pairing is perfect"; pt-47 handles the p = char K part. Launch plan
+  §1 "Ladder" + §0 headline signature.
+
+  --- pt-45 worker session (2026-12-16) ---
+  DELIVERED. thm:local-tate-duality is proved: LocalField.localTateDuality, signature UNCHANGED
+  (ContinuousAddEquiv onto Additive (PontryaginDual (Multiplicative (tateProfinite A (2 - i)))),
+  discrete topologies, every i : ℤ), #print axioms = [propext, Classical.choice, Quot.sound].
+  Census 6 -> 3 (the 3 left are Stage 5, EulerPoincare), baseline 3. Commits e1f2c02 (proofs),
+  c4d0406 (the two def:local-tate-duality holes, see (4)), ddd7e29 (blueprint, root, docstrings,
+  dashboard, baseline), and this notes commit.
+
+  (1) The definition. localTateDuality K A hA i is the local Tate pairing x ↦ ⟨x, -⟩, a bijection
+  Ĥⁱ(A') → (Ĥ²⁻ⁱ(A) →+ ℚ/ℤ) (LocalField.bijective_localTatePairing), followed by CFT_clean's
+  TateCohomology.algDualPontryaginEquiv (characters of a finite discrete group into ℚ/ℤ ≃ continuous
+  characters into Circle). Continuity both ways: the source is discrete, and the Pontryagin dual of a
+  finite discrete group is finite (PontryaginDual.finite_of_finite) and T2, hence discrete. So the
+  isomorphism IS the adjoint of the pairing, not an abstract iso by counting: localTateDuality_apply
+  pins it (proved, (4)).
+
+  (2) The route (blueprint thm:local-tate-duality proof, rem:pt-stage4-route rewritten).
+  - i < 0: both groups vanish (isZero_tateProfinite_of_neg_of_finite for A', cd ≤ 2 for A).
+  - i ≥ 2 (not only i = 2): the five lemma on the pt-44 ladder for the free resolution, run on
+    elements (bijective_localTatePairing_of_shortExact, for any SES 0 → X₁ → X₂ → X₃ → 0 fixed by
+    U₀ with X₁, X₂ f.g. ℤ-free and X₃ finite of order nonzero in K whose Cartier dual is short
+    exact; bijective_localTatePairing_of_two_le instantiates the free resolution and transports along
+    freeResolutionZFree_X₃ by Eq.ndrec, not by defeq). Hom-side rows: CFT_clean's
+    tateProfiniteLES_exact₁_pos_general / _exact₂_pos_general / tateProfiniteMap_comp_δPosDisc;
+    A-side dual rows: pt-42's dual exactness, re-stated with the degree cast j + 1 = k
+    (tateProfiniteLES_dual_exact_left_of_eq / _right_of_eq, proved by subst); rungs:
+    tateNakayamaDuality at L₀, L₁; squares: pt-44's three lemmas, the existential signs ε, ε' absorbed
+    in the preimages (x ↦ ε • x). The characters of the finite Ĥ²⁻ⁱ(A) are continuous for
+    aSideTopology (finite + T2 ⇒ discrete). Mathlib's categorical five lemma was not used: the dual row
+    lives in PontryaginDual groups with CFT_clean's topologies, and the elementwise chase is shorter
+    than building ComposableArrows.
+  - i = 1 then i = 0, by effacement with FINITE modules (no Hom-side Tate sequence in degrees ≤ 0 is
+    needed, no graded commutativity is used): injective_localTatePairing_flip_of_bijective (degree
+    i + 1 perfect for all finite X ⇒ second adjoint injective in degree i). y ∈ Ĥ²⁻ⁱ(A) orthogonal
+    to Ĥⁱ(A') is killed by A ↪ B finite (new TateDuality/Effacement.lean), y = δc for
+    T : 0 → A → B → coker → 0; the Leibniz rule at the seam (localTatePairing_tateProfiniteδ_add, from
+    CFT_clean's profiniteCup_delta_both, regimes m = 0 and m = 1) makes ⟨-, c⟩_C vanish on im δ' =
+    ker(Ĥ^{i+1}(C') → Ĥ^{i+1}(B')); extend (ℚ/ℤ injective), use the perfectness for B and C and
+    naturality (localTatePairing_tateProfiniteMap) to get c = g_* b, so y = δ g_* b = 0. Then
+    (QModZ.surjective_of_injective_flip) the first adjoint is surjective, and counting closes:
+    i = 1: #Ĥ¹(A) ≤ #Ĥ¹(A') for every A and, for A', #Ĥ¹(A') ≤ #Ĥ¹(A'') = #Ĥ¹(A); i = 0:
+    #Ĥ⁰(A') = #Ĥ²(A'') = #Ĥ²(A) from degree 2 for A'. The double dual A ≅ A'' (new
+    TateDuality/DoubleDual.lean, isIso_cartierDualDual) is used only for these orders.
+
+  (3) New declarations, all proved, anchored, \leanok.
+  - TateDuality/DoubleDual.lean (node thm:finite-double-dual, 18 names): ClassFieldTheory.QModZ.
+    {exists_apply_ne_zero, exists_comp_eq_of_ker_le, natCard_addMonoidHom, finite_addMonoidHom,
+    injective_flip_of_surjective, surjective_of_injective_flip, bijective_flip_of_bijective,
+    bijective_of_surjective_of_natCard_eq} (characters of finite abelian groups into ℚ/ℤ; the count
+    via AddChar.card_eq and algDualPontryaginEquiv), PontryaginDual.additive_ext, LocalField.
+    {nsmul_cartierDual_eq_zero, natCard_cartierDual_le, finite_cartierDual (instance),
+    isDiscrete_cartierDual, neZero_natCard_cartierDual (instance), cartierDualDual (def, the
+    evaluation map, curry/braiding/uncurry of 𝟙), homRepApply_cartierDualDual_hom,
+    isIso_cartierDualDual, natCard_tateProfinite_cartierDual_cartierDual}.
+  - TateDuality/Effacement.lean (node thm:finite-effacement, 2 names, general profinite G):
+    ContinuousCohomology.isInduced_quotientToInvariants_res_ind (over any CommRing k: over ℤ the
+    invariants submodule's module structure and AddCommGroup.toIntModule are not syntactically equal
+    in Rep.mkIso), ContinuousCohomology.exists_mono_tateProfiniteMap_eq_zero (B = res (ind (A.ofQuotient
+    V₀)) with the constant functions; CFT_clean's exists_trivializing_layer_rep_aSide,
+    tateProfiniteMap_comp_ι, isZero_groupCohomology_of_isInduced).
+  - Perfectness.lean (node thm:local-tate-duality, 10 \lean names + 1 private helper):
+    ContinuousCohomology.tateProfiniteLES_dual_exact_left_of_eq / _right_of_eq, LocalField.
+    {localTatePairing_tateProfiniteMap, localTatePairing_tateProfiniteδ_add,
+    bijective_localTatePairing_of_shortExact, bijective_localTatePairing_of_two_le,
+    bijective_localTatePairing_of_neg, injective_localTatePairing_flip_of_bijective,
+    bijective_localTatePairing}, the def localTateDuality (moved after these, in a section without
+    the local-field `variable`s, explicit binders kept exactly as scaffolded), private
+    eqToHom_hom_eqToHom_hom.
+  - Perfectness imports DoubleDual and Effacement instead of DualityPairing (re-exported by
+    DoubleDual). Root aggregator imports both new modules (docstring list, and localTateDuality /
+    localTatePairing_perfect added to Main definitions / Main statements).
+
+  (4) Scope note for the operator: pt-46's two holes (node def:local-tate-duality) are closed here,
+  signatures unchanged, because they are immediate from (1): localTateDuality_apply is
+  algDualPontryaginEquiv's evaluation lemma (CFT_clean's characterModulePontryaginDualEquiv, through
+  pt-44's qCircleHom_algDualPontryaginEquiv_symm_apply) after the equation lemma of the def, and
+  localTatePairing_perfect is ⟨bijective_localTatePairing, QModZ.bijective_flip_of_bijective⟩
+  (the second adjoint by counting, both groups finite). Both axiom-clean. pt-46 can be closed with
+  no work; Stage 4 (NSW VII 7.2.6, prime to char K) has no sorry left.
+
+  CHECKS (this session; scratch in .scratch/, not committed):
+  - lake build green (10899 jobs); own-module notices 5: the 3 EulerPoincare `declaration uses
+    sorry` and the 2 pre-existing Foundations/Basic deprecations (8 before: Perfectness's 3 gone).
+  - #print axioms: localTateDuality, localTateDuality_apply, localTatePairing_perfect,
+    bijective_localTatePairing, the Leibniz, chase and effacement lemmas, natCard_addMonoidHom,
+    isIso_cartierDualDual: all [propext, Classical.choice, Quot.sound].
+  - #lint in LocalClassFieldTheory (14 linters): 0 errors in 777 declarations (first run found 2
+    unused-instance arguments, removed: [Finite Y] of bijective_flip_of_bijective and 4 instances
+    of localTatePairing_tateProfiniteδ_add).
+  - Docstring names: the 99 backticked dotted names of the three Lean files resolve under
+    import LocalClassFieldTheory.
+  - Debt: no set_option, erw, nolint, maxHeartbeats; no change/convert (soft count stays 8, the
+    7 `change`s of the first draft replaced by named rfl facts, flip_apply rewrites and explicit
+    `have`s); strict 0. Longest new lines ≤ 100 code points; Perfectness.lean 1443 lines (< 1500).
+  - Term-level seams: CFT_clean's seamcheck template (dashboard/tools/seamcheck.py, render_template,
+    upstream=min) with oursModule widened to LocalClassFieldTheory, run on the three modules:
+    Perfectness 37 rows (all user rows; FAIL rows: my 7 and the pre-existing localTatePairing_connecting,
+    shortExact_ihomShortComplex_unitsRep), DoubleDual 17 rows (9 FAIL), Effacement 2 rows (2 FAIL);
+    every FAIL row has an empty needs_ours (load-bearing constants Mathlib/core only: eqToHom/Eq.mpr,
+    Function.Injective/Surjective/Bijective, AddMonoidHom.flip, PontryaginDual coercions,
+    Rep.ihom/CategoryTheory.ihom, Rep.ofAlgebraAutOnUnits, AddEquiv.ofBijective/trans). No row needs an
+    lcft or CFT_clean constant. (blockOurs/hb re-checks not run.)
+  - Blueprint: blueprint_anchor OK; repaired copy of scripts/blueprint_uses_walk.py (probe line
+    `kenv.constants.map₁.toList` -> `env.constants.toList`, the §V.3 breakage): 200 nodes, 195 with
+    \lean{}, 741 names, 1662 project constants, every name a constant (0 MISSING), acyclic, 0 undefined
+    labels; default walk 9 pairs (1 real, the seed pair), deep 14 (3 real), the pt-44 baseline. The
+    walk asked for, and got, proof \uses thm:nakayama-pairing, thm:finite-module-embeds-hom-mu,
+    thm:tate-profinite-two-finite on thm:finite-double-dual and statement \uses def:brauer-group,
+    thm:tateTrivial-of-isInduced on thm:finite-effacement. PDF (latexmk print.tex, scratch copy):
+    53 pages, no LaTeX warning (no undefined reference). Added content.tex lines ≤ 100 code points.
+  - Gate: `bash scripts/local-cft-gate.sh` on ddd7e29 (clean worktree but .scratch/), printed
+    LOCAL-CFT GATE PASS: build green; census 3 <= 3; dashboard fresh, census agrees (3); aggregator
+    OK; AXIOM SWEEP PASS, 1663 project decls scanned, 3 use sorryAx (the 3 EulerPoincare holes);
+    blueprint anchoring OK; naming lint OK; 5 own-module notices. This notes commit touches only the
+    task file, which the gate does not read.
+
+  Frontier left: 3 sorries, all Stage 5 (EulerPoincare: tateEulerChar_eq_one,
+  localEulerPoincare_of_natCard_eq_pow, localEulerPoincare). TechDebt.md not touched (the ledger is
+  the reviewer's; no marker debt introduced).

@@ -165,6 +165,19 @@ noncomputable def unitsRepInvariantsEquivFixedField (U : Subgroup G_K) :
           SeparableClosure K)) (hy ⟨σ, hσ⟩)).elim fun w hw =>
         ⟨Additive.ofMul w, Subtype.ext <| Additive.toMul.injective <| Units.ext hw⟩⟩).symm
 
+/-- `SeparableClosure.unitsRepInvariantsEquivFixedField` sends a `U`-invariant unit of `Kˢᵉᵖ` to
+the same element, as a unit of `F_U`. -/
+-- blueprint: thm:units-invariants
+theorem coe_unitsRepInvariantsEquivFixedField_apply (U : Subgroup G_K)
+    (x : classInv (Rep.res U.subtype (unitsRep K))) :
+    (((Additive.toMul (unitsRepInvariantsEquivFixedField K U x) : (fixedField U)ˣ) :
+      fixedField U) : SeparableClosure K) =
+      ((Additive.toMul (show Additive (SeparableClosure K)ˣ from x.val) : (SeparableClosure K)ˣ) :
+        SeparableClosure K) :=
+  congrArg (fun z : classInv (Rep.res U.subtype (unitsRep K)) =>
+    ((Additive.toMul (show Additive (SeparableClosure K)ˣ from z.val) : (SeparableClosure K)ˣ) :
+      SeparableClosure K)) ((unitsRepInvariantsEquivFixedField K U).symm_apply_apply x)
+
 /-- For an open subgroup `U ≤ G_K`, the fixed field `F_U` is a finite extension of `K`. -/
 -- blueprint: thm:open-subgroup-fixed-field
 theorem finiteDimensional_fixedField (U : OpenSubgroup G_K) :

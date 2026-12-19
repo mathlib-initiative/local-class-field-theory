@@ -1,0 +1,261 @@
+schema_version: "1"
+id: pt-44-duality-naturality
+title: "Stage 4: naturality of tateNakayamaDuality across the resolution maps + connecting homs (ladder squares)"
+status: complete
+priority: default
+depends_on:
+  - pt-42-aside-les-dual
+  - pt-43-homside-les
+summary: >
+  Build the commuting squares of the five-lemma ladder: the ℤ-free Nakayama–Tate duality
+  tateNakayamaDuality (already DONE for L₀, L₁) commutes with (a) the induced maps L₁→L₀ and their
+  Cartier duals, and (b) the connecting homomorphisms of the A-side (pt-42) and Hom-side (pt-43) long
+  exact sequences. These squares vertically connect the two LES into a ladder. Ratchet DOWN.
+description: |
+  Realise the naturality node scaffolded in pt-40 (`…/TateDuality/Perfectness.lean`). Depends on the two
+  LES nodes (pt-42, pt-43). This is the technical heart: it certifies that the vertical isos
+  `tateNakayamaDuality` on L₀/L₁ assemble into a MAP OF LONG EXACT SEQUENCES (a ladder).
+
+  ## Goal
+  For `L ∈ {L₀, L₁}` (f.g. ℤ-free discrete, from pt-41) the equivalence
+      tateNakayamaDuality L : tateProfinite (cartierDual L) i ≅ (tateProfinite L (2-i))^∨
+  is already proven (lcft `Reciprocity.lean:721` = `nakayamaTateProfinite … (formationModule K)`).
+  Prove it is NATURAL:
+  1. In the module map: for the resolution map `f : L₁ → L₀`, the square relating
+     `tateNakayamaDuality L₁` and `tateNakayamaDuality L₀` through `tateProfinite(cartierDual f)` and
+     `(tateProfinite f)^∨` commutes.
+  2. In the connecting homomorphism: `tateNakayamaDuality` intertwines the Hom-side δ (pt-43) with the
+     dualized A-side δ (pt-42), up to the expected sign.
+
+  ## Prove (discharge the pt-40 scaffold sorries for this node)
+  - The two families of commuting squares, named as scaffolded, giving a morphism of LES
+    (Hom-side LES) → (dualized A-side LES) whose components at L₀/L₁ are `tateNakayamaDuality` isos.
+
+  ## Reuse (verified file:line)
+  - ℤ-free duality (DONE): lcft `tateNakayamaDuality` `Reciprocity.lean:721`; cft
+    `nakayamaTateProfinite` `…/ClassFormations/Reciprocity.lean:1137` (sorry-free) and its
+    `nakayamaTateProfinite{Nonpos,One,Pos}_apply` unfolding lemmas for the naturality computation.
+  - cup-product functoriality / δ-compat: cft `cor_les_δ`
+    (`…/TateCohomology/CorestrictionDimensionShift.lean:120`); the cup stack naturality lemmas.
+
+  ## Acceptance
+  1. Squares proved, signatures UNCHANGED; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. Sign conventions must be honest: if a square commutes only up to a sign, state the sign
+    in the lemma — do NOT hide it by adjusting a definition. Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-4 launch, 2026-12-14. The ladder that pt-45's five-lemma consumes. Launch plan §1
+  "Ladder". Likely the most intricate node; the *_apply unfoldings of nakayamaTateProfinite are the key
+  to computing the squares. If a naturality statement proves intractable as scaffolded, split it per
+  degree range (i≤0 / i=1 / i≥2, mirroring the nakayamaTateProfinite case split) and note it.
+
+  --- pt-44 worker session (2026-12-15) ---
+  DELIVERED. Node thm:duality-naturality is proved: census 9 -> 6, baseline 6 (ratcheted DOWN).
+  Commits 1b388b2 (proofs), 076ca5f (docs, blueprint, aggregator, dashboard, baseline), b6d59ef
+  and 32e85db (seam clean-ups found by the term-level check), and this notes commit. TechDebt.md is
+  not touched (no marker debt introduced; the ledger is the reviewer's).
+
+  The three pt-40 holes, closed with signatures UNCHANGED (TateDuality/Perfectness.lean):
+  - LocalField.tateNakayamaDuality_naturality (on the nose, every degree).
+  - LocalField.localTatePairing_naturality: holds with ε = 1, every degree.
+  - LocalField.localTatePairing_connecting (i ≥ 2): holds with ε = (-1)^i (as a unit,
+    (-1 : ℤˣ) ^ i.natAbs). The sign is the graded Leibniz sign; it is NOT hidden in a definition:
+    the existential ε of the scaffold is instantiated, and the general lemma states the sign.
+  Route (no unfolding of nakayamaTateProfinite's layer legs was needed): profinite Tate–Nakayama
+  duality IS the adjoint of CFT_clean's duality pairing, read in Circle through qCircleHom, with no
+  sign, in all three degree regimes. CFT_clean proves this on the finite layers to show its adjoint
+  maps bijective (thetaGeTwoCts_eq_targetDualEquiv_nakayamaTateProfinitePos for i ≥ 2;
+  codomainDualBridge_thetaLeZeroCts_apply_layer / thetaOne_bijective's internal identification for
+  i ≤ 0 / i = 1, whose proofs are replayed without their level-compactness parameters). The squares
+  are then CFT_clean's cup functoriality (profiniteEvalCup_functoriality and its swapped and
+  both-positive versions) and its UD-free graded Leibniz rule profiniteCup_delta_both_posDisc_neg,
+  which needs the dual sequence only to be discrete (exactly the scaffold's tateProfiniteδPosDisc).
+
+  New declarations, all PROVED and anchored:
+  - New module LocalClassFieldTheory/TateDuality/DualityPairing.lean (general profinite G and
+    formation module C), new blueprint node thm:nakayama-pairing (\leanok, 15 \lean{} names):
+    ClassFieldTheory.toMul_nakayamaTateProfiniteNonpos_apply, …OneAddEquiv_apply, …Pos_apply and
+    toMul_nakayamaTateProfinite_apply_of_nonpos / _of_eq_one / _of_two_le (the adjoint);
+    TateCohomology.dualityPairing_tateProfiniteMap, dualityPairing₁_tateProfiniteMap,
+    dualityPairing₂_tateProfiniteMap (naturality in the module); dualityPairing₂_tateProfiniteδPosDisc
+    (⟨δ'x, y⟩ = (-1)^i inv_G(x ∪ δy) for any eval cup of X₁ in degrees (i-1, 2-(i-1)));
+    dualityPairing₁_eqToHom_hom_eq_invG (degree-1 pairing through any both-positive eval cup, degrees
+    left free); TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply; the degree-cast helpers
+    ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom, tateProfiniteδ_hom_eqToHom_hom,
+    profiniteCupSwapped_hom_tmul_eq_eqToHom_hom; one private eqToHom-composition helper.
+  - In Perfectness.lean, under thm:duality-naturality: LocalField.toMul_tateNakayamaDuality_apply_of_
+    nonpos / _of_eq_one / _of_two_le (local Tate–Nakayama duality is the cup pairing at the local
+    formation module; the natural API for pt-45/pt-46).
+  The general lemmas live in a new file (heavy CFT_clean imports: PosFunctorialitySquares,
+  OneFunctorialitySquares, CompatDeltaBothPosDisc; 67 CFT_clean modules were compiled into the shared
+  package build once). Root aggregator imports it (line after TateSequence; docstring list updated).
+  Merge forecast against in-flight pt-52's root-module edit (its Shapiro/TameBounds imports and
+  docstring lines, applied to 518789d): git merge-file, 0 conflicts. content.tex's chapter-intro
+  sentence on proved/\leanok Stage 4–5 nodes is edited by both (pt-52's branch predates pt-41..43's
+  edits of the same sentence, so that hunk conflicts with poitou-tate already).
+  Perfectness.lean's three CFT imports (FreePresentation, TateLES, LayerPontryaginDual) are dropped:
+  each was re-exported by the new import (FreePresentation and TateLES already by TateSequence);
+  each deletion compiles alone (TechDebt Part II, "A re-exporting module can make an importer's
+  import redundant"). DualityPairing.lean's own import list is minimal (each of its 3 imports
+  deleted alone fails; 3 further candidates were measured redundant and dropped).
+
+  Blueprint: thm:nakayama-pairing (new; statement \uses def:brauer-group, def:cyclic-target,
+  def:formation-module, def:nakayama-tate-abstract); thm:duality-naturality \leanok on statement
+  and proof, \lean{} + the three toMul lemmas, statement \uses + def:local-formation-module, proof
+  \uses{thm:nakayama-pairing}, statement now says θ_X(x)(y) = inv_K(x ∪ y), proof gives ε = 1 and
+  ε = (-1)^i. Chapter intro (proved list, \leanok list, the new input module) and the %% Stage 4
+  banner updated. All added content.tex lines ≤ 100 code points.
+
+  CHECKS (this session; scratch files in /tmp/pt44):
+  - lake build green (10895 jobs); own-module notices: the 6 "declaration uses sorry"
+    (Perfectness 3, EulerPoincare 3) and the 2 pre-existing Foundations/Basic deprecations.
+  - #print axioms: all 21 new declarations [propext, Classical.choice, Quot.sound]; control
+    localTatePairing_perfect shows sorryAx in the same run.
+  - #lint in LocalClassFieldTheory (14 linters): 0 errors in 746 declarations.
+  - Docstring names: 77 backticked dotted names of the two Lean files resolve under
+    import LocalClassFieldTheory (the 3 misses are module names / the math symbol inv_G); the
+    unqualified nakayamaTate* names in DualityPairing docstrings were qualified.
+  - Uses walk (repaired copy of scripts/blueprint_uses_walk.py per TechDebt §V.3, ROOT pinned):
+    198 nodes, 193 with \lean{}, 712 names, 1601 project constants, acyclic, 0 undefined labels;
+    default walk 9 pairs (1 real, the seed thm:h1-units-layer-vanish -> thm:layer-h1-zero), deep 14
+    (3 real, the seed pairs). The +1 in each is an aux-cache artifact, thm:duality-naturality ->
+    def:local-reciprocity, carried only by LocalField.localReciprocityMap._proof_* auxiliaries
+    inherited through tateNakayamaDuality's type (the pre-existing artifact pair
+    def:tate-nakayama-duality -> def:local-reciprocity). --decl on the 3 theorems and the toMul
+    lemmas: every project edge same-node or direct.
+  - PDF blueprint (latexmk, /tmp copy): builds, 52 pages, no undefined reference.
+  - Term-level seam check (seamcheck's strict walker at .implicit, re-implemented in a scratch
+    probe; classification by declaring module): NO row needs an lcft constant. OK rows (8):
+    tateNakayamaDuality_naturality, localTatePairing_naturality, the 3 LocalField toMul lemmas,
+    toMul_nakayamaTateProfinite_apply_of_nonpos / _of_two_le, dualityPairing₁_eqToHom_hom_eq_invG.
+    Mathlib/core-only FAIL rows (9): localTatePairing_connecting and dualityPairing₂_tateProfiniteδ…
+    ([CategoryTheory.ihom]: CFT_clean's dualityPairing₂_apply and evalPairing_pre are stated with
+    groupCohomology.evalPairing at the homRep type; the same Mathlib seam as pt-43's Rep.ihom row),
+    the 3 degree-cast lemmas ([Eq.mpr, eqToHom], from subst/simp), toMul_nakayamaTateProfinite…
+    NonposApply / OneAddEquiv / Pos / _of_eq_one (Mathlib coercion constants only). NOT-CAPTURED
+    (3): the dualityPairing*_tateProfiniteMap rows; implicit head is the same Mathlib ihom seam
+    ((MonoidalClosed.pre g).app C at the homRep type, from CFT_clean's functoriality statements);
+    their superset lists hold no lcft constant. One row crossed a CFT_clean definition, and that
+    crossing is RETIRED at revision 1 (below): at 4776515 the closing rfl of
+    qCircleHom_algDualPontryaginEquiv_symm_apply unfolded ContinuousCohomology.
+    characterModulePontryaginDualEquiv, a plain def (MulEquiv.ofBijective, built in tactic mode).
+    [Corrected at revision 1. This sentence called the crossing irremovable because "CFT_clean has
+    no evaluation lemma" and the rewrite "is not type-correct at .implicit". Both claims were
+    wrong. CFT_clean has the evaluation lemma characterModulePontryaginDualEquiv_apply
+    (ContCohomology/LayerPontryaginDual.lean L218), and the proof rewritten through it compiles.
+    Its row still FAILs at .implicit, but on Mathlib constants only, with blockours=OK, so the
+    crossing is gone. A rewritten proof whose row FAILs only on Mathlib or core constants has
+    retired the crossing: decide by the minimised needs list, classified by declaring module,
+    and by blockOurs, not by OK/FAIL. Rows (CFT_clean's seam oracle, the review's driver):
+    before (4776515), FAIL plain and wrapped, captured, needs
+    [characterModulePontryaginDualEquiv[CFT], AddMonoidHom.toMultiplicative,
+    PontryaginDual.instFunLikeCircle._aux_1, MulEquiv.ofBijective, AddEquiv.toMultiplicativeLeft],
+    blockours=FAIL; after (revision 1), FAIL plain and wrapped, captured, needs
+    [AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle._aux_1,
+    AddEquiv.toMultiplicativeLeft, MulEquiv.symm, AddEquiv.symm], all Mathlib, blockours=OK.]
+    Two further crossings were retired during the first session: Int.lt (h2 : 2 ≤ i := h1 ->
+    by omega) and ClassFieldTheory.nakayamaTateProfiniteOne (now read through its equation
+    lemma); evalPairingHomRep replaced groupCohomology.evalPairing in the cup
+    hypotheses/witnesses of the new lemmas.
+  - Gate: LOCAL-CFT GATE PASS on 076ca5f (census 6 <= 6, AXIOM SWEEP PASS — 1601 project decls
+    scanned, 6 use sorryAx) and on 32e85db after the seam clean-ups (census 6 <= 6, AXIOM SWEEP
+    PASS — 1604 project decls scanned, 6 use sorryAx); the final run on the notes commit is in the
+    final_result. The last commit before the notes only rewords docstrings and the node text
+    (hypotheses of the pairing stated as "finitely generated", the CFT_clean pairings needing no
+    discreteness), re-checked: build green, PDF 52 pp, no undefined reference.
+
+  Frontier left: 6 sorries. Perfectness 3: thm:local-tate-duality (localTateDuality, pt-45) and
+  def:local-tate-duality (localTateDuality_apply, localTatePairing_perfect, pt-46); EulerPoincare 3
+  (Stage 5). For pt-45: the ladder's rungs are LocalField.tateNakayamaDuality and the adjoint of
+  localTatePairing; toMul_tateNakayamaDuality_apply_of_* make both "the cup pairing", the module
+  squares commute on the nose and the connecting square up to (-1)^i (re-sign the rung); the degree
+  question of rem:pt-stage4-route (i = 0, 1 need the Cartier-dual Tate sequence in degrees ≤ 0 or
+  the reductions) is unchanged by this node.
+
+  --- pt-44 revision 1 (2026-12-16) ---
+  Review of 4776515 (ledger 546bb6d): request_changes, one blocking item, a removable term-level
+  seam on a CFT_clean definition. poitou-tate did not move (518789d), so no merge. Done in one
+  commit, in the review's order:
+  1. Seam retired. TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply
+     (TateDuality/DualityPairing.lean) now reads the equivalence through CFT_clean's evaluation
+     lemma characterModulePontryaginDualEquiv_apply, at the apply_symm_apply of the multiplicative
+     equivalence: have h := (characterModulePontryaginDualEquiv M).apply_symm_apply χ.toMul;
+     rw [characterModulePontryaginDualEquiv_apply] at h; conv_rhs => rw [← h]; rfl. This is the
+     review's measured body, and the module is byte-identical to the review's compiled scratch copy
+     (/tmp/pt44-review/scratch/DualityPairing.lean).
+  2. The no-op `omit [TotallyDisconnectedSpace G] in` above that lemma is deleted (no G occurs in
+     it). The three other omits (L87, L100, L116) stay: they are needed.
+  3. The seam paragraph of the first session's CHECKS above is corrected in place (marked
+     "Corrected at revision 1"), with the before and after rows.
+  4. Nothing else changed. Every statement, the \lean{} lists, the blueprint, the baseline (6),
+     SUMMARY.md and TechDebt.md are as they were.
+
+  Re-measured row. Driver: the review's /tmp/pt44-review/probe/SeamVar.lean, header verbatim
+  (CFT_clean's seamcheck template: strict re-check at .implicit, .default recording, galloping
+  minimisation, blockOurs at 400000; ours = CFT.* or LocalClassFieldTheory.*). Run with lean
+  directly on this head's build, rows streamed to a file; scratch /tmp/pt44r1/SeamRow.lean. The
+  4776515 body is re-declared verbatim under a new name (pt44r1_before) in the same run.
+  - After (the landed lemma, read from the built olean): FAIL plain and wrapped, default=ok,
+    captured. Minimised needs [AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle.
+    _aux_1, AddEquiv.toMultiplicativeLeft, MulEquiv.symm, AddEquiv.symm], all Mathlib;
+    blockours=OK; 27 checks, |s0| = 30. No CFT_clean or lcft constant, so the row is not track
+    debt (TechDebt §V.3, Mathlib-only rows). This is the review's pt44V3 row.
+  - Before (pt44r1_before): FAIL plain and wrapped, default=ok, captured. Needs
+    [characterModulePontryaginDualEquiv[CFT], AddMonoidHom.toMultiplicative,
+    PontryaginDual.instFunLikeCircle._aux_1, MulEquiv.ofBijective, AddEquiv.toMultiplicativeLeft];
+    blockours=FAIL at the rfl (ARG Eq.refl …). This reproduces the review's row.
+  - The review's alternative pt44V2, same run: FAIL on Mathlib/core only
+    ([AddMonoidHom.toMultiplicative, PontryaginDual.instFunLikeCircle._aux_1,
+    AddEquiv.toMultiplicativeLeft, CharacterModule, Function.Surjective]), blockours=OK.
+  - Controls, same run, both fired. pt44C_cftTwin (rfl twin of CFT_clean's qCircleHom_apply): OK
+    plain, FAIL wrapped on [qCircleHom[CFT]], blockours=FAIL. pt44C_rflTwin: OK plain, FAIL wrapped
+    on [LocalField.freeResolutionZFree[LCFT]], blockours=FAIL.
+  Full sweep: the review's SeamAll driver, same header, with its consumer list swapped for the two
+  controls, pt44r1_before and pt44r1_V2. It covers every constant of TateDuality.DualityPairing and
+  TateDuality.Perfectness, auxiliaries included, plain and @id-wrapped
+  (/tmp/pt44r1/SeamAll.lean, 20.6 min). Result: 109 constants, 214 rows, 104 OK, 110 FAIL, the
+  review's counts.
+  - Compared row by row with the review's run at 4776515, 206 rows have the same verdict, default,
+    captured, needs and blockours.
+  - The 2 rows of the fixed lemma changed as above.
+  - toMul_nakayamaTateProfiniteNonpos_apply's minimised needs moved (plain +1 Mathlib constant;
+    wrapped a 25-name subset of the review's 40). Its proof term is untouched; minimisation is
+    heartbeat-bounded and its result is minimal, not unique. It keeps blockours=OK, as at the
+    review, so its CFT names are not load-bearing.
+  - The 4 variant rows differ by name only.
+  - FAIL rows: 76 auxiliaries (core-only omega side conditions, blockours=OK); 28 user rows (the
+    review's 26 plus the fixed lemma's 2), every one blockours=OK; 6 consumer rows. No user row of
+    either module has a load-bearing CFT_clean or lcft constant.
+
+  CHECKS (revision 1; scratch /tmp/pt44r1):
+  - lake build green, 10895 jobs. DualityPairing rebuilt with no message; Perfectness and
+    EulerPoincare replayed (interface unchanged). Own-module notices: 8, the 6 "declaration uses
+    sorry" (Perfectness 3, EulerPoincare 3) and the 2 pre-existing Foundations/Basic deprecations.
+  - Signatures and axioms: the review's Check.lean (#check @ and #print axioms of the 21 new
+    declarations, with control localTatePairing_perfect), re-run unchanged on this build. Its
+    output is byte-identical to the review's at 4776515: all 21 [propext, Classical.choice,
+    Quot.sound], the control shows sorryAx, and the lemma's #check @ has no G binder.
+  - #lint (the review's Lint.lean): 0 errors in 16 (DualityPairing) and 31 (Perfectness)
+    declarations, auxiliary counts unchanged (29, 35); output identical to the review's.
+  - Uses walk (the review's repaired copy, LEAN_PATH re-pointed, --deep): output byte-identical
+    to the review's at 4776515. 198 nodes, 193 with \lean{}, 712 names, 1604 project constants,
+    acyclic, 0 undefined labels; default 9 pairs (1 real), deep 14 (3 real), the seed pairs.
+  - DualityPairing.lean: longest line 100 code points, no trailing whitespace, no tracked
+    marker. dashboard/generate.py: SUMMARY.md unchanged (44 files, 6 sorries, strict 0).
+  - Gate: `bash scripts/local-cft-gate.sh` on this revision's commit, clean worktree, 00:56-01:20,
+    printed LOCAL-CFT GATE PASS. The commit was then amended with this one notes item only; the
+    gate reads no task file. Results: build green, 10895 jobs; census 6 <= baseline 6; dashboard
+    fresh, census agrees (6 sorries), strict debt 0; aggregator OK; AXIOM SWEEP PASS, 1604
+    project decls scanned, 6 use sorryAx (the 6 holes); blueprint anchoring OK; naming lint OK;
+    8 own-module notices (6 sorry + 2 pre-existing deprecations). The worktree was still clean
+    after the gate (SUMMARY.md regenerated byte-identical).
+
+  Frontier unchanged by this revision: 6 sorries (Perfectness 3: pt-45, pt-46; EulerPoincare 3),
+  baseline 6. Net debt delta vs 4776515: term-level seams on our or CFT_clean defs 1 -> 0; strict
+  0, soft 8, resident crossings 4, real \uses gaps 3, all unchanged.

@@ -1,0 +1,131 @@
+schema_version: "1"
+id: pt-50-module-norm
+title: "Stage 5: the normalized module norm ‖#A‖_K and its basic properties"
+status: complete
+priority: high
+depends_on:
+  - pt-40-perfectness-euler-scaffold
+summary: >
+  Realise LocalField.moduleNorm: for a finite module A, ‖#A‖_K = q^(−v_K(#A)) ∈ ℚ, with q = Nat.card 𝓀[K]
+  the residue-field cardinality and v_K the normalized valuation. Prove: multiplicativity in #A
+  (moduleNorm respects direct sums / is determined by the integer #A), and ‖#A‖_K = 1 when #A is prime to
+  the residue characteristic. These are the arithmetic inputs to the Euler–Poincaré formula. Ratchet DOWN.
+description: |
+  Realise the module-norm node scaffolded in pt-40 (`LocalClassFieldTheory/TateDuality/EulerPoincare.lean`).
+
+  ## Goal
+  Give `LocalField.moduleNorm A : ℚ` its real definition (if pt-40 left it sorried) and prove:
+  1. `moduleNorm A = (q : ℚ) ^ (- v_K (Nat.card A))`, q = `Nat.card 𝓀[K]` (as scaffolded).
+  2. Multiplicativity: for finite A with `Nat.card A = m * n`, `moduleNorm` factors multiplicatively
+     (equivalently it depends only on `Nat.card A` and is completely multiplicative in it) — the form the
+     Euler-char multiplicativity (pt-51/pt-52) needs.
+  3. Prime-to-p triviality: if `#A` is prime to `p = char K` (residue characteristic), `moduleNorm A = 1`
+     (because `v_K(#A) = 0` for a unit).
+
+  ## Reuse (verified file:line in lcft)
+  - Normalized additive valuation: `LocalField.addVal : Additive Kˣ →+ ℤ` (`Foundations/Basic.lean:245`),
+    with `addVal_surjective:282`, `ker_addVal:294`, `addVal_integer:274`.
+  - Residue cardinality q: `Nat.card 𝓀[K]`; `natCard_residueField_eq_pow_inertiaDeg`
+    (`Unramified/Basic.lean:305`), `natCast_card_residueField_mem_maximalIdeal:257`.
+  - Multiplicative valuation (if a Γ-valued route is cleaner): `ValuativeRel.valuation K`, `uniformizerUnit K`.
+
+  ## Acceptance
+  1. `moduleNorm` realised + the three properties proved; signatures UNCHANGED; targeted sorries gone.
+  2. `#print axioms` clean (no sorryAx).
+  3. python3 dashboard/generate.py ; python3 scripts/sorry_census.py --set-baseline (DOWN); commit
+     dashboard/SUMMARY.md + scripts/.sorry-baseline + TechDebt.md.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The norm must be the TRUE normalized ‖·‖_K (q^(−v_K)), not an archimedean/spectral field
+    norm. If v_K of an arbitrary positive integer needs new plumbing (addVal is on Kˣ), build it honestly.
+    Never mutate `.lake/packages/cft`.
+notes: |
+  Filed at Stage-5 launch, 2026-12-14. A root of Stage 5 (parallel with pt-51). The module norm did NOT
+  previously exist in lcft (Stage-5 asset map §A): only addVal + residue cardinality are present, so the
+  arithmetic ‖·‖_K is genuinely new (but all ingredients are in hand). Type ℚ matches CFT herbrandG.
+
+  --- pt-50 worker session (2026-12-15) ---
+  DELIVERED: def:module-norm is closed. Census 24 -> 22, baseline 22. Both targeted sorries
+  (moduleNorm_mul, moduleNorm_eq_one) are proved, axiom-clean ([propext, Classical.choice,
+  Quot.sound]). All in LocalClassFieldTheory/TateDuality/EulerPoincare.lean, node def:module-norm.
+
+  The three goals:
+  (1) moduleNorm was already pt-40's real definition (q^(-v_K(#A)) via addVal, 0 if #A = 0 in K),
+      left unchanged. Its equations as API: moduleNorm_eq_zpow ((#A : K) ≠ 0 -> moduleNorm K A =
+      (Nat.card 𝓀[K] : ℚ) ^ (-addVal K (ofMul (Units.mk0 (#A : K) h)))) and moduleNorm_eq_zero
+      (moduleNorm K A = 0 <-> (#A : K) = 0; K implicit, for explicitVarsOfIff).
+  (2) Multiplicativity: moduleNorm_eq_of_natCard_eq (depends only on #A),
+      moduleNorm_eq_mul_of_natCard_eq_mul (#A = #B * #C -> ‖#A‖ = ‖#B‖ * ‖#C‖: completely
+      multiplicative in #A), moduleNorm_prod (direct sums), and the Mathlib-level
+      Rep.natCard_X₂_eq_mul_of_shortExact (#X₂ = #X₁ * #X₃ for a short exact sequence in Rep k G,
+      any ring k, any monoid G; Rep.mono_iff_injective / epi_iff_surjective + the forget₂ exactness
+      + Submodule.card_eq_card_quotient_mul_card). moduleNorm_mul is the composite of the last two.
+  (3) moduleNorm_eq_one: #A nonzero in 𝓀[K] => #A is a unit of 𝒪[K]
+      (IsLocalRing.residue_ne_zero_iff_isUnit) => v_K(#A) = 0 (addVal_integer +
+      IsDiscreteValuationRing.addVal_eq_zero_of_unit) => q^0 = 1. Signature unchanged.
+
+  DEVIATION FROM "signatures UNCHANGED" (a generalisation; review please): moduleNorm_mul drops the
+  scaffold's [Finite S.X₂]. The proof does not use it: with Nat.card X = 0 for X infinite, if X₂
+  is infinite then X₁ or X₃ is, and both sides are 0. Kept, `#lint only unusedArguments` reports it
+  (measured on a probe copy of the old signature: "argument 8: [Finite ↑S.X₂]"). TechDebt Part II
+  "Run #lint before upstreaming; delete unused instance arguments" (lcft-u31) and the pt-21 lesson
+  in §V.3 ("a task's 'statement/signature unchanged' forbids weakening, and dropping an unused
+  hypothesis generalises"; pt-21's Cartier binder went at its revision 1) say the binder goes. The
+  old signature follows from the new one by the same term (probe: `theorem moduleNorm_mul_old (S)
+  (hS) [Finite S.X₂] : … := moduleNorm_mul K S hS` compiles). No caller exists yet (pt-52 will
+  call it with X₂ finite, unaffected). Restoring the binder is a one-line change if the operator
+  prefers the letter of the task text (then #lint reports it).
+
+  Blueprint: def:module-norm gets \leanok, six more \lean{} names (the five API lemmas and
+  Rep.natCard_X₂_eq_mul_of_shortExact) and a proof environment (\leanok; no proof \uses needed:
+  the proofs' only project dependency outside the node is def:normalized-valuation, already a
+  statement edge). Its prose stays the finite-module special case; the proof says the Lean
+  statement needs no finiteness hypothesis (as def:cartier-dual does). Chapter intro: the Stage 4/5
+  sentence now says def:module-norm is proved and carries \leanok. Module docstring of
+  EulerPoincare.lean: the scaffold sentence and the moduleNorm implementation note updated.
+  TechDebt.md: a worker note at the end of §V.4 (unreviewed).
+
+  CHECKS (this session; scratch compiles with plain `lean` and a LEAN_PATH captured once, under
+  scratch/ in the worktree, not committed):
+  - lake build green (10753 jobs); own-module notices 24 = 22 `declaration uses sorry` + the 2
+    pre-existing Foundations/Basic ramificationIdx' deprecations; no linter notice on the new code.
+  - #print axioms: moduleNorm, the five API lemmas, Rep.natCard_X₂_eq_mul_of_shortExact,
+    moduleNorm_mul, moduleNorm_eq_one: all [propext, Classical.choice, Quot.sound].
+  - #lint (14 linters): 0 errors in 15 declarations of the module; `#lint only simpNF
+    unusedArguments docBlame unusedHavesSuffices checkType synTaut explicitVarsOfIff`: 0 errors
+    (after making K implicit in moduleNorm_eq_zero). Negative control: the old moduleNorm_mul
+    signature is flagged by unusedArguments.
+  - Seam oracle (CFT_clean's scripts/seamprobe.py render, run with `lean`; plain and @id-wrapped):
+    all 8 theorems OK both ways, moduleNorm OK wrapped; moduleNorm.eq_1 (realised by `rw
+    [moduleNorm]`) OK plain / FAIL wrapped on [LocalField.moduleNorm] = the by-design control row.
+    Before measuring, the bare terms `dite_eq_right h` / `dite_eq_left h` (which fit the declared
+    type only by unfolding moduleNorm; the pt-01 lesson: OK plain, FAIL wrapped) were replaced by
+    `rw [moduleNorm, …]` (not measured in the bare form). Measured first-draft FAILs, both in
+    moduleNorm_eq_one: a closing `simp` (NOT-CAPTURED, ENat.toNat 0 against 0 by defeq) and
+    `Units.ext (by simp)` ([Units.mk0]); both replaced by explicit rewrites, then OK.
+  - Docstring names: every backticked dotted name in the module resolves under `import
+    LocalClassFieldTheory` (all but the pre-existing LocalField.finite_tateProfinite_of_finite
+    already under the module's own import).
+  - blueprint_anchor OK; aggregator OK; naming lint OK. Uses walk (scripts/ copy repaired per §V.3,
+    run with plain `lean`): 194 nodes, 189 with \lean{}, 651 names, 1470 project constants,
+    acyclic, 0 undefined labels; default 8 pairs (1 real), deep 13 (3 real) = the seed pairs, none
+    from def:module-norm; per-decl hits of the node's decls are same-node or [direct]
+    (def:normalized-valuation).
+  - PDF blueprint (latexmk on a scratch copy): builds, 49 pp; warnings 3 font + 8 hyperref token
+    notices, 0 undefined references (the pt-40 set).
+  - dashboard regenerated: sorries 22, strict 0, soft 8 (unchanged); no annotation needed.
+
+  GATE: `bash scripts/local-cft-gate.sh` (nohup) on 3c4a438 -> LOCAL-CFT GATE PASS: build green
+  (10753 jobs), census 22 <= baseline 22, dashboard fresh and agreeing (22; SUMMARY.md
+  byte-identical after the gate's regeneration), aggregator OK, AXIOM SWEEP PASS (1470 project
+  decls scanned, 22 use sorryAx = the 22 remaining holes), anchoring OK, naming OK, 24 own-module
+  notices (22 sorry + 2 pre-existing deprecations).
+
+  MERGE FORECAST (git merge-tree against the sibling heads seen in the shared repo, read-only):
+  pt-51 (16d4f74) conflicts in EulerPoincare.lean (the module-docstring scaffold sentence, and both
+  insert lemmas right after the `variable [ValuativeRel K] …` line: keep both), content.tex,
+  SUMMARY.md, .sorry-baseline (regenerate / re-ratchet); pt-41 (db58961) in content.tex, SUMMARY.md,
+  .sorry-baseline. No declaration-name clash: pt-51 adds CategoryTheory.ShortComplex.Exact.natCard_X₂_eq
+  (ModuleCat, exact triple), distinct from Rep.natCard_X₂_eq_mul_of_shortExact.

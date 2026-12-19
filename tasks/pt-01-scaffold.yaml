@@ -1,0 +1,322 @@
+schema_version: "1"
+id: pt-01-scaffold
+title: "Lay down the blueprint-anchored sorried Lean scaffold for Poitou–Tate Stages 0, 2, and 3"
+status: complete
+priority: high
+depends_on:
+  - pt-00-blueprint
+summary: >
+  Create the sorried Lean signatures for the Stage 0 / 2 / 3 nodes of chap:poitou-tate, each named
+  exactly as its \lean{} blueprint node, with the blueprint-faithful statement and a sorry body. Wire
+  the new module(s) into the root aggregator, build green with sorries, raise the census baseline to
+  the new total, regenerate + commit the dashboard. No proofs — this is the scaffold that opens the
+  Stage 0/2/3 proof frontier. Stage 1 is already realised in the seed; do NOT re-scaffold it.
+description: |
+  The blueprint DAG (pt-00) fixes the Stage 0/2/3 statements and Lean decl names. Realise them as a
+  typechecking sorried scaffold, in NEW declarations under `LocalClassFieldTheory/Cyclotomic/` (or a
+  sibling dir), reusing the seed modules `RootsOfUnityRep.lean` / `H2Cyclotomic.lean`.
+
+  ## Scaffold these decls (EXACT names = their \lean{} nodes), each statement faithful, body `sorry`:
+  Stage 0:
+    - `SeparableClosure.cyclotomicCharacter_rootsOfUnityRep`   (thm:cyclotomic-character-roots-of-unity-rep)
+        the G_K-action on `rootsOfUnityRep K n` equals mult. by `modularCyclotomicCharacter`.
+  Stage 2:
+    - `LocalField.cartierDual`                                  (def:cartier-dual)
+        `cartierDual (A : Rep ℤ G_K) : Rep ℤ G_K := homRep A (unitsRep K)` (a reducible/def alias).
+    - `LocalField.cartierDual_eq_hom_rootsOfUnity`              (def:cartier-dual)
+        for finite `A`, `cartierDual A` agrees with `Hom(A, μ)` (no torsion loss).
+    - `LocalField.finite_tateProfinite_of_finite`              (thm:finite-cohomology-finite)
+        for finite discrete `A` and all `i`, `Finite (tateProfinite A i)`.
+    - `LocalField.isZero_tateProfinite_of_three_le`            (thm:cd-two)
+        for finite discrete `A` and `3 ≤ i`, `IsZero (tateProfinite A i)`.
+  Stage 3:
+    - `LocalField.tateProfiniteZeroIso`                         (thm:tate-profinite-zero-invariants)
+        for finite discrete `A`, `tateProfinite A 0 ≅ A^{G_K}` (ordinary invariants).
+    - `LocalField.localTatePairing`                             (def:local-tate-pairing)
+        for finite discrete `A` and `i : ℤ`, the cup pairing
+        `tateProfinite (cartierDual A) i × tateProfinite A (2-i) → QModZ`.
+
+  ## Deliverables
+  1. The decls above, with faithful TYPES and `sorry` bodies (a `def` whose VALUE is the deliverable
+     may use `sorry` as its value; keep the type exact). Fully-qualified name = the `\lean{}` node.
+  2. Each sorried decl carries a `-- blueprint:<label>` comment anchoring it (blueprint_anchor.py
+     matches on the SHORT name, but keep the comment for humans).
+  3. Wire every new module into the root `LocalClassFieldTheory.lean` (so none escapes the axiom
+     sweep; `scripts/aggregator_check.py` must pass).
+  4. `lake build` green (sorries are well-typed holes — no `^error:`). Then:
+       python3 dashboard/generate.py
+       python3 scripts/sorry_census.py --set-baseline     # raise the baseline to the new scaffold total
+     and commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  5. `bash scripts/local-cft-gate.sh` → `LOCAL-CFT GATE PASS`.
+
+  ## Honesty rules (binding)
+  - `sorry` is the ONLY placeholder. No `native_decide`/`admit`/raw `axiom`/`unsafe`/`@[implemented_by]`,
+    no `set_option linter.* false`, no `maxHeartbeats` bump to mask a loop.
+  - Do NOT make any statement vacuous / type-degenerate to typecheck trivially. The type must be the
+    real theorem. If Mathlib/CFT_clean forces a signature change, STOP and surface it in `notes` — do
+    not weaken the statement.
+  - Mathlib naming, no umbrella namespace (`scripts/naming_lint.py`).
+  - Signatures live over `Rep ℤ Gal(SeparableClosure K/K)` / CFT_clean's profinite `tateProfinite`
+    stack, reusing `unitsRep`, `homRep`, `brauerAddEquiv`, `rootsOfUnityRep` — NOT `TopRep`.
+
+  ## Frontier handoff
+  Do NOT attempt proofs here. Report per-decl sorry counts in `notes` so the proof tasks
+  (pt-20/21/22/23/30/31, already filed) stay aligned. This task is complete when the scaffold builds
+  green and the gate passes with the raised baseline.
+notes: |
+  Filed by the operator at track bootstrap, 2026-12-11. This is the ONLY PT task permitted to RAISE
+  the census baseline (from 1 to the Stage 0/2/3 scaffold total). Every later proof task ratchets it
+  DOWN. Keep node granularity aligned with the blueprint so critical-path depth stays measurable.
+  `cartierDual_eq_hom_rootsOfUnity` is the FiniteCoeffFiniteness spec-correction reconciliation lemma
+  (the naive Hom(−,ℤ) dual is false for torsion; Hom(finite, C_K) lands in μ ⊂ Gm) — it must be a real
+  lemma, proven later, not assumed.
+
+  ## pt-01 worker session (scaffold landed; gate PASS)
+
+  Census 1 -> 7 (six anchored scaffold sorries); scripts/.sorry-baseline raised to 7; dashboard
+  regenerated (strict debt unchanged at 1: no scanned marker added -- no set_option / erw /
+  maxHeartbeats / reducibility seam). Term-level seams (unscanned) are measured with CFT_clean's
+  seam oracle: see "Seam oracle rows" in the revision-1 section below (the first session's Cartier
+  statement had one, removed in revision 1). One module per node, so the proof tasks do not share
+  files; all six wired into the root aggregator `LocalClassFieldTheory.lean` (docstring lists
+  them). [Corrected in place at revision 1, as are the per-decl table and the two signatures below.]
+
+  Per-decl sorry counts (frontier handoff):
+    1  SeparableClosure.cyclotomicCharacter_rootsOfUnityRep  Cyclotomic/CyclotomicCharacter.lean  -> pt-20
+    0  LocalField.cartierDual (real def: noncomputable abbrev := TateCohomology.homRep A (unitsRep K))
+    1  LocalField.cartierDual_eq_hom_rootsOfUnity           TateDuality/CartierDual.lean          -> pt-21
+    1  LocalField.finite_tateProfinite_of_finite            TateDuality/Finiteness.lean           -> pt-22
+    1  LocalField.isZero_tateProfinite_of_three_le          TateDuality/CohomologicalDimension.lean -> pt-23
+    1  LocalField.tateProfiniteZeroIso                      TateDuality/DegreeZero.lean           -> pt-30
+    0  LocalField.localTatePairing (revision 1: real data, CFT_clean's pairings; pinned)
+    1  LocalField.invG_eq_brauerAddEquiv (revision 1)        TateDuality/Pairing.lean              -> pt-31
+    0  LocalField.localTatePairing_of_nonpos / _of_eq_one / _of_two_le (revision 1; proved API)
+    1  LocalField.h2CohMuIso (seed, unchanged)              Cyclotomic/H2Cyclotomic.lean          -> pt-11
+
+  Signatures (K explicit, the repository convention; G_K = Gal(SeparableClosure K/K);
+  "local field" = [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]):
+  - cyclotomicCharacter_rootsOfUnityRep (K) [Field K] (n : ℕ) [NeZero n] [NeZero (n : K)] (g : G_K)
+      (ζ : rootsOfUnityRep K n) : (rootsOfUnityRep K n).ρ g ζ =
+      (modularCyclotomicCharacter (SeparableClosure K)
+        (HasEnoughRootsOfUnity.natCard_rootsOfUnity (SeparableClosure K) n) g : ZMod n).val • ζ
+  - cartierDual_eq_hom_rootsOfUnity (K) [Field K] (A : Rep ℤ G_K) [Finite A] :
+      IsIso (Y := cartierDual K A) ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A)))
+    (the canonical comparison map Hom(A, μ_#A) → Hom(A, C_K) is an iso; true over any field.
+    Revision 1 removed the first session's X := homRep A (rootsOfUnityRep K _) ascription on
+    kernel.ι (nPowMap K _), a term-level seam; after the merge of pt-11 it uses pt-11's typed
+    inclusion SeparableClosure.rootsOfUnityRepIncl, whose source is rootsOfUnityRep K n)
+  - finite_tateProfinite_of_finite (K) [local field] (A) [Finite A] [NeZero (Nat.card A : K)]
+      (hA : IsDiscrete A) (i : ℤ) : Finite (tateProfinite A i)
+  - isZero_tateProfinite_of_three_le (K) [local field] (A) [Finite A] (hA : IsDiscrete A)
+      {i : ℤ} (hi : 3 ≤ i) : IsZero (tateProfinite A i)
+  - tateProfiniteZeroIso (K) [Field K] [local field binders on the def] (A) [Finite A]
+      (hA : IsDiscrete A) : tateProfinite A 0 ≅ (Rep.invariantsFunctor ℤ G_K).obj A
+  - localTatePairing (K) [Field K] [local field binders on the def] (A) [Finite A] (i : ℤ) :
+      ↥(tateProfinite (cartierDual K A) i) →+ ↥(tateProfinite A (2 - i)) →+ QModZ
+    (type unchanged at revision 1; value now CFT_clean's dualityPairing / dualityPairing₁ /
+     dualityPairing₂ at formationModule K, see revision 1 below)
+  - invG_eq_brauerAddEquiv (K) [local field] (x : ↥(tateProfinite (unitsRep K) 2)) :
+      TateCohomology.invG (unitsRep K) (formationModule K) (isDiscrete_unitsRep K) x =
+        brauerAddEquiv K x   (revision 1; the pairing node's open statement)
+
+  STATEMENT CORRECTION, surfaced for review: finite_tateProfinite_of_finite carries the extra
+  instance [NeZero (Nat.card A : K)] (#A prime to char K; automatic in characteristic 0), as in
+  NSW VII §2 / Serre GC II.5.2. The spec'd statement (all finite discrete A) is FALSE for local
+  fields of characteristic p > 0: H¹(G_K, ℤ/p) ≅ K/℘(K) (Artin–Schreier) is infinite. Scaffolding
+  a false sorried theorem is not an honest hole, so the hypothesis is the faithful statement, not a
+  weakening; blueprint thm:finite-cohomology-finite (and the chapter intro, Stage 4/5 remarks) now
+  states it. The other five nodes hold for every finite A, in every characteristic (cd_p ≤ 1 in
+  characteristic p), and are as spec'd. The blueprint's old proof sketch ("the colimit over finite
+  layers stabilises once A is fixed by an open subgroup") was wrong: finiteness in degrees 1, 2 is
+  arithmetic. The node now has a proof sketch with proof-level \uses{thm:tate-profinite-zero-invariants,
+  thm:cd-two, thm:h2-coh-mu-iso, def:kummer-sequence, thm:unramified-of-degree} (the last added at
+  revision 1, for the unramified extensions of every degree): degrees < 0 vanish (deflation transitions
+  factor through N_{U/V} = [U:V], eventually divisible by #A), degree 0 is A^{G_K}, degrees ≥ 3
+  vanish (cd two), degrees 1, 2 by dévissage to A killed by ℓ ≠ char K, restriction to the preimage
+  of an ℓ-Sylow of G_K/U (injective: cor ∘ res = index prime to ℓ), over which A is an iterated
+  extension of μ_ℓ ≅ ℤ/ℓ, and Kummer theory over the fixed field K'. So pt-22 in fact depends on
+  pt-23 (and pt-30, pt-11); its task text ("the layer cohomology stabilises") should be corrected;
+  splitting it by degree is natural.
+
+  SEED FINDING (pt-11's node, not edited here to avoid a conflict with pt-11 in H2Cyclotomic.lean):
+  the elaborated signature of LocalField.h2CohMuIso is `(K : Type) [Field K] (n : ℕ) [NeZero (n : K)]`
+  — the local-field section instances are dropped, because a def takes only the section variables
+  its type or body mentions and the body is `sorry`. As sorried it is false for general fields
+  (separably closed K: Ĥ² = 0 but cyclicTarget n ≠ 0). It self-corrects once the body uses
+  brauerAddEquiv, but the robust fix is explicit instance binders on the def. The two new defs
+  here (tateProfiniteZeroIso, still sorried; localTatePairing, real data since revision 1) carry
+  their local-field instances as explicit def binders for exactly this reason (documented in their
+  module docstrings): keep them when filling the bodies. (Theorems include such instance variables
+  automatically.)
+
+  Design notes for the proof tasks: IsDiscrete is an explicit hypothesis `hA` (CFT_clean style) where
+  truth or the route needs it (finiteness, cd two, degree zero); the pairing def needs only
+  Module.Finite ℤ A (from [Finite A] via the instance Module.Finite.of_finite) and the Cartier
+  reconciliation needs no discreteness. pt-31: CFT_clean's dualityPairing / dualityPairing₁ /
+  dualityPairing₂ use invG (Classical.choose of FormationModule.invMap_exists), not brauerAddEquiv;
+  revision 1 builds localTatePairing from them and states invG = brauerAddEquiv as the anchored
+  Prop invG_eq_brauerAddEquiv (what is left for pt-31: see revision 1 below). pt-30: CFT_clean's
+  ContinuousCohomology.tateProfinite_zero_addEquiv_invLim gives Ĥ⁰ = lim_V A^G / N_{G/V} A^V.
+
+  Also: blueprint \Sha macro defined in macros/common.tex (the PDF build failed on pt-00's \Sha);
+  latexmk -pdf print.tex now builds clean (all \uses refs resolve). blueprint_uses_walk.py: graph
+  acyclic, 0 undefined labels (its Lean probe fails for toolchain reasons, as pt-00 recorded).
+  README "Status" no longer claims the repository is sorry-free (the track is in progress).
+
+  ## pt-01 revision 1 (reviewer feedback on 100830c / ledger 8fcb005; status complete)
+
+  Two commits: b18ac16 (fixes 1-4 on the pre-merge base 43e7519), then the merge of poitou-tate
+  (fix 5; pt-11 landed as afc1c1d while this revision ran), which also moves the Cartier statement
+  to cure (b). On b18ac16 the census stayed 7 = baseline 7: localTatePairing's hole moved into the
+  anchored Prop invG_eq_brauerAddEquiv, and SUMMARY.md regenerated byte-identical. After the merge
+  the census is 6 = baseline 6: the six pt-01 holes, pt-11 having closed h2CohMuIso. Strict debt
+  is 0, pt-11 having dropped the seed's @[implicit_reducible]. Gate: see GATE below.
+
+  Fix 1 -- localTatePairing is PINNED by real data (the review's preferred route).
+    Value (TateDuality/Pairing.lean), by cases on i, as CFT_clean's nakayamaTateProfinite is:
+      i <= 0: TateCohomology.dualityPairing A (unitsRep K) (formationModule K)
+                (isDiscrete_unitsRep K) i hi
+      i = 1 : ((TateCohomology.dualityPairing₁ A (unitsRep K) (formationModule K)
+                (isDiscrete_unitsRep K)).comp e₁).compl₂ e₂, where
+              e₁ = (eqToHom (congrArg (tateProfinite (cartierDual K A)) h1)).hom.toAddMonoidHom and
+              e₂ = (eqToHom (congrArg (tateProfinite A) (2 - i = 1))).hom.toAddMonoidHom read x and y
+              in degree 1. This avoids relying on 2 - 1 = 1 by unfolding Int.sub: a statement
+              `localTatePairing K A 1 = dualityPairing₁ ...` would typecheck only that way.
+      i >= 2: TateCohomology.dualityPairing₂ A (unitsRep K) (formationModule K)
+                (isDiscrete_unitsRep K) i (by omega)
+    Signature unchanged (explicit local-field binders kept). #print axioms localTatePairing:
+    [propext, Classical.choice, Quot.sound] -- sorry-free; `0` no longer closes anything, the value
+    is fixed by construction (CFT_clean's pairings are real data: the cups are characterised by
+    their finite-layer descent, cf. ContinuousCohomology.profiniteCup_compat_inflation, and invG
+    by its layer spec TateCohomology.invG_tateProfiniteι).
+    Proved API (axiom-clean; each by rw [localTatePairing, dite_eq_left/dite_eq_right ...], i.e.
+    through the equation lemma): localTatePairing_of_nonpos (= dualityPairing),
+    localTatePairing_of_eq_one (pointwise: = dualityPairing₁ of the two eqToHom reads),
+    localTatePairing_of_two_le (= dualityPairing₂).
+    Bridge to the node's inv_K = brauerAddEquiv -- the new anchored sorried Prop (Pairing.lean):
+      theorem LocalField.invG_eq_brauerAddEquiv (x : ↥(tateProfinite (unitsRep K) 2)) :
+          TateCohomology.invG (unitsRep K) (formationModule K) (isDiscrete_unitsRep K) x =
+            brauerAddEquiv K x
+    Blueprint def:local-tate-pairing: \lean{} lists localTatePairing, invG_eq_brauerAddEquiv and the
+    three API lemmas; the text says the pairing is CFT_clean's at the local formation module and
+    names the agreement inv_G = inv_K as the node's open statement; statement \uses gains
+    def:local-formation-module and thm:units-rep-discrete (direct Lean dependencies of the value);
+    new proof environment (of the agreement) with \uses{def:layer-inv, thm:layer-coeff-iso,
+    thm:inv-res}. Declaration and module docstrings updated (Main statements lists the bridge and
+    the API lemmas).
+
+  Fix 2 -- Cartier statement seam. b18ac16 applied cure (a), with pt-11 not yet merged:
+      IsIso (Y := cartierDual K A) ((Rep.ihom A).map (kernel.ι (nPowMap K (Nat.card A))))
+    (source inferred as Hom(A, kernel (nPowMap K #A))). pt-11 then landed, so the merge commit
+    applies the review's cure (b), with pt-11's typed inclusion:
+      IsIso (Y := cartierDual K A) ((Rep.ihom A).map (rootsOfUnityRepIncl K (Nat.card A)))
+    The source is now syntactically Hom(A, rootsOfUnityRep K #A) = Hom(A, μ_#A). Y := cartierDual
+    is kept for readability (an abbrev, measured OK). The docstring and a module implementation note
+    say why the raw kernel inclusion is not ascribed; the now-unused `open CategoryTheory.Limits`
+    was dropped. Both spellings row OK (below). No second copy of rootsOfUnityRepIncl was added.
+
+  Fix 3 -- thm:finite-cohomology-finite: proof-level \uses gains thm:unramified-of-degree.
+
+  Fix 4 -- SEAM ORACLE ROWS (CFT_clean seamprobe.render; recipe of pt-11's TechDebt §V.3: python3
+    with sys.path += .lake/packages/cft/scripts and .lake/packages/cft/dashboard/tools, script
+    written to /tmp, `lake env lean` on the built tree; every row default-ok):
+      before (100830c): cartierDual_eq_hom_rootsOfUnity FAIL [SeparableClosure.rootsOfUnityRep],
+        min (first failing ARG kernel.ι (nPowMap K (Nat.card ↑A)) : kernel ... ⟶ unitsRep K;
+        the reviewer's row, reproduced)
+      after (b18ac16, cure (a)) and again after the merge (cure (b)), identical:
+        cartierDual_eq_hom_rootsOfUnity OK; invG_eq_brauerAddEquiv OK;
+        localTatePairing_of_nonpos OK; localTatePairing_of_eq_one OK; localTatePairing_of_two_le OK;
+        cyclotomicCharacter_rootsOfUnityRep OK; finite_tateProfinite_of_finite OK;
+        isZero_tateProfinite_of_three_le OK (TateDuality.DegreeZero has no Prop-typed decl).
+    So the scaffold has no term-level seam now, and it adds no scanned marker. Strict debt: 1 on
+    b18ac16 (the seed's @[implicit_reducible]), 0 after the merge.
+    ORACLE BLIND SPOT, found here (for the ledger): SeamCheck.strict re-checks every application
+    node of the stored value, but never compares the value's inferred type with the declared type.
+    Control: a scratch `theorem localTatePairing_ctrl_term ... : localTatePairing' K A i =
+    dualityPairing ... := dite_eq_left hi` typechecks only by delta-unfolding the def, and it rows
+    OK. Wrapping the value as `@id <declared type> v` (in the driver: `let v := mkApp2 (mkConst
+    ``id [levelZero]) ci.type v0`) closes the gap: that control then FAILs
+    [LocalField.localTatePairing'] (default-ok, min), the old Cartier spelling still FAILs
+    [SeparableClosure.rootsOfUnityRep], and every "after" row above stays OK under the stricter
+    variant. (Measuring a scratch candidate: splice it in before the rendered template's
+    `open Lean Meta Elab Command` and replace the two module-index lines by
+    `let names : Array Name := #[...]`, as §V.3 says.)
+
+  WHAT THIS LEAVES FOR pt-31: one hole, LocalField.invG_eq_brauerAddEquiv; the construction is
+  done, so pt-31's depends_on pt-21/pt-22/pt-30 are no longer needed by it (operator's call).
+  Route: both sides are induced on the colimit, and every class comes from a layer
+  (Concrete.colimit_exists_rep on tateProfinite_of_pos, as in LocalField.brauerInv_injective).
+  On the layer U:
+    - invG = invLayer (unitsRep K) (formationModule K) U (TateCohomology.invG_tateProfiniteι).
+      Its coprojection tateProfiniteι is at (2 : ℤ).toNat (simp Int.reduceToNat), while
+      brauerAddEquiv_apply_layer is at 2.
+    - invLayer = layerInv K ⊤ U le_top transported along ClassFieldTheory.wholeGroupLayerIso
+      (ClassFieldTheory.invLayer_apply).
+    - layerInv = inv (fixedField ⊤) (fixedField U) after SeparableClosure.layerCohH2UnitsIso K ⊤ U
+      (LocalField.coe_layerInv_apply, rfl).
+    - brauerAddEquiv = inv K (fixedField U) after SeparableClosure.quotientCohH2UnitsIso K U
+      (LocalField.brauerAddEquiv_apply_layer).
+  Where the difficulty lies:
+    (i) the bridges: layerCohH2UnitsIso K ⊤ U after the inverse of wholeGroupLayerIso, versus
+        quotientCohH2UnitsIso K U. Both are groupCohomology.map of compatible pairs, so compare
+        the pairs (groupCohomology.map_comp).
+    (ii) the base: inv over fixedField ⊤ (= ⊥, ≅ K) versus inv over K, by LocalField.inv_res at
+        [fixedField ⊤ : K] = 1 (thm:inv-res) or a base-change lemma.
+  Stage 4's μ_n base case needs the identification too (h2CohMuIso is stated with
+  brauerAddEquiv).
+
+  Fix 5 -- MERGE. poitou-tate moved 43e7519 -> afc1c1d (pt-11 + its ledger) during this revision;
+  `git merge poitou-tate` conflicted in exactly the three files the review predicted, and
+  TechDebt.md, H2Cyclotomic.lean, RootsOfUnityRep.lean, annotations.json and the pt-11 task merged
+  cleanly:
+    - blueprint/src/content.tex, chapter-intro paragraph "Nodes carrying \leanok...": combined.
+      All of Stage 1, including thm:h2-coh-mu-iso, is proved; the remaining Stage 0/2/3 nodes are
+      sorried scaffold in Cyclotomic/CyclotomicCharacter.lean and TateDuality/, one module per
+      node; the Cartier dual and the local Tate pairing are real definitions with only their
+      statements sorried.
+    - dashboard/SUMMARY.md: regenerated (python3 dashboard/generate.py): sorries 6 in 6 files,
+      strict 0, 33 modules scanned. Against poitou-tate the diff is exactly the six scaffold holes.
+    - scripts/.sorry-baseline: python3 scripts/sorry_census.py --set-baseline -> 6 (poitou-tate
+      has 0; the raise is the six anchored scaffold holes, pt-01 being the one track task allowed
+      to raise it).
+
+  GATE (bash scripts/local-cft-gate.sh -> LOCAL-CFT GATE PASS, twice):
+    - b18ac16 (pre-merge): 10,739 jobs green; census 7 <= baseline 7; dashboard fresh, census
+      agrees; aggregator OK; AXIOM SWEEP PASS -- 1073 project decls scanned, 7 use sorryAx (the 7
+      anchored holes; localTatePairing and its three API lemmas are not among them); anchoring OK;
+      naming OK; 9 own-module notices (the 2 pre-existing Ideal.ramificationIdx' deprecations + 7
+      `declaration uses sorry`).
+    - ac2f13f (the merge): 10,739 jobs green; census 6 <= baseline 6; dashboard fresh, census
+      agrees; aggregator OK; AXIOM SWEEP PASS -- 1086 project decls scanned, 6 use sorryAx; anchoring
+      OK; naming OK; 8 own-module notices (2 deprecations + 6 `declaration uses sorry`).
+    - eff2df9 (a Pairing module-docstring rewording on top): re-run, PASS with identical numbers.
+      Later commits touch only this task file.
+
+  Other checks (revision 1; re-run on the merge where relevant):
+    - #check @ of every new or changed declaration, and #print axioms: localTatePairing and the
+      three API lemmas are [propext, Classical.choice, Quot.sound]; invG_eq_brauerAddEquiv and
+      cartierDual_eq_hom_rootsOfUnity carry sorryAx. The theorems pick up the local-field instances
+      from the section variables (their statements mention formationModule K / brauerAddEquiv K).
+    - Lint (#lint only simpNF unusedArguments docBlame unusedHavesSuffices checkType synTaut): clean
+      on TateDuality.Pairing (6 declarations) and TateDuality.CartierDual, on the merge.
+    - Lines <= 100 columns; the 25 identifier-like backticked names in both files' docstrings
+      resolve on the merge (`p` in `μ_p`, pre-existing, is notation).
+    - \uses audit by hand (blueprint_uses_walk.py's Lean probe is broken at this pin; plain probe
+      importing the root, the lcft-94 walk). The project constants of localTatePairing, its API
+      lemmas and invG_eq_brauerAddEquiv are cartierDual, unitsRep, formationModule,
+      isDiscrete_unitsRep and brauerAddEquiv, plus same-node _proof_i and eq_1. All are direct edges
+      of def:local-tate-pairing (unitsRep through def:cartier-dual). cartierDual_eq_hom_rootsOfUnity:
+      rootsOfUnityRep, rootsOfUnityRepIncl (def:roots-of-unity-rep, direct) and unitsRep.
+      blueprint_uses_walk.py graph half: 161 nodes, 495 \lean{} names, acyclic, 0 undefined labels.
+    - Import-deletion oracle on TateDuality/Pairing.lean (scratch copies with a `1 = 2` control).
+      Needed: Reciprocity (9 errors without it) and TateDuality.CartierDual (7). Each of
+      TateDuality.DegreeZero, TateDuality.Finiteness and CFT...Duality.TopologicalPairing can be
+      deleted (control error only). The first two back docstring citations; TopologicalPairing
+      (reached transitively) names the direct use of the dualityPairing family. Kept as the
+      review left them -- the reviewer's call.
+    - Blueprint PDF (/tmp copies, latexmk -pdf print.tex), on b18ac16 and on the merge: final pass
+      0 LaTeX warnings, 0 undefined references or control sequences. The 2 OMS/cmtt font-shape
+      notices are pre-existing (identical at 8fcb005).
+    - No other worktree is in flight (pt-11's has merged), so there is no further merge surface;
+      TechDebt.md is untouched by this revision (the reviewer's 8fcb005 entry and pt-11's Part V
+      auto-merged).

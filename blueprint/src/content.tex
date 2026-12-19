@@ -516,7 +516,8 @@ contains the open subgroup $\Gal(\Ksep/K(x))$). (Phrased with CFT\_clean's
 \begin{theorem}[Invariants of $(\Ksep)^\times$]
 \label{thm:units-invariants}
 \lean{SeparableClosure.unitsRepInvariantsEquiv, SeparableClosure.unitsRepInvariantsEquivFixedField,
-  SeparableClosure.exists_units_fixedField_eq}
+  SeparableClosure.exists_units_fixedField_eq,
+  SeparableClosure.coe_unitsRepInvariantsEquivFixedField_apply}
 \leanok
 \uses{def:units-rep, thm:krull-galois}
 $C_K^{\GK} = K^\times$: CFT\_clean's \texttt{ClassFieldTheory.classInv} of $C_K$ is additively
@@ -1981,8 +1982,9 @@ isomorphism $\hat H^i(\GK,\Hom(A,(\Ksep)^\times))\cong\hat H^{2-i}(\GK,A)^\vee$,
 \begin{remark}
 \label{rem:finite-tate-duality}
 Local Tate duality for \emph{finite} modules ($H^i(K,A)\times H^{2-i}(K,\Hom(A,\mu))\to\QZ$) is
-not covered by CFT\_clean's Tate--Nakayama theorem (which needs $A$ to be $\Z$-free) and is out
-of scope for this blueprint; it is not anchored to any Lean declaration.
+not covered by CFT\_clean's Tate--Nakayama theorem (which needs $A$ to be $\Z$-free). It is
+developed as its own track in Chapter~\ref{chap:poitou-tate} (the Poitou--Tate prerequisite),
+reusing the local invariant $\inv_K$ (Theorem~\ref{thm:brauer-iso}) and the profinite Tate stack.
 \end{remark}
 
 \begin{lemma}[Open subgroups of finite index separate points]
@@ -2634,3 +2636,2145 @@ contradiction. So $\Nm(K)=1$. Then $\rec_K$ is injective, as its kernel is $\Nm(
 using $\bigcap_m(K^\times)^m=1$: in characteristic $p$ the subgroup $(K^\times)^p$ is not open, so
 the existence theorem does not apply to it.)
 \end{proof}
+
+\chapter{Local Tate duality for finite modules (Poitou--Tate prerequisite)}
+\label{chap:poitou-tate}
+
+This chapter develops local Tate duality for \emph{finite} Galois modules
+(Neukirch--Schmidt--Wingberg VII~7.2.6) and the local Euler--Poincar\'e characteristic (VII~7.3.1),
+the first prerequisite track towards global Poitou--Tate duality (NSW VIII~\S6). It supersedes
+Remark~\ref{rem:finite-tate-duality}: finite-module duality is \emph{not} covered by CFT\_clean's
+Tate--Nakayama theorem (which needs a $\Z$-free module), and is built here, reusing the local
+invariant $\inv_K\colon\Br(K)\cong\QZ$ (Theorem~\ref{thm:brauer-iso}), the profinite Tate stack, and
+the cohomologically-trivial units of Chapter~\ref{chap:deliverables}.
+
+The track is built over the abelian category of discrete $\GK$-modules
+($\Z$-linear representations of $\GK=\Gal(\Ksep/K)$), \emph{not} \texttt{TopRep} over
+\texttt{Field.absoluteGaloisGroup}, so it plugs directly into \texttt{SeparableClosure.unitsRep} and
+\texttt{brauerAddEquiv}; the bridge back to the \texttt{continuousCohomology} /
+\texttt{absoluteGaloisGroup} world where $\Sha$ (\texttt{tateShafarevich}) lives is the final stage
+(Remark~\ref{rem:pt-stage6-bridge}).
+
+Nodes carrying \texttt{\textbackslash leanok} are realised and proved. In
+\texttt{LocalClassFieldTheory/Cyclotomic/}: all of Stage 1, including the degree-2 anchor
+Theorem~\ref{thm:h2-coh-mu-iso}, and the Stage 0 cyclotomic character
+(Theorem~\ref{thm:cyclotomic-character-roots-of-unity-rep}). In
+\texttt{LocalClassFieldTheory/TateDuality/}: the Stage 2 Cartier dual
+(Definition~\ref{def:cartier-dual}), the Stage 3 degree-$0$ pin
+Theorem~\ref{thm:tate-profinite-zero-invariants} ($\hat H^0(\GK,A)\cong A^{\GK}$ for $A$ finite),
+the Stage 3 local Tate pairing (Definition~\ref{def:local-tate-pairing}),
+Theorem~\ref{thm:cd-two} ($\mathrm{cd}(\GK)\le2$) and all its inputs
+(Theorems~\ref{thm:deflation-transition-vanish}--\ref{thm:cd-two-prime}: the
+negative-degree Tate cohomology of $\GK$, the vanishing of $\hat H^i(\GK,C_K)$ and
+$\hat H^i(\GK,\mu_n)$ for $i\ge3$, the d\'evissage steps, corestriction after restriction, the
+reduction to open subgroups and modules of prime order, closed subgroups of $\GK$ as absolute
+Galois groups, the invariance of Tate cohomology under isomorphisms of profinite groups, the order
+of $\mu_n$, and the Artin--Schreier case in characteristic $p$), and the finiteness theorem
+(Theorem~\ref{thm:finite-cohomology-finite}) with its three degree pieces
+Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite} and the two
+inputs Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of the
+degree-$2$ piece. There is one module per node, with three exceptions:
+\texttt{CohomologicalDimension.lean} holds
+Theorems~\ref{thm:cd-two}, \ref{thm:cd-two-prime}, \ref{thm:cd-two-open}
+and~\ref{thm:cd-two-trivial} together with the proved input nodes
+Theorems~\ref{thm:units-high-degree-vanish}--\ref{thm:tate-profinite-devissage},
+\ref{thm:tate-profinite-devissage-pgroup}--\ref{thm:pgroup-fixes-roots-of-unity}
+and~\ref{thm:roots-of-unity-card}, \texttt{NegativeDegrees.lean} holds the two proved nodes
+Theorems~\ref{thm:deflation-transition-vanish} and~\ref{thm:tate-negative-degrees-vanish}, and
+\texttt{Finiteness.lean} holds Theorem~\ref{thm:finite-cohomology-finite}, the two inputs
+Lemma~\ref{thm:finite-module-embeds-hom-mu} and Theorem~\ref{thm:hom-mu-two-finite} of its
+degree-$2$ piece, and its three degree
+pieces Theorems~\ref{thm:tate-profinite-zero-finite}--\ref{thm:tate-profinite-two-finite}.
+Stages 4 and 5 are scaffolded: their nodes are anchored to Lean statements in
+\texttt{TateDuality/Perfectness.lean} (Stage 4, local Tate duality: the free resolution
+Definition~\ref{def:free-resolution-zfree}, the dual Tate sequence
+Theorem~\ref{def:aside-les-dual}, the Cartier dual of the resolution
+Theorem~\ref{def:homside-les}, the ladder squares Theorem~\ref{thm:duality-naturality}, the duality
+isomorphism Theorem~\ref{thm:local-tate-duality} and perfectness
+Theorem~\ref{def:local-tate-duality}, with the route in Remark~\ref{rem:pt-stage4-route}) and
+\texttt{TateDuality/EulerPoincare.lean} and \texttt{TateDuality/EulerPoincareWild.lean} (Stage 5,
+the Euler--Poincar\'e characteristic: Definitions~\ref{def:module-norm}
+and~\ref{def:tate-euler-char},
+Theorems~\ref{thm:tate-euler-char-mul}--\ref{thm:local-euler-poincare}). Stage 4 is proved: local
+Tate duality for finite modules (NSW VII~7.2.6) holds in Lean with no open proof. Stage 5 is
+proved as well: the local Euler--Poincar\'e formula (NSW VII~7.3.1,
+Theorem~\ref{thm:local-euler-poincare}) holds in Lean with no open proof, from the multiplicativity
+of the Euler--Poincar\'e characteristic (Theorem~\ref{thm:tate-euler-char-mul}), its tame case
+(Theorem~\ref{thm:local-euler-poincare-tame}), its wild case
+(Theorem~\ref{thm:local-euler-poincare-wild}) and the coprime case
+(Theorem~\ref{thm:local-euler-poincare-wild-coprime}) to which the wild case reduces.
+The inputs of Theorem~\ref{def:aside-les-dual} are proved in two further modules:
+\texttt{TateDuality/TateSequence.lean} (the exactness of the Tate sequence at the seam and, in every
+degree, on either side of the connecting map, Theorem~\ref{thm:tate-seam-exact}, and the topology of
+the Tate groups) and \texttt{Topology/Algebra/PontryaginDual.lean}
+(Lemma~\ref{thm:circle-character-extension}). The input of Theorem~\ref{thm:duality-naturality}
+is proved in \texttt{TateDuality/DualityPairing.lean}: over any profinite group and formation
+module, Tate--Nakayama duality is the adjoint of the duality pairing, which is natural in the
+module and compatible with the connecting maps (Theorem~\ref{thm:nakayama-pairing}). The two
+further inputs of Theorem~\ref{thm:local-tate-duality} are proved in
+\texttt{TateDuality/DoubleDual.lean} (the characters of finite abelian groups into $\QZ$ and the
+double Cartier dual, Theorem~\ref{thm:finite-double-dual}) and \texttt{TateDuality/Effacement.lean}
+(a class of positive degree of a finite module dies in a finite module,
+Theorem~\ref{thm:finite-effacement}). The inputs of Theorem~\ref{thm:local-euler-poincare-tame}
+are proved in two more modules: \texttt{TateDuality/Shapiro.lean} (Shapiro's lemma for an open
+subgroup, Theorem~\ref{thm:shapiro-open}) and \texttt{TateDuality/TameBounds.lean} (the uniform
+bounds of the tame case, Theorems~\ref{thm:tate-profinite-transport-card}
+and~\ref{thm:tame-h1-bound}). The proof of Theorem~\ref{thm:local-euler-poincare} is formalized as
+the assembly of the tame and wild cases (Theorems~\ref{thm:local-euler-poincare-tame}
+and~\ref{thm:local-euler-poincare-wild}), in \texttt{TateDuality/EulerPoincareWild.lean}. The wild
+case is reduced there to the coprime case (Theorem~\ref{thm:local-euler-poincare-wild-coprime}: a
+module killed by $p$ on which $\GK$ acts through a finite quotient of order prime to $p$), by the
+structure of the Galois groups of local fields, proved in \texttt{Ramification/WildInertia.lean}
+(Theorem~\ref{thm:local-galois-structure}: the wild inertia group is a normal $p$-subgroup, of index
+prime to $p$ in the inertia group, which has cyclic quotient). The coprime case is proved in
+\texttt{TateDuality/EulerPoincareCoprime.lean}, with three input nodes in their own modules:
+\texttt{RepresentationTheory/IdempotentImage.lean} (the orders of the images of idempotents of
+$\Z[G]$ modulo $p$, and Maschke's theorem, Theorem~\ref{thm:idempotent-image-order}),
+\texttt{UnitsCohomology/PowerQuotient.lean} (the Galois module $L^\times/L^{\times n}$ up to
+idempotents, Theorem~\ref{thm:units-mod-powers-idempotent}) and
+\texttt{TateDuality/CoinducedTranslations.lean} (the translations of a coinduced module,
+Theorem~\ref{thm:coinduced-translations}). Among the nodes of
+Stages 4 and 5 (the scaffold and these input nodes), all the nodes of Stage 4 and its inputs carry
+\texttt{\textbackslash leanok} (Definition~\ref{def:free-resolution-zfree},
+Theorems~\ref{def:aside-les-dual}, \ref{def:homside-les}, \ref{thm:tate-seam-exact},
+\ref{thm:nakayama-pairing}, \ref{thm:duality-naturality}, \ref{thm:finite-double-dual},
+\ref{thm:finite-effacement}, \ref{thm:local-tate-duality} and~\ref{def:local-tate-duality}, and
+Lemma~\ref{thm:circle-character-extension}), and so do all the nodes of Stage 5 and its inputs
+(Definitions~\ref{def:module-norm} and~\ref{def:tate-euler-char} and
+Theorems~\ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
+\ref{thm:shapiro-open}, \ref{thm:tate-profinite-transport-card}, \ref{thm:tame-h1-bound},
+\ref{thm:local-galois-structure}, \ref{thm:idempotent-image-order},
+\ref{thm:units-mod-powers-idempotent}, \ref{thm:coinduced-translations},
+\ref{thm:local-euler-poincare-wild-coprime}, \ref{thm:local-euler-poincare-wild}
+and~\ref{thm:local-euler-poincare}).
+Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes
+after Stage 5.
+
+Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
+Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
+$p$-primary module vanishes, so the order hypothesis of Stage 4 cannot be dropped.
+
+The finiteness of $\hat H^i(\GK,A)$ (Theorem~\ref{thm:finite-cohomology-finite}), and with it the
+perfectness and Euler--Poincar\'e stages, needs the order $\#A$ to be prime to the characteristic of
+$K$ (that is, nonzero in $K$; automatic in characteristic $0$), as in NSW: for $K$ of characteristic
+$p>0$, Artin--Schreier theory gives $H^1(\GK,\Z/p)\cong K/\wp(K)$, $\wp(x)=x^p-x$, which is
+infinite. So do its pieces in degrees $1$ and $2$ (Theorems~\ref{thm:tate-profinite-one-finite}
+and~\ref{thm:tate-profinite-two-finite}) and the two inputs of the latter
+(Lemma~\ref{thm:finite-module-embeds-hom-mu}, and Theorem~\ref{thm:hom-mu-two-finite}, which needs
+the $n$ of $\mu_n$ to be nonzero in $K$); the other Stage 2/3 nodes hold for every finite $A$.
+
+%% ----- Stage 1: mu_n, the Kummer sequence, and the degree-2 cyclotomic anchor (seed) ------------
+
+\begin{definition}[The $n$-th power map]
+\label{def:n-pow-map}
+\lean{SeparableClosure.nPowMap, SeparableClosure.nPowMap_hom_apply}
+\leanok
+\uses{def:units-rep}
+The $n$-th power map on $C_K=(\Ksep)^\times$, written additively as $n\cdot\mathrm{id}$ in the
+category of $\GK$-modules (multiplicatively $\zeta\mapsto\zeta^n$).
+\end{definition}
+
+\begin{definition}[Roots of unity $\mu_n$]
+\label{def:roots-of-unity-rep}
+\lean{SeparableClosure.rootsOfUnityRep, SeparableClosure.rootsOfUnityRepIncl,
+  SeparableClosure.rootsOfUnityRepIncl_comp_nPowMap, SeparableClosure.rootsOfUnityRepInclIsKernel,
+  SeparableClosure.mono_rootsOfUnityRepIncl, SeparableClosure.rootsOfUnityRepIncl_hom_injective,
+  SeparableClosure.nsmul_rootsOfUnityRepIncl_hom_apply,
+  SeparableClosure.nsmul_rootsOfUnityRep_eq_zero,
+  SeparableClosure.nonempty_nsmul_eq_zero_unitsRep_equiv_rootsOfUnity,
+  SeparableClosure.finite_rootsOfUnityRep, SeparableClosure.isDiscrete_rootsOfUnityRep}
+\leanok
+\uses{def:n-pow-map, def:units-rep, thm:units-rep-discrete}
+$\mu_n$, the $\GK$-module of $n$-th roots of unity in $\Ksep$, realised as the categorical kernel of
+$n\cdot\mathrm{id}$ on $C_K$, with its kernel inclusion $\mu_n\hookrightarrow C_K$: its composite
+with $n\cdot\mathrm{id}$ is zero, and it is a kernel of $n\cdot\mathrm{id}$
+(\texttt{rootsOfUnityRepInclIsKernel}, the universal property of the kernel stated for the
+inclusion). Hence the inclusion is a monomorphism, so injective on elements, and the image of every
+element of $\mu_n$ is killed by $n$; so $\mu_n$ is killed by $n$. The $n$-torsion of $C_K$ is in
+bijection with the group of $n$-th roots of unity of the field $\Ksep$ (read on the carrier
+$(\Ksep)^\times$), so for $n\ne0$ it is finite, and so is $\mu_n$, which embeds in it. $\mu_n$ is
+a discrete $\GK$-module (the stabiliser of a root of unity is the open stabiliser of its image in
+the discrete module $C_K$, as the inclusion is injective and $\GK$-equivariant).
+\end{definition}
+
+\begin{theorem}[$n$-th powers are surjective]
+\label{thm:surjective-n-pow-map}
+\lean{SeparableClosure.surjective_nPowMap}
+\leanok
+\uses{def:n-pow-map, def:units-rep}
+For $n$ nonzero in $K$ (that is, $n$ prime to the characteristic of $K$), the $n$-th power map on
+$(\Ksep)^\times$ is surjective: every element of $\Ksep$ has an $n$-th root by separable closedness.
+\end{theorem}
+
+\begin{definition}[The Kummer sequence]
+\label{def:kummer-sequence}
+\lean{SeparableClosure.kummerSequence, SeparableClosure.kummerSequence_shortExact,
+  SeparableClosure.kummerSequence_exact, SeparableClosure.exists_rootsOfUnityRepIncl_hom_apply_eq}
+\leanok
+\uses{def:roots-of-unity-rep, def:n-pow-map, def:units-rep, thm:surjective-n-pow-map}
+The Kummer short exact sequence $0\to\mu_n\to C_K\xrightarrow{\,n\,}C_K\to0$ of $\GK$-modules: the
+inclusion $\mu_n\hookrightarrow C_K$ (Definition~\ref{def:roots-of-unity-rep}) followed by the
+$n$-th power map (Definition~\ref{def:n-pow-map}). The inclusion is a kernel of the $n$-th power
+map (Definition~\ref{def:roots-of-unity-rep}), so the sequence is exact at $C_K$ for every $n$: an
+element of $C_K$ killed by $n$ is the image of an element of $\mu_n$
+(\texttt{exists\_rootsOfUnityRepIncl\_hom\_apply\_eq}), in every characteristic. It is short exact
+because, moreover, the $n$-th power map is surjective (Theorem~\ref{thm:surjective-n-pow-map}).
+\end{definition}
+
+\begin{theorem}[The $n$-torsion of $\QZ$]
+\label{thm:cyclic-target-torsion}
+\lean{ClassFieldTheory.mem_cyclicTarget_iff_nsmul_eq_zero, ClassFieldTheory.nsmul_cyclicGen_self}
+\leanok
+\uses{def:cyclic-target}
+For $n\ne0$, the $n$-torsion of $\QZ$ is $\cyc{n}=(1/n)\Z/\Z$: $q\in\cyc{n}\iff n\cdot q=0$, and the
+generator $1/n$ is killed by $n$.
+\end{theorem}
+
+\begin{definition}[Degree-1 whole-group layer isomorphism]
+\label{def:whole-group-layer-iso-one}
+\lean{ClassFieldTheory.wholeGroupLayerIsoOne}
+\leanok
+\uses{def:units-rep}
+The degree-1 reindexing isomorphism $\hat H^1(\top/V,C^V)\cong H^1(G/V,C^V)$, bridging CFT\_clean's
+substrate $\top$-layer \texttt{layerCohH1} onto the finite-layer object
+\texttt{groupCohomology (Rep.quotientToInvariants A V) 1}; the degree-1 twin of the degree-2
+\texttt{wholeGroupLayerIso}.
+\end{definition}
+
+\begin{theorem}[Layerwise Hilbert 90 for $C_K$]
+\label{thm:h1-units-layer-vanish}
+\lean{SeparableClosure.isZero_groupCohomology_quotientToInvariants_unitsRep_one}
+\leanok
+\uses{def:whole-group-layer-iso-one, thm:hilbert90}
+Each finite layer of global $\hat H^1$ vanishes: $H^1(\GK/V,C_K^V)=0$ for $V\trianglelefteq\GK$ open
+normal, transported from layerwise Hilbert 90 through
+Definition~\ref{def:whole-group-layer-iso-one}.
+\end{theorem}
+
+\begin{theorem}[Global Hilbert 90]
+\label{thm:global-hilbert90}
+\lean{SeparableClosure.isZero_h1_unitsRep_profinite}
+\leanok
+\uses{thm:h1-units-layer-vanish, def:brauer-group}
+$\hat H^1(\GK,C_K)=0$: the degree-1 profinite Tate group of $C_K=(\Ksep)^\times$ is the filtered
+colimit of the finite layers $H^1(\GK/V,C_K^V)$, each of which vanishes
+(Theorem~\ref{thm:h1-units-layer-vanish}), so the colimit is zero.
+\end{theorem}
+
+\begin{theorem}[$\hat H^2(\GK,\mu_n)$ is the $n$-torsion of $\Br(K)$]
+\label{thm:h2-roots-of-unity-brauer-torsion}
+\lean{SeparableClosure.tateProfiniteMap_rootsOfUnityRepIncl_two_injective,
+  SeparableClosure.mem_range_tateProfiniteMap_rootsOfUnityRepIncl_iff}
+\leanok
+\uses{def:roots-of-unity-rep, def:brauer-group}
+For any field $K$ and $n$ nonzero in $K$, the map $\hat H^2(\GK,\mu_n)\to\hat H^2(\GK,C_K)=\Br(K)$
+induced by the inclusion $\mu_n\hookrightarrow C_K$ is injective, and its image is the $n$-torsion
+$\Br(K)[n]=\{y\in\Br(K) : n\cdot y=0\}$. More generally, in every degree $i\ge1$ the image of
+$\hat H^i(\GK,\mu_n)\to\hat H^i(\GK,C_K)$ is the $n$-torsion of $\hat H^i(\GK,C_K)$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence, thm:global-hilbert90, thm:units-rep-discrete, def:n-pow-map}
+The three terms of the Kummer sequence (Definition~\ref{def:kummer-sequence}) are discrete, so its
+profinite Tate long exact sequence contains
+$\hat H^1(\GK,C_K)\xrightarrow{\,\delta\,}\hat H^2(\GK,\mu_n)\xrightarrow{\mathrm{incl}}
+\hat H^2(\GK,C_K)\xrightarrow{\,n\,}\hat H^2(\GK,C_K)$, the last map induced by the $n$-th power
+map $n\cdot\mathrm{id}$. Global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
+$\hat H^1(\GK,C_K)=0$, so $\delta=0$ and the inclusion is injective. Exactness at the middle term
+$\hat H^i(\GK,C_K)$, which holds in every degree $i\ge1$, identifies the image of
+$\hat H^i(\GK,\mu_n)$ with the kernel of the map induced by $n\cdot\mathrm{id}$, which is
+multiplication by $n$ on $\hat H^i(\GK,C_K)$ because the profinite Tate functor is additive
+(\texttt{TateCohomology.tateProfiniteMap\_nsmul}).
+\end{proof}
+
+\begin{theorem}[Degree-2 cyclotomic anchor: $\hat H^2(\GK,\mu_n)\cong(1/n)\Z/\Z$]
+\label{thm:h2-coh-mu-iso}
+\lean{LocalField.h2CohMuIso, LocalField.h2CohMuIso_apply}
+\leanok
+\uses{def:roots-of-unity-rep, def:brauer-group, def:cyclic-target, thm:brauer-iso}
+For $K$ a nonarchimedean local field and $n$ nonzero in $K$: an additive isomorphism
+$\hat H^2(\GK,\mu_n)\cong\cyc{n}=(1/n)\Z/\Z$, sending a class to the invariant $\inv_K$ of its image
+in $\Br(K)$ under the inclusion $\mu_n\hookrightarrow C_K$ (\texttt{h2CohMuIso\_apply}).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:h2-roots-of-unity-brauer-torsion, thm:cyclic-target-torsion}
+The profinite Tate long exact sequence on the Kummer sequence
+(Definition~\ref{def:kummer-sequence}) in degree 2 reads
+$\hat H^1(C_K)\xrightarrow{\,\delta\,}\hat H^2(\mu_n)\xrightarrow{\mathrm{incl}}\hat H^2(C_K)
+\xrightarrow{\,n\,}\hat H^2(C_K)$; global Hilbert 90 (Theorem~\ref{thm:global-hilbert90}) gives
+$\hat H^1(C_K)=0$, so $\delta=0$ and the inclusion is injective with image
+$\ker(n\cdot\colon\Br(K)\to\Br(K))=\Br(K)[n]$
+(Theorem~\ref{thm:h2-roots-of-unity-brauer-torsion}). The local invariant
+$\inv_K=\texttt{brauerAddEquiv}$ (Theorem~\ref{thm:brauer-iso}) is an additive isomorphism, so it
+carries $\Br(K)[n]$ onto the $n$-torsion of $\QZ$, which is $\cyc{n}$
+(Theorem~\ref{thm:cyclic-target-torsion}). Composing the inclusion with $\inv_K$ therefore gives
+an injective map $\hat H^2(\GK,\mu_n)\to\QZ$ with image $\cyc{n}$.
+\end{proof}
+
+%% ----- Stage 0: the cyclotomic character (lcft tie-in; upstream TopRep model is Stage 6) --------
+
+\begin{theorem}[The cyclotomic character on $\mu_n$]
+\label{thm:cyclotomic-character-roots-of-unity-rep}
+\lean{SeparableClosure.cyclotomicCharacter_rootsOfUnityRep,
+  SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero}
+\leanok
+\uses{def:roots-of-unity-rep, def:units-rep}
+For $n$ nonzero in $K$, the $\GK$-action on $\mu_n$ is multiplication by the modular cyclotomic
+character $\chi=\texttt{modularCyclotomicCharacter}$ of $\Ksep$, a homomorphism
+$\GK\to(\Z/n)^\times$ (defined since $\Ksep$ contains exactly $n$ $n$-th roots of unity; it is
+continuous, as it factors through the finite quotient $\Gal(K(\mu_n)/K)$, but continuity is not
+formalised here): additively $g\cdot\zeta=\chi(g)\cdot\zeta$ for $\zeta\in\mu_n$, multiplicatively
+$g(\zeta)=\zeta^{\chi(g)}$. The same holds on the $n$-torsion of $C_K$: $g\cdot x=\chi(g)\cdot x$ for
+$x\in C_K$ with $n\cdot x=0$.
+This identifies $\mu_n$ as the Tate-twist coefficient module and is the hook for comparison with the
+\texttt{TopRep} model over \texttt{absoluteGaloisGroup} (Remark~\ref{rem:pt-stage6-bridge}).
+\end{theorem}
+\begin{proof}
+\leanok
+On the $n$-torsion of $C_K$ this is Mathlib's characterisation
+\texttt{modularCyclotomicCharacter.spec} ($g(t)=t^{\chi(g)}$ for $t$ an $n$-th root of unity), read
+on the carrier $(\Ksep)^\times$ of $C_K$, on which $g$ acts by $t\mapsto g(t)$. Transport it to
+$\mu_n$ through the kernel inclusion $\mu_n\hookrightarrow C_K$: it is injective,
+$\GK$-equivariant and additive, and its image is killed by $n$
+(Definition~\ref{def:roots-of-unity-rep}).
+\end{proof}
+
+%% ----- Stage 2: finiteness of the cohomology of a finite module, and cd(G_K) <= 2 ---------------
+
+\begin{definition}[Cartier dual]
+\label{def:cartier-dual}
+\lean{LocalField.cartierDual, LocalField.cartierDual_eq_hom_rootsOfUnity}
+\leanok
+\uses{def:roots-of-unity-rep, def:units-rep}
+For a $\GK$-module $A$, the Cartier dual $A'=\Hom(A,C_K)$ (\texttt{homRep}~$A$~$C_K$, with
+$(g\varphi)(a)=g\,\varphi(g^{-1}a)$). For $A$ finite, $\Hom(A,C_K)$ lands in the roots of unity, so
+$A'$ agrees with $\Hom(A,\mu)$ with no torsion loss (\texttt{cartierDual\_eq\_hom\_rootsOfUnity}):
+postcomposition with the inclusion $\mu_{\#A}\hookrightarrow C_K$ (the kernel of the $\#A$-th power
+map) is an isomorphism $\Hom(A,\mu_{\#A})\cong A'$. (The Lean statement needs no finiteness
+hypothesis: for $A$ infinite, $\#A$ is read as $\texttt{Nat.card}\,A=0$, and $\mu_0=C_K$.) This is
+the local-Tate dualising object, reconciling the \texttt{FiniteCoeffFiniteness} spec correction.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence}
+The comparison map is injective since $\mu_{\#A}\hookrightarrow C_K$ is, being a kernel inclusion
+(Definition~\ref{def:roots-of-unity-rep}).
+It is surjective since $\#A\cdot a=0$ for $a\in A$, so every $\varphi\colon A\to C_K$ has
+$\#A\cdot\varphi(a)=0$, i.e.\ takes values in the $\#A$-torsion of $C_K$, which is the image of
+$\mu_{\#A}$ by exactness of the Kummer sequence at $C_K$ (Definition~\ref{def:kummer-sequence}); as
+$\mu_{\#A}\hookrightarrow C_K$ is injective, $\varphi$ factors through it. (No hypothesis on $K$ is
+needed.)
+\end{proof}
+
+\begin{theorem}[Finiteness in degree $0$]
+\label{thm:tate-profinite-zero-finite}
+\lean{ModuleCat.finite_limit_of_forall_natCard_le,
+  ContinuousCohomology.natCard_tateCohomology_zero_quotientToInvariants_le,
+  ContinuousCohomology.finite_tateProfinite_zero}
+\leanok
+\uses{def:brauer-group}
+For a profinite group $G$ and a finite $G$-module $A$, the profinite Tate cohomology group
+$\hat H^0(G,A)$ (\texttt{tateProfinite}, Definition~\ref{def:brauer-group}) is finite.
+\end{theorem}
+\begin{proof}
+\leanok
+$\hat H^0(G,A)=\varprojlim_V\hat H^0(G/V,A^V)$ along deflation, over the open normal subgroups $V$
+of $G$. Each layer $\hat H^0(G/V,A^V)=(A^V)^{G/V}/N_{G/V}(A^V)$ is a quotient of a subgroup of $A$,
+so has at most $\#A$ elements. A cofiltered limit of finite modules with at most $N$ elements each
+has at most $N$ elements: $N+1$ distinct elements of the limit are pairwise separated by finitely
+many projections, hence by the projection to an object below all of them, where their images are
+then $N+1$ distinct elements.
+\end{proof}
+
+\begin{theorem}[Finiteness in degree $1$]
+\label{thm:tate-profinite-one-finite}
+\lean{CategoryTheory.ShortComplex.Exact.natCard_X₂_le, groupCohomology.natCard_H1_le,
+  Group.Abelianization.natCard_addMonoidHom_le, ModuleCat.finite_colimit_of_forall_natCard_le,
+  LocalField.exists_surjective_units_fixedField,
+  LocalField.natCard_groupCohomology_one_quotientToInvariants_le,
+  LocalField.finite_tateProfinite_one}
+\leanok
+\uses{def:units-rep, def:brauer-group}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^1(\GK,A)$ is
+finite.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-local-reciprocity, def:layer-galois-equiv, thm:open-subgroup-fixed-field,
+  def:extension-valuation, thm:finite-ext-local-field, thm:pow-subgroup-finite-index}
+$\hat H^1(\GK,A)=\varinjlim_V H^1(\GK/V,A^V)$ along inflation, and a filtered colimit of modules
+that are finite with at most $N$ elements beyond some index is finite: $N+1$ distinct elements of
+the colimit are represented on a common layer beyond that index, where their representatives are
+distinct. Let $U_0$ be open normal acting trivially on $A$, with fixed field $F=F_{U_0}$, a local
+field (Theorems~\ref{thm:open-subgroup-fixed-field} and~\ref{thm:finite-ext-local-field}), and let
+$V\le U_0$ be open normal. The inflation-restriction sequence
+$H^1((\GK/V)/(U_0/V),A^{U_0})\to H^1(\GK/V,A^V)\to H^1(U_0/V,A^V)$ is exact, so
+$\#H^1(\GK/V,A^V)$ is at most the product of the outer cardinalities. The first is at most
+$\#A^{[\GK:U_0]}$: its cocycles are functions $(\GK/V)/(U_0/V)\cong\GK/U_0\to A^{U_0}$. As $U_0/V$
+acts trivially on $A^V=A$, the second is $\#\Hom(U_0/V,A)$. Local reciprocity for $F_V/F$
+(Theorem~\ref{thm:finite-local-reciprocity}) and $\Gal(F_V/F)\cong U_0/V$
+(Definition~\ref{def:layer-galois-equiv}) give a surjection $F^\times\to(U_0/V)^{\mathrm{ab}}$. A
+homomorphism $U_0/V\to A$ factors through $(U_0/V)^{\mathrm{ab}}$, and its pullback to $F^\times$
+kills $F^{\times\#A}$; so it is determined by its values on representatives of
+$F^\times/F^{\times\#A}$, a finite group as $\#A$ is nonzero in $F$
+(Theorem~\ref{thm:pow-subgroup-finite-index}). Hence
+$\#\Hom(U_0/V,A)\le\#A^{\#(F^\times/F^{\times\#A})}$, a bound independent of $V$.
+\end{proof}
+
+\begin{theorem}[Finiteness in degree $2$]
+\label{thm:tate-profinite-two-finite}
+\lean{natCast_natCard_ne_zero_of_nsmul_eq_zero, LocalField.finite_tateProfinite_two}
+\leanok
+\uses{def:units-rep, def:brauer-group}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is nonzero in $K$, $\hat H^2(\GK,A)$ is
+finite.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-module-embeds-hom-mu, thm:hom-mu-two-finite, thm:tate-profinite-one-finite,
+  def:roots-of-unity-rep, thm:tate-profinite-devissage}
+Let $n=\#A$. By Lemma~\ref{thm:finite-module-embeds-hom-mu} there is a short exact sequence
+$0\to A\to Y\to Q\to0$ of discrete $\GK$-modules with $Y=\Hom(F,\mu_n)$ for a finitely generated
+$\Z$-free discrete module $F$ ($Q$ is discrete as an image of $Y$: proof of
+Theorem~\ref{thm:tate-profinite-devissage}). The module $Y$ is finite and killed by $n$, hence so
+is $Q$, and the order of $Q$ is nonzero in $K$ (a prime dividing $\#Q$ is the order of an element
+of $Q$, hence divides $n$). In the long exact sequence the stretch
+$\hat H^1(\GK,Q)\to\hat H^2(\GK,A)\to\hat H^2(\GK,Y)$ is exact; the left group is finite by
+Theorem~\ref{thm:tate-profinite-one-finite} and the right one by
+Theorem~\ref{thm:hom-mu-two-finite}, so $\hat H^2(\GK,A)$ is finite. (No induction on $\#A$ and no
+restriction to open subgroups is needed.)
+\end{proof}
+
+\begin{lemma}[A finite module embeds in $\Hom(F,\mu_n)$]
+\label{thm:finite-module-embeds-hom-mu}
+\lean{SeparableClosure.exists_linearMap_rootsOfUnityRep_apply_ne_zero,
+  TateCohomology.homRepApply_curry_braiding_uncurry,
+  SeparableClosure.exists_mono_homRep_rootsOfUnityRep}
+\leanok
+\uses{def:roots-of-unity-rep, def:units-rep}
+Let $A$ be a finite discrete $\GK$-module whose order $n=\#A$ is nonzero in $K$. Then there are a
+finitely generated $\Z$-free discrete $\GK$-module $F$ and an injective $\GK$-homomorphism
+$A\hookrightarrow\Hom(F,\mu_n)$ into the internal hom (\texttt{homRep}~$F$~$\mu_n$) of $F$ and the
+roots of unity $\mu_n$ (Definition~\ref{def:roots-of-unity-rep}).
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence}
+The group $\mu_n$ is finite and killed by $n$ (Definition~\ref{def:roots-of-unity-rep}), and it
+contains every element of $C_K$ killed by $n$, by exactness of the Kummer sequence at $C_K$
+(Definition~\ref{def:kummer-sequence}). The characters $A\to\mu_n$ separate
+the points of $A$: the exponent of $A$ divides $n$, which is nonzero in $K$, so $\Ksep$ contains
+enough roots of unity of that order, and for $a\ne0$ there is a homomorphism $\chi\colon A\to C_K$
+with $\chi(a)\ne0$; it takes values in the $n$-torsion $\mu_n$ of $C_K$. The module
+$A'=\Hom(A,\mu_n)$ is finite and discrete, so it has a $\GK$-equivariant presentation
+$\pi\colon F\twoheadrightarrow A'$ by a finitely generated $\Z$-free discrete $\GK$-module $F$
+(CFT\_clean's \texttt{exists\_profiniteFreePresentation}). The adjoint
+$A\to\Hom(F,\mu_n)$, $a\mapsto(f\mapsto\pi(f)(a))$, of $\pi$ is $\GK$-equivariant, and it is
+injective: if $\pi(f)(a)=0$ for all $f$, then $\chi(a)=0$ for every character $\chi$, as $\pi$ is
+onto, so $a=0$.
+\end{proof}
+
+\begin{theorem}[$\hat H^2(\GK,\Hom(F,\mu_n))$ is finite]
+\label{thm:hom-mu-two-finite}
+\lean{CategoryTheory.ShortComplex.Exact.finite_X₂_of_finite_range,
+  PontryaginDual.finite_nsmul_eq_zero, PontryaginDual.finite_of_finite,
+  ContinuousCohomology.finite_quotient_nsmul_tateProfinite_zero,
+  SeparableClosure.finite_homRep_rootsOfUnityRep,
+  SeparableClosure.nsmul_homRep_rootsOfUnityRep_eq_zero,
+  LocalField.finite_tateProfinite_two_homRep_rootsOfUnityRep}
+\leanok
+\uses{def:roots-of-unity-rep, def:brauer-group}
+For $F$ a finitely generated $\Z$-free discrete $\GK$-module and $n$ nonzero in $K$, the group
+$\hat H^2(\GK,\Hom(F,\mu_n))$ (Definition~\ref{def:brauer-group}) is finite.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-module-embeds-hom-mu, def:kummer-sequence, def:units-rep, thm:units-rep-discrete,
+  def:tate-nakayama-duality, def:local-formation-module, thm:tate-profinite-zero-finite,
+  thm:tate-profinite-devissage}
+As $F$ is $\Z$-free, $\Hom(F,-)$ keeps the Kummer sequence (Definition~\ref{def:kummer-sequence})
+exact: $0\to\Hom(F,\mu_n)\to\Hom(F,C_K)\xrightarrow{n}\Hom(F,C_K)\to0$, a short exact sequence of
+discrete modules. Its long exact sequence contains the exact stretch
+$\hat H^1(\GK,\Hom(F,C_K))\to\hat H^2(\GK,\Hom(F,\mu_n))\to\hat H^2(\GK,\Hom(F,C_K))$. The module
+$\Hom(F,\mu_n)$ is finite and killed by $n$, as $\mu_n$ is (Definition~\ref{def:roots-of-unity-rep})
+and $F$ has a finite basis. So the middle group is killed by $n$ (functoriality applied to
+$n\cdot\mathrm{id}=0$; CFT\_clean's \texttt{tateProfinite\_nsmul\_eq\_zero\_of\_killedBy}), and the
+second map lands in the $n$-torsion of $\hat H^2(\GK,\Hom(F,C_K))$. It remains to see that
+the left group and that $n$-torsion are finite; then so is the middle group. Local Tate--Nakayama
+duality (Definition~\ref{def:tate-nakayama-duality}) identifies $\hat H^1(\GK,\Hom(F,C_K))$ with the
+Pontryagin dual of $\hat H^1(\GK,F)$, which is finite (CFT\_clean's
+\texttt{finite\_tateProfiniteOne}), and the Pontryagin dual of a finite group is finite. It
+identifies $\hat H^2(\GK,\Hom(F,C_K))$ with the Pontryagin dual of $\hat H^0(\GK,F)$. A character
+killed by $n$ kills $n\hat H^0(\GK,F)$, so it is determined by its values, $n$-th roots of unity,
+on representatives of $\hat H^0(\GK,F)/n$; and this quotient is finite: in the long exact sequence
+of $0\to F\xrightarrow{n}F\to F/nF\to0$ (a sequence of discrete modules, as an image of a discrete
+module is discrete: proof of Theorem~\ref{thm:tate-profinite-devissage}), middle exactness in
+degree $0$ embeds it in $\hat H^0(\GK,F/nF)$, which is finite as $F/nF$ is
+(Theorem~\ref{thm:tate-profinite-zero-finite}).
+\end{proof}
+
+\begin{theorem}[Finiteness of $\hat H^i(\GK,A)$ for finite $A$]
+\label{thm:finite-cohomology-finite}
+\lean{LocalField.finite_tateProfinite_of_finite}
+\leanok
+\uses{def:units-rep, thm:open-subgroup-fixed-field}
+For $A$ a finite discrete $\GK$-module whose order $\#A$ is prime to the characteristic of $K$
+(nonzero in $K$; automatic in characteristic $0$) and all $i\in\Z$, $\hat H^i(\GK,A)$ is finite.
+The order hypothesis is necessary: in characteristic $p>0$, $H^1(\GK,\Z/p)\cong K/\wp(K)$ is infinite
+(Artin--Schreier).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-negative-degrees-vanish, thm:tate-profinite-zero-finite,
+  thm:tate-profinite-one-finite, thm:tate-profinite-two-finite, thm:cd-two}
+By degree. For $i<0$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:tate-negative-degrees-vanish}); for
+$i=0$ it is finite, as for every profinite group (Theorem~\ref{thm:tate-profinite-zero-finite});
+for $i\ge3$, $\hat H^i(\GK,A)=0$ (Theorem~\ref{thm:cd-two}). For $i=1,2$ finiteness is arithmetic,
+not a formal stabilisation of the inflation colimit of the finite layers $H^i(\GK/V,A^V)$ (each of
+which is finite): in degree $1$ the layers below an open normal subgroup acting trivially on $A$
+have cardinality bounded by local reciprocity and the finiteness of $F^\times/F^{\times\#A}$ for the
+finite extensions $F$ of $K$ (Theorem~\ref{thm:tate-profinite-one-finite}); in degree $2$ one
+embeds $A$ in a finite module $\Hom(F,\mu_{\#A})$ with $F$ finitely generated and $\Z$-free, and
+the long exact sequence reduces to degree $1$ and to the finiteness of
+$\hat H^2(\GK,\Hom(F,\mu_{\#A}))$, which comes from the Kummer sequence and local Tate--Nakayama
+duality (Theorem~\ref{thm:tate-profinite-two-finite}).
+\end{proof}
+
+\begin{theorem}[Deflation transitions vanish eventually in negative degrees]
+\label{thm:deflation-transition-vanish}
+\lean{groupHomology.chainsMap_add, groupHomology.map_add, groupHomology.map_nsmul,
+  TateCohomology.natCard_smul_tateCohomology,
+  TateCohomology.card_smul_mem_coinvariantsKer_of_norm_eq_zero,
+  ContinuousCohomology.coinvariantsToInvariantsOfTrivial,
+  ContinuousCohomology.coinvariantsToInvariantsOfTrivial_hom_apply_mk,
+  ContinuousCohomology.coeffNorm_eq_natCard_smul,
+  ContinuousCohomology.exists_tateProfiniteTransition_eq_natCard_smul,
+  ContinuousCohomology.tateProfiniteTransition_eq_zero_of_dvd,
+  ContinuousCohomology.tateProfiniteTransition_negOne_eq_zero_of_dvd}
+\leanok
+Let $G$ be a profinite group, $A$ a $G$-module, and $V\le U$ open normal subgroups of $G$ with $U$
+acting trivially on $A$. Consider the deflation transition
+$\hat H^i(G/V,A^V)\to\hat H^i(G/U,A^U)$ of the inverse system defining $\hat H^i(G,A)$, $i<0$.
+\begin{enumerate}
+\item For $i\le-2$ it is $[U:V]$ times a homomorphism; in particular it vanishes when $\#(G/U)$
+  divides $[U:V]$.
+\item For $i=-1$, if the torsion of $A$ is killed by $c$ and $\#(G/U)\cdot c$ divides $[U:V]$, it
+  vanishes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+(1) In degrees $i\le-2$, with $n=-i-1\ge1$, the deflation is coinflation on homology
+$H_n(G/V,A^V)\to H_n(G/U,(A^V)_{U/V})$ followed by the map induced by the coefficient norm
+$N_{U/V}\colon(A^V)_{U/V}\to(A^V)^{U/V}=A^U$, read through the identifications
+$\hat H^i\cong H_n$ and the third-isomorphism transport. As $U/V$ acts trivially on $A^V=A$, the
+norm $N_{U/V}$ is $\#(U/V)=[U:V]$ times the identity of $A$, and group homology is additive in the
+coefficient morphism, so the transition is $[U:V]$ times a homomorphism. Its target
+$\hat H^i(G/U,A^U)$ is killed by $\#(G/U)$.
+
+(2) In degree $-1$ the deflation is induced by $N_{U/V}$ on
+$\hat H^{-1}={}_{N}A/I A$ (norm kernel modulo augmentation). Let $x$ lie in the norm kernel of
+$G/V$. Then $N_{U/V}x=[U:V]\,x$, and as $N_{G/V}=N_{G/U}\circ N_{U/V}$, the element
+$N_{G/U}x$ is $[U:V]$-torsion, hence killed by $c$. For any finite group $\Gamma$ and $w$ with
+$N_\Gamma w=0$ one has $\#\Gamma\cdot w=\sum_{\gamma}(w-\gamma w)\in I_\Gamma A$; applied to
+$\Gamma=G/U$ and $w=c\,x$ it shows that $[U:V]\,x$, a multiple of $\#(G/U)\,c\,x$, lies in the
+augmentation submodule.
+\end{proof}
+
+\begin{theorem}[Negative-degree Tate cohomology of $\GK$]
+\label{thm:tate-negative-degrees-vanish}
+\lean{ContinuousCohomology.exists_openNormalSubgroup_le_dvd_index,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_exists_transition_eq_zero,
+  ContinuousCohomology.isZero_tateProfinite_of_le_neg_two,
+  ContinuousCohomology.isZero_tateProfinite_negOne,
+  ContinuousCohomology.isZero_tateProfinite_of_neg,
+  ContinuousCohomology.isZero_tateProfinite_trivial_of_neg,
+  LocalField.exists_openNormalSubgroup_dvd_index, LocalField.isZero_tateProfinite_trivial_of_neg,
+  LocalField.isZero_tateProfinite_of_neg_of_finite, LocalField.isZero_tateProfinite_of_neg_of_free}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group such that every positive integer divides the index of some open
+normal subgroup, and let $A$ be a $G$-module on which an open normal subgroup acts trivially. Then
+$\hat H^i(G,A)=0$ for $i\le-2$, and also for $i=-1$ if the torsion of $A$ is killed by some
+$c>0$. For $K$ a nonarchimedean local field, $\GK$ has this property, so $\hat H^i(\GK,A)=0$ for
+all $i<0$ when $A$ is $\Z$ (trivial action), or finite and discrete, or finitely generated,
+$\Z$-free and discrete.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:deflation-transition-vanish, thm:unramified-of-degree, thm:gal-max-unramified,
+  thm:open-subgroup-fixed-field}
+$\hat H^i(G,A)=\varprojlim_U\hat H^i(G/U,A^U)$ along deflation, so it suffices that every
+projection to a layer vanishes. Let $U_0$ act trivially on $A$. The projection to $U$ factors
+through the layer $U\cap U_0$, and for $U\le U_0$ and any $m>0$ it factors through a layer
+$V=U\cap W$ with $W$ open normal and $m\,\#(G/U)\mid[G:W]$; as $[G:W]$ divides
+$[G:V]=[G:U]\,[U:V]$, $m$ divides $[U:V]$. With $m=\#(G/U)$ (degrees $\le-2$) or
+$m=\#(G/U)\,c$ (degree $-1$) the transition vanishes
+(Theorem~\ref{thm:deflation-transition-vanish}). A finite discrete $A$ is fixed by an open normal
+subgroup and its torsion is killed by $\#A$; $\Z$ and finitely generated $\Z$-free modules are
+torsion-free. For $G=\GK$ and $m\ge1$, the unramified extension $K_m$ has degree $m$
+(Theorem~\ref{thm:unramified-of-degree}) and is Galois over $K$
+(Theorem~\ref{thm:gal-max-unramified}), so its fixing subgroup is open normal of index
+$[K_m:K]=m$ (Theorem~\ref{thm:open-subgroup-fixed-field}).
+\end{proof}
+
+\begin{theorem}[$\hat H^i(\GK,C_K)=0$ for $i\ge3$]
+\label{thm:units-high-degree-vanish}
+\lean{LocalField.isZero_tateProfinite_unitsRep_of_three_le}
+\leanok
+\uses{def:units-rep}
+For $K$ a nonarchimedean local field and $i\ge3$, $\hat H^i(\GK,C_K)=0$, where
+$C_K=(\Ksep)^\times$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:tate-nakayama-duality, thm:tate-negative-degrees-vanish, def:local-formation-module}
+Local Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) at the finitely
+generated $\Z$-free module $\Z$ is an isomorphism
+$\hat H^i(\GK,\Hom(\Z,C_K))\cong\hat H^{2-i}(\GK,\Z)^\vee$. As $2-i<0$, the group
+$\hat H^{2-i}(\GK,\Z)$ vanishes (Theorem~\ref{thm:tate-negative-degrees-vanish}), hence so does its
+Pontryagin dual. Finally $\Hom(\Z,C_K)\cong C_K$.
+\end{proof}
+
+\begin{theorem}[$\Br(K)$ is divisible]
+\label{thm:brauer-divisible}
+\lean{LocalField.surjective_nsmul_tateProfinite_unitsRep_two}
+\leanok
+\uses{def:brauer-group}
+For $K$ a nonarchimedean local field and $n\ne0$, multiplication by $n$ on
+$\Br(K)=\hat H^2(\GK,C_K)$ is surjective.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:brauer-iso}
+The local invariant $\inv_K\colon\Br(K)\cong\QZ$ (Theorem~\ref{thm:brauer-iso}) is an additive
+isomorphism, and $\QZ$ is divisible.
+\end{proof}
+
+\begin{theorem}[$\hat H^i(\GK,\mu_n)=0$ for $i\ge3$]
+\label{thm:roots-of-unity-high-degree-vanish}
+\lean{LocalField.isZero_tateProfinite_rootsOfUnityRep_of_three_le}
+\leanok
+\uses{def:roots-of-unity-rep}
+For $K$ a nonarchimedean local field, $n$ nonzero in $K$ and $i\ge3$, $\hat H^i(\GK,\mu_n)=0$: the
+$\mu_n$ case of Theorem~\ref{thm:cd-two}.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:kummer-sequence, def:n-pow-map, thm:units-rep-discrete, thm:units-high-degree-vanish,
+  thm:brauer-divisible}
+The profinite Tate long exact sequence of the Kummer sequence
+(Definition~\ref{def:kummer-sequence}) contains the exact stretch
+$\hat H^{i-1}(\GK,C_K)\xrightarrow{\,n\,}\hat H^{i-1}(\GK,C_K)\xrightarrow{\,\delta\,}
+\hat H^i(\GK,\mu_n)\to\hat H^i(\GK,C_K)$. Here $\hat H^i(\GK,C_K)=0$
+(Theorem~\ref{thm:units-high-degree-vanish}), and multiplication by $n$ is onto
+$\hat H^{i-1}(\GK,C_K)$: for $i=3$ because $\Br(K)$ is divisible
+(Theorem~\ref{thm:brauer-divisible}), for $i\ge4$ because $\hat H^{i-1}(\GK,C_K)=0$. So $\delta=0$
+and $\hat H^i(\GK,\mu_n)=0$.
+\end{proof}
+
+\begin{theorem}[D\'evissage in positive degrees]
+\label{thm:tate-profinite-devissage}
+\lean{ContinuousCohomology.isZero_tateProfinite_of_shortExact,
+  ContinuousCohomology.isDiscrete_subrepresentation, ContinuousCohomology.isDiscrete_of_surjective,
+  ContinuousCohomology.isDiscrete_quotient,
+  ContinuousCohomology.isZero_tateProfinite_of_forall_prime}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group and $n\ge1$. For a short exact sequence $0\to A'\to A\to A''\to0$ of
+discrete $G$-modules, if $\hat H^n(G,A')=0$ and $\hat H^n(G,A'')=0$ then $\hat H^n(G,A)=0$.
+Consequently, if $\hat H^n(G,B)=0$ for every finite discrete $G$-module $B$ killed by a prime, then
+$\hat H^n(G,A)=0$ for every finite discrete $G$-module $A$.
+\end{theorem}
+\begin{proof}
+\leanok
+The first statement is exactness of $\hat H^n(G,A')\to\hat H^n(G,A)\to\hat H^n(G,A'')$ in the
+profinite Tate long exact sequence of CFT\_clean (middle exactness in positive degrees, for discrete
+modules). For the second, induct on $\#A$; if $A\ne0$, let $\ell$ be a prime dividing $\#A$. By
+Cauchy's theorem $A$ has an element of order $\ell$, so multiplication by $\ell$ is not injective,
+hence (as $A$ is finite) not surjective: $\ell A$ is a proper $G$-submodule. In the short exact
+sequence $0\to\ell A\to A\to A/\ell A\to0$ of finite discrete $G$-modules (submodules and images
+of discrete modules are discrete), $\hat H^n(G,\ell A)=0$ by induction and $\hat H^n(G,A/\ell A)=0$
+as $A/\ell A$ is killed by $\ell$.
+\end{proof}
+
+\begin{theorem}[Corestriction after restriction is the index]
+\label{thm:cor-res-profinite}
+\lean{ContinuousCohomology.coeffTrCoeff_eq_corLayerCoeff,
+  ContinuousCohomology.layerRes_comp_layerCor,
+  ContinuousCohomology.tateProfiniteRes_comp_tateProfiniteCor,
+  ContinuousCohomology.isZero_tateProfinite_of_isZero_res}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group, $H\le G$ an open subgroup, $A$ a $G$-module and $i\ge1$. The
+profinite restriction $\hat H^i(G,A)\to\hat H^i(H,A)$ followed by the profinite corestriction
+$\hat H^i(H,A)\to\hat H^i(G,A)$ is multiplication by $[G:H]$. Consequently, if $A$ is killed by an
+integer $n$ prime to $[G:H]$ and $\hat H^i(H,A)=0$, then $\hat H^i(G,A)=0$.
+\end{theorem}
+\begin{proof}
+\leanok
+For $i\ge1$ both maps are colimits of their finite layers over the open normal subgroups
+$U\trianglelefteq G$ contained in $H$, which are cofinal among all open normal subgroups. On the
+layer $U$ the composite is the restriction $H^i(G/U,A^U)\to H^i(H/U,A^U)$ followed by the
+corestriction back, which is multiplication by $[G/U:H/U]=[G:H]$: this is the finite-group identity
+$\cor\circ\res=[G/U:H/U]$, read through CFT\_clean's abstract finite-layer corestriction, whose
+coefficient trace $A^{H\cap U}\to A^U$ (a sum over the cosets of $H\cap U$ in $U$) is the identity
+for $U\le H$. For the consequence: $\hat H^i(G,A)$ is killed by $n$ (functoriality applied to
+$n\cdot\mathrm{id}_A=0$) and by $[G:H]$ (as $\cor\circ\res$ factors through $\hat H^i(H,A)=0$),
+hence by $\gcd(n,[G:H])=1$.
+\end{proof}
+
+\begin{theorem}[D\'evissage over an $\ell$-group quotient]
+\label{thm:tate-profinite-devissage-pgroup}
+\lean{Rep.exists_fixed_ne_zero_of_isPGroup,
+  ContinuousCohomology.isZero_tateProfinite_of_subsingleton,
+  ContinuousCohomology.isZero_tateProfinite_of_isPGroup}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group, $\ell$ a prime, $U\trianglelefteq G$ a normal subgroup such that
+$G/U$ is an $\ell$-group, and $n\ge1$. If $\hat H^n(G,B)=0$ for every $G$-module $B$ of order
+$\ell$ with trivial action, then $\hat H^n(G,A)=0$ for every finite discrete $G$-module $A$ killed
+by $\ell$ on which $U$ acts trivially.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-profinite-devissage}
+Induct on $\#A$; the Tate cohomology of the zero module vanishes. If $A\ne0$, its order is
+divisible by $\ell$, and the $\ell$-group $G/U$ acts on the finite set $A$ with a number of fixed
+points congruent to $\#A$ modulo $\ell$; as $0$ is a fixed point, there is a fixed point $b\ne0$.
+The subgroup $\Z b$ is a $G$-submodule of order $\ell$ with trivial action, and $A/\Z b$ is a
+smaller finite discrete module killed by $\ell$ on which $U$ acts trivially. Conclude by d\'evissage
+(Theorem~\ref{thm:tate-profinite-devissage}) along $0\to\Z b\to A\to A/\Z b\to0$.
+\end{proof}
+
+\begin{theorem}[Reduction to open subgroups and modules of prime order]
+\label{thm:cd-prime-open-reduction}
+\lean{ContinuousCohomology.isZero_tateProfinite_of_forall_isOpen}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group, $\ell$ a prime, $n\ge1$ and $U_0\le G$ an open subgroup. Suppose that
+for every open subgroup $H\le G$ such that each $h\in H$ has a power $h^{\ell^k}$ in $U_0$,
+$\hat H^n(H,B)=0$ for every $H$-module $B$ of order $\ell$ with trivial action. Then
+$\hat H^n(G,A)=0$ for every finite discrete $G$-module $A$ killed by $\ell$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:cor-res-profinite, thm:tate-profinite-devissage-pgroup}
+Let $U\le U_0$ be an open normal subgroup acting trivially on $A$, $P$ an $\ell$-Sylow subgroup of
+the finite group $G/U$, and $H$ the preimage of $P$ in $G$: an open subgroup of index $[G/U:P]$,
+prime to $\ell$, each of whose elements $h$ has $h^{\ell^k}\in U\le U_0$ for some $k$. By
+Theorem~\ref{thm:cor-res-profinite} it suffices that $\hat H^n(H,A)=0$, and $H$ acts on $A$
+through the $\ell$-group $H/U$, so Theorem~\ref{thm:tate-profinite-devissage-pgroup} applies.
+\end{proof}
+
+\begin{theorem}[Automorphisms of $\ell$-power order fix the $\ell$-th roots of unity]
+\label{thm:pgroup-fixes-roots-of-unity}
+\lean{AlgEquiv.apply_eq_self_of_pow_prime_pow_apply_eq_self}
+\leanok
+Let $L/K$ be a field extension, $\sigma$ a $K$-automorphism of $L$, $\ell$ a prime and $\zeta\in L$
+with $\zeta^\ell=1$. If $\sigma^{\ell^k}(\zeta)=\zeta$ for some $k\ge0$, then $\sigma(\zeta)=\zeta$.
+\end{theorem}
+\begin{proof}
+\leanok
+We may assume $\zeta\ne1$; then $\zeta$ is a primitive $\ell$-th root of unity, and
+$\sigma(\zeta)=\zeta^c$ for some $c$. So $\sigma^m(\zeta)=\zeta^{c^m}$ for all $m$, and
+$c^{\ell^k}\equiv1\pmod\ell$. By Fermat's little theorem $c^{\ell^k}\equiv c\pmod\ell$, so
+$c\equiv1\pmod\ell$ and $\sigma(\zeta)=\zeta$.
+\end{proof}
+
+\begin{theorem}[Closed subgroups of $\GK$ are absolute Galois groups]
+\label{thm:open-subgroup-absolute-galois}
+\lean{AlgEquiv.continuous_of_isOpen_setOf_apply_eq, SeparableClosure.IntermediateType,
+  SeparableClosure.IntermediateType.equiv, SeparableClosure.IntermediateType.finrank_eq,
+  SeparableClosure.IntermediateType.algebraMap_apply, SeparableClosure.IntermediateType.algEquiv,
+  SeparableClosure.IntermediateType.algebraMap_algEquiv_apply,
+  SeparableClosure.IntermediateType.galMulEquivFixingSubgroup,
+  SeparableClosure.IntermediateType.coe_galMulEquivFixingSubgroup_apply,
+  SeparableClosure.IntermediateType.absGalMulEquiv,
+  SeparableClosure.IntermediateType.coe_absGalMulEquiv_apply,
+  SeparableClosure.IntermediateType.continuous_absGalMulEquiv,
+  SeparableClosure.absGalContinuousMulEquiv, SeparableClosure.coe_absGalContinuousMulEquiv_apply}
+\leanok
+\uses{thm:open-subgroup-fixed-field}
+Let $K$ be a field and $H\le\GK$ a closed subgroup with fixed field $K'=F_H$. Then $\Ksep$ is a
+separable closure of $K'$, and $G_{K'}=\Gal(K'^{\mathrm{sep}}/K')$ is isomorphic to $H$ as a
+topological group, by an isomorphism $\tau\mapsto e\circ\tau\circ e^{-1}$ for an isomorphism
+$e\colon K'^{\mathrm{sep}}\cong\Ksep$ of separable closures of $K'$.
+\end{theorem}
+\begin{proof}
+\leanok
+Conjugation by $e$ identifies $G_{K'}$ with $\Gal(\Ksep/K')$, the subgroup of $\GK$ fixing $K'$,
+which is $H$ by the infinite Galois correspondence. A homomorphism into a Galois group is continuous
+for the Krull topology as soon as the preimage of the stabiliser of each element is open: the
+fixing subgroup of a finite subextension is that of finitely many generators. The preimage of the
+stabiliser of $x\in\Ksep$ is the stabiliser of $e^{-1}(x)$, which is open. A continuous bijection
+from the compact group $G_{K'}$ onto the Hausdorff group $H$ is a homeomorphism.
+\end{proof}
+
+\begin{theorem}[Tate cohomology under isomorphisms of profinite groups]
+\label{thm:tate-profinite-transport}
+\lean{ContinuousCohomology.isDiscrete_res_continuousMulEquiv, ContinuousCohomology.resSymmResHom,
+  ContinuousCohomology.resSymmResHom_hom_apply,
+  ContinuousCohomology.isZero_tateProfinite_of_isZero_res_continuousMulEquiv}
+\leanok
+\uses{def:brauer-group}
+Let $\varphi\colon G_1\to G_2$ be an isomorphism of profinite groups, $B$ a discrete $G_2$-module
+and $n\ge1$. If $\hat H^n(G_1,\varphi^*B)=0$, then $\hat H^n(G_2,B)=0$.
+\end{theorem}
+\begin{proof}
+\leanok
+In positive degrees $\hat H^n(G,B)$ is the cohomology of the complex of continuous inhomogeneous
+cochains (CFT\_clean). Pulling cochains back along $\varphi$ and then along $\varphi^{-1}$ gives them
+back, so $\hat H^n(G_2,B)$ is a retract of $\hat H^n(G_1,\varphi^*B)$.
+\end{proof}
+
+\begin{theorem}[$\mu_n$ has $n$ elements]
+\label{thm:roots-of-unity-card}
+\lean{SeparableClosure.unitsRep_ρ_apply_of_nsmul_eq_zero_of_forall,
+  SeparableClosure.natCard_nsmul_eq_zero_unitsRep, SeparableClosure.natCard_rootsOfUnityRep,
+  SeparableClosure.rootsOfUnityRep_ρ_apply_of_forall}
+\leanok
+\uses{def:roots-of-unity-rep, def:kummer-sequence}
+Let $K$ be a field and $n$ nonzero in $K$. Then the $n$-torsion of $C_K=(\Ksep)^\times$, and so
+$\mu_n$, has $n$ elements. An element of $\GK$ fixing the $n$-th roots of unity in $\Ksep$ acts
+trivially on $\mu_n$.
+\end{theorem}
+\begin{proof}
+\leanok
+The $n$-torsion of $C_K$ is in bijection with the group of $n$-th roots of unity of the separably
+closed field $\Ksep$ (Definition~\ref{def:roots-of-unity-rep}), of order $n$ as $n$ is prime to the
+characteristic. The inclusion $\mu_n\to C_K$ is injective with image the $n$-torsion, by exactness
+of the Kummer sequence (Definition~\ref{def:kummer-sequence}).
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}_p(\GK)\le1$ in characteristic $p$, modules of order $p$]
+\label{thm:cd-p-char-p}
+\lean{ContinuousCohomology.isDiscrete_of_forall_ρ_apply_eq, Rep.ofAlgebraAut_ρ_apply,
+  SeparableClosure.isDiscrete_ofAlgebraAut,
+  SeparableClosure.artinSchreierAddHom, SeparableClosure.artinSchreierAddHom_apply,
+  SeparableClosure.artinSchreierLinearMap, SeparableClosure.artinSchreierLinearMap_apply,
+  SeparableClosure.artinSchreierHom, SeparableClosure.artinSchreierHom_hom_apply,
+  SeparableClosure.artinSchreierInclAddHom, SeparableClosure.artinSchreierInclAddHom_apply,
+  SeparableClosure.artinSchreierInclHom, SeparableClosure.artinSchreierInclHom_hom_apply,
+  SeparableClosure.artinSchreierInclHom_comp_artinSchreierHom,
+  SeparableClosure.artinSchreier_shortExact, SeparableClosure.fixedFieldAddHom,
+  SeparableClosure.fixedFieldAddHom_apply, SeparableClosure.quotientAddHom,
+  SeparableClosure.coe_quotientAddHom_apply, SeparableClosure.bijective_quotientAddHom,
+  SeparableClosure.isZero_groupCohomology_quotientToInvariants_ofAlgebraAut,
+  SeparableClosure.isZero_tateProfinite_ofAlgebraAut,
+  SeparableClosure.isZero_tateProfinite_trivial_of_charP}
+\leanok
+\uses{def:brauer-group}
+Let $K$ be a field of characteristic $p>0$. Then $\hat H^i(\GK,B)=0$ for every $\GK$-module $B$
+of order $p$ with trivial action and every $i\ge2$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:open-subgroup-fixed-field, thm:artin-schreier-irreducible, thm:additive-trivial,
+  thm:units-cohomologically-trivial, thm:units-filtration-graded, thm:layer-coeff-iso}
+Write $\wp(x)=x^p-x$, an additive $\GK$-equivariant endomorphism of $\Ksep$. The Artin--Schreier
+sequence $0\to B\to\Ksep\xrightarrow{\wp}\Ksep\to0$ of $\GK$-modules is exact: the kernel of $\wp$ is
+the prime field, onto which $B\cong\Z/p$ maps isomorphically, and $\wp$ is onto as $\Ksep$ is
+separably closed and $X^p-X-a$ is separable. For every open normal $U\trianglelefteq\GK$ the layer
+$(\Ksep)^U$ is the fixed field $F_U$ with its $\Gal(F_U/K)$-action, a cohomologically trivial module
+(normal basis theorem), so each finite layer of $\hat H^i(\GK,\Ksep)$, $i\ge1$, vanishes, and so
+does $\hat H^i(\GK,\Ksep)$. In the long exact sequence, $\hat H^i(\GK,B)$ sits between
+$\hat H^{i-1}(\GK,\Ksep)=0$ and $\hat H^i(\GK,\Ksep)=0$ for $i\ge2$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}(\GK)\le2$ on the modules of prime order with trivial action]
+\label{thm:cd-two-trivial}
+\lean{LocalField.isZero_tateProfinite_trivial_of_ne_zero,
+  LocalField.isZero_tateProfinite_trivial_of_three_le}
+\leanok
+\uses{def:brauer-group}
+Let $K$ be a nonarchimedean local field and $\ell$ a prime such that $\GK$ fixes the $\ell$-th
+roots of unity in $\Ksep$. Then $\hat H^i(\GK,B)=0$ for every $\GK$-module $B$ of order $\ell$ with
+trivial action and every $i\ge3$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:cd-p-char-p, thm:roots-of-unity-card, thm:roots-of-unity-high-degree-vanish}
+If $\ell=\mathrm{char}\,K$ this is Theorem~\ref{thm:cd-p-char-p}. Otherwise $\mu_\ell$ has order
+$\ell$ and trivial action (Theorem~\ref{thm:roots-of-unity-card}), so $B\cong\mu_\ell$, both being
+cyclic of order $\ell$ with trivial action, and $\hat H^i(\GK,\mu_\ell)=0$ for $i\ge3$
+(Theorem~\ref{thm:roots-of-unity-high-degree-vanish}).
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}\le2$ for open subgroups of $\GK$, modules of prime order]
+\label{thm:cd-two-open}
+\lean{LocalField.isZero_tateProfinite_trivial_of_isOpen}
+\leanok
+\uses{def:brauer-group}
+Let $K$ be a nonarchimedean local field, $\ell$ a prime and $H\le\GK$ an open subgroup fixing the
+$\ell$-th roots of unity in $\Ksep$. Then $\hat H^i(H,B)=0$ for every $H$-module $B$ of order
+$\ell$ with trivial action and every $i\ge3$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:open-subgroup-absolute-galois, thm:tate-profinite-transport, thm:cd-two-trivial,
+  thm:open-subgroup-fixed-field, thm:finite-ext-local-field}
+The fixed field $K'$ of $H$ is a finite extension of $K$
+(Theorem~\ref{thm:open-subgroup-fixed-field}), hence a nonarchimedean local field
+(Theorem~\ref{thm:finite-ext-local-field}), and $G_{K'}\cong H$ as profinite groups
+(Theorem~\ref{thm:open-subgroup-absolute-galois}). By
+Theorem~\ref{thm:tate-profinite-transport} it suffices that $\hat H^i(G_{K'},B)=0$ for the
+pullback of $B$, again of order $\ell$ with trivial action. The $\ell$-th roots of unity of
+$K'^{\mathrm{sep}}$ correspond to those of $\Ksep$, which $H$ fixes, so $G_{K'}$ fixes them, and
+Theorem~\ref{thm:cd-two-trivial} over $K'$ applies.
+\end{proof}
+
+\begin{theorem}[$\mathrm{cd}(\GK)\le2$ for modules killed by a prime]
+\label{thm:cd-two-prime}
+\lean{LocalField.isZero_tateProfinite_of_three_le_of_prime}
+\leanok
+\uses{def:units-rep}
+For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module killed by a prime $\ell$,
+and $i\ge3$, $\hat H^i(\GK,A)=0$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:cd-prime-open-reduction, thm:pgroup-fixes-roots-of-unity, thm:cd-two-open}
+Let $U_0\le\GK$ be the subgroup fixing the finitely many $\ell$-th roots of unity in $\Ksep$, an
+open subgroup (stabilisers are open in the Krull topology). By
+Theorem~\ref{thm:cd-prime-open-reduction} (restriction to the preimage of an $\ell$-Sylow subgroup
+of a finite quotient, then d\'evissage), it suffices that $\hat H^i(H,B)=0$ for every open
+$H\le\GK$ each of whose elements has a power $h^{\ell^k}$ in $U_0$, and every $H$-module $B$ of
+order $\ell$ with trivial action. Such an $H$ fixes the $\ell$-th roots of unity
+(Theorem~\ref{thm:pgroup-fixes-roots-of-unity}), so Theorem~\ref{thm:cd-two-open} applies.
+\end{proof}
+
+\begin{theorem}[Cohomological dimension $\le 2$]
+\label{thm:cd-two}
+\lean{LocalField.isZero_tateProfinite_of_three_le}
+\leanok
+\uses{def:units-rep}
+For $A$ a finite discrete $\GK$-module and $i\ge3$, $\hat H^i(\GK,A)=0$. (Hard node: the
+prime-to-$p$ part dimension-shifts from the $\mu_n$ top
+(Theorem~\ref{thm:roots-of-unity-high-degree-vanish}), obtained from the Kummer sequence and the
+degree-2 top $\Br(K)\cong\QZ$; the $p$-part in characteristic $p$ uses the Artin--Schreier
+sequence.)
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-profinite-devissage, thm:cd-two-prime}
+By d\'evissage (Theorem~\ref{thm:tate-profinite-devissage}), it suffices to treat $A$ killed by a
+prime $\ell$, which is Theorem~\ref{thm:cd-two-prime}.
+\end{proof}
+
+%% ----- Stage 3: the pairing for a finite module (assembly; perfectness is Stage 4) --------------
+
+\begin{theorem}[Degree-0 Tate group of a finite module]
+\label{thm:tate-profinite-zero-invariants}
+\lean{LocalField.tateProfiniteZeroIso, LocalField.tateProfiniteZeroIso_inv_apply,
+  LocalField.tateProfiniteZeroIso_hom_naturality, LocalField.exists_normFiltration_eq_bot,
+  ContinuousCohomology.normFiltration_eq_bot_of_dvd,
+  ClassFieldTheory.tateZeroFromInvariantsToInvLim_bijective}
+\leanok
+\uses{def:brauer-group}
+For $A$ a finite discrete $\GK$-module, $\hat H^0(\GK,A)\cong A^{\GK}$ (NSW's ordinary $H^0$, not the
+norm-modified Tate branch; $A^{\GK}$ is \texttt{(Rep.invariantsFunctor $\Z$ $\GK$).obj A}): the
+degree-0 pin required before the $i\ge1$ \texttt{tateProfiniteContCohomologyIso} bridge applies in
+Stage 6. The inverse of the isomorphism is the canonical map, sending $a\in A^{\GK}$ to its family of
+cosets $(a+N_{\GK/V}(A^V))_V$ in the inverse-limit presentation of $\hat H^0(\GK,A)$
+(\texttt{tateProfiniteZeroIso\_inv\_apply}), and the isomorphism is natural in $A$
+(\texttt{tateProfiniteZeroIso\_hom\_naturality}).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-negative-degrees-vanish}
+By CFT\_clean's inverse-limit presentation
+(\texttt{ContinuousCohomology.tateProfinite\_zero\_addEquiv\_invLim}),
+$\hat H^0(\GK,A)=\varprojlim_V A^{\GK}/N_{\GK/V}(A^V)$ over the open normal $V$. Let $U$ be open
+normal acting trivially on $A$ (it exists as $A$ is finite and discrete). For $V\le U$ open normal
+with $\#A\mid[U:V]$, $N_{\GK/V}=N_{\GK/U}\circ N_{U/V}=[U:V]\cdot N_{\GK/U}=0$ on $A^V=A$
+(\texttt{normFiltration\_eq\_bot\_of\_dvd}). Such a $V$ exists
+(\texttt{exists\_normFiltration\_eq\_bot}), by the index lemmas of
+Theorem~\ref{thm:tate-negative-degrees-vanish}: every positive integer divides the index of some
+open normal subgroup $W$ of $\GK$ (the fixing subgroup of an unramified extension of $K$), so for
+$V=U\cap W$ with $\#A\cdot[\GK:U]\mid[\GK:W]$, $[\GK:W]$ divides $[\GK:V]=[U:V]\cdot[\GK:U]$, and
+$\#A\mid[U:V]$. Once one
+norm group $N_{\GK/V_0}(A^{V_0})$ vanishes, the canonical map $A^{\GK}\to\varprojlim_V
+A^{\GK}/N_{\GK/V}(A^V)$ is bijective (\texttt{tateZeroFromInvariantsToInvLim\_bijective}): it is
+injective because its $V_0$-component is, and a compatible family $(x_V)_V$ is the family of cosets
+of a representative $m$ of $x_{V_0}$, since for every $V$ a representative of $x_{V\cap V_0}$ maps
+to $x_{V_0}$ in $A^{\GK}/N_{\GK/V_0}(A^{V_0})=A^{\GK}$, so equals $m$, and maps to $x_V$. The
+naturality is that of the inverse-limit presentation
+(\texttt{tateProfinite\_zero\_addEquiv\_invLim\_naturality}).
+\end{proof}
+
+\begin{definition}[Local Tate pairing for finite modules]
+\label{def:local-tate-pairing}
+\lean{LocalField.localTatePairing, LocalField.invG_eq_brauerAddEquiv,
+  LocalField.localTatePairing_of_nonpos, LocalField.localTatePairing_of_eq_one,
+  LocalField.localTatePairing_of_two_le, LocalField.coe_invLayer_formationModule_apply,
+  SeparableClosure.layerCohH2UnitsIso_wholeGroupLayerIso_inv}
+\leanok
+\uses{def:cartier-dual, def:local-formation-module, thm:units-rep-discrete, thm:brauer-iso,
+  thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants, def:nakayama-tate-abstract}
+For a finite $\GK$-module $A$ and $i\in\Z$, the bi-additive cup-product pairing
+$\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\hat H^2(\GK,C_K)=\Br(K)\xrightarrow{\inv_K}\QZ$,
+$(x,y)\mapsto\inv_K(x\cup y)$, where $A'=\Hom(A,C_K)$ (Definition~\ref{def:cartier-dual}) and
+$\inv_K=\texttt{brauerAddEquiv}$ is the local invariant (Theorem~\ref{thm:brauer-iso}). It is
+CFT\_clean's duality pairing at the local formation module $C=C_K$
+(Definition~\ref{def:local-formation-module}): \texttt{dualityPairing} for $i\le0$,
+\texttt{dualityPairing}$_1$ for $i=1$ (both factors read in degree $1$) and
+\texttt{dualityPairing}$_2$ for $i\ge2$. These pairings apply CFT\_clean's whole-group invariant map
+$\inv_G$ of the formation module to the cup product, and $\inv_G=\inv_K$ on $\Br(K)$
+(\texttt{invG\_eq\_brauerAddEquiv}). For $A$ discrete with $\#A$
+prime to the characteristic of $K$ both sides are finite
+(Theorem~\ref{thm:finite-cohomology-finite}). Perfectness is Stage 4.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{def:layer-inv, thm:layer-coeff-iso, thm:layer-coeff-iso-inf-res, def:galois-units-map,
+  thm:inv-res, thm:open-subgroup-fixed-field, thm:finite-ext-local-field}
+Of $\inv_G=\inv_K$. Every class of $\Br(K)=\varinjlim_V H^2(\GK/V,C_K^V)$ comes from a layer
+$V\trianglelefteq\GK$, so it suffices to compare the two maps on the image of each layer. There
+$\inv_K$ is $\inv_{F_V/K}$, read in $H^2(\Gal(F_V/K),F_V^\times)$ through the colimit-system bridge
+\texttt{quotientCohH2UnitsIso} (Theorem~\ref{thm:brauer-iso}). And $\inv_G$ is the formation
+module's invariant of the top layer $\GK/V$, read through CFT\_clean's reindexing
+\texttt{wholeGroupLayerIso}: the transport of $\inv_{F_V/F}$ along the layer bridge of the top
+layer (Definition~\ref{def:layer-inv}), where $F$ is the fixed field of $\GK$, a field of degree one
+over $K$ carrying the local-field structure extended from $K$
+(Theorem~\ref{thm:finite-ext-local-field}). Both bridges are induced by compatible pairs
+(Theorem~\ref{thm:layer-coeff-iso}), and read through \texttt{wholeGroupLayerIso} the top-layer
+bridge is the colimit-system bridge followed by the restriction
+$\res\colon H^2(\Gal(F_V/K),F_V^\times)\to H^2(\Gal(F_V/F),F_V^\times)$
+(Definition~\ref{def:galois-units-map}; \texttt{layerCohH2UnitsIso\_wholeGroupLayerIso\_inv}): on
+groups both composites send the class of $\sigma$ to $\sigma|_{F_V}$
+(\texttt{layerMulEquiv\_mk\_apply}, Theorem~\ref{thm:layer-coeff-iso-inf-res}), and both coefficient
+maps are the inclusion $F_V^\times\subseteq C_K^V$. As $[F:K]=1$, restriction along $F/K$ does not
+change the invariant, $\inv_{F_V/F}\circ\res=\inv_{F_V/K}$ (Theorem~\ref{thm:inv-res}), so the two
+invariants agree on the layer (\texttt{coe\_invLayer\_formationModule\_apply}).
+\end{proof}
+
+%% ----- Stage 4: perfectness of the local Tate pairing, NSW VII 7.2.6 (proved: the scaffold of
+%% pt-40, the nodes def:free-resolution-zfree, def:aside-les-dual, def:homside-les and
+%% thm:duality-naturality with its input thm:nakayama-pairing at pt-41..pt-44, and
+%% thm:local-tate-duality and def:local-tate-duality with the inputs thm:finite-double-dual and
+%% thm:finite-effacement at pt-45) ----
+%% The labels def:aside-les-dual, def:homside-les and def:local-tate-duality are the ones the
+%% Stage 4 tasks (pt-41..pt-47) cite; they are kept although their environments are theorems.
+
+\begin{definition}[A free resolution of a finite module]
+\label{def:free-resolution-zfree}
+\lean{LocalField.freeResolutionZFree, LocalField.freeResolutionZFree_X₃,
+  LocalField.freeResolutionZFree_shortExact,
+  LocalField.moduleFinite_freeResolutionZFree_left, LocalField.moduleFree_freeResolutionZFree_left,
+  LocalField.moduleFinite_freeResolutionZFree_middle, LocalField.moduleFree_freeResolutionZFree_middle,
+  LocalField.isDiscrete_freeResolutionZFree_left, LocalField.isDiscrete_freeResolutionZFree_middle,
+  LocalField.finite_freeResolutionZFree_right, LocalField.neZero_natCard_freeResolutionZFree_right,
+  LocalField.isDiscrete_freeResolutionZFree_right, LocalField.exists_isFixedBy_freeResolutionZFree}
+\leanok
+\uses{def:galois-group}
+For $A$ a finite discrete $\GK$-module, a short exact sequence $0\to L_1\to L_0\to A\to0$ of
+$\GK$-modules whose last term is $A$ itself, with $L_0$ and $L_1$ finitely generated, $\Z$-free and
+discrete, and all three terms fixed by a common open normal subgroup $U_0\trianglelefteq\GK$. The
+sequence is CFT\_clean's profinite free presentation
+(\texttt{TateCohomology.exists\_profiniteFreePresentation}), with its last map composed with the
+identification of its last term with $A$. (CFT\_clean's \texttt{freeResShortComplex} is for finite
+groups.) The last term being $A$, it is finite, finitely generated and discrete, of order $\#A$. In
+Lean, finiteness and the nonvanishing of the order in $K$ are transported to it as instances, so
+that instance synthesis finds them (and finite generation from finiteness), and discreteness as a
+theorem.
+\end{definition}
+\begin{proof}
+\leanok
+An open normal subgroup $U_0\trianglelefteq\GK$ acts trivially on $A$ ($A$ is finite and
+discrete). Over the finite group $\GK/U_0$, a finite generating family of $A$ gives the syzygy
+presentation $0\to\Omega A\to\Z[\GK/U_0]^n\to A\to0$, whose first two terms are finitely
+generated and $\Z$-free (a subgroup of a finitely generated free abelian group is free). Restricted
+to $\GK$ along $\GK\to\GK/U_0$ it stays short exact with the same underlying groups, and all three
+terms are fixed by $U_0$, hence discrete. Composing the last map with the identification of the
+last term with $A$ is an isomorphism of short complexes (the identity on $L_1$ and $L_0$), so the
+result is short exact. In Lean the common $U_0$ of the statement is recovered from the three terms
+being finitely generated and discrete (CFT\_clean's \texttt{exists\_trivializingSubgroup\_int}),
+without unfolding the construction.
+\end{proof}
+
+\begin{lemma}[Characters into the circle group extend]
+\label{thm:circle-character-extension}
+\lean{Circle.baer_additive, Circle.exists_monoidHom_comp_eq_of_injective,
+  Circle.exists_monoidHom_comp_eq_of_ker_le, PontryaginDual.exists_apply_eq_of_discreteTopology,
+  PontryaginDual.exists_apply_eq_of_compactSpace}
+\leanok
+The circle group $\mathbb{T}=\{z\in\mathbb{C}:|z|=1\}$ is an injective abelian group: a character
+with values in $\mathbb{T}$ of a subgroup of an abelian group $N$ extends to $N$. Hence, for a
+homomorphism $\varphi\colon M\to N$ of groups with $N$ abelian, every character
+$\chi\colon M\to\mathbb{T}$ that is trivial on $\ker\varphi$ is $\psi\circ\varphi$ for a character
+$\psi$ of $N$. If $M$ and $N$ are topological groups and $\chi$ is continuous, $\psi$ can be taken
+continuous when $N$ is discrete, and when $M$ is compact, $N$ is profinite and $\varphi$ is
+continuous.
+\end{lemma}
+\begin{proof}
+\leanok
+$\mathbb{T}$ is divisible ($e^{it}$ has the $n$-th root $e^{it/n}$), hence injective by Baer's
+criterion. The character $\chi$ descends to the image $\varphi(M)\cong M/\ker\varphi$ and extends
+from there to $N$. If $N$ is discrete, every character of $N$ is continuous. In the compact case the
+corestriction $M\to\varphi(M)$ is a continuous surjection from a compact space onto a Hausdorff one,
+hence a quotient map, so the character $\chi'$ of $\varphi(M)$ induced by $\chi$ is continuous. The
+image $\varphi(M)$ is compact, hence profinite, and $\mathbb{T}$ has no small subgroups (a subgroup
+contained in the open arc $|\arg z|<\pi/2$ is trivial), so $\chi'$ is trivial on an open subgroup of
+$\varphi(M)$; that subgroup contains $\varphi(M)\cap W$ for an open normal subgroup $W$ of $N$. Then
+$\chi'$ factors through the image of $\varphi(M)$ in the discrete group $N/W$, extends to $N/W$ by
+the first part, and the composite $N\to N/W\to\mathbb{T}$ is continuous.
+\end{proof}
+
+\begin{theorem}[The Tate sequence is exact at the seam]
+\label{thm:tate-seam-exact}
+\lean{ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδSeam,
+  ContinuousCohomology.tateProfiniteδSeam_comp_tateProfiniteMap,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_forall_mem_range,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδSeam_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδSeam_eq_of_tateProfiniteMap_eq_zero,
+  ContinuousCohomology.tateProfiniteLES_exact₃_seam,
+  ContinuousCohomology.tateProfiniteLES_exact₁_seam,
+  ContinuousCohomology.tateProfiniteMap_comp_tateProfiniteδ,
+  ContinuousCohomology.tateProfiniteδ_comp_tateProfiniteMap,
+  ContinuousCohomology.exists_tateProfiniteMap_eq_of_tateProfiniteδ_eq_zero,
+  ContinuousCohomology.exists_tateProfiniteδ_eq_of_tateProfiniteMap_eq_zero,
+  ContinuousCohomology.tateProfiniteLES_exact₃_all,
+  ContinuousCohomology.tateProfiniteLES_exact₁_all}
+\leanok
+\uses{def:brauer-group}
+Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of
+$G$-modules, all fixed by an open normal subgroup $U_0$. CFT\_clean's Tate long exact sequence
+\[\cdots\to\hat H^j(G,X_2)\to\hat H^j(G,X_3)\xrightarrow{\ \delta\ }\hat H^{j+1}(G,X_1)\to
+\hat H^{j+1}(G,X_2)\to\cdots,\]
+where $\hat H^j(G,X)$ is the limit of the Tate groups of the finite layers $G/V$ for $j\le0$ and
+their colimit for $j\ge1$, is exact at both ends of the seam
+$\delta\colon\hat H^0(G,X_3)\to H^1(G,X_1)$: the two composites
+$\hat H^0(G,X_2)\to\hat H^0(G,X_3)\xrightarrow{\delta}H^1(G,X_1)$ and
+$\hat H^0(G,X_3)\xrightarrow{\delta}H^1(G,X_1)\to H^1(G,X_2)$ vanish, the kernel of $\delta$ is the
+image of $\hat H^0(G,X_2)$ if $X_2$ is finitely generated, and the kernel of
+$H^1(G,X_1)\to H^1(G,X_2)$ is the image of $\delta$ if $X_3$ is. With CFT\_clean's exactness away
+from the seam, the sequence is therefore exact at $\hat H^j(G,X_3)$ and at $\hat H^{j+1}(G,X_1)$ in
+every degree $j$ when $X_1$, $X_2$ and $X_3$ are finitely generated.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tateTrivial-of-vanishing}
+Away from the seam this is CFT\_clean's: the kernels are the images by
+\texttt{tateProfiniteLES\_exact}$_1$ and \texttt{tateProfiniteLES\_exact}$_3$ in degrees $\le-1$
+and by their positive-degree versions, and the composites vanish by
+\texttt{tateProfiniteLES\_exact}$_3$\texttt{\_w} and
+\texttt{tateProfiniteLES\_exact}$_1$\texttt{\_w\_neg} in degrees $\le-1$, and by
+\texttt{tateProfiniteMap\_comp\_}$\delta$\texttt{PosDisc} and
+\texttt{tateProfiniteLES\_exact}$_1$\texttt{\_w\_pos} in degrees $\ge1$. At the seam, $\delta$ is
+the boundary $\delta_{U_0}$ of the layer $G/U_0$ applied to the projection to
+$\hat H^0(G/U_0,X_3)$, followed by the inclusion $H^1(G/U_0,X_1)\to H^1(G,X_1)$ (read through
+$\hat H^1(G/U_0,X_1)\cong H^1(G/U_0,X_1)$, Theorem~\ref{thm:tateTrivial-of-vanishing}). The two
+composites through $\delta$ therefore vanish: the projection commutes with $X_2\to X_3$, the
+inclusion commutes with $X_1\to X_2$, and the layer sequence
+$\hat H^0(G/U_0,X_2)\to\hat H^0(G/U_0,X_3)\xrightarrow{\delta_{U_0}}\hat H^1(G/U_0,X_1)\to
+\hat H^1(G/U_0,X_2)$ has zero composites by finite-group Tate exactness. That the kernels lie in
+the images is proved on the finite layers $G/V$, $V\le U_0$ open normal. At $\hat H^0(G,X_3)$: if
+$\delta x=0$, the boundary $\delta_{U_0}$ of the layer $G/U_0$ kills the projection of $x$, as
+inflation $H^1(G/U_0,X_1)\to H^1(G,X_1)$ is injective; the boundary $\delta_V$ is the inflation of
+$\delta_{U_0}$ after deflation, so it kills the projection of $x$ to $\hat H^0(G/V,X_3)$ too, which
+therefore comes from $\hat H^0(G/V,X_2)$ by finite-group Tate exactness. The layers are finite, so
+by K\H{o}nig's lemma these preimages assemble to a preimage of $x$ in
+$\hat H^0(G,X_2)=\varprojlim_V\hat H^0(G/V,X_2)$. At $H^1(G,X_1)=\varinjlim_V H^1(G/V,X_1)$: a class
+killed by $X_1\to X_2$ comes from a layer $G/V$ on which it is already killed, there it is a
+boundary $\delta_Vz$ (read in $\hat H^1(G/V,X_1)\cong H^1(G/V,X_1)$,
+Theorem~\ref{thm:tateTrivial-of-vanishing}), and $z$ lifts to $\hat H^0(G,X_3)$ because the
+degree-$0$ layer projections are surjective; the lift maps to the class under $\delta$, again
+because $\delta_V$ is the inflation of $\delta_{U_0}$ after deflation.
+\end{proof}
+
+\begin{theorem}[The dual Tate sequence is exact]
+\label{def:aside-les-dual}
+\lean{ContinuousCohomology.tateProfiniteLES_dual_exact_left, ContinuousCohomology.tateProfiniteLES_dual_exact_middle,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right, ClassFieldTheory.aSideTopology_of_nonpos,
+  ClassFieldTheory.aSideTopology_of_pos, ClassFieldTheory.compactSpace_aSideTopology,
+  ClassFieldTheory.t2Space_aSideTopology, ClassFieldTheory.totallyDisconnectedSpace_aSideTopology,
+  ClassFieldTheory.discreteTopology_aSideTopology,
+  ClassFieldTheory.continuous_aSideTopology_of_forall_exists_tateProfiniteπ,
+  ContinuousCohomology.continuous_tateProfiniteMap_aSideTopology,
+  ContinuousCohomology.continuous_tateProfiniteδNeg_aSideTopology,
+  ContinuousCohomology.exists_pontryaginDual_tateProfinite_apply_eq}
+\leanok
+\uses{def:galois-group, def:brauer-group}
+Let $G$ be a profinite group and $0\to X_1\to X_2\to X_3\to0$ a short exact sequence of finitely
+generated discrete $G$-modules, all fixed by an open normal subgroup $U_0$ (for the connecting
+map). Give the Tate groups $\hat H^j(G,X)$ CFT\_clean's topology (profinite for $j\le0$, discrete
+for $j\ge1$). Then the Pontryagin dual of the Tate long exact sequence
+\[\cdots\to\hat H^j(G,X_1)\to\hat H^j(G,X_2)\to\hat H^j(G,X_3)\xrightarrow{\ \delta\ }
+\hat H^{j+1}(G,X_1)\to\cdots\]
+is exact at every term: a continuous character of $\hat H^j(G,X_2)$, $\hat H^j(G,X_3)$ or
+$\hat H^{j+1}(G,X_1)$ that vanishes on the image of the preceding map is the composite of the
+following map with a continuous character of the next term.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-seam-exact, thm:circle-character-extension}
+The Tate sequence is exact: at the terms $\hat H^j(G,X_2)$ this is CFT\_clean's
+\texttt{tateProfiniteLES\_exact}$_2$\texttt{\_all}, and at $\hat H^j(G,X_3)$ and
+$\hat H^{j+1}(G,X_1)$ it is Theorem~\ref{thm:tate-seam-exact}. Hence a character $\chi$ of a term
+that is trivial on the image of the preceding map is trivial on the kernel of the following map
+$\varphi$. If the target of $\varphi$ has degree $\ge1$, it is discrete. Otherwise both groups are
+profinite (CFT\_clean's topology in degrees $\le0$ is the limit topology of the finite discrete
+layers) and $\varphi$ is continuous: the coefficient maps and the connecting maps in degrees $\le-1$
+are read on the finite layers, and a map between Tate groups of degrees $\le0$ whose projection to
+each layer of the target factors through a layer of the source is continuous. In both cases
+Lemma~\ref{thm:circle-character-extension} gives a continuous character $\psi$ of the target with
+$\chi=\psi\circ\varphi$.
+\end{proof}
+
+\begin{theorem}[The Cartier dual of the resolution is short exact]
+\label{def:homside-les}
+\lean{AddSubgroup.exists_addMonoidHom_comp_inclusion_eq_of_addOrderOf_nsmul_eq,
+  AddSubgroup.exists_addMonoidHom_comp_subtype_eq_of_nsmul_mem,
+  SeparableClosure.exists_addMonoidHom_comp_subtype_eq,
+  SeparableClosure.shortExact_ihomShortComplex_unitsRep}
+\leanok
+\uses{def:units-rep, def:cartier-dual}
+Let $M\le N$ and $C$ be abelian groups. If $x\in N$ has order $m$ modulo $M$, a homomorphism
+$\psi\colon M\to C$ with $\psi(mx)\in mC$ extends to $M+\Z x$. So, if $N/M$ is finite and killed
+by $n$ and every element of $C$ is divisible by $n$, every homomorphism $M\to C$ extends to $N$,
+i.e.\ $\mathrm{Ext}^1_\Z(N/M,C)=0$. In particular, for any field $K$: if $N/M$ is finite of order
+nonzero in $K$, every homomorphism $M\to(\Ksep)^\times$ extends to $N$, i.e.\
+$\mathrm{Ext}^1_\Z(N/M,(\Ksep)^\times)=0$. Hence for a short exact sequence
+$0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules with $X_3$ finite of order nonzero in $K$, the
+sequence of internal homs into $C_K$, $0\to\Hom(X_3,C_K)\to\Hom(X_2,C_K)\to\Hom(X_1,C_K)\to0$, is
+short exact (\texttt{TateCohomology.ihomShortComplex}, CFT\_clean's
+\texttt{groupCohomology.dualSC}). For the free resolution of
+Definition~\ref{def:free-resolution-zfree} this is
+$0\to A'\to L_0'\to L_1'\to0$. Its Tate long exact sequence in positive degrees is CFT\_clean's
+(\texttt{tateProfiniteLES\_exact}$_i$\texttt{\_pos\_general}, connecting map
+\texttt{tateProfinite}$\delta$\texttt{PosDisc}).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:n-pow-map, thm:surjective-n-pow-map}
+One element: choose $y\in C$ with $my=\psi(mx)$. Then $a+kx\mapsto\psi(a)+ky$ ($a\in M$,
+$k\in\Z$) is a well-defined extension of $\psi$ to $M+\Z x$: if $a+kx=0$, then $kx\in M$, so $k=mj$
+for some $j\in\Z$, and $\psi(a)=\psi(-j\,mx)=-j\,my=-ky$. The extension to $N$ is by induction on
+the index of $M$ in $N$, adjoining one element at a time. If $M\ne N$, pick $x\in N\setminus M$ and
+let $m$ be its order modulo $M$. As $nx\in M$, $m$ divides $n$, say $n=ml$; if $nd=\psi(mx)$, then
+$m(ld)=\psi(mx)$, so $\psi$ extends to $M+\Z x$, which has smaller index, and $N/(M+\Z x)$ is killed
+by $n$, so the extension extends to $N$ by induction. For $C=(\Ksep)^\times$ take $n=\#(N/M)$, which
+kills $N/M$: it is nonzero in $K$, so $t\mapsto t^n$ is surjective on $(\Ksep)^\times$
+(Theorem~\ref{thm:surjective-n-pow-map}).
+$\Hom(-,C_K)$ is left exact (CFT\_clean's \texttt{ihomShortComplex\_mono\_f} and
+\texttt{ihomShortComplex\_functionExact}). Right exactness is the extension property for
+$X_1\hookrightarrow X_2$, whose cokernel is $X_3$.
+\end{proof}
+
+\begin{theorem}[Tate--Nakayama duality is the adjoint of the duality pairing]
+\label{thm:nakayama-pairing}
+\lean{ContinuousCohomology.tateProfiniteMap_hom_eqToHom_hom,
+  ContinuousCohomology.tateProfiniteδ_hom_eqToHom_hom,
+  ContinuousCohomology.profiniteCupSwapped_hom_tmul_eq_eqToHom_hom,
+  TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteNonpos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfiniteOneAddEquiv_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinitePos_apply,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_nonpos,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_eq_one,
+  ClassFieldTheory.toMul_nakayamaTateProfinite_apply_of_two_le,
+  TateCohomology.dualityPairing_tateProfiniteMap, TateCohomology.dualityPairing₁_tateProfiniteMap,
+  TateCohomology.dualityPairing₂_tateProfiniteMap,
+  TateCohomology.dualityPairing₁_eqToHom_hom_eq_invG,
+  TateCohomology.dualityPairing₂_tateProfiniteδPosDisc}
+\leanok
+\uses{def:brauer-group, def:cyclic-target, def:formation-module, def:nakayama-tate-abstract}
+Let $G$ be a profinite group and $C$ a formation module for $G$. For a finitely generated
+$G$-module $X$ and $i\in\Z$, write $\langle x,y\rangle_X=\inv_G(x\cup y)$ for CFT\_clean's duality
+pairing $\hat H^i(G,\Hom(X,C))\times\hat H^{2-i}(G,X)\to\QZ$: the profinite cup product for the
+evaluation pairing $\Hom(X,C)\otimes X\to C$, followed by the invariant map $\inv_G$ of $C$
+(\texttt{dualityPairing} for $i\le0$, \texttt{dualityPairing}$_1$ for $i=1$,
+\texttt{dualityPairing}$_2$ for $i\ge2$).
+\begin{enumerate}
+\item If $X$ is also discrete and $\Z$-free, profinite Tate--Nakayama duality
+  $\hat H^i(G,\Hom(X,C))\cong\hat H^{2-i}(G,X)^\vee$
+  (Definition~\ref{def:nakayama-tate-abstract}) sends $x$ to the character $y\mapsto\langle
+  x,y\rangle_X$, read in the circle group through $\QZ\hookrightarrow$ circle.
+\item For a map $g\colon L\to X$ of finitely generated $G$-modules,
+  $\langle x,g_*y\rangle_X=\langle g^*x,y\rangle_L$, where $g^*\colon\Hom(X,C)\to\Hom(L,C)$ is the
+  precomposition with $g$.
+\item Let $0\to X_1\to X_2\to X_3\to0$ be a short exact sequence of $G$-modules fixed by an open
+  normal subgroup, with $X_3$ finitely generated, whose dual
+  $0\to\Hom(X_3,C)\to\Hom(X_2,C)\to\Hom(X_1,C)\to0$ is short exact and consists of discrete
+  modules, and let $i\ge2$. Then $\langle\delta'x,y\rangle_{X_3}=(-1)^i\inv_G(x\cup\delta y)$ for
+  $x\in\hat H^{i-1}(G,\Hom(X_1,C))$ and $y\in\hat H^{2-i}(G,X_3)$, where $\delta'$ and $\delta$ are
+  the connecting maps of the dual sequence and of the sequence, and $\cup$ is the profinite cup
+  product for the evaluation pairing of $X_1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\leanok
+(1) CFT\_clean proves its adjoint pairing maps bijective by identifying them, on the finite
+layers, with the three degree regimes of \texttt{nakayamaTateProfinite}. For $i\le0$ every class
+of $\hat H^{2-i}(G,X)$ is inflated from a layer $G/V$ with $V$ fixing $X$, and there both characters
+are the finite-layer pairing $\inv_{G/V}(x_V\cup y_V)$. For $i=1$ both are read on the layer at
+which the isomorphism is assembled. For $i\ge2$ it is CFT\_clean's identification
+\texttt{thetaGeTwoCts\_eq\_targetDualEquiv\_nakayamaTateProfinitePos}, read through its
+identification of the two duals of the profinite group $\hat H^{2-i}(G,X)$. (2) is the
+functoriality of the profinite cup product for the evaluation pairings
+(\texttt{profiniteEvalCup\_functoriality} and its swapped and both-positive versions), whose input
+is the naturality of the evaluation $\Hom(X,C)\otimes X\to C$ in $X$
+(\texttt{evalPairing\_pre}). (3) is CFT\_clean's graded Leibniz rule
+\texttt{profiniteCup\_delta\_both\_posDisc\_neg}, $\delta'x\cup y+(-1)^{i-1}x\cup\delta y=0$, for
+the evaluation pairings of $X_1$, $X_2$ and $X_3$, whose compatibilities are again the naturality
+of evaluation, pushed through $\inv_G$. It needs the dual sequence only to consist of discrete
+modules, not to be fixed by an open subgroup. Degrees that are equal but not written alike are
+identified by casts, which commute with the coefficient maps, the connecting maps and the cup
+products.
+\end{proof}
+
+\begin{theorem}[Naturality of Tate--Nakayama duality]
+\label{thm:duality-naturality}
+\lean{LocalField.tateNakayamaDuality_naturality, LocalField.localTatePairing_naturality,
+  LocalField.localTatePairing_connecting, LocalField.toMul_tateNakayamaDuality_apply_of_nonpos,
+  LocalField.toMul_tateNakayamaDuality_apply_of_eq_one,
+  LocalField.toMul_tateNakayamaDuality_apply_of_two_le}
+\leanok
+\uses{def:tate-nakayama-duality, def:local-tate-pairing, def:cartier-dual, def:units-rep,
+  thm:units-rep-discrete, def:local-formation-module}
+Write $\theta_X\colon\hat H^i(\GK,\Hom(X,C_K))\to\hat H^{2-i}(\GK,X)^\vee$ for local
+Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}) of a finitely generated $\Z$-free
+discrete $X$, and $\langle\,,\rangle_A$ for the local Tate pairing of a finite $A$
+(Definition~\ref{def:local-tate-pairing}), read in the circle group through $\QZ\hookrightarrow$
+circle. Then $\theta_X(x)(y)=\inv_K(x\cup y)$, CFT\_clean's duality pairing of $X$ at the local
+formation module (Definition~\ref{def:local-formation-module}), and:
+\begin{enumerate}
+\item For $f\colon L\to M$ between finitely generated $\Z$-free discrete modules,
+  $\theta_M(x)(f_*y)=\theta_L(f^*x)(y)$, with $f^*$ the precomposition with $f$.
+\item For $g\colon L\to A$ from a finitely generated $\Z$-free discrete module to a finite one, there
+  is a sign $\varepsilon=\pm1$ with $\varepsilon\langle x,g_*y\rangle_A=\theta_L(g^*x)(y)$.
+\item For a short exact sequence $0\to X_1\to X_2\to X_3\to0$ fixed by an open normal $U_0$, with
+  $X_1$ finitely generated and $\Z$-free, $X_2$ finitely generated, $X_3$ finite and with short exact
+  Cartier dual $0\to X_3'\to X_2'\to X_1'\to0$, and $i\ge2$: there is a sign $\varepsilon=\pm1$
+  with $\varepsilon\langle\delta'x,y\rangle_{X_3}=\theta_{X_1}(x)(\delta y)$ for
+  $x\in\hat H^{i-1}(\GK,X_1')$, $y\in\hat H^{2-i}(\GK,X_3)$, where $\delta'$ and $\delta$ are the
+  connecting maps of the dual sequence and of the sequence.
+\end{enumerate}
+These are the squares of the ladder comparing the Tate sequence of the Cartier dual of a
+resolution with the Pontryagin dual of the Tate sequence of the resolution.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:nakayama-pairing}
+Local Tate--Nakayama duality is profinite Tate--Nakayama duality for the local formation module,
+so $\theta_X(x)(y)=\inv_K(x\cup y)$ by Theorem~\ref{thm:nakayama-pairing}(1), and the local Tate
+pairing of a finite $A$ is the duality pairing of $A$ by definition. So (1) and (2) are
+Theorem~\ref{thm:nakayama-pairing}(2), and (2) holds with $\varepsilon=1$. For (3),
+$\theta_{X_1}(x)(\delta y)=\inv_K(x\cup\delta y)$ in degree $i-1\ge1$ (through the both-positive
+cup product for $i=2$ and the swapped one for $i\ge3$), so
+Theorem~\ref{thm:nakayama-pairing}(3) gives (3) with $\varepsilon=(-1)^i$. The signs only need to
+be fixed in each degree: a ladder whose squares commute up to signs is turned into a commutative one
+by changing the signs of the rungs.
+\end{proof}
+
+\begin{theorem}[Characters of finite groups and the double Cartier dual]
+\label{thm:finite-double-dual}
+\lean{ClassFieldTheory.QModZ.exists_apply_ne_zero, ClassFieldTheory.QModZ.exists_comp_eq_of_ker_le,
+  ClassFieldTheory.QModZ.natCard_addMonoidHom, ClassFieldTheory.QModZ.finite_addMonoidHom,
+  ClassFieldTheory.QModZ.injective_flip_of_surjective,
+  ClassFieldTheory.QModZ.surjective_of_injective_flip,
+  ClassFieldTheory.QModZ.bijective_flip_of_bijective,
+  ClassFieldTheory.QModZ.bijective_of_surjective_of_natCard_eq, PontryaginDual.additive_ext,
+  LocalField.nsmul_cartierDual_eq_zero, LocalField.natCard_cartierDual_le,
+  LocalField.finite_cartierDual, LocalField.isDiscrete_cartierDual,
+  LocalField.neZero_natCard_cartierDual, LocalField.cartierDualDual,
+  LocalField.homRepApply_cartierDualDual_hom, LocalField.isIso_cartierDualDual,
+  LocalField.natCard_tateProfinite_cartierDual_cartierDual}
+\leanok
+\uses{def:cartier-dual, def:units-rep, def:roots-of-unity-rep, thm:units-rep-discrete}
+(1) For a finite abelian group $Y$, $\#\Hom(Y,\QZ)=\#Y$; the characters $Y\to\QZ$ separate the
+points of $Y$; and a character of an abelian group that vanishes on the kernel of a homomorphism
+$f$ factors through $f$. Hence for a bi-additive pairing $P\colon X\times Y\to\QZ$ of finite abelian
+groups: if the adjoint $Y\to\Hom(X,\QZ)$ is injective, the adjoint $X\to\Hom(Y,\QZ)$ is surjective;
+if the latter is bijective, so is the former; and a surjective adjoint $X\to\Hom(Y,\QZ)$ with
+$\#X=\#Y$ is bijective.
+
+(2) For a field $K$ and a finite $\GK$-module $A$ with $\#A$ nonzero in $K$, the Cartier dual $A'$
+is finite, killed by $\#A$ (so $\#A'$ is nonzero in $K$), discrete if $A$ is, of order
+$\#A'\le\#A$, and the evaluation map $A\to A''$, $a\mapsto(\varphi\mapsto\varphi(a))$, is an
+isomorphism of $\GK$-modules. In particular $\#\hat H^j(\GK,A'')=\#\hat H^j(\GK,A)$ for every $j$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:nakayama-pairing, thm:finite-module-embeds-hom-mu, thm:tate-profinite-two-finite}
+(1) The characters into $\QZ$ of a finite $Y$ are in bijection, through
+$\QZ\hookrightarrow$ circle, with its complex characters, of which there are $\#Y$; they separate
+points and extend along injections because $\QZ$ is divisible. If $Y\to\Hom(X,\QZ)$ is injective,
+the image $R$ of $X$ in $\Hom(Y,\QZ)$ separates the points of $Y$, so $Y$ embeds in $\Hom(R,\QZ)$
+and $\#Y\le\#R\le\#\Hom(Y,\QZ)=\#Y$: $R$ is everything. If $X\to\Hom(Y,\QZ)$ is surjective, a
+$y\neq0$ is detected by a character, which is some $P(x,-)$, so $Y\to\Hom(X,\QZ)$ is injective;
+both statements together give the symmetry of bijectivity.
+
+(2) $A'=\Hom(A,\mu_{\#A})$ (Definition~\ref{def:cartier-dual}) is finite and killed by $\#A$, and
+discrete as an internal hom of discrete modules. It injects into the homomorphisms
+$A\to(\Ksep)^\times$, of which there are $\#A$ since $\Ksep$ has enough roots of unity of order the
+exponent of $A$; so $\#A'\le\#A$. The evaluation map is injective since characters
+$A\to\mu_{\#A}$ separate points, hence bijective as $\#A''\le\#A'\le\#A$, and an isomorphism of
+$\GK$-modules induces isomorphisms on Tate cohomology.
+\end{proof}
+
+\begin{theorem}[Effacing a class of a finite module by a finite module]
+\label{thm:finite-effacement}
+\lean{ContinuousCohomology.isInduced_quotientToInvariants_res_ind,
+  ContinuousCohomology.exists_mono_tateProfiniteMap_eq_zero}
+\leanok
+\uses{def:galois-group, def:brauer-group, thm:tateTrivial-of-isInduced}
+Let $G$ be a profinite group, $A$ a finite discrete $G$-module, $k\ge1$ and
+$y\in\hat H^k(G,A)$. There are a finite discrete $G$-module $B$ killed by $\#A$ and an injective
+map $\varepsilon\colon A\to B$ with $\varepsilon_*y=0$ in $\hat H^k(G,B)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The class $y$ is inflated from a finite layer $G/V$, $V$ an open normal subgroup acting trivially
+on $A$. Let $B=\mathrm{Map}(G/V,A)$ with $(\sigma x)(\tau)=\sigma\cdot x(\sigma^{-1}\tau)$, and
+$\varepsilon$ the constant functions. The image of $y$ is inflated from $H^k(G/V,B^V)$, and
+$B^V=B$ is an induced module of the finite group $G/V$, which has no cohomology in positive
+degrees; so $\varepsilon_*y=0$.
+\end{proof}
+
+\begin{theorem}[Local Tate duality]
+\label{thm:local-tate-duality}
+\lean{LocalField.localTateDuality, LocalField.bijective_localTatePairing,
+  LocalField.bijective_localTatePairing_of_shortExact,
+  LocalField.bijective_localTatePairing_of_two_le, LocalField.bijective_localTatePairing_of_neg,
+  LocalField.injective_localTatePairing_flip_of_bijective,
+  LocalField.localTatePairing_tateProfiniteδ_add, LocalField.localTatePairing_tateProfiniteMap,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_left_of_eq,
+  ContinuousCohomology.tateProfiniteLES_dual_exact_right_of_eq}
+\leanok
+\uses{def:cartier-dual, thm:finite-cohomology-finite, def:local-tate-pairing}
+For $K$ a nonarchimedean local field, $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$,
+and every $i\in\Z$: the local Tate pairing $x\mapsto\langle x,-\rangle$ is a bijection
+$\hat H^i(\GK,A')\to\Hom(\hat H^{2-i}(\GK,A),\QZ)$, and it gives a topological isomorphism
+$\hat H^i(\GK,A')\cong\hat H^{2-i}(\GK,A)^\vee$ onto the Pontryagin dual. Both groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}) and carry the discrete topology.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:free-resolution-zfree, def:aside-les-dual, def:homside-les, thm:duality-naturality,
+  def:tate-nakayama-duality, thm:tate-negative-degrees-vanish, thm:cd-two,
+  thm:tate-seam-exact, thm:finite-double-dual, thm:finite-effacement}
+For $i<0$ both groups vanish (Theorems~\ref{thm:tate-negative-degrees-vanish} and~\ref{thm:cd-two},
+for $A'$ and for $A$).
+
+For $i\ge2$, take the free resolution $0\to L_1\to L_0\to A\to0$
+(Definition~\ref{def:free-resolution-zfree}); its Cartier dual $0\to A'\to L_0'\to L_1'\to0$ is
+short exact (Theorem~\ref{def:homside-les}). Compare
+\[\hat H^{i-1}(L_0')\to\hat H^{i-1}(L_1')\xrightarrow{\delta'}\hat H^i(A')\to\hat H^i(L_0')
+\to\hat H^i(L_1'),\]
+exact as a piece of the Tate sequence in positive degrees of discrete modules, with the Pontryagin
+dual of
+$\hat H^{2-i}(L_1)\to\hat H^{2-i}(L_0)\to\hat H^{2-i}(A)\xrightarrow{\delta}\hat H^{3-i}(L_1)
+\to\hat H^{3-i}(L_0)$, exact by Theorem~\ref{def:aside-les-dual}. The rungs at $L_0$ and $L_1$ are
+Tate--Nakayama duality (Definition~\ref{def:tate-nakayama-duality}), bijections; the rung at $A$ is
+the adjoint of the local Tate pairing; the squares commute up to signs
+(Theorem~\ref{thm:duality-naturality}). The five lemma, run on elements with the signs absorbed in
+the preimages, makes the rung at $A$ bijective; the characters of the finite group
+$\hat H^{2-i}(A)$ are continuous, as it is finite and Hausdorff, hence discrete.
+
+For $i\in\{0,1\}$, let $y\in\hat H^{2-i}(A)$ with $\langle x,y\rangle=0$ for all
+$x\in\hat H^i(A')$. Embed $A$ in a finite discrete $B$ with $y\mapsto0$
+(Theorem~\ref{thm:finite-effacement}, as $2-i\ge1$), and let $C=B/A$; all three are finite of order
+nonzero in $K$, and the Cartier dual $0\to C'\to B'\to A'\to0$ is short exact
+(Theorem~\ref{def:homside-les}). The Tate sequences of both, being of finite modules with common
+trivialising subgroups, are exact in every degree (Theorem~\ref{thm:tate-seam-exact}), so
+$y=\delta c$ with $c\in\hat H^{1-i}(C)$. CFT\_clean's two-sided graded Leibniz rule
+$\langle\delta'x,c\rangle_C+(-1)^i\langle x,\delta c\rangle_A=0$ shows that $\langle-,c\rangle_C$
+vanishes on the image of $\delta'\colon\hat H^i(A')\to\hat H^{i+1}(C')$, the kernel of
+$\hat H^{i+1}(C')\to\hat H^{i+1}(B')$; so it extends to a character of $\hat H^{i+1}(B')$, which is
+$\langle-,b\rangle_B$ if the pairing of $B$ in degree $i+1$ is perfect. By naturality,
+$\langle-,c\rangle_C=\langle-,g_*b\rangle_C$, so $c=g_*b$ if the pairing of $C$ in degree $i+1$ is
+perfect, and $y=\delta g_*b=0$. Thus, knowing degree $i+1$ for all finite modules, the second
+adjoint in degree $i$ is injective and the first surjective (Theorem~\ref{thm:finite-double-dual}).
+For $i=1$ (from degree $2$): $\#\hat H^1(A)\le\#\hat H^1(A')$ for every $A$; for $A'$, with
+$A''\cong A$ (Theorem~\ref{thm:finite-double-dual}), $\#\hat H^1(A')\le\#\hat H^1(A)$; a surjection
+between finite groups of the same order is bijective. For $i=0$ (from degree $1$):
+$\#\hat H^0(A')=\#\hat H^2(A'')=\#\hat H^2(A)$ by degree $2$ for $A'$. Finally the adjoint followed
+by the identification of the characters into $\QZ$ with the continuous characters into the circle
+group is the isomorphism; it is continuous both ways between finite discrete groups.
+\end{proof}
+
+\begin{theorem}[The local Tate pairing is perfect]
+\label{def:local-tate-duality}
+\lean{LocalField.localTateDuality_apply, LocalField.localTatePairing_perfect}
+\leanok
+\uses{thm:local-tate-duality, def:local-tate-pairing}
+For $A$ a finite discrete $\GK$-module with $\#A$ nonzero in $K$ and $i\in\Z$, the isomorphism of
+Theorem~\ref{thm:local-tate-duality} is the adjoint of the local Tate pairing: it sends $x$ to the
+character $y\mapsto\inv_K(x\cup y)$, read in the circle group through $\QZ\hookrightarrow$ circle.
+Hence the pairing $\hat H^i(\GK,A')\times\hat H^{2-i}(\GK,A)\to\QZ$ is perfect: both adjoints
+$\hat H^i(\GK,A')\to\Hom(\hat H^{2-i}(\GK,A),\QZ)$ and
+$\hat H^{2-i}(\GK,A)\to\Hom(\hat H^i(\GK,A'),\QZ)$ are bijective (NSW VII~7.2.6).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-cohomology-finite, thm:finite-double-dual}
+The first adjoint is bijective by Theorem~\ref{thm:local-tate-duality}, and the isomorphism of that
+theorem is the first adjoint followed by the identification of the characters into $\QZ$ with the
+continuous characters into the circle group. Both groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}), so the second adjoint is bijective too
+(Theorem~\ref{thm:finite-double-dual}).
+\end{proof}
+
+\begin{remark}[The Stage 4 route: hypothesis and degrees]
+\label{rem:pt-stage4-route}
+The order hypothesis is necessary and there is no separate ``$p$-part'' node. For $K$ of
+characteristic $p>0$ and $A=\Z/p$, $A'=\Hom(\Z/p,(\Ksep)^\times)=\mu_p(\Ksep)$ is trivial, so
+$\hat H^1(\GK,A')=0$, while $H^1(\GK,\Z/p)\cong K/\wp(K)$ is infinite with nontrivial Pontryagin
+dual: Theorem~\ref{thm:local-tate-duality} without the hypothesis is false.
+Theorem~\ref{thm:local-tate-duality-char-p} proves the failure in degree $2$, where
+$\hat H^2(\GK,A')=0$ is set against $\hat H^0(\GK,\Z/p)\cong\Z/p$. The modules of
+$p$-power order over a field of characteristic $0$ with residue characteristic $p$ (the ``wild''
+case) satisfy the hypothesis, and the d\'evissage covers them: $\mathrm{Ext}^1_\Z(A,(\Ksep)^\times)=0$
+needs only that $\#A$ is nonzero in $K$ (Theorem~\ref{def:homside-les}).
+
+The connecting map $\delta'$ of the Tate sequence of $\Hom(-,C_K)$ is available upstream in
+positive degrees (\texttt{tateProfinite}$\delta$\texttt{PosDisc}); CFT\_clean's Tate sequence in degrees $\le0$
+needs finitely generated or level-compact modules, and $C_K$ is neither. So the ladder of
+Theorem~\ref{thm:local-tate-duality} runs for $i\ge2$, and
+Theorem~\ref{thm:duality-naturality}(3) is stated for $i\ge2$. The degrees $i=0,1$ are reached
+without the Tate sequence of the Cartier dual of the resolution in degrees $\le0$: a class of
+$\hat H^{2-i}(\GK,A)$ orthogonal to $\hat H^i(\GK,A')$ is effaced by embedding $A$ in a finite
+module induced from a finite layer (Theorem~\ref{thm:finite-effacement}), for which the Tate
+sequences of the sequence and of its Cartier dual, with a common trivialising subgroup, are
+CFT\_clean's in all degrees (exact at the seam by Theorem~\ref{thm:tate-seam-exact}); with
+CFT\_clean's two-sided graded Leibniz rule at the seam, degree $i+1$ gives the injectivity of the
+second adjoint in degree $i$, first for $i=1$, then for $i=0$. The orders are then matched through
+the double dual $A\cong A''$ (Theorem~\ref{thm:finite-double-dual}), which needs no compatibility
+of the pairings with $A\cong A''$: for $i=1$ the surjectivity for $A$ and for $A'$ gives
+$\#\hat H^1(A)\le\#\hat H^1(A')\le\#\hat H^1(A'')=\#\hat H^1(A)$, and for $i=0$ degree $2$ for $A'$
+gives $\#\hat H^0(A')=\#\hat H^2(A)$. No graded commutativity of the cup product is used.
+\end{remark}
+
+\begin{theorem}[The order hypothesis of local Tate duality is necessary]
+\label{thm:local-tate-duality-char-p}
+\lean{SeparableClosure.eq_zero_of_pow_nsmul_eq_zero_unitsRep,
+  LocalField.subsingleton_cartierDual_of_pow_nsmul_eq_zero,
+  LocalField.isZero_tateProfinite_cartierDual_of_pow_nsmul_eq_zero,
+  LocalField.isEmpty_continuousAddEquiv_tateProfinite_cartierDual_of_charP,
+  LocalField.not_forall_nonempty_continuousAddEquiv_of_charP}
+\leanok
+\uses{def:units-rep, def:cartier-dual, def:brauer-group}
+Let $K$ be a field of characteristic $p>0$. Then $C_K=(\Ksep)^\times$ has no $p$-torsion, so the
+Cartier dual $A'=\Hom(A,C_K)$ of a $\GK$-module $A$ killed by a power of $p$ is $0$, and
+$\hat H^i(\GK,A')=0$ for every $i$. If moreover $K$ is a nonarchimedean local field and $A$ is
+finite and discrete, killed by a power of $p$, with $A^{\GK}\ne0$, there is no topological
+isomorphism $\hat H^2(\GK,A')\cong\hat H^0(\GK,A)^\vee$ (both groups discrete). In particular
+Theorem~\ref{thm:local-tate-duality} without its hypothesis that $\#A$ is nonzero in $K$ is false:
+it fails for $A=\Z/p$ with trivial action and $i=2$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:roots-of-unity-rep, thm:tate-profinite-devissage-pgroup,
+  thm:tate-profinite-zero-invariants, thm:cd-p-char-p}
+The $p^n$-torsion of $C_K$ is the group $\mu_{p^n}(\Ksep)$ of $p^n$-th roots of unity
+(Definition~\ref{def:roots-of-unity-rep}), which is trivial since $X^{p^n}-1=(X-1)^{p^n}$ in
+characteristic $p$. A homomorphism $A\to C_K$ takes values in that torsion, so $A'=0$, and the Tate
+cohomology of the zero module vanishes (Theorem~\ref{thm:tate-profinite-devissage-pgroup}). For the
+local field: $\hat H^0(\GK,A)\cong A^{\GK}$ (Theorem~\ref{thm:tate-profinite-zero-invariants}), a
+nonzero subgroup of the finite group $A$. A character of $A$ that is nontrivial at a nonzero
+invariant $a$ (the characters of a finite abelian group separate its points) restricts to a
+nontrivial character of $A^{\GK}$, hence of $\hat H^0(\GK,A)$, continuous for the discrete topology.
+So $\hat H^0(\GK,A)^\vee\ne0=\hat H^2(\GK,A')$. For $A=\Z/p$ with trivial action, which is discrete
+(the proof of Theorem~\ref{thm:cd-p-char-p}) and killed by $p$, the invariant is $a=1$.
+
+So local Tate duality for finite modules has no $p$-primary part in characteristic $p$. Over a
+field of characteristic $0$ with residue characteristic $p$, by contrast, the hypothesis holds for
+every finite module, and the modules of $p$-power order (the ``wild'' case) fall under
+Theorem~\ref{thm:local-tate-duality} itself (Remark~\ref{rem:pt-stage4-route}).
+\end{proof}
+
+%% ----- Stage 5: the local Euler--Poincare characteristic, NSW VII 7.3.1 (proved) -----------------
+
+\begin{definition}[Module norm]
+\label{def:module-norm}
+\lean{LocalField.moduleNorm, LocalField.moduleNorm_eq_zpow, LocalField.moduleNorm_eq_zero,
+  LocalField.moduleNorm_eq_of_natCard_eq, LocalField.moduleNorm_eq_mul_of_natCard_eq_mul,
+  LocalField.moduleNorm_prod, CategoryTheory.ShortComplex.Exact.natCard_X₂_eq,
+  Rep.natCard_X₂_eq_mul_of_shortExact, LocalField.moduleNorm_mul, LocalField.moduleNorm_eq_one}
+\leanok
+\uses{def:local-field, def:normalized-valuation}
+For a $\GK$-module $A$, the normalised absolute value $\lVert\#A\rVert_K=q^{-v_K(\#A)}\in\Q$ of
+its order, where $q$ is the order of the residue field and $v_K$ the normalised valuation
+(Definition~\ref{def:normalized-valuation}); it is $0=\lVert0\rVert_K$ when $\#A$ is zero in $K$.
+It is multiplicative in short exact sequences of finite modules
+($\#X_2=\#X_1\cdot\#X_3$), and it is $1$ when $\#A$ is prime to the residue characteristic (nonzero
+in the residue field), as $\#A$ is then a unit of $\OO_K$.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:tame-h1-bound}
+$\lVert\#A\rVert_K$ depends only on the integer $\#A$, and it is completely multiplicative in it:
+if $\#A=\#B\cdot\#C$ and $\#B$ or $\#C$ is zero in $K$, so is $\#A$, and both sides vanish;
+otherwise $v_K(\#A)=v_K(\#B)+v_K(\#C)$, as $v_K$ is a homomorphism on $K^\times$. The same holds
+for a direct sum, of order $\#(A\oplus B)=\#A\cdot\#B$. In an exact sequence
+$A\xrightarrow{f}B\xrightarrow{g}C$ of modules, $\ker g=\operatorname{im}f$ and
+$B/\ker g\cong\operatorname{im}g$, so $\#B=\#\operatorname{im}f\cdot\#\operatorname{im}g$. In a
+short exact sequence $0\to X_1\to X_2\to X_3\to0$ of $\GK$-modules the first map is injective and
+the second surjective, so $\#X_2=\#X_1\cdot\#X_3$. (The Lean statement needs no finiteness
+hypothesis: for $X$ infinite, $\#X$ is read as $\texttt{Nat.card}\,X=0$; if $X_2$ is infinite, so
+is $X_1$ or $X_3$, and both sides are $0$.) If $\#A$ is nonzero in the residue field
+$\OO_K/\mm_K$, then $\#A\in\OO_K\setminus\mm_K=\OO_K^\times$, so $\#A$ is nonzero in $K$ (proof of
+Theorem~\ref{thm:tame-h1-bound}), $v_K(\#A)=0$ (Definition~\ref{def:normalized-valuation}) and
+$\lVert\#A\rVert_K=q^0=1$.
+\end{proof}
+
+\begin{definition}[Euler--Poincar\'e characteristic]
+\label{def:tate-euler-char}
+\lean{LocalField.tateEulerChar}
+\leanok
+\uses{def:galois-group, def:brauer-group}
+For a $\GK$-module $A$, $\chi(\GK,A)=\#\hat H^0(\GK,A)\cdot\#\hat H^2(\GK,A)/\#\hat H^1(\GK,A)\in\Q$,
+from the orders of the profinite Tate groups. For $K$ a nonarchimedean local field and $A$ finite
+and discrete of order nonzero in $K$ the three groups are finite
+(Theorem~\ref{thm:finite-cohomology-finite}) and the other Tate groups vanish
+(Theorems~\ref{thm:tate-negative-degrees-vanish} and~\ref{thm:cd-two}), so $\chi$ is the
+alternating product of the orders of all Tate groups.
+\end{definition}
+
+\begin{theorem}[Multiplicativity of $\chi$]
+\label{thm:tate-euler-char-mul}
+\lean{ContinuousCohomology.isDiscrete_of_injective,
+  LocalField.natCard_tateProfinite_eq_natCard_forgottenContCohomology, LocalField.tateEulerChar_mul}
+\leanok
+\uses{def:tate-euler-char}
+For $0\to X_1\to X_2\to X_3\to0$ short exact with $X_2$ finite, discrete and of order nonzero in $K$,
+$\chi(\GK,X_2)=\chi(\GK,X_1)\cdot\chi(\GK,X_3)$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:module-norm, thm:finite-cohomology-finite, thm:cd-two,
+  thm:tate-profinite-zero-invariants, thm:tate-profinite-two-finite, thm:tate-profinite-devissage}
+$X_1$ and $X_3$ are finite and discrete, as a submodule and a quotient of $X_2$ (proof of
+Theorem~\ref{thm:tate-profinite-devissage}), and of order nonzero in $K$, as they are killed by
+$\#X_2$ (proof of Theorem~\ref{thm:tate-profinite-two-finite}). For a finite discrete module $X$
+the Tate groups $\hat H^0(\GK,X)$, $\hat H^1(\GK,X)$, $\hat H^2(\GK,X)$ have the orders of the
+continuous cohomology groups $H^0(\GK,X)=X^{\GK}$, $H^1(\GK,X)$, $H^2(\GK,X)$: in degree $0$ both
+are $X^{\GK}$ (Theorem~\ref{thm:tate-profinite-zero-invariants}), and in degrees $i\ge1$
+CFT\_clean identifies $\hat H^i(\GK,X)$ with $H^i(\GK,X)$ (\texttt{tateProfiniteForgottenContIso}).
+The long exact sequence of continuous cohomology
+$0\to H^0(X_1)\to H^0(X_2)\to H^0(X_3)\to H^1(X_1)\to\cdots\to H^2(X_2)\to H^2(X_3)\to0$
+is exact: at $H^0(X_1)$ because $X_1^{\GK}\to X_2^{\GK}$ is injective, and at $H^2(X_3)$ because
+the next term $H^3(X_1)\cong\hat H^3(\GK,X_1)$ vanishes (Theorem~\ref{thm:cd-two}). Its terms are
+finite (Theorem~\ref{thm:finite-cohomology-finite}). In an exact sequence
+$A\xrightarrow{f}B\xrightarrow{g}C$ of modules, $\#B=\#\operatorname{im}f\cdot\#\operatorname{im}g$
+(proof of Definition~\ref{def:module-norm}). So the order of each term of the sequence is the
+product of the orders of the images of its two maps, and the products of the orders of the terms
+in odd and in even position are both the product of the orders of all the images:
+$\#H^0(X_1)\,\#H^0(X_3)\,\#H^1(X_2)\,\#H^2(X_1)\,\#H^2(X_3)
+=\#H^0(X_2)\,\#H^1(X_1)\,\#H^1(X_3)\,\#H^2(X_2)$, which is
+$\chi(\GK,X_2)=\chi(\GK,X_1)\cdot\chi(\GK,X_3)$. The continuous-cochain sequence is used rather than
+the Tate sequence of the $X_i$: CFT\_clean proves the integral Tate sequence exact at every term
+except the two terms $\hat H^0(X_3)$ and $H^1(X_1)$ of its seam $\hat H^0(X_3)\to H^1(X_1)$.
+\end{proof}
+
+\begin{theorem}[Shapiro's lemma for an open subgroup]
+\label{thm:shapiro-open}
+\lean{ContinuousCohomology.coindQuotRepr, ContinuousCohomology.coindQuot,
+  ContinuousCohomology.coindQuot_ρ_apply, ContinuousCohomology.coindQuotFunctor,
+  ContinuousCohomology.coindQuotFunctor_map_hom_apply,
+  ContinuousCohomology.coindQuotFunctor_map_shortExact, ContinuousCohomology.inv_smul_mk_one,
+  ContinuousCohomology.inv_smul_mk, ContinuousCohomology.coindQuotOfInvariant,
+  ContinuousCohomology.coindQuotOfInvariant_mk, ContinuousCohomology.coindQuotInvariantsEquiv,
+  ContinuousCohomology.coindQuotInvariantsEquiv_apply,
+  ContinuousCohomology.coindQuotInvariantsEquiv_naturality,
+  ContinuousCohomology.coindQuotInvariantsNatIso, ContinuousCohomology.isOpen_setOf_smul_eq,
+  ContinuousCohomology.isDiscrete_coindQuot, ContinuousCohomology.coindQuotContIndIso,
+  ContinuousCohomology.isZero_continuousCohomology_coindQuot_contInd,
+  CategoryTheory.ShortComplex.Exact.nonempty_iso_X₃, ContinuousCohomology.shapiroZeroIso,
+  ContinuousCohomology.shapiroZeroIso_naturality,
+  ContinuousCohomology.nonempty_iso_forgottenContCohomology_coindQuot}
+\leanok
+For a profinite group $G$, an open subgroup $H\le G$ and a discrete $G$-module $A$, let
+$\mathrm{Coind}_H^G A$ be the $G$-module of functions $f\colon G/H\to A$ with
+$(g\cdot f)(x)=g\cdot f(g^{-1}x)$ (it is discrete, and $A\mapsto\mathrm{Coind}_H^GA$ is exact).
+Then $H^i(G,\mathrm{Coind}_H^G A)\cong H^i(H,A)$ (continuous cohomology) for every $i\ge0$.
+\end{theorem}
+\begin{proof}
+\leanok
+In degree $0$, a $G$-invariant $f$ is determined by $f(H)\in A^H$, and every $a\in A^H$ is
+$f(H)$ for $f(gH)=g\cdot a$ (Frobenius reciprocity), naturally in $A$. For the higher degrees,
+dimension-shift along CFT\_clean's sequence $0\to A\to\mathrm{Ind}_G(A)\to A_1\to0$, with
+$\mathrm{Ind}_G(A)=C(G,A)$ the continuous coinduced module, for all discrete $A$ at once. Its
+restriction to $H$ has an $H$-acyclic middle term (CFT\_clean). Its image under
+$\mathrm{Coind}_H^G$ is short exact, with middle term
+$\mathrm{Coind}_H^G C(G,A)\cong C(G,\mathrm{Coind}_H^GA)$ (swap the two arguments of
+$G/H\to C(G,A)$; $G/H$ is finite), which is $G$-acyclic. In degree $1$ both
+$H^1(G,\mathrm{Coind}_H^GA)$ and $H^1(H,A)$ are therefore the cokernel of the map induced on $H^0$
+by $\mathrm{Ind}_G(A)\to A_1$, and the natural degree-$0$ isomorphism identifies the two
+cokernels; in degrees $i+1\ge2$ both connecting maps $H^i(-,A_1)\to H^{i+1}(-,A)$ are
+isomorphisms, and induction on $i$ concludes.
+\end{proof}
+
+\begin{theorem}[Transport of continuous cohomology along an isomorphism of profinite groups]
+\label{thm:tate-profinite-transport-card}
+\lean{ContinuousCohomology.natCard_forgottenContCohomology_res_continuousMulEquiv}
+\leanok
+\uses{thm:tate-profinite-transport}
+For an isomorphism $\varphi\colon G_1\cong G_2$ of profinite groups, a discrete $G_2$-module $B$
+and $m\ge0$, $H^m(G_1,\varphi^*B)$ and $H^m(G_2,B)$ have the same order.
+\end{theorem}
+\begin{proof}
+\leanok
+Pulling continuous cochains back along $\varphi$ and along $\varphi^{-1}$ are mutually inverse
+isomorphisms of cochain complexes (the two composites are the identity, as in the proof of
+Theorem~\ref{thm:tate-profinite-transport}), and continuous cohomology is the cohomology of the
+continuous cochains.
+\end{proof}
+
+\begin{theorem}[Uniform bounds in the tame case]
+\label{thm:tame-h1-bound}
+\lean{ModuleCat.natCard_colimit_le_of_forall_natCard_le,
+  LocalField.isUnit_natCast_integer_of_ne_zero,
+  LocalField.natCast_ne_zero_of_natCast_residueField_ne_zero,
+  LocalField.natCast_ne_zero_residueField_of_valuativeExtension,
+  LocalField.natCard_quotient_range_powMonoidHom_le,
+  LocalField.natCard_tateProfinite_one_le_of_tame,
+  LocalField.natCard_invariants_rootsOfUnityRep_le,
+  LocalField.natCard_quotient_range_powMonoidHom_le_natCard_tateProfinite_one,
+  LocalField.natCard_tateProfinite_rootsOfUnityRep_mul_le}
+\leanok
+\uses{thm:tate-profinite-one-finite, thm:h2-coh-mu-iso, def:kummer-sequence,
+  thm:roots-of-unity-card, thm:pow-subgroup-index}
+Let $A$ be a finite discrete $\GK$-module and $\ell$ a prime, both of order prime to the residue
+characteristic $p$ of $K$. Then $\#\hat H^1(\GK,A)\le\#A^{\#A^{\#A}}\cdot\#A^{\#A^2}$, a bound
+depending only on $\#A$; and
+$\#\hat H^0(\GK,\mu_\ell)\cdot\#\hat H^2(\GK,\mu_\ell)\le\#\hat H^1(\GK,\mu_\ell)$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:finite-cohomology-finite, thm:tate-profinite-zero-invariants}
+An integer prime to $p$ is a unit of $\OO_K$, so it is nonzero in $K$; it is a unit of the ring of
+integers of every finite extension too, so it stays prime to the residue characteristic there, and
+its valuation is $0$. By the index formula (Theorem~\ref{thm:pow-subgroup-index}),
+$[F^\times:F^{\times m}]=m\cdot\#\mu_m(F)\le m^2$ for every finite extension $F$ of $K$ and $m$
+prime to $p$. The kernel $U_0$ of the action of
+$\GK$ on $A$ is open and normal of index at most $\#(A\to A)=\#A^{\#A}$, and the finite layers of
+$\hat H^1(\GK,A)$ below $U_0$ have at most $\#A^{[\GK:U_0]}\cdot\#A^{[F_{U_0}^\times:F_{U_0}^{\times
+\#A}]}$ elements (proof of Theorem~\ref{thm:tate-profinite-one-finite}); a filtered colimit of
+modules of order at most $N$ has order at most $N$. For $\mu_\ell$: $\hat H^0(\GK,\mu_\ell)$ is the
+group of invariants (Theorem~\ref{thm:tate-profinite-zero-invariants}), which are $\ell$-th roots
+of unity of $K$ ($\Ksep/K$ is Galois), so $\#\hat H^0\le\#\mu_\ell(K)$;
+$\#\hat H^2=\ell$ (Theorem~\ref{thm:h2-coh-mu-iso}); and in the long exact sequence of
+continuous cohomology of the Kummer sequence (Definition~\ref{def:kummer-sequence}) the connecting
+map $K^\times=H^0(C_K)\to H^1(\mu_\ell)$ has kernel $K^{\times\ell}$, so
+$\ell\cdot\#\mu_\ell(K)\le[K^\times:K^{\times\ell}]\le\#\hat H^1(\mu_\ell)$, the last group being
+finite (Theorem~\ref{thm:finite-cohomology-finite}).
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, tame case]
+\label{thm:local-euler-poincare-tame}
+\lean{LocalField.tateEulerChar_congr, LocalField.tateEulerChar_of_subsingleton,
+  Rep.ker_le_comap, Rep.kerSubrep, Rep.kerSubrep_shortExact,
+  LocalField.tateEulerChar_eq_mul_of_surjective, Rep.pow_toLinearMap_comm, Rep.powRangeSubrep,
+  Rep.powRangeSubrepMap, Rep.powRangeSubrepMap_apply, Rep.powRangeSubrepMap_surjective,
+  Rep.toKerPowRangeSubrepMap, Rep.toKerPowRangeSubrepMap_apply, Rep.toPowRangeSubrepZero,
+  Rep.toPowRangeSubrepZero_bijective, LocalField.tateEulerChar_eq_pow_of_nilpotent,
+  Module.End.sub_one_pow_prime_pow_apply, ContinuousCohomology.coindQuotConst,
+  ContinuousCohomology.coindQuotConst_hom_apply, ContinuousCohomology.coindQuotConst_injective,
+  ContinuousCohomology.coindQuotTranslate, ContinuousCohomology.coindQuotTranslate_hom_apply,
+  ContinuousCohomology.coindQuotTranslate_pow_apply,
+  ContinuousCohomology.coindQuotTranslate_sub_id_eq_zero_iff,
+  ContinuousCohomology.coindQuotTranslate_sub_id_pow_apply,
+  LocalField.tateEulerChar_coindQuot_eq_pow, LocalField.exists_isOpen_normal_isCyclic_quotient,
+  LocalField.natCard_tateProfinite_coindQuot, LocalField.tateEulerChar_coindQuot,
+  LocalField.one_div_le_tateEulerChar, LocalField.tateEulerChar_pos,
+  LocalField.one_le_tateEulerChar_of_prime, Rep.range_le_comap, Rep.rangeQuotient,
+  Rep.mkQ_range_shortExact, LocalField.tateEulerChar_le_one_of_trivial,
+  LocalField.tateEulerChar_le_one_of_prime, LocalField.tateEulerChar_eq_one_of_prime,
+  LocalField.tateEulerChar_eq_one}
+\leanok
+\uses{def:tate-euler-char}
+For $A$ a finite discrete $\GK$-module whose order is prime to the residue characteristic (nonzero in
+the residue field), $\chi(\GK,A)=1$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-euler-char-mul, thm:shapiro-open, thm:tame-h1-bound,
+  thm:tate-profinite-transport-card, thm:open-subgroup-absolute-galois,
+  thm:finite-cohomology-finite, thm:tate-profinite-devissage, thm:tate-profinite-two-finite,
+  thm:finite-module-embeds-hom-mu, thm:roots-of-unity-card, def:unramified-of-degree,
+  thm:unramified-of-degree, thm:frobenius-generator, thm:finite-ext-local-field}
+By multiplicativity (Theorem~\ref{thm:tate-euler-char-mul}) and d\'evissage along
+$0\to\ell A\to A\to A/\ell A\to0$ for primes $\ell\mid\#A$, it suffices to treat $A$ killed by a
+prime $\ell\ne p$. Then $\chi(A)>0$, and $\chi(A)=1$ follows from two bounds; no local duality, no
+structure of the tame Galois group and no Brauer theory is needed.
+
+\emph{Lower bound $\chi(A)\ge1$.} Let $H\trianglelefteq\GK$ be the fixing subgroup of the
+unramified extension $K'$ of degree $\ell^k$; $\GK/H\cong\Gal(K'/K)$ is cyclic, generated by some
+$\sigma$. In the coinduced module $X=\mathrm{Coind}_H^{\GK}A$ (functions $\GK/H\to A$), the
+endomorphism $d=T_\sigma-1$, $T_\sigma$ the right translation by $\sigma$, is equivariant, with
+kernel the constant functions ($\cong A$, as $\sigma$ generates) and
+$d^{\ell^k}=T_\sigma^{\ell^k}-1=0$ ($A$ is killed by $\ell$, and
+$(x-1)^{\ell^k}\equiv x^{\ell^k}-1\bmod\ell$). Since $\#X=\#A^{\ell^k}$, the kernel of $d^j$ has at
+most $\#A^j$ elements, so the image of $d^{\ell^k-1}$, contained in $\ker d$, is $\ker d$; in the
+filtration of $X$ by the images of the $d^j$, $d$ maps each step onto the next with kernel
+$\ker d\cong A$, whence $\chi(X)=\chi(A)^{\ell^k}$. On the other hand
+$\chi(X)\ge1/\#\hat H^1(\GK,X)$, and $\#\hat H^1(\GK,X)=\#\hat H^1(G_{K'},A)$ by Shapiro's lemma
+(Theorem~\ref{thm:shapiro-open}) and the transport along $G_{K'}\cong H$
+(Theorems~\ref{thm:open-subgroup-absolute-galois} and~\ref{thm:tate-profinite-transport-card}),
+which is at most a constant $C$ depending only on $\#A$ (Theorem~\ref{thm:tame-h1-bound}). So
+$\chi(A)^{\ell^k}\ge1/C$ for every $k$, which forces $\chi(A)\ge1$.
+
+\emph{Upper bound $\chi(A)\le1$.} Let $U\le\GK$ be open, acting trivially on $A$ and fixing the
+$\ell$-th roots of unity, with fixed field $L$. In $0\to A\to\mathrm{Coind}_U^{\GK}A\to Q\to0$ (the
+constant functions), $\chi(Q)\ge1$ by the lower bound, and
+$\chi(\mathrm{Coind}_U^{\GK}A)=\chi(G_L,A)$ by Shapiro's lemma. Over $L$ the module $A$ has trivial
+action and exponent $\ell$, so a nonzero such module maps onto $\mu_\ell$ (characters into
+$\mu_\ell$ separate points, Lemma~\ref{thm:finite-module-embeds-hom-mu}) with a smaller kernel of
+the same kind, and $\chi(G_L,\mu_\ell)\le1$ by the Kummer bound (Theorem~\ref{thm:tame-h1-bound});
+by induction $\chi(G_L,A)\le1$. Hence $\chi(A)\le\chi(A)\chi(Q)=\chi(\mathrm{Coind}_U^{\GK}A)\le1$.
+\end{proof}
+
+\begin{theorem}[The Galois group of a finite Galois extension of local fields]
+\label{thm:local-galois-structure}
+\lean{IsLocalRing.exists_mem_maximalIdeal_pow_notMem_pow_succ,
+  Irreducible.mem_maximalIdeal_pow_iff_dvd,
+  Subgroup.exists_normal_isCyclic_quotient_index_eq_pow, LocalField.wildInertia,
+  LocalField.mem_wildInertia, LocalField.wildInertia_normal, LocalField.wildInertia_le_inertia,
+  LocalField.ker_galResidueHom, LocalField.inertia_normal,
+  LocalField.eq_one_of_mem_wildInertia_of_pow_eq_one, LocalField.isPGroup_wildInertia,
+  LocalField.exists_smul_eq_mul_unit, LocalField.smulUniformizerUnit,
+  LocalField.smul_eq_mul_smulUniformizerUnit, LocalField.residue_smul_of_mem_inertia,
+  LocalField.tameCharacter, LocalField.coe_tameCharacter_apply,
+  LocalField.tameCharacter_eq_one_iff, LocalField.ker_tameCharacter,
+  LocalField.coprime_relIndex_wildInertia_inertia, LocalField.isCyclic_quotient_inertia,
+  LocalField.exists_normal_wildInertia_le_isCyclic_quotient,
+  LocalField.ringChar_residueField_eq, LocalField.exists_wild_tame_normal_subgroups}
+\leanok
+\uses{def:gal-residue-hom, thm:finite-ext-local-field, thm:open-subgroup-fixed-field}
+Let $L/K$ be a finite Galois extension of nonarchimedean local fields with residue characteristic
+$p$, $G=\Gal(L/K)$, $G_0$ its inertia group (the kernel of $G\to\Gal(\ell/k)$) and
+$G_1=\{\sigma:(\sigma-1)\mm_L^i\subseteq\mm_L^{i+1}\ \forall i\}$ its wild inertia group. Then
+$G_1$ is a normal $p$-subgroup of $G$ contained in $G_0$, $[G_0:G_1]$ is prime to $p$ and $G/G_0$
+is cyclic. Hence $G$ has a normal subgroup $N\supseteq G_1$ with $[N:G_1]$ prime to $p$ and $G/N$
+cyclic of $p$-power order. For $U$ open and normal in $\GK$ there are normal subgroups
+$U\le N\le M$ of $\GK$ such that every element of $N$ has a $p$-power in $U$, $[M:N]$ is prime to
+$p$ and $\GK/M$ is cyclic of $p$-power order. The residue characteristic is the same for $K$ and
+$L$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:units-filtration, thm:integer-isInvariant, thm:isUnramified-iff}
+$G$ preserves the powers of $\mm_L$, so $G_1$ is a normal subgroup; it lies in $G_0$ (the case
+$i=0$), and $G_0$ is the kernel of the reduction $G\to\Gal(\ell/k)$
+(Definition~\ref{def:gal-residue-hom}). \emph{$G_1$ is a $p$-group}: let $\sigma\in G_1$ with
+$\sigma^n=1$, $p\nmid n$. If $y=\sigma x-x\ne0$ for some $x\in\OO_L$, let $y\in\mm_L^m\setminus
+\mm_L^{m+1}$ (Krull's intersection theorem). Since $\sigma y\equiv y\bmod\mm_L^{m+1}$, induction
+gives $\sigma^jx-x\equiv jy\bmod\mm_L^{m+1}$, and $j=n$ gives $ny\in\mm_L^{m+1}$; but $n$ is a
+unit of $\OO_L$. So $\sigma$ fixes $\OO_L$, hence $L$: an element of $G_1$ of order prime to $p$ is
+trivial, and every element of $G_1$ has $p$-power order. \emph{$[G_0:G_1]$ is prime to $p$}: for a
+uniformiser $\pi$ of $L$ write $\sigma\pi=\pi u_\sigma$ with $u_\sigma\in\OO_L^\times$ ($\sigma\pi$
+is again a uniformiser). On $G_0$, $\theta(\sigma)=u_\sigma\bmod\mm_L$ is a homomorphism
+$G_0\to\ell^\times$, as $u_{\sigma\tau}=u_\sigma\,\sigma(u_\tau)$ and $\sigma$ acts trivially on
+$\ell$. Its kernel is $G_1$: if $u_\sigma\equiv1$, then for $x=\pi^iz$,
+$\sigma x-x=\pi^i(u_\sigma^i\sigma(z)-z)\in\mm_L^{i+1}$; conversely
+$\sigma\pi-\pi=\pi(u_\sigma-1)\in\mm_L^2$ forces $u_\sigma\equiv1$. So $G_0/G_1$ embeds in
+$\ell^\times$, which has no element of order $p$ (in characteristic $p$, $x^p=1$ gives
+$(x-1)^p=0$). \emph{$G/G_0$ is cyclic}: it embeds in $\Gal(\ell/k)$, the Galois group of an
+extension of finite fields. \emph{The subgroup $N$}: if $\#(G/G_0)=p^af'$ with $p\nmid f'$, take for
+$N$ the preimage of the subgroup of order $f'$ of the cyclic group $G/G_0$; then
+$[N:G_1]=[N:G_0][G_0:G_1]=f'[G_0:G_1]$ and $G/N$ is cyclic of order $p^a$. \emph{The subgroups of
+$\GK$}: for $L$ the fixed field of $U$ (a finite Galois extension of $K$,
+Theorem~\ref{thm:open-subgroup-fixed-field}, and a local field,
+Theorem~\ref{thm:finite-ext-local-field}), take the preimages of $G_1$ and $N$ under the
+restriction $\GK\to\Gal(L/K)$, which is onto with kernel $U$. Finally $\OO_K\to\OO_L$ is local,
+so it induces a homomorphism of fields $k\to\ell$: $\ell$ is an algebra over the field $k$ and has
+its characteristic.
+\end{proof}
+
+\begin{theorem}[Orders of images of idempotents modulo $p$]
+\label{thm:idempotent-image-order}
+\lean{AddMonoidHom.toIntLinearMapOfModule, AddMonoidHom.toIntLinearMapOfModule_apply,
+  Representation.natCardRange, Representation.funLeft, Representation.funLeft_apply,
+  Representation.asAlgebraHom_apply_comm, Representation.natCardRange_congr,
+  Representation.natCardRange_congr_addEquiv, Representation.asAlgebraHom_apply_eq_of_sub_eq_mul,
+  Representation.asAlgebraHom_apply_asAlgebraHom_apply, MonoidAlgebra.exists_pow_sub_eq_mul,
+  Representation.natCardRange_eq_mul_of_exact, exists_pow_mul_pow_self_eq_pow,
+  Representation.natCardRange_eq_of_finite, Representation.natCardRange_comp,
+  Representation.natCardRange_funLeft_eq_pow_of_module, Representation.natCardRange_funLeft_eq_pow,
+  Representation.natCardRange_funLeft_congr, Subrepresentation.nsmul, Subrepresentation.mem_nsmul,
+  Subrepresentation.comapNsmul,
+  Subrepresentation.mem_comapNsmul, Subrepresentation.natCardRange_subquotient_congr,
+  Subrepresentation.natCardRange_subquotient_eq_of_surjective,
+  Subrepresentation.natCardRange_subquotient_bot_eq_of_injective,
+  Subrepresentation.natCardRange_subquotient_eq_mul,
+  Subrepresentation.natCardRange_subquotient_eq_of_finite, Subrepresentation.comp,
+  Subrepresentation.natCardRange_subquotient_comp, Subrepresentation.top_comp,
+  Subrepresentation.nsmul_comp, Subrepresentation.comapNsmul_comp, Subrepresentation.bot_comp,
+  Subrepresentation.natCardRange_top_nsmul_congr, Subrepresentation.natCardRange_torsion_congr,
+  Submodule.exists_proj_of_zmodModule, Submodule.exists_proj_of_nsmul_eq_zero,
+  nsmul_eq_self_of_mod_eq_one, Representation.exists_equivariant_proj_of_nsmul_eq_zero}
+\leanok
+\uses{thm:complete-filtration}
+Let $G$ be a group, $p$ a natural number and $e\in\Z[G]$ with $e^2\equiv e\bmod p$; for a
+$G$-module $V$ write $\#e(V)$ for the order of the image of $e$ acting on $V$. Then $\#e$ is
+multiplicative in short exact sequences of $G$-modules killed by $p$, and $\#e(F/pF)=\#e(F[p])$
+for every finite $G$-module $F$. If $p$ is prime and $N$ is a finite group killed by $p$, of order
+$p^d$, then $\#e(N[G])=\#e(\mathbb F_p[G])^d$ for the regular module $N[G]$ of functions
+$G\to N$. If moreover $G$ is finite of order prime to $p$ and $V$ is killed by $p$, every
+$G$-submodule of $V$ is the image of a $G$-equivariant projection (Maschke's theorem).
+\end{theorem}
+\begin{proof}
+\leanok
+On a module killed by $p$, $e$ acts by an idempotent, so in a short exact sequence
+$0\to V_1\to V_2\to V_3\to0$ the image of $e$ on $V_2$ maps onto that on $V_3$ with kernel the
+image of $e$ on $V_1$. On a finite module $F$ some power $P=e^k$, $k\ge1$, is idempotent (the
+monoid of endomorphisms of $F$ is finite) and agrees with $e$ on every module killed by $p$; the
+image of $e$ on $F/pF$ is $PF/pPF$ and that on $F[p]$ is $(PF)[p]$, which have the same order as
+$PF$ is finite. This replaces the lifting of $e$ to an idempotent of $\Z_p[G]$. For
+$N\cong\mathbb F_p^d$ the element $e$ acts coordinatewise on $N[G]\cong\mathbb F_p[G]^d$. For
+Maschke's theorem, average the conjugates of an additive projection $\pi$ onto the
+$\mathbb F_p$-subspace: $m\sum_{g\in G}g^{-1}\pi g$, with $m\#G\equiv1\bmod p$, is an equivariant
+projection onto it.
+\end{proof}
+
+\begin{theorem}[The Galois module $L^\times/L^{\times n}$ up to idempotents]
+\label{thm:units-mod-powers-idempotent}
+\lean{LocalField.dvd_pow_sub_one_of_dvd_sub_one, LocalField.exists_pow_eq_of_dvd_sub_one,
+  LocalField.eq_one_of_pow_eq_one_of_dvd_sub_one, LocalField.dvd_smul_of_dvd,
+  LocalField.integerUnitsRepEquiv, LocalField.coe_integerUnitsRepEquiv_ρ_apply,
+  LocalField.unitsDvdSubrep, LocalField.mem_unitsDvdSubrep_iff_units_map_eq_one,
+  LocalField.mem_unitsDvdSubrep, LocalField.maximalIdealSubrep,
+  LocalField.mem_maximalIdealSubrep, LocalField.natCardRange_integerUnits_quotient,
+  LocalField.unitsAutRepEquiv, LocalField.unitsAutRepEquiv_ρ_apply, LocalField.integerUnitsRepIncl,
+  LocalField.integerUnitsRepIncl_apply, LocalField.integerUnitsRepIncl_injective,
+  LocalField.integerUnitsRepIncl_ρ_apply, LocalField.unitsAutRepVal,
+  LocalField.unitsAutRepVal_apply, LocalField.unitsAutRepVal_ρ_apply,
+  LocalField.exists_integerUnitsRepIncl_eq, LocalField.unitsAutRepVal_integerUnitsRepIncl,
+  LocalField.integerUnitsSubrep, LocalField.mem_integerUnitsSubrep,
+  LocalField.natCardRange_units_quotient, LocalField.natCardRange_units_torsion,
+  LocalField.exists_algebraMap_mul_mem_maximalIdeal, LocalField.natCardRange_maximalIdeal_quotient,
+  LocalField.natCardRange_units_quotient_eq}
+\leanok
+\uses{thm:idempotent-image-order, def:integer-units-rep, thm:complete-filtration}
+Let $L/K$ be a finite Galois extension of nonarchimedean local fields with group $G$, $n$ nonzero
+in $K$ and $e\in\Z[G]$ with $e^2\equiv e\bmod n$. Then
+$\#e(L^\times/L^{\times n})=\#e(\mu_n(L))\cdot\#e(\Z/n)\cdot\#e((\OO_K/n)[G])$, with $G$ acting
+trivially on $\Z/n$ (Theorem~\ref{thm:idempotent-image-order}): in the Grothendieck group of
+$(\Z/n)[G]$-modules, $[L^\times/L^{\times n}]-[\mu_n(L)]=[\Z/n]+[(\OO_K/n)[G]]$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:normalized-valuation, thm:addVal-surjective-ker, thm:valuation-ses,
+  def:units-filtration, thm:pow-subgroup-index, thm:ef-eq-n, thm:isUnramified-iff,
+  thm:normal-basis}
+The valuation gives $L^\times/\OO_L^\times L^{\times n}\cong\Z/n$ with trivial action, and
+$\OO_L^\times\cap L^{\times n}=\OO_L^{\times n}$, so (Theorem~\ref{thm:idempotent-image-order})
+$\#e(L^\times/L^{\times n})=\#e(\OO_L^\times/\OO_L^{\times n})\cdot\#e(\Z/n)$, and the $n$-torsion
+of $L^\times$ is that of $\OO_L^\times$. Let $\varpi$ be a uniformiser of $L$,
+$V_1=1+n\varpi\OO_L$ and $V_2=1+n^2\varpi\OO_L$: the $n$-th power map is a bijection
+$V_1\to V_2$ (Hensel's lemma), and $1+nx\mapsto x$ identifies $V_1/V_2$ with $\mm_L/n\mm_L$,
+$G$-equivariantly. In the finite module $F=\OO_L^\times/V_2$, $F/nF=\OO_L^\times/\OO_L^{\times n}$
+and $F[n]=\mu_nV_1/V_2$, an extension of $\mu_n$ by $V_1/V_2$, so
+$\#e(\OO_L^\times/\OO_L^{\times n})=\#e(\mu_n)\cdot\#e(\mm_L/n\mm_L)$. Finally a normal basis
+element $\theta\in\mm_L$ spans a lattice $M=\OO_K[G]\theta\cong\OO_K[G]$ of finite index in
+$\mm_L$, and in the finite module $\mm_L/nM$,
+$\#e(\mm_L/n\mm_L)=\#e(M/nM)=\#e((\OO_K/n)[G])$.
+\end{proof}
+
+\begin{theorem}[The translations of a coinduced module]
+\label{thm:coinduced-translations}
+\lean{ContinuousCohomology.forgetTopModuleCat_additive,
+  ContinuousCohomology.forgottenContCohomologyFunctor_additive,
+  ContinuousCohomology.coindQuotTranslateRep, ContinuousCohomology.coindQuotTranslateRep_apply,
+  ContinuousCohomology.coindQuotTranslateAlg, ContinuousCohomology.coindQuotTranslateAlg_hom_apply,
+  ContinuousCohomology.coindQuotTranslate_one, ContinuousCohomology.coindQuotTranslate_mul,
+  ContinuousCohomology.coindQuotTranslateAlg_zero, ContinuousCohomology.coindQuotTranslateAlg_add,
+  ContinuousCohomology.coindQuotTranslateAlg_single,
+  ContinuousCohomology.coindQuotTranslateAlg_single_one,
+  ContinuousCohomology.coindQuotTranslateAlg_comp_self,
+  ContinuousCohomology.coindQuotTranslateAlg_sum_single_apply,
+  ContinuousCohomology.coindQuotTranslateMapRep,
+  ContinuousCohomology.coindQuotTranslateMapRep_apply,
+  ContinuousCohomology.map_coindQuotTranslateAlg,
+  ContinuousCohomology.coindQuotTranslate_naturality, Rep.rangeSubrep, Rep.finite_rangeSubrep,
+  Rep.rangeSubrep_coe_mem, ContinuousCohomology.rangeSubrepIsoOfInjective,
+  ContinuousCohomology.natCard_obj_rangeSubrep, MonoidAlgebra.exists_average, Rep.toRangeSubrep,
+  Rep.coe_toRangeSubrep_hom_apply, Rep.toRangeSubrep_surjective, Rep.subrepresentation_congr,
+  ContinuousCohomology.coindQuotLiftFun, ContinuousCohomology.coindQuotLiftFun_mk,
+  ContinuousCohomology.coindQuotLift, ContinuousCohomology.coindQuotLift_hom_apply_mk,
+  ContinuousCohomology.coindQuotLift_hom_apply_one,
+  ContinuousCohomology.coindQuotTranslateAlg_hom_single_apply,
+  ContinuousCohomology.coindQuotTranslateAlg_hom_single_one_apply,
+  ContinuousCohomology.coindQuot_ρ_single_one,
+  ContinuousCohomology.exists_coindQuotTranslateAlg_eq,
+  ContinuousCohomology.exists_coindQuotTranslateAlg_eq_of_comp_self,
+  ContinuousCohomology.natCardRange_coindQuotTranslateRep,
+  ContinuousCohomology.natCard_rangeSubrep_coindQuotTranslateAlg}
+\leanok
+\uses{thm:shapiro-open, thm:idempotent-image-order, thm:local-euler-poincare-tame}
+Let $H$ be a normal subgroup of a group $G$ and $A$ a $G$-module. The right translations
+$(T_\sigma f)(x)=f(x\sigma)$, $\sigma\in G/H$, of $\mathrm{Coind}_H^GA$ commute with the action, so
+$\mathrm{Coind}_H^GA$ is a module over $k[G/H]$ by endomorphisms of representations, which every
+additive functor carries; for an idempotent endomorphism $P$ and a functor $F$, the image
+$F(P\,\mathrm{Coind}_H^GA)$ has the order of the image of $F(P)$. If $A$ has prime order $p$ and
+$G/H$ is finite, every endomorphism of the representation $\mathrm{Coind}_H^GA$ is a translation
+$T_e$, $e\in\Z[G/H]$, the idempotent ones are the $T_e$ with $e^2\equiv e\bmod p$, and the
+translations form the regular representation. For $l\colon A\to B$ linear with $H$ fixing $A$ and
+$B$, $a\mapsto(gH\mapsto g\,l(g^{-1}a))$ is a morphism $A\to\mathrm{Coind}_H^GB$.
+\end{theorem}
+\begin{proof}
+\leanok
+For $A$ of prime order fix $\zeta\ne0$ and let $\delta$ be the function with value $\zeta$ at $H$
+and $0$ elsewhere. An endomorphism $P$ and the translation $T_e$ with
+$e(y^{-1})\zeta=(P\delta)(y)$ are equivariant and agree on $\delta$, and the translates
+$g\delta$ (the function with value $g\zeta$ at $gH$) generate, as $g\zeta\ne0$ generates $A$. If
+$P=T_e$ is idempotent, $T_{e^2-e}=0$, and $(T_c\delta)(y)=c(y^{-1})\zeta$ shows that $p$ divides
+every coefficient of $e^2-e$. The map $f\mapsto(x\mapsto f(x^{-1}))$ identifies the translations
+with the left regular representation.
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, coprime case]
+\label{thm:local-euler-poincare-wild-coprime}
+\lean{LocalField.localEulerPoincare_of_coprime, LocalField.unitsRepResHom,
+  LocalField.unitsRepResHom_hom_apply, LocalField.unitsRepResHom_bijective,
+  LocalField.isZero_forgottenContCohomology_one_coindQuot_unitsRep, LocalField.coindKummerSequence,
+  LocalField.coindKummerSequence_shortExact, LocalField.coindKummerTranslate,
+  LocalField.coindKummerTranslate_τ₁, LocalField.coindKummerTranslate_τ₂,
+  LocalField.coindKummerTranslate_τ₃,
+  LocalField.nsmul_coindQuot_rootsOfUnityRep_eq_zero,
+  LocalField.natCard_forgottenContCohomology_range_coindQuotTranslateAlg,
+  LocalField.natCard_forgottenContCohomology_two_coindQuot,
+  LocalField.natCardRange_zero_coindQuot_rootsOfUnityRep,
+  LocalField.forgottenContCohomology_map_coindKummerSequence_g,
+  LocalField.natCardRange_one_coindQuot_rootsOfUnityRep,
+  LocalField.coindQuotTranslateMapRep_two_apply,
+  LocalField.natCardRange_two_coindQuot_rootsOfUnityRep, LocalField.quotientGalHom,
+  LocalField.quotientGalHom_bijective, LocalField.algebraMap_quotientGalHom_apply,
+  LocalField.coindQuotUnitsZeroEquiv, LocalField.algebraMap_coindQuotUnitsZeroEquiv,
+  LocalField.coindQuotUnitsZeroEquiv_ρ_mk, LocalField.coindQuotUnitsZeroEquiv_ρ,
+  LocalField.natCardRange_coindQuotUnits_quotient,
+  LocalField.tateEulerChar_rangeSubrep_coindQuotTranslateAlg, LocalField.moduleNorm_eq_one_div_pow,
+  LocalField.tateEulerChar_rangeSubrep_coindQuotTranslateAlg_eq_moduleNorm,
+  LocalField.exists_le_forall_pow_eq_one_fixed, LocalField.localEulerPoincare_of_coprime_of_fixing}
+\leanok
+\uses{def:tate-euler-char, def:module-norm}
+Let $A$ be a finite $\GK$-module killed by the residue characteristic $p$, of order nonzero in $K$
+(so $K$ has characteristic $0$ unless $A=0$), on which $\GK$ acts through a finite quotient of
+order prime to $p$: some open normal subgroup $U$ of index prime to $p$ fixes $A$. Then
+$\chi(\GK,A)=\lVert\#A\rVert_K$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:idempotent-image-order, thm:units-mod-powers-idempotent, thm:coinduced-translations,
+  thm:h2-coh-mu-iso, def:kummer-sequence, thm:global-hilbert90, thm:shapiro-open,
+  thm:open-subgroup-absolute-galois, thm:open-subgroup-fixed-field, thm:finite-ext-local-field,
+  thm:units-invariants, thm:roots-of-unity-card, thm:cyclotomic-character-roots-of-unity-rep,
+  thm:finite-module-embeds-hom-mu, thm:local-euler-poincare-tame, thm:tate-euler-char-mul,
+  thm:finite-cohomology-finite, thm:pow-subgroup-index, def:normalized-valuation}
+This is the case of Serre's proof (\emph{Galois Cohomology} II.5.7; NSW VII~7.3.1, Milne,
+\emph{Arithmetic Duality Theorems} I.2.8) after the reduction to finite quotients of order prime
+to $p$. If $A\ne0$, then $p\mid\#A$, so $p$ is nonzero in $K$. Replacing $U$ by $U\cap V$, $V$ the
+kernel of the cyclotomic character $\GK\to(\Z/p)^\times$ (open, as it contains the stabiliser of
+the $p$-th roots of unity, and of index dividing $p-1$), we may assume that $U$ fixes $\mu_p$; let
+$L$ be its fixed field and $G=\GK/U\cong\Gal(L/K)$, of order prime to $p$.
+
+\emph{Idempotent images.} Let $V=\mathrm{Coind}_U^{\GK}\mu_p$, on which $G$ acts by translations
+(Theorem~\ref{thm:coinduced-translations}), and for $e\in\Z[G]$ with $e^2\equiv e\bmod p$ let
+$S=eV$; then $\#H^i(\GK,S)=\#e(H^i(\GK,V))$. The coinduced Kummer sequence $0\to V\to W\to W\to0$,
+$W=\mathrm{Coind}_U^{\GK}C_K$ (Definition~\ref{def:kummer-sequence}), is compatible with the
+translations, and $H^0(\GK,W)=L^\times$, equivariantly for $G\cong\Gal(L/K)$
+(Theorems~\ref{thm:shapiro-open} and~\ref{thm:units-invariants}), while
+$H^1(\GK,W)=H^1(G_L,C_L)=0$ (Shapiro's lemma, the transport along $G_L\cong U$ of
+Theorem~\ref{thm:open-subgroup-absolute-galois}, and Hilbert~90,
+Theorem~\ref{thm:global-hilbert90}). So $H^0(\GK,V)=L^\times[p]$, $H^1(\GK,V)=L^\times/L^{\times p}$
+and $H^2(\GK,V)=H^2(G_L,\mu_p)\cong\Z/p$ (Theorem~\ref{thm:h2-coh-mu-iso}), on which $G$ acts
+trivially: the averaging element $m\sum_{\sigma\in G}\sigma$, $m\#G\equiv1\bmod p$, projects $V$
+onto the constants $\mu_p$, whose $H^2$ already has order $p$. By
+Theorem~\ref{thm:units-mod-powers-idempotent}, $\chi(\GK,S)=1/\#e((\OO_K/p)[G])$, which is
+$1/\#e(\mathbb F_p[G])^d$ for $\#(\OO_K/p)=p^d$ (Theorem~\ref{thm:idempotent-image-order}). On the
+other hand $\#S=\#e(\mathbb F_p[G])=p^m$ ($\mu_p\cong\Z/p$ as groups, and the translations form the
+regular representation), and $\lVert\#S\rVert_K=\#(\OO_K/p)^{-m}=p^{-dm}$ (Theorem~\ref{thm:pow-subgroup-index}).
+Hence $\chi(\GK,S)=\lVert\#S\rVert_K$.
+
+\emph{Induction.} By induction on $\#A$: for $A\ne0$, a character $l\colon A\to\mu_p$ with
+$l(a)\ne0$ for some $a$ (Lemma~\ref{thm:finite-module-embeds-hom-mu}) gives the morphism
+$\Phi\colon A\to V$, $\Phi(a)(gU)=g\,l(g^{-1}a)$ (Theorem~\ref{thm:coinduced-translations}), with
+$a\notin\ker\Phi$. By Maschke's theorem (Theorem~\ref{thm:idempotent-image-order}) the image of
+$\Phi$ is the image of an equivariant idempotent, which is a translation $T_e$ with
+$e^2\equiv e\bmod p$ (Theorem~\ref{thm:coinduced-translations}). Both sides of the formula are
+multiplicative in $0\to\ker\Phi\to A\to\Phi(A)\to0$ (Theorem~\ref{thm:tate-euler-char-mul},
+Definition~\ref{def:module-norm}); they agree on $\Phi(A)$ by the above, and on $\ker\Phi$ by
+induction.
+\end{proof}
+
+\begin{theorem}[Euler--Poincar\'e characteristic, wild case]
+\label{thm:local-euler-poincare-wild}
+\lean{Rep.exists_mem_invariants_ne_zero,
+  LocalField.moduleNorm_eq_pow_finrank, LocalField.moduleNorm_of_natCard_eq_one,
+  LocalField.tateEulerChar_pow_eq_fixedField,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero_of_relIndex_coprime,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero_of_pow_mem,
+  LocalField.localEulerPoincare_of_nsmul_eq_zero, LocalField.localEulerPoincare_of_natCard_eq_pow}
+\leanok
+\uses{def:tate-euler-char, def:module-norm}
+For $A$ a finite discrete $\GK$-module whose order is a power of the residue characteristic $p$ and
+nonzero in $K$ (so $K$ has characteristic $0$ unless $A=0$), $\chi(\GK,A)=\lVert\#A\rVert_K$; for
+$A=\Z/p$ this is $\lVert p\rVert_K=p^{-[K:\Q_p]}$.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:local-euler-poincare-wild-coprime, thm:local-galois-structure, thm:tate-euler-char-mul,
+  thm:local-euler-poincare-tame, thm:shapiro-open, thm:open-subgroup-absolute-galois,
+  thm:open-subgroup-fixed-field, thm:finite-ext-local-field, thm:addVal-algebraMap,
+  thm:unramified-splitting-field, thm:ef-eq-n, thm:tate-profinite-devissage,
+  thm:tate-profinite-two-finite}
+Write $\varphi(A)=\chi(\GK,A)/\lVert\#A\rVert_K$, positive and multiplicative in short exact
+sequences (Theorem~\ref{thm:tate-euler-char-mul}, Definition~\ref{def:module-norm}). By
+d\'evissage along $0\to pA\to A\to A/pA\to0$ ($pA$ is smaller, by Cauchy's theorem, and of
+$p$-power order) it suffices to treat $A$ killed by $p$. Let $U\trianglelefteq\GK$ be open, fixing
+$A$, and $U\le N\le M$ as in Theorem~\ref{thm:local-galois-structure}. The invariants $A^N$ are a
+$\GK$-submodule ($N$ is normal), nonzero if $A\ne0$: $N$ acts through a $p$-group, whose number of
+fixed points is $\equiv\#A\equiv0\bmod p$. By induction on $\#A$ along $0\to A^N\to A\to A/A^N\to0$
+it suffices to treat $A$ fixed by $N$. Let $K'$ be the fixed field of $M$, $\GK/M$ cyclic of order
+$p^a$. The Euler--Poincar\'e characteristic of the coinduced module along $\GK/M$ is
+$\chi(\GK,A)^{p^a}$ (proof of Theorem~\ref{thm:local-euler-poincare-tame}: $A$ is killed by $p$),
+and $\chi(G_{K'},A)$ by Shapiro's lemma (Theorem~\ref{thm:shapiro-open} and the transport along
+$G_{K'}\cong M$, Theorem~\ref{thm:open-subgroup-absolute-galois}); and
+$\lVert\#A\rVert_{K'}=\lVert\#A\rVert_K^{[K':K]}$, as $\#k'=\#k^f$ and $v_{K'}=e\,v_K$ on $K$ with
+$ef=[K':K]=p^a$ (Theorems~\ref{thm:unramified-splitting-field}, \ref{thm:addVal-algebraMap}
+and~\ref{thm:ef-eq-n}). So $\varphi(A)^{p^a}=\varphi_{K'}(A)$. Over $K'$ the module is fixed by the
+image of $N$, open and normal of index $[M:N]$ prime to $p$ in $G_{K'}\cong M$, and $p$ is still
+the residue characteristic: $\varphi_{K'}(A)=1$ by
+Theorem~\ref{thm:local-euler-poincare-wild-coprime}. Hence $\varphi(A)=1$.
+\end{proof}
+
+\begin{theorem}[Local Euler--Poincar\'e characteristic]
+\label{thm:local-euler-poincare}
+\lean{LocalField.localEulerPoincare}
+\leanok
+\uses{def:tate-euler-char, def:module-norm}
+For $K$ a nonarchimedean local field and $A$ a finite discrete $\GK$-module whose order is nonzero
+in $K$, $\chi(\GK,A)=\#\hat H^0(\GK,A)\cdot\#\hat H^2(\GK,A)/\#\hat H^1(\GK,A)=\lVert\#A\rVert_K$
+(Tate; NSW VII~7.3.1). The formula is $\lVert\#A\rVert_K$, not its inverse: for $K=\Q_p$, $p$ odd,
+and $A=\Z/p$, $\#H^0=p$, $\#H^2=\#\mu_p(\Q_p)=1$ and $\#H^1=\#(\Q_p^\times/\Q_p^{\times p})=p^2$, so
+$\chi=1/p=\lVert p\rVert_{\Q_p}$. The order hypothesis is necessary, as for the finiteness theorem.
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:tate-euler-char-mul, thm:local-euler-poincare-tame, thm:local-euler-poincare-wild,
+  def:module-norm, thm:tate-profinite-devissage, thm:tate-profinite-two-finite}
+Let $p$ be the residue characteristic and write $\#A=p^e m$ with $p\nmid m$. The submodule $mA$
+is $\GK$-stable and killed by $p^e$, so its order is a power of $p$ (a prime dividing it is the
+order of an element killed by $p^e$, by Cauchy's theorem), and it is nonzero in $K$, as $mA$ is
+killed by $\#A$; the quotient $A/mA$ is killed by $m$, so its order is prime to $p$ (nonzero in the
+residue field). Both sides are multiplicative in $0\to mA\to A\to A/mA\to0$
+(Theorem~\ref{thm:tate-euler-char-mul}, Definition~\ref{def:module-norm}); on $mA$ they agree by
+Theorem~\ref{thm:local-euler-poincare-wild}, and on $A/mA$ both are $1$
+(Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}).
+\end{proof}
+
+%% ----- Stage 6: prose stub (pinned as anchored nodes after Stage 5) ------------------------------
+
+\begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
+\label{rem:pt-stage6-bridge}
+To make the result consumable by Mathlib's \texttt{ContinuousCohomology.tateShafarevich}: the type
+isomorphism $\texttt{absoluteGaloisGroup}\,K\cong\Gal(\Ksep/K)$ (equal for perfect $K$; char-$0$
+local fields are perfect), transport of modules and cohomology, and chaining \texttt{bridgeG} /
+\texttt{tateProfiniteContCohomologyIso} so the duality (stated in \texttt{tateProfinite}) restates in
+\texttt{continuousCohomology}. Needs the profinite / \texttt{CompactSpace} instance on
+\texttt{absoluteGaloisGroup} (Stage 0d, upstream Mathlib). To be pinned after Stage 5.
+\end{remark}
