@@ -1,0 +1,243 @@
+/-
+Copyright (c) 2026 Local Class Field Theory contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Local Class Field Theory contributors
+-/
+module
+
+public import LocalClassFieldTheory.TateDuality.DegreeZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+
+/-!
+# Profinite Tate cohomology and Mathlib's continuous cohomology
+
+The cohomology of this development is CFT_clean's profinite Tate cohomology
+`ContinuousCohomology.tateProfinite M n` of a discrete `G`-module `M : Rep k G`, graded by `ℤ` and
+valued in `ModuleCat k`. Mathlib's `continuousCohomology n A` is the cohomology of the homogeneous
+continuous cochains of a topological representation `A : TopRep k G`, graded by `ℕ` and valued in
+`TopModuleCat k`; it is the cohomology `ContinuousCohomology.tateShafarevich` is built from. This
+file identifies the two, for discrete modules, and moves continuous cohomology along an
+isomorphism of topological groups:
+
+* in degrees `n ≥ 1`, `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)` for every discrete `M` over a profinite `G`
+  (`ContinuousCohomology.tateProfiniteContinuousCohomologyIso`), natural in `M`
+  (`ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`). It is the composite of
+  CFT_clean's identifications of `Ĥⁿ` with the forgotten continuous cohomology
+  (`ContinuousCohomology.tateProfiniteForgottenContIso`) and of the forgotten continuous cohomology
+  with `continuousCohomology` of the discrete model
+  (`ContinuousCohomology.forgottenContCohomologyObjIso`); CFT_clean assembles it in degree `2`
+  only, as `TateCohomology.apexIso`;
+* in degree `0`, `Ĥ⁰(G_K, M) ≅ H⁰_cont(G_K, M)` for `M` finite and discrete over a
+  nonarchimedean local field `K` (`LocalField.tateProfiniteContinuousCohomologyZeroIso`), through
+  the invariants `M^{G_K}`: the degree-zero Tate group of a finite module is its invariants
+  (`LocalField.tateProfiniteZeroIso`), and so is `H⁰_cont`
+  (`ContinuousCohomology.forgottenContCohomologyZeroIso`);
+* along an isomorphism `φ : P ≃ₜ* Q` of topological groups, the continuous cohomology of a
+  topological `P`-module `A` with the discrete topology is that of the discrete model of the
+  `Q`-module `A ∘ φ⁻¹` (`ContinuousCohomology.continuousCohomologyTransportDiscreteModel`), by
+  CFT_clean's group transport `ContinuousCohomology.continuousCohomologyTransport`;
+* the continuous cohomology of a topological module with the discrete topology over a compact
+  group is discrete (`ContinuousCohomology.discreteTopology_continuousCohomology`).
+
+This file is the Stage 6 scaffold of the cohomology bridges (blueprint chapter
+`chap:poitou-tate`): the isomorphisms are defined, and the naturality of the positive-degree
+bridge and the discreteness of continuous cohomology are open (the `sorry`s of this file are the
+blueprint-anchored frontier of the nodes named below).
+
+## Main definitions
+
+* `TopRep.toRep A`: the representation underlying a topological representation.
+* `ContinuousCohomology.tateProfiniteContinuousCohomologyIso M hM n hn`:
+  `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)` for `n ≥ 1`.
+* `LocalField.tateProfiniteContinuousCohomologyZeroIso K M hM`: `Ĥ⁰(G_K, M) ≅ H⁰_cont(G_K, M)`
+  for `M` finite.
+* `ContinuousCohomology.isoResDiscreteModel φ A`: the identity of `A`, from `A` to the
+  restriction along `φ` of the discrete model of `A ∘ φ⁻¹`.
+* `ContinuousCohomology.continuousCohomologyTransportDiscreteModel φ A n`:
+  `Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, A ∘ φ⁻¹)`.
+
+## Main statements
+
+* `ContinuousCohomology.isDiscrete_toRep_res`: the restriction of a discrete module along a
+  continuous homomorphism is discrete.
+* `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`: the positive-degree
+  bridge is natural in the module.
+* `ContinuousCohomology.discreteTopology_continuousCohomology`: continuous cohomology of a
+  discrete module over a compact group is discrete.
+
+## Implementation notes
+
+The degree of the positive-degree bridge is read as CFT_clean reads it: `n : ℤ` with `1 ≤ n` on
+the Tate side and `n.toNat` on the continuous side, the same degree. The bridge lands in Mathlib's
+`continuousCohomology`, homogeneous cochains; CFT_clean's
+`ContinuousCohomology.tateProfiniteContCohomologyIso`, which it is built on, lands in CFT_clean's
+`ContinuousCohomology.contCohomology`, inhomogeneous cochains.
+
+The bridges land in `(ContinuousCohomology.forgetTopModuleCat k).obj (continuousCohomology n _)`,
+the continuous cohomology with its topology forgotten: `ContinuousCohomology.tateProfinite` is a
+`ModuleCat`. The topology of `continuousCohomology n A` is its own, the subquotient topology of
+the continuous cochains; it is discrete for a discrete module over a compact group.
+
+The discrete model `ContinuousCohomology.discreteModel M` of a `G`-module `M` is `M` with the
+discrete topology. A topological `G`-module `A` whose topology is discrete and whose underlying
+module `TopRep.toRep A` is discrete in CFT_clean's sense (`ContinuousCohomology.IsDiscrete`: open
+stabilisers) is a discrete Galois module; the transport compares it with the discrete model of its
+underlying module.
+
+This file formalises the Stage 6 nodes `def:tateprofinite-contcoh-iso`,
+`def:tateprofinite-contcoh-iso-zero`, `def:contcoh-transport` and `thm:contcoh-discrete` of
+blueprint chapter `chap:poitou-tate`.
+
+## References
+
+* J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, Chapter I, §2
+
+## Tags
+
+continuous cohomology, profinite Tate cohomology, discrete module, change of group
+-/
+
+@[expose] public section
+
+open CategoryTheory
+
+universe u
+
+namespace TopRep
+
+variable {k G : Type*} [Ring k] [TopologicalSpace k] [Monoid G]
+
+/-- The representation underlying a topological representation: the same module and action,
+without the topology. -/
+-- blueprint: def:contcoh-transport
+abbrev toRep (A : TopRep k G) : Rep k G :=
+  Rep.of A.ρ.toRepresentation
+
+end TopRep
+
+namespace ContinuousCohomology
+
+section Transport
+
+variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k] {P Q : Type u}
+  [Group P] [TopologicalSpace P] [IsTopologicalGroup P] [Group Q] [TopologicalSpace Q]
+  [IsTopologicalGroup Q]
+
+omit [DiscreteTopology k] [IsTopologicalGroup P] [IsTopologicalGroup Q] in
+/-- The restriction of a discrete module along a continuous homomorphism is discrete: the
+stabiliser of an element is the preimage of its stabiliser. -/
+-- blueprint: def:contcoh-transport
+theorem isDiscrete_toRep_res (φ : P →ₜ* Q) {A : TopRep.{u} k Q}
+    (hA : IsDiscrete (TopRep.toRep A)) : IsDiscrete (TopRep.toRep (TopRep.res (φ : P →* Q) A)) :=
+  fun a => (hA a).preimage φ.continuous
+
+/-- The identity of a topological `P`-module `A` with the discrete topology, as an isomorphism
+from `A` to the restriction along `φ : P ≃ₜ* Q` of the discrete model of the `Q`-module
+`A ∘ φ⁻¹`: both carry the discrete topology, and `p` acts on the second as `φ⁻¹ (φ p) = p`. -/
+-- blueprint: def:contcoh-transport
+noncomputable def isoResDiscreteModel (φ : P ≃ₜ* Q) (A : TopRep.{u} k P) [DiscreteTopology A] :
+    A ≅ TopRep.res (contHom φ : P →* Q)
+      (discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep A))) where
+  hom := ConcreteCategory.ofHom ⟨⟨LinearMap.id, continuous_of_discreteTopology⟩, fun p => by
+    ext x
+    simp [discreteModel_ρ_apply, ContRepresentation.toMonoidHom_apply]⟩
+  inv := ConcreteCategory.ofHom ⟨⟨LinearMap.id, continuous_of_discreteTopology⟩, fun p => by
+    ext x
+    simp [discreteModel_ρ_apply, ContRepresentation.toMonoidHom_apply]⟩
+  hom_inv_id := rfl
+  inv_hom_id := rfl
+
+/-- **Continuous cohomology along an isomorphism of topological groups**: for `φ : P ≃ₜ* Q` and
+a topological `P`-module `A` with the discrete topology,
+`Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, A ∘ φ⁻¹)`, the second being the continuous cohomology of the discrete
+model of the `Q`-module `A ∘ φ⁻¹`. It is CFT_clean's group transport
+`ContinuousCohomology.continuousCohomologyTransport` at the identity of `A`
+(`ContinuousCohomology.isoResDiscreteModel`). -/
+-- blueprint: def:contcoh-transport
+noncomputable def continuousCohomologyTransportDiscreteModel (φ : P ≃ₜ* Q) (A : TopRep.{u} k P)
+    [DiscreteTopology A] (n : ℕ) :
+    continuousCohomology n A ≅
+      continuousCohomology n
+        (discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep A))) :=
+  continuousCohomologyTransport φ n (isoResDiscreteModel φ A)
+
+end Transport
+
+section Bridge
+
+variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k] {G : Type u}
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- **Profinite Tate cohomology is continuous cohomology in positive degrees**: for `G`
+profinite, `M` a discrete `G`-module and `n ≥ 1`, `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)`, the latter
+Mathlib's continuous cohomology of the discrete model of `M` with its topology forgotten. It is
+CFT_clean's `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)` for the forgotten continuous cochains
+(`ContinuousCohomology.tateProfiniteForgottenContIso`) followed by the identification of their
+cohomology with `continuousCohomology` (`ContinuousCohomology.forgottenContCohomologyObjIso`).
+CFT_clean assembles it in degree `2` only (`TateCohomology.apexIso`). -/
+-- blueprint: def:tateprofinite-contcoh-iso
+noncomputable def tateProfiniteContinuousCohomologyIso [CompactSpace G]
+    [TotallyDisconnectedSpace G] (M : Rep.{u} k G) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n) :
+    tateProfinite M n ≅
+      (forgetTopModuleCat k).obj (continuousCohomology n.toNat (discreteModel M)) :=
+  tateProfiniteForgottenContIso M hM n hn ≪≫ forgottenContCohomologyObjIso n.toNat M
+
+/-- **The positive-degree bridge is natural**: for a morphism `f : M ⟶ N` of discrete
+`G`-modules and `n ≥ 1`, `ContinuousCohomology.tateProfiniteContinuousCohomologyIso` carries the
+map `Ĥⁿ(G, f)` to the map `Hⁿ_cont(G, f)` induced by `f` on the discrete models. -/
+-- blueprint: def:tateprofinite-contcoh-iso
+theorem tateProfiniteContinuousCohomologyIso_naturality [CompactSpace G]
+    [TotallyDisconnectedSpace G] (M N : Rep.{u} k G) (hM : IsDiscrete M) (hN : IsDiscrete N)
+    (f : M ⟶ N) (n : ℤ) (hn : 1 ≤ n) :
+    tateProfiniteMap M N f n ≫ (tateProfiniteContinuousCohomologyIso N hN n hn).hom =
+      (tateProfiniteContinuousCohomologyIso M hM n hn).hom ≫
+        (forgetTopModuleCat k).map ((functor k G n.toNat).map (discreteModelFunctor.map f)) :=
+  sorry
+
+end Bridge
+
+section Discrete
+
+variable {k G : Type*} [Ring k] [TopologicalSpace k] [Group G] [TopologicalSpace G]
+  [IsTopologicalGroup G]
+
+/-- **Continuous cohomology of a discrete module over a compact group is discrete**: for `G`
+compact and `X` a topological `G`-module with the discrete topology, `Hⁿ_cont(G, X)` is
+discrete. The continuous maps from the compact group `G` to a discrete space form a discrete
+space for the compact-open topology, so the homogeneous cochains `C(G, C(G, …, X))ᴳ` are
+discrete, and so are their subquotients. -/
+-- blueprint: thm:contcoh-discrete
+theorem discreteTopology_continuousCohomology [CompactSpace G] (X : TopRep k G)
+    [DiscreteTopology X] (n : ℕ) : DiscreteTopology (continuousCohomology n X) :=
+  sorry
+
+end Discrete
+
+end ContinuousCohomology
+
+namespace LocalField
+
+variable (K : Type) [Field K]
+
+local notation "G_K" => Gal(SeparableClosure K/K)
+
+open ContinuousCohomology
+
+/-- **Profinite Tate cohomology is continuous cohomology in degree zero, for a finite module**:
+for `K` a nonarchimedean local field and `M` a finite discrete `G_K`-module,
+`Ĥ⁰(G_K, M) ≅ H⁰_cont(G_K, M)`, the latter Mathlib's continuous cohomology of the discrete model
+of `M` with its topology forgotten. Both are the invariants `M^{G_K}`: the degree-zero Tate group
+of a finite module through `LocalField.tateProfiniteZeroIso`, and `H⁰_cont` through CFT_clean's
+`ContinuousCohomology.forgottenContCohomologyZeroIso` and
+`ContinuousCohomology.forgottenContCohomologyObjIso`. -/
+-- blueprint: def:tateprofinite-contcoh-iso-zero
+noncomputable def tateProfiniteContinuousCohomologyZeroIso [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] (M : Rep ℤ G_K) [Finite M] (hM : IsDiscrete M) :
+    tateProfinite M 0 ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology 0 (discreteModel M)) :=
+  tateProfiniteZeroIso K M hM ≪≫ (forgottenContCohomologyZeroIso.app M).symm ≪≫
+    forgottenContCohomologyObjIso 0 M
+
+end LocalField
