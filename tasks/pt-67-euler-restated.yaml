@@ -1,0 +1,45 @@
+schema_version: "1"
+id: pt-67-euler-restated
+title: "Stage 6: localEulerPoincare restated over continuousCohomology / absoluteGaloisGroup K"
+status: open
+priority: default
+depends_on:
+  - pt-64-contcoh-bridge-zero
+  - pt-65-contcoh-transport
+summary: >
+  Restate the LANDED `LocalField.localEulerPoincare` (NSW VII 7.3.1) over the Sha-side trio: for
+  `[PerfectField K]` and `A : TopRep ℤ (absoluteGaloisGroup K)` finite discrete, the Euler–Poincaré
+  cardinality identity `χ(A) = ‖#A‖_K` expressed via `continuousCohomology` degrees 0,1,2, by transporting
+  across the group iso (pt-61/pt-65) and the cohomology bridges (pt-64 degree 0; pt-63 for degrees 1,2).
+  Simpler than pt-66 (a cardinality identity — cardinalities are iso-invariant). Ratchet DOWN.
+description: |
+  Realise the Euler–Poincaré restatement node scaffolded in pt-60 (`thm:local-euler-poincare-sha`).
+
+  ## Goal
+  Prove `LocalField.localEulerPoincare_sha` (name as scaffolded), signature UNCHANGED: under
+  `[PerfectField K]`, for `A : TopRep ℤ (absoluteGaloisGroup K)` finite discrete, the restated
+  Euler–Poincaré identity. Because the statement is a cardinality identity
+  (`tateEulerChar K A = moduleNorm K A`, `…/EulerPoincareWild.lean:432`, with
+  `tateEulerChar = #Ĥ⁰·#Ĥ²/#Ĥ¹`, `…/EulerPoincare.lean:212`), the transport is just the equal-cardinality
+  consequence of the bridges: `continuousCohomology n` of the Sha-side `A` and `tateProfinite n` of the
+  transported `Rep ℤ G_K` module have the same `Nat.card` in each degree (0,1,2) by pt-61/pt-63/pt-64/pt-65,
+  and `moduleNorm` depends only on `#A`. Then invoke the landed `localEulerPoincare`.
+
+  ## Reuse
+  - pt-61/pt-63/pt-64/pt-65 outputs; landed `localEulerPoincare`, `tateEulerChar`, `moduleNorm`
+    (`moduleNorm (A : Type*) : ℚ`, depends only on `#A` — iso-invariant); `discreteModel`.
+
+  ## Acceptance
+  1. `localEulerPoincare_sha` proved, signature UNCHANGED; sorry gone.
+  2. `#print axioms LocalField.localEulerPoincare_sha` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. Keep the identity the
+    true alternating cardinality ratio equal to the normalized module norm — do not weaken. NEVER modify
+    `Sha.lean` / `.lake/packages/` / `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Independent of pt-66 (shares pt-64/pt-65). Lands
+  under `[PerfectField K]`; hypothesis drops after pt-62. See the plan.

@@ -1,0 +1,59 @@
+schema_version: "1"
+id: pt-66-duality-restated
+title: "Stage 6 HEADLINE: localTateDuality restated over TopRep ℤ (absoluteGaloisGroup K) + continuousCohomology"
+status: open
+priority: high
+depends_on:
+  - pt-63-contcoh-bridge-pos
+  - pt-64-contcoh-bridge-zero
+  - pt-65-contcoh-transport
+summary: >
+  THE Stage-6 headline (perfect-K milestone): restate the LANDED `LocalField.localTateDuality` (NSW VII
+  7.2.6) over Mathlib's Sha-side trio. For `[PerfectField K]` and `A : TopRep ℤ (absoluteGaloisGroup K)`
+  finite discrete, prove the perfect Tate pairing `Hⁱ(G_K,A′) × H²⁻ⁱ(G_K,A) → ℚ/ℤ` expressed in
+  `continuousCohomology`, by composing the group iso (pt-61 via pt-65 transport) with the cohomology
+  bridges (pt-63 n≥1, pt-64 degree 0) and the landed `localTateDuality`. Ratchet DOWN.
+description: |
+  Realise the headline restatement node scaffolded in pt-60 (`thm:local-tate-duality-sha`).
+
+  ## Goal
+  Prove `LocalField.localTateDuality_sha` (name as scaffolded), signature UNCHANGED: under
+  `[PerfectField K]` (and the local-field instance bundle), for `A : TopRep ℤ (absoluteGaloisGroup K)`
+  finite discrete, the faithful Sha-world restatement of the perfect pairing. Assemble:
+  - pt-61 `absoluteGaloisGroupEquivGalSep` (the iso φ) + pt-65 transport → move `A` and its
+    `continuousCohomology` to the `G_K` / `Rep ℤ G_K` / `tateProfinite` side;
+  - pt-63 `tateProfiniteContCohomologyIso` (n≥1) + pt-64 `tateProfiniteContCohomologyZeroIso` (n=0) →
+    identify `continuousCohomology` degrees 0,1,2 with `tateProfinite`;
+  - the landed `LocalField.localTateDuality (…) (i) : ContinuousAddEquiv (tateProfinite (cartierDual K A)
+    i) (Additive (PontryaginDual (Multiplicative (tateProfinite A (2-i)))))`
+    (`…/TateDuality/Perfectness.lean:1381`) + `localTateDuality_apply` (:1408) → transport the perfectness
+    across the bridges into the `continuousCohomology` world.
+  Keep the honest perfect-pairing meaning (a `ContinuousAddEquiv` onto the `PontryaginDual`, BOTH adjoints
+  bijective — not a one-sided or degenerate weakening). Carry `[PerfectField K]` for this milestone; it
+  drops once pt-62 lands (a later follow-up, not this task).
+
+  ## Reuse
+  - pt-61/pt-63/pt-64/pt-65 outputs; landed `localTateDuality` / `localTateDuality_apply` / `cartierDual`
+    (`TateCohomology.homRep A (unitsRep K)`, `…/CartierDual.lean:86`); `discreteModel`; `forgetTopModuleCat`.
+  - Mathlib target context: `continuousCohomology (n : ℕ) (A : TopRep ℤ (absoluteGaloisGroup K))`
+    (`…/ContCohomology/Basic.lean:132`). DO NOT modify `Sha.lean`.
+
+  ## Acceptance
+  1. `localTateDuality_sha` proved, signature UNCHANGED (faithful restatement, honest perfectness);
+     sorry gone.
+  2. `#print axioms LocalField.localTateDuality_sha` → no sorryAx (headline sweep mandatory).
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide/statement weakening.
+    "Perfect" must mean the genuine duality (BOTH adjoints bijective / the `ContinuousAddEquiv` onto the
+    Pontryagin dual), restated faithfully — NOT a vacuous or one-sided copy, NOT a re-statement that
+    quietly changes the degree/grading under `ℤ→ℕ`. If the bridges do not compose to a faithful
+    restatement, STOP and surface in notes. NEVER modify `Sha.lean` / any `.lake/packages/` file /
+    `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. THE Stage-6 headline. Lands first under
+  `[PerfectField K]` (the char-0 / number-field global-PT case); the hypothesis drops after pt-62. Feeds
+  pt-68 (Sha-facing). See `~/.claude/plans/harmonic-purring-widget.md`.

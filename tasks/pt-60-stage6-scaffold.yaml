@@ -1,0 +1,174 @@
+schema_version: "1"
+id: pt-60-stage6-scaffold
+title: "Stage 6 scaffold: sorried Lean signatures + blueprint nodes for the bridge to Sha / absoluteGaloisGroup / continuousCohomology"
+status: open
+priority: max
+depends_on:
+  - pt-54-euler-coprime
+summary: >
+  The single baseline-RAISING scaffold for Stage 6 — the bridge that restates the LANDED local Tate
+  duality (NSW VII 7.2.6, LocalField.localTateDuality) and local Euler–Poincaré (VII 7.3.1,
+  LocalField.localEulerPoincare), both proved over Rep ℤ G_K with the ℤ-graded tateProfinite, into
+  Mathlib's Sha-side trio: the group Field.absoluteGaloisGroup K, the module category TopRep ℤ _, and the
+  ℕ-graded continuousCohomology (landing in TopModuleCat). Lay down blueprint-anchored, sorried Lean
+  signatures for the whole Stage-6 DAG (the group iso, the n≥1 and degree-0 cohomology bridges, the
+  cohomology transport across the iso, the two restatements, and the Sha-facing convenience lemma), each
+  decl named as its \lean{} node; expand blueprint remark rem:pt-stage6-bridge into anchored nodes; wire
+  new module(s) into the root aggregator; build green with sorries; RAISE the census baseline; regen +
+  commit the dashboard. NO proofs. THE ONLY Stage-6 task permitted to raise the baseline; every later
+  pt-6x proof task ratchets it DOWN.
+description: |
+  This is the scaffold-the-statement-DAG task for Stage 6, mirroring pt-01's and pt-40's discipline
+  exactly. It is the ONLY Stage-6 task allowed to raise `scripts/.sorry-baseline`. Realise faithful
+  TYPES with `sorry` bodies — NO proofs. Plan: `~/.claude/plans/harmonic-purring-widget.md` (the
+  authoritative Stage-6 design).
+
+  ## Why Stage 6 exists (the handoff to global Poitou–Tate)
+  Stages 0–5 proved local duality over `Rep ℤ G_K` (`G_K = Gal(SeparableClosure K/K)`) with the ℤ-graded
+  `ContinuousCohomology.tateProfinite`. Mathlib's `ContinuousCohomology.tateShafarevich` — the object
+  global Poitou–Tate (NSW VIII §6) is stated with — lives over a DIFFERENT trio: the group
+  `Field.absoluteGaloisGroup K = AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K`, the module category
+  `TopRep ℤ _`, and the ℕ-graded `continuousCohomology : ℕ → TopModuleCat`. Stage 6 restates the proved
+  local theorems over exactly that trio so they are consumable by `Sha`. We do NOT modify `Sha.lean` —
+  we restate the local theorem in its world.
+
+  ## The three mismatches (verified) and what already exists
+  | Axis | lcft (proved) | Sha side (target) | Bridge |
+  |---|---|---|---|
+  | Group | `G_K = Gal(Kˢᵉᵖ/K)` (always profinite) | `absoluteGaloisGroup K = Aut(K̄/K)` (plain def; only Group/Top/IsTopGroup derived) | **new work: the group iso** |
+  | Module | `Rep ℤ G` + `IsDiscrete` | `TopRep ℤ G` | `discreteModel : Rep → TopRep` exists |
+  | Cohomology | `tateProfinite : ℤ → ModuleCat` | `continuousCohomology : ℕ → TopModuleCat` | pieces exist, compose |
+
+  ## Scope — full generality, perfect-K first
+  The proved duality covers ALL nonarchimedean local fields (the sole guard is `[NeZero (Nat.card A : K)]`).
+  Stage 6 targets all in-scope fields: the perfect-K path (char-0 / mixed-char — the number-field
+  global-PT case) lands first as a validated milestone; the imperfect-K group iso (pt-62) is a separate
+  DEFERRABLE hard node. The design parameterises everything downstream by an abstract
+  `ContinuousMulEquiv (absoluteGaloisGroup K) G_K`; the perfect-K node supplies it under `[PerfectField K]`,
+  the imperfect-K node unconditionally. Downstream code is agnostic to which.
+
+  ## New module(s): `LocalClassFieldTheory/TateDuality/GaloisGroupBridge.lean`
+  (optionally split the cohomology bridges into `…/TateDuality/ContCohomologyBridge.lean` if cleaner —
+  your call; wire whatever you create into the root). All decls in Mathlib-convention namespaces
+  (`Field`, `ContinuousCohomology`, `LocalField`); NO umbrella namespace. Names below are SUGGESTED (each
+  must match its \lean node); keep ASCII identifiers (the gate's RE_DECL matches ASCII only — NO
+  subscripts, see pt-40 note (4)).
+
+  Scaffold these nodes (faithful types, `sorry`/`by sorry` bodies), one \lean node each:
+
+  1. `def:absgal-galsep-iso-perfect` (pt-61): `Field.absoluteGaloisGroupEquivGalSep [PerfectField K] :`
+     `ContinuousMulEquiv (absoluteGaloisGroup K) G_K` — the topological group iso for perfect K. Plus the
+     transported profinite instances it needs/supplies on `absoluteGaloisGroup K` under `[PerfectField K]`
+     (`CompactSpace`/`T2Space`/`TotallyDisconnectedSpace`) — anchor each sorried instance you introduce
+     (or cite the Mathlib instance if it already exists; `CompactSpace (absoluteGaloisGroup K)` is gated on
+     `IsGalois K (AlgebraicClosure K)` ⟺ `PerfectField K`).
+  2. `def:absgal-galsep-iso-general` (pt-62, DEFERRABLE): the SAME `ContinuousMulEquiv` for arbitrary K
+     (no `[PerfectField K]`), via restriction of automorphisms `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)`. Off the
+     critical path — scaffold the signature, leave sorried.
+  3. `def:tateprofinite-contcoh-iso` (pt-63): `ContinuousCohomology.tateProfiniteContCohomologyIso`
+     `(M : Rep ℤ G) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n) :`
+     `tateProfinite M n ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology n.toNat (discreteModel M))`,
+     generalising cft's degree-2-only `apexIso` to all n≥1, plus a naturality node. (Name matches the
+     blueprint remark's `tateProfiniteContCohomologyIso`.)
+  4. `def:tateprofinite-contcoh-iso-zero` (pt-64): `ContinuousCohomology.tateProfiniteContCohomologyZeroIso`
+     for finite discrete `M` over a local field: `tateProfinite M 0 ≅ forget(continuousCohomology 0
+     (discreteModel M))`, composing lcft `tateProfiniteZeroIso` with cft `forgottenContCohomologyZeroIso`/
+     `zeroNatIso`.
+  5. `def:contcoh-transport` (pt-65): the cohomology transport across the abstract group iso — identify
+     `continuousCohomology n` on a `TopRep ℤ (absoluteGaloisGroup K)` with the `G_K`-side value, written
+     against an abstract `(φ : ContinuousMulEquiv (absoluteGaloisGroup K) G_K)` (serves both pt-61 and
+     pt-62). Reuse cft's `ContinuousMulEquiv`/iso transport (`GroupTransport.lean`,
+     `isZero_continuousCohomology_discreteModel_of_iso`).
+  6. `thm:local-tate-duality-sha` (pt-66, HEADLINE): `[PerfectField K] →` for
+     `A : TopRep ℤ (absoluteGaloisGroup K)` finite discrete, the perfect Tate pairing
+     `Hⁱ(G_K,A′) × H²⁻ⁱ(G_K,A) → ℚ/ℤ` expressed in `continuousCohomology` — the faithful restatement of
+     `LocalField.localTateDuality`. Carries `[PerfectField K]` for the milestone (dropped once pt-62 lands).
+  7. `thm:local-euler-poincare-sha` (pt-67): `localEulerPoincare` restated over
+     `continuousCohomology` / `absoluteGaloisGroup K` (the cardinality identity).
+  8. `cor:local-duality-sha-objects` (pt-68): a convenience lemma stating the restated local duality over
+     exactly the `continuousCohomology n (A : TopRep ℤ (absoluteGaloisGroup K))` objects `Sha` is built
+     from — WITHOUT touching `Sha.lean`. The clean seam for later global-PT work.
+
+  ## Exact signatures you build on (read from source 2026-12-21; file:line)
+  LANDED lcft (Stages 1–5), all in `namespace LocalField`, section var `(K : Type)`:
+  - `localTateDuality` (`…/TateDuality/Perfectness.lean:1381`):
+      `[ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] (A : Rep ℤ G_K) [Finite A]`
+      `(hA : ContinuousCohomology.IsDiscrete A) [NeZero (Nat.card A : K)] (i : ℤ) : ContinuousAddEquiv`
+      `(tateProfinite (cartierDual K A) i) (Additive (PontryaginDual (Multiplicative (tateProfinite A (2-i)))))`
+      (both finite Tate groups given the `⊥` topology via `letI`). `localTateDuality_apply` at :1408.
+  - `localEulerPoincare` (`…/TateDuality/EulerPoincareWild.lean:432`): `(A : Rep ℤ G_K) [Finite A]`
+      `(hA : IsDiscrete A) [NeZero (Nat.card A : K)] : tateEulerChar K A = moduleNorm K A`.
+  - `tateProfiniteZeroIso` (`…/TateDuality/DegreeZero.lean:192`): `(A : Rep ℤ G_K) [Finite A]`
+      `(hA : IsDiscrete A) : tateProfinite A 0 ≅ (Rep.invariantsFunctor ℤ G_K).obj A`.
+  - `tateEulerChar` (`…/TateDuality/EulerPoincare.lean:212`): `(A : Rep ℤ G_K) : ℚ :=`
+      `(Nat.card (tateProfinite A 0) * Nat.card (tateProfinite A 2) : ℚ) / Nat.card (tateProfinite A 1)`.
+  - `moduleNorm` (`…/TateDuality/EulerPoincare.lean:199`): `(A : Type*) : ℚ` (q^(−addVal #A), 0 if #A=0 in K).
+  - `cartierDual` (`…/TateDuality/CartierDual.lean:86`): `(A : Rep ℤ G_K) : Rep ℤ G_K :=`
+      `TateCohomology.homRep A (unitsRep K)`.
+
+  cft bridge pieces (in `.lake/packages/cft/CFT/…`; NEVER mutate `.lake/packages/cft`):
+  - `tateProfiniteForgottenContIso (M) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n) :`
+      `tateProfinite M n ≅ (forgottenContCohomologyFunctor n.toNat).obj M` (`ContCohomology/TatePositiveExact.lean:318`)
+      — `@[implicit_reducible]`, `+ tateProfiniteForgottenContIso_naturality`.
+  - `forgottenContCohomologyObjIso (i : ℕ) (A) :`
+      `(forgottenContCohomologyFunctor i).obj A ≅ (forgetTopModuleCat k).obj (continuousCohomology i (discreteModel A))`
+      (`ContCohomology/ContinuousDimensionShiftLES.lean:161`, ALL i; requires `[CompactSpace H]`).
+      **n≥1 composite = this ∘ `tateProfiniteForgottenContIso`.** Pre-assembled only at degree 2 as
+      `apexIso (C) (hCd : IsDiscrete C) : tateProfinite C 2 ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology 2 (discreteModel C))`
+      (`TateCohomology/Duality/TopologicalPairing.lean:1002`) — pt-63 generalises it to all n≥1.
+  - `forgottenContCohomologyZeroIso : forgottenContCohomologyFunctor 0 ≅ Rep.invariantsFunctor k H`
+      (`ContCohomology/ContinuousInvariantsShortExact.lean`); `zeroNatIso : functor k G 0 ≅ invariantsFunctor k G`
+      (`ContCohomology/LowDegree.lean`, in `namespace ContinuousCohomology`).
+  - `bridgeG (A) (hA : IsDiscrete A) (n : ℕ) :`
+      `(forgetTopModuleCat k).obj (continuousCohomology n (discreteModel A)) ≅ (contCochainComplex A).homology n`
+      (`ContCohomology/Cup/ColimitBridge.lean:1663`).
+  - `isZero_continuousCohomology_discreteModel_of_iso {H} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]`
+      `{X Y : Rep k H} (e : X ≅ Y) (i : ℕ) (h : IsZero (continuousCohomology i (discreteModel Y))) :`
+      `IsZero (continuousCohomology i (discreteModel X))` (`ContCohomology/ContinuousInducedAcyclic.lean:644`).
+  lcft transport (`…/TateDuality/GroupTransport.lean`): `isZero_tateProfinite_of_isZero_res_continuousMulEquiv`
+      `(φ : G₁ ≃ₜ* G₂) (B : Rep k G₂) (hB : IsDiscrete B) {n : ℤ} (hn : 1 ≤ n) (h : IsZero (tateProfinite`
+      `(Rep.res φ.toMulEquiv.toMonoidHom B) n)) : IsZero (tateProfinite B n)` (:97); plus `resSymmResHom` (:72).
+
+  Mathlib targets (`.lake/packages/mathlib/`):
+  - `Field.absoluteGaloisGroup` (`Mathlib/FieldTheory/AbsoluteGaloisGroup.lean:44`):
+      `def absoluteGaloisGroup := AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K deriving Group, TopologicalSpace, IsTopologicalGroup`
+      (notation `G_K K`; also `absoluteGaloisGroup.map (f : K →+* L) : G_K L →ₜ* G_K K` at :89).
+  - `continuousCohomology` (`Mathlib/…/ContCohomology/Basic.lean:132`, a `_root_` abbrev):
+      `(n : ℕ) (A : TopRep k G) : TopModuleCat k := (homogeneousCochains A).homology n`.
+  - `ContinuousCohomology.tateShafarevich` (`Mathlib/…/ContCohomology/Sha.lean:72`): section vars
+      `{K} {V} [Field K] (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]`
+      `(A : TopRep ℤ (Field.absoluteGaloisGroup K)) (n : ℕ)`; `:= ⨅ v, (map (absoluteGaloisGroup.map`
+      `(algebraMap K (f v))) (𝟙 _) n).hom.toAddMonoidHom.ker`. NOTE the extra `f : V → Type u` places
+      argument — `tateShafarevich f A n`. DO NOT edit this file; restate the local theorem in its world.
+
+  ## Blueprint (gate check (4): EVERY sorried decl maps to a \lean node)
+  Replace remark `rem:pt-stage6-bridge` (`blueprint/src/content.tex:4772`) with proper anchored nodes:
+  one `\begin{definition}/\begin{theorem}` per scaffolded decl, each with `\label{…}`, `\lean{…}`,
+  `\uses{…}` (cite the Stage 1–5 nodes + the cft/Mathlib pieces above), NO `\leanok` (unrealised). Keep
+  the `\uses` graph ACYCLIC. Run `python3 scripts/blueprint_anchor.py` and
+  `python3 scripts/blueprint_uses_walk.py` → OK.
+
+  ## Deliverables
+  1. The new module(s), every decl a faithful TYPE + `sorry` body; `lake build` GREEN.
+  2. Imported by the root aggregator (`python3 scripts/aggregator_check.py` OK).
+  3. Blueprint nodes added + anchored (checks above OK).
+  4. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (RAISE to the new
+     total); commit `dashboard/SUMMARY.md` + `scripts/.sorry-baseline` + `TechDebt.md` (record the new holes).
+  5. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (run under nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` is the ONLY placeholder. NEVER `set_option linter.X false`, `@[nolint]`,
+    `@[allow_numeric_proj]`, maxHeartbeats masking, `native_decide`, raw `axiom`/`unsafe`/`implemented_by`.
+  - Statements must be FAITHFUL restatements of the landed theorems in the Sha-side world. Do NOT weaken a
+    headline to make later proofs easier (keep the honest perfect-pairing `ContinuousAddEquiv`/
+    `PontryaginDual` meaning; keep the degree/grading honest in the `ℤ→ℕ` `n.toNat` translation; keep the
+    group iso a genuine `ContinuousMulEquiv`, not a bare `MulEquiv`). If a faithful statement cannot be
+    expressed with the available API, STOP and surface in notes — do not fudge the type.
+  - Do NOT prove anything here; do NOT ratchet DOWN. NEVER modify Mathlib's `Sha.lean` or any
+    `.lake/packages/` file. Never mutate `/tmp/reshape-proof` or `.lake/packages/cft`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Stage 6 runs on branch `poitou-tate-stage6` (off
+  `main` @ ab10294b, after Stages 0–5 landed via PR #5). Linchpin: unblocks pt-61, pt-62, pt-63, pt-64
+  immediately; pt-65 ← pt-61; pt-66 ← pt-63/64/65; pt-67 ← pt-64/65; pt-68 ← pt-66. This is the SOLE
+  Stage-6 baseline-raiser — all pt-6x proof tasks ratchet DOWN. Full design + verified exploration in
+  `~/.claude/plans/harmonic-purring-widget.md`.

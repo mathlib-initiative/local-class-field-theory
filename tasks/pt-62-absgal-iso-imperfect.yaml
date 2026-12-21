@@ -1,0 +1,46 @@
+schema_version: "1"
+id: pt-62-absgal-iso-imperfect
+title: "Stage 6 (DEFERRABLE): the imperfect-K group iso ContinuousMulEquiv (absoluteGaloisGroup K) G_K, unconditional"
+status: open
+priority: default
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Prove the Stage-6 group iso for ARBITRARY K (no `[PerfectField K]`): the same
+  `ContinuousMulEquiv (absoluteGaloisGroup K) G_K`, via restriction of automorphisms `Aut(K̄/K) →
+  Gal(Kˢᵉᵖ/K)` and purely-inseparable bijectivity. This is the DEFERRABLE HARD NODE, off the critical
+  path — once it lands, the `[PerfectField K]` hypothesis drops from the restatements. Ratchet DOWN.
+description: |
+  Realise the unconditional group-iso node scaffolded in pt-60 (`def:absgal-galsep-iso-general`).
+
+  ## Goal
+  Prove `Field.absoluteGaloisGroupEquivGalSepGeneral` (name as scaffolded), signature UNCHANGED: for
+  arbitrary `K` (no perfectness), a `ContinuousMulEquiv (absoluteGaloisGroup K) G_K`. The map is
+  restriction of automorphisms `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)` (an automorphism of `K̄` fixing `K` preserves
+  the separable closure `Kˢᵉᵖ ⊆ K̄`). Bijectivity:
+  - injective: `K̄/Kˢᵉᵖ` is purely inseparable, so an automorphism fixing `Kˢᵉᵖ` is the identity;
+  - surjective: extend a `Kˢᵉᵖ`-automorphism along the purely-inseparable `K̄/Kˢᵉᵖ`.
+  Continuity/homeomorphism of the two Krull topologies.
+
+  ## Reuse
+  - Mathlib `IsPurelyInseparable` API; `AlgEquiv.restrictNormalHom` / normal-closure machinery;
+    the Krull-topology continuity criteria mirrored in pt-61 and `…/TateDuality/AbsoluteGaloisGroup.lean`.
+
+  ## Acceptance
+  1. `absoluteGaloisGroupEquivGalSepGeneral` proved, signature UNCHANGED (genuine `ContinuousMulEquiv`);
+     sorry gone.
+  2. `#print axioms` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening, no linter disables, no maxHeartbeats masking, no native_decide. A genuine
+    topological iso in both directions. If the Mathlib purely-inseparable / normal-extension API is
+    insufficient, STOP and surface the exact missing lemma in notes (a documented frontier item) rather
+    than fudging — leaving this node sorried is acceptable (it is off the critical path). NEVER modify
+    `.lake/packages/` or `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. DEFERRABLE — the perfect-K milestone (pt-61 →
+  pt-65/66/67/68) ships a complete char-0 bridge without this. If it proves very hard, it stays an honest
+  sorried frontier node; the restatements keep their `[PerfectField K]` hypothesis. See the plan.

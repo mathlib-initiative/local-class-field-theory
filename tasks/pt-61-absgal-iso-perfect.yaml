@@ -1,0 +1,58 @@
+schema_version: "1"
+id: pt-61-absgal-iso-perfect
+title: "Stage 6: the perfect-K group iso ContinuousMulEquiv (absoluteGaloisGroup K) G_K + transported profinite instances"
+status: open
+priority: high
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Prove the Stage-6 group iso for perfect K: `Field.absoluteGaloisGroupEquivGalSep [PerfectField K] :
+  ContinuousMulEquiv (absoluteGaloisGroup K) G_K`, a genuine TOPOLOGICAL group iso between Mathlib's
+  `absoluteGaloisGroup K = Aut(K̄/K)` and lcft's `G_K = Gal(Kˢᵉᵖ/K)`, plus the profinite instances
+  (`CompactSpace`/`T2Space`/`TotallyDisconnectedSpace`) on `absoluteGaloisGroup K` it needs. This is the
+  ONLY perfect-K-dependent input of Stage 6; everything downstream consumes it (or the abstract iso).
+  Ratchet DOWN.
+description: |
+  Realise the group-iso node scaffolded in pt-60 (`…/TateDuality/GaloisGroupBridge.lean`).
+
+  ## Goal
+  Prove `Field.absoluteGaloisGroupEquivGalSep` (name as scaffolded), signature UNCHANGED: for
+  `[PerfectField K]`, a `ContinuousMulEquiv (absoluteGaloisGroup K) G_K`. For perfect `K`,
+  `separableClosure K (AlgebraicClosure K) = ⊤`, so `AlgebraicClosure K` and `SeparableClosure K` are
+  `K`-isomorphic and the two Galois groups are iso via `AlgEquiv.autCongr` / `IntermediateField.topEquiv`
+  composed with `IsSepClosure.equiv`. Continuity in both directions via the Krull-topology criterion
+  (`AlgEquiv.continuous_of_isOpen_setOf_apply_eq`, and `continuous_symm_of_equiv_compact_to_t2` once
+  compactness is in hand). Also discharge the transported profinite instances on `absoluteGaloisGroup K`
+  under `[PerfectField K]` that pt-60 scaffolded (or cite the Mathlib instances if they already exist):
+  `CompactSpace (absoluteGaloisGroup K)` comes from `PerfectField K → IsGalois K (AlgebraicClosure K) →`
+  the profinite/compact instance; `T2Space`/`TotallyDisconnectedSpace` are free from algebraicity.
+
+  ## Reuse (verified file:line)
+  - Internal reference machinery (already in lcft): `…/TateDuality/AbsoluteGaloisGroup.lean` —
+    `SeparableClosure.absGalMulEquiv`, `SeparableClosure.absGalContinuousMulEquiv (H) (hH : IsClosed)`,
+    `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`, `continuous_symm_of_equiv_compact_to_t2`, uses
+    `IsSepClosure.equiv` / `AlgEquiv.autCongr`. Mirror these; do not re-derive.
+  - Mathlib: `Field.absoluteGaloisGroup` (`FieldTheory/AbsoluteGaloisGroup.lean:44`, derives
+    Group/TopologicalSpace/IsTopologicalGroup); `PerfectField`/`separableClosure … = ⊤`
+    (`FieldTheory/PerfectClosure.lean:427` region: `CompactSpace` ⟺ `IsGalois K (AlgebraicClosure K)` ⟺
+    `PerfectField K`); `IntermediateField.topEquiv`.
+
+  ## Acceptance
+  1. `absoluteGaloisGroupEquivGalSep` proved, signature UNCHANGED (a genuine `ContinuousMulEquiv`, NOT a
+     bare `MulEquiv`); the profinite instances discharged (sorry gone) or shown to come from Mathlib.
+  2. `#print axioms Field.absoluteGaloisGroupEquivGalSep` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     `dashboard/SUMMARY.md` + `scripts/.sorry-baseline` + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. The iso MUST be a topological group iso in BOTH directions (continuity of the map and its
+    inverse) — do not drop continuity to a bare `MulEquiv`. Do not silently strengthen beyond
+    `[PerfectField K]` or weaken the type. NEVER modify `.lake/packages/` (Mathlib/cft) or `/tmp/reshape-proof`.
+  - This is general field theory, not local-field-specific — flag it in notes as a candidate for a later
+    upstream Mathlib PR (built in lcft now for velocity).
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. THE critical new input; pt-65 and the restatements
+  depend on it. See `~/.claude/plans/harmonic-purring-widget.md` ("the group iso is the ONLY
+  perfect-K-dependent input"). Its unconditional sibling is pt-62 (deferrable).

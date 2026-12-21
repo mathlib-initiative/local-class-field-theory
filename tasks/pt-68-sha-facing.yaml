@@ -1,0 +1,44 @@
+schema_version: "1"
+id: pt-68-sha-facing
+title: "Stage 6: Sha-facing convenience lemma — local duality over the continuousCohomology objects Sha is built from"
+status: open
+priority: default
+depends_on:
+  - pt-66-duality-restated
+summary: >
+  The clean seam for later global Poitou–Tate: a convenience lemma stating the restated local duality
+  (pt-66) over exactly the `continuousCohomology n (A : TopRep ℤ (absoluteGaloisGroup K))` objects that
+  Mathlib's `ContinuousCohomology.tateShafarevich` is built from — WITHOUT touching `Sha.lean`. Ratchet
+  DOWN.
+description: |
+  Realise the Sha-facing node scaffolded in pt-60 (`cor:local-duality-sha-objects`).
+
+  ## Goal
+  Prove `LocalField.localTateDuality_sha_objects` (name as scaffolded), signature UNCHANGED: package pt-66
+  so it speaks directly about the `continuousCohomology n A` objects that `tateShafarevich` indexes, giving
+  later global-PT work a drop-in local-duality fact. Consume `Sha` from OUTSIDE — do NOT edit `Sha.lean`.
+
+  ## Reuse (verified file:line)
+  - pt-66 `LocalField.localTateDuality_sha`.
+  - Mathlib `ContinuousCohomology.tateShafarevich` (`…/ContCohomology/Sha.lean:72`): section vars
+    `{K} {V} [Field K] (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]`
+    `(A : TopRep ℤ (Field.absoluteGaloisGroup K)) (n : ℕ)`; `tateShafarevich f A n :=`
+    `⨅ v, (map (absoluteGaloisGroup.map (algebraMap K (f v))) (𝟙 _) n).hom.toAddMonoidHom.ker`.
+    NOTE the extra `f : V → Type u` places argument. `continuousCohomology (n : ℕ) (A : TopRep ℤ _)`
+    (`…/ContCohomology/Basic.lean:132`); `absoluteGaloisGroup.map` (`…/AbsoluteGaloisGroup.lean:89`).
+
+  ## Acceptance
+  1. `localTateDuality_sha_objects` proved, signature UNCHANGED; sorry gone; `Sha.lean` UNtouched.
+  2. `#print axioms LocalField.localTateDuality_sha_objects` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. The lemma must be a
+    faithful consequence of pt-66 about the real `continuousCohomology` objects — not a vacuous alias.
+    NEVER modify `Sha.lean` or any `.lake/packages/` file / `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. The terminal Stage-6 node and the handoff point to
+  global Poitou–Tate (NSW VIII §6): it is what later global-PT work instantiates against `tateShafarevich`.
+  See `~/.claude/plans/harmonic-purring-widget.md`.

@@ -1,0 +1,43 @@
+schema_version: "1"
+id: pt-64-contcoh-bridge-zero
+title: "Stage 6: the degree-0 cohomology bridge tateProfinite M 0 ≅ forget(continuousCohomology 0 (discreteModel M))"
+status: open
+priority: default
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Prove the degree-0 bridge `ContinuousCohomology.tateProfiniteContCohomologyZeroIso` for finite discrete
+  `M` over a local field: `tateProfinite M 0 ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology 0
+  (discreteModel M))`, by composing lcft's `tateProfiniteZeroIso` (≅ ordinary invariants) with cft's
+  `forgottenContCohomologyZeroIso`/`zeroNatIso` (≅ invariants). Ratchet DOWN.
+description: |
+  Realise the degree-0 cohomology-bridge node scaffolded in pt-60. Degree 0 is separate from pt-63
+  because `tateProfiniteForgottenContIso` requires `1 ≤ n`; both halves below are the degree-0 pin.
+
+  ## Goal
+  Prove `ContinuousCohomology.tateProfiniteContCohomologyZeroIso` (name as scaffolded), signature
+  UNCHANGED. Chain, through the ORDINARY invariants `M^{G_K}` (NOT a Tate-modified branch):
+  - lcft `tateProfiniteZeroIso M hA : tateProfinite M 0 ≅ (Rep.invariantsFunctor ℤ G_K).obj M`
+    (`…/TateDuality/DegreeZero.lean:192`; needs `[Finite A]` + local field), and
+  - cft `forgottenContCohomologyZeroIso : forgottenContCohomologyFunctor 0 ≅ Rep.invariantsFunctor k H`
+    (`…/ContCohomology/ContinuousInvariantsShortExact.lean`) and/or
+    `ContinuousCohomology.zeroNatIso : functor k G 0 ≅ invariantsFunctor k G` (`…/ContCohomology/LowDegree.lean`),
+    together with `forgottenContCohomologyObjIso 0 M` (`…/ContinuousDimensionShiftLES.lean:161`) to reach
+    `forget(continuousCohomology 0 (discreteModel M))`.
+  Match the invariants functor spellings on both sides (lcft's `Rep.invariantsFunctor ℤ G_K` vs cft's).
+
+  ## Acceptance
+  1. `tateProfiniteContCohomologyZeroIso` proved, signature UNCHANGED, landing in the ordinary invariants;
+     sorry gone.
+  2. `#print axioms` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. It MUST be the
+    ordinary `A^{G_K}` degree-0 object, not a Tate-modified one. NEVER mutate `.lake/packages/cft` or
+    `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Runs in parallel with pt-61/62/63. Feeds pt-66
+  (headline) and pt-67 (Euler). See the plan.

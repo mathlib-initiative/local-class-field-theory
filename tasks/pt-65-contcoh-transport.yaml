@@ -1,0 +1,48 @@
+schema_version: "1"
+id: pt-65-contcoh-transport
+title: "Stage 6: cohomology transport across the group iso — continuousCohomology on absoluteGaloisGroup K ↔ G_K"
+status: open
+priority: default
+depends_on:
+  - pt-61-absgal-iso-perfect
+summary: >
+  Prove the Stage-6 cohomology transport `def:contcoh-transport`: along an abstract
+  `(φ : ContinuousMulEquiv (absoluteGaloisGroup K) G_K)`, move an `A : TopRep ℤ (absoluteGaloisGroup K)`
+  to the `G_K` side (`Rep.res`/`discreteModel`) and identify `continuousCohomology n` on both sides,
+  reusing cft's `ContinuousMulEquiv`/iso transport. Written against the ABSTRACT iso so it serves both
+  pt-61 (perfect) and pt-62 (imperfect). Ratchet DOWN.
+description: |
+  Realise the transport node scaffolded in pt-60.
+
+  ## Goal
+  Prove the scaffolded `ContinuousCohomology.continuousCohomology…Transport…` decl(s) (name as
+  scaffolded), signature UNCHANGED: given `φ : ContinuousMulEquiv (absoluteGaloisGroup K) G_K`, a natural
+  identification of `continuousCohomology n (A)` for `A : TopRep ℤ (absoluteGaloisGroup K)` with the value
+  obtained by transporting `A` across `φ` to the `G_K` side. Keep it ABSTRACT in `φ` (do not bake in
+  `[PerfectField K]`) so pt-66/67/68 can instantiate it from pt-61 now and pt-62 later.
+
+  ## Reuse (verified file:line)
+  - cft `isZero_continuousCohomology_discreteModel_of_iso {H} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] {X Y : Rep k H} (e : X ≅ Y) (i : ℕ) : …` (`…/ContCohomology/ContinuousInducedAcyclic.lean:644`).
+  - lcft `…/TateDuality/GroupTransport.lean`: `isDiscrete_res_continuousMulEquiv` (:65),
+    `resSymmResHom (φ) (B)` (:72, `+ _hom_apply` :80),
+    `isZero_tateProfinite_of_isZero_res_continuousMulEquiv (φ : G₁ ≃ₜ* G₂) (B) (hB : IsDiscrete B)
+    {n : ℤ} (hn : 1 ≤ n) …` (:97) — the established `ContinuousMulEquiv`-transport pattern; mirror it on
+    the `continuousCohomology` side (ℕ-graded, `TopRep`/`discreteModel`).
+  - `Rep.res`, `ContinuousMulEquiv.toMulEquiv.toMonoidHom`, `discreteModel`.
+
+  ## Acceptance
+  1. The transport decl(s) proved, signature(s) UNCHANGED, abstract in `φ`; sorries gone.
+  2. `#print axioms` on each → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. Keep it genuinely
+    abstract in `φ` (a specialization to `[PerfectField K]` would couple it to pt-61 and block the pt-62
+    generalization — do not). NEVER mutate `.lake/packages/cft` or `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Depends on pt-61 for the concrete iso the
+  restatements instantiate it with; the lemma itself is written against the abstract `φ` (plan: "serves
+  both pt-61 and pt-62"). Feeds pt-66 and pt-67. See the plan.
