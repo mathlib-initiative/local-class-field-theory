@@ -7,6 +7,8 @@ depends_on:
   - pt-63-contcoh-bridge-pos
   - pt-64-contcoh-bridge-zero
   - pt-65-contcoh-transport
+  - pt-69-contcoh-discrete
+  - pt-70-cartier-dual-sha
 summary: >
   THE Stage-6 headline (perfect-K milestone): restate the LANDED `LocalField.localTateDuality` (NSW VII
   7.2.6) over Mathlib's Sha-side trio. For `[PerfectField K]` and `A : TopRep ℤ (absoluteGaloisGroup K)`
@@ -57,3 +59,11 @@ notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. THE Stage-6 headline. Lands first under
   `[PerfectField K]` (the char-0 / number-field global-PT case); the hypothesis drops after pt-62. Feeds
   pt-68 (Sha-facing). See `~/.claude/plans/harmonic-purring-widget.md`.
+
+  pt-60 scaffold (2026-12-21): node `thm:local-tate-duality-sha`,
+  `TateDuality/AbsoluteGaloisGroupDuality.lean`. Holes: `LocalField.localTatePairingSha_perfect`,
+  `LocalField.localTateDualitySha` (sorried data pinned by `localTateDualitySha_apply`, as pt-40 pinned
+  `localTateDuality`) and `LocalField.localTateDualitySha_apply`. The pairing `LocalField.localTatePairingSha`
+  is real data (node `def:local-tate-pairing-sha`). depends_on += pt-69 (the topologies of
+  `continuousCohomology` are discrete: the homeomorphism) and pt-70 (the Cartier dual node the pairing
+  is built on).

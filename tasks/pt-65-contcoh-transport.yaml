@@ -46,3 +46,8 @@ notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. Depends on pt-61 for the concrete iso the
   restatements instantiate it with; the lemma itself is written against the abstract `φ` (plan: "serves
   both pt-61 and pt-62"). Feeds pt-66 and pt-67. See the plan.
+
+  pt-60 scaffold (2026-12-21): realised as real data
+  `ContinuousCohomology.continuousCohomologyTransportDiscreteModel φ A n` (any `φ : P ≃ₜ* Q`, abstract),
+  cft's `continuousCohomologyTransport` at `ContinuousCohomology.isoResDiscreteModel`, plus
+  `TopRep.toRep` and `ContinuousCohomology.isDiscrete_toRep_res`. No hole is left in this node.

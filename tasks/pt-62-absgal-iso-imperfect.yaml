@@ -44,3 +44,9 @@ notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. DEFERRABLE — the perfect-K milestone (pt-61 →
   pt-65/66/67/68) ships a complete char-0 bridge without this. If it proves very hard, it stays an honest
   sorried frontier node; the restatements keep their `[PerfectField K]` hypothesis. See the plan.
+
+  pt-60 scaffold (2026-12-21): node `def:absgal-galsep-iso-general`, `TateDuality/GaloisGroupBridge.lean`.
+  Holes: `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure` and
+  `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`; `Field.absoluteGaloisGroupEquivGalSepGeneral`
+  is real data from them (`Equiv.toHomeomorphOfContinuousOpen`), equal to restriction by `rfl`, so it is
+  the same map as the perfect iso.

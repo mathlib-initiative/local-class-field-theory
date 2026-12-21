@@ -42,3 +42,9 @@ notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. The terminal Stage-6 node and the handoff point to
   global Poitou–Tate (NSW VIII §6): it is what later global-PT work instantiates against `tateShafarevich`.
   See `~/.claude/plans/harmonic-purring-widget.md`.
+
+  pt-60 scaffold (2026-12-21): node `cor:local-duality-sha-objects`:
+  `LocalField.localTatePairingSha_res_perfect` (one hole), perfectness of the pairing at
+  `TopRep.res (Field.absoluteGaloisGroup.map (algebraMap F (f v)) : _ →* _) A` for the family `f` of
+  local fields of `tateShafarevich f A n` (the objects its localisation maps land in; checked against
+  `ContinuousCohomology.mem_tateShafarevich`).

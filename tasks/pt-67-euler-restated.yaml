@@ -43,3 +43,7 @@ description: |
 notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. Independent of pt-66 (shares pt-64/pt-65). Lands
   under `[PerfectField K]`; hypothesis drops after pt-62. See the plan.
+
+  pt-60 scaffold (2026-12-21): node `thm:local-euler-poincare-sha`: `LocalField.localEulerPoincare_sha`
+  (one hole). `LocalField.continuousCohomologyShaIso` (real data) gives the three `Nat.card` equalities;
+  no Cartier dual involved.

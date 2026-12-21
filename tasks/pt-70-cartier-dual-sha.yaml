@@ -1,0 +1,61 @@
+schema_version: "1"
+id: pt-70-cartier-dual-sha
+title: "Stage 6: the Cartier dual over Aut(K̄/K) (def:cartier-dual-sha) — finiteness, discreteness, comparison with the G_K Cartier dual"
+status: open
+priority: default
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Prove the four holes of the Stage-6 node `def:cartier-dual-sha`, split out by the pt-60 scaffold
+  (`LocalClassFieldTheory/TateDuality/AbsoluteGaloisGroupDuality.lean`): the Sha-side Cartier dual
+  `LocalField.cartierDualSha K A = Hom(A, K̄ˣ)` of a topological `Aut(K̄/K)`-module is finite for `A`
+  finite (`finite_cartierDualSha`, an instance), discrete for `A` finite discrete
+  (`isDiscrete_cartierDualSha`), and, for `K` perfect, moved to `G_K` it is the `G_K` Cartier dual
+  `LocalField.cartierDual K (resGalSep K A)` (`cartierDualShaResIso`, data pinned by
+  `cartierDualShaResIso_hom_apply`). Feeds the restated pairing and duality (pt-66). Ratchet DOWN.
+description: |
+  Realise the sorried declarations of `def:cartier-dual-sha` scaffolded in pt-60. Signatures
+  UNCHANGED.
+
+  ## Goals
+  - `LocalField.finite_cartierDualSha (A) [Finite A] : Finite (cartierDualSha K A)` (instance): a
+    homomorphism `A → K̄ˣ` takes values in the roots of unity of order dividing `#A`, finitely many
+    (mirror lcft's `LocalField.finite_cartierDual`, `TateDuality/DoubleDual.lean:283`, for `Kˢᵉᵖ`).
+  - `LocalField.isDiscrete_cartierDualSha (A) [Finite A] (hA) : IsDiscrete (TopRep.toRep (cartierDualSha K A))`
+    (stated for every field `K`): the stabiliser of `φ` is a subgroup containing the finite
+    intersection of the stabilisers of the `a ∈ A` and of the `φ(a) ∈ K̄ˣ`, which are open (the
+    stabiliser of `x ∈ K̄` is open for the Krull topology, `stabilizer_isOpen_of_isIntegral`, as in
+    `SeparableClosure.isDiscrete_unitsRep`, `Foundations/Layers.lean:81`), so it is open. CFT_clean's
+    `TateCohomology.isDiscrete_homRep` gives the same for a compact group only, i.e. here for `K`
+    perfect (`Field.absoluteGaloisGroup.instCompactSpace`); do not add `[PerfectField K]` to the
+    statement, argue directly (through the identity `TopRep.toRep (discreteModel X) ≅ X`).
+  - `LocalField.cartierDualShaResIso [PerfectField K] (A)` (data) and its spec
+    `LocalField.cartierDualShaResIso_hom_apply`: build the isomorphism as postcomposition with the
+    inverse of the inclusion `ι : (Kˢᵉᵖ)ˣ → K̄ˣ` (bijective for `K` perfect: `separableClosure K K̄ = ⊤`,
+    `separableClosure.eq_top_iff`), equivariant along restriction
+    (`Field.absoluteGaloisGroupEquivGalSep K σ = restrictSeparableClosure K σ`, `rfl`, and
+    `AlgEquiv.restrictNormalHom_apply`; for `φ.symm` use `apply_symm_apply`). The spec then holds by
+    construction. The proof does not need pt-61's bijectivity proof, only that the isomorphism is
+    restriction (its axioms will show sorryAx until pt-61 lands).
+  The carriers involve CFT_clean's `homRep` (the `Module ℤ` diamond is navigated by
+  `TateCohomology.homRepApply` / `homRepLM`, `TopologicalPairing.lean:140-160`) and Mathlib's
+  `Rep.ofAlgebraAutOnUnits` (carrier `Additive Sˣ` only after unfolding; TechDebt §V.4 records the
+  `rw`-with-equation-lemmas route used for `unitsRep`).
+
+  ## Acceptance
+  1. The four declarations proved, signatures UNCHANGED; sorries gone.
+  2. `#print axioms LocalField.continuousCohomologyCartierDualShaIso` → no sorryAx once pt-61 has landed.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening; keep the Cartier dual intrinsic (`Hom(A, K̄ˣ)` over `Aut(K̄/K)`), not a transport of
+    the `G_K` one. NEVER modify `.lake/packages/` or `/tmp/reshape-proof`.
+notes: |
+  Split out by pt-60 (Stage-6 scaffold, 2026-12-21). The restated pairing
+  `LocalField.localTatePairingSha` is real data built from `continuousCohomologyCartierDualShaIso`,
+  which composes `continuousCohomologyShaIso` for the Cartier dual with `tateProfiniteMapIso` of
+  `cartierDualShaResIso`; so pt-66's headline is axiom-clean only once this node is. Can run in
+  parallel with pt-61..pt-65.

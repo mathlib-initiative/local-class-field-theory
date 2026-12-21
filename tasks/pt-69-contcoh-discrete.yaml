@@ -1,0 +1,52 @@
+schema_version: "1"
+id: pt-69-contcoh-discrete
+title: "Stage 6: continuous cohomology of a discrete module over a compact group is discrete (thm:contcoh-discrete)"
+status: open
+priority: default
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Prove the Stage-6 node `thm:contcoh-discrete`, split out by the pt-60 scaffold:
+  `ContinuousCohomology.discreteTopology_continuousCohomology [CompactSpace G] (X : TopRep k G)
+  [DiscreteTopology X] (n : ℕ) : DiscreteTopology (continuousCohomology n X)`. It is what makes the
+  restated local Tate duality (pt-66, `LocalField.localTateDualitySha`) a homeomorphism for the
+  topologies of Mathlib's `continuousCohomology` (TopModuleCat). General topology, not local-field
+  specific; a candidate for a later Mathlib PR. Ratchet DOWN.
+description: |
+  Realise the node `thm:contcoh-discrete` scaffolded in pt-60
+  (`LocalClassFieldTheory/TateDuality/ContCohomologyBridge.lean`, section `Discrete`).
+
+  ## Goal
+  Prove `ContinuousCohomology.discreteTopology_continuousCohomology`, signature UNCHANGED.
+
+  ## Route (blueprint proof of thm:contcoh-discrete)
+  1. For `G` compact and `Y` discrete, `C(G, Y)` is discrete for the compact-open topology: a
+     continuous `f : G → Y` has finite image (compact in a discrete space), the fibres `f⁻¹(y)` are
+     compact (clopen in a compact space), and `⋂_y {g | g '' f⁻¹(y) ⊆ {y}}` is an open set equal to
+     `{f}` (`ContinuousMap.isOpen_setOf_mapsTo` / the compact-open subbasis). Mathlib has no
+     `DiscreteTopology C(X, Y)` instance for `X` compact, `Y` discrete (searched 2026-12-21): prove it
+     as a lemma (upstreamable).
+  2. By induction on `n`, the terms `TopRep.resolutionX X n` of Mathlib's resolution
+     (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`: `coind₁` is `C(G, -)`) are
+     discrete; so are their invariants (subspace topology), the homogeneous cochains.
+  3. Homology in `TopModuleCat` is a subquotient: kernels carry the subspace topology and cokernels
+     the quotient topology (`Mathlib/Algebra/Category/ModuleCat/Topology/Homology.lean`: `TopModuleCat.ker`,
+     `TopModuleCat.coker`, the `CategoryWithHomology` instance built from them). The chosen
+     `ShortComplex.homology` is isomorphic in `TopModuleCat` (hence homeomorphic) to the explicit
+     left homology data's `H`; transport `DiscreteTopology` along the homeomorphism.
+
+  ## Acceptance
+  1. `discreteTopology_continuousCohomology` proved, signature UNCHANGED; sorry gone.
+  2. `#print axioms ContinuousCohomology.discreteTopology_continuousCohomology` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     `dashboard/SUMMARY.md` + `scripts/.sorry-baseline`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No linter disables / nolint / maxHeartbeats masking / native_decide / statement
+    weakening. NEVER modify `.lake/packages/` (Mathlib/cft) or `/tmp/reshape-proof`.
+notes: |
+  Split out by pt-60 (Stage-6 scaffold, 2026-12-21): the restated duality is stated with the
+  topologies of `continuousCohomology` (TopModuleCat), not with an overriding `⊥` topology, so its
+  continuity needs this node. Consumer: pt-66 (`thm:local-tate-duality-sha`). Independent of every
+  other Stage-6 node; can run in parallel with pt-61..pt-65.

@@ -56,3 +56,11 @@ notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. THE critical new input; pt-65 and the restatements
   depend on it. See `~/.claude/plans/harmonic-purring-widget.md` ("the group iso is the ONLY
   perfect-K-dependent input"). Its unconditional sibling is pt-62 (deferrable).
+
+  pt-60 scaffold (2026-12-21): node `def:absgal-galsep-iso-perfect`, `TateDuality/GaloisGroupBridge.lean`.
+  `Field.absoluteGaloisGroupEquivGalSep` is real data: restriction
+  `Field.absoluteGaloisGroup.restrictSeparableClosure` (continuous, real) made a `MulEquiv` by
+  bijectivity, its inverse continuous by `continuous_symm_of_equiv_compact_to_t2` (real). The only hole
+  is `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField`. The instances
+  `instT2Space`, `instTotallyDisconnectedSpace`, `instCompactSpace [PerfectField K]` on
+  `absoluteGaloisGroup K` are Mathlib's (`inferInstanceAs`), no hole.

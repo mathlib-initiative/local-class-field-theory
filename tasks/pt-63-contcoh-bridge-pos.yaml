@@ -45,3 +45,9 @@ description: |
 notes: |
   Filed by the operator at Stage-6 launch, 2026-12-21. Pure tateProfinite↔continuousCohomology bridge —
   no group iso needed; runs in parallel with pt-61/pt-62/pt-64. Feeds the headline pt-66. See the plan.
+
+  pt-60 scaffold (2026-12-21): the suggested name `ContinuousCohomology.tateProfiniteContCohomologyIso`
+  already exists in cft (it lands in cft's `contCohomology`); the node is
+  `ContinuousCohomology.tateProfiniteContinuousCohomologyIso` (`TateDuality/ContCohomologyBridge.lean`),
+  real data (the composite, pinned by construction: TechDebt "Scaffolding: sorry-valued data must be
+  pinned"). The only hole is `tateProfiniteContinuousCohomologyIso_naturality`.
