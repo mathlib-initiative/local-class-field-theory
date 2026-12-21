@@ -47,3 +47,15 @@ notes: |
   pt-60 scaffold (2026-12-21): node `thm:local-euler-poincare-sha`: `LocalField.localEulerPoincare_sha`
   (one hole). `LocalField.continuousCohomologyShaIso` (real data) gives the three `Nat.card` equalities;
   no Cartier dual involved.
+
+  pt-60 revision 1 (2026-12-21, the review of 49c398d): `LocalField.localEulerPoincare_sha` now takes
+  `A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)`, `levelParams []`; it is otherwise unchanged, and
+  THIS is the signature to keep UNCHANGED. It used to be universe-polymorphic in `A`, which the bridges
+  cannot reach: `continuousCohomologyShaIso` needs `A` in `Type`, through CFT_clean's `tateProfinite`.
+  At `TopRep.{u}`, the first step of the proof sketched above is an application type mismatch. Against
+  the corrected type, that proof closes (pt-60 revision 1 scratch check, against the sorried bridges):
+  `have e : ∀ n : ℕ, Nat.card (continuousCohomology n A) =`
+  `    Nat.card (tateProfinite (Field.absoluteGaloisGroup.resGalSep K A) n) := fun n =>`
+  `  Nat.card_congr (continuousCohomologyShaIso K A hA n).toLinearEquiv.toEquiv`
+  then `rw [e 0, e 1, e 2]` and `exact localEulerPoincare K (Field.absoluteGaloisGroup.resGalSep K A)`
+  `(isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSep K).symm hA)`.

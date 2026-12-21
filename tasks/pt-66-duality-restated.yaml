@@ -67,3 +67,24 @@ notes: |
   is real data (node `def:local-tate-pairing-sha`). depends_on += pt-69 (the topologies of
   `continuousCohomology` are discrete: the homeomorphism) and pt-70 (the Cartier dual node the pairing
   is built on).
+
+  pt-60 revision 1 (2026-12-21, the review of 49c398d): the signature of `LocalField.localTateDualitySha`
+  is corrected; THIS is the one to keep UNCHANGED. Before, it had lost the local-field binders (a `def`
+  takes only the section variables its type or body uses, and its body was `sorry`), so it was false
+  at `K = ℂ`, and it was universe-polymorphic in `A`, which the universe-0 bridges cannot reach. Now
+  (`#check @`, `levelParams []`):
+    `(K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`
+    `[PerfectField K] (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A] [DiscreteTopology A]`
+    `(hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] (i : ℕ) (hi : i ≤ 2) :`
+    `continuousCohomology i (cartierDualSha K A) ≃ₜ+`
+    `  Additive (PontryaginDual (Multiplicative (continuousCohomology (2 - i) A)))`
+  It is the binder list of `localTatePairingSha` plus `[NeZero (Nat.card A : K)]`, the hypotheses of
+  `thm:local-tate-duality-sha`. `localTatePairingSha_perfect` and `localTateDualitySha_apply` are
+  unchanged (both were already in `Type` and had the binders).
+  A body built like the landed `localTateDuality` elaborates against this signature with a
+  syntactically equal type (pt-60 revision 1 scratch check, against the sorried lemmas). The body:
+  `AddEquiv.ofBijective (localTatePairingSha K A hA i hi) (localTatePairingSha_perfect K A hA i hi).1`
+  followed by `TateCohomology.algDualPontryaginEquiv _`. Continuity both ways comes from
+  `discreteTopology_continuousCohomology`. `continuousCohomology (2 - i) A` is finite through
+  `continuousCohomologyShaIso` and `finite_tateProfinite_of_finite`; then apply
+  `PontryaginDual.finite_of_finite`. `_apply` then follows as `localTateDuality_apply` did.

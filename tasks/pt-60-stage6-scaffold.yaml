@@ -252,7 +252,9 @@ notes: |
   Hypotheses throughout: [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
   [PerfectField K] (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A] [DiscreteTopology A]
   (hA : ContinuousCohomology.IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] (the pairing
-  without NeZero, as landed); defs carry their instance binders themselves (seed finding).
+  without NeZero, as landed); defs carry their instance binders themselves (seed finding). [Revision 1:
+  `localTateDualitySha` did not; fixed. It and `localEulerPoincare_sha` now also take
+  `A : TopRep.{0} ℤ _`. See "pt-60 revision 1" below.]
   Grading: 0 ≤ i ≤ 2 with ℕ-subtraction `2 - i` (honest under `hi`); outside, one side is a negative
   Tate degree with no continuousCohomology counterpart and both sides vanish (documented, not
   restated: a Sha-side cd ≤ 2 node would be a natural follow-up). Degree 0 is ordinary H⁰.
@@ -285,4 +287,166 @@ notes: |
   `restrictSeparableClosure`, the instances, the three bridges, `isoResDiscreteModel`,
   `isDiscrete_toRep_res`, `TopRep.toRep`, `unitsRep`, `cartierDualSha` are axiom-clean), anchoring
   OK, naming lint OK, 16 own-module notices (14 sorry warnings + the 2 pre-existing deprecations).
+  Status complete.
+
+  ## pt-60 revision 1 (2026-12-21): the review of 49c398d (request_changes, one blocking item)
+
+  (1) [blocking] `LocalField.localTateDualitySha` had lost its local-field hypotheses.
+  - Cause: a `def` takes only the section variables its type or body uses. The body was `sorry` and
+    the type uses none of the three instances, so the `variable [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]` line above it gave it none of them.
+  - Effect: `#check @` read `(K : Type) → [Field K] → [PerfectField K] → (A : …) → …`, a statement
+    about every perfect field, false at `K = ℂ`.
+  - FIX: the three binders are on the definition itself, and the definition moved above the
+    `variable` line, as the landed `localTateDuality` sits above Perfectness.lean's.
+  - `#check @LocalField.localTateDualitySha` now reads:
+    `(K : Type) → [Field K] → [ValuativeRel K] → [TopologicalSpace K] →`
+    `[IsNonarchimedeanLocalField K] → [PerfectField K] → (A : TopRep ℤ (Field.absoluteGaloisGroup K)) →`
+    `[Finite ↑A] → [DiscreteTopology ↑A] → IsDiscrete A.toRep → [NeZero ↑(Nat.card ↑A)] → (i : ℕ) →`
+    `i ≤ 2 → ↑(continuousCohomology i (cartierDualSha K A)) ≃ₜ+`
+    `Additive (PontryaginDual (Multiplicative ↑(continuousCohomology (2 - i) A)))`.
+    That is `localTatePairingSha`'s binder list plus `[NeZero (Nat.card A : K)]`, the hypotheses of
+    `thm:local-tate-duality-sha`.
+  - The review's `LocalField.localTateDualitySha ℂ A hA 0 (by norm_num)` no longer elaborates
+    (`failed to synthesize ValuativeRel ℂ`).
+  - `localTateDualitySha_apply` elaborates, and its `#check @` is byte-identical.
+
+  UNIVERSE (found by the item (2) sweep, using `pp.universes` and the constants' `levelParams`).
+  - The same mechanism had left two declarations universe-polymorphic in the carrier of `A`
+    (`levelParams [u_1]`, `A : TopRep.{u_1} ℤ _`): `localTateDualitySha` and `localEulerPoincare_sha`.
+    Their types mention no `Type`-only constant.
+  - Everything they are proved from is in `Type`, with `levelParams []`:
+    - CFT_clean's `tateProfinite.{u}` takes `Rep.{u,u,u} k G`, so with `k = ℤ` the bridges
+      (`continuousCohomologyShaIso`, `…CartierDualShaIso`) are in `Type`;
+    - so are `localTatePairingSha`, its `_perfect`, and the pin `localTateDualitySha_apply`, which
+      therefore pinned only `localTateDualitySha.{0}`;
+    - so are the landed `localTateDuality` and `localEulerPoincare` (`A : Rep.{0,0,0} ℤ G_K`) and
+      `TateCohomology.algDualPontryaginEquiv (M : Type)`.
+  - Consequences, had it stayed:
+    - pt-66's body would have changed the signature (`u_1` → `0`);
+    - pt-67 could not have reached its statement from the bridges at all. Scratch check
+      /tmp/pt60r1/Probe3.lean: at `TopRep.{u}`, `continuousCohomologyShaIso K A hA n` is an
+      application type mismatch (`TopRep.{u, 0, 0}` vs `TopRep.{0, 0, 0}`). The only way round
+      would be a change of universe for continuous cohomology, which neither Mathlib nor CFT_clean
+      has (no ULift/Shrink in either ContCohomology tree except CFT_clean's unrelated
+      UniversalNorms).
+  - FIX: both take `A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)`, now `levelParams []` like the
+    rest of the headline family. The module docstring's implementation notes record this.
+  - Mathlib's `tateShafarevich` takes `A` in every universe; the corollary
+    `localTatePairingSha_res_perfect` is in `Type`, as before.
+
+  SIGNATURE STABILITY (scratch /tmp/pt60r1/Probe2.lean, against the sorried lemmas: these mocks test
+  signatures, not proofs).
+  - A pt-66-style body, built like the landed `localTateDuality`, elaborates against the new
+    signature:
+    - `AddEquiv.ofBijective (localTatePairingSha …) (localTatePairingSha_perfect …).1`, then
+      `TateCohomology.algDualPontryaginEquiv _`;
+    - continuity both ways from `discreteTopology_continuousCohomology`;
+    - finiteness of `H^{2-i}` through `continuousCohomologyShaIso` and
+      `finite_tateProfinite_of_finite`, then `PontryaginDual.finite_of_finite`.
+    Its type is syntactically equal (`Expr ==`) to `localTateDualitySha`'s, `levelParams []` both.
+  - A pt-67-style proof closes the corrected `localEulerPoincare_sha` type in four lines, with a
+    syntactically equal type: the three `Nat.card` equalities through `continuousCohomologyShaIso`,
+    then the landed `localEulerPoincare`.
+
+  OPTIONAL ITEM, taken: the `end LocalField` / `namespace LocalField` that reset the variables is now
+  `section LocalTateDuality … end LocalTateDuality`.
+  - The section holds the `variable` line and the three theorems that take it:
+    `localTatePairingSha_perfect`, `localTateDualitySha_apply` and `localEulerPoincare_sha`.
+  - The two definitions sit above it with their own binders.
+  - `localTatePairingSha_res_perfect` follows the section, its type unchanged (`K` is not in it).
+  Not taken (watch items, TechDebt §V.2): the `Sha`/`GalSep` names; making `instCompactSpace`
+  unconditional once pt-62 lands.
+
+  (2) `#check @` of every Stage-6 declaration (34) against its node's hypotheses (scratch
+  /tmp/pt60r1/Probe.lean). Diffing the output before and after the fix, only `localTateDualitySha`
+  changed. With `pp.universes`, `localEulerPoincare_sha` changed too. Data (def/abbrev/instance),
+  binders against the node:
+  - def:absgal-galsep-iso-perfect:
+    - `instT2Space` and `instTotallyDisconnectedSpace` take `(K) [Field K]` (node: Hausdorff and
+      totally disconnected, every field);
+    - `instCompactSpace` takes `[PerfectField K]` (node: compact if `K` is perfect);
+    - `restrictSeparableClosure` takes `(K) [Field K]` (node: every field);
+    - `absoluteGaloisGroupEquivGalSep` takes `[PerfectField K]` (node: `K` perfect). OK.
+  - def:absgal-galsep-iso-general: `absoluteGaloisGroupEquivGalSepGeneral` takes `(K) [Field K]`
+    (node: every field). OK.
+  - def:contcoh-transport:
+    - `TopRep.toRep` takes `{k G} [Ring k] [TopologicalSpace k] [Monoid G]`;
+    - `isoResDiscreteModel` and `continuousCohomologyTransportDiscreteModel` take
+      `(φ : P ≃ₜ* Q) (A : TopRep k P) [DiscreteTopology A]` (node: `φ` an isomorphism of
+      topological groups, `A` discrete). OK.
+  - def:tateprofinite-contcoh-iso: `tateProfiniteContinuousCohomologyIso` takes `[CompactSpace G]
+    [TotallyDisconnectedSpace G] (M) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n)` (node: `G`
+    profinite, `M` discrete, `n ≥ 1`). OK.
+  - def:tateprofinite-contcoh-iso-zero: `tateProfiniteContinuousCohomologyZeroIso` takes the three
+    local-field binders, `(M) [Finite M] (hM)` (node: `K` a nonarchimedean local field, `M` finite
+    discrete). OK.
+  - def:contcoh-sha-bridge:
+    - `resGalSep` takes `[PerfectField K] (A)` (node: `K` perfect);
+    - `continuousCohomologyShaIso` takes the three local-field binders, `[PerfectField K] (A)
+      [Finite A] [DiscreteTopology A] (hA) (n : ℕ)` (node: `K` a perfect nonarchimedean local
+      field, `A` finite discrete, every `n`). OK.
+  - def:cartier-dual-sha:
+    - `unitsRep` and `cartierDualSha` take `(K) [Field K]` (node: any topological
+      `Aut(K̄/K)`-module);
+    - [S] the instance `finite_cartierDualSha` takes `[Finite A]` (node: `A` finite ⇒ `A'` finite);
+    - [S] `cartierDualShaResIso` takes `[PerfectField K] (A)` (node: `K` perfect). It is the other
+      sorried def; no section instance is in scope at it, so it had nothing to lose;
+    - `continuousCohomologyCartierDualShaIso` takes the three local-field binders, `[PerfectField K]
+      (A) [Finite A] (hA) (n)` (node: perfect nonarchimedean local field, `A` finite discrete). It
+      has no `[DiscreteTopology A]`: it is real data, and the dual is a discrete model whatever the
+      topology of `A`. OK.
+  - def:local-tate-pairing-sha: `localTatePairingSha` takes the three local-field binders,
+    `[PerfectField K] (A) [Finite A] [DiscreteTopology A] (hA) (i : ℕ) (hi : i ≤ 2)` (node: perfect
+    nonarchimedean local field, `A` finite discrete, `0 ≤ i ≤ 2`). OK.
+  - thm:local-tate-duality-sha: [S] `localTateDualitySha`, FIXED (above).
+  Theorems match their nodes too (a theorem takes every instance-implicit section variable over its
+  variables, but each was checked anyway):
+  - `bijective_restrictSeparableClosure_of_perfectField` takes `[PerfectField K]`;
+    `bijective_restrictSeparableClosure` and `isOpenMap_restrictSeparableClosure` hold for every field;
+  - the two `_apply` lemmas; `isDiscrete_toRep_res`;
+  - `tateProfiniteContinuousCohomologyIso_naturality` (profinite `G`, discrete `M`, `N`);
+  - `discreteTopology_continuousCohomology` takes `[CompactSpace G] (X) [DiscreteTopology X]`;
+  - `isDiscrete_cartierDualSha` takes `[Finite A] (hA)`; `cartierDualShaResIso_hom_apply` takes
+    `[PerfectField K]`;
+  - `localTatePairingSha_perfect`, `localTateDualitySha_apply` and `localEulerPoincare_sha` take the
+    three local-field binders, `[PerfectField K] [Finite A] [DiscreteTopology A] (hA)
+    [NeZero (Nat.card A : K)]`;
+  - `localTatePairingSha_res_perfect`: every `f v` a perfect nonarchimedean local field,
+    `[Algebra F (f v)]`, `A` finite discrete over `Aut(F̄/F)`, `NeZero (Nat.card A : F)`.
+  Universes:
+  - `levelParams []`: `continuousCohomologyShaIso`, `continuousCohomologyCartierDualShaIso`,
+    `localTatePairingSha`, `_perfect`, `localTateDualitySha`, `_apply`, `localEulerPoincare_sha`,
+    `tateProfiniteContinuousCohomologyZeroIso`;
+  - `[u_1]`, the index type `V` (`A` in `Type`): `localTatePairingSha_res_perfect`;
+  - universe-polymorphic, and provable so (none goes through a `Type`-only constant): the rest, i.e.
+    GaloisGroupBridge in `K : Type*`, the CFT_clean-style bridges in `u`,
+    `discreteTopology_continuousCohomology`, `resGalSep`, and the Cartier-dual declarations
+    (`cartierDual` is itself polymorphic).
+
+  (3) GATE: `bash scripts/local-cft-gate.sh` on 2fb8f13 (under nohup) → LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 14 ≤ baseline 14, unchanged: the fix changes signatures, not holes.
+  - Dashboard fresh and agreeing (14); SUMMARY.md byte-identical.
+  - Aggregator OK. AXIOM SWEEP PASS: 2271 project decls, 27 use sorryAx (the review's figures).
+  - Anchoring OK; naming lint OK.
+  - 16 own-module notices: the 14 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  OTHER CHECKS on 2fb8f13:
+  - `#lint`: 0 errors (11, 9 and 15 declarations, as before).
+  - sorryAx users in the three modules (the review's SorryUsers probe): 85 constants, 27 users, the
+    same names.
+  - The repaired `\uses` walk (the review's copy, `--deep`). Its output matches the review's walk
+    of 49c398d except for one deep-walk edge: reachable-only 2051 → 2052. That edge is
+    `localTateDualitySha` now mentioning the upstream anchor `IsNonarchimedeanLocalField`
+    (def:local-field), i.e. the restored binder, which the node already reaches through
+    def:local-tate-pairing-sha. The pair lists are identical (default 9, 1 real; deep 14, 3 real;
+    the seed pairs). The graph is acyclic, with 0 undefined labels.
+  - Lines ≤ 100.
+  - No blueprint change: the node already says "perfect nonarchimedean local field".
+  - TechDebt.md untouched; the ledger is the reviewer's. A candidate for §V.3, next to the review's
+    lesson: a declaration whose type mentions no `Type`-only constant is universe-polymorphic, even
+    when everything it is proved from is in `Type`; pin `TopRep.{0}`, and check `levelParams` with
+    `#check @` at review.
+  Task notes: pt-66 and pt-67 record their corrected signatures, the ones to keep UNCHANGED.
   Status complete.
