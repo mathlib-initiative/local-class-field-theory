@@ -26935,6 +26935,21 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `synthInstance.maxHeartbeats` bump (a tracked `set_option`). Comment the site with the
   measurement, as the worker did.
 
+- **Ascribe a bundled map's coercion in a statement that also passes a proof about it (pt-60).**
+  The first draft of `LocalField.localTatePairingSha_res_perfect` wrote
+  `localTatePairingSha (f v) (TopRep.res (Field.absoluteGaloisGroup.map (algebraMap F (f v))) A)
+  (isDiscrete_toRep_res _ hA) i hi`. The coercion of the `→ₜ*` map to `→*` inside `TopRep.res` is
+  postponed (the codomain of the expected `→*` is a metavariable when the argument is elaborated),
+  and checking the proof argument against `IsDiscrete (TopRep.toRep (TopRep.res ?φ A))` then unfolds
+  `TopRep.res`, `ContRepresentation.restrict`, `MonoidHom.comp`, `DFunLike.coe` hundreds of thousands
+  of times (`set_option diagnostics true`): `whnf` timeout at 200000, and still at 1000000. Passing
+  `isDiscrete_toRep_res` its map explicitly, or `(k := ℤ)`, or `(… :)`, does not help; elaborating
+  in two steps (`have h1 := …; have h := f (TopRep.res φ A); h h1 i hi`) is fast, which locates the
+  cost in the postponed coercion. **Cure:** `TopRep.res (φ : H →* G) A`: instant, and the elaborated
+  object is the one `ContinuousCohomology.map φ (𝟙 _) n` lands in (checked against
+  `ContinuousCohomology.mem_tateShafarevich`). **Next time:** in a statement, give `TopRep.res` /
+  `Rep.res` an explicitly typed `→*` argument whenever the map is bundled (`→ₜ*`, `≃ₜ*`).
+
 ## V.4 Where the difficulty lies
 
 - *pt-11's term-level seam:* retired at revision 1; there was no obstruction (§V.2).
@@ -27638,6 +27653,52 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   `Inst2.lean` would show it). The explicit `AddCommGroup.toAddGroup` at the one site is the honest
   fix until then; a lasting one would be an instance shortcut for the carrier of `Rep.rangeSubrep`,
   if the trace shows the search wandering through the `Module`/`Pi` paths.
+
+- *The Stage 6 scaffold (pt-60, frontier note).* Fourteen anchored holes in three new modules,
+  for the bridge from local Tate duality over `Rep ℤ G_K` to Mathlib's `continuousCohomology` over
+  `Field.absoluteGaloisGroup` (blueprint `rem:pt-stage6-bridge`). The data is real wherever the
+  blueprint says *defined as* (this file, *Scaffolding: sorry-valued data must be pinned*): the two
+  group isomorphisms are restriction to the separable closure made bijective by the open `Prop`s;
+  the positive-degree, degree-`0` and transport bridges and the bridge
+  `LocalField.continuousCohomologyShaIso` are composites of CFT_clean's comparison isomorphisms; the
+  restated pairing `LocalField.localTatePairingSha` is the landed pairing read through them. Two
+  data holes remain, each pinned by a spec lemma: `LocalField.cartierDualShaResIso` (by
+  `cartierDualShaResIso_hom_apply`, the inclusion `(Kˢᵉᵖ)ˣ ⊆ K̄ˣ` being injective) and
+  `LocalField.localTateDualitySha` (by `localTateDualitySha_apply`, as pt-40 pinned
+  `localTateDuality`). Where the difficulty lies, by hole:
+  - `bijective_restrictSeparableClosure_of_perfectField` (pt-61): none known; `K̄` is separable over
+    a perfect `K`, so `separableClosure K K̄ = ⊤` (`separableClosure.eq_top_iff`).
+  - `bijective_restrictSeparableClosure`, `isOpenMap_restrictSeparableClosure` (pt-62, deferrable):
+    injectivity from `separableClosure.isPurelyInseparable` and the injectivity of Frobenius;
+    surjectivity from `AlgEquiv.restrictNormalHom_surjective`; openness needs the fixing subgroup of
+    a finite `E ⊆ K̄` to map onto the fixing subgroup of `E ∩ Kˢᵉᵖ`, which is the same
+    purely-inseparable argument. No Mathlib gap found.
+  - `tateProfiniteContinuousCohomologyIso_naturality` (pt-63): the two upstream naturalities
+    (`tateProfiniteForgottenContIso_naturality`, `forgottenContCohomologyNatIso`).
+  - `discreteTopology_continuousCohomology` (pt-69): Mathlib has no `DiscreteTopology C(X, Y)` for
+    `X` compact and `Y` discrete (searched), nor the discreteness of the homology of a discrete
+    complex in `TopModuleCat`; both are short (`TopModuleCat.ker`/`coker` carry the subspace and
+    quotient topologies).
+  - `finite_cartierDualSha`, `isDiscrete_cartierDualSha`, `cartierDualShaResIso`,
+    `cartierDualShaResIso_hom_apply` (pt-70): CFT_clean's `homRep` carrier (`Module ℤ` diamond,
+    navigated by `TateCohomology.homRepApply`) and Mathlib's `Rep.ofAlgebraAutOnUnits` carrier
+    (`Additive Sˣ` only after unfolding, the route of the entry on `isDiscrete_unitsRep` above).
+    `TateCohomology.isDiscrete_homRep` needs a compact group, so for an imperfect `K` the
+    discreteness is argued directly.
+  - `localTatePairingSha_perfect`, `localTateDualitySha`, `localTateDualitySha_apply` (pt-66),
+    `localEulerPoincare_sha` (pt-67), `localTatePairingSha_res_perfect` (pt-68): assembly, once the
+    holes above are filled; none known.
+  *Stored-term sweep at the scaffold* (worker, the pt-54 revision 1 review's driver
+  `/tmp/pt54r1-review/seam/real_AbsoluteGaloisGroup.lean` re-pointed at each new module as
+  `/tmp/pt60scratch/real_*.lean`, with a per-module control that FAILs on its own definition, `lean`
+  run through `lake env`): no row names an lcft or CFT_clean constant but the wrapped row of the
+  `rfl` lemma `Field.absoluteGaloisGroupEquivGalSep_apply` (resident: its own definition). The other
+  FAIL rows are Mathlib-only (the definition `Field.absoluteGaloisGroup` and its derived instances,
+  crossed as Mathlib's own `absoluteGaloisGroup.mapOfAlgebra` does; `MulEquiv.ofBijective`;
+  `ContinuousLinearMap.comp`; the carrier of `Rep.ofAlgebraAutOnUnits` in
+  `cartierDualShaResIso_hom_apply`) or core-only (`omega`), so not track debt (§V.3, *Mathlib-only
+  rows*). `continuousCohomologyShaIso`, whose `n + 1` arm identifies `((n + 1 : ℕ) : ℤ).toNat` with
+  `n + 1` by defeq, rows OK.
 
 ## V.5 Log
 

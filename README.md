@@ -50,8 +50,11 @@ contains a norm group, in every characteristic, with the Artin–Schreier step d
 `Br(K) ≃ ℚ/ℤ` and local Tate–Nakayama duality. Every declaration of these chapters depends only on
 the axioms `propext`, `Classical.choice` and `Quot.sound` (the gate's axiom sweep checks this).
 
-In progress: local Tate duality for finite modules, the prerequisite track for global Poitou–Tate
-duality (chapter `chap:poitou-tate`; modules `LocalClassFieldTheory/Cyclotomic/` and
-`LocalClassFieldTheory/TateDuality/`). Its open nodes are blueprint-anchored `sorry`s, counted by
-the sorry census in [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); the gate only lets the census
-fall.
+Local Tate duality for finite modules (NSW VII 7.2.6) and Tate's local Euler–Poincaré formula
+(VII 7.3.1), the prerequisite track for global Poitou–Tate duality (chapter `chap:poitou-tate`;
+modules `LocalClassFieldTheory/Cyclotomic/` and `LocalClassFieldTheory/TateDuality/`), are proved
+over `Rep ℤ Gal(Kˢᵉᵖ/K)` with profinite Tate cohomology. In progress: their restatement in Mathlib's
+`continuousCohomology` over `Field.absoluteGaloisGroup`, the setting of
+`ContinuousCohomology.tateShafarevich` (Stage 6 of that chapter). Its open nodes are
+blueprint-anchored `sorry`s, counted by the sorry census in
+[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md); the gate only lets the census fall.
