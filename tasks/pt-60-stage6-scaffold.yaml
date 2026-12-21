@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-60-stage6-scaffold
 title: "Stage 6 scaffold: sorried Lean signatures + blueprint nodes for the bridge to Sha / absoluteGaloisGroup / continuousCohomology"
-status: open
+status: complete
 priority: max
 depends_on:
   - pt-54-euler-coprime
@@ -278,3 +278,11 @@ notes: |
   ContinuousLinearMap.comp; the Rep.ofAlgebraAutOnUnits carrier in cartierDualShaResIso_hom_apply) or
   core omega (TechDebt §V.4 entry added, and a §V.3 lesson: a postponed →ₜ*→→* coercion in
   `TopRep.res` made the pt-68 statement time out at whnf; cured by ascribing it).
+
+  GATE: `bash scripts/local-cft-gate.sh` on 6ebff5f -> LOCAL-CFT GATE PASS: build green, census
+  14 <= baseline 14, dashboard fresh and agreeing (14), aggregator OK, AXIOM SWEEP PASS (2271 project
+  decls, 27 use sorryAx: the 14 holes and their dependents, all in the 3 new modules; the real data
+  `restrictSeparableClosure`, the instances, the three bridges, `isoResDiscreteModel`,
+  `isDiscrete_toRep_res`, `TopRep.toRep`, `unitsRep`, `cartierDualSha` are axiom-clean), anchoring
+  OK, naming lint OK, 16 own-module notices (14 sorry warnings + the 2 pre-existing deprecations).
+  Status complete.
