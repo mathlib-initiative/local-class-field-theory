@@ -2757,10 +2757,12 @@ cohomology bridges, Definitions~\ref{def:tateprofinite-contcoh-iso},
 Theorem~\ref{thm:contcoh-discrete}) and \texttt{TateDuality/AbsoluteGaloisGroupDuality.lean} (the
 restatements, Definitions~\ref{def:contcoh-sha-bridge}, \ref{def:cartier-dual-sha}
 and~\ref{def:local-tate-pairing-sha}, Theorems~\ref{thm:local-tate-duality-sha}
-and~\ref{thm:local-euler-poincare-sha} and Corollary~\ref{cor:local-duality-sha-objects}). The
-data of Stage 6 is defined (the group isomorphisms are restriction, the bridges and the restated
-pairing are composites of isomorphisms) and those nodes carry \texttt{\textbackslash leanok}; the
-other nodes are open.
+and~\ref{thm:local-euler-poincare-sha} and Corollary~\ref{cor:local-duality-sha-objects}). Its
+data is defined (the group isomorphisms are restriction, the bridges and the restated pairing are
+composites of isomorphisms), but for two isomorphisms pinned by their spec lemmas, the comparison
+of Cartier duals (Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
+(Theorem~\ref{thm:local-tate-duality-sha}); the nodes with no open declaration carry
+\texttt{\textbackslash leanok}, the others are open.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
