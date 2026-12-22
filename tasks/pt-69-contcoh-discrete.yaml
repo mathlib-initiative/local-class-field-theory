@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-69-contcoh-discrete
 title: "Stage 6: continuous cohomology of a discrete module over a compact group is discrete (thm:contcoh-discrete)"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-60-stage6-scaffold
@@ -50,3 +50,54 @@ notes: |
   topologies of `continuousCohomology` (TopModuleCat), not with an overriding `⊥` topology, so its
   continuity needs this node. Consumer: pt-66 (`thm:local-tate-duality-sha`). Independent of every
   other Stage-6 node; can run in parallel with pt-61..pt-65.
+
+  --- pt-69 worker session (2026-12-22) ---
+  DELIVERED: `ContinuousCohomology.discreteTopology_continuousCohomology` (thm:contcoh-discrete) is
+  PROVED, signature UNCHANGED (`#check @` identical: `k G : Type*`, `[Ring k]`, `X : TopRep k G` in
+  its own universe); its sorry is gone; census 14 -> 13, `.sorry-baseline` 14 -> 13.
+  `#print axioms ContinuousCohomology.discreteTopology_continuousCohomology` ->
+  [propext, Classical.choice, Quot.sound].
+
+  REUSE, NOT RE-DERIVATION. Both helpers of the route are already in the cft dependency (the pt-60
+  note "Mathlib has no DiscreteTopology C(X, Y) ... nor the discreteness of the homology of a
+  discrete complex in TopModuleCat" is true of Mathlib, not of CFT_clean):
+  * `ContinuousMap.discreteTopology_continuousMap` (CFT `.../ContCohomology/DiscreteContinuousMap.lean`,
+    an instance, universe-polymorphic): `C(X, Y)` is discrete for `X` compact and `Y` discrete, by
+    the route's step-1 argument (finite range, compact fibres, `isOpen_setOfPred_mapsTo`);
+  * `ContinuousCohomology.discreteTopology_homology_of_discrete` (CFT `.../DiscreteHomology.lean`, any
+    `Ring R`, any universes): the homology of a complex in `TopModuleCat` that is discrete in the
+    degree is discrete, through `TopModuleCat.discreteTopology_shortComplex_homology` (the explicit
+    `ker`/`coker` left homology data and `LeftHomologyData.homologyIso`; the route's step 3).
+  CFT_clean even proves the node, as `ContinuousCohomology.discreteTopology_continuousCohomology_of_discrete`
+  (`.../ColimitReflect.lean`), but for `k` a `CommRing` and `k`, `H`, `X` in one universe `u`; the node
+  is stated for `k` a `Ring` and independent universes, so that lemma does not apply. The proof runs
+  CFT_clean's three steps in the general setting (8 lines): induction on `m` for
+  `DiscreteTopology (TopRep.resolutionX X m)` (the instance at each `succ` step), `inferInstanceAs`
+  for the invariants `(TopRep.homogeneousCochains X).X n` (Mathlib's `Subtype` instance), then
+  `discreteTopology_homology_of_discrete`. No import added: both helpers are already in the import
+  closure of `ContCohomologyBridge`.
+
+  DEBT: none. No set_option, erw, change/convert, transparency flag, seam or linter exception; the
+  module's only build warning is the naturality sorry (line 192). Stored-term sweep (pt-60's driver
+  `/tmp/pt60scratch/real_ContCohomologyBridge.lean`, copied to `/tmp/pt69scratch/`, rows in
+  `/tmp/pt69scratch/realrows_ContCohomologyBridge.tsv`; its control `seamCtrl` FAILs wrapped, as it
+  must): `discreteTopology_continuousCohomology` and its auxiliary `_proof_1_1` are OK at `.implicit`,
+  plain and wrapped. The module's other FAIL rows are pt-60's (`isoResDiscreteModel`, its `_proof_1`
+  and `_proof_3`; Mathlib-only, `lcft/CFT/local=[]`), unchanged.
+
+  DOCS. The theorem docstring cites the three CFT_clean names (each resolved by `#check` against the
+  built module). Module docstring: the file's only hole is now the naturality (pt-63). MERGE NOTE:
+  pt-63 rewrites the same sentence ("the naturality of the positive-degree bridge and the
+  discreteness of continuous cohomology are open"); whichever branch lands second resolves it by
+  hand (if both land, the file has no hole). BLUEPRINT: thm:contcoh-discrete carries \leanok on its
+  statement and its proof; the proof text cites the CFT_clean helpers and CFT_clean's
+  commutative one-universe version. The PDF blueprint (latexmk from a /tmp copy) has no undefined
+  reference or control sequence (its two OMS/cmtt font-shape warnings are on the base commit too).
+
+  GATE: `bash scripts/local-cft-gate.sh` on 1f966e9 -> LOCAL-CFT GATE PASS (build green; census
+  13 <= 13; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 2272 project decls,
+  26 use sorryAx (pt-60: 2271 / 27); anchoring OK; naming lint OK; 15 own-module linter notices
+  (pt-60: 16; the one gone is this theorem's `declaration uses sorry`)).
+  FOR THE REVIEWER: TechDebt.md §V.4's pt-69 bullet (the pt-60 frontier note) says Mathlib lacks
+  both helpers; they are CFT_clean's (above). An upstream PR of this theorem would carry CFT_clean's
+  `DiscreteContinuousMap.lean` and `DiscreteHomology.lean` with it.
