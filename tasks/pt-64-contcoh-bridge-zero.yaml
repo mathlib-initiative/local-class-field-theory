@@ -181,3 +181,66 @@ notes: |
     bridge, `_hom`, `_naturality`, `_naturality_assoc` and pt-63's `_naturality` and
     `_two_eq_apexIso`. `sorryAx` appears only for the control, pt-69's
     `discreteTopology_continuousCohomology`.
+
+  ## pt-64 merge revision, second merge (2026-12-22): `poitou-tate-stage6` at bde7b57; complete
+
+  While the first merge was being checked, `poitou-tate-stage6` moved again, 410bb15 -> bde7b57:
+  pt-61 landed, with its merge revision review's ledger. Merged it in as 92023b2. The task's work
+  is unchanged.
+  - Code: merged clean.
+    - `ContCohomologyBridge.lean` and this task file are the branch's blobs.
+    - `GaloisGroupBridge.lean` (pt-61's 3521020), `SUMMARY.md`, `.sorry-baseline` (12) and
+      pt-61's task file are bde7b57's.
+    - `content.tex` auto-merged, with both residues empty.
+    - Neither changed module imports the other. Their one common importer,
+      `AbsoluteGaloisGroupDuality`, is the base's blob.
+  - `TechDebt.md`: five whole-block hunks again. Resolved with the ledger's recipe for the second
+    lander (§V.3, the merge-audit lessons), keeping both sides verbatim and whole:
+    - §V.1 and §V.2: pt-64's header and block on top, then pt-61's chain in its own order (its
+      headers refer to each other in sequence);
+    - §V.3 and §V.4: pt-61's items, then pt-64's;
+    - §V.5: ledger-commit order (pt-61 06a4095 04:17, pt-64 aded5b0 07:02, pt-61 merge revision
+      bde7b57 07:28).
+  - Ledger edits beyond the resolution:
+    - pt-64's §V.2 watch items are renumbered (xi)-(xii) -> (xiii)-(xiv), because pt-61's merge had
+      taken (xi)-(xii) in parallel. Its §V.5 entry keeps the review's numbers, as pt-61's did.
+    - A pt-64 worker sync header at the top of §V.1. It covers both merges, the resolution order
+      and the merged-tree figures.
+    - A track paragraph with the worker gate and checks below.
+    - No §V.1 row is edited: pt-64 moves no figure, and the rows are the pt-61 merge revision
+      review's.
+  - Audit of the committed blob (92023b2:TechDebt.md) against 768c9ac, bde7b57 and base 410bb15:
+    - (a): 10 branch-side lines absent from the merge. These are the 4 §V.1 rows and the 1 frontier
+      line that pt-61 rewrote, plus the 5 renumbered watch lines. 0 lines of bde7b57 are absent.
+    - (b): 58 lines in neither parent: the header (24), the track paragraph (27 new lines of its
+      29) and the renumbered watch block (7).
+    - (c): 62 distinct lines above both parents: the 58 of (b), the blank line, the 2
+      track-paragraph lines the new paragraph shares with pt-61's, and the §V.5 boilerplate
+      "- §V.3: two lessons at its end.".
+    - §V.5: 59 entries, each identical to a parent's copy, none missing, in ledger-commit order.
+    - The §V.1 rows are byte-identical to bde7b57's, with brackets balanced. The new paragraphs
+      have balanced brackets and an even number of backticks.
+
+  GATE: `bash scripts/local-cft-gate.sh` on the merged tree (under nohup, 08:40-09:12, before
+  `TechDebt.md` was resolved; the gate does not read it) gives LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs). Census 12 <= baseline 12. Dashboard fresh and agreeing (12),
+    `SUMMARY.md` unchanged. Aggregator OK.
+  - AXIOM SWEEP PASS: 2284 project decls (2278 + pt-64's 6), 18 use sorryAx.
+  - Anchoring OK. Naming lint OK.
+  - 14 own-module notices: 12 sorry warnings and the 2 old deprecations.
+  - Scratch for the other checks is in /tmp/pt64-merge.
+  - `#print axioms` on the merged build gives `[propext, Classical.choice, Quot.sound]` for the
+    bridge, `_hom`, `_naturality`, `_naturality_assoc`, pt-63's two lemmas and pt-61's
+    bijectivity and isomorphism. `sorryAx` appears only for pt-69's discreteness and pt-62's
+    bijectivity, as designed.
+  - Seam sweep of the whole of `ContCohomologyBridge`, using the pt-64 review's driver unchanged:
+    35 names, 65 rows, 57 OK and 8 FAIL.
+    - Every row (verdict and needs list) is a row of the pt-63 or the pt-64 review's run, and none
+      of their rows is missing.
+    - The FAILs are pt-60's Mathlib-only rows, pt-63's core-only `omega` rows and the control.
+    - So pt-64's lemmas row the same under pt-63's imports.
+  - `\uses` walk (the review's repaired copy, `--deep`): 222 nodes, 1029 names, 2284 constants,
+    acyclic, 0 undefined labels. Default walk 9 pairs (1 real), deep walk 14 (3 real), with the
+    23 pair lines identical to the review's. `--decl` output for the three declarations is
+    identical to the review's.
+  - The blueprint PDF builds: 60 pages, 3 passes, no undefined reference.
