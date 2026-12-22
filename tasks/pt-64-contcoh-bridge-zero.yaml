@@ -145,3 +145,39 @@ notes: |
   - GATE re-run on 7ea88ca (under nohup) → LOCAL-CFT GATE PASS, with the same figures: build green
     (10925 jobs), census 14 ≤ 14, dashboard fresh (14), aggregator OK, AXIOM SWEEP PASS 2277
     decls / 27 sorryAx, anchoring OK, naming OK, 16 own-module notices.
+
+  ## pt-64 merge revision (2026-12-22): `poitou-tate-stage6` merged in; status complete
+
+  The orchestrator could not merge aded5b0 into `poitou-tate-stage6`. pt-63 and its review's ledger
+  (410bb15) had landed there while pt-64 ran, and `TechDebt.md` conflicted in the five whole-block
+  hunks that the pt-64 review had forecast. This revision merges `poitou-tate-stage6` into the
+  branch (a7aa825). It redoes no task work.
+  - `TechDebt.md`: resolved as the review's merge note directs (aded5b0, §V.5). Both sides are kept
+    verbatim and whole:
+    - §V.1 and §V.2: both sync headers and both blocks, pt-64's on top;
+    - §V.3 and §V.4: pt-63's items, then pt-64's;
+    - §V.5: pt-63's entry, then pt-64's, last;
+    - one blank line between the two sides of each hunk.
+  - Checked mechanically: the merged file is `poitou-tate-stage6`'s plus exactly pt-64's 228 added
+    lines, with none removed. It is also aded5b0's plus exactly pt-63's changes (5 lines removed,
+    230 added). The §V.1 rows are pt-63's (census 13); no row changed.
+  - Everything else merged clean: the code, the blueprint, pt-63's `SUMMARY.md` and baseline (13),
+    and pt-63's task file. Outside `TechDebt.md`, the merged tree is the review's
+    `git merge-tree` result e770242, the tree the reviewer compiled.
+  - b92c2b8 (docstring only): the module docstring's scaffold sentence now says both bridges are
+    natural. pt-63's side named only the positive-degree bridge, and pt-64's side had kept the
+    scaffold's wording.
+
+  GATE: `bash scripts/local-cft-gate.sh` on b92c2b8, the merged tree (under nohup), gives
+  LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs). Census 13 <= baseline 13. Dashboard fresh and agreeing (13),
+    `SUMMARY.md` unchanged. Aggregator OK.
+  - AXIOM SWEEP PASS: 2283 project decls (2271 + 6 from pt-63 + 6 from pt-64), 26 use sorryAx
+    (pt-63's figure).
+  - Anchoring OK. Naming lint OK.
+  - 15 own-module notices: 13 sorry warnings and the 2 old deprecations.
+  - The tree is clean afterwards.
+  - `#print axioms` on the merged build gives `[propext, Classical.choice, Quot.sound]` for the
+    bridge, `_hom`, `_naturality`, `_naturality_assoc` and pt-63's `_naturality` and
+    `_two_eq_apexIso`. `sorryAx` appears only for the control, pt-69's
+    `discreteTopology_continuousCohomology`.
