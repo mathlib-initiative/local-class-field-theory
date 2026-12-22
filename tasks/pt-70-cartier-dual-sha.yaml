@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-70-cartier-dual-sha
 title: "Stage 6: the Cartier dual over Aut(K̄/K) (def:cartier-dual-sha) — finiteness, discreteness, comparison with the G_K Cartier dual"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-60-stage6-scaffold
@@ -59,3 +59,72 @@ notes: |
   which composes `continuousCohomologyShaIso` for the Cartier dual with `tateProfiniteMapIso` of
   `cartierDualShaResIso`; so pt-66's headline is axiom-clean only once this node is. Can run in
   parallel with pt-61..pt-65.
+
+  pt-70 (2026-12-22): the four holes of `def:cartier-dual-sha` proved, signatures UNCHANGED (the
+  only edit to the four is their bodies and the wording of `isDiscrete_cartierDualSha`'s docstring:
+  the stabiliser contains the *intersection* of the stabilisers). Census 14 -> 10, baseline 10.
+  - `finite_cartierDualSha`: `φ ↦ (a ↦ φ(a))` injects `Hom(A, K̄ˣ)` into `A → μ_{#A}(K̄)`
+    (`rootsOfUnity` of a domain is finite); `#A • φ(a) = φ(#A • a) = 0`, through
+    `homRepApply_argZsmul`, the carrier read by a type-ascribed `let u := AddEquiv.refl _`.
+    Axiom-clean (`propext, Classical.choice, Quot.sound`).
+  - `isDiscrete_cartierDualSha`, for every field `K` (no `[PerfectField K]`): `isDiscrete_of_injective`
+    along the new `ContinuousCohomology.toRepDiscreteModelIso` (`TopRep.toRep (discreteModel X) ≅ X`,
+    the identity) from the new `TateCohomology.isDiscrete_homRep_of_finite` (`Hom(A, C)` is discrete
+    for `A` finite discrete and `C` discrete over any group whose multiplication is separately
+    continuous: the stabiliser of `φ` contains the open neighbourhood `⋂ₐ stab(a) ∩ stab(φ a)` of `1`
+    and its translates) and the new `Field.absoluteGaloisGroup.isDiscrete_unitsRep` (`K̄ˣ` discrete
+    over `Aut(K̄/K)`: `stabilizer_isOpen_of_isIntegral`, the carrier read through the equation lemmas
+    of `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction`, TechDebt §V.4's route). Axiom-clean.
+  - `cartierDualShaResIso` (data) `:= (Rep.resFunctor e⁻¹).mapIso (toRepDiscreteModelIso _) ≪≫
+    TateCohomology.resHomRepIso _ _ _ ≪≫ (Rep.ihom (resGalSep K A)).mapIso
+    (Field.absoluteGaloisGroup.unitsRepResIso K)`: new `TateCohomology.resHomRepIso` (general:
+    `Rep.res f (Hom(A, C)) ≅ Hom(A|, C|)` for a group hom `f`, the identity, by
+    `TateCohomology.homRep_res_ρ_apply`, `map_inv`) and new `Field.absoluteGaloisGroup.unitsRepResIso`
+    (`Rep.res e⁻¹ K̄ˣ ≅ C_K` for `K` perfect: the inverse of `ι = unitsRepAddEquiv`, the units map of
+    the bijective `algebraMap Kˢᵉᵖ K̄` (`bijective_algebraMap_separableClosure`,
+    `separableClosure.eq_top_iff`), equivariant along restriction
+    (`unitsRepAddEquiv_ρ_restrictNormalHom`, `AlgEquiv.restrictNormalHom_apply`; σ is the restriction
+    of `e⁻¹ σ` by `restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply`, proved with
+    `absoluteGaloisGroupEquivGalSep_apply` and the equation lemma of `restrictSeparableClosure`)).
+    The Cartier dual stays intrinsic (`Hom(A, K̄ˣ)` over `Aut(K̄/K)`); the iso is built, not assumed.
+  - `cartierDualShaResIso_hom_apply`: `rw` through the `rfl` API lemmas of the three factors
+    (`toRepDiscreteModelIso_hom_hom_apply`, `resHomRepIso_hom_hom_apply`,
+    `homRepApply_ihom_map_hom`, Mathlib's `Rep.resMap_hom_apply`), then
+    `Field.absoluteGaloisGroup.unitsRepResIso_hom_apply` (itself `rw [unitsRepResIso_hom_hom_apply]`).
+  Axioms: `cartierDualShaResIso`, `cartierDualShaResIso_hom_apply` and
+  `continuousCohomologyCartierDualShaIso` show `sorryAx` ONLY through pt-61's
+  `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField` (a walk of their
+  dependency closure for constants whose value mentions `sorryAx` finds that one name), so acceptance 2
+  holds once pt-61 lands. All new helpers not built on `absoluteGaloisGroupEquivGalSep` are axiom-clean.
+  New declarations (all `-- blueprint: def:cartier-dual-sha`, all in the node's `\lean{}`):
+  `TateCohomology.{isDiscrete_homRep_of_finite, homRepApply_ihom_map_hom, homRep_res_ρ_apply,
+  resHomRepIso, resHomRepIso_hom_hom_apply}`, `ContinuousCohomology.{toRepDiscreteModelIso,
+  toRepDiscreteModelIso_hom_hom_apply}`, `Field.absoluteGaloisGroup.{isDiscrete_unitsRep,
+  bijective_algebraMap_separableClosure, restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply,
+  unitsRepAddEquiv, coe_unitsRepAddEquiv_apply, unitsRepAddEquiv_ρ_restrictNormalHom, unitsRepResIso,
+  unitsRepResIso_hom_hom_apply, unitsRepResIso_hom_apply}`; all in
+  `TateDuality/AbsoluteGaloisGroupDuality.lean` (no new module, no edit to the files of pt-61..pt-69).
+  Blueprint: `def:cartier-dual-sha` `\leanok` (statement and proof); proof `\uses` +=
+  `thm:tate-euler-char-mul` (for `ContinuousCohomology.isDiscrete_of_injective`); proof text
+  rewritten to the formalised argument. No tracked-debt marker (no `change`/`convert`/`erw`/
+  `set_option`/`respectTransparency`); no `\uses` gap expected (lcft constants used: `TopRep.toRep`,
+  `SeparableClosure.unitsRep`, `LocalField.cartierDual`, `absoluteGaloisGroupEquivGalSep(_apply)`,
+  `restrictSeparableClosure` (+ eq lemma), `isDiscrete_of_injective`).
+  Seam rows (worker, CFT_clean `scripts/seamprobe.py` `probe()`, minimised, every row `default-ok`):
+  OK — `isDiscrete_cartierDualSha`, `isDiscrete_unitsRep`, `homRepApply_ihom_map_hom`,
+  `resHomRepIso_hom_hom_apply`, `toRepDiscreteModelIso_hom_hom_apply`, `unitsRepResIso_hom_hom_apply`;
+  FAIL on Mathlib/core constants only (no lcft or CFT_clean constant in any `needs`) —
+  `finite_cartierDualSha` [Rep.ofMulDistribMulAction, Rep.ofAlgebraAutOnUnits, Function.Injective],
+  `cartierDualShaResIso_hom_apply` [Rep.ihom, Additive, Rep.ofMulDistribMulAction,
+  Rep.ofAlgebraAutOnUnits] (the statement's own carrier crossing), `homRep_res_ρ_apply` [Rep.ihom],
+  `isDiscrete_homRep_of_finite` [Set.inter, Set.Subset, Equiv.mulLeft, Homeomorph.mulLeft, Set.image,
+  toUnits, Units.mulLeft], `bijective_algebraMap_separableClosure` [Subsemiring.subtype,
+  Function.Surjective], `restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply`
+  [Field.absoluteGaloisGroup and its derived instances], `coe_unitsRepAddEquiv_apply`,
+  `unitsRepAddEquiv_ρ_restrictNormalHom`, `unitsRepResIso_hom_apply` (carrier of
+  `Rep.ofAlgebraAutOnUnits` and its action). The first take's `unitsRepResIso_hom_apply` row named
+  its own definition `unitsRepResIso`; retired by the `rfl` lemma `unitsRepResIso_hom_hom_apply`.
+  Gate: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS on `cbe74af` (build green; census
+  10 <= 10; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS — 2307 project decls,
+  36 use sorryAx, all through the open frontier; anchoring OK; naming OK; 12 own-module notices =
+  the 10 `sorry` warnings + 2 pre-existing).
