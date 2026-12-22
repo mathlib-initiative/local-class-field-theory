@@ -174,3 +174,58 @@ notes: |
   - 13 own-module notices: the 11 sorry warnings and the 2 pre-existing `ramificationIdx'`
     deprecations.
   Status complete.
+
+  ## pt-62 merge revision (2026-12-22): merge race with pt-61 (`bde7b57`)
+
+  The orchestrator's merge of `bc1ce54` (the revision 1 review's ledger commit, verdict approve)
+  into `poitou-tate-stage6` failed: pt-61 had landed there as `bde7b57`, and five files
+  conflicted (`GaloisGroupBridge.lean`, `TechDebt.md`, `content.tex`, `SUMMARY.md`,
+  `.sorry-baseline`). The task's work is unchanged. This revision is the merge, done by the
+  revision 1 review's recipe (TechDebt.md §V.5, *Merge*).
+  (1) Merge commit `9b46d0c` (`git merge poitou-tate-stage6` at `bde7b57`, which had not moved
+  further). Outside the five files it equals `git merge-tree --write-tree bc1ce54 bde7b57`
+  (`git diff --stat` lists only them); pt-61's task file auto-merged.
+  - `GaloisGroupBridge.lean`, 3 docstring hunks. The status paragraph now says that both
+    isomorphisms are proved (the bijectivity of restriction for `K` perfect, its bijectivity and
+    openness for every field) and that the file has no `sorry`. This branch's implementation
+    note on openness is kept. pt-61's docstring of
+    `bijective_restrictSeparableClosure_of_perfectField` is taken (its proof is pt-61's and
+    auto-merged). `restrictSeparableClosure_apply` merged as one identical change (one copy).
+  - `content.tex`, 1 hunk: the status sentence of rem:pt-stage6-bridge now reads "its
+    bijectivity for $K$ perfect and its bijectivity and openness for every field are proved".
+    pt-61's `\leanok` on def:absgal-galsep-iso-perfect and this branch's on
+    def:absgal-galsep-iso-general auto-merged.
+  - `scripts/.sorry-baseline`: 10 (`sorry_census.py --set-baseline`; 14 − pt-62's 2 − pt-63's 1
+    − pt-61's 1). `dashboard/SUMMARY.md` regenerated: census 10 in 2 files
+    (AbsoluteGaloisGroupDuality 9, ContCohomologyBridge 1); GaloisGroupBridge has none.
+  - `TechDebt.md`: the branch's side (`git checkout --ours`), since `bc1ce54` is `bde7b57`'s copy
+    with the branch's additions rebased onto it. Line-multiset check against
+    `git show poitou-tate-stage6:TechDebt.md`: every line survives verbatim, with its
+    multiplicity, but 5, and each of those is extended in place (word-level difflib). They are
+    the four §V.1 cells the review extended (sorries, change/convert, term-level seams, `\uses`
+    gaps) and the §V.4 frontier line marked "Closed at pt-62". All five are insertion only,
+    except the sorries row's count cell, 12 → 11 (the reviewed head's figure; the row records 10
+    on this merge, and `SUMMARY.md` wins). The rest of the difference is 5 inserted blocks. No
+    ledger text is added here: the reviewer re-syncs.
+  (2) Checks on the merge.
+  - The merged `GaloisGroupBridge.lean` builds with no message (no sorry warning left).
+    `#print axioms` of its 12 declarations (/tmp/pt62r2/Axioms.lean, not committed):
+    [propext, Classical.choice, Quot.sound]. Added lines ≤ 100 characters (99 at most);
+    `git diff --check` clean.
+  - PDF blueprint (latexmk on /tmp `git archive` copies of `9b46d0c` and of `bde7b57`): 60 pages
+    each, no error, no undefined reference, identical warning multisets.
+  (3) GATE: `bash scripts/local-cft-gate.sh` on `9b46d0c` (under nohup, 10:58–11:34 CET) →
+  LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 10 ≤ baseline 10.
+  - Dashboard fresh and agreeing (10); SUMMARY.md byte-identical after the gate's
+    regeneration, tree clean.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2278 project decls, 12 use sorryAx. That is `410bb15`'s 2277 / 26 with the
+    shared API lemma (+1 decl), pt-62's −6 users and pt-61's −8: no declaration used both sides'
+    holes.
+  - Blueprint anchoring OK; naming lint OK.
+  - 12 own-module notices: the 10 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  The review's forecast holds: census 10 ≤ 10, anchoring OK, the merged module message-free and
+  axiom-clean. Status complete.
