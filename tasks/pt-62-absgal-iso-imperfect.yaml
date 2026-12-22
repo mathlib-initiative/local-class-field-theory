@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-62-absgal-iso-imperfect
 title: "Stage 6 (DEFERRABLE): the imperfect-K group iso ContinuousMulEquiv (absoluteGaloisGroup K) G_K, unconditional"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-60-stage6-scaffold
@@ -50,3 +50,60 @@ notes: |
   `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`; `Field.absoluteGaloisGroupEquivGalSepGeneral`
   is real data from them (`Equiv.toHomeomorphOfContinuousOpen`), equal to restriction by `rfl`, so it is
   the same map as the perfect iso.
+
+  pt-62 worker (2026-12-22): DONE. Census 14 -> 12, baseline 14 -> 12. Both holes of
+  `def:absgal-galsep-iso-general` proved, signatures UNCHANGED (only `:=` -> `:= by`); the data of
+  `Field.absoluteGaloisGroupEquivGalSepGeneral` is unchanged (restriction, `Equiv.toHomeomorphOfContinuousOpen`),
+  and it and its `_apply` are axiom-clean (`#print axioms`: [propext, Classical.choice, Quot.sound]).
+  - `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure`: injective because K̄ is purely
+    inseparable over Kˢᵉᵖ (`separableClosure.isPurelyInseparable`), so ring maps out of K̄ that agree
+    on Kˢᵉᵖ are equal (`IsPurelyInseparable.injective_comp_algebraMap`); surjective by
+    `AlgEquiv.restrictNormalHom_surjective` (K̄ and Kˢᵉᵖ normal over K).
+  - `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`: the inverse g of restriction is
+    continuous by lcft's Krull criterion `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`
+    (TateDuality/AbsoluteGaloisGroup.lean, now imported by GaloisGroupBridge, with
+    Mathlib.FieldTheory.PurelyInseparable.Basic): for x ∈ K̄, `IsPurelyInseparable.pow_mem` gives
+    y = x ^ q ^ n ∈ Kˢᵉᵖ (q = ringExpChar K̄) and `g τ x = x ↔ τ y = y` (`iterateFrobenius_inj`,
+    `map_pow`, `AlgEquiv.restrictNormalHom_apply`), so the set is the stabiliser of y, open by
+    Mathlib's `stabilizer_isOpen_of_isIntegral`; then `IsOpenMap.of_inverse`. No Mathlib gap.
+  - API: the rfl lemma `Field.absoluteGaloisGroup.restrictSeparableClosure_apply` is added with
+    pt-61's statement, docstring, position and \lean{} anchor (node def:absgal-galsep-iso-perfect)
+    VERBATIM (pt-61's submission 2c8d9ef is not on the base), so both tasks read restriction through
+    one lemma and neither proof unfolds `restrictSeparableClosure` by defeq. `git merge-tree` of this
+    head with pt-61's 08f05e3: the lemma and its anchor merge as identical changes; text-only
+    conflicts remain (module-docstring status paragraph, the implementation-notes paragraph added
+    here, the docstring of `bijective_restrictSeparableClosure_of_perfectField`, the status line of
+    rem:pt-stage6-bridge, the two TechDebt §V.4 notes at the same spot, and the generated
+    dashboard/SUMMARY.md and scripts/.sorry-baseline): keep both sides, status "both isomorphisms
+    proved", regenerate the dashboard, re-set the baseline. With pt-63's 035e741 only the generated
+    files conflict.
+  - Blueprint: def:absgal-galsep-iso-general \leanok on statement and proof; its proof rewritten to
+    the pointwise argument (the scaffold's sketch through E ∩ Kˢᵉᵖ would need generators of E); proof
+    \uses += thm:open-subgroup-absolute-galois (the continuity criterion); rem:pt-stage6-bridge's
+    status line; `restrictSeparableClosure_apply` listed in def:absgal-galsep-iso-perfect (as pt-61).
+  - Debt: none (no set_option, erw, change/convert, transparency flag or linter exception); #lint
+    clean on the module (12 declarations); a scratch copy under `set_option
+    linter.tacticCheckInstances true` is silent. Stored-term rows (CFT_clean's seamcheck template,
+    oursModule widened to LocalClassFieldTheory, plain and @id-wrapped): the two theorems FAIL on
+    Mathlib/core constants only (`Field.absoluteGaloisGroup` and its derived instances,
+    `RingHomClass.toRingHom`, `MulEquiv.ofBijective`/`toMonoidHom`, the `RingHom.range` membership,
+    `Function.Injective`/`Surjective`), needs_ours empty; the rfl lemma's wrapped row FAILs on its own
+    definition (resident, as the two existing `_apply` controls). Details: TechDebt.md §V.4 worker
+    note.
+  - Not done (outside this task): pt-61's `bijective_restrictSeparableClosure_of_perfectField` is
+    untouched (the file's one remaining sorry; pt-61 has its own proof pending; it is also a special
+    case of the general theorem). Dropping `[PerfectField K]` from the Stage 6 restatements: follow-up
+    task pt-71-stage6-drop-perfectfield filed (depends on pt-66, pt-67, pt-68, pt-70; the
+    Cartier-dual comparison is the one genuine change: restate it under [NeZero (Nat.card A : K)]).
+
+  CHECKS: lake build green (10925 jobs; own-module warnings = the 12 "declaration uses sorry" + the 2
+  pre-existing ramificationIdx' deprecations); blueprint_anchor OK; PDF blueprint (latexmk, /tmp copy)
+  60 pp, warning set identical to the base's, no undefined reference. Uses walk: the script's probe is
+  still broken at this pin (pre-existing, `Lean.ImportedConsts` has no `toList`); a scratch copy that
+  walks `env.header.moduleData` instead: 222 nodes, acyclic, 0 undefined labels, the base's 9
+  unreachable pairs (1 real, 8 aux-cache artifacts); --decl on the two theorems, the API lemma and
+  `absoluteGaloisGroupEquivGalSepGeneral`: every edge same-node or direct.
+
+  GATE: `bash scripts/local-cft-gate.sh` on f4f63d3 -> LOCAL-CFT GATE PASS: build green, census
+  12 <= baseline 12, dashboard fresh and agreeing (12), aggregator OK, AXIOM SWEEP PASS (2272 project
+  decls, 21 use sorryAx), blueprint anchoring OK, naming lint OK, 14 own-module notices.

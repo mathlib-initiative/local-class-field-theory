@@ -1,0 +1,74 @@
+schema_version: "1"
+id: pt-71-stage6-drop-perfectfield
+title: "Stage 6 follow-up: drop [PerfectField K] from the restatements (route them through absoluteGaloisGroupEquivGalSepGeneral)"
+status: open
+priority: default
+depends_on:
+  - pt-62-absgal-iso-imperfect
+  - pt-66-duality-restated
+  - pt-67-euler-restated
+  - pt-68-sha-facing
+  - pt-70-cartier-dual-sha
+summary: >
+  pt-62 proved the group isomorphism `Field.absoluteGaloisGroupEquivGalSepGeneral K :
+  absoluteGaloisGroup K ≃ₜ* Gal(SeparableClosure K/K)` for EVERY field (no `[PerfectField K]`); it is
+  restriction, the same map as the perfect-K iso (`absoluteGaloisGroupEquivGalSepGeneral_apply`,
+  `absoluteGaloisGroupEquivGalSep_apply`, both `rfl`). Once the perfect-K restatements have landed
+  (pt-66, pt-67, pt-68, pt-70), drop the `[PerfectField K]` hypothesis from them, as the pt-62 and pt-66
+  task files anticipate ("the hypothesis drops after pt-62"), so that Stage 6 covers every
+  nonarchimedean local field, characteristic `p` included. Census must not rise.
+description: |
+  Split out by pt-62 (worker, 2026-12-22) as the follow-up its task file names; not part of pt-62's
+  deliverable (the group isomorphism).
+
+  ## Goal
+  Every Stage-6 declaration of `LocalClassFieldTheory/TateDuality/AbsoluteGaloisGroupDuality.lean` that
+  carries `[PerfectField K]` (or `[∀ v, PerfectField (f v)]`) only to reach the group isomorphism is
+  restated without it, through `Field.absoluteGaloisGroupEquivGalSepGeneral`:
+  `Field.absoluteGaloisGroup.resGalSep`, `LocalField.continuousCohomologyShaIso`,
+  `LocalField.continuousCohomologyCartierDualShaIso`, `LocalField.localTatePairingSha`,
+  `LocalField.localTatePairingSha_perfect`, `LocalField.localTateDualitySha` (+ `_apply`),
+  `LocalField.localEulerPoincare_sha`, `LocalField.localTatePairingSha_res_perfect` (read the current
+  list off `grep -n PerfectField` at the time; names as landed). Dropping a hypothesis STRENGTHENS the
+  statements; nothing else in the signatures changes.
+
+  ## Where the work is
+  - `Field.absoluteGaloisGroup.instCompactSpace [PerfectField K]` (`TateDuality/GaloisGroupBridge.lean`):
+    compactness of `Aut(K̄/K)` for every `K` follows from the homeomorphism
+    `absoluteGaloisGroupEquivGalSepGeneral K` onto the compact `Gal(Kˢᵉᵖ/K)`. The cohomology bridges
+    need `[CompactSpace]` (CFT_clean's `forgottenContCohomologyObjIso`), so this instance must become
+    unconditional first (or be supplied locally through the homeomorphism).
+  - `resGalSep`: `Rep.res` along `(absoluteGaloisGroupEquivGalSepGeneral K).symm` instead of
+    `(absoluteGaloisGroupEquivGalSep K).symm`; the downstream proofs should transfer, both isos being
+    restriction.
+  - `cartierDualShaResIso` (pt-70) is the one genuine mathematical change: for `K` imperfect the
+    inclusion `ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ` is not surjective, so `φ ↦ ι⁻¹ ∘ φ` is not defined on all of
+    `Hom(A, K̄ˣ)` for an arbitrary finite `A`. Under `[NeZero (Nat.card A : K)]` (the hypothesis every
+    restated duality statement already carries) it is: a homomorphism `A → K̄ˣ` lands in the roots of
+    unity of order dividing `#A`, which is prime to the characteristic, and those are separable over
+    `K`, so lie in `Kˢᵉᵖ`. So the comparison is restated with `[NeZero (Nat.card A : K)]` in place of
+    `[PerfectField K]` (a signature change of a scaffolded node: amend `def:cartier-dual-sha` and its
+    `\lean{}` names accordingly, keep the spec lemma pinning the data).
+  - Blueprint: `rem:pt-stage6-bridge`, `def:contcoh-sha-bridge`, `def:cartier-dual-sha`,
+    `def:local-tate-pairing-sha`, `thm:local-tate-duality-sha`, `thm:local-euler-poincare-sha`,
+    `cor:local-duality-sha-objects`: drop "perfect" from the statements, cite
+    `def:absgal-galsep-iso-general` instead of (or beside) `def:absgal-galsep-iso-perfect` in the
+    `\uses{}`.
+
+  ## Acceptance
+  1. No Stage-6 restatement carries `[PerfectField K]`; signatures otherwise unchanged; every
+     declaration that was sorry-free stays axiom-clean (`#print axioms`).
+  2. Census does not rise (no new `sorry`; if a statement must change, it is proved in this task).
+  3. `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline`; commit
+     dashboard + baseline + `TechDebt.md` worker note.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening, no linter disables, no maxHeartbeats masking, no native_decide. The
+    restatements stay faithful (both adjoints bijective, the topological isomorphism onto the
+    Pontryagin dual). NEVER modify `Sha.lean`, `.lake/packages/` or `/tmp/reshape-proof`.
+notes: |
+  Filed by pt-62's worker (2026-12-22). pt-62's isomorphism is axiom-clean:
+  `Field.absoluteGaloisGroupEquivGalSepGeneral` and `_apply` depend on `[propext, Classical.choice,
+  Quot.sound]` only. The `[PerfectField K]` restatements are pt-66/pt-67/pt-68/pt-70's milestone; this
+  task only retargets them once they have landed.

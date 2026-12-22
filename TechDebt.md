@@ -27936,6 +27936,75 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   (pt-61's bijectivity, pt-69's discreteness, pt-70's Cartier-dual comparison); the headline types
   are no longer an obstruction.
 
+- *Stage 6: the group isomorphism for every field (pt-62; worker note).* Census 14 → 12 (baseline
+  14 → 12): `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure` and
+  `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure` are proved, their signatures the
+  scaffold's (only `:=` → `:= by`). The data of `Field.absoluteGaloisGroupEquivGalSepGeneral` is
+  unchanged, and it and its `_apply` are now axiom-clean (`#print axioms`: `[propext,
+  Classical.choice, Quot.sound]`); `def:absgal-galsep-iso-general` carries `\leanok` on statement
+  and proof, its proof `\uses` gaining `thm:open-subgroup-absolute-galois` (the continuity
+  criterion). No strict or soft debt (no `set_option`, `erw`, `change`/`convert`, transparency flag
+  or linter exception); `#lint` clean on the module (12 declarations); no tactic goal of either
+  proof is type-incorrect at `.implicit` (a scratch copy under `set_option
+  linter.tacticCheckInstances true` is silent: the steps that cross the definition
+  `Field.absoluteGaloisGroup` are terms, the tactic steps work in `Gal(K̄/K)`).
+  - *Route.* Injective: `K̄` is purely inseparable over `Kˢᵉᵖ` (`separableClosure.isPurelyInseparable`),
+    so ring maps out of `K̄` are determined on `Kˢᵉᵖ` (`IsPurelyInseparable.injective_comp_algebraMap`).
+    Surjective: `AlgEquiv.restrictNormalHom_surjective`. Open: the inverse `g` of restriction is
+    continuous by lcft's criterion `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`
+    (`TateDuality/AbsoluteGaloisGroup.lean`, now imported by `GaloisGroupBridge`): for `x ∈ K̄`,
+    `IsPurelyInseparable.pow_mem` gives `y = x ^ q ^ n ∈ Kˢᵉᵖ` (`q = ringExpChar K̄`), and
+    `g τ x = x ↔ τ y = y` through `iterateFrobenius_inj`, `map_pow` and
+    `AlgEquiv.restrictNormalHom_apply`, so the set is Mathlib's `stabilizer_isOpen_of_isIntegral y`;
+    then `IsOpenMap.of_inverse`. This pointwise argument replaces the scaffold's sketch (the image of
+    the fixing subgroup of `E` is that of `E ∩ Kˢᵉᵖ`), which would have needed generators of `E`;
+    the blueprint proof is rewritten to match. No Mathlib gap.
+  - *API lemma shared with pt-61.* The proofs read `restrictSeparableClosure K σ` through the `rfl`
+    lemma `Field.absoluteGaloisGroup.restrictSeparableClosure_apply`, added here with the statement,
+    docstring, place and `\lean{}` anchor (node `def:absgal-galsep-iso-perfect`) of pt-61's
+    submission `2c8d9ef` verbatim, pt-61 not being on the base. `git merge-tree` of this head with
+    pt-61's `08f05e3` merges the lemma and its anchor as identical changes; what conflicts is text
+    only: the module docstring's status paragraph, the implementation-notes paragraph added here, the
+    docstring of `bijective_restrictSeparableClosure_of_perfectField`, the status line of
+    `rem:pt-stage6-bridge`, and the generated `dashboard/SUMMARY.md` and `.sorry-baseline` (keep both
+    sides' content; status: both isomorphisms proved). With pt-63's `035e741` only the two generated
+    files conflict.
+  - *Stored-term rows* (worker: CFT_clean's `seamcheck.py` template rendered for
+    `TateDuality.GaloisGroupBridge`, `oursModule` widened to `LocalClassFieldTheory`,
+    `--hb-recheck-units` and `blockOurs` at 40000000, plain and `@id`-wrapped drivers,
+    `lake env lean`, rows to `SEAMCHECK_ROWS`; `/tmp/pt62scratch/seam_{plain,wrapped}.lean`):
+    - `bijective_restrictSeparableClosure`: FAIL plain on `[Field.absoluteGaloisGroup,
+      RingHomClass.toRingHom, Function.Injective, Function.Surjective]` (wrapped: and
+      `Function.Bijective`), captured (`min`), default-ok, `needs_ours` empty;
+    - `isOpenMap_restrictSeparableClosure`: FAIL plain and wrapped on
+      `[Field.instTopologicalSpaceAbsoluteGaloisGroup._aux_1, Field.instGroupAbsoluteGaloisGroup._aux_1,
+      Field.instGroupAbsoluteGaloisGroup._aux_3, Field.absoluteGaloisGroup, MulEquiv.ofBijective,
+      MulEquiv.toMonoidHom, RingHom.range, Subring.copy, Set.range]`, captured, default-ok,
+      `needs_ours` empty: the definition `Field.absoluteGaloisGroup` and its derived instances
+      (crossed as Mathlib's own `absoluteGaloisGroup.mapOfAlgebra` does), the inverse read off
+      `MulEquiv.ofBijective`, and the `RingHom.range` membership of `pow_mem` destructured, as
+      Mathlib's own `IsPurelyInseparable.injective_comp_algebraMap` does;
+    - `restrictSeparableClosure_apply`: OK plain, wrapped FAIL on `[Field.absoluteGaloisGroup,
+      Field.absoluteGaloisGroup.restrictSeparableClosure]`, a resident crossing (its own definition),
+      as the wrapped rows of `absoluteGaloisGroupEquivGalSep_apply` and
+      `absoluteGaloisGroupEquivGalSepGeneral_apply` FAIL on theirs (the controls, same run).
+    So Mathlib/core-only rows and one resident crossing: no seam.
+  - *Uses walk.* `scripts/blueprint_uses_walk.py`'s probe still fails to elaborate at this pin
+    (`Lean.ImportedConsts` has no `toList`; pre-existing, as at pt-60). A scratch copy that walks
+    `env.header.moduleData`'s `constNames` instead (`/tmp/pt62scratch/walk.py`): 222 nodes, acyclic,
+    0 undefined labels, 9 unreachable pairs (1 real, 8 aux-cache artifacts), the base's; `--decl` on
+    the two theorems, the API lemma and `absoluteGaloisGroupEquivGalSepGeneral`: every edge
+    same-node or direct. PDF blueprint (latexmk, `/tmp` copy): 60 pp, warning set identical to the
+    base's, no undefined reference.
+  - *Follow-up (pt-71, filed).* The `[PerfectField K]` of the Stage 6 restatements can now go: route
+    `resGalSep` through `absoluteGaloisGroupEquivGalSepGeneral` (the same map), make
+    `instCompactSpace` unconditional through the homeomorphism, and restate `cartierDualShaResIso`
+    under `[NeZero (Nat.card A : K)]` (the roots of unity of order prime to the characteristic lie
+    in `Kˢᵉᵖ`). Once pt-61 lands, its `bijective_restrictSeparableClosure_of_perfectField` is also a
+    special case of `bijective_restrictSeparableClosure`.
+  - *Upstream.* General field theory: with pt-61's node, a candidate Mathlib PR (restriction
+    `Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)` for every field; Mathlib has the pieces, not the isomorphism).
+
 ## V.5 Log
 
 ### 2026-12-11 — task pt-11-h2-cyclotomic (review of `d8da9e9`; verdict request_changes)
