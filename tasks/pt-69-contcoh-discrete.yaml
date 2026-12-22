@@ -121,3 +121,55 @@ notes: |
   decls, 25 use sorryAx; anchoring OK; naming lint OK; 14 own-module linter notices: the 12 sorry
   warnings and the two deprecations in `Foundations/Basic.lean`). poitou-tate-stage6 (410bb15) is an
   ancestor of this branch: the merge back is a fast-forward.
+
+  --- pt-69 merge revision (2026-12-22, worker) ---
+  The orchestrator's merge of `ee7fded` (the pt-69 review's ledger commit) into poitou-tate-stage6
+  failed on conflicts in `TechDebt.md` and `dashboard/SUMMARY.md`: a merge race, pt-61 landed first
+  with its merge revision review's ledger (`bde7b57`). Merged the local poitou-tate-stage6 at
+  `bde7b57` into the branch (`ca0a219`); the task's work is unchanged (no statement, signature,
+  proof, docstring, `\lean{}` or `\uses` edit).
+  - Files: `ContCohomologyBridge.lean` and this file (before these notes) are `ee7fded`'s blobs,
+    `GaloisGroupBridge.lean` and pt-61's task file `bde7b57`'s, every other Lean file is common to
+    both sides; neither changed module imports the other, and the merge changes no import line.
+    `content.tex` auto-merged with both residues empty (each side's delta verbatim).
+  - Census: the two sides close disjoint holes (this task's discreteness, pt-61's perfect-K
+    bijectivity), so the merged census is 11 (AbsoluteGaloisGroupDuality 9, GaloisGroupBridge 2).
+    `.sorry-baseline` merged to 12 with no conflict (both sides wrote 12, as the pt-69 review's §V.3
+    lesson forecast) and is set to 11; `SUMMARY.md` (3 conflict hunks) regenerated.
+  - TechDebt.md, resolved by the ledger's own recipe (scripted, `/tmp/pt69-merge2/merge_ledger.py`,
+    from the three blobs `410bb15`/`ee7fded`/`bde7b57`), in ledger-commit order (`bde7b57` 07:28
+    before `ee7fded` 07:50, also landing order): §V.1 a worker merge header (pt-69's review sync,
+    then pt-61's three, kept as history), the merge's clause in front of the sorries, soft, seam and
+    `\uses` rows (then pt-69's, then pt-61's) and a merged track paragraph; §V.2 blocks newest
+    first, pt-69's watches (pt-69 a)/(pt-69 b) numbered (xiii)/(xiv) after pt-61's (xi)/(xii), as
+    the pt-69 review's integration note asks (heading rewritten to record the labels); §V.3 lessons
+    and §V.4 notes pt-61's then pt-69's (git had auto-merged the end of §V.3 with pt-69's lessons
+    first: moved, the one change to an auto-merged region); both sides' non-conflicting edits kept
+    (the *Again at pt-69* note, both frontier bullets marked closed); §V.5 entries verbatim. Audit
+    on the committed blob (§V.3, line sets): (a) 11 lines of `ee7fded`'s ledger and 4 of `bde7b57`'s
+    absent from the merge (the 4 superseded rows on each side; on ours also the 4-line watch
+    heading, the 2 renumbered item lines, and the base line pt-61 rewrote to close its bullet); (b)
+    54 new lines (the header, the 4 rows, the track paragraph, the watch heading and the 2 items);
+    every other line's count is ours + theirs - base (blank lines +2; +1 each for 3 lines of the new
+    text that coincide with pt-61 lines, 2 of its merge header and 1 of its review's track
+    paragraph); §V.5: 59 entries, each byte-identical to a parent copy, none missing, both orders
+    kept; the four merged rows' parentheses, brackets, braces, backticks and bold markers balanced.
+    Against git's own auto-merge the committed ledger differs only in the 5 resolved hunks, the §V.5
+    entries (verbatim) and the §V.3 move.
+  - Worker checks on the merged tree (`/tmp/pt69-merge2`): `#print axioms` (`probe/Axioms.lean`)
+    clean for the ten declarations of `ContCohomologyBridge`, pt-61's eight, `resGalSep` and
+    `continuousCohomologyShaIso`, `sorryAx` for pt-62's three and `localTatePairingSha` (controls);
+    `sorryAx` users by name (`probe/SorryUsers.lean`, the pt-61 merge revision review's probe): 94
+    constants, 17 users = exactly the users common to the two heads (pt-61's 18 less the
+    discreteness, pt-69's 25 less the 8 that left at pt-61), none joined; the three stored-term seam
+    drivers re-run unchanged (`seam/`): every row equal to its last measurements in columns 1-9,
+    messages differing only by `↦`/`=>` from the runs without the lakefile options; site↔key audit
+    of the soft class: 8 sites, 4 files, 6 keys, as before; the repaired walk (`walk/`, `--deep`):
+    222 nodes, 1027 names, 2279 constants, the 23 pair lines identical to both reviews' walks,
+    `--decl` hits of both nodes unchanged; the blueprint PDF builds (60 pages, no undefined
+    reference).
+  - Gate: LOCAL-CFT GATE PASS on the merged tree (08:56-09:28, before TechDebt.md was resolved,
+    which the gate does not read): build green, 10925 jobs; census 11 <= 11; dashboard fresh,
+    census agrees; aggregator OK; AXIOM SWEEP PASS — 2279 project decls scanned, 17 use sorryAx;
+    anchoring OK; naming OK; 13 own-module notices (11 sorries, 2 pre-existing deprecations).
+    poitou-tate-stage6 (`bde7b57`) is an ancestor of this branch: the merge back is a fast-forward.
