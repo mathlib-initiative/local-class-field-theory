@@ -37,9 +37,9 @@ the world of `ContinuousCohomology.tateShafarevich`. The file also equips
 disconnected for every `K` (`K̄ / K` is algebraic), and compact for `K` perfect (`K̄ / K` is then
 Galois).
 
-This file is the Stage 6 scaffold of the group isomorphism: the statements are in place, the
-bijectivity and openness of restriction are open (the `sorry`s of this file are the
-blueprint-anchored frontier of the nodes named below).
+For `K` perfect the isomorphism is proved. For a general field the bijectivity and openness of
+restriction are open: the `sorry`s of this file are the blueprint-anchored frontier of the node
+`def:absgal-galsep-iso-general`.
 
 ## Main definitions
 
@@ -59,9 +59,12 @@ blueprint-anchored frontier of the nodes named below).
 
 Both isomorphisms are restriction itself (`Field.absoluteGaloisGroupEquivGalSep_apply`,
 `Field.absoluteGaloisGroupEquivGalSepGeneral_apply`): the data is fixed by construction, and the
-open statements are the properties of the restriction map. For `K` perfect, the continuity of the
-inverse comes from the compactness of `Aut(K̄/K)`; for a general field it comes from the openness
-of restriction, since the compactness of `Aut(K̄/K)` is then a consequence of the isomorphism.
+statements are the properties of the restriction map. Restriction is Mathlib's restriction to a
+normal intermediate field (`Field.absoluteGaloisGroup.restrictSeparableClosure_apply`), and the
+proofs read it through that lemma and the API of `AlgEquiv.restrictNormalHom`. For `K` perfect,
+the continuity of the inverse comes from the compactness of `Aut(K̄/K)`; for a general field it
+comes from the openness of restriction, since the compactness of `Aut(K̄/K)` is then a
+consequence of the isomorphism.
 
 `Field.absoluteGaloisGroup K` is a definition, `AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K`; the
 instances and the restriction map are stated through it, as Mathlib's
@@ -115,12 +118,30 @@ noncomputable def restrictSeparableClosure :
   toMonoidHom := AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K))
   continuous_toFun := InfiniteGalois.restrictNormalHom_continuous _
 
-/-- For `K` perfect, restriction to the separable closure is bijective: `K̄` is separable over
-`K`, so its separable closure `Kˢᵉᵖ` is all of `K̄`. -/
+/-- Restriction to the separable closure is Mathlib's restriction to the normal intermediate field
+`Kˢᵉᵖ` of `K̄ / K`, `AlgEquiv.restrictNormalHom`. -/
+-- blueprint: def:absgal-galsep-iso-perfect
+theorem restrictSeparableClosure_apply (σ : absoluteGaloisGroup K) :
+    restrictSeparableClosure K σ =
+      AlgEquiv.restrictNormalHom (K₁ := AlgebraicClosure K)
+        (separableClosure K (AlgebraicClosure K)) σ :=
+  rfl
+
+/-- For `K` perfect, restriction to the separable closure is bijective. It is injective: `K̄` is
+separable over `K`, so every `x ∈ K̄` lies in its separable closure `Kˢᵉᵖ`, where `σ` acts as its
+restriction. It is surjective: every automorphism of the normal extension `Kˢᵉᵖ` of `K` extends
+to the normal extension `K̄` (`AlgEquiv.restrictNormalHom_surjective`). -/
 -- blueprint: def:absgal-galsep-iso-perfect
 theorem bijective_restrictSeparableClosure_of_perfectField [PerfectField K] :
-    Function.Bijective (restrictSeparableClosure K) :=
-  sorry
+    Function.Bijective (restrictSeparableClosure K) := by
+  refine ⟨fun σ τ h => AlgEquiv.ext fun x => ?_, fun τ => ?_⟩
+  · have hx : x ∈ separableClosure K (AlgebraicClosure K) :=
+      mem_separableClosure_iff.2 (Algebra.IsSeparable.isSeparable K x)
+    rw [restrictSeparableClosure_apply, restrictSeparableClosure_apply] at h
+    rw [← AlgEquiv.restrictNormalHom_apply _ σ ⟨x, hx⟩,
+      ← AlgEquiv.restrictNormalHom_apply _ τ ⟨x, hx⟩, h]
+  · obtain ⟨σ, hσ⟩ := AlgEquiv.restrictNormalHom_surjective (AlgebraicClosure K) τ
+    exact ⟨σ, (restrictSeparableClosure_apply K σ).trans hσ⟩
 
 /-- Restriction to the separable closure is bijective, for every field `K`: `K̄` is purely
 inseparable over `Kˢᵉᵖ`, so an automorphism of `K̄` fixing `Kˢᵉᵖ` is the identity, and every

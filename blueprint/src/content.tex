@@ -4804,7 +4804,8 @@ Mathlib's definition. The three mismatches are bridged separately.
     (Definition~\ref{def:absgal-galsep-iso-perfect}; every local field of characteristic $0$ is
     perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}, off the
     critical path). Both isomorphisms are restriction itself, so the data is fixed and only the
-    properties of restriction are open.
+    properties of restriction are to be proved: its bijectivity for $K$ perfect is proved, its
+    bijectivity and openness for every field are open.
   \item \emph{Modules.} A finite discrete Galois module over $\operatorname{Aut}(\bar K/K)$ is a
     topological representation with the discrete topology and open stabilisers; moved along the
     group isomorphism, it is a discrete $\GK$-module (Definition~\ref{def:contcoh-sha-bridge}). Its
@@ -4863,25 +4864,32 @@ restriction of $A$. (Mathlib.)
 \lean{Field.absoluteGaloisGroup.instT2Space,
   Field.absoluteGaloisGroup.instTotallyDisconnectedSpace,
   Field.absoluteGaloisGroup.instCompactSpace, Field.absoluteGaloisGroup.restrictSeparableClosure,
+  Field.absoluteGaloisGroup.restrictSeparableClosure_apply,
   Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField,
   Field.absoluteGaloisGroupEquivGalSep, Field.absoluteGaloisGroupEquivGalSep_apply}
+\leanok
 \uses{def:absolute-galois-group, def:galois-group}
 For every field $K$, an automorphism of $\bar K$ over $K$ preserves the separable closure
 $\Ksep\subseteq\bar K$ of $K$ (Mathlib's \texttt{SeparableClosure K}), a normal extension of $K$,
 and restriction $\sigma\mapsto\sigma|_{\Ksep}$ is a continuous homomorphism
-$\operatorname{Aut}(\bar K/K)\to\GK$. The absolute Galois group is Hausdorff and totally
+$\operatorname{Aut}(\bar K/K)\to\GK$ (Mathlib's restriction to a normal intermediate field,
+\texttt{restrictSeparableClosure\_apply}). The absolute Galois group is Hausdorff and totally
 disconnected, $\bar K/K$ being algebraic, and compact if $K$ is perfect, $\bar K/K$ being then
 Galois. For $K$ perfect, restriction is bijective, hence an isomorphism of topological groups
 $\operatorname{Aut}(\bar K/K)\cong\GK$ (\texttt{absoluteGaloisGroupEquivGalSep}, which is
 restriction by definition).
 \end{definition}
 \begin{proof}
+\leanok
 \uses{thm:krull-galois}
 The instances are Mathlib's for $\Gal(\bar K/K)$, and continuity of restriction is
 \texttt{InfiniteGalois.restrictNormalHom\_continuous}. For $K$ perfect, $\bar K$ is separable over
-$K$, so $\Ksep=\bar K$ as intermediate fields of $\bar K/K$, and restriction to the top
-intermediate field is bijective. A continuous bijection from the compact group
-$\operatorname{Aut}(\bar K/K)$ onto the Hausdorff group $\GK$ is a homeomorphism.
+$K$, so $\Ksep=\bar K$: every $x\in\bar K$ lies in $\Ksep$, where $\sigma$ acts as
+$\sigma|_{\Ksep}$, so restriction is injective. Every automorphism of the normal extension $\Ksep$
+of $K$ extends to the normal extension $\bar K$ of $K$
+(\texttt{AlgEquiv.restrictNormalHom\_surjective}), so restriction is surjective. A continuous
+bijection from the compact group $\operatorname{Aut}(\bar K/K)$ onto the Hausdorff group $\GK$ is a
+homeomorphism.
 \end{proof}
 
 \begin{definition}[$\operatorname{Aut}(\bar K/K)\cong\GK$ for every field]
