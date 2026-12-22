@@ -107,3 +107,37 @@ notes: |
   - Gate: LOCAL-CFT GATE PASS on 08f05e3 (build green, 10925 jobs; census 13 <= 13; dashboard fresh, census
     agrees; aggregator OK; AXIOM SWEEP PASS — 2272 project decls scanned, 19 use sorryAx; anchoring OK;
     naming OK; 15 own-module notices).
+
+  pt-61 merge revision (2026-12-22, worker): the orchestrator's merge of 06a4095 (the review's ledger commit)
+  into `poitou-tate-stage6` failed on conflicts (a merge race: pt-63 landed first, with its review's ledger,
+  as 410bb15). Merged the local `poitou-tate-stage6` at 410bb15 into the branch; the task's work is unchanged
+  (no statement, signature, proof, `\lean{}` or `\uses` edit).
+  - Conflicts: `dashboard/SUMMARY.md`, regenerated (census 12: AbsoluteGaloisGroupDuality 9, GaloisGroupBridge
+    2, ContCohomologyBridge 1; strict 0, soft 8 in 4 files, 57 modules), and `TechDebt.md` Part V.
+    `scripts/.sorry-baseline` auto-merged to 13 (both sides 14 -> 13) and is set to 12: the two sides closed
+    disjoint holes (pt-61 the bijectivity, pt-63 `tateProfiniteContinuousCohomologyIso_naturality`).
+    `content.tex` auto-merged with both residues empty (each side's delta verbatim). `GaloisGroupBridge.lean` is
+    06a4095's blob and `ContCohomologyBridge.lean` 410bb15's; neither imports the other.
+  - TechDebt.md, resolved by the ledger's own recipe (scripted, `/tmp/pt61-merge/merge_ledger.py`): §V.1 gets a
+    worker merge header (the two reviews' syncs kept as history, pt-61's then pt-63's), the merge's clause in
+    front of the sorries, soft, seam and `\uses` rows (then pt-61's, then pt-63's) and a merged track paragraph;
+    §V.2 review blocks newest first, pt-61's watch items (viii)-(ix) renumbered (xi)-(xii) because pt-63's review
+    numbered its own (viii)-(x) in parallel (noted in the block; §V.5 entries untouched); §V.3 lessons and §V.4
+    notes pt-63's then pt-61's; the §V.4 frontier bullet of pt-61 marked closed, as pt-63's review marked its
+    own; §V.5 entries verbatim in ledger-commit order (pt-63's 410bb15 at 04:13:57, then pt-61's 06a4095 at
+    04:17:59). Audit (§V.3, line sets): (a) 9 lines of 06a4095's ledger and 5 of 410bb15's absent from the
+    merge (the 4 superseded rows on each side, pt-61's renumbered watch heading and items, the extended bullet
+    line, and the base line pt-63's review rewrote); (b) 48 new lines (the header, rows, track paragraph,
+    renumbering note and closed marker); every other line's count is ours + theirs - base (blank lines +2);
+    §V.5: 57 entries, each byte-identical to a parent copy, none missing, both orders kept; the four merged
+    rows' parentheses, brackets, braces, backticks and bold markers balanced.
+  - Worker checks on the merged tree (`/tmp/pt61-merge`): `#print axioms` of both nodes' declarations,
+    `resGalSep`, `continuousCohomologyShaIso` and `tateProfiniteContinuousCohomologyZeroIso` clean; `sorryAx`
+    users by name 18 = the 12 holes + 6 dependents = the users common to the two heads (pt-61's 19 less the
+    naturality, pt-63's 26 less pt-61's 8); the three stored-term seam drivers (the pt-61 review's, the pt-63
+    review's, pt-60's for AbsoluteGaloisGroupDuality) re-run unchanged, every row equal to its last measurement;
+    the `\uses` walk (`--deep`): 1027 names, 2278 constants, the 23 pair lines identical to both reviews' walks.
+  - Gate: LOCAL-CFT GATE PASS on the merged tree (05:22-05:53, before TechDebt.md was resolved, which the gate
+    does not read): build green, 10925 jobs; census 12 <= 12; dashboard fresh, census agrees; aggregator OK;
+    AXIOM SWEEP PASS — 2278 project decls scanned, 18 use sorryAx; anchoring OK; naming OK; 14 own-module
+    notices (12 sorries, 2 pre-existing deprecations).
