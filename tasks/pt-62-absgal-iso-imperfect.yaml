@@ -109,3 +109,68 @@ notes: |
   GATE: `bash scripts/local-cft-gate.sh` on f4f63d3 -> LOCAL-CFT GATE PASS: build green, census
   12 <= baseline 12, dashboard fresh and agreeing (12), aggregator OK, AXIOM SWEEP PASS (2272 project
   decls, 21 use sorryAx), blueprint anchoring OK, naming lint OK, 14 own-module notices.
+
+  ## pt-62 revision 1 (2026-12-22): the review of 2d0a75e (request_changes)
+
+  Two items were sent back: the follow-up task's Cartier-dual hypothesis, and the merge with
+  410bb15. The Lean work and the blueprint were approved as they stood, so this revision edits no
+  Lean or blueprint file.
+
+  (1) [blocking] pt-71's `cartierDualShaResIso` bullet rested on a false claim. It said that for K
+  imperfect `φ ↦ ι⁻¹ ∘ φ` is not defined on all of Hom(A, K̄ˣ) for an arbitrary finite A, and so
+  prescribed [NeZero (Nat.card A : K)]. FIX (tasks/pt-71-stage6-drop-perfectfield.yaml): the
+  hypothesis that replaces [PerfectField K] on `cartierDualShaResIso` and
+  `cartierDualShaResIso_hom_apply` is [Finite A].
+  - Why: the image of φ : A → K̄ˣ consists of roots of unity, and every root of unity of K̄ lies in
+    Kˢᵉᵖ. In characteristic p there are no nontrivial p-power roots of unity
+    (`sub_pow_expChar_pow`), and a root of unity of order m prime to p is a root of the separable
+    X^m − 1 (`Polynomial.X_pow_sub_one_separable_iff`).
+  - The consumer `continuousCohomologyCartierDualShaIso` already carries [Finite A], so no other
+    signature changes. Under NeZero it would have had to gain the hypothesis, against pt-71's own
+    "nothing else in the signatures changes" and its acceptance 1.
+  - The bullet keeps why some hypothesis is needed: the scaffold's A is arbitrary, and for A = ℤ
+    and K imperfect the two sides are K̄ˣ and (Kˢᵉᵖ)ˣ, not even isomorphic (K̄ˣ is p-divisible,
+    (Kˢᵉᵖ)ˣ is not).
+  - It calls the change a hypothesis swap of a scaffolded node. It says what to amend: in
+    def:cartier-dual-sha and rem:pt-stage6-bridge, the roots-of-unity argument replaces "K̄ = Kˢᵉᵖ
+    for K perfect", and the docstrings change the same way.
+  - "The hypothesis every restated duality statement already carries" is gone.
+  - The Goal's "nothing else in the signatures changes" and acceptance 1 now carve out the swap.
+    pt-71's notes record the correction.
+  - Worker probe (/tmp/pt62r1/RootsSep.lean, `lake env lean` in this worktree, not committed:
+    pt-71's work): for any field extension L/K, ζ ^ n = 1 with n ≠ 0 gives
+    ζ ∈ separableClosure K L, axioms [propext, Classical.choice, Quot.sound]. And for [Finite A],
+    a hom A →+ Additive K̄ˣ lands in Kˢᵉᵖ. So pt-71's prescription is provable against this
+    Mathlib.
+  (2) The same correction in two more places: this file's "Not done" bullet above, and the
+  *Follow-up* bullet of the TechDebt.md §V.4 worker note (only that bullet; the reviewer note below
+  it records the correction).
+  (3) Merge of poitou-tate-stage6 at 410bb15 (pt-63 landed): merge commit af794a9. Only the
+  bookkeeping files conflicted:
+  - scripts/.sorry-baseline: 11 (14 − pt-62's 2 − pt-63's 1; `sorry_census.py --set-baseline`).
+  - dashboard/SUMMARY.md regenerated: census 11 (AbsoluteGaloisGroupDuality 9,
+    ContCohomologyBridge 1, GaloisGroupBridge 1).
+  - TechDebt.md: the branch's side (`git checkout --ours`; the review's f25ff82 is written over
+    410bb15's copy). Line-multiset check against `git show poitou-tate-stage6:TechDebt.md`: 5 of its
+    lines are not in ours verbatim, and difflib shows each was extended in place. They are the four
+    §V.1 rows the review prefixed (sorries, change/convert, term-level seams, \uses gaps) and the
+    §V.4 frontier-bullet line it marked "Closed at pt-62". All five are insertion only, except the
+    sorries row's count cell, 13 → 12 (the reviewed head's figure; the row says 11 on the merge).
+    Nothing is lost.
+  - ContCohomologyBridge.lean, blueprint/src/content.tex and pt-63's task file auto-merged.
+  - pt-61 (06a4095) has not landed: it is not an ancestor of 410bb15. So its recipe (docstring
+    hunks, "both isomorphisms proved", baseline 10) is not applied.
+  - PDF blueprint of the merged tree (latexmk on a /tmp `git archive` copy): 60 pages, 3 pdflatex
+    runs, no error, no undefined reference.
+  (4) GATE: `bash scripts/local-cft-gate.sh` on af794a9 (the merge; under nohup, 07:15–07:46 CET)
+  → LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 11 ≤ baseline 11.
+  - Dashboard fresh and agreeing (11); SUMMARY.md byte-identical after the gate's regeneration.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2278 project decls, 20 use sorryAx. That is the base's 2271 / 27 with
+    pt-62's +1 decl / −6 users and pt-63's +6 decls / −1 user.
+  - Blueprint anchoring OK; naming lint OK.
+  - 13 own-module notices: the 11 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  Status complete.
