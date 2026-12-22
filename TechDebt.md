@@ -28298,9 +28298,12 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   - *Follow-up (pt-71, filed).* The `[PerfectField K]` of the Stage 6 restatements can now go: route
     `resGalSep` through `absoluteGaloisGroupEquivGalSepGeneral` (the same map), make
     `instCompactSpace` unconditional through the homeomorphism, and restate `cartierDualShaResIso`
-    under `[NeZero (Nat.card A : K)]` (the roots of unity of order prime to the characteristic lie
-    in `Kˢᵉᵖ`). Once pt-61 lands, its `bijective_restrictSeparableClosure_of_perfectField` is also a
-    special case of `bijective_restrictSeparableClosure`.
+    and `_hom_apply` under `[Finite A]`: every root of unity of `K̄` lies in `Kˢᵉᵖ` (§V.3), so for
+    finite `A`, `Hom(A, K̄ˣ) = Hom(A, (Kˢᵉᵖ)ˣ)`, and the consumer
+    `continuousCohomologyCartierDualShaIso` already carries `[Finite A]`. (Corrected at revision 1;
+    the first text prescribed `[NeZero (Nat.card A : K)]`, see the reviewer note below.) Once pt-61
+    lands, its `bijective_restrictSeparableClosure_of_perfectField` is also a special case of
+    `bijective_restrictSeparableClosure`.
   - *Upstream.* General field theory: with pt-61's node, a candidate Mathlib PR (restriction
     `Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)` for every field; Mathlib has the pieces, not the isomorphism).
 

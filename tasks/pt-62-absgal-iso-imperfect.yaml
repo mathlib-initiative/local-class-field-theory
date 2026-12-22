@@ -94,7 +94,9 @@ notes: |
     untouched (the file's one remaining sorry; pt-61 has its own proof pending; it is also a special
     case of the general theorem). Dropping `[PerfectField K]` from the Stage 6 restatements: follow-up
     task pt-71-stage6-drop-perfectfield filed (depends on pt-66, pt-67, pt-68, pt-70; the
-    Cartier-dual comparison is the one genuine change: restate it under [NeZero (Nat.card A : K)]).
+    Cartier-dual comparison `cartierDualShaResIso` (+ `_hom_apply`) is the one hypothesis swap:
+    `[Finite A]` for `[PerfectField K]`, since every root of unity of K̄ lies in Kˢᵉᵖ; corrected
+    at revision 1, below).
 
   CHECKS: lake build green (10925 jobs; own-module warnings = the 12 "declaration uses sorry" + the 2
   pre-existing ramificationIdx' deprecations); blueprint_anchor OK; PDF blueprint (latexmk, /tmp copy)

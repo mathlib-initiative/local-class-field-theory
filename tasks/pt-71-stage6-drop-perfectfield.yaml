@@ -30,7 +30,8 @@ description: |
   `LocalField.localTatePairingSha_perfect`, `LocalField.localTateDualitySha` (+ `_apply`),
   `LocalField.localEulerPoincare_sha`, `LocalField.localTatePairingSha_res_perfect` (read the current
   list off `grep -n PerfectField` at the time; names as landed). Dropping a hypothesis STRENGTHENS the
-  statements; nothing else in the signatures changes.
+  statements; nothing else in the signatures changes, except the one hypothesis swap below
+  (`LocalField.cartierDualShaResIso` and `_hom_apply` take `[Finite A]` instead).
 
   ## Where the work is
   - `Field.absoluteGaloisGroup.instCompactSpace [PerfectField K]` (`TateDuality/GaloisGroupBridge.lean`):
@@ -41,14 +42,27 @@ description: |
   - `resGalSep`: `Rep.res` along `(absoluteGaloisGroupEquivGalSepGeneral K).symm` instead of
     `(absoluteGaloisGroupEquivGalSep K).symm`; the downstream proofs should transfer, both isos being
     restriction.
-  - `cartierDualShaResIso` (pt-70) is the one genuine mathematical change: for `K` imperfect the
-    inclusion `ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ` is not surjective, so `φ ↦ ι⁻¹ ∘ φ` is not defined on all of
-    `Hom(A, K̄ˣ)` for an arbitrary finite `A`. Under `[NeZero (Nat.card A : K)]` (the hypothesis every
-    restated duality statement already carries) it is: a homomorphism `A → K̄ˣ` lands in the roots of
-    unity of order dividing `#A`, which is prime to the characteristic, and those are separable over
-    `K`, so lie in `Kˢᵉᵖ`. So the comparison is restated with `[NeZero (Nat.card A : K)]` in place of
-    `[PerfectField K]` (a signature change of a scaffolded node: amend `def:cartier-dual-sha` and its
-    `\lean{}` names accordingly, keep the spec lemma pinning the data).
+  - `cartierDualShaResIso` and its pin `cartierDualShaResIso_hom_apply` (pt-70) are the one place
+    where `[PerfectField K]` is swapped for another hypothesis rather than dropped: `[Finite A]`.
+    - Some hypothesis is needed, because the scaffold states the comparison for an arbitrary `A`.
+      For `K` imperfect the inclusion `ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ` is not surjective, and for `A = ℤ` the
+      two sides are `Hom(A, K̄ˣ) = K̄ˣ` and `(Kˢᵉᵖ)ˣ`, not even isomorphic as groups (`K̄ˣ` is
+      `p`-divisible, `(Kˢᵉᵖ)ˣ` is not).
+    - For finite `A` the comparison holds over every field, with the same map `φ ↦ ι⁻¹ ∘ φ`: the
+      image of `φ : A → K̄ˣ` consists of roots of unity, and every root of unity of `K̄` lies in
+      `Kˢᵉᵖ`. In characteristic `p` there are no nontrivial `p`-power roots of unity, since
+      `(ζ − 1) ^ p ^ k = ζ ^ p ^ k − 1` (`sub_pow_expChar_pow`); so a root of unity has order `m`
+      prime to `p` and is a root of `X ^ m − 1`, separable over `K` because `(m : K) ≠ 0`
+      (`Polynomial.X_pow_sub_one_separable_iff`). In characteristic `0` every element is
+      separable. So `Hom(A, K̄ˣ) = Hom(A, (Kˢᵉᵖ)ˣ)` for every finite `A` and every field (TechDebt
+      §V.3, *Every root of unity of `K̄` is separable over `K`*).
+    - So both are restated with `[Finite A]` in place of `[PerfectField K]`. Their consumer
+      `continuousCohomologyCartierDualShaIso` already carries `[Finite A]`, so no other signature
+      changes. It is still a signature change of a scaffolded node (a hypothesis swap): amend
+      `def:cartier-dual-sha` (its statement's "For $K$ perfect" becomes "for $A$ finite", and its
+      proof's "$\Ksep=\bar K$" becomes the roots-of-unity argument above), the "since
+      $\bar K=\Ksep$ for $K$ perfect" of `rem:pt-stage6-bridge`, and the module and declaration
+      docstrings the same way; keep the spec lemma pinning the data.
   - Blueprint: `rem:pt-stage6-bridge`, `def:contcoh-sha-bridge`, `def:cartier-dual-sha`,
     `def:local-tate-pairing-sha`, `thm:local-tate-duality-sha`, `thm:local-euler-poincare-sha`,
     `cor:local-duality-sha-objects`: drop "perfect" from the statements, cite
@@ -56,8 +70,9 @@ description: |
     `\uses{}`.
 
   ## Acceptance
-  1. No Stage-6 restatement carries `[PerfectField K]`; signatures otherwise unchanged; every
-     declaration that was sorry-free stays axiom-clean (`#print axioms`).
+  1. No Stage-6 restatement carries `[PerfectField K]`; signatures otherwise unchanged (but for the
+     `[Finite A]` of `cartierDualShaResIso` and `_hom_apply`); every declaration that was sorry-free
+     stays axiom-clean (`#print axioms`).
   2. Census does not rise (no new `sorry`; if a statement must change, it is proved in this task).
   3. `python3 dashboard/generate.py`; `python3 scripts/sorry_census.py --set-baseline`; commit
      dashboard + baseline + `TechDebt.md` worker note.
@@ -72,3 +87,15 @@ notes: |
   `Field.absoluteGaloisGroupEquivGalSepGeneral` and `_apply` depend on `[propext, Classical.choice,
   Quot.sound]` only. The `[PerfectField K]` restatements are pt-66/pt-67/pt-68/pt-70's milestone; this
   task only retargets them once they have landed.
+
+  Corrected at pt-62 revision 1 (2026-12-22), after pt-62's review (TechDebt §V.2). The first text of
+  the `cartierDualShaResIso` bullet claimed that for `K` imperfect `φ ↦ ι⁻¹ ∘ φ` is not defined on
+  all of `Hom(A, K̄ˣ)` for an arbitrary finite `A`, and so prescribed `[NeZero (Nat.card A : K)]`.
+  That claim is false: every root of unity of `K̄` lies in `Kˢᵉᵖ`, so `[Finite A]` suffices. Under
+  `NeZero`, `continuousCohomologyCartierDualShaIso` would have had to gain the hypothesis too.
+  Worker probe (`/tmp/pt62r1/RootsSep.lean`, against this Mathlib): for any extension `L/K`,
+  `ζ ^ n = 1` with `n ≠ 0` gives `ζ ∈ separableClosure K L`, with axioms `[propext,
+  Classical.choice, Quot.sound]`. Route: `orderOf ζ` is nonzero in `K` (were the characteristic `p`
+  to divide it, `ζ ^ (orderOf ζ / p)` would be `1` by `sub_pow_char`), so
+  `X_pow_sub_one_separable_iff`, `minpoly.dvd` and `mem_separableClosure_iff` apply. Its corollary
+  for `φ : A →+ Additive K̄ˣ` with `[Finite A]` follows through `card_nsmul_eq_zero'`.
