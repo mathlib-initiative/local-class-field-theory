@@ -129,8 +129,9 @@ through the equation lemmas of `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMu
 
 The perfectness of `K` is the hypothesis of `Field.absoluteGaloisGroupEquivGalSep`, through which
 the modules are moved to `G_K`. Both `Field.absoluteGaloisGroupEquivGalSep` and
-`Field.absoluteGaloisGroupEquivGalSepGeneral` are restriction to the separable closure, so the
-bridges, and with them the statements, extend to an imperfect `K` once the latter is proved. The
+`Field.absoluteGaloisGroupEquivGalSepGeneral` are restriction to the separable closure, and the
+latter is proved for every field, so the bridges, and with them the statements, extend to an
+imperfect `K` (for the Cartier dual with `A` finite: the roots of unity of `K̄` lie in `Kˢᵉᵖ`). The
 definitions take their instance arguments as binders of the definition itself rather than as
 section variables, as `LocalField.localTatePairing` and `LocalField.localTateDuality` do: a
 definition takes only the section variables its type or body mentions, and the type of
