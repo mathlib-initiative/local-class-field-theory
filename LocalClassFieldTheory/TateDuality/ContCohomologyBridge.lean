@@ -66,12 +66,12 @@ blueprint-anchored frontier of the nodes named below).
   continuous homomorphism is discrete.
 * `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`: the positive-degree
   bridge is natural in the module.
+* `ContinuousCohomology.discreteTopology_continuousCohomology`: continuous cohomology of a
+  discrete module over a compact group is discrete.
 * `LocalField.tateProfiniteContinuousCohomologyZeroIso_hom`: the degree-zero bridge is the
   identification of `Ĥ⁰` with the invariants followed by that of the invariants with `H⁰_cont`.
 * `LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality`: the degree-zero bridge is
   natural in the module.
-* `ContinuousCohomology.discreteTopology_continuousCohomology`: continuous cohomology of a
-  discrete module over a compact group is discrete.
 
 ## Implementation notes
 
