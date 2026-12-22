@@ -4911,22 +4911,37 @@ fixing subgroup of $E_s$ in $\GK$, which is open; so restriction is open.
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in positive degrees]
 \label{def:tateprofinite-contcoh-iso}
 \lean{ContinuousCohomology.tateProfiniteContinuousCohomologyIso,
-  ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality}
+  ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality,
+  ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom,
+  ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso}
+\leanok
 \uses{def:brauer-group}
 For $G$ profinite, $M$ a discrete $G$-module and $n\ge1$, the isomorphism
 $\hat H^n(G,M)\cong H^n_{\mathrm{cont}}(G,M)$ onto Mathlib's continuous cohomology of the discrete
 model of $M$ (its topology forgotten): CFT\_clean's identification of \texttt{tateProfinite} with
 the cohomology of the forgotten continuous cochains (\texttt{tateProfiniteForgottenContIso})
 followed by the identification of the latter with \texttt{continuousCohomology}
-(\texttt{forgottenContCohomologyObjIso}). It generalises CFT\_clean's degree-$2$
-\texttt{apexIso}. The degree is the same on both sides ($n\in\Z$ with $n\ge1$, and its
-\texttt{toNat}). It is natural in $M$: it carries $\hat H^n(G,f)$ to $H^n_{\mathrm{cont}}(G,f)$
-for a morphism $f$ of discrete modules.
+(\texttt{forgottenContCohomologyObjIso}). The degree is the same on both sides ($n\in\Z$ with
+$n\ge1$, and its \texttt{toNat}). It is natural in $M$: it carries $\hat H^n(G,f)$ to
+$H^n_{\mathrm{cont}}(G,f)$ for a morphism $f$ of discrete modules. On the finite layers it is
+inflation: for $U\trianglelefteq G$ open, the inflation $H^n(G/U,M^U)\to\hat H^n(G,M)$ followed by
+the isomorphism is the continuous inflation
+$H^n_{\mathrm{cont}}(G/U,M^U)\to H^n_{\mathrm{cont}}(G,M)$, after CFT\_clean's identification of
+the continuous cohomology of the finite group $G/U$ with its group cohomology
+(\texttt{layerContAgreementIso}). In degree~$2$, for $\Z$-modules, it is CFT\_clean's
+\texttt{apexIso}, on which CFT\_clean builds the invariant map \texttt{invG}.
 \end{definition}
 \begin{proof}
+\leanok
 Naturality is the naturality of each factor: CFT\_clean's
 \texttt{tateProfiniteForgottenContIso\_naturality} and the naturality of the natural isomorphism
 \texttt{forgottenContCohomologyNatIso}, whose component is \texttt{forgottenContCohomologyObjIso}.
+The description on the finite layers is CFT\_clean's
+\texttt{tateProfinite}$\iota$\texttt{\_comp\_forgottenContIso} read through
+\texttt{forgottenContCohomologyObjIso}. In degree~$2$, both isomorphisms are maps out of the
+colimit $\hat H^2(G,M)=\varinjlim_U H^2(G/U,M^U)$ (Definition~\ref{def:brauer-group}), and on
+every layer both are the continuous inflation, by the above and by CFT\_clean's
+\texttt{apexIso\_hom\_tateProfinite}$\iota$; so they agree.
 \end{proof}
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in degree $0$]
