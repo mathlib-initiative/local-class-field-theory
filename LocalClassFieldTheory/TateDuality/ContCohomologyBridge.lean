@@ -45,9 +45,9 @@ isomorphism of topological groups:
   group is discrete (`ContinuousCohomology.discreteTopology_continuousCohomology`).
 
 This file is the Stage 6 scaffold of the cohomology bridges (blueprint chapter
-`chap:poitou-tate`): the isomorphisms are defined and the positive-degree bridge is natural, and
-the discreteness of continuous cohomology is open (the `sorry` of this file is the
-blueprint-anchored frontier of the node named below).
+`chap:poitou-tate`): the isomorphisms are defined, both bridges (in positive degree and in degree
+zero) are natural, and the discreteness of continuous cohomology is open (the `sorry` of this file
+is the blueprint-anchored frontier of the node named below).
 
 ## Main definitions
 
