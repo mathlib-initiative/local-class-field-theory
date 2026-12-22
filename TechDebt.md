@@ -22171,8 +22171,9 @@ sorryAx` (`d17cf31`'s 2271, pt-61's +1, pt-63's +6). Worker checks in `/tmp/pt61
 - Files (§V.3, *Audit a worker's merge of this ledger by line sets*): `GaloisGroupBridge.lean` is
   `06a4095`'s blob, `ContCohomologyBridge.lean` and pt-63's task file are `410bb15`'s, and every
   other Lean file is common to both sides; `content.tex` merged with no conflict, both residues
-  empty (each side's delta survives verbatim); `SUMMARY.md` and `.sorry-baseline` as above; pt-61's
-  task file gains the merge notes.
+  empty (each side's delta survives verbatim), and the PDF builds (`latexmk -pdf print.tex` on a
+  `/tmp` copy: 60 pages, no error, no undefined reference); `SUMMARY.md` and `.sorry-baseline` as
+  above; pt-61's task file gains the merge notes.
 
 Track modules (as below), on pt-61's head `a3a9072` (reviewer gate): sorries 13
 (AbsoluteGaloisGroupDuality 9, ContCohomologyBridge 2, GaloisGroupBridge 2), strict 0, soft 2

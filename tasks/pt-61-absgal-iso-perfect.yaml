@@ -127,7 +127,7 @@ notes: |
     own; §V.5 entries verbatim in ledger-commit order (pt-63's 410bb15 at 04:13:57, then pt-61's 06a4095 at
     04:17:59). Audit (§V.3, line sets): (a) 9 lines of 06a4095's ledger and 5 of 410bb15's absent from the
     merge (the 4 superseded rows on each side, pt-61's renumbered watch heading and items, the extended bullet
-    line, and the base line pt-63's review rewrote); (b) 48 new lines (the header, rows, track paragraph,
+    line, and the base line pt-63's review rewrote); (b) 49 new lines (the header, rows, track paragraph,
     renumbering note and closed marker); every other line's count is ours + theirs - base (blank lines +2);
     §V.5: 57 entries, each byte-identical to a parent copy, none missing, both orders kept; the four merged
     rows' parentheses, brackets, braces, backticks and bold markers balanced.
@@ -136,7 +136,8 @@ notes: |
     users by name 18 = the 12 holes + 6 dependents = the users common to the two heads (pt-61's 19 less the
     naturality, pt-63's 26 less pt-61's 8); the three stored-term seam drivers (the pt-61 review's, the pt-63
     review's, pt-60's for AbsoluteGaloisGroupDuality) re-run unchanged, every row equal to its last measurement;
-    the `\uses` walk (`--deep`): 1027 names, 2278 constants, the 23 pair lines identical to both reviews' walks.
+    the `\uses` walk (`--deep`): 1027 names, 2278 constants, the 23 pair lines identical to both reviews' walks;
+    the blueprint PDF builds (`latexmk -pdf print.tex` on a /tmp copy: 60 pages, no undefined reference).
   - Gate: LOCAL-CFT GATE PASS on the merged tree (05:22-05:53, before TechDebt.md was resolved, which the gate
     does not read): build green, 10925 jobs; census 12 <= 12; dashboard fresh, census agrees; aggregator OK;
     AXIOM SWEEP PASS — 2278 project decls scanned, 18 use sorryAx; anchoring OK; naming OK; 14 own-module
