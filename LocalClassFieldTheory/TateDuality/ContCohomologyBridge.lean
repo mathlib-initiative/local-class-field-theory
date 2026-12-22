@@ -6,10 +6,8 @@ Authors: Local Class Field Theory contributors
 module
 
 public import LocalClassFieldTheory.TateDuality.DegreeZero
-public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
-public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
-public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
-public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
 
 /-!
 # Profinite Tate cohomology and Mathlib's continuous cohomology
@@ -28,8 +26,11 @@ isomorphism of topological groups:
   CFT_clean's identifications of `Ĥⁿ` with the forgotten continuous cohomology
   (`ContinuousCohomology.tateProfiniteForgottenContIso`) and of the forgotten continuous cohomology
   with `continuousCohomology` of the discrete model
-  (`ContinuousCohomology.forgottenContCohomologyObjIso`); CFT_clean assembles it in degree `2`
-  only, as `TateCohomology.apexIso`;
+  (`ContinuousCohomology.forgottenContCohomologyObjIso`). On the finite layers it is the
+  continuous inflation
+  (`ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`). CFT_clean
+  assembles it in degree `2` only, as `TateCohomology.apexIso`, and the two agree there
+  (`ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso`);
 * in degree `0`, `Ĥ⁰(G_K, M) ≅ H⁰_cont(G_K, M)` for `M` finite and discrete over a
   nonarchimedean local field `K` (`LocalField.tateProfiniteContinuousCohomologyZeroIso`), through
   the invariants `M^{G_K}`: the degree-zero Tate group of a finite module is its invariants
@@ -43,9 +44,9 @@ isomorphism of topological groups:
   group is discrete (`ContinuousCohomology.discreteTopology_continuousCohomology`).
 
 This file is the Stage 6 scaffold of the cohomology bridges (blueprint chapter
-`chap:poitou-tate`): the isomorphisms are defined, and the naturality of the positive-degree
-bridge and the discreteness of continuous cohomology are open (the `sorry`s of this file are the
-blueprint-anchored frontier of the nodes named below).
+`chap:poitou-tate`): the isomorphisms are defined and the positive-degree bridge is natural, and
+the discreteness of continuous cohomology is open (the `sorry` of this file is the
+blueprint-anchored frontier of the node named below).
 
 ## Main definitions
 
@@ -65,6 +66,10 @@ blueprint-anchored frontier of the nodes named below).
   continuous homomorphism is discrete.
 * `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`: the positive-degree
   bridge is natural in the module.
+* `ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`: on a
+  finite layer, the positive-degree bridge is the continuous inflation.
+* `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso`: in degree `2`, the
+  positive-degree bridge is CFT_clean's `TateCohomology.apexIso`.
 * `ContinuousCohomology.discreteTopology_continuousCohomology`: continuous cohomology of a
   discrete module over a compact group is discrete.
 
@@ -177,7 +182,8 @@ Mathlib's continuous cohomology of the discrete model of `M` with its topology f
 CFT_clean's `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)` for the forgotten continuous cochains
 (`ContinuousCohomology.tateProfiniteForgottenContIso`) followed by the identification of their
 cohomology with `continuousCohomology` (`ContinuousCohomology.forgottenContCohomologyObjIso`).
-CFT_clean assembles it in degree `2` only (`TateCohomology.apexIso`). -/
+CFT_clean assembles it in degree `2` only, as `TateCohomology.apexIso`
+(`ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso`). -/
 -- blueprint: def:tateprofinite-contcoh-iso
 noncomputable def tateProfiniteContinuousCohomologyIso [CompactSpace G]
     [TotallyDisconnectedSpace G] (M : Rep.{u} k G) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n) :
@@ -194,10 +200,61 @@ theorem tateProfiniteContinuousCohomologyIso_naturality [CompactSpace G]
     (f : M ⟶ N) (n : ℤ) (hn : 1 ≤ n) :
     tateProfiniteMap M N f n ≫ (tateProfiniteContinuousCohomologyIso N hN n hn).hom =
       (tateProfiniteContinuousCohomologyIso M hM n hn).hom ≫
-        (forgetTopModuleCat k).map ((functor k G n.toNat).map (discreteModelFunctor.map f)) :=
-  sorry
+        (forgetTopModuleCat k).map ((functor k G n.toNat).map (discreteModelFunctor.map f)) := by
+  rw [tateProfiniteContinuousCohomologyIso, tateProfiniteContinuousCohomologyIso, Iso.trans_hom,
+    Iso.trans_hom, reassoc_of% tateProfiniteForgottenContIso_naturality M N hM hN f n hn,
+    Category.assoc]
+  exact congrArg _ ((forgottenContCohomologyNatIso n.toNat).hom.naturality f)
+
+/-- **The positive-degree bridge on a finite layer**: for `n ≥ 1` and `U` an open normal
+subgroup of `G`, the inflation `Hⁿ(G/U, M^U) → Ĥⁿ(G, M)` from the finite layer followed by
+`ContinuousCohomology.tateProfiniteContinuousCohomologyIso` is the continuous inflation
+`Hⁿ_cont(G/U, M^U) → Hⁿ_cont(G, M)` (`ContinuousCohomology.continuousInf`), after CFT_clean's
+identification of the continuous cohomology of the finite group `G/U` with its group cohomology
+(`ContinuousCohomology.layerContAgreementIso`). It is CFT_clean's
+`ContinuousCohomology.tateProfiniteι_comp_forgottenContIso` read through
+`ContinuousCohomology.forgottenContCohomologyObjIso`. -/
+-- blueprint: def:tateprofinite-contcoh-iso
+theorem tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom [CompactSpace G]
+    [TotallyDisconnectedSpace G] (M : Rep.{u} k G) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n)
+    (U : OpenNormalSubgroup G) :
+    tateProfiniteι M n (by omega) U ≫ (tateProfiniteContinuousCohomologyIso M hM n hn).hom =
+      (layerContAgreementIso M U n.toNat).inv ≫
+        (forgetTopModuleCat k).map (continuousInf (discreteModel M) n.toNat (U : Subgroup G)) := by
+  rw [tateProfiniteContinuousCohomologyIso, Iso.trans_hom,
+    reassoc_of% tateProfiniteι_comp_forgottenContIso M hM n hn (by omega) U, Iso.inv_hom_id,
+    Category.comp_id]
 
 end Bridge
+
+section Apex
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G]
+
+open Limits in
+/-- **In degree `2` the positive-degree bridge is CFT_clean's `apexIso`**: for `G` profinite
+and `C` a discrete `G`-module,
+`ContinuousCohomology.tateProfiniteContinuousCohomologyIso C hC 2` is
+`TateCohomology.apexIso C hC`, the identification `Ĥ²(G, C) ≅ H²_cont(G, C)` on which CFT_clean
+builds the invariant map `TateCohomology.invG`. Both are maps out of the colimit
+`Ĥ²(G, C) = colim_U H²(G/U, C^U)`, and on every finite layer both are the continuous inflation
+(`ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom` and
+`TateCohomology.apexIso_hom_tateProfiniteι`). -/
+-- blueprint: def:tateprofinite-contcoh-iso
+theorem tateProfiniteContinuousCohomologyIso_two_eq_apexIso (C : Rep ℤ G) (hC : IsDiscrete C) :
+    tateProfiniteContinuousCohomologyIso C hC 2 (by norm_num) = TateCohomology.apexIso C hC := by
+  ext1
+  rw [← cancel_epi (eqToHom (tateProfinite_of_pos C 2 (by norm_num)).symm)]
+  refine colimit.hom_ext fun U => ?_
+  have h₁ :=
+    tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom C hC 2 (by norm_num) U.unop
+  have h₂ := TateCohomology.apexIso_hom_tateProfiniteι C hC U.unop
+  rw [tateProfiniteι, Category.assoc] at h₁ h₂
+  rw [h₁, h₂, layerContAgreementIso]
+  rfl
+
+end Apex
 
 section Discrete
 
