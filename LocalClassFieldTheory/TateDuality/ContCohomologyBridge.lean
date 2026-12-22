@@ -43,9 +43,9 @@ isomorphism of topological groups:
   group is discrete (`ContinuousCohomology.discreteTopology_continuousCohomology`).
 
 This file is the Stage 6 scaffold of the cohomology bridges (blueprint chapter
-`chap:poitou-tate`): the isomorphisms are defined, and the naturality of the positive-degree
-bridge and the discreteness of continuous cohomology are open (the `sorry`s of this file are the
-blueprint-anchored frontier of the nodes named below).
+`chap:poitou-tate`): the isomorphisms are defined and the discreteness of continuous cohomology
+is proved; the naturality of the positive-degree bridge is open (the `sorry` of this file is the
+blueprint-anchored frontier of the node `def:tateprofinite-contcoh-iso`).
 
 ## Main definitions
 
@@ -207,12 +207,25 @@ variable {k G : Type*} [Ring k] [TopologicalSpace k] [Group G] [TopologicalSpace
 /-- **Continuous cohomology of a discrete module over a compact group is discrete**: for `G`
 compact and `X` a topological `G`-module with the discrete topology, `Hⁿ_cont(G, X)` is
 discrete. The continuous maps from the compact group `G` to a discrete space form a discrete
-space for the compact-open topology, so the homogeneous cochains `C(G, C(G, …, X))ᴳ` are
-discrete, and so are their subquotients. -/
+space for the compact-open topology (CFT_clean's `ContinuousMap.discreteTopology_continuousMap`),
+so the terms `C(G, C(G, …, X))` of the resolution are discrete, and so are their invariants, the
+homogeneous cochains, and the cohomology, a subquotient of the cochains in `TopModuleCat`
+(CFT_clean's `ContinuousCohomology.discreteTopology_homology_of_discrete`). It generalises
+CFT_clean's `ContinuousCohomology.discreteTopology_continuousCohomology_of_discrete`, stated for
+`k` commutative and `k`, `G` and `X` in one universe, and is proved the same way. -/
 -- blueprint: thm:contcoh-discrete
 theorem discreteTopology_continuousCohomology [CompactSpace G] (X : TopRep k G)
-    [DiscreteTopology X] (n : ℕ) : DiscreteTopology (continuousCohomology n X) :=
-  sorry
+    [DiscreteTopology X] (n : ℕ) : DiscreteTopology (continuousCohomology n X) := by
+  -- The terms `C(G, C(G, …, X))` of the resolution are discrete, `G` being compact.
+  have hres (m : ℕ) : DiscreteTopology (TopRep.resolutionX X m) := by
+    induction m with
+    | zero => assumption
+    | succ m ih => exact ContinuousMap.discreteTopology_continuousMap
+  -- So are the homogeneous cochains, their invariants with the subspace topology.
+  have : DiscreteTopology ((TopRep.homogeneousCochains X).X n) :=
+    inferInstanceAs (DiscreteTopology (TopRep.resolutionX X (n + 1)).ρ.invariants)
+  -- So is the cohomology, a subquotient of the cochains in `TopModuleCat`.
+  exact discreteTopology_homology_of_discrete _ n
 
 end Discrete
 

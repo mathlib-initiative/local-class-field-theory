@@ -4962,16 +4962,22 @@ and~\ref{def:absgal-galsep-iso-general}.
 \begin{theorem}[Continuous cohomology of a discrete module is discrete]
 \label{thm:contcoh-discrete}
 \lean{ContinuousCohomology.discreteTopology_continuousCohomology}
+\leanok
 For $G$ a compact topological group and $X$ a topological $G$-module with the discrete topology,
 the topology of $H^n_{\mathrm{cont}}(G,X)$ is discrete.
 \end{theorem}
 \begin{proof}
+\leanok
 For $G$ compact and $Y$ discrete, $C(G,Y)$ is discrete for the compact-open topology: a continuous
 $f\colon G\to Y$ takes finitely many values $y$ on the compact open sets $f^{-1}(y)$, and $f$ is
-the only map sending each $f^{-1}(y)$ into $\{y\}$. So the terms $C(G,C(G,\dots,X))$ of the
+the only map sending each $f^{-1}(y)$ into $\{y\}$ (CFT\_clean's
+\texttt{ContinuousMap.discreteTopology\_continuousMap}). So the terms $C(G,C(G,\dots,X))$ of the
 resolution are discrete, and so are their invariants, the homogeneous cochains (subspace
 topology). Kernels in topological modules carry the subspace topology and cokernels the quotient
-topology, so the cohomology, a subquotient of the cochains, is discrete.
+topology, so the cohomology, a subquotient of the cochains, is discrete (CFT\_clean's
+\texttt{discreteTopology\_homology\_of\_discrete}). CFT\_clean proves the theorem for a
+commutative ring of coefficients, with the ring, $G$ and $X$ in one universe
+(\texttt{discreteTopology\_continuousCohomology\_of\_discrete}); the proof is the same.
 \end{proof}
 
 \begin{definition}[From $\operatorname{Aut}(\bar K/K)$ to $\GK$]
