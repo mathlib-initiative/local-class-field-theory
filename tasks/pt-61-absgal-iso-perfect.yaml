@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-61-absgal-iso-perfect
 title: "Stage 6: the perfect-K group iso ContinuousMulEquiv (absoluteGaloisGroup K) G_K + transported profinite instances"
-status: open
+status: complete
 priority: high
 depends_on:
   - pt-60-stage6-scaffold
@@ -64,3 +64,81 @@ notes: |
   is `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField`. The instances
   `instT2Space`, `instTotallyDisconnectedSpace`, `instCompactSpace [PerfectField K]` on
   `absoluteGaloisGroup K` are Mathlib's (`inferInstanceAs`), no hole.
+
+  pt-61 (2026-12-22, worker): DONE. `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField`
+  is proved, signature unchanged (only `:=` -> `:= by`). So `Field.absoluteGaloisGroupEquivGalSep`, whose data
+  is the scaffold's, unchanged (`MulEquiv.ofBijective` of the continuous restriction, inverse continuous by
+  `continuous_symm_of_equiv_compact_to_t2`), is a genuine topological group isomorphism
+  `absoluteGaloisGroup K ≃ₜ* Gal(SeparableClosure K/K)` for `[PerfectField K]`, and axiom-clean:
+  `#print axioms` -> [propext, Classical.choice, Quot.sound] (also for `_apply`, the bijectivity, the three
+  instances and the restriction). Census 14 -> 13, baseline 14 -> 13.
+  - Route. Injective: `K̄` is separable over a perfect `K` (the instance
+    `Algebra.IsAlgebraic.isSeparable_of_perfectField`), so every `x ∈ K̄` lies in `separableClosure K K̄`
+    (`mem_separableClosure_iff`), where `σ x` is the value of the restriction
+    (`AlgEquiv.restrictNormalHom_apply`). Surjective: `AlgEquiv.restrictNormalHom_surjective` (an automorphism
+    of the normal `Kˢᵉᵖ` extends to the normal `K̄`). The surjective half needs no perfectness: pt-62 can reuse
+    it verbatim; only injectivity (`K̄ / Kˢᵉᵖ` purely inseparable) and openness are left there.
+  - New declaration, anchored in the node: `Field.absoluteGaloisGroup.restrictSeparableClosure_apply`
+    (`rfl`: restriction is `AlgEquiv.restrictNormalHom (K₁ := AlgebraicClosure K) (separableClosure K K̄)`).
+    The proof reads the definition only through it. The first draft unfolded `restrictSeparableClosure` by
+    defeq (stored-term rows FAIL with needs_ours [Field.absoluteGaloisGroup.restrictSeparableClosure]); the
+    landed proof's rows FAIL plain and wrapped on Mathlib/core constants only (`Field.absoluteGaloisGroup`,
+    `Function.Injective`/`Surjective`/`Bijective`), captured, default-ok, needs_ours empty; the API lemma is
+    a wrapped-only resident crossing, like the two `_apply` lemmas of the isomorphisms (the controls, same
+    run). Measured with CFT_clean's `seamcheck.py` template (oursModule widened to LocalClassFieldTheory,
+    plain and @id-wrapped); rows in the TechDebt.md §V.4 worker note.
+  - Instances: `instT2Space`, `instTotallyDisconnectedSpace`, `instCompactSpace [PerfectField K]` stay
+    Mathlib's, as pt-60 left them (`inferInstanceAs` of those of `Gal(K̄/K)`; compactness is
+    `InfiniteGalois.instCompactSpaceAlgEquivOfIsGalois` through `IsSepClosure.isGalois`), no hole.
+  - Blueprint: `def:absgal-galsep-iso-perfect` carries `\leanok` on statement and proof; its `\lean{}` list
+    gains `restrictSeparableClosure_apply`; the proof text follows the Lean route; `rem:pt-stage6-bridge`
+    records the perfect case as proved and the general case as open. The PDF builds (60 pp, no undefined
+    reference). The module docstring says the 2 remaining sorries of the file are pt-62's general case.
+  - Downstream: `Field.absoluteGaloisGroup.resGalSep` and `LocalField.continuousCohomologyShaIso` no longer
+    reach `sorryAx`. The 19 sorryAx users of the head (sweep: 2272 decls) are the 13 holes and their
+    dependents: GaloisGroupBridge 6 (pt-62's two holes, `absoluteGaloisGroupEquivGalSepGeneral`, its `_apply`
+    and its 2 proof auxiliaries), ContCohomologyBridge 2, AbsoluteGaloisGroupDuality 11.
+  - No strict or soft debt (no set_option, erw, change/convert, transparency flag, linter exception);
+    `#lint` clean on the module (12 declarations); build notices on own modules 16 -> 15 (13 sorries and the
+    2 pre-existing deprecations in Foundations/Basic.lean).
+  - Upstream candidate: this is general field theory, not local-field-specific. Restriction
+    `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)` and its bijectivity for perfect `K` (with pt-62's general case) are candidates
+    for a later Mathlib PR; built in lcft now for velocity.
+  - Gate: LOCAL-CFT GATE PASS on 08f05e3 (build green, 10925 jobs; census 13 <= 13; dashboard fresh, census
+    agrees; aggregator OK; AXIOM SWEEP PASS — 2272 project decls scanned, 19 use sorryAx; anchoring OK;
+    naming OK; 15 own-module notices).
+
+  pt-61 merge revision (2026-12-22, worker): the orchestrator's merge of 06a4095 (the review's ledger commit)
+  into `poitou-tate-stage6` failed on conflicts (a merge race: pt-63 landed first, with its review's ledger,
+  as 410bb15). Merged the local `poitou-tate-stage6` at 410bb15 into the branch; the task's work is unchanged
+  (no statement, signature, proof, `\lean{}` or `\uses` edit).
+  - Conflicts: `dashboard/SUMMARY.md`, regenerated (census 12: AbsoluteGaloisGroupDuality 9, GaloisGroupBridge
+    2, ContCohomologyBridge 1; strict 0, soft 8 in 4 files, 57 modules), and `TechDebt.md` Part V.
+    `scripts/.sorry-baseline` auto-merged to 13 (both sides 14 -> 13) and is set to 12: the two sides closed
+    disjoint holes (pt-61 the bijectivity, pt-63 `tateProfiniteContinuousCohomologyIso_naturality`).
+    `content.tex` auto-merged with both residues empty (each side's delta verbatim). `GaloisGroupBridge.lean` is
+    06a4095's blob and `ContCohomologyBridge.lean` 410bb15's; neither imports the other.
+  - TechDebt.md, resolved by the ledger's own recipe (scripted, `/tmp/pt61-merge/merge_ledger.py`): §V.1 gets a
+    worker merge header (the two reviews' syncs kept as history, pt-61's then pt-63's), the merge's clause in
+    front of the sorries, soft, seam and `\uses` rows (then pt-61's, then pt-63's) and a merged track paragraph;
+    §V.2 review blocks newest first, pt-61's watch items (viii)-(ix) renumbered (xi)-(xii) because pt-63's review
+    numbered its own (viii)-(x) in parallel (noted in the block; §V.5 entries untouched); §V.3 lessons and §V.4
+    notes pt-63's then pt-61's; the §V.4 frontier bullet of pt-61 marked closed, as pt-63's review marked its
+    own; §V.5 entries verbatim in ledger-commit order (pt-63's 410bb15 at 04:13:57, then pt-61's 06a4095 at
+    04:17:59). Audit (§V.3, line sets): (a) 9 lines of 06a4095's ledger and 5 of 410bb15's absent from the
+    merge (the 4 superseded rows on each side, pt-61's renumbered watch heading and items, the extended bullet
+    line, and the base line pt-63's review rewrote); (b) 49 new lines (the header, rows, track paragraph,
+    renumbering note and closed marker); every other line's count is ours + theirs - base (blank lines +2);
+    §V.5: 57 entries, each byte-identical to a parent copy, none missing, both orders kept; the four merged
+    rows' parentheses, brackets, braces, backticks and bold markers balanced.
+  - Worker checks on the merged tree (`/tmp/pt61-merge`): `#print axioms` of both nodes' declarations,
+    `resGalSep`, `continuousCohomologyShaIso` and `tateProfiniteContinuousCohomologyZeroIso` clean; `sorryAx`
+    users by name 18 = the 12 holes + 6 dependents = the users common to the two heads (pt-61's 19 less the
+    naturality, pt-63's 26 less pt-61's 8); the three stored-term seam drivers (the pt-61 review's, the pt-63
+    review's, pt-60's for AbsoluteGaloisGroupDuality) re-run unchanged, every row equal to its last measurement;
+    the `\uses` walk (`--deep`): 1027 names, 2278 constants, the 23 pair lines identical to both reviews' walks;
+    the blueprint PDF builds (`latexmk -pdf print.tex` on a /tmp copy: 60 pages, no undefined reference).
+  - Gate: LOCAL-CFT GATE PASS on the merged tree (05:22-05:53, before TechDebt.md was resolved, which the gate
+    does not read): build green, 10925 jobs; census 12 <= 12; dashboard fresh, census agrees; aggregator OK;
+    AXIOM SWEEP PASS — 2278 project decls scanned, 18 use sorryAx; anchoring OK; naming OK; 14 own-module
+    notices (12 sorries, 2 pre-existing deprecations).
