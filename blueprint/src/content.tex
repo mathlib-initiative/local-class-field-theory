@@ -4960,7 +4960,9 @@ every layer both are the continuous inflation, by the above and by CFT\_clean's
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in degree $0$]
 \label{def:tateprofinite-contcoh-iso-zero}
-\lean{LocalField.tateProfiniteContinuousCohomologyZeroIso}
+\lean{LocalField.tateProfiniteContinuousCohomologyZeroIso,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_hom,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality}
 \leanok
 \uses{def:brauer-group, thm:tate-profinite-zero-invariants}
 For $K$ a nonarchimedean local field and $M$ a finite discrete $\GK$-module,
@@ -4968,7 +4970,16 @@ $\hat H^0(\GK,M)\cong H^0_{\mathrm{cont}}(\GK,M)$, through the ordinary invarian
 degree-$0$ Tate group of a finite module is $M^{\GK}$
 (Theorem~\ref{thm:tate-profinite-zero-invariants}), and so is $H^0_{\mathrm{cont}}$ (CFT\_clean's
 \texttt{forgottenContCohomologyZeroIso} and \texttt{forgottenContCohomologyObjIso} in degree $0$).
+It is natural in $M$: it carries $\hat H^0(\GK,f)$ to $H^0_{\mathrm{cont}}(\GK,f)$ for a morphism
+$f$ of finite discrete modules.
 \end{definition}
+\begin{proof}
+\leanok
+Naturality is that of each factor: of the isomorphism of
+Theorem~\ref{thm:tate-profinite-zero-invariants} (\texttt{tateProfiniteZeroIso\_hom\_naturality})
+and of CFT\_clean's natural isomorphisms \texttt{forgottenContCohomologyZeroIso} and
+\texttt{forgottenContCohomologyNatIso}, whose component is \texttt{forgottenContCohomologyObjIso}.
+\end{proof}
 
 \begin{definition}[Continuous cohomology along an isomorphism of topological groups]
 \label{def:contcoh-transport}
