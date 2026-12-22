@@ -134,3 +134,14 @@ notes: |
   - Anchoring OK. Naming lint OK.
   - 16 own-module notices: the 14 sorry warnings and the 2 pre-existing `ramificationIdx'`
     deprecations.
+
+  FOLLOW-UP COMMIT 7ea88ca (docstring only): the two degree-zero bullets of `## Main statements`
+  now come after the `discreteTopology_continuousCohomology` bullet, in file order.
+  - Reason: `git merge-tree --write-tree` against the in-flight heads found that e7c7a1d
+    conflicted with pt-63 (410bb15, staged), which inserts its two bullets at the same point.
+  - Now the merges are clean with pt-63 410bb15, pt-61 a3a9072 and pt-62 f4f63d3.
+  - The merged `ContCohomologyBridge.lean` (pt-63 + pt-64) compiles standalone against this build
+    (`lake env lean`; one `sorry` warning, `discreteTopology_continuousCohomology`).
+  - GATE re-run on 7ea88ca (under nohup) → LOCAL-CFT GATE PASS, with the same figures: build green
+    (10925 jobs), census 14 ≤ 14, dashboard fresh (14), aggregator OK, AXIOM SWEEP PASS 2277
+    decls / 27 sorryAx, anchoring OK, naming OK, 16 own-module notices.
