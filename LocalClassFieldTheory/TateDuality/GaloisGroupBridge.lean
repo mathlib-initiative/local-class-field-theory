@@ -40,10 +40,8 @@ the world of `ContinuousCohomology.tateShafarevich`. The file also equips
 disconnected for every `K` (`K̄ / K` is algebraic), and compact for `K` perfect (`K̄ / K` is then
 Galois).
 
-This file is the Stage 6 scaffold of the group isomorphism: the statements are in place, the
-bijectivity and openness of restriction for every field are proved, and the bijectivity of
-restriction for `K` perfect is open (the `sorry` of this file is the blueprint-anchored frontier of
-the node `def:absgal-galsep-iso-perfect`).
+Both isomorphisms are proved (the bijectivity of restriction for `K` perfect, and its bijectivity
+and openness for every field); the file has no `sorry`.
 
 ## Main definitions
 
@@ -137,12 +135,21 @@ theorem restrictSeparableClosure_apply (σ : absoluteGaloisGroup K) :
         (separableClosure K (AlgebraicClosure K)) σ :=
   rfl
 
-/-- For `K` perfect, restriction to the separable closure is bijective: `K̄` is separable over
-`K`, so its separable closure `Kˢᵉᵖ` is all of `K̄`. -/
+/-- For `K` perfect, restriction to the separable closure is bijective. It is injective: `K̄` is
+separable over `K`, so every `x ∈ K̄` lies in its separable closure `Kˢᵉᵖ`, where `σ` acts as its
+restriction. It is surjective: every automorphism of the normal extension `Kˢᵉᵖ` of `K` extends
+to the normal extension `K̄` (`AlgEquiv.restrictNormalHom_surjective`). -/
 -- blueprint: def:absgal-galsep-iso-perfect
 theorem bijective_restrictSeparableClosure_of_perfectField [PerfectField K] :
-    Function.Bijective (restrictSeparableClosure K) :=
-  sorry
+    Function.Bijective (restrictSeparableClosure K) := by
+  refine ⟨fun σ τ h => AlgEquiv.ext fun x => ?_, fun τ => ?_⟩
+  · have hx : x ∈ separableClosure K (AlgebraicClosure K) :=
+      mem_separableClosure_iff.2 (Algebra.IsSeparable.isSeparable K x)
+    rw [restrictSeparableClosure_apply, restrictSeparableClosure_apply] at h
+    rw [← AlgEquiv.restrictNormalHom_apply _ σ ⟨x, hx⟩,
+      ← AlgEquiv.restrictNormalHom_apply _ τ ⟨x, hx⟩, h]
+  · obtain ⟨σ, hσ⟩ := AlgEquiv.restrictNormalHom_surjective (AlgebraicClosure K) τ
+    exact ⟨σ, (restrictSeparableClosure_apply K σ).trans hσ⟩
 
 /-- Restriction to the separable closure is bijective, for every field `K`: `K̄` is purely
 inseparable over `Kˢᵉᵖ`, so an automorphism of `K̄` is determined by its restriction to `Kˢᵉᵖ`
