@@ -173,3 +173,72 @@ notes: |
     census agrees; aggregator OK; AXIOM SWEEP PASS — 2279 project decls scanned, 17 use sorryAx;
     anchoring OK; naming OK; 13 own-module notices (11 sorries, 2 pre-existing deprecations).
     poitou-tate-stage6 (`bde7b57`) is an ancestor of this branch: the merge back is a fast-forward.
+
+  --- pt-69 merge revision 2 (2026-12-22, worker) ---
+  The orchestrator's merge of `9cbd3e1` (the ledger commit of the re-run of the pt-69 merge revision
+  review) into poitou-tate-stage6 failed on conflicts in `ContCohomologyBridge.lean`, `TechDebt.md`,
+  `dashboard/SUMMARY.md` and `scripts/.sorry-baseline`: a merge race, pt-64 (`9c915fd`, 12:17) and
+  then pt-70 (`372a3eb`, 16:18) landed first, as that review forecast (TechDebt.md §V.2). Merged the
+  local poitou-tate-stage6 at `372a3eb` into the branch (`d1799c0`, parents `9cbd3e1` and `372a3eb`)
+  by the review's resolution; the task's work is unchanged (no statement, signature, proof,
+  `\lean{}` or `\uses` edit).
+  - Lean: one conflict hunk, the status sentence of `ContCohomologyBridge.lean`'s module docstring
+    (pt-64's "the discreteness of continuous cohomology is open" against this branch's "no hole left
+    open"), resolved to the review's text: "..., with no hole left open: the isomorphisms are
+    defined, both bridges (in positive degree and in degree zero) are natural, and the continuous
+    cohomology of a discrete module over a compact group is discrete." The merged file is
+    `372a3eb`'s blob plus this task's delta over `bde7b57` (the proof and the theorem's docstring)
+    and that sentence. `AbsoluteGaloisGroupDuality.lean` (pt-70) and pt-64's and pt-70's task files
+    are `372a3eb`'s blobs, `GaloisGroupBridge.lean` is common to the three trees, and no import line
+    changes. `content.tex` auto-merged with each side's delta verbatim (both residues empty).
+  - Census: the sides close disjoint holes (this task's discreteness; pt-70's four of
+    `def:cartier-dual-sha`; pt-64 none), so the merged census is 7 (AbsoluteGaloisGroupDuality 5,
+    GaloisGroupBridge 2): `.sorry-baseline` (11 against 8) set to 7, `SUMMARY.md` (2 hunks)
+    regenerated with `python3 dashboard/generate.py`.
+  - TechDebt.md: 6 hunks (diff3), all in Part V, resolved by script
+    (`/tmp/pt69-merge3/merge_ledger.py` with `values.json`, from git's diff3 conflict file) by the
+    second-lander recipe of the pt-61, pt-64 and pt-70 merges (§V.3, *Watch numerals*), this branch
+    landing third: §V.1 a worker merge header, then this branch's four headers, then pt-70's three
+    and pt-64's three; the merge's clause in front of this branch's clauses in each of the four
+    rows, joined to the integration branch's row by "; and, on the integration branch, " (pt-70's
+    connective), the sorries row's count columns 7 | 2; a merge track paragraph before the others;
+    §V.2 this branch's three blocks on top, its watch items (xiii)/(xiv) renumbered (xviii)/(xix)
+    after pt-64's (xiii)-(xiv) and pt-70's (xv)-(xvii), as the review's resolution asks (the heading
+    rewritten to record the old numerals, a closing line listing the earlier items); the end of §V.3
+    (auto-merged by git with this branch's lessons first: moved) and the end of §V.4: pt-64's and
+    pt-70's first, then this branch's; §V.5 the six new entries in ledger-commit order, each
+    verbatim (pt-69 07:50, pt-70 09:24, pt-64 merge revision 11:42, pt-69 merge revision 12:26,
+    pt-70 revision 1 15:41, pt-69 re-run 16:58). Parts I-IV untouched (identical to `bde7b57`'s).
+  - Audit on the committed blob (`/tmp/pt69-merge3/audit.py`, line sets per §V.3): (a) 11 lines of
+    this branch's ledger absent (the 4 superseded rows, the 5-line watch heading, the 2 renumbered
+    items) and 4 of `372a3eb`'s (its 4 superseded rows); (b) 83 new lines, all the merge's text (the
+    header, the 4 rows, the track paragraph, the watch heading, the 2 items, the closing line);
+    every other line's count ours + theirs - base, but blank lines (+4, the separators the merge
+    adds) and one line of the new track paragraph that coincides with a line of each parent; §V.5:
+    65 entries, each byte-identical (rstripped) to a parent's copy, none missing, both parents'
+    orders kept; each merged row contains the integration branch's row whole and this branch's
+    clauses (clause containment, §V.3), brackets, braces, backticks and bold balanced.
+  - Worker checks on the merged tree (`/tmp/pt69-merge3`): `#check @` of the discreteness: pt-60's
+    signature; `#print axioms` (`probe/Axioms.lean`): [propext, Classical.choice, Quot.sound] for
+    the 13 declarations of `ContCohomologyBridge` (pt-64's `_hom`, `_naturality`,
+    `_naturality_assoc` included), pt-61's eight and `resGalSep`, pt-70's four targets with
+    `continuousCohomologyCartierDualShaIso`, `continuousCohomologyShaIso` and `localTatePairingSha`;
+    `sorryAx` for pt-62's three and the five holes of `AbsoluteGaloisGroupDuality` (controls);
+    `sorryAx` users by name (`probe/SorryUsers.lean`): 135 constants, 11 users = exactly the users
+    common to the two heads (`372a3eb`'s 12 less the discreteness; this branch's 17 less pt-70's 6),
+    none joined; stored-term drivers re-run (`seam/`, the lakefile options): `ContCohomologyBridge`
+    67 rows (59 OK, 8 FAIL), each equal to its side's last copy, messages included (the 57 common
+    rows, pt-64's 8, this task's 2); `AbsoluteGaloisGroupDuality` 124 rows identical in columns 1-9
+    to both pt-70 runs (messages: `↦`/`=>` only); `GaloisGroupBridge` 57 rows identical to the last
+    merge's; no FAIL row with a project constant but the controls and the 7 resident crossings of
+    the other two modules; soft audit 8 sites / 4 files / 6 keys; `#lint` 0 errors in 14
+    declarations; all 34 backticked declaration names of the merged module's docstrings resolve;
+    repaired walk (`walk/`, `--deep`): 222 nodes, 1045 names, 2320 constants, the 23 pair lines
+    identical to the pt-70 revision 1 review's walk, which differs only by one constant and one
+    same-node edge in each walk (the theorem's `_proof_1_1`); blueprint PDF builds (61 pages, no
+    undefined reference).
+  - Gate: LOCAL-CFT GATE PASS on the merged tree (18:13-18:46, before TechDebt.md was resolved,
+    which the gate does not read): build green, 10925 jobs; census 7 <= 7; dashboard fresh, census
+    agrees; aggregator OK; AXIOM SWEEP PASS — 2320 project decls scanned, 11 use sorryAx; anchoring
+    OK; naming OK; 9 own-module notices (7 sorries, 2 pre-existing deprecations). poitou-tate-stage6
+    (`372a3eb`) is an ancestor of this branch: the merge back is a fast-forward.
