@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-64-contcoh-bridge-zero
 title: "Stage 6: the degree-0 cohomology bridge tateProfinite M 0 ≅ forget(continuousCohomology 0 (discreteModel M))"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-60-stage6-scaffold
@@ -46,3 +46,91 @@ notes: |
   (namespace `LocalField`: it needs the local field), `tateProfiniteZeroIso K M hM ≪≫
   (forgottenContCohomologyZeroIso.app M).symm ≪≫ forgottenContCohomologyObjIso 0 M`. No hole is left
   in this node: nothing to prove (pinned by construction).
+
+  ## pt-64 worker session (2026-12-22): node verified, API added; status complete
+
+  DELIVERABLE (already met by pt-60's real data; verified, signature UNCHANGED, `#check @` identical
+  to d17cf31's). The scaffolded name is `LocalField.tateProfiniteContinuousCohomologyZeroIso` (the
+  suggested `ContinuousCohomology.tateProfiniteContCohomologyZeroIso`; namespace `LocalField`, as it
+  needs the local field):
+    `(K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`
+    `(M : Rep ℤ G_K) [Finite M] (hM : IsDiscrete M) :`
+    `tateProfinite M 0 ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology 0 (discreteModel M))`
+    `:= tateProfiniteZeroIso K M hM ≪≫ (forgottenContCohomologyZeroIso.app M).symm ≪≫`
+    `   forgottenContCohomologyObjIso 0 M`
+  - It goes through the ORDINARY invariants `(Rep.invariantsFunctor ℤ G_K).obj M`. That object is
+    the target of lcft's `tateProfiniteZeroIso` and of cft's `forgottenContCohomologyZeroIso`; the
+    two spellings are syntactically the same (no Tate-modified branch).
+  - `#print axioms`: `[propext, Classical.choice, Quot.sound]`. `levelParams []` (`M` in `Type`).
+
+  ADDED (proved, no hole). Census unchanged at 14, baseline 14: this node had no `sorry`, so
+  there was nothing to ratchet.
+  - `LocalField.tateProfiniteContinuousCohomologyZeroIso_hom`: the forward map is
+    `(tateProfiniteZeroIso K M hM).hom ≫ (forgottenContCohomologyZeroIso.app M).inv ≫`
+    `(forgottenContCohomologyObjIso 0 M).hom`.
+    - It shows in the statement itself that the bridge goes through the ordinary invariants.
+    - It is the API lemma consumers rewrite with, instead of unfolding the def.
+  - `LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality` (`@[reassoc]`, so also
+    `_assoc`): the degree-0 analogue of pt-63's `tateProfiniteContinuousCohomologyIso_naturality`.
+    - Its statement has the same shape, at `n = 0`: explicit `M N`, `[Finite M] [Finite N]`.
+    - Proof: `tateProfiniteZeroIso_hom_naturality`, and the naturality of cft's natural isos
+      `forgottenContCohomologyZeroIso` and `forgottenContCohomologyNatIso`, read through `_hom`.
+  - Blueprint `def:tateprofinite-contcoh-iso-zero`: both names are in its `\lean{}` (the node
+    keeps `\leanok`), with one sentence on naturality and a `\leanok` proof environment. No
+    `\uses` change: the proofs use only `thm:tate-profinite-zero-invariants`, already in the
+    statement `\uses`.
+  - Module docstring updated: the degree-0 intro bullet, `## Main statements` and the def's
+    docstring.
+
+  TRIED AND DROPPED: an element-level statement that Mathlib's `ContinuousCohomology.zeroIso`
+  reads the bridge as the identity of `M^{G_K}`.
+  - It is provable only by computing with cft's `contInvariantsZeroNatIso`/`contInvariantsEquiv`,
+    and neither has an API lemma.
+  - On that step CFT_clean's seam oracle (`oursModule` widened to lcft) gives FAIL at `.implicit`
+    and `blockOurs` FAIL: an ARG of `LinearEquiv.toModuleIso_inv` on the unfolded
+    `contInvariantsEquiv` literal. That is a term-level crossing of CFT_clean definitions, so the
+    statement was not added.
+  - It would first need a CFT_clean API lemma (`contInvariantsZeroNatIso_inv_app` applied:
+    `.val = a.val`), a candidate CFT_clean TODO. pt-66 and pt-67 do not need it: they use the
+    bridge only as an isomorphism.
+
+  CHECKS (on e7c7a1d).
+  - Seam oracle, CFT_clean's own driver: `dashboard/tools/seamcheck.py`'s `render_template`, with
+    `oursModule` widened to `CFT` or `LocalClassFieldTheory`, upstream=min, 400000 units, over
+    every Prop constant of `TateDuality.ContCohomologyBridge`. 6 rows, all OK, SEAMCHECK-DONE 32:
+    - `isDiscrete_toRep_res`, 2 ms;
+    - the two sorried theorems, 1 and 67 ms;
+    - `_naturality_assoc`, 1055 ms; `_naturality`, 4829 ms; `_hom`, 11579 ms.
+  - Plain and `@id`-wrapped rows (the same `SeamCheck.run` at `.implicit`, 400000 units):
+    - OK/OK for the def, `_hom`, `_naturality` and `_naturality_assoc`;
+    - OK/OK for `ContinuousCohomology.forgottenContCohomologyObjIso.eq_1`, realised in this module
+      by the `rw` (`@[implicit_reducible]` in cft);
+    - the realised `tateProfiniteContinuousCohomologyZeroIso.eq_1` FAILs wrapped on its own
+      definition, by design (it is the unfolding).
+  - Proof restructured for cost. The first naturality proof (one `rw` chain through `tateProfinite`)
+    passed only at 8000000 units: HB-TIMEOUT at 400000, 130 s. It is now 4.8 s, by factoring out
+    `_hom` and the invariants-side square `hsq`.
+  - `\uses` walk. Repaired in-worktree copy of `scripts/blueprint_uses_walk.py`: the probe's
+    `kenv.constants.map₁.toList` (gone at this pin) is replaced by `moduleData[idx].constNames`
+    with `kenv.find?`. Run with `--deep`:
+    - 222 nodes, 217 with `\lean{}`, 1026 names (+2), 2277 project constants;
+    - acyclic, 0 undefined labels;
+    - default walk 9 pairs (1 real), deep walk 14 (3 real): the seed pairs, as before.
+  - `--decl` on the new declarations:
+    - `_hom`: same-node, plus `tateProfiniteZeroIso` [direct];
+    - `_naturality`: same-node and direct, plus 2 unanchored hits:
+      `LocalField.tateProfiniteZeroIso_hom_naturality_assoc` (the `@[reassoc]` twin of a listed
+      lemma) and the realised cft `forgottenContCohomologyObjIso.eq_1`.
+  - PDF blueprint (latexmk, in-worktree copy): 60 pp, warning set identical to HEAD's, 0
+    undefined refs.
+  - `#lint` (14 linters): 0 errors in 12 declarations. Lines ≤ 100. No `set_option`, `erw`,
+    `change`, `unfold` or transparency flag. Strict debt 0, soft unchanged.
+  - `dashboard/SUMMARY.md` and `scripts/.sorry-baseline` regenerate byte-identical (14).
+  - `TechDebt.md` untouched: the ledger is the reviewer's, and this session adds no debt.
+
+  GATE: `bash scripts/local-cft-gate.sh` on e7c7a1d (under nohup) → LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs). Census 14 ≤ 14. Dashboard fresh and agreeing (14). Aggregator OK.
+  - AXIOM SWEEP PASS: 2277 project decls (2271 + 6 new constants), 27 use sorryAx (unchanged).
+  - Anchoring OK. Naming lint OK.
+  - 16 own-module notices: the 14 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
