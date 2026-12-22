@@ -4804,7 +4804,8 @@ Mathlib's definition. The three mismatches are bridged separately.
     (Definition~\ref{def:absgal-galsep-iso-perfect}; every local field of characteristic $0$ is
     perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}, off the
     critical path). Both isomorphisms are restriction itself, so the data is fixed and only the
-    properties of restriction are open.
+    properties of restriction are to be proved: its bijectivity and openness for every field are
+    proved, its bijectivity for $K$ perfect is open.
   \item \emph{Modules.} A finite discrete Galois module over $\operatorname{Aut}(\bar K/K)$ is a
     topological representation with the discrete topology and open stabilisers; moved along the
     group isomorphism, it is a discrete $\GK$-module (Definition~\ref{def:contcoh-sha-bridge}). Its
@@ -4863,6 +4864,7 @@ restriction of $A$. (Mathlib.)
 \lean{Field.absoluteGaloisGroup.instT2Space,
   Field.absoluteGaloisGroup.instTotallyDisconnectedSpace,
   Field.absoluteGaloisGroup.instCompactSpace, Field.absoluteGaloisGroup.restrictSeparableClosure,
+  Field.absoluteGaloisGroup.restrictSeparableClosure_apply,
   Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField,
   Field.absoluteGaloisGroupEquivGalSep, Field.absoluteGaloisGroupEquivGalSep_apply}
 \uses{def:absolute-galois-group, def:galois-group}
@@ -4889,6 +4891,7 @@ $\operatorname{Aut}(\bar K/K)$ onto the Hausdorff group $\GK$ is a homeomorphism
 \lean{Field.absoluteGaloisGroup.bijective_restrictSeparableClosure,
   Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure,
   Field.absoluteGaloisGroupEquivGalSepGeneral, Field.absoluteGaloisGroupEquivGalSepGeneral_apply}
+\leanok
 \uses{def:absgal-galsep-iso-perfect, def:absolute-galois-group, def:galois-group}
 For every field $K$, restriction $\operatorname{Aut}(\bar K/K)\to\GK$ is bijective and open, hence
 an isomorphism of topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral}, which is
@@ -4897,15 +4900,20 @@ Definition~\ref{def:absgal-galsep-iso-perfect} (for local fields of characterist
 the critical path of Stage 6.
 \end{definition}
 \begin{proof}
-\uses{thm:krull-galois}
-$\bar K$ is purely inseparable over $\Ksep$: an automorphism of $\bar K$ fixing $\Ksep$ fixes every
-$x\in\bar K$, since $\sigma(x)^{p^n}=\sigma(x^{p^n})=x^{p^n}$ for $x^{p^n}\in\Ksep$ and the
-Frobenius is injective; so restriction is injective. Every automorphism of $\Ksep$ over $K$
-extends to the normal extension $\bar K$ of $K$ (\texttt{AlgEquiv.restrictNormalHom\_surjective});
-so restriction is surjective. For $E\subseteq\bar K$ finite over $K$ with separable part
-$E_s=E\cap\Ksep$, $E/E_s$ is purely inseparable, so the same argument shows that
-$\sigma$ fixes $E$ as soon as it fixes $E_s$: the image of the fixing subgroup of $E$ is the
-fixing subgroup of $E_s$ in $\GK$, which is open; so restriction is open.
+\leanok
+\uses{thm:krull-galois, thm:open-subgroup-absolute-galois}
+Let $q$ be the exponential characteristic of $K$. $\bar K$ is purely inseparable over $\Ksep$: for
+every $x\in\bar K$ there is $n$ with $x^{q^n}\in\Ksep$, and as the Frobenius $x\mapsto x^{q^n}$ of
+$\bar K$ is injective, an automorphism $\sigma$ of $\bar K$ fixes $x$ if and only if it fixes
+$x^{q^n}$, since $\sigma(x)^{q^n}=\sigma(x^{q^n})$. So two automorphisms of $\bar K$ that agree on
+$\Ksep$ are equal, and restriction is injective. Every automorphism of $\Ksep$ over $K$ extends to
+the normal extension $\bar K$ of $K$ (\texttt{AlgEquiv.restrictNormalHom\_surjective}); so
+restriction is surjective. Restriction is open if its inverse is continuous, and a homomorphism
+into a Galois group is continuous for the Krull topology as soon as the preimage of the stabiliser
+of each element is open (Theorem~\ref{thm:open-subgroup-absolute-galois}). For $x\in\bar K$ and $n$
+with $y=x^{q^n}\in\Ksep$, the elements of $\GK$ whose preimage fixes $x$ are the elements fixing
+$y$, by the same argument: the stabiliser of $y$ in $\GK$, the fixing subgroup of the finite
+extension $K(y)$ of $K$, which is open (Theorem~\ref{thm:krull-galois}); so restriction is open.
 \end{proof}
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in positive degrees]
