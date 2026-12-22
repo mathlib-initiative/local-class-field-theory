@@ -229,3 +229,66 @@ notes: |
     deprecations.
   The review's forecast holds: census 10 ≤ 10, anchoring OK, the merged module message-free and
   axiom-clean. Status complete.
+
+  ## pt-62 merge revision 2 (2026-12-22): merge race with pt-64 (`9c915fd`)
+
+  The orchestrator's merge of `7ed13a2` (the merge revision review's ledger commit, verdict
+  approve) into `poitou-tate-stage6` failed on `TechDebt.md`: pt-64's merge revision and its
+  review's ledger had landed there as `9c915fd`. The task's work is unchanged. This revision is
+  the merge, done by that review's recipe (TechDebt.md §V.5, *Merge*, items 1–3 and 5). Item 4
+  does not apply: `poitou-tate-stage6` was still at `9c915fd` when the merge was made and when
+  the gate finished.
+  (1) Merge commit `0a3397b` (`git merge poitou-tate-stage6` at `9c915fd`).
+  - Outside `TechDebt.md` the merged tree is the review's forecast export `84bfe1c`
+    (`git diff --stat 84bfe1c 0a3397b` lists only `TechDebt.md`).
+  - `ContCohomologyBridge.lean` and pt-64's task file are `9c915fd`'s blobs. `content.tex`
+    auto-merged with both residues exact: merged − ours = theirs − base (13 lines), and
+    merged − theirs = ours − base (28 lines).
+  - `GaloisGroupBridge.lean`, `SUMMARY.md`, `.sorry-baseline` (10) and the pt-62 and pt-71 task
+    files are the branch's blobs. pt-64 moves no figure, so census 10 ≤ 10.
+    `dashboard/generate.py` rewrites `SUMMARY.md` byte for byte (AbsoluteGaloisGroupDuality 9,
+    ContCohomologyBridge 1).
+  - `TechDebt.md`: the branch's side (`git checkout --ours`), since `7ed13a2` is `9c915fd`'s copy
+    with the branch's additions rebased onto it. 7 conflict hunks, as forecast. 5 have an empty
+    integration side. In the other 2 (the §V.1 rows) the branch side extends the integration
+    side's rows.
+  - Line-multiset audit against `git show 9c915fd:TechDebt.md` (/tmp/pt62m2/audit.py and
+    audit2.py, not committed). Every line survives verbatim, with its multiplicity, but 5, and
+    each of those is extended in place:
+    - the soft, seams and `\uses` rows of §V.1, by one insertion each (952, 3502 and 3949
+      characters);
+    - the sorries row: `9c915fd`'s cell text is kept whole as its suffix, after "earlier, on the
+      integration branch:". Its count cells go 12 | 3 → 10 | 2 (the merged figure;
+      `SUMMARY.md` wins);
+    - the §V.4 frontier line "purely-inseparable argument. No Mathlib gap found.", extended by
+      "**Closed at pt-62** (`f4f63d3`): …" and wrapped onto two new lines.
+    No line is in neither parent, and no line is above both parents' counts. §V.5 holds 63
+    entries, each byte-identical to a parent's copy, none missing, `9c915fd`'s 60 in their order.
+    No ledger text is added here: the reviewer re-syncs.
+  (2) Checks on the merge.
+  - The build rebuilt `ContCohomologyBridge` (one message: pt-69's `sorry`) and
+    `AbsoluteGaloisGroupDuality` (its 9). `GaloisGroupBridge` replays with no message.
+  - `#print axioms` (/tmp/pt62m2/Axioms.lean, `lean` with a fixed `LEAN_PATH`, not committed):
+    [propext, Classical.choice, Quot.sound] for the 12 declarations of `GaloisGroupBridge` and
+    for 8 of `ContCohomologyBridge` (pt-63's four, pt-64's bridge, `_hom`, `_naturality` and
+    `_naturality_assoc`). The control, pt-69's `discreteTopology_continuousCohomology`, shows
+    `sorryAx`.
+  - PDF blueprint (latexmk on /tmp `git archive` copies of `0a3397b` and `9c915fd`): 61 and 60
+    pages, 3 pdflatex runs each, no error, no undefined reference, identical warning multisets.
+    61 is the review's forecast.
+  - `git diff --check` clean.
+  (3) GATE: `bash scripts/local-cft-gate.sh` on `0a3397b` (under nohup, 14:42–15:14 CET; the
+  only other `lake` process was a sibling's sweep, already past its start-up) → LOCAL-CFT GATE
+  PASS.
+  - Build green (10925 jobs).
+  - Census 10 ≤ baseline 10.
+  - Dashboard fresh and agreeing (10). `SUMMARY.md` is byte-identical after the gate's
+    regeneration, and the tree is clean.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2284 project decls, 12 use sorryAx. That is `9c915fd`'s 2284 / 18 less
+    pt-62's 6 users (its two holes and their four dependents): no pt-64 declaration uses them.
+  - Blueprint anchoring OK; naming lint OK.
+  - 12 own-module notices: the 10 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  The review's forecast holds: census 10 ≤ 10, `SUMMARY.md` unchanged, PDF 61 pages. Status
+  complete.
