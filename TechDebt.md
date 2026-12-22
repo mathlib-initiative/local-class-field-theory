@@ -22000,6 +22000,25 @@ oracle (recipe in §V.3).*
 
 ## V.1 Dashboard mirror (synced at review; `dashboard/SUMMARY.md` wins)
 
+*Synced 2026-12-22 by the reviewer at the pt-64 review, of `2c3ddd2` (the four worker commits
+`e7c7a1d`, `a6ec931`, `7ea88ca` and `2c3ddd2` on the pt-60 revision 1 review's ledger commit
+`d17cf31`; verdict approve). The local `poitou-tate-stage6` reads `410bb15` (pt-63 and its review's
+ledger, landed while pt-64 ran); the merge base is `d17cf31`, so `poitou-tate-stage6...HEAD` is
+pt-64's whole contribution: 3 files, +163/−4 (`TateDuality/ContCohomologyBridge.lean` +51/−2,
+`content.tex` +12/−1, the task file +100/−1; no ledger, dashboard, baseline, annotation or script
+file). The reviewer's gate on `2c3ddd2` (under `nohup`, 05:33–06:08 local time, UTC+1) passed and
+left the committed `SUMMARY.md` byte-identical and the tree clean: census 14
+(AbsoluteGaloisGroupDuality 9, GaloisGroupBridge 3, ContCohomologyBridge 2), strict 0, soft 8 in 4
+files, 57 modules; baseline 14 → 14. Every row was re-checked against the regenerated `SUMMARY.md`
+and the generator's site↔key audit (`RE_CHANGE` + `nearest_decl` + `load_annotations`: 8 soft
+sites in 4 files under 6 keys, every site annotated, no orphan key, 4 `removable:false` keys, none
+in `ContCohomologyBridge`). No row moves, so no row is edited: pt-64 adds or removes no scanned
+marker and no hole, no term-level seam (stored-term rows, §V.5) and no `\uses` pair (walk, §V.5).
+This sync supersedes `d17cf31`'s (pt-60 revision 1, the same figures), whose header follows as
+history. pt-63's sync of `79e6561` (in `410bb15`: census 13) is a sibling, not an ancestor: on the
+merge keep both headers, this one on top. The merged tree's figures are pt-63's (census 13,
+baseline 13, `SUMMARY.md` pt-63's blob), since pt-64 moves no figure.*
+
 *Synced 2026-12-22 by the reviewer at the pt-60 revision 1 review, of `1a8df7c` (the revision's
 two worker commits `2fb8f13` and `1a8df7c` on the first review's ledger commit `5b1f051`; verdict
 approve). The local `poitou-tate-stage6` still reads `16d9754`, the merge base, so
@@ -22286,6 +22305,42 @@ head `69f1347`, 11 of 1538 on pt-41 revision 5's head
 `1044d47`, 0 of 1410 before pt-40 (`2cc1820`).
 
 ## V.2 Open debt items (`module::marker::decl`)
+
+**pt-64 (review of `2c3ddd2`; verdict approve).** No scanned marker is added or removed (strict
+0 → 0, soft 8 → 8): the added lines have no `set_option`, `erw`, `change` or `convert`, no
+transparency flag, seam attribute, `local instance`, `nolint` or `native_decide` (grep of the diff
+and the generator). No hole closed: the node's declaration
+`LocalField.tateProfiniteContinuousCohomologyZeroIso` has been real data since pt-60
+(`tateProfiniteZeroIso K M hM ≪≫ (forgottenContCohomologyZeroIso.app M).symm ≪≫
+forgottenContCohomologyObjIso 0 M`, through the ordinary invariants `(Rep.invariantsFunctor ℤ
+G_K).obj M`; signature and value untouched), so the frontier stays at 14 on this branch.
+
+*Added, not holes.* `LocalField.tateProfiniteContinuousCohomologyZeroIso_hom` (the forward map is
+`(tateProfiniteZeroIso K M hM).hom ≫ (forgottenContCohomologyZeroIso.app M).inv ≫
+(forgottenContCohomologyObjIso 0 M).hom`, so the ordinary invariants are in the statement) and
+`LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality` (`@[reassoc]`: `tateProfiniteMap M
+N f 0` against `(forgetTopModuleCat ℤ).map ((functor ℤ G_K 0).map (discreteModelFunctor.map f))`,
+the positive-degree sibling's square at `n = 0`). Both are anchored in
+`def:tateprofinite-contcoh-iso-zero`, axiom-clean, proved by `rw` only, and row OK plain and
+wrapped. `_hom` is proved by `rw` with the definition's equation lemma, not by `rfl`, so it is no
+resident crossing: its `rfl` twin FAILs wrapped on the definition (§V.3, §V.5).
+
+*Watch (not sent back), added at pt-64; for the upstream pass.* Numbered after pt-63's (viii)–(x)
+(`410bb15`), so that the merge renumbers nothing.
+- (xi) Naming. The new square is `…ZeroIso_naturality`, after its positive-degree sibling
+  `tateProfiniteContinuousCohomologyIso_naturality` (pt-60's pinned name, proved by pt-63) and
+  CFT_clean's `tateProfiniteForgottenContIso_naturality` (CFT_clean at the pin: 50
+  `…Iso_naturality` against 7 `…Iso_hom_naturality`). Mathlib at the pin names the `.hom` square
+  of an isomorphism `…Iso_hom_naturality` (35 against 1), as `DegreeZero`'s
+  `tateProfiniteZeroIso_hom_naturality` does. Rename the two bridge squares together, with their
+  `\lean{}` entries, when the file moves upstream; renaming one now would split the file's
+  convention.
+- (xii) No element-level pin of the degree-zero bridge: that it reads, through Mathlib's
+  `ContinuousCohomology.zeroIso`, as the identity of `M^{G_K}` is not stated. It waits on a
+  CFT_clean API lemma (§V.4). pt-66 and pt-67 do not need it: they use the bridge only as an
+  isomorphism.
+
+The earlier watch items stand: (i)–(vii), and pt-63's (viii)–(x) once merged.
 
 **pt-60 revision 1 (review of `1a8df7c`; verdict approve).** No scanned marker added or removed
 (strict 0 → 0, soft 8 → 8): the revision's diff has no `set_option`, `erw`, `change`/`convert`,
@@ -27146,6 +27201,29 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   the universe in it (`TopRep.{0}`, `Rep.{0}`). At review, read `levelParams` (or `#check @` under
   `set_option pp.universes true`) for every new headline, next to its binders.
 
+- **The square of a composite isomorphism: state `_hom` first, then paste the factors' squares
+  (pt-64; worker-measured, reviewer-reproduced on the final proof).** The degree-zero bridge is
+  `tateProfiniteZeroIso K M hM ≪≫ (forgottenContCohomologyZeroIso.app M).symm ≪≫
+  forgottenContCohomologyObjIso 0 M`. The worker's first naturality proof, one `rw` chain through
+  the definition, built, but its seam row passed only at 8000000 units (HB-TIMEOUT at the oracle's
+  400000, 130 s; worker-reported, the draft was not committed). Factored, it rows OK at 400000 in
+  about 5 s (reviewer: 4944 ms plain, 5286 ms wrapped): `_hom` first (`rw [def, Iso.trans_hom,
+  Iso.trans_hom, Iso.symm_hom]`), then the invariants-side square as a `have` (the inverse of
+  `forgottenContCohomologyZeroIso` moved by `Iso.app_inv` and `NatTrans.naturality_assoc`;
+  `forgottenContCohomologyObjIso` opened by its equation lemma to `(forgottenContCohomologyNatIso
+  0).app`, then `NatTrans.naturality` and `Functor.comp_map`), and the `@[reassoc]` square of
+  `tateProfiniteZeroIso` between them. **Reuse:** for a square of a `≪≫`-composite (pt-66's pairing
+  squares), prove the decomposition lemma first and paste the factors' squares; a seam row that
+  needs a raised budget is the signal that one `rw` chain unfolds too much, even when the build is
+  fast.
+- **A `_hom` decomposition proved by `rw` is not a resident crossing; its `rfl` twin is (pt-64
+  review).** Proved by `rfl`, the same statement rows FAIL wrapped on the definition (the control
+  `ctrlSeam` in `/tmp/pt64-review/seam/seam_pt64.lean`, its `ours` the bridge alone; likewise the
+  realised `tateProfiniteContinuousCohomologyZeroIso.eq_1`, wrapped FAIL `min` on that definition,
+  by design). Proved by `rw [def, Iso.trans_hom, …]`, it rows OK plain and wrapped. pt-63's review
+  (`410bb15`, §V.2 watch (ix)) measured a `rfl` `_hom` for the positive-degree bridge as a resident
+  row by design; the `rw` form costs no row, and is the one to copy for pt-66's API lemmas.
+
 ## V.4 Where the difficulty lies
 
 - *pt-11's term-level seam:* retired at revision 1; there was no obstruction (§V.2).
@@ -27935,6 +28013,20 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   So pt-66 and pt-67 keep their signatures. What remains hard there is the holes they consume
   (pt-61's bijectivity, pt-69's discreteness, pt-70's Cartier-dual comparison); the headline types
   are no longer an obstruction.
+
+- *pt-64, reviewer notes.* The degree-zero bridge needed no proof: pt-60 built it as real data
+  through the ordinary invariants, and pt-64 adds its `_hom` decomposition and its naturality, so
+  both bridges now have their squares (the positive-degree one by pt-63, on the sibling branch).
+  One statement was dropped by the worker in budget, and the obstruction is CFT_clean API, not
+  mathematics: the element-level pin that the bridge followed by (the forgotten) Mathlib
+  `ContinuousCohomology.zeroIso` sends the class of `a ∈ M^{G_K}` to `a`. The composite runs
+  through CFT_clean's `contInvariantsZeroNatIso` (`NatIso.ofComponents` of `(contInvariantsEquiv
+  B).toModuleIso`), and neither has an `_app` or `_apply` lemma, so the only proof computes through
+  `LinearEquiv.toModuleIso_inv` on the unfolded `contInvariantsEquiv` literal: a term-level crossing
+  of CFT_clean definitions (the worker's seam row FAILs at `.implicit`, `blockOurs` FAIL; not
+  reproduced by the reviewer, since nothing was committed). Cure: apply lemmas for
+  `contInvariantsEquiv` (both directions are `⟨x.val, _⟩`) and `contInvariantsZeroNatIso_inv_app`
+  in CFT_clean — a CFT_clean TODO, not a Mathlib gap. Nothing downstream waits on it.
 
 ## V.5 Log
 
@@ -36784,3 +36876,139 @@ raises it 0 → 14, the one raise Stage 6 permits.
 - §V.3: a resolution note on the section-variable lesson, and one new lesson.
 - §V.4: one bullet at the end of the pt-60 notes.
 - §V.5: this entry, last.
+
+### 2026-12-22 — task pt-64-contcoh-bridge-zero (review of `2c3ddd2`; verdict approve)
+
+**Scope.** `git diff poitou-tate-stage6...HEAD` (the local branch at `410bb15`, pt-63 landed with
+its review's ledger; the merge base `d17cf31`, the pt-60 revision 1 review's ledger commit) is
+pt-64's whole contribution: 3 files, +163/−4, in four worker commits:
+- `e7c7a1d`:
+  - `TateDuality/ContCohomologyBridge.lean` (+51/−2): `_hom` and `_naturality` (`@[reassoc]`) in a
+    new `section ZeroIsoAPI` (the local-field binders as section variables, as `DegreeZero`'s
+    `section API`); the definition's docstring and the module docstring (the degree-zero bullet of
+    the overview and two `## Main statements` bullets);
+  - `content.tex` (+12/−1): `def:tateprofinite-contcoh-iso-zero` gains the two names in `\lean{}`
+    (it keeps `\leanok`), one sentence on naturality, and a `\leanok` proof environment;
+- `a6ec931` and `2c3ddd2`: the task notes, `status: complete`;
+- `7ea88ca` (+2/−2): the two `## Main statements` bullets moved after the
+  `discreteTopology_continuousCohomology` bullet, in file order, clear of pt-63's insertion point.
+
+No ledger, dashboard, baseline, annotation or script change (`SUMMARY.md` and `.sorry-baseline`
+regenerate byte-identical: the node had no `sorry`). `.lake/packages` (Mathlib `b87ed34`, cft
+`cf9c176`) is clean, and `Sha.lean` is untouched. CFT_clean's ledger is unchanged (mtime
+2026-10-30, 9186 lines), so the Part V taxonomy stands.
+
+**Gate**, on `2c3ddd2`, under `nohup`, 05:33–06:08 local time (UTC+1): `LOCAL-CFT GATE PASS`.
+- 10925 jobs. Census 14 ≤ baseline 14.
+- Dashboard fresh and agreeing (14): strict 0, soft 8 in 4 files, 57 modules. `SUMMARY.md`
+  byte-identical after the regeneration, `git status` and `git diff --check` clean.
+- Aggregator OK. `AXIOM SWEEP PASS — 2277 project decls scanned, 27 use sorryAx`.
+- Anchoring OK; naming OK. 16 own-module notices (14 sorry warnings, 2 old deprecations).
+
+**Independent checks** (scratch in `/tmp/pt64-review`).
+- `probe/Probe.lean`: `#check @` under `pp.universes` of the definition, `_hom`, `_naturality`,
+  `_naturality_assoc` and the positive-degree sibling, all in universe 0 (`Rep.{0,0,0} ℤ
+  Gal(SeparableClosure.{0} K/K)`); the definition's type and value are `d17cf31`'s (outside the
+  diff but for its docstring). `#print axioms`: `[propext, Classical.choice, Quot.sound]` for all
+  four. Two `rfl` sanity examples: `_hom` holds by `rfl` too (so its `rw` proof is a seam choice,
+  §V.3), and `(functor ℤ G_K 0).obj (discreteModelFunctor.obj M)` is `continuousCohomology 0
+  (discreteModel M)` (degree 0 on both sides; no `toNat` in this node).
+- `probe/SorryUsers.lean`: 91 constants in the three Stage 6 modules (85 at pt-60 revision 1; the
+  6 new ones are the three theorems, the realised `tateProfiniteContinuousCohomologyZeroIso.eq_1`
+  and `.congr_simp`, and CFT_clean's `forgottenContCohomologyObjIso.eq_1`, realised by the `rw`),
+  27 `sorryAx` users, pt-60 revision 1's 27 by name. `probe/Consts.lean`: the module's 32
+  constants.
+- `probe/Lint.lean`: `#lint` 0 errors in 12 declarations (14 linters).
+- `seam/seam_pt64.lean` (the pt-63 review's `seam3.lean`, CFT_clean's template, `oursModule` =
+  `CFT` ∪ `LocalClassFieldTheory`, values plain and `@id`-wrapped, `.implicit` at 400000 units):
+  `_hom` OK/OK (11.7 s), `_naturality` OK/OK (4.9/5.2 s), `_naturality_assoc` OK/OK; the control
+  `ctrlSeam` (`_hom` by `rfl`) OK plain, FAIL wrapped with `ours` =
+  `[LocalField.tateProfiniteContinuousCohomologyZeroIso]` only (NOT-CAPTURED: its `.default`
+  recording runs out of heartbeats). `seam/seam_eq.lean` (the same driver without the
+  internal-name skip): the realised `tateProfiniteContinuousCohomologyZeroIso.eq_1` OK plain, FAIL
+  wrapped, `min` on that definition alone (by design: it is the unfolding); CFT_clean's
+  `forgottenContCohomologyObjIso.eq_1` OK/OK; `.congr_simp` OK/OK. The worker's rows, timings
+  aside.
+- `seam/real_ContCohomologyBridge.lean` (pt-60's whole-module stored-term driver, as re-run at the
+  pt-63 review, copied unchanged): 29 names, 53 rows. pt-60's 45 rows reappear with their verdicts
+  and needs (`diff` against `/tmp/pt60scratch/realrows_ContCohomologyBridge.tsv`); the 8 new rows
+  (the three theorems and the realised `.congr_simp`, plain and wrapped) are OK; the 6 FAIL rows
+  are pt-60's (`isoResDiscreteModel` and two of its proof fields, Mathlib-only, and the control
+  `seamCtrl`, wrapped, on `[ContinuousCohomology.tateProfiniteContinuousCohomologyIso]`).
+- `walk/` (the pt-63 review's repaired copy, `ROOT` and its `LEAN_PATH` file re-pointed, `--deep`,
+  `lean` run directly): 222 nodes, 217 with `\lean{}`, 1026 names (+2), 2277 project constants,
+  acyclic, 0 undefined labels; default 9 pairs (1 real), deep 14 (3 real), the pair lists
+  identical to the pt-63 review's walk (`diff`), so no new pair. `--decl`: `_hom` hits its own node
+  and `tateProfiniteZeroIso` (`thm:tate-profinite-zero-invariants`, `[direct]`); `_naturality` hits
+  those and two unanchored constants, `tateProfiniteZeroIso_hom_naturality_assoc` (the
+  `@[reassoc]` twin of a listed lemma) and the realised CFT_clean
+  `forgottenContCohomologyObjIso.eq_1`. So the node's `\uses{def:brauer-group,
+  thm:tate-profinite-zero-invariants}` stands, and its proof environment needs no `\uses` of its
+  own.
+- `bp/`, `print/`: the blueprint PDF builds (`latexmk -pdf print.tex` on a `/tmp` copy: 60 pages,
+  no error, no undefined reference).
+- Merge: `git merge-tree --write-tree poitou-tate-stage6 2c3ddd2` is clean (tree `e770242`), and
+  so is the merge with each in-flight Stage 6 head (pt-61 `06a4095`, pt-62 `2d0a75e`, pt-69
+  `c1ca1f2`). The merged `ContCohomologyBridge.lean` (pt-63's imports, pt-64's lemmas) compiles
+  standalone against this build (`/tmp/pt64-review/merged/`, `lake env lean`, 3.7 s; one `sorry`
+  warning, `discreteTopology_continuousCohomology`). The merged tree's baseline and `SUMMARY.md`
+  are pt-63's (13), which is right: pt-64 moves no figure.
+- Mechanical: no debt marker in the added lines; lines ≤ 100 characters; every new declaration
+  has a docstring, a `-- blueprint:` comment and a `\lean{}` entry.
+- Copying: the kbuzzard clone (`f11a56b`) has no `tateProfinite`, `continuousCohomology`,
+  `discreteModel`, `forgottenContCohomology`, `forgetTopModuleCat` or `zeroNatIso`; its
+  `invariantsFunctor` hits are its finite-group `H0NatIso` and corestriction code. No Lubin–Tate,
+  no `shosonoda/pontryagin` code.
+
+**Statements**, against `def:tateprofinite-contcoh-iso-zero`:
+- the definition (unchanged) is `tateProfinite M 0 ≅ (forgetTopModuleCat ℤ).obj
+  (continuousCohomology 0 (discreteModel M))` for `K` a nonarchimedean local field and `M` finite
+  and discrete: degree 0 on both sides, through the ordinary invariants `(Rep.invariantsFunctor ℤ
+  G_K).obj M`, the target of `tateProfiniteZeroIso` and of CFT_clean's
+  `forgottenContCohomologyZeroIso` (syntactically the same object), not a Tate-modified branch;
+- `_hom` is that factorisation, the node's "through the ordinary invariants";
+- `_naturality` is the node's new sentence, `Ĥ⁰(G_K, f)` to `H⁰_cont(G_K, f)` for `f` a morphism
+  of finite discrete modules: `tateProfiniteMap M N f 0` against `forget.map ((functor ℤ G_K
+  0).map (discreteModelFunctor.map f))`, the sibling's square at `n = 0`.
+None is vacuous or weakened. The group is `Gal(Kˢᵉᵖ/K)`, as the node states (the move to
+`absoluteGaloisGroup` is `def:contcoh-transport`'s).
+
+**Judgement.** Every check passes:
+- **Gate: PASS** (`2c3ddd2`).
+- **Statements faithful: PASS** (all three, above).
+- **Stacks: PASS.** Source CFT_clean's profinite `tateProfinite` and lcft's `tateProfiniteZeroIso`;
+  target Mathlib's `continuousCohomology` through CFT_clean's `forgottenContCohomology*` and
+  `functor`. No finite-`G` Tate cohomology; no `.lake/packages` edit.
+- **Copying: PASS** (above).
+- **Proofs genuine: PASS.** Axiom-clean; the inputs are `tateProfiniteZeroIso_hom_naturality`
+  (proved at pt-30) and CFT_clean's natural isomorphisms; no helper hole; the seam rows are OK.
+- **Quality: PASS.** Docstrings, `#lint` clean, `rw` only, `@[reassoc]`, no debt marker. Watch
+  (xi)–(xii) are for the upstream pass and for CFT_clean, not blocking.
+- **Debt ledger: PASS** (this commit: §V.1–§V.5).
+
+**Debt added:** none, scanned or unscanned (no resident crossing either: `_hom` is `rw`-proved).
+**Removed:** none.
+
+**Net delta vs `1a8df7c`** (pt-60 revision 1's head, this branch's parent tree): strict 0 → 0;
+soft 8 → 8; term-level seams 0 → 0 (the 2 resident crossings unchanged); real `\uses` gaps 3 → 3
+(deep) and 1 → 1 (default); own-module notices 16 → 16.
+
+**Frontier:** 14 → 14 (baseline 14): the node had no hole. 13 on the merged tree (pt-63's).
+
+**`annotations.json`:** unchanged (6 keys over 8 soft sites; pt-64 adds no marker).
+`SUMMARY.md` regenerates byte-identical on `2c3ddd2`; this ledger commit leaves it alone.
+
+*Merge note.* This ledger and pt-63's (`410bb15`) insert at the same five places, so `TechDebt.md`
+conflicts on the merge into `poitou-tate-stage6`, in five whole-block hunks (`git merge-tree` of
+this commit; the code and the blueprint merge clean). Resolve each by keeping both sides verbatim
+and whole: §V.1, both sync headers, this one on top; §V.2, both blocks, this one on top; §V.3 and
+§V.4, pt-63's items, then pt-64's; §V.5, pt-63's entry, then this one, last. Git moves the blank
+line that ends both sides out of each hunk, so put one blank line between the two sides. pt-63's
+figures in the §V.1 rows (census 13) are the merged tree's; no row needs a change.
+
+*Placement* (all in Part V):
+- §V.1: a new sync header (no row edited: no figure moves).
+- §V.2: a block at its top, with watch (xi)–(xii).
+- §V.3: two lessons at its end.
+- §V.4: a note at the end of the Stage 6 notes.
+- §V.5: this entry, at the end of the log.
