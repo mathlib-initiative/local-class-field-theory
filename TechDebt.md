@@ -27936,6 +27936,46 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   (pt-61's bijectivity, pt-69's discreteness, pt-70's Cartier-dual comparison); the headline types
   are no longer an obstruction.
 
+- *Stage 6: the group isomorphism for `K` perfect (pt-61; worker note).* Census 14 → 13 (baseline
+  14 → 13): `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField` is
+  proved, its signature the scaffold's (only `:=` → `:= by`). The data of
+  `Field.absoluteGaloisGroupEquivGalSep` is unchanged, and it is now axiom-clean (`#print axioms`:
+  `[propext, Classical.choice, Quot.sound]`); `def:absgal-galsep-iso-perfect` carries `\leanok` on
+  statement and proof. The three profinite instances on `Field.absoluteGaloisGroup K` were already
+  Mathlib's (`inferInstanceAs` of those of `Gal(K̄/K)`, pt-60), with no hole. No strict or soft debt
+  (no `set_option`, `erw`, `change`/`convert`, transparency flag or linter exception); `#lint` clean
+  on the module (12 declarations).
+  - *Route.* Injective: `K̄` is separable over a perfect `K`
+    (`Algebra.IsAlgebraic.isSeparable_of_perfectField`), so every `x ∈ K̄` lies in
+    `separableClosure K K̄` (`mem_separableClosure_iff`), where `σ x` is the value of the
+    restriction (`AlgEquiv.restrictNormalHom_apply`). Surjective:
+    `AlgEquiv.restrictNormalHom_surjective` (an automorphism of the normal `Kˢᵉᵖ` extends to the
+    normal `K̄`). The surjective half needs no perfectness, so pt-62 can reuse it as it stands;
+    only injectivity and openness are left there.
+  - *Seam, cured before submission.* The first proof read `restrictSeparableClosure K σ` as
+    `AlgEquiv.restrictNormalHom _ σ` by defeq (the closing `exact congrArg … h` and the surjectivity
+    term). The landed proof reads it through a new `rfl` API lemma beside the definition,
+    `Field.absoluteGaloisGroup.restrictSeparableClosure_apply` (anchored in the node). Rows (worker:
+    CFT_clean's `seamcheck.py` template rendered for `TateDuality.GaloisGroupBridge`, `oursModule`
+    widened to `LocalClassFieldTheory`, `blockOurs` at 40000000, plain and `@id`-wrapped drivers,
+    `lake env lean`, rows to `SEAMCHECK_ROWS`; the first proof re-declared in a scratch copy of the
+    module as `pt61_before`, same run):
+    - `bijective_restrictSeparableClosure_of_perfectField`: FAIL plain on
+      `[Field.absoluteGaloisGroup, Function.Injective, Function.Surjective]` and wrapped on the same
+      with `Function.Bijective`, captured (`min`), default-ok, `needs_ours` empty: Mathlib/core only
+      (the definition `Field.absoluteGaloisGroup`, crossed as Mathlib's own
+      `absoluteGaloisGroup.mapOfAlgebra` does);
+    - `pt61_before`: FAIL plain and wrapped with `needs_ours
+      [Field.absoluteGaloisGroup.restrictSeparableClosure]`, the seam the API lemma removes;
+    - `restrictSeparableClosure_apply`: OK plain, wrapped FAIL on `[Field.absoluteGaloisGroup,
+      Field.absoluteGaloisGroup.restrictSeparableClosure]`, a resident crossing (its own
+      definition), as the wrapped rows of `absoluteGaloisGroupEquivGalSep_apply` and
+      `absoluteGaloisGroupEquivGalSepGeneral_apply` FAIL on theirs (the controls, same run);
+    - the instances and the two sorried general-case statements: OK.
+  - *Upstream.* The node is general field theory, not local: a candidate for a Mathlib PR
+    (restriction `Aut(K̄/K) → Gal(Kˢᵉᵖ/K)` and its bijectivity for perfect `K`), with pt-62's
+    general case.
+
 ## V.5 Log
 
 ### 2026-12-11 — task pt-11-h2-cyclotomic (review of `d8da9e9`; verdict request_changes)
