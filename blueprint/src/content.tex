@@ -4816,7 +4816,7 @@ Mathlib's definition. The three mismatches are bridged separately.
     (Definition~\ref{def:tateprofinite-contcoh-iso}, CFT\_clean's comparison isomorphisms,
     assembled upstream only in degree~$2$ as \texttt{apexIso}) and, for finite modules over a
     local field, in degree~$0$ (Definition~\ref{def:tateprofinite-contcoh-iso-zero}); continuous
-    cohomology moves along isomorphisms of topological groups
+    cohomology moves along isomorphisms of topological groups, naturally in the module
     (Definition~\ref{def:contcoh-transport}).
 \end{itemize}
 The restated pairing (Definition~\ref{def:local-tate-pairing-sha}) is the local Tate pairing of
@@ -4966,21 +4966,41 @@ degree-$0$ Tate group of a finite module is $M^{\GK}$
 
 \begin{definition}[Continuous cohomology along an isomorphism of topological groups]
 \label{def:contcoh-transport}
-\lean{TopRep.toRep, ContinuousCohomology.isDiscrete_toRep_res,
-  ContinuousCohomology.isoResDiscreteModel,
-  ContinuousCohomology.continuousCohomologyTransportDiscreteModel}
+\lean{TopRep.toRep, TopRep.toRepFunctor, ContinuousCohomology.isDiscrete_toRep_res,
+  ContinuousCohomology.isoResDiscreteModel, ContinuousCohomology.transportDiscreteModelMap,
+  ContinuousCohomology.isoResDiscreteModel_hom_naturality,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_hom,
+  ContinuousCohomology.continuousCohomologyResNatIso_naturality,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_naturality}
 \leanok
-For a topological representation $A$, \texttt{TopRep.toRep A} is the underlying representation.
+For a topological representation $A$, \texttt{TopRep.toRep A} is the underlying representation
+(functorially in $A$: \texttt{TopRep.toRepFunctor}).
 The restriction of a discrete module along a continuous homomorphism is discrete. For
 $\varphi\colon P\cong Q$ an isomorphism of topological groups and $A$ a topological $P$-module
 with the discrete topology, $H^n_{\mathrm{cont}}(P,A)\cong H^n_{\mathrm{cont}}(Q,A\circ\varphi^{-1})$,
 the second the continuous cohomology of the discrete model of the $Q$-module $A\circ\varphi^{-1}$:
 CFT\_clean's group transport \texttt{continuousCohomologyTransport} at the identity of $A$, an
 isomorphism of topological representations from $A$ to the restriction along $\varphi$ of that
-discrete model (\texttt{isoResDiscreteModel}). It is stated for an arbitrary $\varphi$, so that it
+discrete model (\texttt{isoResDiscreteModel}). It is natural in $A$: for a morphism $f\colon A\to B$
+of topological $P$-modules with the discrete topology, it carries $H^n_{\mathrm{cont}}(P,f)$ to the
+map $H^n_{\mathrm{cont}}(Q,f)$ induced by $f$ on the discrete models of $A\circ\varphi^{-1}$ and
+$B\circ\varphi^{-1}$. It is stated for an arbitrary $\varphi$, so that it
 serves both Definitions~\ref{def:absgal-galsep-iso-perfect}
 and~\ref{def:absgal-galsep-iso-general}.
 \end{definition}
+\begin{proof}
+\leanok
+The transport of $A$ is the map induced on continuous cohomology by the identity of $A$, followed
+by CFT\_clean's transport $H^n_{\mathrm{cont}}(P,D\circ\varphi)\cong H^n_{\mathrm{cont}}(Q,D)$ at the
+discrete model $D$ of $A\circ\varphi^{-1}$ (\texttt{continuousCohomologyTransportDiscreteModel\_hom}).
+The identity of $A$ commutes with $f$, both isomorphisms being the identity of the underlying
+modules (\texttt{isoResDiscreteModel\_hom\_naturality}; the morphism of discrete models induced by
+$f$ is \texttt{transportDiscreteModelMap}). CFT\_clean's transport is natural in the topological
+$Q$-module $D$: CFT\_clean's naturality of the transport of the homogeneous cochains
+(\texttt{continuousCohomologyHomogeneousCochainsPull\_naturality}), on cohomology
+(\texttt{continuousCohomologyResNatIso\_naturality}). So the two squares compose.
+\end{proof}
 
 \begin{theorem}[Continuous cohomology of a discrete module is discrete]
 \label{thm:contcoh-discrete}

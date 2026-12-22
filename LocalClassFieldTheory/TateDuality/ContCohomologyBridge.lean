@@ -39,7 +39,8 @@ isomorphism of topological groups:
 * along an isomorphism `φ : P ≃ₜ* Q` of topological groups, the continuous cohomology of a
   topological `P`-module `A` with the discrete topology is that of the discrete model of the
   `Q`-module `A ∘ φ⁻¹` (`ContinuousCohomology.continuousCohomologyTransportDiscreteModel`), by
-  CFT_clean's group transport `ContinuousCohomology.continuousCohomologyTransport`;
+  CFT_clean's group transport `ContinuousCohomology.continuousCohomologyTransport`, naturally in
+  `A` (`ContinuousCohomology.continuousCohomologyTransportDiscreteModel_naturality`);
 * the continuous cohomology of a topological module with the discrete topology over a compact
   group is discrete (`ContinuousCohomology.discreteTopology_continuousCohomology`).
 
@@ -51,6 +52,8 @@ blueprint-anchored frontier of the node named below).
 ## Main definitions
 
 * `TopRep.toRep A`: the representation underlying a topological representation.
+* `TopRep.toRepFunctor`: the forgetful functor from topological representations to
+  representations.
 * `ContinuousCohomology.tateProfiniteContinuousCohomologyIso M hM n hn`:
   `Ĥⁿ(G, M) ≅ Hⁿ_cont(G, M)` for `n ≥ 1`.
 * `LocalField.tateProfiniteContinuousCohomologyZeroIso K M hM`: `Ĥ⁰(G_K, M) ≅ H⁰_cont(G_K, M)`
@@ -59,11 +62,17 @@ blueprint-anchored frontier of the node named below).
   restriction along `φ` of the discrete model of `A ∘ φ⁻¹`.
 * `ContinuousCohomology.continuousCohomologyTransportDiscreteModel φ A n`:
   `Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, A ∘ φ⁻¹)`.
+* `ContinuousCohomology.transportDiscreteModelMap φ f`: the morphism of the discrete models of
+  `A ∘ φ⁻¹` and `B ∘ φ⁻¹` induced by `f : A ⟶ B`.
 
 ## Main statements
 
 * `ContinuousCohomology.isDiscrete_toRep_res`: the restriction of a discrete module along a
   continuous homomorphism is discrete.
+* `ContinuousCohomology.continuousCohomologyResNatIso_naturality`: CFT_clean's group transport
+  `Hⁿ_cont(P, B ∘ φ) ≅ Hⁿ_cont(Q, B)` is natural in `B`.
+* `ContinuousCohomology.continuousCohomologyTransportDiscreteModel_naturality`: the transport
+  along an isomorphism of topological groups is natural in the module.
 * `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`: the positive-degree
   bridge is natural in the module.
 * `ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`: on a
@@ -121,6 +130,13 @@ without the topology. -/
 abbrev toRep (A : TopRep k G) : Rep k G :=
   Rep.of A.ρ.toRepresentation
 
+/-- The forgetful functor from topological representations to representations: on objects
+`TopRep.toRep`, on a morphism its underlying equivariant linear map. -/
+-- blueprint: def:contcoh-transport
+abbrev toRepFunctor : TopRep k G ⥤ Rep k G where
+  obj := toRep
+  map f := Rep.ofHom f.hom.toIntertwiningMap
+
 end TopRep
 
 namespace ContinuousCohomology
@@ -155,6 +171,35 @@ noncomputable def isoResDiscreteModel (φ : P ≃ₜ* Q) (A : TopRep.{u} k P) [D
   hom_inv_id := rfl
   inv_hom_id := rfl
 
+/-- The morphism of discrete models induced along `φ : P ≃ₜ* Q` by a morphism `f : A ⟶ B` of
+topological `P`-modules: `f` itself, from the discrete model of the `Q`-module `A ∘ φ⁻¹` to that
+of `B ∘ φ⁻¹` (`discreteModelFunctor` at the restriction along `φ⁻¹` of `f`, a morphism of
+representations). -/
+-- blueprint: def:contcoh-transport
+noncomputable abbrev transportDiscreteModelMap (φ : P ≃ₜ* Q) {A B : TopRep.{u} k P}
+    (f : A ⟶ B) :
+    discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep A)) ⟶
+      discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep B)) :=
+  -- The type names the objects `discreteModel _`, as `isoResDiscreteModel` and
+  -- `continuousCohomologyTransportDiscreteModel` do, not `discreteModelFunctor.obj _`, the type of
+  -- the body: the two agree only up to unfolding `discreteModelFunctor`.
+  discreteModelFunctor.map
+    ((Rep.resFunctor φ.symm.toMulEquiv.toMonoidHom).map (TopRep.toRepFunctor.map f))
+
+omit [IsTopologicalGroup P] [IsTopologicalGroup Q] in
+/-- `ContinuousCohomology.isoResDiscreteModel` is natural in `A`: for a morphism `f : A ⟶ B` of
+topological `P`-modules with the discrete topology, it carries `f` to the morphism `f` of the
+discrete models of `A ∘ φ⁻¹` and `B ∘ φ⁻¹`, restricted along `φ`. Both isomorphisms are the
+identity of the underlying modules. -/
+-- blueprint: def:contcoh-transport
+@[reassoc]
+theorem isoResDiscreteModel_hom_naturality (φ : P ≃ₜ* Q) {A B : TopRep.{u} k P}
+    [DiscreteTopology A] [DiscreteTopology B] (f : A ⟶ B) :
+    f ≫ (isoResDiscreteModel φ B).hom =
+      (isoResDiscreteModel φ A).hom ≫
+        (TopRep.resFunctor (contHom φ : P →* Q)).map (transportDiscreteModelMap φ f) :=
+  rfl
+
 /-- **Continuous cohomology along an isomorphism of topological groups**: for `φ : P ≃ₜ* Q` and
 a topological `P`-module `A` with the discrete topology,
 `Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, A ∘ φ⁻¹)`, the second being the continuous cohomology of the discrete
@@ -168,6 +213,58 @@ noncomputable def continuousCohomologyTransportDiscreteModel (φ : P ≃ₜ* Q) 
       continuousCohomology n
         (discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep A))) :=
   continuousCohomologyTransport φ n (isoResDiscreteModel φ A)
+
+/-- The transport `ContinuousCohomology.continuousCohomologyTransportDiscreteModel` is the map
+induced on continuous cohomology by the identity of `A` (`ContinuousCohomology.isoResDiscreteModel`)
+followed by CFT_clean's group transport `ContinuousCohomology.continuousCohomologyResNatIso`,
+`Hⁿ_cont(P, B ∘ φ) ≅ Hⁿ_cont(Q, B)` for `B` the discrete model of `A ∘ φ⁻¹`. -/
+-- blueprint: def:contcoh-transport
+theorem continuousCohomologyTransportDiscreteModel_hom (φ : P ≃ₜ* Q) (A : TopRep.{u} k P)
+    [DiscreteTopology A] (n : ℕ) :
+    (continuousCohomologyTransportDiscreteModel φ A n).hom =
+      (functor k P n).map (isoResDiscreteModel φ A).hom ≫
+        (continuousCohomologyResNatIso φ n
+          (discreteModel (Rep.res φ.symm.toMulEquiv.toMonoidHom (TopRep.toRep A)))).hom := by
+  rw [continuousCohomologyTransportDiscreteModel, continuousCohomologyTransport_hom, functor_map]
+
+omit [DiscreteTopology k] in
+/-- CFT_clean's group transport `ContinuousCohomology.continuousCohomologyResNatIso` along
+`φ : P ≃ₜ* Q`, `Hⁿ_cont(P, B ∘ φ) ≅ Hⁿ_cont(Q, B)`, is natural in the topological `Q`-module `B`:
+for a morphism `g : B ⟶ B'` it carries the map induced by `g` on `Hⁿ_cont(P, - ∘ φ)` to the map
+`Hⁿ_cont(Q, g)`. It is CFT_clean's naturality of the transport of the homogeneous cochains,
+`ContinuousCohomology.continuousCohomologyHomogeneousCochainsPull_naturality`, on cohomology. -/
+-- blueprint: def:contcoh-transport
+@[reassoc]
+theorem continuousCohomologyResNatIso_naturality (φ : P ≃ₜ* Q) {B B' : TopRep.{u} k Q}
+    (g : B ⟶ B') (n : ℕ) :
+    (functor k P n).map ((TopRep.resFunctor (contHom φ : P →* Q)).map g) ≫
+        (continuousCohomologyResNatIso φ n B').hom =
+      (continuousCohomologyResNatIso φ n B).hom ≫ (functor k Q n).map g := by
+  rw [continuousCohomologyResNatIso, continuousCohomologyResNatIso, Functor.mapIso_hom,
+    Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map,
+    HomologicalComplex.homologyFunctor_map, functor_map, functor_map,
+    ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
+    continuousCohomologyHomogeneousCochainsPull_naturality]
+
+/-- **The transport is natural**: for `φ : P ≃ₜ* Q` and a morphism `f : A ⟶ B` of topological
+`P`-modules with the discrete topology,
+`ContinuousCohomology.continuousCohomologyTransportDiscreteModel` carries the map `Hⁿ_cont(P, f)`
+to the map `Hⁿ_cont(Q, f)` induced by `f` on the discrete models of the `Q`-modules `A ∘ φ⁻¹`
+and `B ∘ φ⁻¹` (`ContinuousCohomology.transportDiscreteModelMap`). The identity of `A` commutes
+with `f` (`ContinuousCohomology.isoResDiscreteModel_hom_naturality`), and CFT_clean's group
+transport is natural in its coefficient
+(`ContinuousCohomology.continuousCohomologyResNatIso_naturality`). -/
+-- blueprint: def:contcoh-transport
+@[reassoc]
+theorem continuousCohomologyTransportDiscreteModel_naturality (φ : P ≃ₜ* Q)
+    {A B : TopRep.{u} k P} [DiscreteTopology A] [DiscreteTopology B] (f : A ⟶ B) (n : ℕ) :
+    (functor k P n).map f ≫ (continuousCohomologyTransportDiscreteModel φ B n).hom =
+      (continuousCohomologyTransportDiscreteModel φ A n).hom ≫
+        (functor k Q n).map (transportDiscreteModelMap φ f) := by
+  rw [continuousCohomologyTransportDiscreteModel_hom,
+    continuousCohomologyTransportDiscreteModel_hom, ← Functor.map_comp_assoc,
+    isoResDiscreteModel_hom_naturality, Functor.map_comp_assoc,
+    continuousCohomologyResNatIso_naturality, Category.assoc]
 
 end Transport
 
