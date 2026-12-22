@@ -34,7 +34,8 @@ isomorphism of topological groups:
   nonarchimedean local field `K` (`LocalField.tateProfiniteContinuousCohomologyZeroIso`), through
   the invariants `M^{G_K}`: the degree-zero Tate group of a finite module is its invariants
   (`LocalField.tateProfiniteZeroIso`), and so is `H⁰_cont`
-  (`ContinuousCohomology.forgottenContCohomologyZeroIso`);
+  (`ContinuousCohomology.forgottenContCohomologyZeroIso`), natural in `M`
+  (`LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality`);
 * along an isomorphism `φ : P ≃ₜ* Q` of topological groups, the continuous cohomology of a
   topological `P`-module `A` with the discrete topology is that of the discrete model of the
   `Q`-module `A ∘ φ⁻¹` (`ContinuousCohomology.continuousCohomologyTransportDiscreteModel`), by
@@ -65,6 +66,10 @@ blueprint-anchored frontier of the nodes named below).
   continuous homomorphism is discrete.
 * `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality`: the positive-degree
   bridge is natural in the module.
+* `LocalField.tateProfiniteContinuousCohomologyZeroIso_hom`: the degree-zero bridge is the
+  identification of `Ĥ⁰` with the invariants followed by that of the invariants with `H⁰_cont`.
+* `LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality`: the degree-zero bridge is
+  natural in the module.
 * `ContinuousCohomology.discreteTopology_continuousCohomology`: continuous cohomology of a
   discrete module over a compact group is discrete.
 
@@ -232,12 +237,56 @@ for `K` a nonarchimedean local field and `M` a finite discrete `G_K`-module,
 of `M` with its topology forgotten. Both are the invariants `M^{G_K}`: the degree-zero Tate group
 of a finite module through `LocalField.tateProfiniteZeroIso`, and `H⁰_cont` through CFT_clean's
 `ContinuousCohomology.forgottenContCohomologyZeroIso` and
-`ContinuousCohomology.forgottenContCohomologyObjIso`. -/
+`ContinuousCohomology.forgottenContCohomologyObjIso`
+(`LocalField.tateProfiniteContinuousCohomologyZeroIso_hom`). It is natural in `M`
+(`LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality`). -/
 -- blueprint: def:tateprofinite-contcoh-iso-zero
 noncomputable def tateProfiniteContinuousCohomologyZeroIso [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] (M : Rep ℤ G_K) [Finite M] (hM : IsDiscrete M) :
     tateProfinite M 0 ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology 0 (discreteModel M)) :=
   tateProfiniteZeroIso K M hM ≪≫ (forgottenContCohomologyZeroIso.app M).symm ≪≫
     forgottenContCohomologyObjIso 0 M
+
+section ZeroIsoAPI
+
+variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
+/-- The forward map of `LocalField.tateProfiniteContinuousCohomologyZeroIso` is
+`LocalField.tateProfiniteZeroIso` onto the ordinary invariants `M^{G_K}`, followed by the inverse
+of CFT_clean's `H⁰_cont(G_K, -) ≅ (-)^{G_K}` (`ContinuousCohomology.forgottenContCohomologyZeroIso`)
+and by `ContinuousCohomology.forgottenContCohomologyObjIso` (API lemma: consumers rewrite with it
+instead of unfolding the definition). -/
+-- blueprint: def:tateprofinite-contcoh-iso-zero
+theorem tateProfiniteContinuousCohomologyZeroIso_hom (M : Rep ℤ G_K) [Finite M]
+    (hM : IsDiscrete M) :
+    (tateProfiniteContinuousCohomologyZeroIso K M hM).hom = (tateProfiniteZeroIso K M hM).hom ≫
+      (forgottenContCohomologyZeroIso.app M).inv ≫ (forgottenContCohomologyObjIso 0 M).hom := by
+  rw [tateProfiniteContinuousCohomologyZeroIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
+
+/-- **The degree-zero bridge is natural**: for a morphism `f : M ⟶ N` of finite discrete
+`G_K`-modules, `LocalField.tateProfiniteContinuousCohomologyZeroIso` carries the map
+`Ĥ⁰(G_K, f)` to the map `H⁰_cont(G_K, f)` induced by `f` on the discrete models. Each factor is
+natural: `LocalField.tateProfiniteZeroIso` (`LocalField.tateProfiniteZeroIso_hom_naturality`),
+and CFT_clean's natural isomorphisms `ContinuousCohomology.forgottenContCohomologyZeroIso` and
+`ContinuousCohomology.forgottenContCohomologyNatIso`, the components of the latter being
+`ContinuousCohomology.forgottenContCohomologyObjIso`. -/
+-- blueprint: def:tateprofinite-contcoh-iso-zero
+@[reassoc]
+theorem tateProfiniteContinuousCohomologyZeroIso_naturality (M N : Rep ℤ G_K) [Finite M]
+    [Finite N] (hM : IsDiscrete M) (hN : IsDiscrete N) (f : M ⟶ N) :
+    tateProfiniteMap M N f 0 ≫ (tateProfiniteContinuousCohomologyZeroIso K N hN).hom =
+      (tateProfiniteContinuousCohomologyZeroIso K M hM).hom ≫
+        (forgetTopModuleCat ℤ).map ((functor ℤ G_K 0).map (discreteModelFunctor.map f)) := by
+  have hsq : (Rep.invariantsFunctor ℤ G_K).map f ≫ (forgottenContCohomologyZeroIso.app N).inv ≫
+        (forgottenContCohomologyObjIso 0 N).hom =
+      (forgottenContCohomologyZeroIso.app M).inv ≫ (forgottenContCohomologyObjIso 0 M).hom ≫
+        (forgetTopModuleCat ℤ).map ((functor ℤ G_K 0).map (discreteModelFunctor.map f)) := by
+    rw [Iso.app_inv, Iso.app_inv, NatTrans.naturality_assoc, forgottenContCohomologyObjIso,
+      forgottenContCohomologyObjIso, Iso.app_hom, Iso.app_hom, NatTrans.naturality,
+      Functor.comp_map, Functor.comp_map]
+  rw [tateProfiniteContinuousCohomologyZeroIso_hom, tateProfiniteContinuousCohomologyZeroIso_hom,
+    Category.assoc, tateProfiniteZeroIso_hom_naturality_assoc K hM hN f, hsq, Category.assoc]
+
+end ZeroIsoAPI
 
 end LocalField
