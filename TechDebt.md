@@ -22011,9 +22011,12 @@ local `poitou-tate-stage6` moved under the review: pt-70 revision 1 landed as `3
 (fast-forward at 16:18:15 local time, with its review's ledger), six minutes into the review's first
 gate. The merge base did not move, so neither did the diff; the code merges with `372a3eb` with no
 conflict, and this file, `SUMMARY.md` and `.sorry-baseline` conflict (§V.5, *Merge*). The review
-ran in two reviewer sessions: the first (scratch `/tmp/pt62rv4`) reached the 2-hour wall clock
-before its ledger commit, and the second (scratch `/tmp/pt62rv5`) re-ran the gate, re-checked the
-first's findings and wrote this commit (§V.3, *A reviewer session can time out*). Both gates on
+ran in three reviewer sessions: the first (scratch `/tmp/pt62rv4`) reached the 2-hour wall clock
+before its ledger commit; the second (scratch `/tmp/pt62rv5`) re-ran the gate, re-checked the
+first's findings and wrote this commit (`9f10161`), then ended without a verdict; the third (scratch
+`/tmp/pt62rv6`) re-ran the gate on `9f10161` (19:49–20:21, PASS, the same figures), audited that
+commit against `372a3eb`'s ledger and added a short follow-up commit (§V.3, *A reviewer session can
+time out*; §V.5, *Third session*). Both gates on
 `6e8691d` (under `nohup`, 16:12–16:43 and 18:23–18:56 local time, UTC+1) passed and left the
 committed `SUMMARY.md` byte-identical and the tree clean: census 10 (AbsoluteGaloisGroupDuality 9,
 ContCohomologyBridge 1; GaloisGroupBridge none), strict 0, soft 8 in 4 files, 57 modules; baseline
@@ -28472,7 +28475,13 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   them (its walks and PDFs are files, not claims); (3) draft the §V.5 entry and the row clauses
   while the gate runs, and commit the ledger before the last half hour, amending if a late check
   changes a figure. The merge revision's facts are cheap to verify by tree diff; the expensive part
-  is the prose, so write it first.
+  is the prose, so write it first. A second failure mode, met by the same review: its second
+  session committed the ledger (`9f10161`) and then ended without a verdict (`reviewer-8.stderr`
+  under `logs/agents/worktree_000003` records only `provider_stop_reason`). Because the commit came
+  first, the third session had only to re-run the gate, audit the commit (line multiset against
+  the integration branch's ledger; blobs of the reviewed files) and submit. So: commit the ledger
+  before composing the verdict, and keep the `final_result` short; the ledger, not the verdict,
+  carries the detail.
 
 ## V.4 Where the difficulty lies
 
@@ -39597,9 +39606,11 @@ contribution on the merged tree: 7 files, +1314/−37 (§V.1). The local branch 
 review: pt-70 revision 1 landed as `372a3eb` (16:18:15, six minutes into the first gate); the merge
 base, and so the diff, did not. No annotation or script file changes; `.lake/packages` untouched,
 `Sha.lean` untouched. CFT_clean's ledger (`/tmp/reshape-proof/TechDebt.md`) is unchanged, so the
-Part V taxonomy stands. The review ran in two reviewer sessions: the first reached the 2-hour wall
+Part V taxonomy stands. The review ran in three reviewer sessions: the first reached the 2-hour wall
 clock after its checks and before its ledger commit; the second re-ran the gate, re-checked the
-first's outputs and wrote this entry (§V.3, *A reviewer session can time out*).
+first's outputs, wrote this entry (ledger commit `9f10161`) and ended without a verdict; the third
+checked that commit and submitted the verdict (*Third session*, below; §V.3, *A reviewer session
+can time out*).
 
 **Gate**, on `6e8691d`, twice under `nohup` (16:12–16:43 and 18:23–18:56 local time, UTC+1):
 `LOCAL-CFT GATE PASS` both times.
@@ -39712,6 +39723,33 @@ the export of `git merge-tree --write-tree 372a3eb HEAD`, tree `fc98c85`).
 
 **`annotations.json`:** unchanged (6 keys, 8 soft sites). `SUMMARY.md` is byte-identical after the
 reviewer's regeneration; this commit does not change it.
+
+**Third session** (`/tmp/pt62rv6`, on `9f10161`; the verdict submitted: approve).
+- Gate on `9f10161` under `nohup` (19:49–20:21 local time): `LOCAL-CFT GATE PASS`, the same
+  figures: 10925 jobs; census 10 ≤ 10; dashboard fresh and agreeing, `SUMMARY.md` byte-identical,
+  tree clean; aggregator OK; `AXIOM SWEEP PASS — 2284 project decls scanned, 12 use sorryAx`;
+  anchoring and naming OK; 12 own-module notices.
+- `6e8691d..9f10161` touches this file only; `GaloisGroupBridge.lean` (`68dc5b3`), `content.tex`
+  (`bffae45`) and pt-71's task file (`1c70a0b`) are the blobs the second session read, so its
+  statement, stack, copying, proof and quality findings stand. Probe (`probe/Probe.lean`): the two
+  theorems and `absoluteGaloisGroupEquivGalSepGeneral :
+  absoluteGaloisGroup K ≃ₜ* Gal(SeparableClosure K/K)` over `[Field K]` alone, all four (with the
+  `_apply`) on `[propext, Classical.choice, Quot.sound]`. Mathlib's
+  checkout is clean at the manifest's `b87ed347d`; CFT_clean's ledger is the 2026-10-30 file (md5
+  `117f826d…`).
+- Ledger audit of `9f10161` against `git show 372a3eb:TechDebt.md`: every line survives verbatim,
+  with its multiplicity, but 5, each extended in place: the soft, seam and `\uses` rows and the
+  §V.4 line "purely-inseparable argument. No Mathlib gap found." by insertion only (word-level
+  difflib), the sorries row by insertion with its count cells `8 | 3` → `10 | 2` (this head's
+  figure; *Merge* item 4 sets `6 | 2`). So the `--ours` resolution of *Merge* loses none of pt-70's
+  ledger.
+- `poitou-tate-stage6` is still `372a3eb`. `git merge-tree --write-tree 9f10161 372a3eb` (tree
+  `9a0761f`) conflicts in this file, `SUMMARY.md` and `.sorry-baseline` only, as forecast; its
+  `AbsoluteGaloisGroupDuality.lean` (`372a3eb`'s `cdf0d8a`) compiles against this head's build
+  (toolchain `lean`, the second session's setup file) with its 5 `sorry` warnings and no error.
+- This follow-up commit adds this paragraph, a sentence in the §V.1 sync header and in this
+  entry's scope, and the §V.3 lesson's last sentences. No figure moves, §V.5 still holds 66 entries,
+  and *Merge* stands as written.
 
 *Placement.* This ledger is `372a3eb`'s copy with this branch's additions rebased onto it (§V.3)
 and this review's text:
