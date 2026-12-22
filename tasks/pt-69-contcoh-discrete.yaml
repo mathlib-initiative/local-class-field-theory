@@ -101,3 +101,23 @@ notes: |
   FOR THE REVIEWER: TechDebt.md §V.4's pt-69 bullet (the pt-60 frontier note) says Mathlib lacks
   both helpers; they are CFT_clean's (above). An upstream PR of this theorem would carry CFT_clean's
   `DiscreteContinuousMap.lean` and `DiscreteHomology.lean` with it.
+
+  MERGE (same session, after the gate above). pt-63 landed on poitou-tate-stage6 (410bb15) while this
+  ran, and the two branches conflicted on exactly the module-docstring sentence of the MERGE NOTE.
+  Merged poitou-tate-stage6 into this branch (7aade31, as the earlier "Merge poitou-tate (...) into
+  pt-NN" commits): the sentence now says the file has no hole left (the naturality and the
+  discreteness are both proved; `ContCohomologyBridge.lean` has no `sorry`). `scripts/.sorry-baseline`
+  and `dashboard/SUMMARY.md` merged textually at 13 (both branches wrote 13), but the merged census
+  is 12, so both were regenerated: baseline 13 -> 12, `ContCohomologyBridge` off the frontier table
+  (12 sorries in 2 files). Under pt-63's new imports (`Cup.TatePosLayerCoproj`,
+  `Duality.TopologicalPairing`) the three CFT_clean names cited in the docstring still resolve, the
+  theorem is still axiom-clean, and its stored-term rows are still OK at `.implicit` (the merged
+  module's other FAIL rows: pt-60's `isoResDiscreteModel` rows, Mathlib-only, and pt-63's `omega`
+  row `tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom._proof_1`, core-only; rows in
+  `/tmp/pt69scratch/realrows_merged.tsv`). PDF blueprint of the merged tree: no undefined reference
+  or control sequence.
+  GATE on 7aade31 (the merge): `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (build green;
+  census 12 <= 12; dashboard fresh, census agrees; aggregator OK; AXIOM SWEEP PASS, 2278 project
+  decls, 25 use sorryAx; anchoring OK; naming lint OK; 14 own-module linter notices: the 12 sorry
+  warnings and the two deprecations in `Foundations/Basic.lean`). poitou-tate-stage6 (410bb15) is an
+  ancestor of this branch: the merge back is a fast-forward.
