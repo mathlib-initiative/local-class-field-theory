@@ -85,8 +85,8 @@ the nodes named below).
 
 ## Main statements
 
-* `TateCohomology.isDiscrete_homRep_of_finite`: over any topological group, the internal hom of a
-  finite discrete module into a discrete module is discrete.
+* `TateCohomology.isDiscrete_homRep_of_finite`: over any group with separately continuous
+  multiplication, the internal hom of a finite discrete module into a discrete module is discrete.
 * `Field.absoluteGaloisGroup.isDiscrete_unitsRep`: `K̄ˣ` is a discrete `Aut(K̄/K)`-module.
 * `LocalField.finite_cartierDualSha`, `LocalField.isDiscrete_cartierDualSha`: the Cartier dual of
   a finite (discrete) module is finite (discrete).
@@ -118,9 +118,11 @@ The order hypothesis `[NeZero (Nat.card A : K)]` is the one of `LocalField.local
 pairing itself is defined without it.
 
 The Cartier dual of a finite discrete module is discrete for every field `K`
-(`LocalField.isDiscrete_cartierDualSha`): `Aut(K̄/K)` is compact only for `K` perfect, and
-CFT_clean's `TateCohomology.isDiscrete_homRep` is stated for a profinite group, so the
-discreteness of the internal hom is proved for a finite module over any topological group
+(`LocalField.isDiscrete_cartierDualSha`). CFT_clean's `TateCohomology.isDiscrete_homRep` asks for
+a profinite group, and the compactness of `Aut(K̄/K)` is available here only for `K` perfect
+(`Field.absoluteGaloisGroup.instCompactSpace`; for a general field it follows from the isomorphism
+`Field.absoluteGaloisGroupEquivGalSepGeneral`), so the discreteness of the internal hom is proved
+for a finite module over any group with separately continuous multiplication
 (`TateCohomology.isDiscrete_homRep_of_finite`). The carrier of Mathlib's `Rep.ofAlgebraAutOnUnits`
 is `Additive K̄ˣ` only after unfolding: `Field.absoluteGaloisGroup.isDiscrete_unitsRep` reads it
 through the equation lemmas of `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction`.
@@ -171,11 +173,12 @@ section HomRep
 variable {G : Type} [Group G]
 
 /-- **The internal hom of a finite discrete module into a discrete module is discrete**, over any
-group `G` with a topology for which the left translations are continuous (a topological group,
-for instance): the stabiliser of `φ : A → C` contains the elements of `G` fixing each of the
-finitely many `a ∈ A` and `φ(a) ∈ C`, an open neighbourhood `T` of `1`, so it contains the open
-neighbourhood `sT` of each of its elements `s`. (CFT_clean's `TateCohomology.isDiscrete_homRep` is
-the case of a profinite group `G` and a finitely generated `A`.) -/
+group `G` with a topology in which multiplication is continuous in each argument
+(`SeparatelyContinuousMul`; a topological group, for instance): the stabiliser of `φ : A → C`
+contains the elements of `G` fixing each of the finitely many `a ∈ A` and `φ(a) ∈ C`, an open
+neighbourhood `T` of `1`, so it contains the open neighbourhood `sT` of each of its elements `s`.
+CFT_clean's `TateCohomology.isDiscrete_homRep` proves this for a profinite `G` and a finitely
+generated `A`. -/
 -- blueprint: def:cartier-dual-sha
 theorem isDiscrete_homRep_of_finite [TopologicalSpace G] [SeparatelyContinuousMul G]
     (A C : Rep ℤ G) [Finite A] (hA : IsDiscrete A) (hC : IsDiscrete C) :
@@ -339,15 +342,15 @@ theorem bijective_algebraMap_separableClosure :
 
 /-- For `K` perfect, `σ ∈ G_K` is the restriction to `Kˢᵉᵖ` of its preimage under
 `Field.absoluteGaloisGroupEquivGalSep`, which is restriction
-(`Field.absoluteGaloisGroupEquivGalSep_apply`). -/
+(`Field.absoluteGaloisGroupEquivGalSep_apply`,
+`Field.absoluteGaloisGroup.restrictSeparableClosure_apply`). -/
 -- blueprint: def:cartier-dual-sha
 theorem restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply
     (σ : Gal(SeparableClosure K/K)) :
     AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K))
       ((absoluteGaloisGroupEquivGalSep K).symm σ) = σ := by
-  conv_rhs => rw [← (absoluteGaloisGroupEquivGalSep K).apply_symm_apply σ,
-    absoluteGaloisGroupEquivGalSep_apply, restrictSeparableClosure]
-  rfl
+  rw [← restrictSeparableClosure_apply, ← absoluteGaloisGroupEquivGalSep_apply,
+    ContinuousMulEquiv.apply_symm_apply]
 
 /-- For `K` perfect, the inclusion `ι : C_K = (Kˢᵉᵖ)ˣ → K̄ˣ`, bijective
 (`Field.absoluteGaloisGroup.bijective_algebraMap_separableClosure`), as an isomorphism of the

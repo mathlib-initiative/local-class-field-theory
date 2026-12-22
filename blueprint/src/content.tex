@@ -5058,7 +5058,9 @@ topology (as in Theorem~\ref{thm:units-rep-discrete}). The stabiliser of $\varph
 elements fixing the finitely many $a\in A$ and $\varphi(a)\in\bar K^\times$, an open neighbourhood
 $T$ of $1$, hence the open neighbourhood $sT$ of each of its elements $s$, so it is open; this
 holds over any topological group (CFT\_clean's \texttt{isDiscrete\_homRep} asks for a profinite
-one, and $\operatorname{Aut}(\bar K/K)$ is compact only for $K$ perfect). The representation
+one, and the compactness of $\operatorname{Aut}(\bar K/K)$ is available here only for $K$ perfect,
+through \texttt{Field.absoluteGaloisGroup.instCompactSpace}; for a general field it follows from
+Definition~\ref{def:absgal-galsep-iso-general}). The representation
 underlying the discrete model of $\Hom(A,\bar K^\times)$ is $\Hom(A,\bar K^\times)$, so $A'$ is
 discrete (an injective morphism into a discrete module, proof of
 Theorem~\ref{thm:tate-euler-char-mul}). For $K$ perfect, $\iota$ is bijective ($\Ksep=\bar K$), and
