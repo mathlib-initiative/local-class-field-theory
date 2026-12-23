@@ -147,3 +147,52 @@ notes: |
     declarations with their auxiliaries and realised equation and congruence lemmas, none a sorryAx
     user); anchoring OK; naming OK; 14 own-module notices, the 12 sorries and the 2 deferred
     `Ideal.ramificationIdx'` deprecations).
+
+  pt-65 merge revision (2026-12-23, worker; orchestrator feedback: merge race). The orchestrator's
+  merge of the review's ledger commit `080471d` into `poitou-tate-stage6` (then `372a3eb`) failed on
+  `TechDebt.md`; pt-62's merge revision 3 then landed as `5a61e29` (01:00:02). Merged `5a61e29`
+  into the branch (`5ade99c`, parents `080471d`, `5a61e29`; merge base `bde7b57`). The task's work
+  is unchanged.
+  - Code: git's clean auto-merge. `AbsoluteGaloisGroupDuality.lean`, `GaloisGroupBridge.lean`,
+    `SUMMARY.md`, `.sorry-baseline` (6) and the task files of pt-62, pt-64, pt-70, pt-71 are
+    `5a61e29`'s blobs; `ContCohomologyBridge.lean` and `content.tex` auto-merged with both residues
+    exact (difflib: merged − ours = theirs − base, +54/−5 and +64/−19; merged − theirs = ours −
+    base, +98/−1 and +26/−6); every non-ledger blob is that of `git merge-tree --write-tree HEAD
+    poitou-tate-stage6` (tree `105f785`). Census 6 (AbsoluteGaloisGroupDuality 5,
+    ContCohomologyBridge 1): pt-65 moves no figure, as the pt-62 merge revision 3 review forecast.
+    The module docstring's status sentence (pt-64's) is left alone, as the pt-65 review's merge
+    forecast says (true on the merged tree; pt-69 rewrites it too).
+  - `TechDebt.md`: 7 hunks, all in Part V, resolved by the review's merge note (second-lander
+    recipe) generalised to `5a61e29`: a worker merge-sync header on top, then the pt-65 review's,
+    then `5a61e29`'s headers; the merge's clause, then pt-65's, in front of `5a61e29`'s sorries
+    (count cells `6 | 2`), soft, seam and `\uses` rows; track paragraphs merge, pt-65, `5a61e29`;
+    pt-65's §V.2 block on top with its watch items renumbered (xiii)–(xv) → (xxiv)–(xxvi) (after
+    pt-64's (xiii)–(xiv), pt-70's (xv)–(xvii), pt-62's (xviii)–(xxiii)), the old numerals stated at
+    the block's head, its closing line and its one live citation (pt-65's track paragraph, "(xxv)")
+    updated; §V.3, §V.4, §V.5: `5a61e29`'s first, then pt-65's, each verbatim.
+  - Ledger audit on the committed blob (`git show 5ade99c:TechDebt.md`): every line of `5a61e29`'s
+    survives with its multiplicity but the 4 rows, whose cells survive whole as substrings; of
+    `080471d`'s, 13 lines do not survive verbatim: the 4 rows (pt-65's clauses whole as
+    substrings), the 3 watch-heading lines, the 3 item labels, the rewrapped (xxvi) item's second
+    line, the "(xxv)" citation, and the base's §V.4 line "purely-inseparable argument. No Mathlib
+    gap found." that `5a61e29` extended in place; 110 merged lines are in neither parent (the
+    merge header, the four rows, the merge's track paragraph, and the renumbered, rewrapped or
+    re-cited watch lines of pt-65's block and track paragraph). §V.5: 68 entries
+    (`5a61e29`'s 67 and pt-65's, last), each rstripped equal to a parent's copy, none missing,
+    both parents' orders kept.
+  - Worker re-measurement on the merged tree (`/tmp/pt65merge`, `lean` with the worktree's
+    `LEAN_PATH`): `#print axioms` clean for the 13 declarations of `def:contcoh-transport` (with the
+    `_assoc` lemmas) and the siblings' bridges/isomorphisms, control `sorryAx`; `sorryAx` users in
+    the three Stage 6 modules: 6 of 148 constants, the 6 holes, none of pt-65's; the review's two
+    consumers (naturality of `continuousCohomologyShaIso` in degrees `0` and `n + 1`) compile with
+    no message; `#lint` 0 errors in 23 declarations (control fires); the review's whole-module
+    seam driver: 89 rows, exactly the union of the pt-65 review's 81 and the pt-64 merge revision
+    review's 65 (17 FAIL, the pt-65 review's), the pt-70 revision 1 review's driver on
+    AbsoluteGaloisGroupDuality: 124 rows identical; resident crossings 8 in all; `\uses` walk: 1051
+    names, 2333 constants, the 23 pair lines identical to the review's; the PDF builds, 61 pages,
+    no undefined reference; soft audit 8 sites / 4 files / 6 keys, none in a Stage 6 module.
+  - Gate: `bash scripts/local-cft-gate.sh` on the merged tree → LOCAL-CFT GATE PASS, twice (01:37–
+    02:09 and 06:23–06:55): 10925 jobs green; census 6 <= baseline 6; dashboard fresh, census
+    agrees (6), `SUMMARY.md` byte-identical; aggregator OK; `AXIOM SWEEP PASS — 2333 project decls
+    scanned, 6 use sorryAx` (`5a61e29`'s 2319 and pt-65's 14); anchoring OK; naming OK; 8
+    own-module notices (6 sorry warnings, 2 deprecations).
