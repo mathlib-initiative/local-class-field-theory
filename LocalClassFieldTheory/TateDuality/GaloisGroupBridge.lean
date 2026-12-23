@@ -5,9 +5,11 @@ Authors: Local Class Field Theory contributors
 -/
 module
 
+public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroup
 public import Mathlib.FieldTheory.AbsoluteGaloisGroup
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.FieldTheory.IsSepClosed
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
 
 /-!
 # The absolute Galois group `Aut(K̄/K)` and the Galois group `Gal(Kˢᵉᵖ/K)`
@@ -26,8 +28,9 @@ groups:
   Hausdorff group (`Field.absoluteGaloisGroupEquivGalSep`);
 * for every field `K`, `K̄ / Kˢᵉᵖ` is purely inseparable, so an automorphism of `K̄` is
   determined by its restriction to `Kˢᵉᵖ` (injectivity), every automorphism of `Kˢᵉᵖ` extends to
-  the normal extension `K̄` (surjectivity), and the image of the fixing subgroup of a finite
-  extension `E ⊆ K̄` of `K` is the fixing subgroup of its separable part, so restriction is open
+  the normal extension `K̄` (surjectivity), and an automorphism of `K̄` fixes `x ∈ K̄` if and only
+  if its restriction fixes the power `x ^ q ^ n` of `x` lying in `Kˢᵉᵖ`, so the inverse of
+  restriction is continuous and restriction is open
   (`Field.absoluteGaloisGroupEquivGalSepGeneral`).
 
 This is the group side of the bridge (Stage 6 of blueprint chapter `chap:poitou-tate`) from local
@@ -37,9 +40,8 @@ the world of `ContinuousCohomology.tateShafarevich`. The file also equips
 disconnected for every `K` (`K̄ / K` is algebraic), and compact for `K` perfect (`K̄ / K` is then
 Galois).
 
-For `K` perfect the isomorphism is proved. For a general field the bijectivity and openness of
-restriction are open: the `sorry`s of this file are the blueprint-anchored frontier of the node
-`def:absgal-galsep-iso-general`.
+Both isomorphisms are proved (the bijectivity of restriction for `K` perfect, and its bijectivity
+and openness for every field); the file has no `sorry`.
 
 ## Main definitions
 
@@ -65,6 +67,12 @@ proofs read it through that lemma and the API of `AlgEquiv.restrictNormalHom`. F
 the continuity of the inverse comes from the compactness of `Aut(K̄/K)`; for a general field it
 comes from the openness of restriction, since the compactness of `Aut(K̄/K)` is then a
 consequence of the isomorphism.
+
+The openness of restriction is the continuity of its inverse, checked on stabilisers by the
+Krull-topology criterion `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`: for `x ∈ K̄` and `n` with
+`y = x ^ q ^ n ∈ Kˢᵉᵖ` (`q` the exponential characteristic, `IsPurelyInseparable.pow_mem`), the
+elements of `Gal(Kˢᵉᵖ/K)` whose preimage fixes `x` form the stabiliser of `y`, which is open, the
+Frobenius `x ↦ x ^ q ^ n` of `K̄` being injective.
 
 `Field.absoluteGaloisGroup K` is a definition, `AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K`; the
 instances and the restriction map are stated through it, as Mathlib's
@@ -144,21 +152,58 @@ theorem bijective_restrictSeparableClosure_of_perfectField [PerfectField K] :
     exact ⟨σ, (restrictSeparableClosure_apply K σ).trans hσ⟩
 
 /-- Restriction to the separable closure is bijective, for every field `K`: `K̄` is purely
-inseparable over `Kˢᵉᵖ`, so an automorphism of `K̄` fixing `Kˢᵉᵖ` is the identity, and every
-automorphism of `Kˢᵉᵖ` extends to the normal extension `K̄` of `K`. -/
+inseparable over `Kˢᵉᵖ`, so an automorphism of `K̄` is determined by its restriction to `Kˢᵉᵖ`
+(`IsPurelyInseparable.injective_comp_algebraMap`), and every automorphism of `Kˢᵉᵖ` extends to
+the normal extension `K̄` of `K` (`AlgEquiv.restrictNormalHom_surjective`). -/
 -- blueprint: def:absgal-galsep-iso-general
 theorem bijective_restrictSeparableClosure :
-    Function.Bijective (restrictSeparableClosure K) :=
-  sorry
+    Function.Bijective (restrictSeparableClosure K) := by
+  have key (σ τ : Gal(AlgebraicClosure K/K))
+      (h : AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K)) σ =
+        AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K)) τ) : σ = τ := by
+    have hστ : (σ : AlgebraicClosure K →+* AlgebraicClosure K) = τ := by
+      refine IsPurelyInseparable.injective_comp_algebraMap
+        (separableClosure K (AlgebraicClosure K)) (AlgebraicClosure K) (AlgebraicClosure K) ?_
+      ext x
+      rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.coe_coe, RingHom.coe_coe,
+        IntermediateField.algebraMap_apply, ← AlgEquiv.restrictNormalHom_apply _ σ x,
+        ← AlgEquiv.restrictNormalHom_apply _ τ x, h]
+    exact AlgEquiv.ext fun x => RingHom.congr_fun hστ x
+  refine ⟨fun σ τ h => key σ τ ((restrictSeparableClosure_apply K σ).symm.trans
+    (h.trans (restrictSeparableClosure_apply K τ))), fun τ => ?_⟩
+  obtain ⟨σ, hσ⟩ := AlgEquiv.restrictNormalHom_surjective (AlgebraicClosure K) τ
+  exact ⟨σ, (restrictSeparableClosure_apply K σ).trans hσ⟩
 
-/-- Restriction to the separable closure is open, for every field `K`: the image of the fixing
-subgroup of a finite extension `E ⊆ K̄` of `K` is the fixing subgroup of the separable closure
-`E ∩ Kˢᵉᵖ` of `K` in `E`, which is open, an automorphism of `K̄` fixing `E ∩ Kˢᵉᵖ` fixing the
-purely inseparable extension `E` of it. -/
+/-- Restriction to the separable closure is open, for every field `K`: its inverse is continuous.
+For `x ∈ K̄`, some power `y = x ^ q ^ n` lies in `Kˢᵉᵖ` (`q` the exponential characteristic), `K̄`
+being purely inseparable over `Kˢᵉᵖ`; the Frobenius `x ↦ x ^ q ^ n` of `K̄` being injective, an
+automorphism of `K̄` fixes `x` if and only if its restriction fixes `y`. So the elements of
+`Gal(Kˢᵉᵖ/K)` whose preimage fixes `x` form the stabiliser of `y`, which is open, and the inverse
+of restriction is continuous by the Krull-topology criterion
+`AlgEquiv.continuous_of_isOpen_setOf_apply_eq`. -/
 -- blueprint: def:absgal-galsep-iso-general
 theorem isOpenMap_restrictSeparableClosure :
-    IsOpenMap (restrictSeparableClosure K) :=
-  sorry
+    IsOpenMap (restrictSeparableClosure K) := by
+  let e := MulEquiv.ofBijective (restrictSeparableClosure K) (bijective_restrictSeparableClosure K)
+  let g : Gal(SeparableClosure K/K) →* Gal(AlgebraicClosure K/K) := e.symm.toMonoidHom
+  have hg (τ : Gal(SeparableClosure K/K)) :
+      AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K)) (g τ) = τ :=
+    (restrictSeparableClosure_apply K (g τ)).symm.trans (e.apply_symm_apply τ)
+  have hcont : Continuous g := by
+    refine AlgEquiv.continuous_of_isOpen_setOf_apply_eq g fun x => ?_
+    obtain ⟨n, y, hy⟩ := IsPurelyInseparable.pow_mem (separableClosure K (AlgebraicClosure K))
+      (ringExpChar (AlgebraicClosure K)) x
+    suffices hx : {τ | g τ x = x} = (MulAction.stabilizer Gal(SeparableClosure K/K) y : Set _) by
+      rw [hx]
+      exact stabilizer_isOpen_of_isIntegral y
+    ext τ
+    rw [Set.mem_ofPred_eq, SetLike.mem_coe, MulAction.mem_stabilizer_iff, AlgEquiv.smul_def,
+      ← (iterateFrobenius_inj (AlgebraicClosure K) (ringExpChar (AlgebraicClosure K)) n).eq_iff,
+      iterateFrobenius_def, iterateFrobenius_def, ← map_pow, ← hy,
+      IntermediateField.algebraMap_apply,
+      ← AlgEquiv.restrictNormalHom_apply (separableClosure K (AlgebraicClosure K)), hg,
+      SetLike.coe_eq_coe]
+  exact IsOpenMap.of_inverse hcont (fun τ => e.apply_symm_apply τ) (fun σ => e.symm_apply_apply σ)
 
 end absoluteGaloisGroup
 
