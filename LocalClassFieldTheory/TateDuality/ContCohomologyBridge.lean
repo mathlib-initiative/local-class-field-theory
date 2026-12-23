@@ -47,8 +47,8 @@ isomorphism of topological groups:
 
 This file is the Stage 6 scaffold of the cohomology bridges (blueprint chapter
 `chap:poitou-tate`), with no hole left open: the isomorphisms are defined, both bridges (in
-positive degree and in degree zero) are natural, and the continuous cohomology of a discrete
-module over a compact group is discrete.
+positive degree and in degree zero) and the transport are natural, and the continuous cohomology
+of a discrete module over a compact group is discrete.
 
 ## Main definitions
 
