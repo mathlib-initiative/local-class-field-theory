@@ -4804,8 +4804,8 @@ Mathlib's definition. The three mismatches are bridged separately.
     (Definition~\ref{def:absgal-galsep-iso-perfect}; every local field of characteristic $0$ is
     perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}, off the
     critical path). Both isomorphisms are restriction itself, so the data is fixed and only the
-    properties of restriction are to be proved: its bijectivity for $K$ perfect is proved, its
-    bijectivity and openness for every field are open.
+    properties of restriction are to be proved: its bijectivity for $K$ perfect and its
+    bijectivity and openness for every field are proved.
   \item \emph{Modules.} A finite discrete Galois module over $\operatorname{Aut}(\bar K/K)$ is a
     topological representation with the discrete topology and open stabilisers; moved along the
     group isomorphism, it is a discrete $\GK$-module (Definition~\ref{def:contcoh-sha-bridge}). Its
@@ -4897,6 +4897,7 @@ homeomorphism.
 \lean{Field.absoluteGaloisGroup.bijective_restrictSeparableClosure,
   Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure,
   Field.absoluteGaloisGroupEquivGalSepGeneral, Field.absoluteGaloisGroupEquivGalSepGeneral_apply}
+\leanok
 \uses{def:absgal-galsep-iso-perfect, def:absolute-galois-group, def:galois-group}
 For every field $K$, restriction $\operatorname{Aut}(\bar K/K)\to\GK$ is bijective and open, hence
 an isomorphism of topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral}, which is
@@ -4905,15 +4906,20 @@ Definition~\ref{def:absgal-galsep-iso-perfect} (for local fields of characterist
 the critical path of Stage 6.
 \end{definition}
 \begin{proof}
-\uses{thm:krull-galois}
-$\bar K$ is purely inseparable over $\Ksep$: an automorphism of $\bar K$ fixing $\Ksep$ fixes every
-$x\in\bar K$, since $\sigma(x)^{p^n}=\sigma(x^{p^n})=x^{p^n}$ for $x^{p^n}\in\Ksep$ and the
-Frobenius is injective; so restriction is injective. Every automorphism of $\Ksep$ over $K$
-extends to the normal extension $\bar K$ of $K$ (\texttt{AlgEquiv.restrictNormalHom\_surjective});
-so restriction is surjective. For $E\subseteq\bar K$ finite over $K$ with separable part
-$E_s=E\cap\Ksep$, $E/E_s$ is purely inseparable, so the same argument shows that
-$\sigma$ fixes $E$ as soon as it fixes $E_s$: the image of the fixing subgroup of $E$ is the
-fixing subgroup of $E_s$ in $\GK$, which is open; so restriction is open.
+\leanok
+\uses{thm:krull-galois, thm:open-subgroup-absolute-galois}
+Let $q$ be the exponential characteristic of $K$. $\bar K$ is purely inseparable over $\Ksep$: for
+every $x\in\bar K$ there is $n$ with $x^{q^n}\in\Ksep$, and as the Frobenius $x\mapsto x^{q^n}$ of
+$\bar K$ is injective, an automorphism $\sigma$ of $\bar K$ fixes $x$ if and only if it fixes
+$x^{q^n}$, since $\sigma(x)^{q^n}=\sigma(x^{q^n})$. So two automorphisms of $\bar K$ that agree on
+$\Ksep$ are equal, and restriction is injective. Every automorphism of $\Ksep$ over $K$ extends to
+the normal extension $\bar K$ of $K$ (\texttt{AlgEquiv.restrictNormalHom\_surjective}); so
+restriction is surjective. Restriction is open if its inverse is continuous, and a homomorphism
+into a Galois group is continuous for the Krull topology as soon as the preimage of the stabiliser
+of each element is open (Theorem~\ref{thm:open-subgroup-absolute-galois}). For $x\in\bar K$ and $n$
+with $y=x^{q^n}\in\Ksep$, the elements of $\GK$ whose preimage fixes $x$ are the elements fixing
+$y$, by the same argument: the stabiliser of $y$ in $\GK$, the fixing subgroup of the finite
+extension $K(y)$ of $K$, which is open (Theorem~\ref{thm:krull-galois}); so restriction is open.
 \end{proof}
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in positive degrees]
@@ -4954,7 +4960,9 @@ every layer both are the continuous inflation, by the above and by CFT\_clean's
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in degree $0$]
 \label{def:tateprofinite-contcoh-iso-zero}
-\lean{LocalField.tateProfiniteContinuousCohomologyZeroIso}
+\lean{LocalField.tateProfiniteContinuousCohomologyZeroIso,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_hom,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality}
 \leanok
 \uses{def:brauer-group, thm:tate-profinite-zero-invariants}
 For $K$ a nonarchimedean local field and $M$ a finite discrete $\GK$-module,
@@ -4962,7 +4970,16 @@ $\hat H^0(\GK,M)\cong H^0_{\mathrm{cont}}(\GK,M)$, through the ordinary invarian
 degree-$0$ Tate group of a finite module is $M^{\GK}$
 (Theorem~\ref{thm:tate-profinite-zero-invariants}), and so is $H^0_{\mathrm{cont}}$ (CFT\_clean's
 \texttt{forgottenContCohomologyZeroIso} and \texttt{forgottenContCohomologyObjIso} in degree $0$).
+It is natural in $M$: it carries $\hat H^0(\GK,f)$ to $H^0_{\mathrm{cont}}(\GK,f)$ for a morphism
+$f$ of finite discrete modules.
 \end{definition}
+\begin{proof}
+\leanok
+Naturality is that of each factor: of the isomorphism of
+Theorem~\ref{thm:tate-profinite-zero-invariants} (\texttt{tateProfiniteZeroIso\_hom\_naturality})
+and of CFT\_clean's natural isomorphisms \texttt{forgottenContCohomologyZeroIso} and
+\texttt{forgottenContCohomologyNatIso}, whose component is \texttt{forgottenContCohomologyObjIso}.
+\end{proof}
 
 \begin{definition}[Continuous cohomology along an isomorphism of topological groups]
 \label{def:contcoh-transport}
@@ -5040,7 +5057,19 @@ Definition~\ref{def:tateprofinite-contcoh-iso-zero} for $n=0$.
 \lean{Field.absoluteGaloisGroup.unitsRep, LocalField.cartierDualSha,
   LocalField.finite_cartierDualSha, LocalField.isDiscrete_cartierDualSha,
   LocalField.cartierDualShaResIso, LocalField.cartierDualShaResIso_hom_apply,
-  LocalField.continuousCohomologyCartierDualShaIso}
+  LocalField.continuousCohomologyCartierDualShaIso, TateCohomology.isDiscrete_homRep_of_finite,
+  TateCohomology.homRepApply_ihom_map_hom, TateCohomology.homRep_res_ρ_apply,
+  TateCohomology.resHomRepIso, TateCohomology.resHomRepIso_hom_hom_apply,
+  ContinuousCohomology.toRepDiscreteModelIso,
+  ContinuousCohomology.toRepDiscreteModelIso_hom_hom_apply,
+  Field.absoluteGaloisGroup.isDiscrete_unitsRep,
+  Field.absoluteGaloisGroup.bijective_algebraMap_separableClosure,
+  Field.absoluteGaloisGroup.restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply,
+  Field.absoluteGaloisGroup.unitsRepAddEquiv, Field.absoluteGaloisGroup.coe_unitsRepAddEquiv_apply,
+  Field.absoluteGaloisGroup.unitsRepAddEquiv_ρ_restrictNormalHom,
+  Field.absoluteGaloisGroup.unitsRepResIso, Field.absoluteGaloisGroup.unitsRepResIso_hom_hom_apply,
+  Field.absoluteGaloisGroup.unitsRepResIso_hom_apply}
+\leanok
 \uses{def:absolute-galois-group, def:galois-units-rep, def:units-rep, def:cartier-dual,
   def:contcoh-transport, def:contcoh-sha-bridge, def:brauer-group}
 For a topological $\operatorname{Aut}(\bar K/K)$-module $A$, its Cartier dual is
@@ -5056,13 +5085,29 @@ $H^n_{\mathrm{cont}}(\operatorname{Aut}(\bar K/K),A')\cong\hat H^n(\GK,A')$, the
 Cartier dual over $\GK$ (Definition~\ref{def:contcoh-sha-bridge} for $A'$).
 \end{definition}
 \begin{proof}
-\uses{thm:units-rep-discrete, thm:krull-galois, def:absgal-galsep-iso-perfect}
+\leanok
+\uses{thm:units-rep-discrete, thm:krull-galois, def:absgal-galsep-iso-perfect,
+  thm:tate-euler-char-mul}
 A homomorphism $A\to\bar K^\times$ takes values in the roots of unity of order dividing $\#A$, of
-which there are finitely many, so $A'$ is finite. The stabiliser of $\varphi$ contains the
-stabilisers of the finitely many $a\in A$ and $\varphi(a)\in\bar K^\times$, open for the Krull
-topology (as in Theorem~\ref{thm:units-rep-discrete}). For $K$ perfect, $\iota$ is bijective
-($\Ksep=\bar K$), and it is equivariant along restriction:
-$\iota(\sigma|_{\Ksep}(x))=\sigma(\iota(x))$ (Definition~\ref{def:absgal-galsep-iso-perfect}).
+which there are finitely many, so $A'$ is finite. The module $\bar K^\times$ is discrete: the
+stabiliser of $u\in\bar K^\times$ is that of the element $u$ of $\bar K$, open for the Krull
+topology (as in Theorem~\ref{thm:units-rep-discrete}). The stabiliser of $\varphi$ contains the
+elements fixing the finitely many $a\in A$ and $\varphi(a)\in\bar K^\times$, an open neighbourhood
+$T$ of $1$, hence the open neighbourhood $sT$ of each of its elements $s$, so it is open; this
+holds over any topological group (CFT\_clean's \texttt{isDiscrete\_homRep} asks for a profinite
+one, and the compactness of $\operatorname{Aut}(\bar K/K)$ is available here only for $K$ perfect,
+through \texttt{Field.absoluteGaloisGroup.instCompactSpace}; for a general field it follows from
+Definition~\ref{def:absgal-galsep-iso-general}). The representation
+underlying the discrete model of $\Hom(A,\bar K^\times)$ is $\Hom(A,\bar K^\times)$, so $A'$ is
+discrete (an injective morphism into a discrete module, proof of
+Theorem~\ref{thm:tate-euler-char-mul}). For $K$ perfect, $\iota$ is bijective ($\Ksep=\bar K$), and
+it is equivariant along restriction: $\iota(\sigma|_{\Ksep}(x))=\sigma(\iota(x))$
+(Definition~\ref{def:absgal-galsep-iso-perfect}); so $\iota^{-1}$ is an isomorphism of
+$\GK$-modules from $\bar K^\times$, on which $\sigma\in\GK$ acts as its preimage, to $(\Ksep)^\times$.
+The restriction to $\GK$ of $\Hom(A,\bar K^\times)$ is the module $\Hom$ of the restrictions of $A$
+and $\bar K^\times$ ($\sigma$ acts on both as $\varphi\mapsto\sigma'\varphi(\sigma'^{-1}\,\cdot)$,
+$\sigma'$ its preimage), and postcomposition with $\iota^{-1}$ is an isomorphism of $\GK$-modules
+from the latter to $\Hom(A,(\Ksep)^\times)$.
 \end{proof}
 
 \begin{definition}[The local Tate pairing in continuous cohomology]

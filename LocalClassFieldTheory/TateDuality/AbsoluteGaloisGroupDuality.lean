@@ -51,17 +51,29 @@ cohomology of the latter (`LocalField.continuousCohomologyShaIso`, assembled fro
 `ContinuousCohomology.continuousCohomologyTransportDiscreteModel`,
 `ContinuousCohomology.tateProfiniteContinuousCohomologyIso` and
 `LocalField.tateProfiniteContinuousCohomologyZeroIso`). The Cartier dual of `A` becomes the
-Cartier dual of the `G_K`-module (`LocalField.cartierDualShaResIso`): for `K` perfect, `K̄ = Kˢᵉᵖ`.
+Cartier dual of the `G_K`-module (`LocalField.cartierDualShaResIso`): for `K` perfect, `K̄ = Kˢᵉᵖ`,
+so `K̄ˣ` as a `G_K`-module is `C_K = (Kˢᵉᵖ)ˣ` (`Field.absoluteGaloisGroup.unitsRepResIso`), and
+restriction to `G_K` commutes with the internal hom (`TateCohomology.resHomRepIso`).
 
 This file is the Stage 6 scaffold of the restatements (blueprint chapter `chap:poitou-tate`): the
-statements are in place, their proofs are open (the `sorry`s of this file are the
-blueprint-anchored frontier of the nodes named below).
+statements are in place, and the Cartier dual over `Aut(K̄/K)` is proved finite, discrete and,
+moved to `G_K`, the Cartier dual over `G_K`; the proofs of the restated duality and
+Euler–Poincaré formula are open (the `sorry`s of this file are the blueprint-anchored frontier of
+the nodes named below).
 
 ## Main definitions
 
+* `TateCohomology.resHomRepIso f A C`: the restriction of `Hom(A, C)` along a group homomorphism
+  `f` is `Hom(A, C)` of the restrictions.
+* `ContinuousCohomology.toRepDiscreteModelIso X`: the representation underlying the discrete
+  model of `X` is `X`.
 * `Field.absoluteGaloisGroup.unitsRep K`: the `Aut(K̄/K)`-module `K̄ˣ`.
 * `Field.absoluteGaloisGroup.resGalSep K A`: a topological `Aut(K̄/K)`-module `A`, as a
   `G_K`-module, for `K` perfect.
+* `Field.absoluteGaloisGroup.unitsRepAddEquiv K`: for `K` perfect, the inclusion
+  `(Kˢᵉᵖ)ˣ ⊆ K̄ˣ`, an isomorphism.
+* `Field.absoluteGaloisGroup.unitsRepResIso K`: for `K` perfect, `K̄ˣ` as a `G_K`-module is
+  `C_K = (Kˢᵉᵖ)ˣ`.
 * `LocalField.cartierDualSha K A`: the Cartier dual `Hom(A, K̄ˣ)`.
 * `LocalField.continuousCohomologyShaIso K A hA n`: `Hⁿ_cont(K, A) ≅ Ĥⁿ(G_K, A)`.
 * `LocalField.cartierDualShaResIso K A`: the Cartier dual of `A`, as a `G_K`-module, is the
@@ -73,6 +85,11 @@ blueprint-anchored frontier of the nodes named below).
 
 ## Main statements
 
+* `TateCohomology.isDiscrete_homRep_of_finite`: over any group with separately continuous
+  multiplication, the internal hom of a finite discrete module into a discrete module is discrete.
+* `Field.absoluteGaloisGroup.isDiscrete_unitsRep`: `K̄ˣ` is a discrete `Aut(K̄/K)`-module.
+* `LocalField.finite_cartierDualSha`, `LocalField.isDiscrete_cartierDualSha`: the Cartier dual of
+  a finite (discrete) module is finite (discrete).
 * `LocalField.localTatePairingSha_perfect`: local Tate duality in continuous cohomology.
 * `LocalField.localTateDualitySha_apply`: `LocalField.localTateDualitySha` is the adjoint of the
   local Tate pairing.
@@ -100,10 +117,21 @@ A finite discrete Galois module is a topological module `A` with `[Finite A]`,
 The order hypothesis `[NeZero (Nat.card A : K)]` is the one of `LocalField.localTateDuality`; the
 pairing itself is defined without it.
 
+The Cartier dual of a finite discrete module is discrete for every field `K`
+(`LocalField.isDiscrete_cartierDualSha`). CFT_clean's `TateCohomology.isDiscrete_homRep` asks for
+a profinite group, and the compactness of `Aut(K̄/K)` is available here only for `K` perfect
+(`Field.absoluteGaloisGroup.instCompactSpace`; for a general field it follows from the isomorphism
+`Field.absoluteGaloisGroupEquivGalSepGeneral`), so the discreteness of the internal hom is proved
+for a finite module over any group with separately continuous multiplication
+(`TateCohomology.isDiscrete_homRep_of_finite`). The carrier of Mathlib's `Rep.ofAlgebraAutOnUnits`
+is `Additive K̄ˣ` only after unfolding: `Field.absoluteGaloisGroup.isDiscrete_unitsRep` reads it
+through the equation lemmas of `Rep.ofAlgebraAutOnUnits` and `Rep.ofMulDistribMulAction`.
+
 The perfectness of `K` is the hypothesis of `Field.absoluteGaloisGroupEquivGalSep`, through which
 the modules are moved to `G_K`. Both `Field.absoluteGaloisGroupEquivGalSep` and
-`Field.absoluteGaloisGroupEquivGalSepGeneral` are restriction to the separable closure, so the
-bridges, and with them the statements, extend to an imperfect `K` once the latter is proved. The
+`Field.absoluteGaloisGroupEquivGalSepGeneral` are restriction to the separable closure, and the
+latter is proved for every field, so the bridges, and with them the statements, extend to an
+imperfect `K` (for the Cartier dual with `A` finite: the roots of unity of `K̄` lie in `Kˢᵉᵖ`). The
 definitions take their instance arguments as binders of the definition itself rather than as
 section variables, as `LocalField.localTatePairing` and `LocalField.localTateDuality` do: a
 definition takes only the section variables its type or body mentions, and the type of
@@ -137,6 +165,121 @@ Tate–Shafarevich group, Poitou–Tate duality
 
 open CategoryTheory ContinuousCohomology
 
+/-! ### The internal hom: discreteness and restriction -/
+
+namespace TateCohomology
+
+section HomRep
+
+variable {G : Type} [Group G]
+
+/-- **The internal hom of a finite discrete module into a discrete module is discrete**, over any
+group `G` with a topology in which multiplication is continuous in each argument
+(`SeparatelyContinuousMul`; a topological group, for instance): the stabiliser of `φ : A → C`
+contains the elements of `G` fixing each of the finitely many `a ∈ A` and `φ(a) ∈ C`, an open
+neighbourhood `T` of `1`, so it contains the open neighbourhood `sT` of each of its elements `s`.
+CFT_clean's `TateCohomology.isDiscrete_homRep` proves this for a profinite `G` and a finitely
+generated `A`. -/
+-- blueprint: def:cartier-dual-sha
+theorem isDiscrete_homRep_of_finite [TopologicalSpace G] [SeparatelyContinuousMul G]
+    (A C : Rep ℤ G) [Finite A] (hA : IsDiscrete A) (hC : IsDiscrete C) :
+    IsDiscrete (homRep A C) := by
+  refine (isDiscrete_iff _).2 fun φ => ?_
+  -- `T`: the elements fixing every `a ∈ A` and every `φ(a) ∈ C`, an open neighbourhood of `1`
+  set T : Set G := ⋂ a : A, {g | A.ρ g a = a} ∩
+    {g | C.ρ g (homRepApply A C φ a) = homRepApply A C φ a}
+  have hTo : IsOpen T := isOpen_iInter_of_finite fun a =>
+    ((isDiscrete_iff A).1 hA a).inter ((isDiscrete_iff C).1 hC _)
+  have hT1 : (1 : G) ∈ T := Set.mem_iInter.2 fun a => by simp
+  -- every element of `T` fixes `φ`: it fixes `A` pointwise, so its inverse does too
+  have hTφ (g : G) (hg : g ∈ T) : (homRep A C).ρ g φ = φ := by
+    refine homRep_ext A C fun a => ?_
+    have hinv : A.ρ g⁻¹ a = a := by
+      rw [Representation.inv_apply_eq_iff]
+      exact ((Set.mem_iInter.1 hg a).1).symm
+    rw [homRepApply_rho, hinv]
+    exact (Set.mem_iInter.1 hg a).2
+  -- so the stabiliser of `φ` contains the neighbourhood `sT` of each of its elements `s`
+  rw [isOpen_iff_mem_nhds]
+  intro s hs
+  refine Filter.mem_of_superset
+    (((Homeomorph.mulLeft s).isOpen_image.2 hTo).mem_nhds ⟨1, hT1, mul_one s⟩) ?_
+  rintro _ ⟨t, ht, rfl⟩
+  rw [Set.mem_ofPred_eq] at hs ⊢
+  rw [Homeomorph.coe_mulLeft, map_mul, mul_apply_eq_comp, hTφ t ht, hs]
+
+/-- Postcomposition with `g : C ⟶ C'` (`(Rep.ihom A).map g`) sends `φ : A → C` to `g ∘ φ`. -/
+-- blueprint: def:cartier-dual-sha
+theorem homRepApply_ihom_map_hom (A : Rep ℤ G) {C C' : Rep ℤ G} (g : C ⟶ C') (φ : homRep A C)
+    (a : A) : homRepApply A C' (((Rep.ihom A).map g).hom φ) a = g.hom (homRepApply A C φ a) :=
+  rfl
+
+variable {H : Type} [Group H]
+
+/-- The action of `h ∈ H` on `Hom(A|_H, C|_H)`, for a group homomorphism `f : H →* G`, is that of
+`f h` on `Hom(A, C)`: both send `φ` to `a ↦ f(h) φ(f(h)⁻¹ a)`, as `f(h⁻¹) = f(h)⁻¹`. -/
+-- blueprint: def:cartier-dual-sha
+theorem homRep_res_ρ_apply (f : H →* G) (A C : Rep ℤ G) (h : H) (φ : homRep A C) :
+    (homRep (Rep.res f A) (Rep.res f C)).ρ h φ = (homRep A C).ρ (f h) φ :=
+  homRep_ext _ _ fun a => (homRepApply_rho (Rep.res f A) (Rep.res f C) h φ a).trans <|
+    (congrArg (fun b => C.ρ (f h) (homRepApply A C φ (A.ρ b a))) (map_inv f h)).trans
+      (homRepApply_rho A C (f h) φ a).symm
+
+/-- **Restriction commutes with the internal hom**: for a group homomorphism `f : H →* G` and
+`G`-modules `A`, `C`, the restriction of `Hom(A, C)` to `H` is `Hom(A|_H, C|_H)`. Both are the
+`ℤ`-linear maps `A → C`, with the same action (`TateCohomology.homRep_res_ρ_apply`); the
+isomorphism is the identity (`TateCohomology.resHomRepIso_hom_hom_apply`). -/
+-- blueprint: def:cartier-dual-sha
+noncomputable def resHomRepIso (f : H →* G) (A C : Rep ℤ G) :
+    Rep.res f (homRep A C) ≅ homRep (Rep.res f A) (Rep.res f C) where
+  hom := ConcreteCategory.ofHom (C := Rep ℤ H) ⟨LinearMap.id, fun h => LinearMap.ext fun φ =>
+    (homRep_res_ρ_apply f A C h φ).symm⟩
+  inv := ConcreteCategory.ofHom (C := Rep ℤ H) ⟨LinearMap.id, fun h => LinearMap.ext fun φ =>
+    homRep_res_ρ_apply f A C h φ⟩
+  hom_inv_id := rfl
+  inv_hom_id := rfl
+
+/-- `TateCohomology.resHomRepIso` is the identity on elements. -/
+-- blueprint: def:cartier-dual-sha
+theorem resHomRepIso_hom_hom_apply (f : H →* G) (A C : Rep ℤ G) (φ : Rep.res f (homRep A C)) :
+    (resHomRepIso f A C).hom.hom φ = φ :=
+  rfl
+
+end HomRep
+
+end TateCohomology
+
+namespace ContinuousCohomology
+
+section DiscreteModel
+
+universe u
+
+variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k] {G : Type u}
+  [Monoid G]
+
+/-- The representation underlying the discrete model of a representation `X` is `X`: the identity
+of `X` (`ContinuousCohomology.toRepDiscreteModelIso_hom_hom_apply`), `G` acting on the discrete
+model as on `X` (`ContinuousCohomology.discreteModel_ρ_apply`). -/
+-- blueprint: def:cartier-dual-sha
+noncomputable def toRepDiscreteModelIso (X : Rep k G) : TopRep.toRep (discreteModel X) ≅ X where
+  hom := ConcreteCategory.ofHom (C := Rep k G) ⟨LinearMap.id, fun g => LinearMap.ext fun x =>
+    discreteModel_ρ_apply X g x⟩
+  inv := ConcreteCategory.ofHom (C := Rep k G) ⟨LinearMap.id, fun g => LinearMap.ext fun x =>
+    (discreteModel_ρ_apply X g x).symm⟩
+  hom_inv_id := rfl
+  inv_hom_id := rfl
+
+/-- `ContinuousCohomology.toRepDiscreteModelIso` is the identity on elements. -/
+-- blueprint: def:cartier-dual-sha
+theorem toRepDiscreteModelIso_hom_hom_apply (X : Rep k G) (x : TopRep.toRep (discreteModel X)) :
+    (toRepDiscreteModelIso X).hom.hom x = x :=
+  rfl
+
+end DiscreteModel
+
+end ContinuousCohomology
+
 namespace Field.absoluteGaloisGroup
 
 variable (K : Type) [Field K]
@@ -154,6 +297,145 @@ noncomputable abbrev unitsRep : Rep ℤ (absoluteGaloisGroup K) :=
 noncomputable abbrev resGalSep [PerfectField K] (A : TopRep ℤ (absoluteGaloisGroup K)) :
     Rep ℤ Gal(SeparableClosure K/K) :=
   Rep.res (absoluteGaloisGroupEquivGalSep K).symm.toMulEquiv.toMonoidHom (TopRep.toRep A)
+
+/-! ### The module `K̄ˣ` -/
+
+/-- `K̄ˣ` is a discrete `Aut(K̄/K)`-module: the stabiliser of `u ∈ K̄ˣ` is the stabiliser of the
+element `u` of `K̄`, open in the Krull topology as `K̄ / K` is algebraic
+(`stabilizer_isOpen_of_isIntegral`). The carrier of `Rep.ofAlgebraAutOnUnits` is read as
+`Additive K̄ˣ` through the equation lemmas of `Rep.ofAlgebraAutOnUnits` and
+`Rep.ofMulDistribMulAction`. -/
+-- blueprint: def:cartier-dual-sha
+theorem isDiscrete_unitsRep : IsDiscrete (unitsRep K) := by
+  have h : IsDiscrete (Rep.ofAlgebraAutOnUnits K (AlgebraicClosure K)) := by
+    rw [Rep.ofAlgebraAutOnUnits, Rep.ofMulDistribMulAction, isDiscrete_iff]
+    intro a
+    obtain ⟨u, rfl⟩ : ∃ u : (AlgebraicClosure K)ˣ, Additive.ofMul u = a :=
+      ⟨Additive.toMul (α := (AlgebraicClosure K)ˣ) a, ofMul_toMul (α := (AlgebraicClosure K)ˣ) a⟩
+    have hset : {g : Gal(AlgebraicClosure K/K) |
+        (Rep.of (Representation.ofMulDistribMulAction Gal(AlgebraicClosure K/K)
+          (AlgebraicClosure K)ˣ)).ρ g (Additive.ofMul (α := (AlgebraicClosure K)ˣ) u) =
+            Additive.ofMul u} =
+        MulAction.stabilizer Gal(AlgebraicClosure K/K) (u : AlgebraicClosure K) := by
+      ext g
+      rw [Set.mem_ofPred_eq, Rep.of_ρ, Representation.ofMulDistribMulAction_apply_apply,
+        toMul_ofMul, Additive.ofMul.injective.eq_iff, ← Units.val_inj, AlgEquiv.smul_units_def,
+        Units.coe_map, MonoidHom.coe_ofClass, SetLike.mem_coe, MulAction.mem_stabilizer_iff,
+        AlgEquiv.smul_def]
+    rw [hset]
+    exact stabilizer_isOpen_of_isIntegral _
+  exact h
+
+section PerfectField
+
+variable [PerfectField K]
+
+/-- For `K` perfect, `K̄ = Kˢᵉᵖ`: the inclusion `Kˢᵉᵖ ⊆ K̄` is bijective, as `K̄` is separable over
+`K` (`separableClosure.eq_top_iff`). -/
+-- blueprint: def:cartier-dual-sha
+theorem bijective_algebraMap_separableClosure :
+    Function.Bijective (algebraMap (SeparableClosure K) (AlgebraicClosure K)) := by
+  refine ⟨(algebraMap (SeparableClosure K) (AlgebraicClosure K)).injective,
+    fun y => ⟨⟨y, ?_⟩, rfl⟩⟩
+  rw [(separableClosure.eq_top_iff K (AlgebraicClosure K)).2
+    Algebra.IsAlgebraic.isSeparable_of_perfectField]
+  exact IntermediateField.mem_top
+
+/-- For `K` perfect, `σ ∈ G_K` is the restriction to `Kˢᵉᵖ` of its preimage under
+`Field.absoluteGaloisGroupEquivGalSep`, which is restriction
+(`Field.absoluteGaloisGroupEquivGalSep_apply`,
+`Field.absoluteGaloisGroup.restrictSeparableClosure_apply`). -/
+-- blueprint: def:cartier-dual-sha
+theorem restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply
+    (σ : Gal(SeparableClosure K/K)) :
+    AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K))
+      ((absoluteGaloisGroupEquivGalSep K).symm σ) = σ := by
+  rw [← restrictSeparableClosure_apply, ← absoluteGaloisGroupEquivGalSep_apply,
+    ContinuousMulEquiv.apply_symm_apply]
+
+/-- For `K` perfect, the inclusion `ι : C_K = (Kˢᵉᵖ)ˣ → K̄ˣ`, bijective
+(`Field.absoluteGaloisGroup.bijective_algebraMap_separableClosure`), as an isomorphism of the
+underlying groups of `SeparableClosure.unitsRep K` and `Field.absoluteGaloisGroup.unitsRep K`
+(`Field.absoluteGaloisGroup.coe_unitsRepAddEquiv_apply`). -/
+-- blueprint: def:cartier-dual-sha
+noncomputable def unitsRepAddEquiv : SeparableClosure.unitsRep K ≃+ unitsRep K :=
+  (MulEquiv.toAdditive (Units.mapEquiv
+    (RingEquiv.ofBijective _ (bijective_algebraMap_separableClosure K)).toMulEquiv) :
+    Additive (SeparableClosure K)ˣ ≃+ Additive (AlgebraicClosure K)ˣ)
+
+/-- `Field.absoluteGaloisGroup.unitsRepAddEquiv` is the inclusion `Kˢᵉᵖ ⊆ K̄` on units. -/
+-- blueprint: def:cartier-dual-sha
+theorem coe_unitsRepAddEquiv_apply (y : SeparableClosure.unitsRep K) :
+    ((Additive.toMul (unitsRepAddEquiv K y) : (AlgebraicClosure K)ˣ) : AlgebraicClosure K) =
+      algebraMap (SeparableClosure K) (AlgebraicClosure K)
+        (Additive.toMul y : (SeparableClosure K)ˣ) :=
+  rfl
+
+/-- **The inclusion `C_K ⊆ K̄ˣ` is equivariant along restriction**: for `τ ∈ Aut(K̄/K)`,
+`ι(τ|_{Kˢᵉᵖ}(y)) = τ(ι(y))` (`AlgEquiv.restrictNormalHom_apply`). -/
+-- blueprint: def:cartier-dual-sha
+theorem unitsRepAddEquiv_ρ_restrictNormalHom (τ : Gal(AlgebraicClosure K/K))
+    (y : SeparableClosure.unitsRep K) :
+    unitsRepAddEquiv K ((SeparableClosure.unitsRep K).ρ
+        (AlgEquiv.restrictNormalHom (separableClosure K (AlgebraicClosure K)) τ) y) =
+      (Rep.ofAlgebraAutOnUnits K (AlgebraicClosure K)).ρ τ (unitsRepAddEquiv K y) := by
+  refine (Additive.toMul (α := (AlgebraicClosure K)ˣ)).apply_eq_iff_eq.1 (Units.ext ?_)
+  rw [coe_unitsRepAddEquiv_apply]
+  exact (AlgEquiv.restrictNormalHom_apply _ τ _).trans
+    (congrArg τ (coe_unitsRepAddEquiv_apply K y).symm)
+
+/-- **`K̄ˣ` as a `G_K`-module is `C_K`**, for `K` perfect: the inverse of the inclusion
+`ι : C_K ⊆ K̄ˣ` (`Field.absoluteGaloisGroup.unitsRepResIso_hom_apply`) is an isomorphism from
+`K̄ˣ`, on which `σ ∈ G_K` acts as its preimage in `Aut(K̄/K)`, to `C_K`: `ι` is bijective and
+equivariant along restriction (`Field.absoluteGaloisGroup.unitsRepAddEquiv_ρ_restrictNormalHom`). -/
+-- blueprint: def:cartier-dual-sha
+noncomputable def unitsRepResIso :
+    Rep.res (absoluteGaloisGroupEquivGalSep K).symm.toMulEquiv.toMonoidHom (unitsRep K) ≅
+      SeparableClosure.unitsRep K where
+  hom := ConcreteCategory.ofHom (C := Rep ℤ _)
+    ⟨(unitsRepAddEquiv K).symm.toIntLinearEquiv.toLinearMap, fun σ => LinearMap.ext fun x => by
+      have h := unitsRepAddEquiv_ρ_restrictNormalHom K
+        ((absoluteGaloisGroupEquivGalSep K).symm σ) ((unitsRepAddEquiv K).symm x)
+      rw [restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply,
+        AddEquiv.apply_symm_apply] at h
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        AddEquiv.coe_toIntLinearEquiv, AddEquiv.symm_apply_eq, h]
+      rfl⟩
+  inv := ConcreteCategory.ofHom (C := Rep ℤ _)
+    ⟨(unitsRepAddEquiv K).toIntLinearEquiv.toLinearMap, fun σ => LinearMap.ext fun y => by
+      have h := unitsRepAddEquiv_ρ_restrictNormalHom K
+        ((absoluteGaloisGroupEquivGalSep K).symm σ) y
+      rw [restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply] at h
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        AddEquiv.coe_toIntLinearEquiv, h]
+      rfl⟩
+  hom_inv_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+    (LinearMap.ext fun x => (unitsRepAddEquiv K).apply_symm_apply x))
+  inv_hom_id := Rep.hom_ext (Representation.IntertwiningMap.ext
+    (LinearMap.ext fun y => (unitsRepAddEquiv K).symm_apply_apply y))
+
+/-- `Field.absoluteGaloisGroup.unitsRepResIso` is the inverse of
+`Field.absoluteGaloisGroup.unitsRepAddEquiv`. -/
+-- blueprint: def:cartier-dual-sha
+theorem unitsRepResIso_hom_hom_apply
+    (x : Rep.res (absoluteGaloisGroupEquivGalSep K).symm.toMulEquiv.toMonoidHom (unitsRep K)) :
+    (unitsRepResIso K).hom.hom x = (unitsRepAddEquiv K).symm x :=
+  rfl
+
+/-- `Field.absoluteGaloisGroup.unitsRepResIso` is the inverse of the inclusion
+`ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ`: `ι` of the image of `x ∈ K̄ˣ` is `x`. -/
+-- blueprint: def:cartier-dual-sha
+theorem unitsRepResIso_hom_apply
+    (x : Rep.res (absoluteGaloisGroupEquivGalSep K).symm.toMulEquiv.toMonoidHom (unitsRep K)) :
+    Units.map (algebraMap (SeparableClosure K) (AlgebraicClosure K)).toMonoidHom
+        (Additive.toMul ((unitsRepResIso K).hom.hom x)) =
+      Additive.toMul x := by
+  rw [unitsRepResIso_hom_hom_apply]
+  exact Units.ext ((coe_unitsRepAddEquiv_apply K ((unitsRepAddEquiv K).symm x)).symm.trans
+    (congrArg (fun z : unitsRep K => ((Additive.toMul z : (AlgebraicClosure K)ˣ) :
+      AlgebraicClosure K)) ((unitsRepAddEquiv K).apply_symm_apply x)))
+
+end PerfectField
 
 end Field.absoluteGaloisGroup
 
@@ -202,15 +484,38 @@ noncomputable abbrev cartierDualSha (A : TopRep ℤ (Field.absoluteGaloisGroup K
 finite group of the roots of unity of order dividing `#A`. -/
 -- blueprint: def:cartier-dual-sha
 instance finite_cartierDualSha (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A] :
-    Finite (cartierDualSha K A) :=
-  sorry
+    Finite (cartierDualSha K A) := by
+  have : NeZero (Nat.card A) := ⟨Nat.card_pos.ne'⟩
+  -- the underlying group of `K̄ˣ`
+  let u : Field.absoluteGaloisGroup.unitsRep K ≃+ Additive (AlgebraicClosure K)ˣ :=
+    AddEquiv.refl _
+  -- `#A • φ(a) = φ(#A • a) = 0`: the values of `φ` are `#A`-th roots of unity
+  have hroot (φ : TateCohomology.homRep (TopRep.toRep A) (Field.absoluteGaloisGroup.unitsRep K))
+      (a : A) : Additive.toMul (u (TateCohomology.homRepApply _ _ φ a)) ∈
+        rootsOfUnity (Nat.card A) (AlgebraicClosure K) := by
+    rw [mem_rootsOfUnity, ← toMul_nsmul, ← map_nsmul, ← natCast_zsmul,
+      ← TateCohomology.homRepApply_argZsmul, natCast_zsmul, card_nsmul_eq_zero',
+      ← zero_smul ℤ (0 : TopRep.toRep A), TateCohomology.homRepApply_argZsmul, zero_smul, map_zero,
+      toMul_zero]
+  -- and `φ` is determined by its values
+  exact Finite.of_injective
+    (fun φ : TateCohomology.homRep (TopRep.toRep A) (Field.absoluteGaloisGroup.unitsRep K) =>
+      fun a : A => (⟨Additive.toMul (u (TateCohomology.homRepApply _ _ φ a)), hroot φ a⟩ :
+        rootsOfUnity (Nat.card A) (AlgebraicClosure K)))
+    fun φ ψ h => TateCohomology.homRep_ext _ _ fun a =>
+      u.injective (Additive.toMul.injective (congrArg Subtype.val (congrFun h a)))
 
 /-- The Cartier dual of a finite discrete module is discrete: the stabiliser of `φ : A → K̄ˣ`
-contains the stabilisers of the finitely many `a ∈ A` and `φ(a) ∈ K̄ˣ`, which are open. -/
+contains the intersection of the stabilisers of the finitely many `a ∈ A` and `φ(a) ∈ K̄ˣ`, which
+is open (`TateCohomology.isDiscrete_homRep_of_finite`,
+`Field.absoluteGaloisGroup.isDiscrete_unitsRep`). -/
 -- blueprint: def:cartier-dual-sha
 theorem isDiscrete_cartierDualSha (A : TopRep ℤ (Field.absoluteGaloisGroup K)) [Finite A]
     (hA : IsDiscrete (TopRep.toRep A)) : IsDiscrete (TopRep.toRep (cartierDualSha K A)) :=
-  sorry
+  isDiscrete_of_injective (toRepDiscreteModelIso _).hom
+    ((Rep.mono_iff_injective _).1 inferInstance)
+    (TateCohomology.isDiscrete_homRep_of_finite _ _ hA
+      (Field.absoluteGaloisGroup.isDiscrete_unitsRep K))
 
 /-- **The Cartier dual over `Aut(K̄/K)` is the Cartier dual over `G_K`**: for `K` perfect, the
 Cartier dual `Hom(A, K̄ˣ)` of a topological `Aut(K̄/K)`-module `A`, moved to `G_K`, is the Cartier
@@ -222,7 +527,11 @@ noncomputable def cartierDualShaResIso [PerfectField K]
     (A : TopRep ℤ (Field.absoluteGaloisGroup K)) :
     Field.absoluteGaloisGroup.resGalSep K (cartierDualSha K A) ≅
       cartierDual K (Field.absoluteGaloisGroup.resGalSep K A) :=
-  sorry
+  (Rep.resFunctor (Field.absoluteGaloisGroupEquivGalSep K).symm.toMulEquiv.toMonoidHom).mapIso
+      (toRepDiscreteModelIso _) ≪≫
+    TateCohomology.resHomRepIso _ _ _ ≪≫
+    (Rep.ihom (Field.absoluteGaloisGroup.resGalSep K A)).mapIso
+      (Field.absoluteGaloisGroup.unitsRepResIso K)
 
 /-- `LocalField.cartierDualShaResIso` is composition with the inverse of the inclusion
 `ι : (Kˢᵉᵖ)ˣ ⊆ K̄ˣ`: for `φ : A → K̄ˣ` and `a ∈ A`, `ι` of the image of `φ` at `a` is `φ(a)`. -/
@@ -234,8 +543,13 @@ theorem cartierDualShaResIso_hom_apply [PerfectField K]
         (Additive.toMul (TateCohomology.homRepApply (Field.absoluteGaloisGroup.resGalSep K A)
           (SeparableClosure.unitsRep K) ((cartierDualShaResIso K A).hom.hom φ) a)) =
       Additive.toMul (TateCohomology.homRepApply (TopRep.toRep A)
-        (Field.absoluteGaloisGroup.unitsRep K) φ a) :=
-  sorry
+        (Field.absoluteGaloisGroup.unitsRep K) φ a) := by
+  rw [cartierDualShaResIso, Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, Functor.mapIso_hom,
+    Rep.hom_comp, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.comp_apply, TateCohomology.homRepApply_ihom_map_hom,
+    TateCohomology.resHomRepIso_hom_hom_apply, Rep.resMap_hom_apply,
+    toRepDiscreteModelIso_hom_hom_apply]
+  exact Field.absoluteGaloisGroup.unitsRepResIso_hom_apply K _
 
 /-- **Continuous cohomology of the Cartier dual is profinite Tate cohomology of the Cartier
 dual**: for `K` a perfect nonarchimedean local field and `A` a finite discrete

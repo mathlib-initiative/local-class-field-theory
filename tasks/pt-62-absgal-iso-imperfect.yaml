@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-62-absgal-iso-imperfect
 title: "Stage 6 (DEFERRABLE): the imperfect-K group iso ContinuousMulEquiv (absoluteGaloisGroup K) G_K, unconditional"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-60-stage6-scaffold
@@ -50,3 +50,332 @@ notes: |
   `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`; `Field.absoluteGaloisGroupEquivGalSepGeneral`
   is real data from them (`Equiv.toHomeomorphOfContinuousOpen`), equal to restriction by `rfl`, so it is
   the same map as the perfect iso.
+
+  pt-62 worker (2026-12-22): DONE. Census 14 -> 12, baseline 14 -> 12. Both holes of
+  `def:absgal-galsep-iso-general` proved, signatures UNCHANGED (only `:=` -> `:= by`); the data of
+  `Field.absoluteGaloisGroupEquivGalSepGeneral` is unchanged (restriction, `Equiv.toHomeomorphOfContinuousOpen`),
+  and it and its `_apply` are axiom-clean (`#print axioms`: [propext, Classical.choice, Quot.sound]).
+  - `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure`: injective because K̄ is purely
+    inseparable over Kˢᵉᵖ (`separableClosure.isPurelyInseparable`), so ring maps out of K̄ that agree
+    on Kˢᵉᵖ are equal (`IsPurelyInseparable.injective_comp_algebraMap`); surjective by
+    `AlgEquiv.restrictNormalHom_surjective` (K̄ and Kˢᵉᵖ normal over K).
+  - `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`: the inverse g of restriction is
+    continuous by lcft's Krull criterion `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`
+    (TateDuality/AbsoluteGaloisGroup.lean, now imported by GaloisGroupBridge, with
+    Mathlib.FieldTheory.PurelyInseparable.Basic): for x ∈ K̄, `IsPurelyInseparable.pow_mem` gives
+    y = x ^ q ^ n ∈ Kˢᵉᵖ (q = ringExpChar K̄) and `g τ x = x ↔ τ y = y` (`iterateFrobenius_inj`,
+    `map_pow`, `AlgEquiv.restrictNormalHom_apply`), so the set is the stabiliser of y, open by
+    Mathlib's `stabilizer_isOpen_of_isIntegral`; then `IsOpenMap.of_inverse`. No Mathlib gap.
+  - API: the rfl lemma `Field.absoluteGaloisGroup.restrictSeparableClosure_apply` is added with
+    pt-61's statement, docstring, position and \lean{} anchor (node def:absgal-galsep-iso-perfect)
+    VERBATIM (pt-61's submission 2c8d9ef is not on the base), so both tasks read restriction through
+    one lemma and neither proof unfolds `restrictSeparableClosure` by defeq. `git merge-tree` of this
+    head with pt-61's 08f05e3: the lemma and its anchor merge as identical changes; text-only
+    conflicts remain (module-docstring status paragraph, the implementation-notes paragraph added
+    here, the docstring of `bijective_restrictSeparableClosure_of_perfectField`, the status line of
+    rem:pt-stage6-bridge, the two TechDebt §V.4 notes at the same spot, and the generated
+    dashboard/SUMMARY.md and scripts/.sorry-baseline): keep both sides, status "both isomorphisms
+    proved", regenerate the dashboard, re-set the baseline. With pt-63's 035e741 only the generated
+    files conflict.
+  - Blueprint: def:absgal-galsep-iso-general \leanok on statement and proof; its proof rewritten to
+    the pointwise argument (the scaffold's sketch through E ∩ Kˢᵉᵖ would need generators of E); proof
+    \uses += thm:open-subgroup-absolute-galois (the continuity criterion); rem:pt-stage6-bridge's
+    status line; `restrictSeparableClosure_apply` listed in def:absgal-galsep-iso-perfect (as pt-61).
+  - Debt: none (no set_option, erw, change/convert, transparency flag or linter exception); #lint
+    clean on the module (12 declarations); a scratch copy under `set_option
+    linter.tacticCheckInstances true` is silent. Stored-term rows (CFT_clean's seamcheck template,
+    oursModule widened to LocalClassFieldTheory, plain and @id-wrapped): the two theorems FAIL on
+    Mathlib/core constants only (`Field.absoluteGaloisGroup` and its derived instances,
+    `RingHomClass.toRingHom`, `MulEquiv.ofBijective`/`toMonoidHom`, the `RingHom.range` membership,
+    `Function.Injective`/`Surjective`), needs_ours empty; the rfl lemma's wrapped row FAILs on its own
+    definition (resident, as the two existing `_apply` controls). Details: TechDebt.md §V.4 worker
+    note.
+  - Not done (outside this task): pt-61's `bijective_restrictSeparableClosure_of_perfectField` is
+    untouched (the file's one remaining sorry; pt-61 has its own proof pending; it is also a special
+    case of the general theorem). Dropping `[PerfectField K]` from the Stage 6 restatements: follow-up
+    task pt-71-stage6-drop-perfectfield filed (depends on pt-66, pt-67, pt-68, pt-70; the
+    Cartier-dual comparison `cartierDualShaResIso` (+ `_hom_apply`) is the one hypothesis swap:
+    `[Finite A]` for `[PerfectField K]`, since every root of unity of K̄ lies in Kˢᵉᵖ; corrected
+    at revision 1, below).
+
+  CHECKS: lake build green (10925 jobs; own-module warnings = the 12 "declaration uses sorry" + the 2
+  pre-existing ramificationIdx' deprecations); blueprint_anchor OK; PDF blueprint (latexmk, /tmp copy)
+  60 pp, warning set identical to the base's, no undefined reference. Uses walk: the script's probe is
+  still broken at this pin (pre-existing, `Lean.ImportedConsts` has no `toList`); a scratch copy that
+  walks `env.header.moduleData` instead: 222 nodes, acyclic, 0 undefined labels, the base's 9
+  unreachable pairs (1 real, 8 aux-cache artifacts); --decl on the two theorems, the API lemma and
+  `absoluteGaloisGroupEquivGalSepGeneral`: every edge same-node or direct.
+
+  GATE: `bash scripts/local-cft-gate.sh` on f4f63d3 -> LOCAL-CFT GATE PASS: build green, census
+  12 <= baseline 12, dashboard fresh and agreeing (12), aggregator OK, AXIOM SWEEP PASS (2272 project
+  decls, 21 use sorryAx), blueprint anchoring OK, naming lint OK, 14 own-module notices.
+
+  ## pt-62 revision 1 (2026-12-22): the review of 2d0a75e (request_changes)
+
+  Two items were sent back: the follow-up task's Cartier-dual hypothesis, and the merge with
+  410bb15. The Lean work and the blueprint were approved as they stood, so this revision edits no
+  Lean or blueprint file.
+
+  (1) [blocking] pt-71's `cartierDualShaResIso` bullet rested on a false claim. It said that for K
+  imperfect `φ ↦ ι⁻¹ ∘ φ` is not defined on all of Hom(A, K̄ˣ) for an arbitrary finite A, and so
+  prescribed [NeZero (Nat.card A : K)]. FIX (tasks/pt-71-stage6-drop-perfectfield.yaml): the
+  hypothesis that replaces [PerfectField K] on `cartierDualShaResIso` and
+  `cartierDualShaResIso_hom_apply` is [Finite A].
+  - Why: the image of φ : A → K̄ˣ consists of roots of unity, and every root of unity of K̄ lies in
+    Kˢᵉᵖ. In characteristic p there are no nontrivial p-power roots of unity
+    (`sub_pow_expChar_pow`), and a root of unity of order m prime to p is a root of the separable
+    X^m − 1 (`Polynomial.X_pow_sub_one_separable_iff`).
+  - The consumer `continuousCohomologyCartierDualShaIso` already carries [Finite A], so no other
+    signature changes. Under NeZero it would have had to gain the hypothesis, against pt-71's own
+    "nothing else in the signatures changes" and its acceptance 1.
+  - The bullet keeps why some hypothesis is needed: the scaffold's A is arbitrary, and for A = ℤ
+    and K imperfect the two sides are K̄ˣ and (Kˢᵉᵖ)ˣ, not even isomorphic (K̄ˣ is p-divisible,
+    (Kˢᵉᵖ)ˣ is not).
+  - It calls the change a hypothesis swap of a scaffolded node. It says what to amend: in
+    def:cartier-dual-sha and rem:pt-stage6-bridge, the roots-of-unity argument replaces "K̄ = Kˢᵉᵖ
+    for K perfect", and the docstrings change the same way.
+  - "The hypothesis every restated duality statement already carries" is gone.
+  - The Goal's "nothing else in the signatures changes" and acceptance 1 now carve out the swap.
+    pt-71's notes record the correction.
+  - Worker probe (/tmp/pt62r1/RootsSep.lean, `lake env lean` in this worktree, not committed:
+    pt-71's work): for any field extension L/K, ζ ^ n = 1 with n ≠ 0 gives
+    ζ ∈ separableClosure K L, axioms [propext, Classical.choice, Quot.sound]. And for [Finite A],
+    a hom A →+ Additive K̄ˣ lands in Kˢᵉᵖ. So pt-71's prescription is provable against this
+    Mathlib.
+  (2) The same correction in two more places: this file's "Not done" bullet above, and the
+  *Follow-up* bullet of the TechDebt.md §V.4 worker note (only that bullet; the reviewer note below
+  it records the correction).
+  (3) Merge of poitou-tate-stage6 at 410bb15 (pt-63 landed): merge commit af794a9. Only the
+  bookkeeping files conflicted:
+  - scripts/.sorry-baseline: 11 (14 − pt-62's 2 − pt-63's 1; `sorry_census.py --set-baseline`).
+  - dashboard/SUMMARY.md regenerated: census 11 (AbsoluteGaloisGroupDuality 9,
+    ContCohomologyBridge 1, GaloisGroupBridge 1).
+  - TechDebt.md: the branch's side (`git checkout --ours`; the review's f25ff82 is written over
+    410bb15's copy). Line-multiset check against `git show poitou-tate-stage6:TechDebt.md`: 5 of its
+    lines are not in ours verbatim, and difflib shows each was extended in place. They are the four
+    §V.1 rows the review prefixed (sorries, change/convert, term-level seams, \uses gaps) and the
+    §V.4 frontier-bullet line it marked "Closed at pt-62". All five are insertion only, except the
+    sorries row's count cell, 13 → 12 (the reviewed head's figure; the row says 11 on the merge).
+    Nothing is lost.
+  - ContCohomologyBridge.lean, blueprint/src/content.tex and pt-63's task file auto-merged.
+  - pt-61 (06a4095) has not landed: it is not an ancestor of 410bb15. So its recipe (docstring
+    hunks, "both isomorphisms proved", baseline 10) is not applied.
+  - PDF blueprint of the merged tree (latexmk on a /tmp `git archive` copy): 60 pages, 3 pdflatex
+    runs, no error, no undefined reference.
+  (4) GATE: `bash scripts/local-cft-gate.sh` on af794a9 (the merge; under nohup, 07:15–07:46 CET)
+  → LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 11 ≤ baseline 11.
+  - Dashboard fresh and agreeing (11); SUMMARY.md byte-identical after the gate's regeneration.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2278 project decls, 20 use sorryAx. That is the base's 2271 / 27 with
+    pt-62's +1 decl / −6 users and pt-63's +6 decls / −1 user.
+  - Blueprint anchoring OK; naming lint OK.
+  - 13 own-module notices: the 11 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  Status complete.
+
+  ## pt-62 merge revision (2026-12-22): merge race with pt-61 (`bde7b57`)
+
+  The orchestrator's merge of `bc1ce54` (the revision 1 review's ledger commit, verdict approve)
+  into `poitou-tate-stage6` failed: pt-61 had landed there as `bde7b57`, and five files
+  conflicted (`GaloisGroupBridge.lean`, `TechDebt.md`, `content.tex`, `SUMMARY.md`,
+  `.sorry-baseline`). The task's work is unchanged. This revision is the merge, done by the
+  revision 1 review's recipe (TechDebt.md §V.5, *Merge*).
+  (1) Merge commit `9b46d0c` (`git merge poitou-tate-stage6` at `bde7b57`, which had not moved
+  further). Outside the five files it equals `git merge-tree --write-tree bc1ce54 bde7b57`
+  (`git diff --stat` lists only them); pt-61's task file auto-merged.
+  - `GaloisGroupBridge.lean`, 3 docstring hunks. The status paragraph now says that both
+    isomorphisms are proved (the bijectivity of restriction for `K` perfect, its bijectivity and
+    openness for every field) and that the file has no `sorry`. This branch's implementation
+    note on openness is kept. pt-61's docstring of
+    `bijective_restrictSeparableClosure_of_perfectField` is taken (its proof is pt-61's and
+    auto-merged). `restrictSeparableClosure_apply` merged as one identical change (one copy).
+  - `content.tex`, 1 hunk: the status sentence of rem:pt-stage6-bridge now reads "its
+    bijectivity for $K$ perfect and its bijectivity and openness for every field are proved".
+    pt-61's `\leanok` on def:absgal-galsep-iso-perfect and this branch's on
+    def:absgal-galsep-iso-general auto-merged.
+  - `scripts/.sorry-baseline`: 10 (`sorry_census.py --set-baseline`; 14 − pt-62's 2 − pt-63's 1
+    − pt-61's 1). `dashboard/SUMMARY.md` regenerated: census 10 in 2 files
+    (AbsoluteGaloisGroupDuality 9, ContCohomologyBridge 1); GaloisGroupBridge has none.
+  - `TechDebt.md`: the branch's side (`git checkout --ours`), since `bc1ce54` is `bde7b57`'s copy
+    with the branch's additions rebased onto it. Line-multiset check against
+    `git show poitou-tate-stage6:TechDebt.md`: every line survives verbatim, with its
+    multiplicity, but 5, and each of those is extended in place (word-level difflib). They are
+    the four §V.1 cells the review extended (sorries, change/convert, term-level seams, `\uses`
+    gaps) and the §V.4 frontier line marked "Closed at pt-62". All five are insertion only,
+    except the sorries row's count cell, 12 → 11 (the reviewed head's figure; the row records 10
+    on this merge, and `SUMMARY.md` wins). The rest of the difference is 5 inserted blocks. No
+    ledger text is added here: the reviewer re-syncs.
+  (2) Checks on the merge.
+  - The merged `GaloisGroupBridge.lean` builds with no message (no sorry warning left).
+    `#print axioms` of its 12 declarations (/tmp/pt62r2/Axioms.lean, not committed):
+    [propext, Classical.choice, Quot.sound]. Added lines ≤ 100 characters (99 at most);
+    `git diff --check` clean.
+  - PDF blueprint (latexmk on /tmp `git archive` copies of `9b46d0c` and of `bde7b57`): 60 pages
+    each, no error, no undefined reference, identical warning multisets.
+  (3) GATE: `bash scripts/local-cft-gate.sh` on `9b46d0c` (under nohup, 10:58–11:34 CET) →
+  LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 10 ≤ baseline 10.
+  - Dashboard fresh and agreeing (10); SUMMARY.md byte-identical after the gate's
+    regeneration, tree clean.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2278 project decls, 12 use sorryAx. That is `410bb15`'s 2277 / 26 with the
+    shared API lemma (+1 decl), pt-62's −6 users and pt-61's −8: no declaration used both sides'
+    holes.
+  - Blueprint anchoring OK; naming lint OK.
+  - 12 own-module notices: the 10 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  The review's forecast holds: census 10 ≤ 10, anchoring OK, the merged module message-free and
+  axiom-clean. Status complete.
+
+  ## pt-62 merge revision 2 (2026-12-22): merge race with pt-64 (`9c915fd`)
+
+  The orchestrator's merge of `7ed13a2` (the merge revision review's ledger commit, verdict
+  approve) into `poitou-tate-stage6` failed on `TechDebt.md`: pt-64's merge revision and its
+  review's ledger had landed there as `9c915fd`. The task's work is unchanged. This revision is
+  the merge, done by that review's recipe (TechDebt.md §V.5, *Merge*, items 1–3 and 5). Item 4
+  does not apply: `poitou-tate-stage6` was still at `9c915fd` when the merge was made and when
+  the gate finished.
+  (1) Merge commit `0a3397b` (`git merge poitou-tate-stage6` at `9c915fd`).
+  - Outside `TechDebt.md` the merged tree is the review's forecast export `84bfe1c`
+    (`git diff --stat 84bfe1c 0a3397b` lists only `TechDebt.md`).
+  - `ContCohomologyBridge.lean` and pt-64's task file are `9c915fd`'s blobs. `content.tex`
+    auto-merged with both residues exact: merged − ours = theirs − base (13 lines), and
+    merged − theirs = ours − base (28 lines).
+  - `GaloisGroupBridge.lean`, `SUMMARY.md`, `.sorry-baseline` (10) and the pt-62 and pt-71 task
+    files are the branch's blobs. pt-64 moves no figure, so census 10 ≤ 10.
+    `dashboard/generate.py` rewrites `SUMMARY.md` byte for byte (AbsoluteGaloisGroupDuality 9,
+    ContCohomologyBridge 1).
+  - `TechDebt.md`: the branch's side (`git checkout --ours`), since `7ed13a2` is `9c915fd`'s copy
+    with the branch's additions rebased onto it. 7 conflict hunks, as forecast. 5 have an empty
+    integration side. In the other 2 (the §V.1 rows) the branch side extends the integration
+    side's rows.
+  - Line-multiset audit against `git show 9c915fd:TechDebt.md` (/tmp/pt62m2/audit.py and
+    audit2.py, not committed). Every line survives verbatim, with its multiplicity, but 5, and
+    each of those is extended in place:
+    - the soft, seams and `\uses` rows of §V.1, by one insertion each (952, 3502 and 3949
+      characters);
+    - the sorries row: `9c915fd`'s cell text is kept whole as its suffix, after "earlier, on the
+      integration branch:". Its count cells go 12 | 3 → 10 | 2 (the merged figure;
+      `SUMMARY.md` wins);
+    - the §V.4 frontier line "purely-inseparable argument. No Mathlib gap found.", extended by
+      "**Closed at pt-62** (`f4f63d3`): …" and wrapped onto two new lines.
+    No line is in neither parent, and no line is above both parents' counts. §V.5 holds 63
+    entries, each byte-identical to a parent's copy, none missing, `9c915fd`'s 60 in their order.
+    No ledger text is added here: the reviewer re-syncs.
+  (2) Checks on the merge.
+  - The build rebuilt `ContCohomologyBridge` (one message: pt-69's `sorry`) and
+    `AbsoluteGaloisGroupDuality` (its 9). `GaloisGroupBridge` replays with no message.
+  - `#print axioms` (/tmp/pt62m2/Axioms.lean, `lean` with a fixed `LEAN_PATH`, not committed):
+    [propext, Classical.choice, Quot.sound] for the 12 declarations of `GaloisGroupBridge` and
+    for 8 of `ContCohomologyBridge` (pt-63's four, pt-64's bridge, `_hom`, `_naturality` and
+    `_naturality_assoc`). The control, pt-69's `discreteTopology_continuousCohomology`, shows
+    `sorryAx`.
+  - PDF blueprint (latexmk on /tmp `git archive` copies of `0a3397b` and `9c915fd`): 61 and 60
+    pages, 3 pdflatex runs each, no error, no undefined reference, identical warning multisets.
+    61 is the review's forecast.
+  - `git diff --check` clean.
+  (3) GATE: `bash scripts/local-cft-gate.sh` on `0a3397b` (under nohup, 14:42–15:14 CET; the
+  only other `lake` process was a sibling's sweep, already past its start-up) → LOCAL-CFT GATE
+  PASS.
+  - Build green (10925 jobs).
+  - Census 10 ≤ baseline 10.
+  - Dashboard fresh and agreeing (10). `SUMMARY.md` is byte-identical after the gate's
+    regeneration, and the tree is clean.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2284 project decls, 12 use sorryAx. That is `9c915fd`'s 2284 / 18 less
+    pt-62's 6 users (its two holes and their four dependents): no pt-64 declaration uses them.
+  - Blueprint anchoring OK; naming lint OK.
+  - 12 own-module notices: the 10 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  The review's forecast holds: census 10 ≤ 10, `SUMMARY.md` unchanged, PDF 61 pages. Status
+  complete.
+
+  ## pt-62 merge revision 3 (2026-12-22): merge race with pt-70 (`372a3eb`)
+
+  The orchestrator's merge of `33dcd25` (the merge revision 2 review's follow-up ledger commit,
+  verdict approve) into `poitou-tate-stage6` failed on `TechDebt.md`, `SUMMARY.md` and
+  `.sorry-baseline`: pt-70 revision 1 and its review's ledger had landed there as `372a3eb`, as
+  that review forecast. The task's work is unchanged. This revision is the merge, done by that
+  review's recipe (TechDebt.md §V.5, *Merge*, items 1–4, 6 and 7). Item 5 does not apply:
+  `poitou-tate-stage6` was still at `372a3eb` when the merge was made and when the gate finished.
+  (1) Merge commit `4384a30` (`git merge poitou-tate-stage6` at `372a3eb`).
+  - Outside the three conflicted files the merged tree is git's automatic merge
+    (`git merge-tree --write-tree 33dcd25 372a3eb`, tree `c042089`) and the review's forecast
+    exports (`fc98c85`, `9a0761f`): `git diff --stat` against each lists only `TechDebt.md`,
+    `SUMMARY.md` and `.sorry-baseline`.
+  - `AbsoluteGaloisGroupDuality.lean` and pt-70's task file are `372a3eb`'s blobs (`cdf0d8a`,
+    `5bf5b09`). `content.tex` auto-merged with both residues exact: merged − ours = theirs − base
+    (42 lines, +35/−7), and merged − theirs = ours − base (28 lines, +17/−11).
+  - `GaloisGroupBridge.lean` (`68dc5b3`) and the pt-62 and pt-71 task files are the branch's
+    blobs.
+  - `scripts/.sorry-baseline`: 6 (`sorry_census.py --set-baseline`; 10 − pt-70's 4).
+    `dashboard/SUMMARY.md` regenerated: census 6 in 2 files (AbsoluteGaloisGroupDuality 5,
+    ContCohomologyBridge 1); strict 0; soft 8 in 4 files.
+  - `TechDebt.md`: the branch's side (`git checkout --ours`), since `9f10161`/`33dcd25` is
+    `372a3eb`'s copy with the branch's additions rebased onto it; then the sorries row's count
+    cells 10 | 2 → 6 | 2 (the merged figure; `SUMMARY.md` wins). That is the only change to the
+    branch's blob.
+  - Line-multiset audit against `git show 372a3eb:TechDebt.md` (/tmp/pt62m3/audit.py, not
+    committed). Every line survives verbatim, with its multiplicity, but 5, and each of those
+    is extended in place:
+    - the soft, seams and `\uses` rows of §V.1, by one insertion each (word-level difflib);
+    - the sorries row: `372a3eb`'s cell text is kept whole as its suffix, after "earlier, on the
+      integration branch:". Its count cells go 8 | 3 → 6 | 2;
+    - the §V.4 frontier line "purely-inseparable argument. No Mathlib gap found.", extended by
+      "**Closed at pt-62** …".
+    The one merged line in neither parent is that sorries row (the branch's row, 10 → 6). §V.5
+    holds 66 entries, each byte-identical to a parent's copy, none missing, both parents' orders
+    kept (`372a3eb`'s 62, the branch's 4 on top). No ledger text is added here: the reviewer
+    re-syncs.
+  (2) Commit `7fcca82`, item 6, the merge residue (TechDebt.md §V.2). pt-70's implementation note
+  in the module docstring of `AbsoluteGaloisGroupDuality` said the bridges and the statements
+  extend to an imperfect `K` "once the latter is proved", the latter being
+  `Field.absoluteGaloisGroupEquivGalSepGeneral`. On the merged tree it is proved, so the clause
+  now reads: "…, and the latter is proved for every field, so the bridges, and with them the
+  statements, extend to an imperfect `K` (for the Cartier dual with `A` finite: the roots of unity
+  of `K̄` lie in `Kˢᵉᵖ`)". The parenthesis is the one caveat pt-71 prescribes (`[Finite A]` for
+  `[PerfectField K]` on `cartierDualShaResIso`; revision 1's probe /tmp/pt62r1/RootsSep.lean).
+  Docstring only, 3 lines for 2, at most 99 characters; the extension itself stays pt-71's. The
+  census and `SUMMARY.md` do not move.
+  (3) Checks on the merge.
+  - The build rebuilt `AbsoluteGaloisGroupDuality` (its 5 sorry warnings, lines 595, 614, 626,
+    641 and 660). `ContCohomologyBridge` (pt-69's one, line 275) and `GaloisGroupBridge` (none)
+    replay.
+  - `#print axioms` (/tmp/pt62m3/Axioms.lean, `lean` with a fixed `LEAN_PATH`, not committed):
+    [propext, Classical.choice, Quot.sound] for the 12 declarations of `GaloisGroupBridge`, for
+    pt-70's four targets (`finite_cartierDualSha`, `isDiscrete_cartierDualSha`,
+    `cartierDualShaResIso`, `_hom_apply`), for `continuousCohomologyCartierDualShaIso`,
+    `localTatePairingSha`, `continuousCohomologyShaIso` and
+    `restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply`. The controls
+    `localTatePairingSha_perfect` and `discreteTopology_continuousCohomology` show `sorryAx`.
+    `absoluteGaloisGroupEquivGalSepGeneral K : absoluteGaloisGroup K ≃ₜ* Gal(SeparableClosure
+    K/K)` elaborates over `[Field K]` alone.
+  - `sorryAx` users by name (/tmp/pt62m3/SorryUsers.lean, the reviews' probe copied unchanged):
+    134 constants in the three Stage 6 modules (GaloisGroupBridge 28, ContCohomologyBridge 39,
+    AbsoluteGaloisGroupDuality 67) and 6 users, the 6 holes: GaloisGroupBridge none,
+    ContCohomologyBridge pt-69's `discreteTopology_continuousCohomology`, and
+    AbsoluteGaloisGroupDuality `localTateDualitySha`, `localTateDualitySha_apply`,
+    `localTatePairingSha_perfect`, `localEulerPoincare_sha` and
+    `localTatePairingSha_res_perfect`. No dependent is a user.
+  - PDF blueprint (latexmk on /tmp `git archive` copies of `7fcca82` and `372a3eb`): 61 pages
+    each, 3 pdflatex runs each, no error, no undefined reference, identical warning multisets.
+  - `git diff --check` clean.
+  (4) GATE: `bash scripts/local-cft-gate.sh` on `7fcca82` (under nohup, 21:37–22:11 CET) →
+  LOCAL-CFT GATE PASS.
+  - Build green (10925 jobs).
+  - Census 6 ≤ baseline 6.
+  - Dashboard fresh and agreeing (6). `SUMMARY.md` is byte-identical after the gate's
+    regeneration, and the tree is clean.
+  - Aggregator OK.
+  - AXIOM SWEEP PASS: 2319 project decls, 6 use sorryAx: the 6 holes and no dependent
+    (`372a3eb`'s 2319 / 12 less pt-62's 4 dependents and its 2 holes; the branch's 2284 / 12 with
+    pt-70's 35 declarations, its 4 holes and their 2 dependents gone).
+  - Blueprint anchoring OK; naming lint OK.
+  - 8 own-module notices: the 6 sorry warnings and the 2 pre-existing `ramificationIdx'`
+    deprecations.
+  The review's forecast holds: census 6, the merged `AbsoluteGaloisGroupDuality` with its 5
+  `sorry` warnings and no error, the 6 holes the only `sorryAx` users, PDF 61 pages. Status
+  complete.
