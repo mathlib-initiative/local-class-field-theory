@@ -1,7 +1,7 @@
 schema_version: "1"
 id: pt-67-euler-restated
 title: "Stage 6: localEulerPoincare restated over continuousCohomology / absoluteGaloisGroup K"
-status: open
+status: complete
 priority: default
 depends_on:
   - pt-64-contcoh-bridge-zero
@@ -59,3 +59,76 @@ notes: |
   `  Nat.card_congr (continuousCohomologyShaIso K A hA n).toLinearEquiv.toEquiv`
   then `rw [e 0, e 1, e 2]` and `exact localEulerPoincare K (Field.absoluteGaloisGroup.resGalSep K A)`
   `(isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSep K).symm hA)`.
+
+  --- pt-67 worker session (2026-12-24) ---
+  DELIVERED: `LocalField.localEulerPoincare_sha` (thm:local-euler-poincare-sha) is PROVED, signature
+  UNCHANGED: the source diff of the declaration is `:=` + `sorry` -> `:= by` + the proof; its elaborated
+  type is `Expr ==` to pt-60 revision 1's statement re-elaborated in the same context (namespace
+  `LocalField`, the section variables of `section LocalTateDuality`), `levelParams []` both
+  (`.lake/scratch/Sig.lean`). Its sorry is gone: census 5 -> 4, `scripts/.sorry-baseline` 5 -> 4, the 4
+  left in `AbsoluteGaloisGroupDuality` (pt-66's three, pt-68's one). `#print axioms
+  LocalField.localEulerPoincare_sha` -> [propext, Classical.choice, Quot.sound].
+
+  PROOF (8 lines of tactics; the task's route and pt-60 revision 1's sketch, with one change):
+  * `e n : Nat.card (continuousCohomology n A) = Nat.card (tateProfinite (resGalSep K A) n)`, by
+    `Nat.card_congr` of `(continuousCohomologyShaIso K A hA n).toLinearEquiv.toEquiv`;
+  * `h := localEulerPoincare K (resGalSep K A) (isDiscrete_res_continuousMulEquiv
+    (absoluteGaloisGroupEquivGalSep K).symm hA)`; the `Finite` and `NeZero (Nat.card _ : K)` instances of
+    the `G_K`-module are found by instance search (its carrier is reducibly that of `A`: `resGalSep`,
+    `Rep.res`, `Rep.resFunctor`, `TopRep.toRep` and `Rep.of` are all reducible);
+  * `rw [tateEulerChar] at h`, `rw [e 0, e 1, e 2, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]`,
+    `exact h` (the last step identifies `moduleNorm K ↑(resGalSep K A)` with `moduleNorm K ↑A`, reducibly).
+  The change: pt-60 revision 1's sketch ends in `exact localEulerPoincare …` against the rewritten goal,
+  which typechecks only by unfolding our plain `def` `LocalField.tateEulerChar` at default transparency:
+  a term-level seam on our own definition (TechDebt Part I §1; its row below). Here the unfolding is the
+  equation lemma `tateEulerChar.eq_1` (the `rw … at h`), and the three `Nat.cast` rewrites turn the
+  degrees `((n : ℕ) : ℤ)` of the bridge into the literals of `tateEulerChar`, so no defeq is left to the
+  final `exact` but the reducible carrier one.
+
+  DEBT: none. No set_option, erw, change/convert, transparency flag, seam marker or linter exception;
+  dashboard strict debt 0 -> 0. Stored-term rows (CFT_clean's seam oracle: `seamcheck.render_template`
+  cut at `end SeamCheck`, `oursModule` widened to `CFT` or `LocalClassFieldTheory`, plain and
+  `@id`-wrapped, `lake env lean .lake/scratch/Seam.lean`, one run): `localEulerPoincare_sha` OK at
+  `.implicit`, plain and wrapped; it has no `_proof_*` auxiliary. Controls in the same run:
+  `seamCtrl_unfold` (pt-60 revision 1's sketch verbatim) FAILs plain and wrapped, minimised needs
+  `[LocalField.tateEulerChar]`, default-ok, captured, blockours=FAIL (at `ARG localEulerPoincare K …`);
+  `seamCtrl_rflTwin` (an `id rfl` twin of `tateEulerChar.eq_1`) FAILs plain and wrapped on the same
+  constant. So the oracle sees an lcft crossing in that run, and the delivered proof has none.
+
+  BLUEPRINT: thm:local-euler-poincare-sha carries \leanok on its statement and its proof; its \uses are
+  pt-60's, unchanged. Uses audit (a plain import probe over the type and the value,
+  `.lake/scratch/Uses.lean`; the value is visible, 1700 objects): the project constants are `TopRep.toRep`
+  (def:contcoh-transport, statement \uses), `moduleNorm` (def:module-norm, statement), `resGalSep` and
+  `continuousCohomologyShaIso` (def:contcoh-sha-bridge, proof), `tateEulerChar` with `.eq_1` and
+  `._proof_1,2,4,5,6` (def:tate-euler-char, proof), `localEulerPoincare` (thm:local-euler-poincare,
+  proof), `isDiscrete_res_continuousMulEquiv` (thm:tate-profinite-transport, proof) and
+  `absoluteGaloisGroupEquivGalSep` (def:absgal-galsep-iso-perfect, proof): every edge direct. CFT_clean
+  constants: `tateProfinite` (def:brauer-group, reachable through def:contcoh-sha-bridge and
+  def:tate-euler-char), `IsDiscrete` and `forgetTopModuleCat` (anchored by no node).
+  `scripts/blueprint_uses_walk.py`'s own Lean probe still does not compile at this pin (`info.value?`;
+  pre-existing, as at pt-62 and pt-65). PDF blueprint (latexmk on a copy of `blueprint/src` under
+  `.lake/scratch`): 61 pp, no undefined reference or control sequence (the two OMS/cmtt font-shape
+  warnings of the base only).
+
+  DOCS: the theorem's docstring gains the proof (every name it cites is a constant the proof uses). The
+  module docstring's status sentence (lines 58-62): the restated Euler–Poincaré formula is proved, the
+  restated duality is open.
+  MERGE NOTE: pt-66 and pt-68 (in flight) will rewrite the same status sentence; whichever branch lands
+  second resolves it by hand (with pt-66 and pt-68 landed too, the file has no hole). The other hunks
+  (this theorem's docstring and proof; the two `\leanok` lines of thm:local-euler-poincare-sha) are
+  disjoint from pt-66's targets (`localTateDualitySha`, `localTatePairingSha_perfect`,
+  `localTateDualitySha_apply`, thm:local-tate-duality-sha) and pt-68's (`localTatePairingSha_res_perfect`,
+  cor:local-duality-sha-objects), with unchanged lines between. `.sorry-baseline` and `SUMMARY.md`
+  conflict textually with any branch that also moves the census: regenerate both on the merged tree.
+  FOR THE REVIEWER: the chapter introduction of chap:poitou-tate (content.tex, "Its data is defined …,
+  but for two isomorphisms pinned by their spec lemmas, the comparison of Cartier duals
+  (Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism …") is stale since pt-70 defined
+  `cartierDualShaResIso`; left alone here, as that sentence changes again when pt-66 defines
+  `localTateDualitySha`.
+
+  GATE: `bash scripts/local-cft-gate.sh` on adfb847 -> LOCAL-CFT GATE PASS (1909 s, the axiom sweep
+  most of it): build green (10925 jobs); census 4 <= 4; dashboard fresh, census agrees (4); aggregator
+  OK; `AXIOM SWEEP PASS — 2334 project decls scanned, 4 use sorryAx` (pt-65 merge revision 2: 2334 / 5;
+  the proof adds no constant, and the 4 users are the 4 holes); anchoring OK; naming lint OK; 6
+  own-module linter notices (the 4 `declaration uses sorry` and the 2 deferred `Ideal.ramificationIdx'`
+  deprecations; 7 before).
