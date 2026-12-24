@@ -31169,6 +31169,90 @@ node's only cross-node hits on pt-23's two index lemmas, `[direct]` through the 
   is built from the roots of unity of `K̄` lying in `Kˢᵉᵖ`), its equivariance along `φ_v`, and the
   compatibility of the two localisation maps (`ContinuousCohomology.map`) through it.
 
+- *Stage 6 for every nonarchimedean local field: `[PerfectField K]` dropped (pt-71; worker note).*
+  Census 0 → 0 (baseline 0). Every Stage 6 restatement of `AbsoluteGaloisGroupDuality` loses its
+  `[PerfectField K]` (`[∀ v, PerfectField (f v)]` on `localTatePairingSha_res_perfect`):
+  `Field.absoluteGaloisGroup.resGalSep`, `continuousCohomologyShaIso`,
+  `continuousCohomologyCartierDualShaIso`, `localTatePairingSha`, `finite_continuousCohomology`,
+  `localTatePairingSha_perfect`, `localTateDualitySha` and its `_apply`, `localEulerPoincare_sha`,
+  `localTatePairingSha_res_perfect`; `cartierDualShaResIso` and its pin `_hom_apply` take
+  `[Finite A]` in its place, as the task prescribes. `grep PerfectField` now hits only
+  `GaloisGroupBridge`'s perfect node (`bijective_restrictSeparableClosure_of_perfectField`,
+  `absoluteGaloisGroupEquivGalSep` and its `_apply`). Every declaration of the two modules is
+  axiom-clean: no axiom beyond `propext`, `Classical.choice`, `Quot.sound` (`Lean.collectAxioms`
+  over each module's `constNames`).
+  - *Signatures.* The pre-pt-71 statement texts with the binder deleted (and `[Finite A]` put in
+    its place on the Cartier pair), elaborated against the new module, against the landed types:
+    reducible-defeq with proofs irrelevant for all 11; `Expr`-equal for 8. The other 3
+    (`continuousCohomologyShaIso`, `continuousCohomologyCartierDualShaIso`, `localTatePairingSha`)
+    differ only in the instance proof of `IsScalarTower K K K̄` inside the Krull topology of
+    `Gal(Kˢᵉᵖ/K)` (`IsScalarTower.left` in the probe, `AlgebraicClosure.instIsScalarTower` in the
+    module: the phenomenon of §V.3, *compare modulo proofs*), and the `sorry`-bodied probe of
+    `localTatePairingSha` leaves the universe of `A` free where the landed body fixes it to `0`
+    (`levelParams []`, as before).
+  - *Route.* `resGalSep` and the proofs go through `absoluteGaloisGroupEquivGalSepGeneral`, the
+    same map; the restatements' proofs transfer verbatim, only the name of the isomorphism changes.
+    `Field.absoluteGaloisGroup.instCompactSpace` is unconditional:
+    `(absoluteGaloisGroupEquivGalSepGeneral K).toHomeomorph.symm.compactSpace` (the pt-62 review's
+    one-liner), declared after the general isomorphism and anchored in
+    `def:absgal-galsep-iso-general`. `absoluteGaloisGroupEquivGalSep` gets the compactness of
+    `Aut(K̄/K)` for `K` perfect locally (a `have`, `inferInstanceAs` of Mathlib's instance for
+    `Gal(K̄/K)`, `K̄ / K` being Galois), so the perfect node still does not depend on the general
+    one.
+  - *The Cartier dual, the only real work.* pt-70's perfect-only helpers are retired:
+    `bijective_algebraMap_separableClosure`,
+    `restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply`, `unitsRepAddEquiv`,
+    `coe_unitsRepAddEquiv_apply`, `unitsRepAddEquiv_ρ_restrictNormalHom`,
+    `unitsRepResIso`, `unitsRepResIso_hom_hom_apply`, `unitsRepResIso_hom_apply`. Their only
+    consumer was `cartierDualShaResIso`, and `K̄ˣ ≅ C_K` is false for `K` imperfect. In their place,
+    for every field (all anchored in `def:cartier-dual-sha`): `IsSeparable.of_pow_eq_one` (a root of
+    unity is separable: its order is nonzero in `L` by `IsPrimitiveRoot.neZero'`, hence in `K`, so
+    `X_pow_sub_one_separable_iff` and `minpoly.dvd` apply; shorter than the `sub_pow_char` route of
+    pt-62 revision 1's probe, written independently); the inclusion
+    `unitsRepHom : C_K →+ K̄ˣ` with `toMul_unitsRepHom_apply`, `coe_unitsRepHom_apply`,
+    `unitsRepHom_injective`, `unitsRepHom_ρ_restrictNormalHom` and `exists_unitsRepHom_apply_eq`
+    (the torsion of `K̄ˣ` is in its image);
+    `restrictNormalHom_absoluteGaloisGroupEquivGalSepGeneral_symm_apply`; the morphism of
+    `G_K`-modules `unitsRepResHom : C_K ⟶ Rep.res _ K̄ˣ` with its `_hom_apply`; and
+    `isIso_ihom_map_unitsRepResHom`: for every finite `G_K`-module `A`, `(Rep.ihom A).map ι` is an
+    isomorphism (mono as `ι` is injective, epi by the roots of unity, `isIso_of_mono_of_epi`: the
+    shape of `LocalField.cartierDual_eq_hom_rootsOfUnity`). `cartierDualShaResIso` is
+    `(Rep.resFunctor _).mapIso (toRepDiscreteModelIso _) ≪≫ resHomRepIso _ _ _ ≪≫
+    (asIso ((Rep.ihom _).map ι)).symm`; its pin goes through `Rep.hom_inv_apply` of that `asIso`,
+    `homRepApply_ihom_map_hom` and `toMul_unitsRepHom_apply`, ending in `rfl`: the values of `φ`
+    and of its restriction to `G_K` agree by definition, the defeq at which pt-70's pin ended with
+    `exact`.
+  - *No new debt.* No `set_option`, `erw`, `change`/`convert`, transparency flag or linter
+    exception; `SUMMARY.md` regenerates byte-identical (strict 0, soft 8); `#lint` 0 errors (37 + 12
+    declarations); own-module build notices: the 2 deprecations of `Foundations/Basic.lean`, as on
+    the base. `linter.tacticCheckInstances` on scratch copies: 5 tactic goals not type-correct at
+    `.implicit` in the new module, 5 in the base's, at the analogous steps, each on Mathlib
+    constants only (`Rep.ofAlgebraAutOnUnits`, `Rep.ofMulDistribMulAction`, `Additive`,
+    `AddEquiv.refl`, `Rep.ihom`, the group structure of `Field.absoluteGaloisGroup`): the carrier
+    crossing recorded at pt-70 (§V.4, pt-70 reviewer notes). The `Epi` step's is the one
+    `cartierDual_eq_hom_rootsOfUnity` has (same `refine (Rep.epi_iff_surjective _).2 fun φ => …`).
+  - *Uses walk* (`scripts/blueprint_uses_walk.py`'s probe still fails on `map₁.toList`; a scratch
+    copy walking `env.header.moduleData`'s `constNames`, as at pt-62): 222 nodes, acyclic, 0
+    undefined labels, 9 unreachable pairs (1 real, 8 aux-cache artifacts), the base's; every
+    `\lean{}` name a constant. The Stage 6 declarations' edges are same-node or direct but for five
+    reachable-only ones, in four declarations, none of them new (`localTatePairingSha`,
+    `localTatePairingSha_perfect` and `localTatePairingSha_res_perfect` reach `cartierDual`,
+    `localTatePairing` and `cartierDualSha` through their nodes' `\uses`, and
+    `localTateDualitySha_apply` reaches `qCircleHom_algDualPontryaginEquiv_symm_apply`). The proof
+    `\uses` of `def:cartier-dual-sha` keeps `def:absgal-galsep-iso-perfect` beside
+    `def:absgal-galsep-iso-general`: that node hosts `restrictSeparableClosure_apply`, used
+    directly. PDF 61 pp, warning set the base's.
+  - *Watch (xxii), progressed.* No Stage 6 consumer of the perfect isomorphism is left:
+    `absoluteGaloisGroupEquivGalSep`, its `_apply` and
+    `bijective_restrictSeparableClosure_of_perfectField` are API that only
+    `def:absgal-galsep-iso-perfect` anchors, as the item forecast; the merge of the two nodes is
+    left to the upstream pass.
+  - *For the global hand-off (the pt-68 review's bullet above).* Its model,
+    `Field.absoluteGaloisGroup.unitsRepResIso`, is retired; the localisation comparison
+    `res φ_v (cartierDualSha F A) ≅ cartierDualSha (f v) (res φ_v A)` has the shape of
+    `isIso_ihom_map_unitsRepResHom`: postcomposition with an injective equivariant map whose image
+    contains the `#A`-torsion is an isomorphism on `Hom(A, -)` for `A` finite.
+
 ## V.5 Log
 
 ### 2026-12-11 — task pt-11-h2-cyclotomic (review of `d8da9e9`; verdict request_changes)
