@@ -56,12 +56,12 @@ Cartier dual of the `G_K`-module (`LocalField.cartierDualShaResIso`): for `K` pe
 so `K̄ˣ` as a `G_K`-module is `C_K = (Kˢᵉᵖ)ˣ` (`Field.absoluteGaloisGroup.unitsRepResIso`), and
 restriction to `G_K` commutes with the internal hom (`TateCohomology.resHomRepIso`).
 
-This file holds the Stage 6 restatements (blueprint chapter `chap:poitou-tate`). The Cartier dual
-over `Aut(K̄/K)` is proved finite, discrete and, moved to `G_K`, the Cartier dual over `G_K`; the
-restated local Tate duality is proved (the pairing is perfect, and its adjoint is a topological
-isomorphism onto the Pontryagin dual), and so is the restated Euler–Poincaré formula. The proof of
-local Tate duality at the objects of the Tate–Shafarevich group is open (the `sorry` of this file
-is the blueprint-anchored frontier of the nodes named below).
+This file holds the Stage 6 restatements (blueprint chapter `chap:poitou-tate`), all proved: the
+file has no `sorry`. The Cartier dual over `Aut(K̄/K)` is proved finite, discrete and, moved to
+`G_K`, the Cartier dual over `G_K`; the restated local Tate duality is proved (the pairing is
+perfect, and its adjoint is a topological isomorphism onto the Pontryagin dual), and so are the
+restated Euler–Poincaré formula and local Tate duality at the objects of the Tate–Shafarevich
+group.
 
 ## Main definitions
 
@@ -761,7 +761,13 @@ order is nonzero in `F`, the local Tate pairing of the restriction of `A` to eac
 along `Field.absoluteGaloisGroup.map (algebraMap F (f v))` is perfect, in every degree
 `0 ≤ i ≤ 2`. These restrictions are the modules whose continuous cohomology receives the
 localisation maps `Hⁿ_cont(F, A) → Hⁿ_cont(f v, A)` whose kernels define
-`ContinuousCohomology.tateShafarevich f A n`. -/
+`ContinuousCohomology.tateShafarevich f A n`.
+
+It is local Tate duality over `f v` (`LocalField.localTatePairingSha_perfect`) at the restriction
+of `A`: the restriction is `A` itself, finite and with the discrete topology, `Aut(f v‾/f v)`
+acting through the continuous homomorphism `Field.absoluteGaloisGroup.map (algebraMap F (f v))`, so
+its stabilisers are open (`ContinuousCohomology.isDiscrete_toRep_res`); its order `#A` is nonzero
+in `f v`, as `F → f v` is injective. -/
 -- blueprint: cor:local-duality-sha-objects
 theorem localTatePairingSha_res_perfect {F : Type} [Field F] {V : Type*} (f : V → Type)
     [∀ v, Field (f v)] [∀ v, Algebra F (f v)] [∀ v, ValuativeRel (f v)]
@@ -777,6 +783,8 @@ theorem localTatePairingSha_res_perfect {F : Type} [Field F] {V : Type*} (f : V 
         (TopRep.res (Field.absoluteGaloisGroup.map (algebraMap F (f v)) :
           Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup F) A)
         (isDiscrete_toRep_res (Field.absoluteGaloisGroup.map (algebraMap F (f v))) hA) i hi).flip :=
-  sorry
+  -- the restriction has the carrier of `A`, whose order is nonzero in `f v`: `F → f v` is injective
+  have : NeZero (Nat.card A : f v) := NeZero.nat_of_injective (algebraMap F (f v)).injective
+  localTatePairingSha_perfect (f v) _ _ i hi
 
 end LocalField

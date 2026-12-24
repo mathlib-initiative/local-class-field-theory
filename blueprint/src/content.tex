@@ -2748,7 +2748,7 @@ Theorems~\ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
 \ref{thm:local-euler-poincare-wild-coprime}, \ref{thm:local-euler-poincare-wild}
 and~\ref{thm:local-euler-poincare}).
 Stage 6, the bridge to Mathlib's continuous cohomology over the absolute Galois group, where
-\texttt{tateShafarevich} lives, is scaffolded, with the route in Remark~\ref{rem:pt-stage6-bridge}:
+\texttt{tateShafarevich} lives, is proved, with the route in Remark~\ref{rem:pt-stage6-bridge}:
 its nodes are anchored to Lean statements in \texttt{TateDuality/GaloisGroupBridge.lean} (the
 group isomorphism, Definitions~\ref{def:absgal-galsep-iso-perfect}
 and~\ref{def:absgal-galsep-iso-general}), \texttt{TateDuality/ContCohomologyBridge.lean} (the
@@ -2761,8 +2761,9 @@ and~\ref{thm:local-euler-poincare-sha} and Corollary~\ref{cor:local-duality-sha-
 data is defined: the group isomorphisms are restriction, the bridges and the restated pairing are
 composites of isomorphisms, and the comparison of Cartier duals
 (Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
-(Theorem~\ref{thm:local-tate-duality-sha}) are constructed, each pinned by its spec lemma; the
-nodes with no open declaration carry \texttt{\textbackslash leanok}, the others are open.
+(Theorem~\ref{thm:local-tate-duality-sha}) are constructed, each pinned by its spec lemma. All its
+nodes carry \texttt{\textbackslash leanok}: Stage 6, local Tate duality at the objects of $\Sha$
+(Corollary~\ref{cor:local-duality-sha-objects}) included, holds in Lean with no open proof.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -4781,10 +4782,10 @@ Theorem~\ref{thm:local-euler-poincare-wild}, and on $A/mA$ both are $1$
 (Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}).
 \end{proof}
 
-%% ----- Stage 6: the bridge to continuous cohomology over the absolute Galois group --------------
-%% Scaffolded (task pt-60): the nodes below are anchored to Lean statements in
-%% TateDuality/GaloisGroupBridge.lean, TateDuality/ContCohomologyBridge.lean and
-%% TateDuality/AbsoluteGaloisGroupDuality.lean; the nodes without \leanok carry the open frontier.
+%% ----- Stage 6: the bridge to continuous cohomology over the absolute Galois group (proved) -----
+%% Scaffolded (task pt-60) and proved (tasks pt-61..pt-70): the nodes below are anchored to Lean
+%% statements in TateDuality/GaloisGroupBridge.lean, TateDuality/ContCohomologyBridge.lean and
+%% TateDuality/AbsoluteGaloisGroupDuality.lean; every node carries \leanok.
 
 \begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
 \label{rem:pt-stage6-bridge}
@@ -5196,6 +5197,7 @@ Theorem~\ref{thm:local-euler-poincare}.
 \begin{corollary}[Local Tate duality at the objects of $\Sha$]
 \label{cor:local-duality-sha-objects}
 \lean{LocalField.localTatePairingSha_res_perfect}
+\leanok
 \uses{def:local-tate-pairing-sha, def:contcoh-transport, def:absolute-galois-group,
   def:tate-shafarevich}
 Let $F$ be a field, $(F_v)_{v\in V}$ a family of perfect nonarchimedean local fields over $F$ (for
@@ -5208,9 +5210,12 @@ continuous cohomology receives the localisation maps defining $\Sha^n(F,A)$
 (Definition~\ref{def:tate-shafarevich}).
 \end{corollary}
 \begin{proof}
+\leanok
 \uses{thm:local-tate-duality-sha}
 The restriction of $A$ along the continuous homomorphism
-$\operatorname{Aut}(\bar F_v/F_v)\to\operatorname{Aut}(\bar F/F)$ is finite, has the discrete
-topology and open stabilisers (Definition~\ref{def:contcoh-transport}), and its order is nonzero in
-$F_v$, since $F\to F_v$ is injective. Apply Theorem~\ref{thm:local-tate-duality-sha} over $F_v$.
+$\operatorname{Aut}(\bar F_v/F_v)\to\operatorname{Aut}(\bar F/F)$ is the module $A$ itself, on
+which $\operatorname{Aut}(\bar F_v/F_v)$ acts through that homomorphism: it is finite, has the
+discrete topology and open stabilisers, the preimages of those of $A$
+(Definition~\ref{def:contcoh-transport}), and its order $\#A$ is nonzero in $F_v$, since $F\to F_v$
+is injective. Apply Theorem~\ref{thm:local-tate-duality-sha} over $F_v$.
 \end{proof}
