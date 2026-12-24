@@ -57,11 +57,11 @@ so `K̄ˣ` as a `G_K`-module is `C_K = (Kˢᵉᵖ)ˣ` (`Field.absoluteGaloisGrou
 restriction to `G_K` commutes with the internal hom (`TateCohomology.resHomRepIso`).
 
 This file holds the Stage 6 restatements (blueprint chapter `chap:poitou-tate`). The Cartier dual
-over `Aut(K̄/K)` is proved finite, discrete and, moved to `G_K`, the Cartier dual over `G_K`, and
-the restated local Tate duality is proved: the pairing is perfect, and its adjoint is a
-topological isomorphism onto the Pontryagin dual. The proofs of the restated Euler–Poincaré
-formula and of local Tate duality at the objects of the Tate–Shafarevich group are open (the
-`sorry`s of this file are the blueprint-anchored frontier of the nodes named below).
+over `Aut(K̄/K)` is proved finite, discrete and, moved to `G_K`, the Cartier dual over `G_K`; the
+restated local Tate duality is proved (the pairing is perfect, and its adjoint is a topological
+isomorphism onto the Pontryagin dual), and so is the restated Euler–Poincaré formula. The proof of
+local Tate duality at the objects of the Tate–Shafarevich group is open (the `sorry` of this file
+is the blueprint-anchored frontier of the nodes named below).
 
 ## Main definitions
 
@@ -728,13 +728,27 @@ theorem localTateDualitySha_apply [PerfectField K] (A : TopRep ℤ (Field.absolu
 /-- **Tate's local Euler–Poincaré formula in continuous cohomology** (Neukirch–Schmidt–Wingberg
 VII 7.3.1): for `K` a perfect nonarchimedean local field and `A` a finite discrete
 `Aut(K̄/K)`-module whose order is nonzero in `K`,
-`#H⁰_cont(K, A) · #H²_cont(K, A) / #H¹_cont(K, A) = ‖#A‖_K` (`LocalField.moduleNorm`). -/
+`#H⁰_cont(K, A) · #H²_cont(K, A) / #H¹_cont(K, A) = ‖#A‖_K` (`LocalField.moduleNorm`). In each
+degree `n`, `Hⁿ_cont(K, A)` and `Ĥⁿ(G_K, A)` have the same order
+(`LocalField.continuousCohomologyShaIso`), so the left side is the Euler–Poincaré characteristic
+`χ(G_K, A)` (`LocalField.tateEulerChar`) of the `G_K`-module `A`, which is finite, discrete
+(`ContinuousCohomology.isDiscrete_res_continuousMulEquiv`) and of the same order, and Tate's
+formula over `G_K` is `LocalField.localEulerPoincare`. -/
 -- blueprint: thm:local-euler-poincare-sha
 theorem localEulerPoincare_sha [PerfectField K] (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K))
     [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] :
     (Nat.card (continuousCohomology 0 A) * Nat.card (continuousCohomology 2 A) : ℚ) /
-      Nat.card (continuousCohomology 1 A) = moduleNorm K A :=
-  sorry
+      Nat.card (continuousCohomology 1 A) = moduleNorm K A := by
+  -- `Hⁿ_cont(K, A) ≅ Ĥⁿ(G_K, A)`: the same order in each degree
+  have e (n : ℕ) : Nat.card (continuousCohomology n A) =
+      Nat.card (tateProfinite (Field.absoluteGaloisGroup.resGalSep K A) n) :=
+    Nat.card_congr (continuousCohomologyShaIso K A hA n).toLinearEquiv.toEquiv
+  -- Tate's formula for the `G_K`-module `A`, which is discrete
+  have h := localEulerPoincare K (Field.absoluteGaloisGroup.resGalSep K A)
+    (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSep K).symm hA)
+  rw [tateEulerChar] at h
+  rw [e 0, e 1, e 2, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]
+  exact h
 
 end LocalTateDuality
 
