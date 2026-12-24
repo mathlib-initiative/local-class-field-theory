@@ -2763,7 +2763,10 @@ composites of isomorphisms, and the comparison of Cartier duals
 (Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
 (Theorem~\ref{thm:local-tate-duality-sha}) are constructed, each pinned by its spec lemma. All its
 nodes carry \texttt{\textbackslash leanok}: Stage 6, local Tate duality at the objects of $\Sha$
-(Corollary~\ref{cor:local-duality-sha-objects}) included, holds in Lean with no open proof.
+(Corollary~\ref{cor:local-duality-sha-objects}) included, holds in Lean with no open proof. Its
+restatements hold for every nonarchimedean local field, of characteristic $0$ or $p$: they move
+modules along the isomorphism of Definition~\ref{def:absgal-galsep-iso-general}, which holds for
+every field.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -4785,7 +4788,8 @@ Theorem~\ref{thm:local-euler-poincare-wild}, and on $A/mA$ both are $1$
 %% ----- Stage 6: the bridge to continuous cohomology over the absolute Galois group (proved) -----
 %% Scaffolded (task pt-60) and proved (tasks pt-61..pt-70): the nodes below are anchored to Lean
 %% statements in TateDuality/GaloisGroupBridge.lean, TateDuality/ContCohomologyBridge.lean and
-%% TateDuality/AbsoluteGaloisGroupDuality.lean; every node carries \leanok.
+%% TateDuality/AbsoluteGaloisGroupDuality.lean; every node carries \leanok. The restatements carry
+%% no perfectness hypothesis (task pt-71): they go through def:absgal-galsep-iso-general.
 
 \begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
 \label{rem:pt-stage6-bridge}
@@ -4803,15 +4807,18 @@ Mathlib's definition. The three mismatches are bridged separately.
   \item \emph{Groups.} Restriction to the separable closure $\Ksep\subseteq\bar K$ is an
     isomorphism of topological groups $\operatorname{Aut}(\bar K/K)\cong\GK$: for $K$ perfect
     (Definition~\ref{def:absgal-galsep-iso-perfect}; every local field of characteristic $0$ is
-    perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}, off the
-    critical path). Both isomorphisms are restriction itself, so the data is fixed and only the
-    properties of restriction are to be proved: its bijectivity for $K$ perfect and its
-    bijectivity and openness for every field are proved.
+    perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}), along which
+    the modules are moved. Both isomorphisms are restriction itself, so the data is fixed and only
+    the properties of restriction are to be proved: its bijectivity for $K$ perfect and its
+    bijectivity and openness for every field are proved. In particular
+    $\operatorname{Aut}(\bar K/K)$ is compact for every field.
   \item \emph{Modules.} A finite discrete Galois module over $\operatorname{Aut}(\bar K/K)$ is a
     topological representation with the discrete topology and open stabilisers; moved along the
     group isomorphism, it is a discrete $\GK$-module (Definition~\ref{def:contcoh-sha-bridge}). Its
     Cartier dual is $\Hom(A,\bar K^\times)$ (Definition~\ref{def:cartier-dual-sha}), which is the
-    Cartier dual over $\GK$ since $\bar K=\Ksep$ for $K$ perfect.
+    Cartier dual over $\GK$ for $A$ finite: a homomorphism from $A$ to $\bar K^\times$ takes values
+    in the roots of unity, and every root of unity of $\bar K$ lies in $\Ksep$, also for $K$
+    imperfect, where $\bar K\neq\Ksep$.
   \item \emph{Cohomology.} Profinite Tate cohomology of a discrete module is continuous
     cohomology of its discrete model, in degrees $n\ge1$
     (Definition~\ref{def:tateprofinite-contcoh-iso}, CFT\_clean's comparison isomorphisms,
@@ -4826,9 +4833,10 @@ $\GK$ read through these identifications, so that its perfectness
 Theorem~\ref{thm:local-tate-duality}; the Euler--Poincar\'e formula
 (Theorem~\ref{thm:local-euler-poincare-sha}) is a statement about orders. In the
 $\N$-graded setting the degrees are $0\le i\le2$: in the other degrees of the $\Z$-graded duality
-one side is a Tate group of negative degree and both sides vanish. The perfectness of $K$ enters
-only through the group isomorphism; with Definition~\ref{def:absgal-galsep-iso-general} the same
-statements hold for every nonarchimedean local field. The topologies of the restated duality are
+one side is a Tate group of negative degree and both sides vanish. No perfectness hypothesis is
+needed: the modules are moved along the isomorphism of
+Definition~\ref{def:absgal-galsep-iso-general}, which holds for every field, so the restated
+statements hold for every nonarchimedean local field, of characteristic $0$ or $p$. The topologies of the restated duality are
 those of continuous cohomology, which are discrete (Theorem~\ref{thm:contcoh-discrete}).
 Corollary~\ref{cor:local-duality-sha-objects} states the duality at exactly the modules whose
 continuous cohomology receives the localisation maps defining $\Sha$, the seam for global
@@ -4864,7 +4872,7 @@ restriction of $A$. (Mathlib.)
 \label{def:absgal-galsep-iso-perfect}
 \lean{Field.absoluteGaloisGroup.instT2Space,
   Field.absoluteGaloisGroup.instTotallyDisconnectedSpace,
-  Field.absoluteGaloisGroup.instCompactSpace, Field.absoluteGaloisGroup.restrictSeparableClosure,
+  Field.absoluteGaloisGroup.restrictSeparableClosure,
   Field.absoluteGaloisGroup.restrictSeparableClosure_apply,
   Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField,
   Field.absoluteGaloisGroupEquivGalSep, Field.absoluteGaloisGroupEquivGalSep_apply}
@@ -4876,14 +4884,16 @@ and restriction $\sigma\mapsto\sigma|_{\Ksep}$ is a continuous homomorphism
 $\operatorname{Aut}(\bar K/K)\to\GK$ (Mathlib's restriction to a normal intermediate field,
 \texttt{restrictSeparableClosure\_apply}). The absolute Galois group is Hausdorff and totally
 disconnected, $\bar K/K$ being algebraic, and compact if $K$ is perfect, $\bar K/K$ being then
-Galois. For $K$ perfect, restriction is bijective, hence an isomorphism of topological groups
+Galois (for every field, compactness follows from Definition~\ref{def:absgal-galsep-iso-general}).
+For $K$ perfect, restriction is bijective, hence an isomorphism of topological groups
 $\operatorname{Aut}(\bar K/K)\cong\GK$ (\texttt{absoluteGaloisGroupEquivGalSep}, which is
 restriction by definition).
 \end{definition}
 \begin{proof}
 \leanok
 \uses{thm:krull-galois}
-The instances are Mathlib's for $\Gal(\bar K/K)$, and continuity of restriction is
+The instances are Mathlib's for $\Gal(\bar K/K)$, and so is its compactness for $K$ perfect, used
+at the end of this proof; continuity of restriction is
 \texttt{InfiniteGalois.restrictNormalHom\_continuous}. For $K$ perfect, $\bar K$ is separable over
 $K$, so $\Ksep=\bar K$: every $x\in\bar K$ lies in $\Ksep$, where $\sigma$ acts as
 $\sigma|_{\Ksep}$, so restriction is injective. Every automorphism of the normal extension $\Ksep$
@@ -4897,14 +4907,17 @@ homeomorphism.
 \label{def:absgal-galsep-iso-general}
 \lean{Field.absoluteGaloisGroup.bijective_restrictSeparableClosure,
   Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure,
-  Field.absoluteGaloisGroupEquivGalSepGeneral, Field.absoluteGaloisGroupEquivGalSepGeneral_apply}
+  Field.absoluteGaloisGroupEquivGalSepGeneral, Field.absoluteGaloisGroupEquivGalSepGeneral_apply,
+  Field.absoluteGaloisGroup.instCompactSpace}
 \leanok
 \uses{def:absgal-galsep-iso-perfect, def:absolute-galois-group, def:galois-group}
 For every field $K$, restriction $\operatorname{Aut}(\bar K/K)\to\GK$ is bijective and open, hence
 an isomorphism of topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral}, which is
-restriction by definition). This removes the perfectness hypothesis of
-Definition~\ref{def:absgal-galsep-iso-perfect} (for local fields of characteristic $p$); it is off
-the critical path of Stage 6.
+restriction by definition). In particular $\operatorname{Aut}(\bar K/K)$ is compact for every
+field (\texttt{instCompactSpace}). This removes the perfectness hypothesis of
+Definition~\ref{def:absgal-galsep-iso-perfect} (for local fields of characteristic $p$): the
+Stage 6 restatements move modules along this isomorphism, so they hold for every nonarchimedean
+local field.
 \end{definition}
 \begin{proof}
 \leanok
@@ -4921,6 +4934,8 @@ of each element is open (Theorem~\ref{thm:open-subgroup-absolute-galois}). For $
 with $y=x^{q^n}\in\Ksep$, the elements of $\GK$ whose preimage fixes $x$ are the elements fixing
 $y$, by the same argument: the stabiliser of $y$ in $\GK$, the fixing subgroup of the finite
 extension $K(y)$ of $K$, which is open (Theorem~\ref{thm:krull-galois}); so restriction is open.
+The group $\GK$ is compact, $\Ksep/K$ being Galois (Mathlib's profinite Galois groups), hence so
+is $\operatorname{Aut}(\bar K/K)$, homeomorphic to it.
 \end{proof}
 
 \begin{definition}[Profinite Tate cohomology is continuous cohomology in positive degrees]
@@ -5045,12 +5060,12 @@ commutative ring of coefficients, with the ring, $G$ and $X$ in one universe
 \label{def:contcoh-sha-bridge}
 \lean{Field.absoluteGaloisGroup.resGalSep, LocalField.continuousCohomologyShaIso}
 \leanok
-\uses{def:absolute-galois-group, def:absgal-galsep-iso-perfect, def:contcoh-transport,
+\uses{def:absolute-galois-group, def:absgal-galsep-iso-general, def:contcoh-transport,
   def:tateprofinite-contcoh-iso, def:tateprofinite-contcoh-iso-zero, thm:tate-profinite-transport,
   def:brauer-group}
-For $K$ perfect, a topological $\operatorname{Aut}(\bar K/K)$-module $A$ is a $\GK$-module through
-the isomorphism of Definition~\ref{def:absgal-galsep-iso-perfect}: $\sigma\in\GK$ acts as its
-preimage (\texttt{resGalSep}). For $K$ a perfect nonarchimedean local field and $A$ finite and
+A topological $\operatorname{Aut}(\bar K/K)$-module $A$ is a $\GK$-module through the isomorphism
+of Definition~\ref{def:absgal-galsep-iso-general}, for every field $K$: $\sigma\in\GK$ acts as its
+preimage (\texttt{resGalSep}). For $K$ a nonarchimedean local field and $A$ finite and
 discrete (discrete topology and open stabilisers), the $\GK$-module is discrete
 (Theorem~\ref{thm:tate-profinite-transport}) and, in every degree $n$,
 $H^n_{\mathrm{cont}}(\operatorname{Aut}(\bar K/K),A)\cong\hat H^n(\GK,A)$: the transport of
@@ -5069,32 +5084,34 @@ Definition~\ref{def:tateprofinite-contcoh-iso-zero} for $n=0$.
   TateCohomology.resHomRepIso, TateCohomology.resHomRepIso_hom_hom_apply,
   ContinuousCohomology.toRepDiscreteModelIso,
   ContinuousCohomology.toRepDiscreteModelIso_hom_hom_apply,
-  Field.absoluteGaloisGroup.isDiscrete_unitsRep,
-  Field.absoluteGaloisGroup.bijective_algebraMap_separableClosure,
-  Field.absoluteGaloisGroup.restrictNormalHom_absoluteGaloisGroupEquivGalSep_symm_apply,
-  Field.absoluteGaloisGroup.unitsRepAddEquiv, Field.absoluteGaloisGroup.coe_unitsRepAddEquiv_apply,
-  Field.absoluteGaloisGroup.unitsRepAddEquiv_ρ_restrictNormalHom,
-  Field.absoluteGaloisGroup.unitsRepResIso, Field.absoluteGaloisGroup.unitsRepResIso_hom_hom_apply,
-  Field.absoluteGaloisGroup.unitsRepResIso_hom_apply}
+  Field.absoluteGaloisGroup.isDiscrete_unitsRep, IsSeparable.of_pow_eq_one,
+  Field.absoluteGaloisGroup.restrictNormalHom_absoluteGaloisGroupEquivGalSepGeneral_symm_apply,
+  Field.absoluteGaloisGroup.unitsRepHom, Field.absoluteGaloisGroup.toMul_unitsRepHom_apply,
+  Field.absoluteGaloisGroup.coe_unitsRepHom_apply, Field.absoluteGaloisGroup.unitsRepHom_injective,
+  Field.absoluteGaloisGroup.unitsRepHom_ρ_restrictNormalHom,
+  Field.absoluteGaloisGroup.exists_unitsRepHom_apply_eq, Field.absoluteGaloisGroup.unitsRepResHom,
+  Field.absoluteGaloisGroup.unitsRepResHom_hom_apply,
+  Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepResHom}
 \leanok
 \uses{def:absolute-galois-group, def:galois-units-rep, def:units-rep, def:cartier-dual,
   def:contcoh-transport, def:contcoh-sha-bridge, def:brauer-group}
 For a topological $\operatorname{Aut}(\bar K/K)$-module $A$, its Cartier dual is
 $A'=\Hom(A,\bar K^\times)$, with $(\sigma\varphi)(a)=\sigma\,\varphi(\sigma^{-1}a)$ and the discrete
 topology (\texttt{cartierDualSha}; $\bar K^\times$ is \texttt{Field.absoluteGaloisGroup.unitsRep}).
-If $A$ is finite, so is $A'$, and if $A$ is moreover discrete, so is $A'$. For $K$ perfect, $A'$,
-moved to $\GK$, is the Cartier dual of the $\GK$-module $A$
+If $A$ is finite, so is $A'$, and if $A$ is moreover discrete, so is $A'$. For every field $K$
+and $A$ finite, $A'$, moved to $\GK$, is the Cartier dual of the $\GK$-module $A$
 (Definition~\ref{def:cartier-dual}): $\varphi\mapsto\iota^{-1}\circ\varphi$ for the inclusion
 $\iota\colon(\Ksep)^\times\subseteq\bar K^\times$ is an isomorphism of $\GK$-modules
-(\texttt{cartierDualShaResIso}, pinned by \texttt{cartierDualShaResIso\_hom\_apply}). Hence, for $K$ a
-perfect nonarchimedean local field and $A$ finite discrete,
+(\texttt{cartierDualShaResIso}, pinned by \texttt{cartierDualShaResIso\_hom\_apply}): every root of
+unity of $\bar K$ lies in $\Ksep$ (\texttt{IsSeparable.of\_pow\_eq\_one}). Hence, for $K$ a
+nonarchimedean local field and $A$ finite discrete,
 $H^n_{\mathrm{cont}}(\operatorname{Aut}(\bar K/K),A')\cong\hat H^n(\GK,A')$, the second $A'$ the
 Cartier dual over $\GK$ (Definition~\ref{def:contcoh-sha-bridge} for $A'$).
 \end{definition}
 \begin{proof}
 \leanok
-\uses{thm:units-rep-discrete, thm:krull-galois, def:absgal-galsep-iso-perfect,
-  thm:tate-euler-char-mul}
+\uses{thm:units-rep-discrete, thm:krull-galois, def:absgal-galsep-iso-general,
+  def:absgal-galsep-iso-perfect, thm:tate-euler-char-mul}
 A homomorphism $A\to\bar K^\times$ takes values in the roots of unity of order dividing $\#A$, of
 which there are finitely many, so $A'$ is finite. The module $\bar K^\times$ is discrete: the
 stabiliser of $u\in\bar K^\times$ is that of the element $u$ of $\bar K$, open for the Krull
@@ -5102,19 +5119,27 @@ topology (as in Theorem~\ref{thm:units-rep-discrete}). The stabiliser of $\varph
 elements fixing the finitely many $a\in A$ and $\varphi(a)\in\bar K^\times$, an open neighbourhood
 $T$ of $1$, hence the open neighbourhood $sT$ of each of its elements $s$, so it is open; this
 holds over any topological group (CFT\_clean's \texttt{isDiscrete\_homRep} asks for a profinite
-one, and the compactness of $\operatorname{Aut}(\bar K/K)$ is available here only for $K$ perfect,
-through \texttt{Field.absoluteGaloisGroup.instCompactSpace}; for a general field it follows from
-Definition~\ref{def:absgal-galsep-iso-general}). The representation
-underlying the discrete model of $\Hom(A,\bar K^\times)$ is $\Hom(A,\bar K^\times)$, so $A'$ is
-discrete (an injective morphism into a discrete module, proof of
-Theorem~\ref{thm:tate-euler-char-mul}). For $K$ perfect, $\iota$ is bijective ($\Ksep=\bar K$), and
-it is equivariant along restriction: $\iota(\sigma|_{\Ksep}(x))=\sigma(\iota(x))$
-(Definition~\ref{def:absgal-galsep-iso-perfect}); so $\iota^{-1}$ is an isomorphism of
-$\GK$-modules from $\bar K^\times$, on which $\sigma\in\GK$ acts as its preimage, to $(\Ksep)^\times$.
-The restriction to $\GK$ of $\Hom(A,\bar K^\times)$ is the module $\Hom$ of the restrictions of $A$
-and $\bar K^\times$ ($\sigma$ acts on both as $\varphi\mapsto\sigma'\varphi(\sigma'^{-1}\,\cdot)$,
-$\sigma'$ its preimage), and postcomposition with $\iota^{-1}$ is an isomorphism of $\GK$-modules
-from the latter to $\Hom(A,(\Ksep)^\times)$.
+one). The representation underlying the discrete model of $\Hom(A,\bar K^\times)$ is
+$\Hom(A,\bar K^\times)$, so $A'$ is discrete (an injective morphism into a discrete module, proof
+of Theorem~\ref{thm:tate-euler-char-mul}).
+
+The inclusion $\iota$ is injective and equivariant along restriction:
+$\iota(\sigma|_{\Ksep}(x))=\sigma(\iota(x))$, and $\sigma\in\GK$ is the restriction of its preimage
+(Definition~\ref{def:absgal-galsep-iso-general}); so $\iota$ is a morphism of $\GK$-modules from
+$(\Ksep)^\times$ to $\bar K^\times$, on which $\sigma\in\GK$ acts as its preimage. For $K$ imperfect
+it is not surjective, but its image contains every root of unity of $\bar K$. A root of unity
+$\zeta$ of order $m$ is a primitive $m$-th root of unity, so $m$ is nonzero in $\bar K$ (in
+characteristic $p$, were $m=pd$, then $(\zeta^d)^p=1$ would give $\zeta^d=1$, the Frobenius being
+injective), hence in $K$. So $X^m-1$ is separable over $K$, and so is its divisor, the minimal
+polynomial of $\zeta$: $\zeta\in\Ksep$. The restriction to $\GK$ of $\Hom(A,\bar K^\times)$ is the
+module $\Hom$ of the restrictions of $A$ and $\bar K^\times$ ($\sigma$ acts on both as
+$\varphi\mapsto\sigma'\varphi(\sigma'^{-1}\,\cdot)$, $\sigma'$ its preimage). For $A$ finite,
+postcomposition with $\iota$ is an isomorphism of $\GK$-modules from $\Hom(A,(\Ksep)^\times)$ onto
+it, with inverse $\varphi\mapsto\iota^{-1}\circ\varphi$: it is injective as $\iota$ is, and surjective
+as $\#A\cdot\varphi(a)=\varphi(\#A\cdot a)=0$, so that $\varphi$ takes values in the roots of unity,
+which lie in the image of $\iota$. Some hypothesis on $A$ is needed for $K$ imperfect: for $A=\Z$
+the two modules are $\bar K^\times$ and $(\Ksep)^\times$, which are not isomorphic, $\bar K^\times$
+being $p$-divisible and $(\Ksep)^\times$ not.
 \end{proof}
 
 \begin{definition}[The local Tate pairing in continuous cohomology]
@@ -5123,7 +5148,7 @@ from the latter to $\Hom(A,(\Ksep)^\times)$.
 \leanok
 \uses{def:local-tate-pairing, def:cartier-dual-sha, def:contcoh-sha-bridge, def:contcoh-transport,
   def:cyclic-target, def:brauer-group}
-For $K$ a perfect nonarchimedean local field, $A$ a finite discrete
+For $K$ a nonarchimedean local field, $A$ a finite discrete
 $\operatorname{Aut}(\bar K/K)$-module with Cartier dual $A'$ (Definition~\ref{def:cartier-dual-sha})
 and $0\le i\le2$, the pairing
 $H^i_{\mathrm{cont}}(K,A')\times H^{2-i}_{\mathrm{cont}}(K,A)\to\QZ$,
@@ -5141,7 +5166,7 @@ $H^{2-i}_{\mathrm{cont}}(K,A)\cong\hat H^{2-i}(\GK,A)$ (Definition~\ref{def:cont
 \leanok
 \uses{def:local-tate-pairing-sha, def:cartier-dual-sha, def:contcoh-transport,
   def:absolute-galois-group}
-For $K$ a perfect nonarchimedean local field, $A$ a finite discrete
+For $K$ a nonarchimedean local field, $A$ a finite discrete
 $\operatorname{Aut}(\bar K/K)$-module whose order is nonzero in $K$, with Cartier dual $A'$, and
 $0\le i\le2$, the pairing of Definition~\ref{def:local-tate-pairing-sha} is perfect: both adjoints
 $H^i_{\mathrm{cont}}(K,A')\to\Hom(H^{2-i}_{\mathrm{cont}}(K,A),\QZ)$ and
@@ -5154,7 +5179,7 @@ dual, for the topologies of continuous cohomology (\texttt{localTateDualitySha},
 \begin{proof}
 \leanok
 \uses{def:local-tate-duality, thm:local-tate-duality, thm:finite-cohomology-finite,
-  thm:contcoh-discrete, def:contcoh-sha-bridge, def:absgal-galsep-iso-perfect,
+  thm:contcoh-discrete, def:contcoh-sha-bridge, def:absgal-galsep-iso-general,
   thm:tate-profinite-transport}
 The $\GK$-module of $A$ is finite, discrete, of the same order
 (Definition~\ref{def:contcoh-sha-bridge}, Theorem~\ref{thm:tate-profinite-transport}). By
@@ -5179,7 +5204,7 @@ is a homeomorphism, as in Theorem~\ref{thm:local-tate-duality}.
 \lean{LocalField.localEulerPoincare_sha}
 \leanok
 \uses{def:module-norm, def:contcoh-transport, def:absolute-galois-group}
-For $K$ a perfect nonarchimedean local field and $A$ a finite discrete
+For $K$ a nonarchimedean local field and $A$ a finite discrete
 $\operatorname{Aut}(\bar K/K)$-module whose order is nonzero in $K$,
 $\#H^0_{\mathrm{cont}}(K,A)\cdot\#H^2_{\mathrm{cont}}(K,A)/\#H^1_{\mathrm{cont}}(K,A)
 =\lVert\#A\rVert_K$ (NSW VII~7.3.1).
@@ -5187,7 +5212,7 @@ $\#H^0_{\mathrm{cont}}(K,A)\cdot\#H^2_{\mathrm{cont}}(K,A)/\#H^1_{\mathrm{cont}}
 \begin{proof}
 \leanok
 \uses{def:contcoh-sha-bridge, thm:local-euler-poincare, def:tate-euler-char,
-  thm:tate-profinite-transport, def:absgal-galsep-iso-perfect}
+  thm:tate-profinite-transport, def:absgal-galsep-iso-general}
 By Definition~\ref{def:contcoh-sha-bridge}, $H^n_{\mathrm{cont}}(K,A)$ and $\hat H^n(\GK,A)$ have the
 same order for $n=0,1,2$, the $\GK$-module $A$ being finite and discrete of the same order. So the
 left side is $\chi(\GK,A)$ (Definition~\ref{def:tate-euler-char}), which is $\lVert\#A\rVert_K$ by
@@ -5200,8 +5225,8 @@ Theorem~\ref{thm:local-euler-poincare}.
 \leanok
 \uses{def:local-tate-pairing-sha, def:contcoh-transport, def:absolute-galois-group,
   def:tate-shafarevich}
-Let $F$ be a field, $(F_v)_{v\in V}$ a family of perfect nonarchimedean local fields over $F$ (for
-$F$ a global field of characteristic $0$, its completions at the finite places) and $A$ a finite
+Let $F$ be a field, $(F_v)_{v\in V}$ a family of nonarchimedean local fields over $F$ (for $F$ a
+global field, its completions at the finite places) and $A$ a finite
 discrete $\operatorname{Aut}(\bar F/F)$-module whose order is nonzero in $F$. For every $v$ and
 $0\le i\le2$, the local Tate pairing (Definition~\ref{def:local-tate-pairing-sha}) of the
 restriction of $A$ to $\operatorname{Aut}(\bar F_v/F_v)$

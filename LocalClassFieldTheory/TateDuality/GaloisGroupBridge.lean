@@ -36,9 +36,9 @@ groups:
 This is the group side of the bridge (Stage 6 of blueprint chapter `chap:poitou-tate`) from local
 Tate duality over `Rep ℤ G_K` to Mathlib's `continuousCohomology` over `Field.absoluteGaloisGroup`,
 the world of `ContinuousCohomology.tateShafarevich`. The file also equips
-`Field.absoluteGaloisGroup K` with the instances of a profinite group: it is Hausdorff and totally
-disconnected for every `K` (`K̄ / K` is algebraic), and compact for `K` perfect (`K̄ / K` is then
-Galois).
+`Field.absoluteGaloisGroup K` with the instances of a profinite group, for every `K`: it is
+Hausdorff and totally disconnected (`K̄ / K` is algebraic), and compact, being homeomorphic to
+`Gal(Kˢᵉᵖ/K)` through `Field.absoluteGaloisGroupEquivGalSepGeneral`.
 
 Both isomorphisms are proved (the bijectivity of restriction for `K` perfect, and its bijectivity
 and openness for every field); the file has no `sorry`.
@@ -56,6 +56,7 @@ and openness for every field); the file has no `sorry`.
   restriction is bijective.
 * `Field.absoluteGaloisGroup.bijective_restrictSeparableClosure`: restriction is bijective.
 * `Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure`: restriction is open.
+* `Field.absoluteGaloisGroup.instCompactSpace`: the absolute Galois group is compact.
 
 ## Implementation notes
 
@@ -64,9 +65,10 @@ Both isomorphisms are restriction itself (`Field.absoluteGaloisGroupEquivGalSep_
 statements are the properties of the restriction map. Restriction is Mathlib's restriction to a
 normal intermediate field (`Field.absoluteGaloisGroup.restrictSeparableClosure_apply`), and the
 proofs read it through that lemma and the API of `AlgEquiv.restrictNormalHom`. For `K` perfect,
-the continuity of the inverse comes from the compactness of `Aut(K̄/K)`; for a general field it
-comes from the openness of restriction, since the compactness of `Aut(K̄/K)` is then a
-consequence of the isomorphism.
+the continuity of the inverse comes from the compactness of `Aut(K̄/K)`, `K̄ / K` being then
+Galois; for a general field it comes from the openness of restriction, and the compactness of
+`Aut(K̄/K)` is a consequence of the isomorphism (`Field.absoluteGaloisGroup.instCompactSpace`,
+declared after it).
 
 The openness of restriction is the continuity of its inverse, checked on stabilisers by the
 Krull-topology criterion `AlgEquiv.continuous_of_isOpen_setOf_apply_eq`: for `x ∈ K̄` and `n` with
@@ -109,11 +111,6 @@ algebraic. -/
 -- blueprint: def:absgal-galsep-iso-perfect
 instance instTotallyDisconnectedSpace : TotallyDisconnectedSpace (absoluteGaloisGroup K) :=
   inferInstanceAs (TotallyDisconnectedSpace Gal(AlgebraicClosure K/K))
-
-/-- For `K` perfect, the absolute Galois group is compact: `K̄ / K` is then Galois. -/
--- blueprint: def:absgal-galsep-iso-perfect
-instance instCompactSpace [PerfectField K] : CompactSpace (absoluteGaloisGroup K) :=
-  inferInstanceAs (CompactSpace Gal(AlgebraicClosure K/K))
 
 /-- **Restriction to the separable closure**: an automorphism of `K̄ = AlgebraicClosure K` over
 `K` preserves the separable closure `Kˢᵉᵖ = SeparableClosure K` of `K` in `K̄`, a normal
@@ -219,6 +216,9 @@ noncomputable def absoluteGaloisGroupEquivGalSep [PerfectField K] :
   let e := MulEquiv.ofBijective (absoluteGaloisGroup.restrictSeparableClosure K)
     (absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField K)
   have he : Continuous e := (absoluteGaloisGroup.restrictSeparableClosure K).continuous
+  -- `Aut(K̄/K)` is compact, `K̄ / K` being Galois for `K` perfect
+  have : CompactSpace (absoluteGaloisGroup K) :=
+    inferInstanceAs (CompactSpace Gal(AlgebraicClosure K/K))
   { e with
     continuous_toFun := he
     continuous_invFun := he.continuous_symm_of_equiv_compact_to_t2 (f := e.toEquiv) }
@@ -252,5 +252,17 @@ theorem absoluteGaloisGroupEquivGalSepGeneral_apply (σ : absoluteGaloisGroup K)
     absoluteGaloisGroupEquivGalSepGeneral K σ =
       absoluteGaloisGroup.restrictSeparableClosure K σ :=
   rfl
+
+namespace absoluteGaloisGroup
+
+/-- **The absolute Galois group is compact**, for every field `K`: it is homeomorphic to the
+compact group `Gal(Kˢᵉᵖ/K)` (`Field.absoluteGaloisGroupEquivGalSepGeneral`), `Kˢᵉᵖ / K` being
+Galois. For `K` perfect, `K̄ / K` is itself Galois, which is how
+`Field.absoluteGaloisGroupEquivGalSep` gets the continuity of its inverse. -/
+-- blueprint: def:absgal-galsep-iso-general
+instance instCompactSpace : CompactSpace (absoluteGaloisGroup K) :=
+  (absoluteGaloisGroupEquivGalSepGeneral K).toHomeomorph.symm.compactSpace
+
+end absoluteGaloisGroup
 
 end Field

@@ -53,9 +53,9 @@ the axioms `propext`, `Classical.choice` and `Quot.sound` (the gate's axiom swee
 Local Tate duality for finite modules (NSW VII 7.2.6) and Tate's local Euler–Poincaré formula
 (VII 7.3.1), the prerequisite track for global Poitou–Tate duality (chapter `chap:poitou-tate`;
 modules `LocalClassFieldTheory/Cyclotomic/` and `LocalClassFieldTheory/TateDuality/`), are proved
-over `Rep ℤ Gal(Kˢᵉᵖ/K)` with profinite Tate cohomology. So is their restatement, for `K` perfect
-(every local field of characteristic `0`), in Mathlib's `continuousCohomology` over
-`Field.absoluteGaloisGroup`, the setting of `ContinuousCohomology.tateShafarevich` (Stage 6 of that
-chapter), up to local Tate duality at the modules whose continuous cohomology receives the
+over `Rep ℤ Gal(Kˢᵉᵖ/K)` with profinite Tate cohomology. So is their restatement, for every
+nonarchimedean local field `K` (of characteristic `0` or `p`), in Mathlib's `continuousCohomology`
+over `Field.absoluteGaloisGroup`, the setting of `ContinuousCohomology.tateShafarevich` (Stage 6 of
+that chapter), up to local Tate duality at the modules whose continuous cohomology receives the
 localisation maps defining `tateShafarevich`, the seam for global Poitou–Tate duality. The sorry
 census in [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md) is `0`; the gate only lets it fall.
