@@ -5166,6 +5166,7 @@ Theorem~\ref{thm:local-tate-duality}.
 \begin{theorem}[The local Euler--Poincar\'e formula in continuous cohomology]
 \label{thm:local-euler-poincare-sha}
 \lean{LocalField.localEulerPoincare_sha}
+\leanok
 \uses{def:module-norm, def:contcoh-transport, def:absolute-galois-group}
 For $K$ a perfect nonarchimedean local field and $A$ a finite discrete
 $\operatorname{Aut}(\bar K/K)$-module whose order is nonzero in $K$,
@@ -5173,6 +5174,7 @@ $\#H^0_{\mathrm{cont}}(K,A)\cdot\#H^2_{\mathrm{cont}}(K,A)/\#H^1_{\mathrm{cont}}
 =\lVert\#A\rVert_K$ (NSW VII~7.3.1).
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:contcoh-sha-bridge, thm:local-euler-poincare, def:tate-euler-char,
   thm:tate-profinite-transport, def:absgal-galsep-iso-perfect}
 By Definition~\ref{def:contcoh-sha-bridge}, $H^n_{\mathrm{cont}}(K,A)$ and $\hat H^n(\GK,A)$ have the
