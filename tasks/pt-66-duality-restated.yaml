@@ -177,3 +177,60 @@ notes: |
   in 4 files, 57 modules; aggregator OK; AXIOM SWEEP PASS — 2345 project decls scanned, 2 use
   sorryAx (the two holes); anchoring OK; naming OK; 4 own-module notices (the 2 `sorry` warnings
   and the 2 pre-existing `Foundations/Basic.lean` deprecations).
+
+  pt-66 merge revision (2026-12-24, worker): the orchestrator's merge of `a0998e7` (the review's
+  ledger commit; verdict approve) into `poitou-tate-stage6` failed, as the review forecast: pt-67
+  had landed as `4e7ea36`. Merge `c2e5093` of `poitou-tate-stage6` (`4e7ea36`) into the branch,
+  by the review's merge note (TechDebt.md §V.5, *Merge*, and its comment on the status sentence);
+  the task's work is unchanged. Merge base `f6c4274`. `git merge-tree --write-tree a0998e7
+  4e7ea36` (tree `eff0053`) conflicts in the four files forecast: `AbsoluteGaloisGroupDuality.lean`,
+  `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` and `TechDebt.md`; every other blob of the
+  merge is that tree's (pt-67's task file `4e7ea36`'s, this one the branch's, `content.tex` git's
+  auto-merge with both residues exact: pt-67's two `\leanok` lines, pt-66's +24/-14).
+  - `AbsoluteGaloisGroupDuality.lean`: one conflict hunk, the module docstring's status sentence,
+    which both sides rewrite; it now reads the review's step-1 sentence verbatim: the restated local
+    Tate duality is proved (the pairing is perfect, its adjoint a topological isomorphism onto the
+    Pontryagin dual), and so is the restated Euler-Poincare formula; the proof of local Tate duality
+    at the objects of the Tate-Shafarevich group is open (the one `sorry`). Outside that paragraph
+    both residues are exact (`difflib`: merged - ours = theirs - base, +17/-3, pt-67's proof and
+    docstring of `localEulerPoincare_sha`; merged - theirs = ours - base, +114/-23, pt-66's).
+  - `.sorry-baseline` 1 (`sorry_census.py --set-baseline`), `SUMMARY.md` regenerated: each differs
+    from either parent's in its count lines only. Outside `TechDebt.md` the merged tree is
+    byte-identical to the review's resolved export `/tmp/pt66-review/merged` (`diff -r`).
+  - `TechDebt.md`: the branch's copy (`git checkout --ours`; the review wrote it over `4e7ea36`'s:
+    every line of `4e7ea36`'s copy survives in it but the four §V.1 rows, extended in place),
+    plus, as the earlier merge revisions did, a worker merge-sync header first in §V.1, the
+    merge's clauses in front of the sorries, soft (after its leading breakdown), seam and `\uses`
+    rows, the sorries count cells `1 | 1`, and the merge's track paragraph first; no other line
+    changes. Audit of the result: every line of each parent survives but the four rows, whose
+    cells survive as substrings (the soft row's on either side of the inserted clauses); 63 new
+    lines; §V.5 77 entries (the branch's; `4e7ea36`'s 76 plus the pt-66 review's); no conflict
+    marker; `diff --check` clean.
+  Census 2 -> 1 against the branch (the merge brings pt-67's proof of `localEulerPoincare_sha`),
+  4 -> 1 against `4e7ea36` (pt-66's three holes); the one hole left is
+  `localTatePairingSha_res_perfect` (pt-68).
+  Worker checks on the merged tree (scratch `/tmp/pt66m`; the toolchain's `lean` with the worktree's
+  `LEAN_PATH` and the lakefile options; the gate was the only `lake` process), the review's probes
+  and drivers re-run: `SorryUsers.lean` 160 constants in the three Stage 6 modules, 1 `sorryAx`
+  user (`localTatePairingSha_res_perfect`); `ModConsts.lean` the module's 78 constants, the
+  branch's name for name; `MergedSig.lean` the six type hashes equal to the branch's and to the
+  review's forecast (`levelParams []` but `localTatePairingSha_res_perfect`'s `[u_1]`);
+  `Axioms.lean` (the review's `Probe.lean` plus pt-67's theorem, inputs and base statement)
+  `[propext, Classical.choice, Quot.sound]` for pt-66's six declarations and their inputs and for
+  `localEulerPoincare_sha` and its inputs (`[propext, Quot.sound]` for
+  `isDiscrete_res_continuousMulEquiv`), `sorryAx` for the control `localTatePairingSha_res_perfect`;
+  pt-60 revision 1's pinned signature and pt-67's base statement accepted, the non-degeneracy
+  consequences compile; `#lint` 0 errors in 34 declarations, its control fires; seam driver
+  (`real_AbsoluteGaloisGroupDuality.lean`, unchanged) 142 rows, 80 OK / 62 FAIL, identical to the
+  review's run but for timings (`localEulerPoincare_sha` OK plain and wrapped on pt-67's proof);
+  walk 222 nodes, 1054 names, 2345 constants, the 23 pair lines the review's, pt-66's six `--decl`
+  outputs the review's and `localEulerPoincare_sha`'s the pt-67 review's (every edge direct); soft
+  audit 8 sites in 4 files under 6 keys, none in a Stage 6 module; PDF 61 pages, no undefined
+  reference.
+  Gate: `bash scripts/local-cft-gate.sh` (under `nohup`, 07:03-07:36 local time, UTC+1, 1965 s) ->
+  LOCAL-CFT GATE PASS on the merged tree (before the ledger's merge-sync lines, which the gate does
+  not read): build green (10925 jobs); census 1 (AbsoluteGaloisGroupDuality 1) <= baseline 1;
+  dashboard fresh, census agrees; strict 0, soft 8 in 4 files, 57 modules; aggregator OK; AXIOM
+  SWEEP PASS — 2345 project decls scanned, 1 use sorryAx; anchoring OK; naming OK; 3 own-module
+  notices (the one `sorry` warning, AbsoluteGaloisGroupDuality 766, and the 2
+  `Foundations/Basic.lean` deprecations).
