@@ -32,8 +32,9 @@ perfect (a nonarchimedean local field of characteristic `0`):
   continuous cohomology with profinite Tate cohomology
   (`LocalField.continuousCohomologyShaIso`, `LocalField.continuousCohomologyCartierDualShaIso`):
   `LocalField.localTatePairingSha`;
-* it is **perfect** (`LocalField.localTatePairingSha_perfect`), and its adjoint is a topological
-  isomorphism `Hⁱ_cont(K, A') ≅ H²⁻ⁱ_cont(K, A)^∨` onto the Pontryagin dual
+* it is **perfect** (`LocalField.localTatePairingSha_perfect`), as the local Tate pairing of `G_K`
+  is (`LocalField.localTatePairing_perfect`), and its adjoint is a topological isomorphism
+  `Hⁱ_cont(K, A') ≅ H²⁻ⁱ_cont(K, A)^∨` onto the Pontryagin dual
   (`LocalField.localTateDualitySha`, `LocalField.localTateDualitySha_apply`);
 * the **Euler–Poincaré characteristic** `#H⁰_cont · #H²_cont / #H¹_cont` of `A` is `‖#A‖_K`
   (`LocalField.localEulerPoincare_sha`);
@@ -55,11 +56,12 @@ Cartier dual of the `G_K`-module (`LocalField.cartierDualShaResIso`): for `K` pe
 so `K̄ˣ` as a `G_K`-module is `C_K = (Kˢᵉᵖ)ˣ` (`Field.absoluteGaloisGroup.unitsRepResIso`), and
 restriction to `G_K` commutes with the internal hom (`TateCohomology.resHomRepIso`).
 
-This file is the Stage 6 scaffold of the restatements (blueprint chapter `chap:poitou-tate`): the
-statements are in place, and the Cartier dual over `Aut(K̄/K)` is proved finite, discrete and,
-moved to `G_K`, the Cartier dual over `G_K`; the proofs of the restated duality and
-Euler–Poincaré formula are open (the `sorry`s of this file are the blueprint-anchored frontier of
-the nodes named below).
+This file holds the Stage 6 restatements (blueprint chapter `chap:poitou-tate`). The Cartier dual
+over `Aut(K̄/K)` is proved finite, discrete and, moved to `G_K`, the Cartier dual over `G_K`, and
+the restated local Tate duality is proved: the pairing is perfect, and its adjoint is a
+topological isomorphism onto the Pontryagin dual. The proofs of the restated Euler–Poincaré
+formula and of local Tate duality at the objects of the Tate–Shafarevich group are open (the
+`sorry`s of this file are the blueprint-anchored frontier of the nodes named below).
 
 ## Main definitions
 
@@ -85,11 +87,15 @@ the nodes named below).
 
 ## Main statements
 
+* `AddMonoidHom.bijective_compl₂_comp`, `AddMonoidHom.bijective_flip_compl₂_comp`: reading both
+  arguments of a pairing through bijections keeps its adjoints bijective.
 * `TateCohomology.isDiscrete_homRep_of_finite`: over any group with separately continuous
   multiplication, the internal hom of a finite discrete module into a discrete module is discrete.
 * `Field.absoluteGaloisGroup.isDiscrete_unitsRep`: `K̄ˣ` is a discrete `Aut(K̄/K)`-module.
 * `LocalField.finite_cartierDualSha`, `LocalField.isDiscrete_cartierDualSha`: the Cartier dual of
   a finite (discrete) module is finite (discrete).
+* `LocalField.finite_continuousCohomology`: the continuous cohomology of a finite discrete module
+  whose order is nonzero in `K` is finite.
 * `LocalField.localTatePairingSha_perfect`: local Tate duality in continuous cohomology.
 * `LocalField.localTateDualitySha_apply`: `LocalField.localTateDualitySha` is the adjoint of the
   local Tate pairing.
@@ -141,9 +147,9 @@ them as section variables.
 The modules are in `Type`, as are the `G_K`-modules of `LocalField.localTateDuality`: CFT_clean's
 profinite Tate cohomology `ContinuousCohomology.tateProfinite` takes modules in the universe of
 their coefficients `ℤ`. So the bridges are stated for `A : TopRep.{0} ℤ _`, and so is everything
-built on them; `LocalField.localTateDualitySha` and `LocalField.localEulerPoincare_sha`, whose
-types do not mention the bridges, write the universe. Mathlib's
-`ContinuousCohomology.tateShafarevich` takes modules in every universe.
+built on them; `LocalField.finite_continuousCohomology`, `LocalField.localTateDualitySha` and
+`LocalField.localEulerPoincare_sha`, whose types do not mention the bridges, write the universe.
+Mathlib's `ContinuousCohomology.tateShafarevich` takes modules in every universe.
 
 This file formalises the Stage 6 nodes `def:contcoh-sha-bridge`, `def:cartier-dual-sha`,
 `def:local-tate-pairing-sha`, `thm:local-tate-duality-sha`, `thm:local-euler-poincare-sha` and
@@ -164,6 +170,35 @@ Tate–Shafarevich group, Poitou–Tate duality
 @[expose] public section
 
 open CategoryTheory ContinuousCohomology
+
+/-! ### Pairings composed with bijections -/
+
+namespace AddMonoidHom
+
+variable {M N P Q R : Type*} [AddZeroClass M] [AddZeroClass N] [AddZeroClass P] [AddZeroClass Q]
+  [AddCommMonoid R]
+
+/-- **Bijections of both arguments keep the first adjoint of a pairing bijective**: if
+`B : N →+ P →+ R` is bijective, so is `(B.comp f).compl₂ g`, `m ↦ (q ↦ B (f m) (g q))`, for
+bijective `f : M →+ N` and `g : Q →+ P`. It is `f`, then `B`, then `φ ↦ φ ∘ g`, whose inverse
+is `ψ ↦ ψ ∘ g⁻¹`. -/
+-- blueprint: thm:local-tate-duality-sha
+theorem bijective_compl₂_comp {B : N →+ P →+ R} {f : M →+ N} {g : Q →+ P}
+    (hB : Function.Bijective B) (hf : Function.Bijective f) (hg : Function.Bijective g) :
+    Function.Bijective ((B.comp f).compl₂ g) :=
+  (AddEquiv.ofBijective g hg).symm.addMonoidHomCongrLeftEquiv.bijective.comp (hB.comp hf)
+
+/-- **Bijections of both arguments keep the second adjoint of a pairing bijective**: if
+`B.flip : P →+ N →+ R` is bijective, so is the flip of `(B.comp f).compl₂ g`,
+`q ↦ (m ↦ B (f m) (g q))`, for bijective `f : M →+ N` and `g : Q →+ P`. It is `g`, then
+`B.flip`, then `φ ↦ φ ∘ f`, whose inverse is `ψ ↦ ψ ∘ f⁻¹`. -/
+-- blueprint: thm:local-tate-duality-sha
+theorem bijective_flip_compl₂_comp {B : N →+ P →+ R} {f : M →+ N} {g : Q →+ P}
+    (hB : Function.Bijective B.flip) (hf : Function.Bijective f) (hg : Function.Bijective g) :
+    Function.Bijective ((B.comp f).compl₂ g).flip :=
+  (AddEquiv.ofBijective f hf).symm.addMonoidHomCongrLeftEquiv.bijective.comp (hB.comp hg)
+
+end AddMonoidHom
 
 /-! ### The internal hom: discreteness and restriction -/
 
@@ -585,12 +620,71 @@ noncomputable def localTatePairingSha [ValuativeRel K] [TopologicalSpace K]
       eqToHom (congrArg (tateProfinite (Field.absoluteGaloisGroup.resGalSep K A))
         (by omega))).hom.toAddMonoidHom
 
+section LocalTatePairing
+
+variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
+
+/-- **The continuous cohomology of a finite discrete module is finite**: for `K` a perfect
+nonarchimedean local field and `A` a finite discrete `Aut(K̄/K)`-module whose order is nonzero in
+`K`, `Hⁿ_cont(K, A)` is finite in every degree `n`. It is `Ĥⁿ(G_K, A)`
+(`LocalField.continuousCohomologyShaIso`), which is finite
+(`LocalField.finite_tateProfinite_of_finite`). -/
+-- blueprint: thm:local-tate-duality-sha
+theorem finite_continuousCohomology [PerfectField K]
+    (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A] [DiscreteTopology A]
+    (hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] (n : ℕ) :
+    Finite (continuousCohomology n A) :=
+  have := finite_tateProfinite_of_finite K (Field.absoluteGaloisGroup.resGalSep K A)
+    (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSep K).symm hA) n
+  Finite.of_equiv _ (continuousCohomologyShaIso K A hA n).toLinearEquiv.toEquiv.symm
+
+/-- **Local Tate duality in continuous cohomology** (Neukirch–Schmidt–Wingberg VII 7.2.6): for
+`K` a perfect nonarchimedean local field, `A` a finite discrete `Aut(K̄/K)`-module whose order is
+nonzero in `K`, with Cartier dual `A'`, and `0 ≤ i ≤ 2`, both adjoints of the local Tate pairing
+`Hⁱ_cont(K, A') × H²⁻ⁱ_cont(K, A) → ℚ/ℤ` are bijective: every homomorphism
+`H²⁻ⁱ_cont(K, A) → ℚ/ℤ` is `⟨x, -⟩` for exactly one `x`, and every homomorphism
+`Hⁱ_cont(K, A') → ℚ/ℤ` is `⟨-, y⟩` for exactly one `y`.
+
+The pairing is the local Tate pairing of `G_K` with its arguments read through the isomorphisms
+`LocalField.continuousCohomologyCartierDualShaIso` and `LocalField.continuousCohomologyShaIso`
+(the definition of `LocalField.localTatePairingSha`). Both adjoints of the pairing of `G_K` are
+bijective (`LocalField.localTatePairing_perfect`, at the `G_K`-module
+`Field.absoluteGaloisGroup.resGalSep K A`, finite, discrete and of the same order as `A`), and
+bijections of the arguments keep them bijective (`AddMonoidHom.bijective_compl₂_comp`,
+`AddMonoidHom.bijective_flip_compl₂_comp`). -/
+-- blueprint: thm:local-tate-duality-sha
+theorem localTatePairingSha_perfect [PerfectField K] (A : TopRep ℤ (Field.absoluteGaloisGroup K))
+    [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)]
+    (i : ℕ) (hi : i ≤ 2) :
+    Function.Bijective (localTatePairingSha K A hA i hi) ∧
+      Function.Bijective (localTatePairingSha K A hA i hi).flip := by
+  obtain ⟨h, h'⟩ := localTatePairing_perfect K (Field.absoluteGaloisGroup.resGalSep K A)
+    (isDiscrete_res_continuousMulEquiv (Field.absoluteGaloisGroupEquivGalSep K).symm hA) i
+  -- the two identifications; the second ends with the cast `↑(2 - i) = 2 - ↑i` of the degree
+  have e := (continuousCohomologyCartierDualShaIso K A hA i).toLinearEquiv.bijective
+  have e' := (continuousCohomologyShaIso K A hA (2 - i) ≪≫
+    eqToIso (congrArg (tateProfinite (Field.absoluteGaloisGroup.resGalSep K A))
+      (by omega : ((2 - i : ℕ) : ℤ) = 2 - (i : ℤ)))).toLinearEquiv.bijective
+  rw [localTatePairingSha]
+  exact ⟨AddMonoidHom.bijective_compl₂_comp h e e', AddMonoidHom.bijective_flip_compl₂_comp h' e e'⟩
+
+end LocalTatePairing
+
 /-- **Local Tate duality in continuous cohomology, as an isomorphism**: for `K` a perfect
 nonarchimedean local field, `A` a finite discrete `Aut(K̄/K)`-module whose order is nonzero in
 `K`, with Cartier dual `A'`, and `0 ≤ i ≤ 2`, a topological isomorphism
 `Hⁱ_cont(K, A') ≅ H²⁻ⁱ_cont(K, A)^∨` onto the Pontryagin dual, for the topologies of continuous
 cohomology. It is the adjoint of the local Tate pairing (`LocalField.localTateDualitySha_apply`).
--/
+
+As for `LocalField.localTateDuality`, it is the adjoint `x ↦ ⟨x, -⟩` of the local Tate pairing,
+a bijection onto the characters `H²⁻ⁱ_cont(K, A) →+ ℚ/ℤ`
+(`LocalField.localTatePairingSha_perfect`), followed by CFT_clean's identification of the
+characters of a finite discrete group into `ℚ/ℤ` with its continuous characters into the circle
+group (`TateCohomology.algDualPontryaginEquiv`). The group `H²⁻ⁱ_cont(K, A)` is finite
+(`LocalField.finite_continuousCohomology`), and the groups of continuous cohomology are discrete
+(`ContinuousCohomology.discreteTopology_continuousCohomology`); so the isomorphism is continuous,
+and so is its inverse, the Pontryagin dual of a finite, hence compact, group being discrete
+(Mathlib's instance for `PontryaginDual`). -/
 -- blueprint: thm:local-tate-duality-sha
 noncomputable def localTateDualitySha [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] [PerfectField K]
@@ -598,25 +692,17 @@ noncomputable def localTateDualitySha [ValuativeRel K] [TopologicalSpace K]
     (hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] (i : ℕ) (hi : i ≤ 2) :
     continuousCohomology i (cartierDualSha K A) ≃ₜ+
       Additive (PontryaginDual (Multiplicative (continuousCohomology (2 - i) A))) :=
-  sorry
+  haveI := discreteTopology_continuousCohomology (cartierDualSha K A) i
+  haveI := discreteTopology_continuousCohomology A (2 - i)
+  haveI := finite_continuousCohomology K A hA (2 - i)
+  { toAddEquiv := (AddEquiv.ofBijective (localTatePairingSha K A hA i hi)
+      (localTatePairingSha_perfect K A hA i hi).1).trans (TateCohomology.algDualPontryaginEquiv _)
+    continuous_toFun := continuous_of_discreteTopology
+    continuous_invFun := continuous_of_discreteTopology }
 
 section LocalTateDuality
 
 variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
-
-/-- **Local Tate duality in continuous cohomology** (Neukirch–Schmidt–Wingberg VII 7.2.6): for
-`K` a perfect nonarchimedean local field, `A` a finite discrete `Aut(K̄/K)`-module whose order is
-nonzero in `K`, with Cartier dual `A'`, and `0 ≤ i ≤ 2`, both adjoints of the local Tate pairing
-`Hⁱ_cont(K, A') × H²⁻ⁱ_cont(K, A) → ℚ/ℤ` are bijective: every homomorphism
-`H²⁻ⁱ_cont(K, A) → ℚ/ℤ` is `⟨x, -⟩` for exactly one `x`, and every homomorphism
-`Hⁱ_cont(K, A') → ℚ/ℤ` is `⟨-, y⟩` for exactly one `y`. -/
--- blueprint: thm:local-tate-duality-sha
-theorem localTatePairingSha_perfect [PerfectField K] (A : TopRep ℤ (Field.absoluteGaloisGroup K))
-    [Finite A] [DiscreteTopology A] (hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)]
-    (i : ℕ) (hi : i ≤ 2) :
-    Function.Bijective (localTatePairingSha K A hA i hi) ∧
-      Function.Bijective (localTatePairingSha K A hA i hi).flip :=
-  sorry
 
 /-- **Local Tate duality in continuous cohomology is the adjoint of the local Tate pairing**:
 `LocalField.localTateDualitySha` sends `x ∈ Hⁱ_cont(K, A')` to the character `y ↦ ⟨x, y⟩` of
@@ -628,8 +714,14 @@ theorem localTateDualitySha_apply [PerfectField K] (A : TopRep ℤ (Field.absolu
     (i : ℕ) (hi : i ≤ 2) (x : continuousCohomology i (cartierDualSha K A))
     (y : continuousCohomology (2 - i) A) :
     (localTateDualitySha K A hA i hi x).toMul (Multiplicative.ofAdd y) =
-      qCircleHom (Multiplicative.ofAdd (localTatePairingSha K A hA i hi x y)) :=
-  sorry
+      qCircleHom (Multiplicative.ofAdd (localTatePairingSha K A hA i hi x y)) := by
+  have := discreteTopology_continuousCohomology A (2 - i)
+  have := finite_continuousCohomology K A hA (2 - i)
+  have h : (TateCohomology.algDualPontryaginEquiv _).symm (localTateDualitySha K A hA i hi x) =
+      localTatePairingSha K A hA i hi x := by
+    rw [localTateDualitySha, AddEquiv.symm_apply_eq, ContinuousAddEquiv.coe_mk,
+      AddEquiv.trans_apply, AddEquiv.ofBijective_apply]
+  rw [← TateCohomology.qCircleHom_algDualPontryaginEquiv_symm_apply, h]
 
 /-! ### The local Euler–Poincaré characteristic -/
 

@@ -2758,11 +2758,11 @@ Theorem~\ref{thm:contcoh-discrete}) and \texttt{TateDuality/AbsoluteGaloisGroupD
 restatements, Definitions~\ref{def:contcoh-sha-bridge}, \ref{def:cartier-dual-sha}
 and~\ref{def:local-tate-pairing-sha}, Theorems~\ref{thm:local-tate-duality-sha}
 and~\ref{thm:local-euler-poincare-sha} and Corollary~\ref{cor:local-duality-sha-objects}). Its
-data is defined (the group isomorphisms are restriction, the bridges and the restated pairing are
-composites of isomorphisms), but for two isomorphisms pinned by their spec lemmas, the comparison
-of Cartier duals (Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
-(Theorem~\ref{thm:local-tate-duality-sha}); the nodes with no open declaration carry
-\texttt{\textbackslash leanok}, the others are open.
+data is defined: the group isomorphisms are restriction, the bridges and the restated pairing are
+composites of isomorphisms, and the comparison of Cartier duals
+(Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
+(Theorem~\ref{thm:local-tate-duality-sha}) are constructed, each pinned by its spec lemma; the
+nodes with no open declaration carry \texttt{\textbackslash leanok}, the others are open.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -5135,7 +5135,9 @@ $H^{2-i}_{\mathrm{cont}}(K,A)\cong\hat H^{2-i}(\GK,A)$ (Definition~\ref{def:cont
 \begin{theorem}[Local Tate duality in continuous cohomology]
 \label{thm:local-tate-duality-sha}
 \lean{LocalField.localTatePairingSha_perfect, LocalField.localTateDualitySha,
-  LocalField.localTateDualitySha_apply}
+  LocalField.localTateDualitySha_apply, LocalField.finite_continuousCohomology,
+  AddMonoidHom.bijective_compl₂_comp, AddMonoidHom.bijective_flip_compl₂_comp}
+\leanok
 \uses{def:local-tate-pairing-sha, def:cartier-dual-sha, def:contcoh-transport,
   def:absolute-galois-group}
 For $K$ a perfect nonarchimedean local field, $A$ a finite discrete
@@ -5149,18 +5151,26 @@ dual, for the topologies of continuous cohomology (\texttt{localTateDualitySha},
 \texttt{localTateDualitySha\_apply}).
 \end{theorem}
 \begin{proof}
+\leanok
 \uses{def:local-tate-duality, thm:local-tate-duality, thm:finite-cohomology-finite,
   thm:contcoh-discrete, def:contcoh-sha-bridge, def:absgal-galsep-iso-perfect,
   thm:tate-profinite-transport}
 The $\GK$-module of $A$ is finite, discrete, of the same order
-(Definition~\ref{def:contcoh-sha-bridge}). The pairing of
-Definition~\ref{def:local-tate-pairing-sha} is the local Tate pairing of $\GK$ composed with two
-isomorphisms, and that pairing is perfect (Theorem~\ref{def:local-tate-duality}); so are both
-adjoints here. The groups are finite (Theorem~\ref{thm:finite-cohomology-finite}) and discrete
-(Theorem~\ref{thm:contcoh-discrete}); the Pontryagin dual of a finite discrete group is finite and
-Hausdorff, hence discrete, so the first adjoint followed by the identification of the characters
-into $\QZ$ with the continuous characters into the circle group is a homeomorphism, as in
-Theorem~\ref{thm:local-tate-duality}.
+(Definition~\ref{def:contcoh-sha-bridge}, Theorem~\ref{thm:tate-profinite-transport}). By
+Definition~\ref{def:local-tate-pairing-sha}, the pairing is
+$\langle x,y\rangle=\langle e_1x,e_2y\rangle_{\GK}$, the local Tate pairing of $\GK$ read through
+the isomorphisms $e_1\colon H^i_{\mathrm{cont}}(K,A')\cong\hat H^i(\GK,A')$ and
+$e_2\colon H^{2-i}_{\mathrm{cont}}(K,A)\cong\hat H^{2-i}(\GK,A)$, and both adjoints of the pairing of
+$\GK$ are bijective (Theorem~\ref{def:local-tate-duality}). Reading the arguments of a pairing
+through bijections keeps both adjoints bijective: the first adjoint here is $e_1$, followed by the
+first adjoint of $\GK$, followed by $\varphi\mapsto\varphi\circ e_2$, whose inverse is
+$\psi\mapsto\psi\circ e_2^{-1}$; symmetrically for the second. The groups
+$H^n_{\mathrm{cont}}(K,A)\cong\hat H^n(\GK,A)$ are finite
+(Theorem~\ref{thm:finite-cohomology-finite}; \texttt{finite\_continuousCohomology}), and the
+groups of continuous cohomology are discrete (Theorem~\ref{thm:contcoh-discrete}). The Pontryagin
+dual of a finite, hence compact, group is discrete, so the first adjoint followed by the
+identification of the characters into $\QZ$ with the continuous characters into the circle group
+is a homeomorphism, as in Theorem~\ref{thm:local-tate-duality}.
 \end{proof}
 
 \begin{theorem}[The local Euler--Poincar\'e formula in continuous cohomology]
