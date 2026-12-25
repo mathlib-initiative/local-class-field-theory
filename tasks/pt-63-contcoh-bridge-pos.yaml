@@ -1,0 +1,102 @@
+schema_version: "1"
+id: pt-63-contcoh-bridge-pos
+title: "Stage 6: the n≥1 cohomology bridge tateProfinite M n ≅ forget(continuousCohomology n.toNat (discreteModel M)) + naturality"
+status: complete
+priority: default
+depends_on:
+  - pt-60-stage6-scaffold
+summary: >
+  Generalise cft's degree-2-only `apexIso` to all n≥1: prove
+  `ContinuousCohomology.tateProfiniteContCohomologyIso (M) (hM : IsDiscrete M) (n : ℤ) (hn : 1 ≤ n) :
+  tateProfinite M n ≅ (forgetTopModuleCat ℤ).obj (continuousCohomology n.toNat (discreteModel M))`, plus
+  its naturality, by composing `tateProfiniteForgottenContIso` with `forgottenContCohomologyObjIso`.
+  Ratchet DOWN.
+description: |
+  Realise the n≥1 cohomology-bridge node scaffolded in pt-60.
+
+  ## Goal
+  Prove `ContinuousCohomology.tateProfiniteContCohomologyIso` (name as scaffolded), signature UNCHANGED,
+  and its naturality node. The iso is the composite (both pieces are in cft, `@[implicit_reducible]`):
+  - `tateProfiniteForgottenContIso M hM n hn : tateProfinite M n ≅ (forgottenContCohomologyFunctor n.toNat).obj M`
+    (cft `…/ContCohomology/TatePositiveExact.lean:318`, for `1 ≤ n`), then
+  - `forgottenContCohomologyObjIso n.toNat M : (forgottenContCohomologyFunctor n.toNat).obj M ≅
+    (forgetTopModuleCat ℤ).obj (continuousCohomology n.toNat (discreteModel M))`
+    (cft `…/ContCohomology/ContinuousDimensionShiftLES.lean:161`, ALL i; needs `[CompactSpace H]`).
+  Watch the `ℤ→ℕ` `n.toNat` — the degree must be the SAME on both sides (no off-by-one). Confirm your
+  composite agrees at degree 2 with cft's pre-assembled `apexIso`
+  (`…/TateCohomology/Duality/TopologicalPairing.lean:1002`).
+
+  ## Naturality
+  Pair the two `*_naturality` lemmas (`tateProfiniteForgottenContIso_naturality` + the one following
+  `forgottenContCohomologyObjIso_hom`) into the scaffolded naturality node for a morphism of discrete reps.
+
+  ## Acceptance
+  1. `tateProfiniteContCohomologyIso` + its naturality proved, signatures UNCHANGED; sorries gone.
+  2. `#print axioms ContinuousCohomology.tateProfiniteContCohomologyIso` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. Keep the degree
+    honest across `n.toNat`; keep it a genuine `≅` with naturality. If `apexIso`'s construction does not
+    generalise cleanly off degree 2, surface the obstruction in notes. NEVER mutate `.lake/packages/cft`
+    (the `@[implicit_reducible]` on the cft pieces is upstream — do not touch it) or `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Pure tateProfinite↔continuousCohomology bridge —
+  no group iso needed; runs in parallel with pt-61/pt-62/pt-64. Feeds the headline pt-66. See the plan.
+
+  pt-60 scaffold (2026-12-21): the suggested name `ContinuousCohomology.tateProfiniteContCohomologyIso`
+  already exists in cft (it lands in cft's `contCohomology`); the node is
+  `ContinuousCohomology.tateProfiniteContinuousCohomologyIso` (`TateDuality/ContCohomologyBridge.lean`),
+  real data (the composite, pinned by construction: TechDebt "Scaffolding: sorry-valued data must be
+  pinned"). The only hole is `tateProfiniteContinuousCohomologyIso_naturality`.
+
+  pt-63 (2026-12-22): done; census 14 -> 13, baseline 13 (commit 035e741).
+  - `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality` proved, signature unchanged
+    (the scaffold's text, `:=` -> `:= by`). Proof: CFT_clean's
+    `tateProfiniteForgottenContIso_naturality` (reassociated), then the naturality of the natural iso
+    `forgottenContCohomologyNatIso n.toNat`, whose component is `forgottenContCohomologyObjIso`. The iso
+    `tateProfiniteContinuousCohomologyIso` (real data since pt-60, the composite
+    `tateProfiniteForgottenContIso M hM n hn ≪≫ forgottenContCohomologyObjIso n.toNat M`) is unchanged.
+    Its `pp.all` value and the naturality's `pp.all` type are identical under the scaffold's import
+    list and the new one (scratch `/tmp/pt63scratch/stmt/{Old,New}.lean`, outputs equal but for the
+    `sorry` warning's line number).
+  - Degree kept honest across `n.toNat` (`n : ℤ`, `1 ≤ n`, `n.toNat` on the continuous side), and
+    checked against `apexIso` in degree 2, proved rather than eyeballed. New
+    `ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso`:
+    `tateProfiniteContinuousCohomologyIso C hC 2 _ = TateCohomology.apexIso C hC` (k = ℤ, G : Type).
+    It is proved by colimit ext over the layers, from a second new lemma,
+    `ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom` (every n ≥ 1:
+    on the layer U the bridge is `continuousInf` after `layerContAgreementIso⁻¹`; this is CFT_clean's
+    `tateProfiniteι_comp_forgottenContIso` read through `forgottenContCohomologyObjIso`), and from
+    CFT_clean's `apexIso_hom_tateProfiniteι`. So apexIso's construction generalises cleanly off
+    degree 2: no obstruction. Consumers of `TateCohomology.invG`, which is built on `apexIso` (pt-66's
+    pairing), can rewrite through `_two_eq_apexIso`.
+  - Imports of `TateDuality/ContCohomologyBridge.lean`:
+    added `CFT…ContCohomology.Cup.TatePosLayerCoproj` (for `tateProfiniteι_comp_forgottenContIso`) and
+    `CFT…TateCohomology.Duality.TopologicalPairing` (for `apexIso`). Deleting either breaks the file.
+    Dropped `TatePositiveExact`, `ContinuousInvariantsShortExact`, `ContinuousCohomologyTransport` and
+    `FiniteGroupCohomology`, which those two re-export (TechDebt *Import hygiene*, the lcft-u34
+    lesson). Deletion oracle on a `module` scratch copy: it compiles, a `1 = 2` control fails, and the
+    constants of the dropped modules still resolve. The closure that importers see is unchanged: both
+    new modules are already publicly visible from `AbsoluteGaloisGroupDuality`'s other imports
+    (`module` scratch, `#check`s).
+  - Axioms: `#print axioms` of the iso, the naturality and the two new lemmas gives
+    [propext, Classical.choice, Quot.sound].
+  - Seams: CFT_clean's seamprobe template, rows wrapped as `@id T v`, `oursModule` = `CFT` ∪
+    `LocalClassFieldTheory` ∪ the scratch file, run with `lake env lean` (`/tmp/pt63scratch/seam3.lean`).
+    The three theorems row OK. In the same run, the control `ctrlSeam` (CFT_clean's `bridgeG_hom`
+    re-proved by `rfl`) FAILs with `[ContinuousCohomology.bridgeG]`. The trailing `rfl` of
+    `_two_eq_apexIso` crosses only the core `Int.toNat 2 = 2` (`layerContAgreementIso` is opened by its
+    equation lemma). No debt marker (no `erw`/`change`/`set_option`/flag); dashboard strict 0;
+    `TechDebt.md` untouched (no debt to record; the reviewer may fold these facts into §V.4, where the
+    pt-60 frontier note forecast "the two upstream naturalities").
+  - Blueprint `def:tateprofinite-contcoh-iso`: `\leanok` on statement and proof; `\lean{}` gains the two
+    new lemmas; the statement and proof now cover the layer description and the degree-2 agreement. The
+    PDF builds (`latexmk -pdf print.tex` on a `/tmp` copy, no error, no undefined reference).
+  - Left open in this module: pt-69's `discreteTopology_continuousCohomology` (not this task).
+  - Gate on 035e741: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (build green; census
+    13 <= 13; dashboard fresh, census agrees; aggregator OK; `AXIOM SWEEP PASS — 2277 project decls
+    scanned, 26 use sorryAx` (pt-60: 2271 / 27); anchoring OK; naming OK; 15 own-module notices, the 13
+    `sorry`s and the 2 deferred `Ideal.ramificationIdx'` deprecations).

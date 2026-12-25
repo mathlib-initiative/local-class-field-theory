@@ -1,0 +1,118 @@
+schema_version: "1"
+id: pt-68-sha-facing
+title: "Stage 6: Sha-facing convenience lemma — local duality over the continuousCohomology objects Sha is built from"
+status: complete
+priority: default
+depends_on:
+  - pt-66-duality-restated
+summary: >
+  The clean seam for later global Poitou–Tate: a convenience lemma stating the restated local duality
+  (pt-66) over exactly the `continuousCohomology n (A : TopRep ℤ (absoluteGaloisGroup K))` objects that
+  Mathlib's `ContinuousCohomology.tateShafarevich` is built from — WITHOUT touching `Sha.lean`. Ratchet
+  DOWN.
+description: |
+  Realise the Sha-facing node scaffolded in pt-60 (`cor:local-duality-sha-objects`).
+
+  ## Goal
+  Prove `LocalField.localTateDuality_sha_objects` (name as scaffolded), signature UNCHANGED: package pt-66
+  so it speaks directly about the `continuousCohomology n A` objects that `tateShafarevich` indexes, giving
+  later global-PT work a drop-in local-duality fact. Consume `Sha` from OUTSIDE — do NOT edit `Sha.lean`.
+
+  ## Reuse (verified file:line)
+  - pt-66 `LocalField.localTateDuality_sha`.
+  - Mathlib `ContinuousCohomology.tateShafarevich` (`…/ContCohomology/Sha.lean:72`): section vars
+    `{K} {V} [Field K] (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]`
+    `(A : TopRep ℤ (Field.absoluteGaloisGroup K)) (n : ℕ)`; `tateShafarevich f A n :=`
+    `⨅ v, (map (absoluteGaloisGroup.map (algebraMap K (f v))) (𝟙 _) n).hom.toAddMonoidHom.ker`.
+    NOTE the extra `f : V → Type u` places argument. `continuousCohomology (n : ℕ) (A : TopRep ℤ _)`
+    (`…/ContCohomology/Basic.lean:132`); `absoluteGaloisGroup.map` (`…/AbsoluteGaloisGroup.lean:89`).
+
+  ## Acceptance
+  1. `localTateDuality_sha_objects` proved, signature UNCHANGED; sorry gone; `Sha.lean` UNtouched.
+  2. `#print axioms LocalField.localTateDuality_sha_objects` → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. The lemma must be a
+    faithful consequence of pt-66 about the real `continuousCohomology` objects — not a vacuous alias.
+    NEVER modify `Sha.lean` or any `.lake/packages/` file / `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. The terminal Stage-6 node and the handoff point to
+  global Poitou–Tate (NSW VIII §6): it is what later global-PT work instantiates against `tateShafarevich`.
+  See `~/.claude/plans/harmonic-purring-widget.md`.
+
+  pt-60 scaffold (2026-12-21): node `cor:local-duality-sha-objects`:
+  `LocalField.localTatePairingSha_res_perfect` (one hole), perfectness of the pairing at
+  `TopRep.res (Field.absoluteGaloisGroup.map (algebraMap F (f v)) : _ →* _) A` for the family `f` of
+  local fields of `tateShafarevich f A n` (the objects its localisation maps land in; checked against
+  `ContinuousCohomology.mem_tateShafarevich`).
+
+  pt-68 (2026-12-24, worker): `LocalField.localTatePairingSha_res_perfect` (node
+  `cor:local-duality-sha-objects`; the description's `localTateDuality_sha_objects` is this name, the
+  one pt-60 scaffolded) PROVED, signature UNCHANGED: the source diff of the declaration is its body
+  (`sorry` -> two lines) and its docstring; its elaborated type is `Expr ==` to the parent's text
+  re-elaborated in the same context (namespace `LocalField`, the file's `open`s and section
+  variable) against the built tree, hash 2508344000 both, `levelParams [u_1]` both (`{V : Type*}`).
+  Census 1 -> 0, `scripts/.sorry-baseline` 1 -> 0: the frontier is closed (`SUMMARY.md`: "No sorries —
+  frontier closed"). `#print axioms LocalField.localTatePairingSha_res_perfect` ->
+  [propext, Classical.choice, Quot.sound] (control: the parent's sorried statement under a fresh name,
+  `sorryAx`, same run). `Sha.lean` and every `.lake/packages/` file untouched.
+  PROOF (term mode):
+    `have : NeZero (Nat.card A : f v) := NeZero.nat_of_injective (algebraMap F (f v)).injective`
+    `localTatePairingSha_perfect (f v) _ _ i hi`
+  i.e. pt-66's `localTatePairingSha_perfect` over `K := f v` at the module
+  `TopRep.res (Field.absoluteGaloisGroup.map (algebraMap F (f v))) A`, discrete by the statement's own
+  `isDiscrete_toRep_res …` term (unification fills both `_`). The restriction's `Finite` and
+  `DiscreteTopology` instances are `A`'s, found through the carrier (`TopRep.res` and `TopRep.of` are
+  abbreviations, so `↥(TopRep.res φ A)` is `A.V` at reducible transparency), and so is the `NeZero`
+  instance: instance synthesis unifies `Nat.card ↥(TopRep.res φ A)` with the local `Nat.card A`. The
+  order is nonzero in `f v` because `algebraMap F (f v)` is injective (a ring hom out of a field) and
+  commutes with `Nat.cast` (Mathlib's `NeZero.nat_of_injective`). So the lemma is the genuine
+  consequence of pt-66 at the real objects (the restrictions whose `continuousCohomology n` receives
+  the localisation maps of `tateShafarevich f A n`): both adjoints bijective, every `v`, every
+  `0 ≤ i ≤ 2`, the blueprint proof's argument verbatim.
+  DEBT: none. No `change`/`convert`/`erw`/`set_option`/transparency flag/linter exception; dashboard
+  strict 0 -> 0, soft 8 in 4 files unchanged; `annotations.json` untouched. Stored-term rows
+  (CFT_clean's seam oracle, `oursModule` widened to `CFT` or `LocalClassFieldTheory`, plain and
+  `@id`-wrapped, `lake env lean`): (a) `seamprobe.render` on the module:
+  `localTatePairingSha_res_perfect` OK plain and wrapped; in the same run `localTatePairingSha_perfect`
+  reproduces pt-66's row, FAIL plain and wrapped on Mathlib's `[LinearMap.toAddMonoidHom,
+  CategoryTheory.eqToIso, CategoryTheory.Iso.toLinearEquiv, LinearEquiv.ofLinearMap]`, default-ok,
+  minimised; `SEAMCHECK-DONE 78`, the module's 78 constants (the proof adds no auxiliary). (b) the
+  template cut before its driver, over scratch constants (`.lake/scratch-pt68/SeamCtrl.lean`): a
+  copy of the theorem with this proof OK plain and wrapped, the in-tree theorem OK plain and wrapped,
+  and the control `seamCtrl_rflTwin` (an `rfl` twin of `localTatePairingSha`'s definition) OK plain
+  and FAIL wrapped, minimised needs `[LocalField.localTatePairingSha]`, default-ok: the oracle sees
+  an lcft crossing in that run, and the delivered proof has none.
+  BLUEPRINT: `cor:local-duality-sha-objects` `\leanok` on statement and proof; `\uses` unchanged; the
+  proof prose now says the restriction is `A` itself, its stabilisers the preimages of `A`'s. The
+  chapter's status sentence (`chap:poitou-tate` intro) said Stage 6 "is scaffolded … the nodes with no
+  open declaration carry \leanok, the others are open"; it now says Stage 6 is proved, all its nodes
+  carry `\leanok`, the corollary included. The Stage 6 `%%` source comment likewise ("(proved)", tasks
+  pt-61..pt-70). Uses audit (plain import probe over the type and the value,
+  `.lake/scratch-pt68/Uses.lean`): the value's project constants are `localTatePairingSha_perfect`
+  (thm:local-tate-duality-sha, the proof's `\uses`), `isDiscrete_toRep_res` and `TopRep.toRep`
+  (def:contcoh-transport, the statement's `\uses`) and CFT_clean's `IsDiscrete` (no anchor); the
+  type adds `localTatePairingSha` (def:local-tate-pairing-sha, direct), `cartierDualSha`
+  (def:cartier-dual-sha) and `QModZ` (def:cyclic-target), both reachable through
+  def:local-tate-pairing-sha; every edge direct or reachable. PDF (latexmk on a copy of
+  `blueprint/src` under `.lake/scratch-pt68`): 61 pp, no undefined reference or control sequence
+  (the two OMS/cmtt font-shape warnings of the base only).
+  DOCS: module docstring status sentence (all Stage 6 restatements proved, the file has no `sorry`);
+  the theorem's docstring gains a proof paragraph (every name that paragraph cites is used by the
+  statement or the proof). README `Status`: its Stage 6 sentence said "In progress … Its open nodes are
+  blueprint-anchored `sorry`s"; it now says the restatement (for `K` perfect) is proved up to this
+  Sha-facing corollary, census `0`. `#lint` on the module: 0 errors in 34 declarations (plus 44
+  automatically generated ones).
+  `TechDebt.md` not edited (reviewer-maintained, as in the first rounds of pt-63..pt-70; its lines
+  "frontier is 1: `AbsoluteGaloisGroupDuality::sorry::localTatePairingSha_res_perfect`" are now stale
+  for the reviewer's ledger commit). Follow-up already filed: pt-71 (drop `[PerfectField]`; depends
+  on this task) — the corollary's `[∀ v, PerfectField (f v)]` is only passed on to
+  `localTatePairingSha_perfect`'s `[PerfectField K]`, so it drops with it.
+  Gate: `bash scripts/local-cft-gate.sh` (under `nohup`, 11:37-12:10 local time, UTC+1) ->
+  LOCAL-CFT GATE PASS on `3b9a0ce`: build green (10925 jobs); census 0 <= baseline 0; dashboard
+  fresh, census agrees (0 sorries); strict 0, soft 8; aggregator OK; AXIOM SWEEP PASS — 2345 project
+  decls scanned, 0 use sorryAx; anchoring OK; naming OK; 2 own-module notices (the 2 pre-existing
+  `Foundations/Basic.lean` deprecations; the `sorry` warning is gone).

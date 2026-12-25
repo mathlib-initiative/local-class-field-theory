@@ -63,6 +63,9 @@ public import LocalClassFieldTheory.TateDuality.EulerPoincareCoprime
 public import LocalClassFieldTheory.TateDuality.CoinducedTranslations
 public import LocalClassFieldTheory.UnitsCohomology.PowerQuotient
 public import LocalClassFieldTheory.RepresentationTheory.IdempotentImage
+public import LocalClassFieldTheory.TateDuality.GaloisGroupBridge
+public import LocalClassFieldTheory.TateDuality.ContCohomologyBridge
+public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroupDuality
 
 /-!
 # Local class field theory
@@ -126,7 +129,14 @@ The modules, in the order of the argument:
   translations of a coinduced module, and its endomorphisms for coefficients of prime order),
   `TateDuality.EulerPoincareCoprime` (the coprime case: `G_K` acting through a finite quotient of
   order prime to `p`) and `TateDuality.EulerPoincareWild` (the wild case, reduced to the coprime
-  case, and the local Euler–Poincaré formula).
+  case, and the local Euler–Poincaré formula);
+* the bridge to Mathlib's `continuousCohomology` over `Field.absoluteGaloisGroup`, where
+  `ContinuousCohomology.tateShafarevich` lives (in progress; Stage 6 of `chap:poitou-tate`):
+  `TateDuality.GaloisGroupBridge` (`Aut(K̄/K) ≃ₜ* Gal(Kˢᵉᵖ/K)` by restriction),
+  `TateDuality.ContCohomologyBridge` (profinite Tate cohomology is continuous cohomology, and
+  continuous cohomology along an isomorphism of topological groups) and
+  `TateDuality.AbsoluteGaloisGroupDuality` (local Tate duality and the local Euler–Poincaré
+  formula restated in continuous cohomology over the absolute Galois group).
 
 ## Main definitions
 

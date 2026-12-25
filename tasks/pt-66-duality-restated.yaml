@@ -1,0 +1,236 @@
+schema_version: "1"
+id: pt-66-duality-restated
+title: "Stage 6 HEADLINE: localTateDuality restated over TopRep ℤ (absoluteGaloisGroup K) + continuousCohomology"
+status: complete
+priority: high
+depends_on:
+  - pt-63-contcoh-bridge-pos
+  - pt-64-contcoh-bridge-zero
+  - pt-65-contcoh-transport
+  - pt-69-contcoh-discrete
+  - pt-70-cartier-dual-sha
+summary: >
+  THE Stage-6 headline (perfect-K milestone): restate the LANDED `LocalField.localTateDuality` (NSW VII
+  7.2.6) over Mathlib's Sha-side trio. For `[PerfectField K]` and `A : TopRep ℤ (absoluteGaloisGroup K)`
+  finite discrete, prove the perfect Tate pairing `Hⁱ(G_K,A′) × H²⁻ⁱ(G_K,A) → ℚ/ℤ` expressed in
+  `continuousCohomology`, by composing the group iso (pt-61 via pt-65 transport) with the cohomology
+  bridges (pt-63 n≥1, pt-64 degree 0) and the landed `localTateDuality`. Ratchet DOWN.
+description: |
+  Realise the headline restatement node scaffolded in pt-60 (`thm:local-tate-duality-sha`).
+
+  ## Goal
+  Prove `LocalField.localTateDuality_sha` (name as scaffolded), signature UNCHANGED: under
+  `[PerfectField K]` (and the local-field instance bundle), for `A : TopRep ℤ (absoluteGaloisGroup K)`
+  finite discrete, the faithful Sha-world restatement of the perfect pairing. Assemble:
+  - pt-61 `absoluteGaloisGroupEquivGalSep` (the iso φ) + pt-65 transport → move `A` and its
+    `continuousCohomology` to the `G_K` / `Rep ℤ G_K` / `tateProfinite` side;
+  - pt-63 `tateProfiniteContCohomologyIso` (n≥1) + pt-64 `tateProfiniteContCohomologyZeroIso` (n=0) →
+    identify `continuousCohomology` degrees 0,1,2 with `tateProfinite`;
+  - the landed `LocalField.localTateDuality (…) (i) : ContinuousAddEquiv (tateProfinite (cartierDual K A)
+    i) (Additive (PontryaginDual (Multiplicative (tateProfinite A (2-i)))))`
+    (`…/TateDuality/Perfectness.lean:1381`) + `localTateDuality_apply` (:1408) → transport the perfectness
+    across the bridges into the `continuousCohomology` world.
+  Keep the honest perfect-pairing meaning (a `ContinuousAddEquiv` onto the `PontryaginDual`, BOTH adjoints
+  bijective — not a one-sided or degenerate weakening). Carry `[PerfectField K]` for this milestone; it
+  drops once pt-62 lands (a later follow-up, not this task).
+
+  ## Reuse
+  - pt-61/pt-63/pt-64/pt-65 outputs; landed `localTateDuality` / `localTateDuality_apply` / `cartierDual`
+    (`TateCohomology.homRep A (unitsRep K)`, `…/CartierDual.lean:86`); `discreteModel`; `forgetTopModuleCat`.
+  - Mathlib target context: `continuousCohomology (n : ℕ) (A : TopRep ℤ (absoluteGaloisGroup K))`
+    (`…/ContCohomology/Basic.lean:132`). DO NOT modify `Sha.lean`.
+
+  ## Acceptance
+  1. `localTateDuality_sha` proved, signature UNCHANGED (faithful restatement, honest perfectness);
+     sorry gone.
+  2. `#print axioms LocalField.localTateDuality_sha` → no sorryAx (headline sweep mandatory).
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS (nohup; axiom sweep ~20 min).
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide/statement weakening.
+    "Perfect" must mean the genuine duality (BOTH adjoints bijective / the `ContinuousAddEquiv` onto the
+    Pontryagin dual), restated faithfully — NOT a vacuous or one-sided copy, NOT a re-statement that
+    quietly changes the degree/grading under `ℤ→ℕ`. If the bridges do not compose to a faithful
+    restatement, STOP and surface in notes. NEVER modify `Sha.lean` / any `.lake/packages/` file /
+    `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. THE Stage-6 headline. Lands first under
+  `[PerfectField K]` (the char-0 / number-field global-PT case); the hypothesis drops after pt-62. Feeds
+  pt-68 (Sha-facing). See `~/.claude/plans/harmonic-purring-widget.md`.
+
+  pt-60 scaffold (2026-12-21): node `thm:local-tate-duality-sha`,
+  `TateDuality/AbsoluteGaloisGroupDuality.lean`. Holes: `LocalField.localTatePairingSha_perfect`,
+  `LocalField.localTateDualitySha` (sorried data pinned by `localTateDualitySha_apply`, as pt-40 pinned
+  `localTateDuality`) and `LocalField.localTateDualitySha_apply`. The pairing `LocalField.localTatePairingSha`
+  is real data (node `def:local-tate-pairing-sha`). depends_on += pt-69 (the topologies of
+  `continuousCohomology` are discrete: the homeomorphism) and pt-70 (the Cartier dual node the pairing
+  is built on).
+
+  pt-60 revision 1 (2026-12-21, the review of 49c398d): the signature of `LocalField.localTateDualitySha`
+  is corrected; THIS is the one to keep UNCHANGED. Before, it had lost the local-field binders (a `def`
+  takes only the section variables its type or body uses, and its body was `sorry`), so it was false
+  at `K = ℂ`, and it was universe-polymorphic in `A`, which the universe-0 bridges cannot reach. Now
+  (`#check @`, `levelParams []`):
+    `(K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]`
+    `[PerfectField K] (A : TopRep.{0} ℤ (Field.absoluteGaloisGroup K)) [Finite A] [DiscreteTopology A]`
+    `(hA : IsDiscrete (TopRep.toRep A)) [NeZero (Nat.card A : K)] (i : ℕ) (hi : i ≤ 2) :`
+    `continuousCohomology i (cartierDualSha K A) ≃ₜ+`
+    `  Additive (PontryaginDual (Multiplicative (continuousCohomology (2 - i) A)))`
+  It is the binder list of `localTatePairingSha` plus `[NeZero (Nat.card A : K)]`, the hypotheses of
+  `thm:local-tate-duality-sha`. `localTatePairingSha_perfect` and `localTateDualitySha_apply` are
+  unchanged (both were already in `Type` and had the binders).
+  A body built like the landed `localTateDuality` elaborates against this signature with a
+  syntactically equal type (pt-60 revision 1 scratch check, against the sorried lemmas). The body:
+  `AddEquiv.ofBijective (localTatePairingSha K A hA i hi) (localTatePairingSha_perfect K A hA i hi).1`
+  followed by `TateCohomology.algDualPontryaginEquiv _`. Continuity both ways comes from
+  `discreteTopology_continuousCohomology`. `continuousCohomology (2 - i) A` is finite through
+  `continuousCohomologyShaIso` and `finite_tateProfinite_of_finite`; then apply
+  `PontryaginDual.finite_of_finite`. `_apply` then follows as `localTateDuality_apply` did.
+
+  pt-66 (2026-12-24, worker): the three holes of `thm:local-tate-duality-sha` proved, signatures
+  UNCHANGED: the `Expr` types of `localTatePairingSha_perfect`, `localTateDualitySha` and
+  `localTateDualitySha_apply` hash equal to the scaffold's (the parent's file, as a non-`module`
+  copy, elaborated against the built tree), `levelParams []`. Census 5 -> 2, baseline 2.
+  - `localTatePairingSha_perfect`: `rw [localTatePairingSha]` (its equation lemma: no unfolding of
+    our definition), then two new general lemmas, `AddMonoidHom.bijective_compl₂_comp` (if `B`, `f`
+    and `g` are bijective, so is `(B.comp f).compl₂ g`: it is `f`, then `B`, then `φ ↦ φ ∘ g`, the
+    equivalence `(AddEquiv.ofBijective g hg).symm.addMonoidHomCongrLeftEquiv`) and
+    `AddMonoidHom.bijective_flip_compl₂_comp` (the same for the flip, from `B.flip` bijective),
+    applied to the landed `LocalField.localTatePairing_perfect` at the `G_K`-module
+    `resGalSep K A` (discrete by `isDiscrete_res_continuousMulEquiv`; its `Finite` and `NeZero`
+    instances are `A`'s, found through the carrier) and to the bijectivity of the two
+    identifications (`Iso.toLinearEquiv.bijective` of `continuousCohomologyCartierDualShaIso` and of
+    `continuousCohomologyShaIso (2 - i) ≪≫ eqToIso` of the degree cast `↑(2 - i) = 2 - ↑i`, the
+    `eqToHom` of the definition). So "perfect" is the landed two-sided perfectness of the `G_K`
+    pairing, transported: both adjoints bijective, the degrees `i` and `2 - i` unchanged.
+  - `localTateDualitySha` (real data, the pt-60 revision 1 recipe): `AddEquiv.ofBijective
+    (localTatePairingSha …) (localTatePairingSha_perfect …).1`, then
+    `TateCohomology.algDualPontryaginEquiv _`; `continuous_toFun` and `continuous_invFun` are
+    `continuous_of_discreteTopology`, the source discrete by `discreteTopology_continuousCohomology`
+    and the target by Mathlib's instance `[CompactSpace A] : DiscreteTopology (PontryaginDual A)`
+    (`Multiplicative` of a finite group is compact). `PontryaginDual.finite_of_finite`, in the
+    recipe, is not needed: the first take's `haveI` of it was unused (the proof term never mentions
+    it; the landed `localTateDuality`'s `haveI` of it is likewise dead, not touched here).
+    `algDualPontryaginEquiv` needs `H²⁻ⁱ_cont(K, A)` finite and discrete: the new
+    `finite_continuousCohomology` and `discreteTopology_continuousCohomology`. The definition uses
+    `localTatePairingSha_perfect`, so the theorem now comes first: it moved, unchanged, with
+    `finite_continuousCohomology` into a new `section LocalTatePairing` between
+    `localTatePairingSha` and `localTateDualitySha` (same section variables);
+    `localTateDualitySha_apply` and `localEulerPoincare_sha` stay in `section LocalTateDuality`.
+  - `localTateDualitySha_apply`: as `localTateDuality_apply`, but `rw` only:
+    `rw [localTateDualitySha, AddEquiv.symm_apply_eq, ContinuousAddEquiv.coe_mk,
+    AddEquiv.trans_apply, AddEquiv.ofBijective_apply]` (the first take's closing `rfl` rowed FAIL
+    [Equiv.trans, AddEquiv.trans, AddEquiv.ofBijective]), then
+    `qCircleHom_algDualPontryaginEquiv_symm_apply`.
+  - New declarations (all `-- blueprint: thm:local-tate-duality-sha`, all in its `\lean{}`):
+    `LocalField.finite_continuousCohomology` (`Hⁿ_cont(K, A)` is finite: `Finite.of_equiv` along
+    `continuousCohomologyShaIso` from `finite_tateProfinite_of_finite`; `A : TopRep.{0}`, as its
+    type does not mention the bridges), `AddMonoidHom.bijective_compl₂_comp`,
+    `AddMonoidHom.bijective_flip_compl₂_comp` (general, `Type*`, Mathlib-shaped; `AddMonoidHom`
+    itself is anchored nowhere). All in `TateDuality/AbsoluteGaloisGroupDuality.lean`; no new
+    module, no other Lean file edited.
+  Axioms (headline sweep, `#print axioms` on the root import): `localTatePairingSha_perfect`,
+  `localTateDualitySha`, `localTateDualitySha_apply`, `finite_continuousCohomology` and the two
+  `AddMonoidHom` lemmas are `[propext, Classical.choice, Quot.sound]`. The file's two remaining
+  holes are `localEulerPoincare_sha` (pt-67) and `localTatePairingSha_res_perfect` (pt-68).
+  Seam rows (worker, CFT_clean `scripts/seamprobe.py` `probe()`, minimised, every FAIL row
+  `captured`, `default-ok`): OK — `bijective_compl₂_comp`, `bijective_flip_compl₂_comp`,
+  `finite_continuousCohomology`, `localTateDualitySha_apply`; FAIL on Mathlib constants only —
+  `localTatePairingSha_perfect` [LinearMap.toAddMonoidHom, CategoryTheory.eqToIso,
+  CategoryTheory.Iso.toLinearEquiv, LinearEquiv.ofLinearMap] (`Iso.toLinearEquiv.bijective` read as
+  the bijectivity of `iso.hom.hom.toAddMonoidHom`, the spelling of the definition). No lcft or
+  CFT_clean constant in any `needs`. (The two `AddMonoidHom` rows are top-level terms, which the
+  checker does not compare with their types; their statements and proofs mention Mathlib constants
+  only, so no project definition can be crossed there.)
+  `\uses` audit: `scripts/blueprint_uses_walk.py` fails on this toolchain (its probe calls
+  `ImportedConsts.toList`, gone in v4.37.0-rc1), so the TechDebt §II reviewer walk
+  (`reviewerProjectUses`, plain probe importing the root) was run on the six declarations and its
+  constants classified with the script's own parser and `Graph` (graph acyclic, no undefined label,
+  no duplicate anchor): every anchored project constant is direct or reachable from
+  `thm:local-tate-duality-sha`; reachable-only: `tateProfinite` (`def:brauer-group`), `QModZ`
+  (`def:cyclic-target`), `cartierDual`, `localTatePairing`,
+  `qCircleHom_algDualPontryaginEquiv_symm_apply` (`thm:nakayama-pairing`). No `\uses` edge changed.
+  Blueprint: `thm:local-tate-duality-sha` `\leanok` (statement and proof), `\lean{}` += the three
+  new declarations, proof prose rewritten to the formalised argument (no `₂` in prose). The
+  chapter's status sentence (`chap:poitou-tate` intro) said the data was defined "but for two
+  isomorphisms pinned by their spec lemmas", the Cartier-dual comparison (constructed since pt-70)
+  and the duality isomorphism; it now says both are constructed, each pinned by its spec lemma. PDF
+  (`latexmk -pdf` on a scratch copy): 61 pages, no undefined reference or control sequence (the two
+  `OMS/cmtt` font-shape warnings only).
+  Module docstring: the status sentence, the perfectness bullet (`localTatePairing_perfect`),
+  `## Main statements` (+ the two `AddMonoidHom` lemmas first, + `finite_continuousCohomology`), and
+  the universe paragraph (`finite_continuousCohomology` writes the universe too).
+  No tracked-debt marker (no `change`/`convert`/`erw`/`set_option`/`respectTransparency`);
+  `TechDebt.md` not edited (reviewer-maintained, as in the first rounds of pt-63..pt-70).
+  Merge forecast: pt-67 (`b7547c8`, complete, not landed) and this branch, `git merge-tree`:
+  conflicts in the module docstring's status sentence (both rewrite it), `dashboard/SUMMARY.md` and
+  `scripts/.sorry-baseline`; `content.tex` and the rest of the Lean file merge clean (hunks
+  separated by unchanged lines; the Lean conflict is that sentence alone). For whoever lands
+  second: the status sentence says that the restated duality and Euler–Poincaré formula are both
+  proved and only local Tate duality at the objects of the Tate–Shafarevich group is open;
+  census 1, baseline 1, `SUMMARY.md` regenerated.
+  Gate: `bash scripts/local-cft-gate.sh` (under `nohup`, 03:23-04:00 local time, UTC+1) ->
+  LOCAL-CFT GATE PASS on `87e7f1c`: build green (10925 jobs); census 2
+  (AbsoluteGaloisGroupDuality 2) <= baseline 2; dashboard fresh, census agrees; strict 0, soft 8
+  in 4 files, 57 modules; aggregator OK; AXIOM SWEEP PASS — 2345 project decls scanned, 2 use
+  sorryAx (the two holes); anchoring OK; naming OK; 4 own-module notices (the 2 `sorry` warnings
+  and the 2 pre-existing `Foundations/Basic.lean` deprecations).
+
+  pt-66 merge revision (2026-12-24, worker): the orchestrator's merge of `a0998e7` (the review's
+  ledger commit; verdict approve) into `poitou-tate-stage6` failed, as the review forecast: pt-67
+  had landed as `4e7ea36`. Merge `c2e5093` of `poitou-tate-stage6` (`4e7ea36`) into the branch,
+  by the review's merge note (TechDebt.md §V.5, *Merge*, and its comment on the status sentence);
+  the task's work is unchanged. Merge base `f6c4274`. `git merge-tree --write-tree a0998e7
+  4e7ea36` (tree `eff0053`) conflicts in the four files forecast: `AbsoluteGaloisGroupDuality.lean`,
+  `dashboard/SUMMARY.md`, `scripts/.sorry-baseline` and `TechDebt.md`; every other blob of the
+  merge is that tree's (pt-67's task file `4e7ea36`'s, this one the branch's, `content.tex` git's
+  auto-merge with both residues exact: pt-67's two `\leanok` lines, pt-66's +24/-14).
+  - `AbsoluteGaloisGroupDuality.lean`: one conflict hunk, the module docstring's status sentence,
+    which both sides rewrite; it now reads the review's step-1 sentence verbatim: the restated local
+    Tate duality is proved (the pairing is perfect, its adjoint a topological isomorphism onto the
+    Pontryagin dual), and so is the restated Euler-Poincare formula; the proof of local Tate duality
+    at the objects of the Tate-Shafarevich group is open (the one `sorry`). Outside that paragraph
+    both residues are exact (`difflib`: merged - ours = theirs - base, +17/-3, pt-67's proof and
+    docstring of `localEulerPoincare_sha`; merged - theirs = ours - base, +114/-23, pt-66's).
+  - `.sorry-baseline` 1 (`sorry_census.py --set-baseline`), `SUMMARY.md` regenerated: each differs
+    from either parent's in its count lines only. Outside `TechDebt.md` the merged tree is
+    byte-identical to the review's resolved export `/tmp/pt66-review/merged` (`diff -r`).
+  - `TechDebt.md`: the branch's copy (`git checkout --ours`; the review wrote it over `4e7ea36`'s:
+    every line of `4e7ea36`'s copy survives in it but the four §V.1 rows, extended in place),
+    plus, as the earlier merge revisions did, a worker merge-sync header first in §V.1, the
+    merge's clauses in front of the sorries, soft (after its leading breakdown), seam and `\uses`
+    rows, the sorries count cells `1 | 1`, and the merge's track paragraph first; no other line
+    changes. Audit of the result: every line of each parent survives but the four rows, whose
+    cells survive as substrings (the soft row's on either side of the inserted clauses); 63 new
+    lines; §V.5 77 entries (the branch's; `4e7ea36`'s 76 plus the pt-66 review's); no conflict
+    marker; `diff --check` clean.
+  Census 2 -> 1 against the branch (the merge brings pt-67's proof of `localEulerPoincare_sha`),
+  4 -> 1 against `4e7ea36` (pt-66's three holes); the one hole left is
+  `localTatePairingSha_res_perfect` (pt-68).
+  Worker checks on the merged tree (scratch `/tmp/pt66m`; the toolchain's `lean` with the worktree's
+  `LEAN_PATH` and the lakefile options; the gate was the only `lake` process), the review's probes
+  and drivers re-run: `SorryUsers.lean` 160 constants in the three Stage 6 modules, 1 `sorryAx`
+  user (`localTatePairingSha_res_perfect`); `ModConsts.lean` the module's 78 constants, the
+  branch's name for name; `MergedSig.lean` the six type hashes equal to the branch's and to the
+  review's forecast (`levelParams []` but `localTatePairingSha_res_perfect`'s `[u_1]`);
+  `Axioms.lean` (the review's `Probe.lean` plus pt-67's theorem, inputs and base statement)
+  `[propext, Classical.choice, Quot.sound]` for pt-66's six declarations and their inputs and for
+  `localEulerPoincare_sha` and its inputs (`[propext, Quot.sound]` for
+  `isDiscrete_res_continuousMulEquiv`), `sorryAx` for the control `localTatePairingSha_res_perfect`;
+  pt-60 revision 1's pinned signature and pt-67's base statement accepted, the non-degeneracy
+  consequences compile; `#lint` 0 errors in 34 declarations, its control fires; seam driver
+  (`real_AbsoluteGaloisGroupDuality.lean`, unchanged) 142 rows, 80 OK / 62 FAIL, identical to the
+  review's run but for timings (`localEulerPoincare_sha` OK plain and wrapped on pt-67's proof);
+  walk 222 nodes, 1054 names, 2345 constants, the 23 pair lines the review's, pt-66's six `--decl`
+  outputs the review's and `localEulerPoincare_sha`'s the pt-67 review's (every edge direct); soft
+  audit 8 sites in 4 files under 6 keys, none in a Stage 6 module; PDF 61 pages, no undefined
+  reference.
+  Gate: `bash scripts/local-cft-gate.sh` (under `nohup`, 07:03-07:36 local time, UTC+1, 1965 s) ->
+  LOCAL-CFT GATE PASS on the merged tree (before the ledger's merge-sync lines, which the gate does
+  not read): build green (10925 jobs); census 1 (AbsoluteGaloisGroupDuality 1) <= baseline 1;
+  dashboard fresh, census agrees; strict 0, soft 8 in 4 files, 57 modules; aggregator OK; AXIOM
+  SWEEP PASS — 2345 project decls scanned, 1 use sorryAx; anchoring OK; naming OK; 3 own-module
+  notices (the one `sorry` warning, AbsoluteGaloisGroupDuality 766, and the 2
+  `Foundations/Basic.lean` deprecations).

@@ -1,0 +1,255 @@
+schema_version: "1"
+id: pt-65-contcoh-transport
+title: "Stage 6: cohomology transport across the group iso — continuousCohomology on absoluteGaloisGroup K ↔ G_K"
+status: complete
+priority: default
+depends_on:
+  - pt-61-absgal-iso-perfect
+summary: >
+  Prove the Stage-6 cohomology transport `def:contcoh-transport`: along an abstract
+  `(φ : ContinuousMulEquiv (absoluteGaloisGroup K) G_K)`, move an `A : TopRep ℤ (absoluteGaloisGroup K)`
+  to the `G_K` side (`Rep.res`/`discreteModel`) and identify `continuousCohomology n` on both sides,
+  reusing cft's `ContinuousMulEquiv`/iso transport. Written against the ABSTRACT iso so it serves both
+  pt-61 (perfect) and pt-62 (imperfect). Ratchet DOWN.
+description: |
+  Realise the transport node scaffolded in pt-60.
+
+  ## Goal
+  Prove the scaffolded `ContinuousCohomology.continuousCohomology…Transport…` decl(s) (name as
+  scaffolded), signature UNCHANGED: given `φ : ContinuousMulEquiv (absoluteGaloisGroup K) G_K`, a natural
+  identification of `continuousCohomology n (A)` for `A : TopRep ℤ (absoluteGaloisGroup K)` with the value
+  obtained by transporting `A` across `φ` to the `G_K` side. Keep it ABSTRACT in `φ` (do not bake in
+  `[PerfectField K]`) so pt-66/67/68 can instantiate it from pt-61 now and pt-62 later.
+
+  ## Reuse (verified file:line)
+  - cft `isZero_continuousCohomology_discreteModel_of_iso {H} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] {X Y : Rep k H} (e : X ≅ Y) (i : ℕ) : …` (`…/ContCohomology/ContinuousInducedAcyclic.lean:644`).
+  - lcft `…/TateDuality/GroupTransport.lean`: `isDiscrete_res_continuousMulEquiv` (:65),
+    `resSymmResHom (φ) (B)` (:72, `+ _hom_apply` :80),
+    `isZero_tateProfinite_of_isZero_res_continuousMulEquiv (φ : G₁ ≃ₜ* G₂) (B) (hB : IsDiscrete B)
+    {n : ℤ} (hn : 1 ≤ n) …` (:97) — the established `ContinuousMulEquiv`-transport pattern; mirror it on
+    the `continuousCohomology` side (ℕ-graded, `TopRep`/`discreteModel`).
+  - `Rep.res`, `ContinuousMulEquiv.toMulEquiv.toMonoidHom`, `discreteModel`.
+
+  ## Acceptance
+  1. The transport decl(s) proved, signature(s) UNCHANGED, abstract in `φ`; sorries gone.
+  2. `#print axioms` on each → no sorryAx.
+  3. `python3 dashboard/generate.py` ; `python3 scripts/sorry_census.py --set-baseline` (DOWN); commit
+     dashboard + baseline + `TechDebt.md`.
+  4. `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS.
+
+  ## Honesty rules (binding)
+  - `sorry` only. No weakening/linter disables/maxHeartbeats masking/native_decide. Keep it genuinely
+    abstract in `φ` (a specialization to `[PerfectField K]` would couple it to pt-61 and block the pt-62
+    generalization — do not). NEVER mutate `.lake/packages/cft` or `/tmp/reshape-proof`.
+notes: |
+  Filed by the operator at Stage-6 launch, 2026-12-21. Depends on pt-61 for the concrete iso the
+  restatements instantiate it with; the lemma itself is written against the abstract `φ` (plan: "serves
+  both pt-61 and pt-62"). Feeds pt-66 and pt-67. See the plan.
+
+  pt-60 scaffold (2026-12-21): realised as real data
+  `ContinuousCohomology.continuousCohomologyTransportDiscreteModel φ A n` (any `φ : P ≃ₜ* Q`, abstract),
+  cft's `continuousCohomologyTransport` at `ContinuousCohomology.isoResDiscreteModel`, plus
+  `TopRep.toRep` and `ContinuousCohomology.isDiscrete_toRep_res`. No hole is left in this node.
+
+  pt-65 (2026-12-22, worker): DONE; no frontier change. pt-60 realised the node as real data with no
+  hole, so there was no `sorry` to clear: census 12 <= baseline 12, both unchanged (nothing to
+  ratchet from this node). What the task adds is the "natural identification" of its goal, proved.
+  - Unchanged, text and elaboration (the diff only adds declarations, no instance or simp attribute,
+    imports untouched): `ContinuousCohomology.continuousCohomologyTransportDiscreteModel φ A n` (any
+    `φ : P ≃ₜ* Q`, abstract, no `[PerfectField K]`; CFT_clean's `continuousCohomologyTransport φ n
+    (isoResDiscreteModel φ A)`), `isoResDiscreteModel`, `isDiscrete_toRep_res`, `TopRep.toRep`. So
+    pt-66/pt-67/pt-68 instantiate it from pt-61 now and from pt-62 later, as before.
+  - New, in `TateDuality/ContCohomologyBridge.lean`, each anchored in `def:contcoh-transport` (docstring,
+    `-- blueprint:` comment, `\lean{}` entry):
+    * `TopRep.toRepFunctor : TopRep k G ⥤ Rep k G` (abbrev), the forgetful functor: objects
+      `TopRep.toRep`, morphisms `Rep.ofHom f.hom.toIntertwiningMap`. Neither Mathlib nor CFT_clean has a
+      functor `TopRep _ _ ⥤ Rep _ _` (grep of both).
+    * `ContinuousCohomology.transportDiscreteModelMap φ f` (abbrev): `f : A ⟶ B` as the morphism of the
+      discrete models of `A ∘ φ⁻¹` and `B ∘ φ⁻¹`, `discreteModelFunctor.map ((Rep.resFunctor φ⁻¹).map
+      (TopRep.toRepFunctor.map f))`, typed with `discreteModel _` as the transport's codomain is.
+    * `isoResDiscreteModel_hom_naturality` (`@[reassoc]`, `rfl`: both isomorphisms are the identity of
+      the underlying modules).
+    * `continuousCohomologyTransportDiscreteModel_hom`: `.hom = (functor k P n).map (isoResDiscreteModel
+      φ A).hom ≫ (continuousCohomologyResNatIso φ n _).hom`, a consumer-API lemma of the shape the pt-63
+      review asked for in its watch (ix) (`rw` with the definition's equation lemma, CFT_clean's
+      `continuousCohomologyTransport_hom` and `functor_map`).
+    * `continuousCohomologyResNatIso_naturality` (`@[reassoc]`): CFT_clean's group transport
+      `Hⁿ_cont(P, B ∘ φ) ≅ Hⁿ_cont(Q, B)` is natural in `B`, i.e. CFT_clean's
+      `continuousCohomologyHomogeneousCochainsPull_naturality` through `homologyMap`. CFT_clean states
+      only the cochain-level naturality; this general lemma is a candidate for its
+      `ContinuousCohomologyTransport.lean`.
+    * `continuousCohomologyTransportDiscreteModel_naturality` (`@[reassoc]`), the node's square: for
+      `f : A ⟶ B` (discrete topologies), `(functor k P n).map f ≫ (T φ B n).hom = (T φ A n).hom ≫
+      (functor k Q n).map (transportDiscreteModelMap φ f)`, `T` the transport. Proof: `_hom` twice,
+      `isoResDiscreteModel_hom_naturality` under `Functor.map_comp`, then
+      `continuousCohomologyResNatIso_naturality`.
+  - Axioms: `#print axioms` of the ten declarations of the node and of the three `_assoc` lemmas:
+    [propext, Classical.choice, Quot.sound].
+  - Consumers: each `_assoc` lemma rewrites a goal written in the original form (scratch check;
+    `reassoc`'s simp set prints `(TopRep.resFunctor _).map g` as `TopRep.ofHom
+    (ContIntertwiningMap.restrict _ g.hom)`, which `rw` still matches).
+  - `#lint in LocalClassFieldTheory.TateDuality.ContCohomologyBridge`: 0 errors in 20 declarations (plus
+    27 automatically generated), 14 linters.
+  - Seams: CFT_clean's seamcheck template (`render_template`, min mode), `oursModule` widened to `CFT` ∪
+    `LocalClassFieldTheory` ∪ the scratch file, every Prop constant of the module plain and
+    `@id`-wrapped, plus a control; run twice (the second on the committed build, `lean` with the
+    captured `LEAN_PATH`, no `lake`), 26 rows, the same verdicts and minimised needs both times.
+    * OK plain and wrapped: `continuousCohomologyTransportDiscreteModel_naturality`, the three `_assoc`
+      lemmas, and the pre-existing rows (`isDiscrete_toRep_res`,
+      `tateProfiniteContinuousCohomologyIso_naturality`, the layer lemma, `_two_eq_apexIso`, the sorried
+      `discreteTopology_continuousCohomology`).
+    * `isoResDiscreteModel_hom_naturality`: OK plain; wrapped FAIL `[ContinuousLinearMap.comp,
+      LinearMap.ofClass, ContIntertwiningMap.comp, ContIntertwiningMap.restrict,
+      ContinuousCohomology.isoResDiscreteModel]`: one resident crossing (the `rfl` lemma beside its own
+      definition), by design. A proof through an `_apply` lemma of `isoResDiscreteModel` would move the
+      crossing into that lemma, not remove it.
+    * `continuousCohomologyResNatIso_naturality`: FAIL plain and wrapped, Mathlib only
+      (`[ContRepresentation.invariants, ContinuousMonoidHom.id, DFunLike.coe]`);
+      `continuousCohomologyTransportDiscreteModel_hom`: FAIL plain and wrapped on `[ContinuousMonoidHom.id]`
+      only. Both captured, default-ok, minimised, `needs_ours` empty. The source is `functor_map`: it
+      exposes `map (ContinuousMonoidHom.id P) g n`, which reads `g : X ⟶ Y` as `res id X ⟶ Y`, the defeq
+      that CFT_clean's `continuousCohomologyHomogeneousCochainsPull_naturality` comments on. CFT_clean's
+      own lemmas the proofs rewrite with carry it (same driver on their module, plain and wrapped):
+      `continuousCohomologyTransport_hom` FAIL `[ContinuousMonoidHom.id]`,
+      `continuousCohomologyHomogeneousCochainsPull_naturality` FAIL `[ContinuousLinearMap.comp,
+      ContIntertwiningMap.comp, ContIntertwiningMap.restrict, ContinuousLinearMap.id,
+      ContinuousMonoidHom.comp, ContinuousMonoidHom.id]`, both Mathlib-only; so a proof through them
+      meets it.
+    * Control `SeamCtrl.ctrl1` (`(isoResDiscreteModel φ A).hom.hom x = x := rfl`): OK plain, wrapped
+      FAIL `[ContinuousCohomology.isoResDiscreteModel]`, `needs_ours` that constant: the oracle sees an
+      lcft crossing in the same run.
+  - No debt marker (no set_option, erw, change/convert, transparency flag, seam attribute, nolint):
+    dashboard unchanged (strict 0), `SUMMARY.md` byte-identical after regeneration, baseline unchanged;
+    `TechDebt.md` untouched (no debt to record; the resident crossing is the by-design kind).
+  - Blueprint `def:contcoh-transport`: `\lean{}` gains the six new names; the statement says the transport
+    is natural in `A`; a `proof` environment with `\leanok` (the node had none). `rem:pt-stage6-bridge`'s
+    cohomology bullet: "naturally in the module". The PDF builds (`latexmk -pdf print.tex` on a copy: 61
+    pages, no undefined reference).
+  - Merge forecast (read-only look at the in-flight heads): pt-64 (`9c915fd`) and pt-69 (`47bd34c`) both
+    rewrite the module docstring's status sentence ("the isomorphisms are defined and the positive-degree
+    bridge is natural, ..."); this task leaves that sentence alone, so as not to make it a three-way
+    conflict (whoever lands last may add "and the transport"). The task's other hunks (the transport
+    bullet, Main definitions and Main statements, the Transport section; the node and the remark bullet in
+    `content.tex`) are disjoint from pt-62's, pt-64's, pt-69's and pt-70's, with unchanged lines between.
+    None of them adds a name this task adds (pt-70's new `toRepDiscreteModelIso` is a different
+    declaration).
+  - `\uses` audit: every project constant that the new declarations mention (types and values, scratch
+    probe) is a declaration of `def:contcoh-transport` itself (`TopRep.toRep`, `TopRep.toRepFunctor`,
+    `isoResDiscreteModel`, `transportDiscreteModelMap`, the transport and its `_hom`, the two
+    naturalities), so the node needs no new edge. `scripts/blueprint_uses_walk.py --deep` parses the
+    blueprint (222 nodes, 217 with `\lean{}`, 1033 names, acyclic, 0 undefined labels) but its Lean probe
+    does not compile at this toolchain (`info.value?`, field notation on an unknown type, in the
+    generated probe): a tool issue, independent of this diff.
+  - Gate on bfd51e2: `bash scripts/local-cft-gate.sh` -> LOCAL-CFT GATE PASS (build green, 10925 jobs;
+    census 12 <= 12; dashboard fresh, census agrees (12); aggregator OK; `AXIOM SWEEP PASS — 2292
+    project decls scanned, 18 use sorryAx` (2278 / 18 on the base, pt-61's merged tree: +14, the new
+    declarations with their auxiliaries and realised equation and congruence lemmas, none a sorryAx
+    user); anchoring OK; naming OK; 14 own-module notices, the 12 sorries and the 2 deferred
+    `Ideal.ramificationIdx'` deprecations).
+
+  pt-65 merge revision (2026-12-23, worker; orchestrator feedback: merge race). The orchestrator's
+  merge of the review's ledger commit `080471d` into `poitou-tate-stage6` (then `372a3eb`) failed on
+  `TechDebt.md`; pt-62's merge revision 3 then landed as `5a61e29` (01:00:02). Merged `5a61e29`
+  into the branch (`5ade99c`, parents `080471d`, `5a61e29`; merge base `bde7b57`). The task's work
+  is unchanged.
+  - Code: git's clean auto-merge. `AbsoluteGaloisGroupDuality.lean`, `GaloisGroupBridge.lean`,
+    `SUMMARY.md`, `.sorry-baseline` (6) and the task files of pt-62, pt-64, pt-70, pt-71 are
+    `5a61e29`'s blobs; `ContCohomologyBridge.lean` and `content.tex` auto-merged with both residues
+    exact (difflib: merged − ours = theirs − base, +54/−5 and +64/−19; merged − theirs = ours −
+    base, +98/−1 and +26/−6); every non-ledger blob is that of `git merge-tree --write-tree HEAD
+    poitou-tate-stage6` (tree `105f785`). Census 6 (AbsoluteGaloisGroupDuality 5,
+    ContCohomologyBridge 1): pt-65 moves no figure, as the pt-62 merge revision 3 review forecast.
+    The module docstring's status sentence (pt-64's) is left alone, as the pt-65 review's merge
+    forecast says (true on the merged tree; pt-69 rewrites it too).
+  - `TechDebt.md`: 7 hunks, all in Part V, resolved by the review's merge note (second-lander
+    recipe) generalised to `5a61e29`: a worker merge-sync header on top, then the pt-65 review's,
+    then `5a61e29`'s headers; the merge's clause, then pt-65's, in front of `5a61e29`'s sorries
+    (count cells `6 | 2`), soft, seam and `\uses` rows; track paragraphs merge, pt-65, `5a61e29`;
+    pt-65's §V.2 block on top with its watch items renumbered (xiii)–(xv) → (xxiv)–(xxvi) (after
+    pt-64's (xiii)–(xiv), pt-70's (xv)–(xvii), pt-62's (xviii)–(xxiii)), the old numerals stated at
+    the block's head, its closing line and its one live citation (pt-65's track paragraph, "(xxv)")
+    updated; §V.3, §V.4, §V.5: `5a61e29`'s first, then pt-65's, each verbatim.
+  - Ledger audit on the committed blob (`git show 5ade99c:TechDebt.md`): every line of `5a61e29`'s
+    survives with its multiplicity but the 4 rows, whose cells survive whole as substrings; of
+    `080471d`'s, 13 lines do not survive verbatim: the 4 rows (pt-65's clauses whole as
+    substrings), the 3 watch-heading lines, the 3 item labels, the rewrapped (xxvi) item's second
+    line, the "(xxv)" citation, and the base's §V.4 line "purely-inseparable argument. No Mathlib
+    gap found." that `5a61e29` extended in place; 110 merged lines are in neither parent (the
+    merge header, the four rows, the merge's track paragraph, and the renumbered, rewrapped or
+    re-cited watch lines of pt-65's block and track paragraph). §V.5: 68 entries
+    (`5a61e29`'s 67 and pt-65's, last), each rstripped equal to a parent's copy, none missing,
+    both parents' orders kept.
+  - Worker re-measurement on the merged tree (`/tmp/pt65merge`, `lean` with the worktree's
+    `LEAN_PATH`): `#print axioms` clean for the 13 declarations of `def:contcoh-transport` (with the
+    `_assoc` lemmas) and the siblings' bridges/isomorphisms, control `sorryAx`; `sorryAx` users in
+    the three Stage 6 modules: 6 of 148 constants, the 6 holes, none of pt-65's; the review's two
+    consumers (naturality of `continuousCohomologyShaIso` in degrees `0` and `n + 1`) compile with
+    no message; `#lint` 0 errors in 23 declarations (control fires); the review's whole-module
+    seam driver: 89 rows, exactly the union of the pt-65 review's 81 and the pt-64 merge revision
+    review's 65 (17 FAIL, the pt-65 review's), the pt-70 revision 1 review's driver on
+    AbsoluteGaloisGroupDuality: 124 rows identical; resident crossings 8 in all; `\uses` walk: 1051
+    names, 2333 constants, the 23 pair lines identical to the review's; the PDF builds, 61 pages,
+    no undefined reference; soft audit 8 sites / 4 files / 6 keys, none in a Stage 6 module.
+  - Gate: `bash scripts/local-cft-gate.sh` on the merged tree → LOCAL-CFT GATE PASS, twice (01:37–
+    02:09 and 06:23–06:55): 10925 jobs green; census 6 <= baseline 6; dashboard fresh, census
+    agrees (6), `SUMMARY.md` byte-identical; aggregator OK; `AXIOM SWEEP PASS — 2333 project decls
+    scanned, 6 use sorryAx` (`5a61e29`'s 2319 and pt-65's 14); anchoring OK; naming OK; 8
+    own-module notices (6 sorry warnings, 2 deprecations).
+
+  pt-65 merge revision 2 (2026-12-23, worker; orchestrator feedback: merge race). The orchestrator's
+  merge of the merge revision review's ledger commit `0527249` (verdict approve) into
+  `poitou-tate-stage6` failed on `TechDebt.md`: pt-69 merge revision 3 had landed as `2ecc2f1`
+  (09:17:20). Merged `2ecc2f1` into the branch (`fa96a64`, parents `0527249`, `2ecc2f1`; merge base
+  `5a61e29`) by the review's merge note (`TechDebt.md` §V.5, *Merge*), step by step. The task's work
+  is unchanged.
+  - Code: git's clean auto-merge, as forecast. `SUMMARY.md`, `.sorry-baseline` (5) and pt-69's task
+    file are `2ecc2f1`'s blobs, pt-65's task file the branch's; `ContCohomologyBridge.lean` and
+    `content.tex` auto-merged with both residues exact (difflib: merged − ours = theirs − base,
+    +20/−7 and +8/−2; merged − theirs = ours − base, +98/−1 and +26/−6); every non-ledger blob of
+    `fa96a64` is that of `git merge-tree --write-tree HEAD poitou-tate-stage6` (tree `5624882`,
+    which outside the ledger is the review's forecast tree `c374950`). Census 6 → 5 against the
+    branch (the merge brings pt-69's proof of `discreteTopology_continuousCohomology`), 5 against
+    `2ecc2f1`: pt-65 moves no figure.
+  - `da5d0b5`, the note's optional step 4: the module docstring's status sentence (pt-69's) now says
+    that the transport is natural too ("both bridges (in positive degree and in degree zero) and the
+    transport are natural"), which pt-65's first notes had left to whoever landed last; two
+    docstring lines (≤ 100 characters), no declaration.
+  - `TechDebt.md`: 7 hunks, all in Part V, resolved as the note says: `git checkout --ours` (the
+    review wrote the branch's copy over `2ecc2f1`'s), then a worker merge-sync header on top of
+    §V.1, the merge's clauses in front of the sorries, soft (after its leading breakdown), seam and
+    `\uses` rows, the sorries row's count cells `5 | 1`, and the merge's track paragraph first.
+    Watch numerals unchanged (pt-65's (xxvi)–(xxviii) after pt-69's (xxiv)–(xxv)).
+  - Ledger audit on the committed blob (`git show fa96a64:TechDebt.md`, `/tmp/pt65m3/audit.py`):
+    every line of each parent survives with its multiplicity but the 4 rows, whose non-count cells
+    survive whole as substrings (the soft row's on either side of the inserted clauses); count
+    cells: sorries `6 | 2` → `5 | 1` (`2ecc2f1`'s), the rest unchanged; 59 lines in neither parent
+    (the header's 32, the 4 rows, the track paragraph's 21, 2 blank); §V.5: 74 entries, the
+    branch's, with `2ecc2f1`'s 72 in their order; no conflict marker; of the added lines only the 4
+    rows are over 100 characters.
+  - Worker checks on the merged tree (`/tmp/pt65m3`; the toolchain's `lean` with the worktree's
+    `LEAN_PATH` and the lakefile options, after the gate's build; the previous merge's probes and
+    drivers, unchanged but for the axiom probe's control):
+    * `#print axioms` `[propext, Classical.choice, Quot.sound]` for the 13 declarations of
+      `def:contcoh-transport` (with the `_assoc` lemmas), the siblings' bridges and isomorphisms and
+      pt-69's discreteness; the control `localTatePairingSha_perfect` `sorryAx`.
+    * `sorryAx` users in the three Stage 6 modules: 5 of 149 constants (GaloisGroupBridge 28 ·
+      ContCohomologyBridge 54 · AbsoluteGaloisGroupDuality 67), the five holes, none of pt-65's.
+    * The review's two consumers (naturality of `continuousCohomologyShaIso` in degrees `0` and
+      `n + 1`) compile with no message; `#lint` 0 errors in 23 declarations (plus 31
+      automatically generated), control fires.
+    * Seam drivers: ContCohomologyBridge 91 rows (74 OK, 17 FAIL), exactly the union of the two
+      sides' merged-tree rows (pt-65's 89, pt-69's 67, 65 common), message column included;
+      AbsoluteGaloisGroupDuality 124 rows, identical in columns 1–9 to both sides'; the only FAIL
+      rows naming a project constant are pt-65's by-design resident crossing and the controls;
+      resident crossings 8 in all.
+    * `\uses` walk: 1051 names, 2334 constants, the 23 pair lines identical to both sides';
+      `--decl` on pt-65's six declarations unchanged, the discreteness's one edge same-node.
+    * The PDF builds (61 pages, no undefined reference); soft audit 8 sites / 4 files / 6 keys,
+      none in a Stage 6 module; no debt marker in the Lean lines the merge adds over either parent.
+  - Gate: `bash scripts/local-cft-gate.sh` → LOCAL-CFT GATE PASS, twice: on the merged tree with
+    the docstring sentence (12:49–13:21, `TechDebt.md` still conflicted, which the gate does not
+    read) and on the committed head `da5d0b5` (14:58–15:30): 10925 jobs green; census 5 <= baseline
+    5; dashboard fresh, census agrees (5), `SUMMARY.md` byte-identical; aggregator OK; `AXIOM SWEEP
+    PASS — 2334 project decls scanned, 5 use sorryAx` (`2ecc2f1`'s 2320 and pt-65's 14); anchoring
+    OK; naming OK; 7 own-module notices (5 sorry warnings, 2 deprecations).

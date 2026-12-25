@@ -2747,8 +2747,26 @@ Theorems~\ref{thm:tate-euler-char-mul}, \ref{thm:local-euler-poincare-tame},
 \ref{thm:units-mod-powers-idempotent}, \ref{thm:coinduced-translations},
 \ref{thm:local-euler-poincare-wild-coprime}, \ref{thm:local-euler-poincare-wild}
 and~\ref{thm:local-euler-poincare}).
-Stage 6 is a prose stub (Remark~\ref{rem:pt-stage6-bridge}), to be expanded into anchored nodes
-after Stage 5.
+Stage 6, the bridge to Mathlib's continuous cohomology over the absolute Galois group, where
+\texttt{tateShafarevich} lives, is proved, with the route in Remark~\ref{rem:pt-stage6-bridge}:
+its nodes are anchored to Lean statements in \texttt{TateDuality/GaloisGroupBridge.lean} (the
+group isomorphism, Definitions~\ref{def:absgal-galsep-iso-perfect}
+and~\ref{def:absgal-galsep-iso-general}), \texttt{TateDuality/ContCohomologyBridge.lean} (the
+cohomology bridges, Definitions~\ref{def:tateprofinite-contcoh-iso},
+\ref{def:tateprofinite-contcoh-iso-zero} and~\ref{def:contcoh-transport}, and
+Theorem~\ref{thm:contcoh-discrete}) and \texttt{TateDuality/AbsoluteGaloisGroupDuality.lean} (the
+restatements, Definitions~\ref{def:contcoh-sha-bridge}, \ref{def:cartier-dual-sha}
+and~\ref{def:local-tate-pairing-sha}, Theorems~\ref{thm:local-tate-duality-sha}
+and~\ref{thm:local-euler-poincare-sha} and Corollary~\ref{cor:local-duality-sha-objects}). Its
+data is defined: the group isomorphisms are restriction, the bridges and the restated pairing are
+composites of isomorphisms, and the comparison of Cartier duals
+(Definition~\ref{def:cartier-dual-sha}) and the duality isomorphism
+(Theorem~\ref{thm:local-tate-duality-sha}) are constructed, each pinned by its spec lemma. All its
+nodes carry \texttt{\textbackslash leanok}: Stage 6, local Tate duality at the objects of $\Sha$
+(Corollary~\ref{cor:local-duality-sha-objects}) included, holds in Lean with no open proof. Its
+restatements hold for every nonarchimedean local field, of characteristic $0$ or $p$: they move
+modules along the isomorphism of Definition~\ref{def:absgal-galsep-iso-general}, which holds for
+every field.
 
 Beside the scaffold, \texttt{TateDuality/CharP.lean} holds the proved
 Theorem~\ref{thm:local-tate-duality-char-p}: in characteristic $p$ the Cartier dual of a
@@ -4767,14 +4785,462 @@ Theorem~\ref{thm:local-euler-poincare-wild}, and on $A/mA$ both are $1$
 (Theorem~\ref{thm:local-euler-poincare-tame}, Definition~\ref{def:module-norm}).
 \end{proof}
 
-%% ----- Stage 6: prose stub (pinned as anchored nodes after Stage 5) ------------------------------
+%% ----- Stage 6: the bridge to continuous cohomology over the absolute Galois group (proved) -----
+%% Scaffolded (task pt-60) and proved (tasks pt-61..pt-70): the nodes below are anchored to Lean
+%% statements in TateDuality/GaloisGroupBridge.lean, TateDuality/ContCohomologyBridge.lean and
+%% TateDuality/AbsoluteGaloisGroupDuality.lean; every node carries \leanok. The restatements carry
+%% no perfectness hypothesis (task pt-71): they go through def:absgal-galsep-iso-general.
 
 \begin{remark}[Stage 6 --- bridge to $\Sha$ / \texttt{absoluteGaloisGroup}]
 \label{rem:pt-stage6-bridge}
-To make the result consumable by Mathlib's \texttt{ContinuousCohomology.tateShafarevich}: the type
-isomorphism $\texttt{absoluteGaloisGroup}\,K\cong\Gal(\Ksep/K)$ (equal for perfect $K$; char-$0$
-local fields are perfect), transport of modules and cohomology, and chaining \texttt{bridgeG} /
-\texttt{tateProfiniteContCohomologyIso} so the duality (stated in \texttt{tateProfinite}) restates in
-\texttt{continuousCohomology}. Needs the profinite / \texttt{CompactSpace} instance on
-\texttt{absoluteGaloisGroup} (Stage 0d, upstream Mathlib). To be pinned after Stage 5.
+Stages 1--5 are stated over $\Z$-linear representations of $\GK=\Gal(\Ksep/K)$, with CFT\_clean's
+$\Z$-graded profinite Tate cohomology \texttt{tateProfinite}. Mathlib's Tate--Shafarevich group
+\texttt{ContinuousCohomology.tateShafarevich} (Definition~\ref{def:tate-shafarevich}), with which
+global Poitou--Tate duality (NSW VIII~\S6) is stated, lives over another trio: the absolute Galois
+group $\operatorname{Aut}(\bar K/K)=$ \texttt{Field.absoluteGaloisGroup K}
+(Definition~\ref{def:absolute-galois-group}), topological representations \texttt{TopRep}, and
+Mathlib's $\N$-graded \texttt{continuousCohomology}, valued in topological modules. Stage 6
+restates local Tate duality (Theorem~\ref{thm:local-tate-duality}) and the local
+Euler--Poincar\'e formula (Theorem~\ref{thm:local-euler-poincare}) there, without modifying
+Mathlib's definition. The three mismatches are bridged separately.
+\begin{itemize}
+  \item \emph{Groups.} Restriction to the separable closure $\Ksep\subseteq\bar K$ is an
+    isomorphism of topological groups $\operatorname{Aut}(\bar K/K)\cong\GK$: for $K$ perfect
+    (Definition~\ref{def:absgal-galsep-iso-perfect}; every local field of characteristic $0$ is
+    perfect), and for every field (Definition~\ref{def:absgal-galsep-iso-general}), along which
+    the modules are moved. Both isomorphisms are restriction itself, so the data is fixed and only
+    the properties of restriction are to be proved: its bijectivity for $K$ perfect and its
+    bijectivity and openness for every field are proved. In particular
+    $\operatorname{Aut}(\bar K/K)$ is compact for every field.
+  \item \emph{Modules.} A finite discrete Galois module over $\operatorname{Aut}(\bar K/K)$ is a
+    topological representation with the discrete topology and open stabilisers; moved along the
+    group isomorphism, it is a discrete $\GK$-module (Definition~\ref{def:contcoh-sha-bridge}). Its
+    Cartier dual is $\Hom(A,\bar K^\times)$ (Definition~\ref{def:cartier-dual-sha}), which is the
+    Cartier dual over $\GK$ for $A$ finite: a homomorphism from $A$ to $\bar K^\times$ takes values
+    in the roots of unity, and every root of unity of $\bar K$ lies in $\Ksep$, also for $K$
+    imperfect, where $\bar K\neq\Ksep$.
+  \item \emph{Cohomology.} Profinite Tate cohomology of a discrete module is continuous
+    cohomology of its discrete model, in degrees $n\ge1$
+    (Definition~\ref{def:tateprofinite-contcoh-iso}, CFT\_clean's comparison isomorphisms,
+    assembled upstream only in degree~$2$ as \texttt{apexIso}) and, for finite modules over a
+    local field, in degree~$0$ (Definition~\ref{def:tateprofinite-contcoh-iso-zero}); continuous
+    cohomology moves along isomorphisms of topological groups, naturally in the module
+    (Definition~\ref{def:contcoh-transport}).
+\end{itemize}
+The restated pairing (Definition~\ref{def:local-tate-pairing-sha}) is the local Tate pairing of
+$\GK$ read through these identifications, so that its perfectness
+(Theorem~\ref{thm:local-tate-duality-sha}) is the faithful restatement of
+Theorem~\ref{thm:local-tate-duality}; the Euler--Poincar\'e formula
+(Theorem~\ref{thm:local-euler-poincare-sha}) is a statement about orders. In the
+$\N$-graded setting the degrees are $0\le i\le2$: in the other degrees of the $\Z$-graded duality
+one side is a Tate group of negative degree and both sides vanish. No perfectness hypothesis is
+needed: the modules are moved along the isomorphism of
+Definition~\ref{def:absgal-galsep-iso-general}, which holds for every field, so the restated
+statements hold for every nonarchimedean local field, of characteristic $0$ or $p$. The topologies of the restated duality are
+those of continuous cohomology, which are discrete (Theorem~\ref{thm:contcoh-discrete}).
+Corollary~\ref{cor:local-duality-sha-objects} states the duality at exactly the modules whose
+continuous cohomology receives the localisation maps defining $\Sha$, the seam for global
+Poitou--Tate duality.
 \end{remark}
+
+\begin{definition}[The absolute Galois group]
+\label{def:absolute-galois-group}
+\lean{Field.absoluteGaloisGroup, Field.absoluteGaloisGroup.map}
+\leanok
+\uses{def:galois-group}
+For a field $K$, Mathlib's absolute Galois group is $\operatorname{Aut}(\bar K/K)$, the group of
+$K$-automorphisms of the algebraic closure $\bar K=$ \texttt{AlgebraicClosure K}, with the Krull
+topology. An embedding of fields $K\to L$ induces a continuous homomorphism
+$\operatorname{Aut}(\bar L/L)\to\operatorname{Aut}(\bar K/K)$, depending on a choice of embedding
+$\bar K\to\bar L$ (\texttt{Field.absoluteGaloisGroup.map}). (Mathlib.)
+\end{definition}
+
+\begin{definition}[The Tate--Shafarevich group of a Galois module]
+\label{def:tate-shafarevich}
+\lean{ContinuousCohomology.tateShafarevich}
+\leanok
+\uses{def:absolute-galois-group}
+For a field $F$, a family $(F_v)_{v\in V}$ of field extensions of $F$ and a topological
+$\operatorname{Aut}(\bar F/F)$-module $A$, $\Sha^n(F,A)$ is the intersection of the kernels of the
+localisation maps $H^n_{\mathrm{cont}}(F,A)\to H^n_{\mathrm{cont}}(F_v,A)$, induced by
+$\operatorname{Aut}(\bar F_v/F_v)\to\operatorname{Aut}(\bar F/F)$
+(Definition~\ref{def:absolute-galois-group}), the target being the continuous cohomology of the
+restriction of $A$. (Mathlib.)
+\end{definition}
+
+\begin{definition}[$\operatorname{Aut}(\bar K/K)\cong\GK$ for $K$ perfect]
+\label{def:absgal-galsep-iso-perfect}
+\lean{Field.absoluteGaloisGroup.instT2Space,
+  Field.absoluteGaloisGroup.instTotallyDisconnectedSpace,
+  Field.absoluteGaloisGroup.restrictSeparableClosure,
+  Field.absoluteGaloisGroup.restrictSeparableClosure_apply,
+  Field.absoluteGaloisGroup.bijective_restrictSeparableClosure_of_perfectField,
+  Field.absoluteGaloisGroupEquivGalSep, Field.absoluteGaloisGroupEquivGalSep_apply}
+\leanok
+\uses{def:absolute-galois-group, def:galois-group}
+For every field $K$, an automorphism of $\bar K$ over $K$ preserves the separable closure
+$\Ksep\subseteq\bar K$ of $K$ (Mathlib's \texttt{SeparableClosure K}), a normal extension of $K$,
+and restriction $\sigma\mapsto\sigma|_{\Ksep}$ is a continuous homomorphism
+$\operatorname{Aut}(\bar K/K)\to\GK$ (Mathlib's restriction to a normal intermediate field,
+\texttt{restrictSeparableClosure\_apply}). The absolute Galois group is Hausdorff and totally
+disconnected, $\bar K/K$ being algebraic, and compact if $K$ is perfect, $\bar K/K$ being then
+Galois (for every field, compactness follows from Definition~\ref{def:absgal-galsep-iso-general}).
+For $K$ perfect, restriction is bijective, hence an isomorphism of topological groups
+$\operatorname{Aut}(\bar K/K)\cong\GK$ (\texttt{absoluteGaloisGroupEquivGalSep}, which is
+restriction by definition).
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:krull-galois}
+The instances are Mathlib's for $\Gal(\bar K/K)$, and so is its compactness for $K$ perfect, used
+at the end of this proof; continuity of restriction is
+\texttt{InfiniteGalois.restrictNormalHom\_continuous}. For $K$ perfect, $\bar K$ is separable over
+$K$, so $\Ksep=\bar K$: every $x\in\bar K$ lies in $\Ksep$, where $\sigma$ acts as
+$\sigma|_{\Ksep}$, so restriction is injective. Every automorphism of the normal extension $\Ksep$
+of $K$ extends to the normal extension $\bar K$ of $K$
+(\texttt{AlgEquiv.restrictNormalHom\_surjective}), so restriction is surjective. A continuous
+bijection from the compact group $\operatorname{Aut}(\bar K/K)$ onto the Hausdorff group $\GK$ is a
+homeomorphism.
+\end{proof}
+
+\begin{definition}[$\operatorname{Aut}(\bar K/K)\cong\GK$ for every field]
+\label{def:absgal-galsep-iso-general}
+\lean{Field.absoluteGaloisGroup.bijective_restrictSeparableClosure,
+  Field.absoluteGaloisGroup.isOpenMap_restrictSeparableClosure,
+  Field.absoluteGaloisGroupEquivGalSepGeneral, Field.absoluteGaloisGroupEquivGalSepGeneral_apply,
+  Field.absoluteGaloisGroup.instCompactSpace}
+\leanok
+\uses{def:absgal-galsep-iso-perfect, def:absolute-galois-group, def:galois-group}
+For every field $K$, restriction $\operatorname{Aut}(\bar K/K)\to\GK$ is bijective and open, hence
+an isomorphism of topological groups (\texttt{absoluteGaloisGroupEquivGalSepGeneral}, which is
+restriction by definition). In particular $\operatorname{Aut}(\bar K/K)$ is compact for every
+field (\texttt{instCompactSpace}). This removes the perfectness hypothesis of
+Definition~\ref{def:absgal-galsep-iso-perfect} (for local fields of characteristic $p$): the
+Stage 6 restatements move modules along this isomorphism, so they hold for every nonarchimedean
+local field.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:krull-galois, thm:open-subgroup-absolute-galois}
+Let $q$ be the exponential characteristic of $K$. $\bar K$ is purely inseparable over $\Ksep$: for
+every $x\in\bar K$ there is $n$ with $x^{q^n}\in\Ksep$, and as the Frobenius $x\mapsto x^{q^n}$ of
+$\bar K$ is injective, an automorphism $\sigma$ of $\bar K$ fixes $x$ if and only if it fixes
+$x^{q^n}$, since $\sigma(x)^{q^n}=\sigma(x^{q^n})$. So two automorphisms of $\bar K$ that agree on
+$\Ksep$ are equal, and restriction is injective. Every automorphism of $\Ksep$ over $K$ extends to
+the normal extension $\bar K$ of $K$ (\texttt{AlgEquiv.restrictNormalHom\_surjective}); so
+restriction is surjective. Restriction is open if its inverse is continuous, and a homomorphism
+into a Galois group is continuous for the Krull topology as soon as the preimage of the stabiliser
+of each element is open (Theorem~\ref{thm:open-subgroup-absolute-galois}). For $x\in\bar K$ and $n$
+with $y=x^{q^n}\in\Ksep$, the elements of $\GK$ whose preimage fixes $x$ are the elements fixing
+$y$, by the same argument: the stabiliser of $y$ in $\GK$, the fixing subgroup of the finite
+extension $K(y)$ of $K$, which is open (Theorem~\ref{thm:krull-galois}); so restriction is open.
+The group $\GK$ is compact, $\Ksep/K$ being Galois (Mathlib's profinite Galois groups), hence so
+is $\operatorname{Aut}(\bar K/K)$, homeomorphic to it.
+\end{proof}
+
+\begin{definition}[Profinite Tate cohomology is continuous cohomology in positive degrees]
+\label{def:tateprofinite-contcoh-iso}
+\lean{ContinuousCohomology.tateProfiniteContinuousCohomologyIso,
+  ContinuousCohomology.tateProfiniteContinuousCohomologyIso_naturality,
+  ContinuousCohomology.tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom,
+  ContinuousCohomology.tateProfiniteContinuousCohomologyIso_two_eq_apexIso}
+\leanok
+\uses{def:brauer-group}
+For $G$ profinite, $M$ a discrete $G$-module and $n\ge1$, the isomorphism
+$\hat H^n(G,M)\cong H^n_{\mathrm{cont}}(G,M)$ onto Mathlib's continuous cohomology of the discrete
+model of $M$ (its topology forgotten): CFT\_clean's identification of \texttt{tateProfinite} with
+the cohomology of the forgotten continuous cochains (\texttt{tateProfiniteForgottenContIso})
+followed by the identification of the latter with \texttt{continuousCohomology}
+(\texttt{forgottenContCohomologyObjIso}). The degree is the same on both sides ($n\in\Z$ with
+$n\ge1$, and its \texttt{toNat}). It is natural in $M$: it carries $\hat H^n(G,f)$ to
+$H^n_{\mathrm{cont}}(G,f)$ for a morphism $f$ of discrete modules. On the finite layers it is
+inflation: for $U\trianglelefteq G$ open, the inflation $H^n(G/U,M^U)\to\hat H^n(G,M)$ followed by
+the isomorphism is the continuous inflation
+$H^n_{\mathrm{cont}}(G/U,M^U)\to H^n_{\mathrm{cont}}(G,M)$, after CFT\_clean's identification of
+the continuous cohomology of the finite group $G/U$ with its group cohomology
+(\texttt{layerContAgreementIso}). In degree~$2$, for $\Z$-modules, it is CFT\_clean's
+\texttt{apexIso}, on which CFT\_clean builds the invariant map \texttt{invG}.
+\end{definition}
+\begin{proof}
+\leanok
+Naturality is the naturality of each factor: CFT\_clean's
+\texttt{tateProfiniteForgottenContIso\_naturality} and the naturality of the natural isomorphism
+\texttt{forgottenContCohomologyNatIso}, whose component is \texttt{forgottenContCohomologyObjIso}.
+The description on the finite layers is CFT\_clean's
+\texttt{tateProfinite}$\iota$\texttt{\_comp\_forgottenContIso} read through
+\texttt{forgottenContCohomologyObjIso}. In degree~$2$, both isomorphisms are maps out of the
+colimit $\hat H^2(G,M)=\varinjlim_U H^2(G/U,M^U)$ (Definition~\ref{def:brauer-group}), and on
+every layer both are the continuous inflation, by the above and by CFT\_clean's
+\texttt{apexIso\_hom\_tateProfinite}$\iota$; so they agree.
+\end{proof}
+
+\begin{definition}[Profinite Tate cohomology is continuous cohomology in degree $0$]
+\label{def:tateprofinite-contcoh-iso-zero}
+\lean{LocalField.tateProfiniteContinuousCohomologyZeroIso,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_hom,
+  LocalField.tateProfiniteContinuousCohomologyZeroIso_naturality}
+\leanok
+\uses{def:brauer-group, thm:tate-profinite-zero-invariants}
+For $K$ a nonarchimedean local field and $M$ a finite discrete $\GK$-module,
+$\hat H^0(\GK,M)\cong H^0_{\mathrm{cont}}(\GK,M)$, through the ordinary invariants $M^{\GK}$: the
+degree-$0$ Tate group of a finite module is $M^{\GK}$
+(Theorem~\ref{thm:tate-profinite-zero-invariants}), and so is $H^0_{\mathrm{cont}}$ (CFT\_clean's
+\texttt{forgottenContCohomologyZeroIso} and \texttt{forgottenContCohomologyObjIso} in degree $0$).
+It is natural in $M$: it carries $\hat H^0(\GK,f)$ to $H^0_{\mathrm{cont}}(\GK,f)$ for a morphism
+$f$ of finite discrete modules.
+\end{definition}
+\begin{proof}
+\leanok
+Naturality is that of each factor: of the isomorphism of
+Theorem~\ref{thm:tate-profinite-zero-invariants} (\texttt{tateProfiniteZeroIso\_hom\_naturality})
+and of CFT\_clean's natural isomorphisms \texttt{forgottenContCohomologyZeroIso} and
+\texttt{forgottenContCohomologyNatIso}, whose component is \texttt{forgottenContCohomologyObjIso}.
+\end{proof}
+
+\begin{definition}[Continuous cohomology along an isomorphism of topological groups]
+\label{def:contcoh-transport}
+\lean{TopRep.toRep, TopRep.toRepFunctor, ContinuousCohomology.isDiscrete_toRep_res,
+  ContinuousCohomology.isoResDiscreteModel, ContinuousCohomology.transportDiscreteModelMap,
+  ContinuousCohomology.isoResDiscreteModel_hom_naturality,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_hom,
+  ContinuousCohomology.continuousCohomologyResNatIso_naturality,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_naturality}
+\leanok
+For a topological representation $A$, \texttt{TopRep.toRep A} is the underlying representation
+(functorially in $A$: \texttt{TopRep.toRepFunctor}).
+The restriction of a discrete module along a continuous homomorphism is discrete. For
+$\varphi\colon P\cong Q$ an isomorphism of topological groups and $A$ a topological $P$-module
+with the discrete topology, $H^n_{\mathrm{cont}}(P,A)\cong H^n_{\mathrm{cont}}(Q,A\circ\varphi^{-1})$,
+the second the continuous cohomology of the discrete model of the $Q$-module $A\circ\varphi^{-1}$:
+CFT\_clean's group transport \texttt{continuousCohomologyTransport} at the identity of $A$, an
+isomorphism of topological representations from $A$ to the restriction along $\varphi$ of that
+discrete model (\texttt{isoResDiscreteModel}). It is natural in $A$: for a morphism $f\colon A\to B$
+of topological $P$-modules with the discrete topology, it carries $H^n_{\mathrm{cont}}(P,f)$ to the
+map $H^n_{\mathrm{cont}}(Q,f)$ induced by $f$ on the discrete models of $A\circ\varphi^{-1}$ and
+$B\circ\varphi^{-1}$. It is stated for an arbitrary $\varphi$, so that it
+serves both Definitions~\ref{def:absgal-galsep-iso-perfect}
+and~\ref{def:absgal-galsep-iso-general}.
+\end{definition}
+\begin{proof}
+\leanok
+The transport of $A$ is the map induced on continuous cohomology by the identity of $A$, followed
+by CFT\_clean's transport $H^n_{\mathrm{cont}}(P,D\circ\varphi)\cong H^n_{\mathrm{cont}}(Q,D)$ at the
+discrete model $D$ of $A\circ\varphi^{-1}$ (\texttt{continuousCohomologyTransportDiscreteModel\_hom}).
+The identity of $A$ commutes with $f$, both isomorphisms being the identity of the underlying
+modules (\texttt{isoResDiscreteModel\_hom\_naturality}; the morphism of discrete models induced by
+$f$ is \texttt{transportDiscreteModelMap}). CFT\_clean's transport is natural in the topological
+$Q$-module $D$: CFT\_clean's naturality of the transport of the homogeneous cochains
+(\texttt{continuousCohomologyHomogeneousCochainsPull\_naturality}), on cohomology
+(\texttt{continuousCohomologyResNatIso\_naturality}). So the two squares compose.
+\end{proof}
+
+\begin{theorem}[Continuous cohomology of a discrete module is discrete]
+\label{thm:contcoh-discrete}
+\lean{ContinuousCohomology.discreteTopology_continuousCohomology}
+\leanok
+For $G$ a compact topological group and $X$ a topological $G$-module with the discrete topology,
+the topology of $H^n_{\mathrm{cont}}(G,X)$ is discrete.
+\end{theorem}
+\begin{proof}
+\leanok
+For $G$ compact and $Y$ discrete, $C(G,Y)$ is discrete for the compact-open topology: a continuous
+$f\colon G\to Y$ takes finitely many values $y$ on the compact open sets $f^{-1}(y)$, and $f$ is
+the only map sending each $f^{-1}(y)$ into $\{y\}$ (CFT\_clean's
+\texttt{ContinuousMap.discreteTopology\_continuousMap}). So the terms $C(G,C(G,\dots,X))$ of the
+resolution are discrete, and so are their invariants, the homogeneous cochains (subspace
+topology). Kernels in topological modules carry the subspace topology and cokernels the quotient
+topology, so the cohomology, a subquotient of the cochains, is discrete (CFT\_clean's
+\texttt{discreteTopology\_homology\_of\_discrete}). CFT\_clean proves the theorem for a
+commutative ring of coefficients, with the ring, $G$ and $X$ in one universe
+(\texttt{discreteTopology\_continuousCohomology\_of\_discrete}); the proof is the same.
+\end{proof}
+
+\begin{definition}[From $\operatorname{Aut}(\bar K/K)$ to $\GK$]
+\label{def:contcoh-sha-bridge}
+\lean{Field.absoluteGaloisGroup.resGalSep, LocalField.continuousCohomologyShaIso}
+\leanok
+\uses{def:absolute-galois-group, def:absgal-galsep-iso-general, def:contcoh-transport,
+  def:tateprofinite-contcoh-iso, def:tateprofinite-contcoh-iso-zero, thm:tate-profinite-transport,
+  def:brauer-group}
+A topological $\operatorname{Aut}(\bar K/K)$-module $A$ is a $\GK$-module through the isomorphism
+of Definition~\ref{def:absgal-galsep-iso-general}, for every field $K$: $\sigma\in\GK$ acts as its
+preimage (\texttt{resGalSep}). For $K$ a nonarchimedean local field and $A$ finite and
+discrete (discrete topology and open stabilisers), the $\GK$-module is discrete
+(Theorem~\ref{thm:tate-profinite-transport}) and, in every degree $n$,
+$H^n_{\mathrm{cont}}(\operatorname{Aut}(\bar K/K),A)\cong\hat H^n(\GK,A)$: the transport of
+Definition~\ref{def:contcoh-transport} followed by
+Definition~\ref{def:tateprofinite-contcoh-iso} for $n\ge1$ and
+Definition~\ref{def:tateprofinite-contcoh-iso-zero} for $n=0$.
+\end{definition}
+
+\begin{definition}[The Cartier dual over $\operatorname{Aut}(\bar K/K)$]
+\label{def:cartier-dual-sha}
+\lean{Field.absoluteGaloisGroup.unitsRep, LocalField.cartierDualSha,
+  LocalField.finite_cartierDualSha, LocalField.isDiscrete_cartierDualSha,
+  LocalField.cartierDualShaResIso, LocalField.cartierDualShaResIso_hom_apply,
+  LocalField.continuousCohomologyCartierDualShaIso, TateCohomology.isDiscrete_homRep_of_finite,
+  TateCohomology.homRepApply_ihom_map_hom, TateCohomology.homRep_res_ρ_apply,
+  TateCohomology.resHomRepIso, TateCohomology.resHomRepIso_hom_hom_apply,
+  ContinuousCohomology.toRepDiscreteModelIso,
+  ContinuousCohomology.toRepDiscreteModelIso_hom_hom_apply,
+  Field.absoluteGaloisGroup.isDiscrete_unitsRep, IsSeparable.of_pow_eq_one,
+  Field.absoluteGaloisGroup.restrictNormalHom_absoluteGaloisGroupEquivGalSepGeneral_symm_apply,
+  Field.absoluteGaloisGroup.unitsRepHom, Field.absoluteGaloisGroup.toMul_unitsRepHom_apply,
+  Field.absoluteGaloisGroup.coe_unitsRepHom_apply, Field.absoluteGaloisGroup.unitsRepHom_injective,
+  Field.absoluteGaloisGroup.unitsRepHom_ρ_restrictNormalHom,
+  Field.absoluteGaloisGroup.exists_unitsRepHom_apply_eq, Field.absoluteGaloisGroup.unitsRepResHom,
+  Field.absoluteGaloisGroup.unitsRepResHom_hom_apply,
+  Field.absoluteGaloisGroup.isIso_ihom_map_unitsRepResHom}
+\leanok
+\uses{def:absolute-galois-group, def:galois-units-rep, def:units-rep, def:cartier-dual,
+  def:contcoh-transport, def:contcoh-sha-bridge, def:brauer-group}
+For a topological $\operatorname{Aut}(\bar K/K)$-module $A$, its Cartier dual is
+$A'=\Hom(A,\bar K^\times)$, with $(\sigma\varphi)(a)=\sigma\,\varphi(\sigma^{-1}a)$ and the discrete
+topology (\texttt{cartierDualSha}; $\bar K^\times$ is \texttt{Field.absoluteGaloisGroup.unitsRep}).
+If $A$ is finite, so is $A'$, and if $A$ is moreover discrete, so is $A'$. For every field $K$
+and $A$ finite, $A'$, moved to $\GK$, is the Cartier dual of the $\GK$-module $A$
+(Definition~\ref{def:cartier-dual}): $\varphi\mapsto\iota^{-1}\circ\varphi$ for the inclusion
+$\iota\colon(\Ksep)^\times\subseteq\bar K^\times$ is an isomorphism of $\GK$-modules
+(\texttt{cartierDualShaResIso}, pinned by \texttt{cartierDualShaResIso\_hom\_apply}): every root of
+unity of $\bar K$ lies in $\Ksep$ (\texttt{IsSeparable.of\_pow\_eq\_one}). Hence, for $K$ a
+nonarchimedean local field and $A$ finite discrete,
+$H^n_{\mathrm{cont}}(\operatorname{Aut}(\bar K/K),A')\cong\hat H^n(\GK,A')$, the second $A'$ the
+Cartier dual over $\GK$ (Definition~\ref{def:contcoh-sha-bridge} for $A'$).
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:units-rep-discrete, thm:krull-galois, def:absgal-galsep-iso-general,
+  def:absgal-galsep-iso-perfect, thm:tate-euler-char-mul}
+A homomorphism $A\to\bar K^\times$ takes values in the roots of unity of order dividing $\#A$, of
+which there are finitely many, so $A'$ is finite. The module $\bar K^\times$ is discrete: the
+stabiliser of $u\in\bar K^\times$ is that of the element $u$ of $\bar K$, open for the Krull
+topology (as in Theorem~\ref{thm:units-rep-discrete}). The stabiliser of $\varphi$ contains the
+elements fixing the finitely many $a\in A$ and $\varphi(a)\in\bar K^\times$, an open neighbourhood
+$T$ of $1$, hence the open neighbourhood $sT$ of each of its elements $s$, so it is open; this
+holds over any topological group (CFT\_clean's \texttt{isDiscrete\_homRep} asks for a profinite
+one). The representation underlying the discrete model of $\Hom(A,\bar K^\times)$ is
+$\Hom(A,\bar K^\times)$, so $A'$ is discrete (an injective morphism into a discrete module, proof
+of Theorem~\ref{thm:tate-euler-char-mul}).
+
+The inclusion $\iota$ is injective and equivariant along restriction:
+$\iota(\sigma|_{\Ksep}(x))=\sigma(\iota(x))$, and $\sigma\in\GK$ is the restriction of its preimage
+(Definition~\ref{def:absgal-galsep-iso-general}); so $\iota$ is a morphism of $\GK$-modules from
+$(\Ksep)^\times$ to $\bar K^\times$, on which $\sigma\in\GK$ acts as its preimage. For $K$ imperfect
+it is not surjective, but its image contains every root of unity of $\bar K$. A root of unity
+$\zeta$ of order $m$ is a primitive $m$-th root of unity, so $m$ is nonzero in $\bar K$ (in
+characteristic $p$, were $m=pd$, then $(\zeta^d)^p=1$ would give $\zeta^d=1$, the Frobenius being
+injective), hence in $K$. So $X^m-1$ is separable over $K$, and so is its divisor, the minimal
+polynomial of $\zeta$: $\zeta\in\Ksep$. The restriction to $\GK$ of $\Hom(A,\bar K^\times)$ is the
+module $\Hom$ of the restrictions of $A$ and $\bar K^\times$ ($\sigma$ acts on both as
+$\varphi\mapsto\sigma'\varphi(\sigma'^{-1}\,\cdot)$, $\sigma'$ its preimage). For $A$ finite,
+postcomposition with $\iota$ is an isomorphism of $\GK$-modules from $\Hom(A,(\Ksep)^\times)$ onto
+it, with inverse $\varphi\mapsto\iota^{-1}\circ\varphi$: it is injective as $\iota$ is, and surjective
+as $\#A\cdot\varphi(a)=\varphi(\#A\cdot a)=0$, so that $\varphi$ takes values in the roots of unity,
+which lie in the image of $\iota$. Some hypothesis on $A$ is needed for $K$ imperfect: for $A=\Z$
+the two modules are $\bar K^\times$ and $(\Ksep)^\times$, which are not isomorphic, $\bar K^\times$
+being $p$-divisible and $(\Ksep)^\times$ not.
+\end{proof}
+
+\begin{definition}[The local Tate pairing in continuous cohomology]
+\label{def:local-tate-pairing-sha}
+\lean{LocalField.localTatePairingSha}
+\leanok
+\uses{def:local-tate-pairing, def:cartier-dual-sha, def:contcoh-sha-bridge, def:contcoh-transport,
+  def:cyclic-target, def:brauer-group}
+For $K$ a nonarchimedean local field, $A$ a finite discrete
+$\operatorname{Aut}(\bar K/K)$-module with Cartier dual $A'$ (Definition~\ref{def:cartier-dual-sha})
+and $0\le i\le2$, the pairing
+$H^i_{\mathrm{cont}}(K,A')\times H^{2-i}_{\mathrm{cont}}(K,A)\to\QZ$,
+$\langle x,y\rangle=\inv_K(x\cup y)$: the local Tate pairing of $\GK$
+(Definition~\ref{def:local-tate-pairing}) read through the isomorphisms
+$H^i_{\mathrm{cont}}(K,A')\cong\hat H^i(\GK,A')$ (Definition~\ref{def:cartier-dual-sha}) and
+$H^{2-i}_{\mathrm{cont}}(K,A)\cong\hat H^{2-i}(\GK,A)$ (Definition~\ref{def:contcoh-sha-bridge}).
+\end{definition}
+
+\begin{theorem}[Local Tate duality in continuous cohomology]
+\label{thm:local-tate-duality-sha}
+\lean{LocalField.localTatePairingSha_perfect, LocalField.localTateDualitySha,
+  LocalField.localTateDualitySha_apply, LocalField.finite_continuousCohomology,
+  AddMonoidHom.bijective_compl₂_comp, AddMonoidHom.bijective_flip_compl₂_comp}
+\leanok
+\uses{def:local-tate-pairing-sha, def:cartier-dual-sha, def:contcoh-transport,
+  def:absolute-galois-group}
+For $K$ a nonarchimedean local field, $A$ a finite discrete
+$\operatorname{Aut}(\bar K/K)$-module whose order is nonzero in $K$, with Cartier dual $A'$, and
+$0\le i\le2$, the pairing of Definition~\ref{def:local-tate-pairing-sha} is perfect: both adjoints
+$H^i_{\mathrm{cont}}(K,A')\to\Hom(H^{2-i}_{\mathrm{cont}}(K,A),\QZ)$ and
+$H^{2-i}_{\mathrm{cont}}(K,A)\to\Hom(H^i_{\mathrm{cont}}(K,A'),\QZ)$ are bijective (NSW
+VII~7.2.6). Its first adjoint, followed by $\QZ\hookrightarrow$ circle, is a topological
+isomorphism $H^i_{\mathrm{cont}}(K,A')\cong H^{2-i}_{\mathrm{cont}}(K,A)^\vee$ onto the Pontryagin
+dual, for the topologies of continuous cohomology (\texttt{localTateDualitySha}, pinned by
+\texttt{localTateDualitySha\_apply}).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:local-tate-duality, thm:local-tate-duality, thm:finite-cohomology-finite,
+  thm:contcoh-discrete, def:contcoh-sha-bridge, def:absgal-galsep-iso-general,
+  thm:tate-profinite-transport}
+The $\GK$-module of $A$ is finite, discrete, of the same order
+(Definition~\ref{def:contcoh-sha-bridge}, Theorem~\ref{thm:tate-profinite-transport}). By
+Definition~\ref{def:local-tate-pairing-sha}, the pairing is
+$\langle x,y\rangle=\langle e_1x,e_2y\rangle_{\GK}$, the local Tate pairing of $\GK$ read through
+the isomorphisms $e_1\colon H^i_{\mathrm{cont}}(K,A')\cong\hat H^i(\GK,A')$ and
+$e_2\colon H^{2-i}_{\mathrm{cont}}(K,A)\cong\hat H^{2-i}(\GK,A)$, and both adjoints of the pairing of
+$\GK$ are bijective (Theorem~\ref{def:local-tate-duality}). Reading the arguments of a pairing
+through bijections keeps both adjoints bijective: the first adjoint here is $e_1$, followed by the
+first adjoint of $\GK$, followed by $\varphi\mapsto\varphi\circ e_2$, whose inverse is
+$\psi\mapsto\psi\circ e_2^{-1}$; symmetrically for the second. The groups
+$H^n_{\mathrm{cont}}(K,A)\cong\hat H^n(\GK,A)$ are finite
+(Theorem~\ref{thm:finite-cohomology-finite}; \texttt{finite\_continuousCohomology}), and the
+groups of continuous cohomology are discrete (Theorem~\ref{thm:contcoh-discrete}). The Pontryagin
+dual of a finite, hence compact, group is discrete, so the first adjoint followed by the
+identification of the characters into $\QZ$ with the continuous characters into the circle group
+is a homeomorphism, as in Theorem~\ref{thm:local-tate-duality}.
+\end{proof}
+
+\begin{theorem}[The local Euler--Poincar\'e formula in continuous cohomology]
+\label{thm:local-euler-poincare-sha}
+\lean{LocalField.localEulerPoincare_sha}
+\leanok
+\uses{def:module-norm, def:contcoh-transport, def:absolute-galois-group}
+For $K$ a nonarchimedean local field and $A$ a finite discrete
+$\operatorname{Aut}(\bar K/K)$-module whose order is nonzero in $K$,
+$\#H^0_{\mathrm{cont}}(K,A)\cdot\#H^2_{\mathrm{cont}}(K,A)/\#H^1_{\mathrm{cont}}(K,A)
+=\lVert\#A\rVert_K$ (NSW VII~7.3.1).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:contcoh-sha-bridge, thm:local-euler-poincare, def:tate-euler-char,
+  thm:tate-profinite-transport, def:absgal-galsep-iso-general}
+By Definition~\ref{def:contcoh-sha-bridge}, $H^n_{\mathrm{cont}}(K,A)$ and $\hat H^n(\GK,A)$ have the
+same order for $n=0,1,2$, the $\GK$-module $A$ being finite and discrete of the same order. So the
+left side is $\chi(\GK,A)$ (Definition~\ref{def:tate-euler-char}), which is $\lVert\#A\rVert_K$ by
+Theorem~\ref{thm:local-euler-poincare}.
+\end{proof}
+
+\begin{corollary}[Local Tate duality at the objects of $\Sha$]
+\label{cor:local-duality-sha-objects}
+\lean{LocalField.localTatePairingSha_res_perfect}
+\leanok
+\uses{def:local-tate-pairing-sha, def:contcoh-transport, def:absolute-galois-group,
+  def:tate-shafarevich}
+Let $F$ be a field, $(F_v)_{v\in V}$ a family of nonarchimedean local fields over $F$ (for $F$ a
+global field, its completions at the finite places) and $A$ a finite
+discrete $\operatorname{Aut}(\bar F/F)$-module whose order is nonzero in $F$. For every $v$ and
+$0\le i\le2$, the local Tate pairing (Definition~\ref{def:local-tate-pairing-sha}) of the
+restriction of $A$ to $\operatorname{Aut}(\bar F_v/F_v)$
+(Definition~\ref{def:absolute-galois-group}) is perfect. These restrictions are the modules whose
+continuous cohomology receives the localisation maps defining $\Sha^n(F,A)$
+(Definition~\ref{def:tate-shafarevich}).
+\end{corollary}
+\begin{proof}
+\leanok
+\uses{thm:local-tate-duality-sha}
+The restriction of $A$ along the continuous homomorphism
+$\operatorname{Aut}(\bar F_v/F_v)\to\operatorname{Aut}(\bar F/F)$ is the module $A$ itself, on
+which $\operatorname{Aut}(\bar F_v/F_v)$ acts through that homomorphism: it is finite, has the
+discrete topology and open stabilisers, the preimages of those of $A$
+(Definition~\ref{def:contcoh-transport}), and its order $\#A$ is nonzero in $F_v$, since $F\to F_v$
+is injective. Apply Theorem~\ref{thm:local-tate-duality-sha} over $F_v$.
+\end{proof}
