@@ -43069,3 +43069,104 @@ topologies of the restated duality are"); `exists_unitsRepHom_apply_eq` repeats 
 *Placement.* §V.1: a new sync header first; this review's clause in front of the sorries, soft
 (after its leading breakdown), seam and `\uses` rows. §V.3: one lesson, last. §V.5: this entry,
 last.
+
+### 2026-12-26 — PR from global-class-field-theory (proposal `upstream/local-cft/0004-unramified-annihilation`): unramified classes annihilate each other under local Tate duality (NSW (7.2.15))
+
+*Placement.* At the end of §V.5 (the Poitou–Tate track log, append-only, newest last), after the
+2026-12-25 pt-71 entry. The series is cut against `d74da79` (this repository's `main` at the time of
+writing, and global-class-field-theory's pin). Another entry appended at the same point conflicts
+with this one as text only: keep both, newest last. No other hunk of this file.
+
+**Scope.** A dependency-change PR from global-class-field-theory (task gcft-407). Its global Tate
+pairing `P^i(K, A') × P^{2-i}(K, A) → ℚ/ℤ` (NSW VIII §6) is the sum, over all places of a global
+field, of the local pairings, `LocalField.localTatePairingSha` at the finite places; the sum is
+finite because unramified classes annihilate each other, the theorem of this series. It is a
+statement about this repository's pairing, so it lives here (the global reviewer's ruling, its
+suggestion S111(c)). Two commits: the feature commit
+(`LocalClassFieldTheory/TateDuality/UnramifiedAnnihilation.lean`, new, 1023 lines;
+`LocalClassFieldTheory.lean` +4 −1, the import and the root docstring's module list;
+`blueprint/src/content.tex` +91, two nodes closing `chap:poitou-tate`; `dashboard/SUMMARY.md` one
+line) and this ledger entry. 36 declarations, all proved:
+- node `def:inertia-subgroup-sha`: `Field.absoluteGaloisGroup.inertiaSubgroup` (`def`), the inertia
+  subgroup `I_K = Aut(K̄/Kⁿʳ)` of `Aut(K̄/K)`, the preimage under `restrictSeparableClosure` of the
+  fixing subgroup of `maximalUnramified K Kˢᵉᵖ` (NSW's `T = G(K̄|Kⁿʳ)`, VII); `mem_inertiaSubgroup_iff`,
+  the instance `instNormalInertiaSubgroup` (`isGalois_maximalUnramified`) and
+  `isClosed_inertiaSubgroup` (the fixing subgroup is closed, `absoluteGaloisGroupEquivGalSepGeneral`
+  a homeomorphism);
+- node `thm:unramified-annihilation-sha`: `LocalField.localTatePairingSha_unramified_eq_zero` — for
+  `K` a nonarchimedean local field, `A` a finite discrete `Aut(K̄/K)`-module and `0 ≤ i ≤ 2`,
+  `localTatePairingSha K A hA i hi (continuousInf A' i I_K x) (continuousInf A (2 - i) I_K y) = 0`:
+  NSW's `H^i_nr(K, A')` and `H^{2-i}_nr(K, A)` (VII (7.2.14)) annihilate each other — with its 31
+  helpers: Mathlib-shaped (`QuotientGroup.totallyDisconnectedSpace_of_isClosed`,
+  `OpenNormalSubgroup.comap`, `OpenNormalSubgroup.mem_comap`, `Rep.exists_comp_eq_of_injective`,
+  `Rep.tensor_nsmul_eq_zero_of_right`, `Rep.tensor_nsmul_eq_zero_of_left`), CFT_clean-shaped
+  (`ContinuousCohomology.isDiscrete_toRep_relInvariants`, `coeffInfInf`,
+  `continuousInf_comp_continuousInf`, `exists_layer_continuousInf_eq_of_discreteTopology`,
+  `tateProfiniteι_hom_eq_of_le`, `eqToHom_tateProfiniteι`), on this repository's transport
+  (`coeffInfTransport`, `continuousCohomologyTransportDiscreteModel_hom_eq_map`,
+  `continuousInf_comp_continuousCohomologyTransportDiscreteModel_hom`) and in `LocalField`
+  (`integerUnitsRepHom`, `integerUnitsRepHom_hom_apply`,
+  `exists_integerUnitsRepIncl_eq_of_nsmul_eq_zero`,
+  `tateCohomologyFunctor_map_eq_zero_of_isUnramified`, `profiniteLayerCup_eq_zero_of_isUnramified`,
+  `localTatePairing_eq_zero_of_isUnramified_of_nonpos` / `_of_two_le` / `_of_eq_one`,
+  `continuousCohomologyShaIso_succ_hom`, `exists_continuousCohomologyShaIso_continuousInf_eq`,
+  `exists_continuousCohomologyCartierDualShaIso_continuousInf_eq`,
+  `exists_le_fixedField_eq_unramifiedOfDegree`,
+  `localTatePairing_tateProfiniteι_eq_zero_of_nonpos` / `_of_two_le` / `_of_eq_one`,
+  `localTatePairingSha_apply`).
+
+*The proof* is NSW's proof of (7.2.15) — the cup product of two unramified classes factors through
+`H²(Γ, Õˣ) = 0`, (7.1.2)(i) — read on the finite layers of `G_K` through which
+`localTatePairingSha` is defined. (i) `I_K` is closed, so `Aut(K̄/K) ⧸ I_K` is profinite and
+`A^{I_K}` discrete: a class of `Hⁿ(Aut(K̄/K) ⧸ I_K, A^{I_K})`, `n ≥ 1`, is inflated from a finite
+layer (NSW (1.2.5)), the two inflations are one from `Aut(K̄/K) ⧸ V`, `V ⊇ I_K`, and
+`continuousCohomologyShaIso` — the transport along `absoluteGaloisGroupEquivGalSepGeneral` (a single
+`ContinuousCohomology.map`, merged with the inflation by `map_comp` / `map_congr`) followed by
+`tateProfiniteContinuousCohomologyIso` (on a finite layer the coprojection `tateProfiniteι`,
+`tateProfiniteι_comp_tateProfiniteContinuousCohomologyIso_hom`) — carries it to the class of a
+layer `U ⊇ I'_K` of `G_K`; for the Cartier dual, then `cartierDualShaResIso` on the layer
+(`tateProfiniteMap_comp_ι`). The layer is shrunk to one with fixed field `K_m`
+(`exists_le_unramifiedOfDegree`; unramified, `isUnramified_of_eq_unramifiedOfDegree`), two layers
+to a common one. (ii) There CFT_clean's reflections (`dualityPairing_reflection`,
+`dualityPairing₁_reflection`, `dualityPairing₂_reflection`) give the pairing as `invLayer` of the
+finite-layer cup product, which factors through the map induced on Tate cohomology by the
+coefficient map `(A' ⊗ A)^U → C^U` (`profiniteLayerCup_eq_map`). (iii) That map vanishes: its values
+are roots of unity (`A' ⊗ A` is killed by `#A`), hence units of `𝒪_{K_U}`
+(`exists_integerUnitsRepIncl_eq`), so it factors through `integerUnitsRep K K_U` along
+`quotientUnitsHom`, Tate-trivial for `K_U / K` unramified (`IsUnramified.tateTrivial_integerUnits`,
+transported along `normalAutEquivQuotient` by `TateTrivial.of_iso_res`). *Statement against NSW:*
+the annihilation half of (7.2.15) holds for every `i`; NSW's hypotheses (`A` unramified, finitely
+generated, `#tor(A)` prime to the residue characteristic) serve the orthogonal-complement half
+only, and this statement drops them (the proof uses only that `A` is finite). The unconditional
+form is the one the global repository needs: for a global function field of characteristic `p` and
+`p ∣ #A`, NSW's form applies at no place.
+
+*Relation to global-class-field-theory.* There the inertia subgroup and its two lemmas
+(`GlobalClassFieldTheory/PoitouTate/RestrictedProduct.lean`, task gcft-402) and
+`exists_layer_continuousInf_eq_of_discreteTopology` (`…/Localization.lean`, task gcft-404) exist
+with the same names, statements and proofs (copied here verbatim, their anchors renamed), and
+`localTatePairingSha_unramified_eq_zero` with the same statement as an anchored `sorry`
+(`…/GlobalPairing.lean`); same-named declarations cannot be imported together, so its adoption at
+the pin bump deletes those copies (the proposal README carries the adoption diff).
+
+**Gate.** `bash scripts/local-cft-gate.sh` on the feature commit, in a scratch clone at `d74da79`
+(and again by global-class-field-theory's `scripts/upstream_check.sh` on the whole series, after
+`git am --3way`): `LOCAL-CFT GATE PASS` — build green (10927 jobs); census 0 ≤ baseline 0; dashboard
+fresh, census agrees (0); aggregator OK; `AXIOM SWEEP PASS — 2447 project decls scanned, 0 use
+sorryAx` (2343 on the base); blueprint anchoring OK; naming lint OK; 2 own-module notices, the base's
+two `Ideal.ramificationIdx'` deprecations of `Foundations/Basic.lean` (none from the new module).
+`#lint in LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation`: 0 errors in 36 declarations.
+`#print axioms`: `[propext, Classical.choice, Quot.sound]` for the theorem, the inertia subgroup and
+the joint surjectivity (all 36 through the sweep). The statement-change detector (`d74da79..HEAD`,
+`*.lean`) lists only `+` headers of new declarations and no `-` line.
+
+**Mirror.** `dashboard/SUMMARY.md` regenerates with one changed line, the scanned-module count
+57 → 58 (carried by the feature commit): soft 8 in 4 files, strict 0, census 0 — unchanged; §V.1 is
+the reviewer's to re-sync.
+
+**Debt added:** none. No `change`, `convert`, `erw`, `set_option`, `attribute`, seam or `sorry` on an
+added line. The six Mathlib-shaped helpers are Mathlib asks (a Part IV number is the reviewer's to
+assign); the six CFT_clean-shaped ones are CFT_clean candidates (`ContinuousInflation.lean`,
+`JointSurjectivity.lean`, the finite-layer colimit). **Removed:** none (scanned or unscanned).
+**Net delta vs `main@d74da79`:** strict 0 → 0, soft 8 → 8. **Frontier:** 0 → 0 (sorry-free).
+`annotations.json`: unchanged.
