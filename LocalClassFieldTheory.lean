@@ -66,6 +66,7 @@ public import LocalClassFieldTheory.RepresentationTheory.IdempotentImage
 public import LocalClassFieldTheory.TateDuality.GaloisGroupBridge
 public import LocalClassFieldTheory.TateDuality.ContCohomologyBridge
 public import LocalClassFieldTheory.TateDuality.AbsoluteGaloisGroupDuality
+public import LocalClassFieldTheory.TateDuality.UnramifiedAnnihilation
 
 /-!
 # Local class field theory
@@ -136,7 +137,9 @@ The modules, in the order of the argument:
   `TateDuality.ContCohomologyBridge` (profinite Tate cohomology is continuous cohomology, and
   continuous cohomology along an isomorphism of topological groups) and
   `TateDuality.AbsoluteGaloisGroupDuality` (local Tate duality and the local Euler–Poincaré
-  formula restated in continuous cohomology over the absolute Galois group).
+  formula restated in continuous cohomology over the absolute Galois group) and
+  `TateDuality.UnramifiedAnnihilation` (the inertia subgroup, and the annihilation of unramified
+  classes under local Tate duality).
 
 ## Main definitions
 

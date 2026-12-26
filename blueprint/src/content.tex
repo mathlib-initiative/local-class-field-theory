@@ -5244,3 +5244,94 @@ discrete topology and open stabilisers, the preimages of those of $A$
 (Definition~\ref{def:contcoh-transport}), and its order $\#A$ is nonzero in $F_v$, since $F\to F_v$
 is injective. Apply Theorem~\ref{thm:local-tate-duality-sha} over $F_v$.
 \end{proof}
+
+\begin{definition}[The inertia subgroup]
+\label{def:inertia-subgroup-sha}
+\lean{Field.absoluteGaloisGroup.inertiaSubgroup, Field.absoluteGaloisGroup.mem_inertiaSubgroup_iff,
+  Field.absoluteGaloisGroup.instNormalInertiaSubgroup,
+  Field.absoluteGaloisGroup.isClosed_inertiaSubgroup}
+\leanok
+\uses{def:absolute-galois-group, def:absgal-galsep-iso-general, def:max-unramified}
+For $K$ a nonarchimedean local field, the \emph{inertia subgroup}
+$I_K=\operatorname{Aut}(\bar K/K^{\mathrm{nr}})$ of $\operatorname{Aut}(\bar K/K)$ is the preimage,
+under the restriction isomorphism $\operatorname{Aut}(\bar K/K)\cong\GK$
+(Definition~\ref{def:absgal-galsep-iso-general}), of the fixing subgroup of the maximal unramified
+extension $K^{\mathrm{nr}}\subseteq\Ksep$ (Definition~\ref{def:max-unramified}): the automorphisms
+fixing $K^{\mathrm{nr}}$ pointwise. It is a closed normal subgroup, the inertia group
+$T=G(\bar K|K^{\mathrm{nr}})$ of NSW~VII, and the quotient $\operatorname{Aut}(\bar K/K)/I_K$ is the
+Galois group of $K^{\mathrm{nr}}/K$.
+\end{definition}
+\begin{proof}
+\leanok
+\uses{thm:gal-max-unramified}
+$K^{\mathrm{nr}}/K$ is Galois (Theorem~\ref{thm:gal-max-unramified}), so its fixing subgroup is
+normal; it is closed in the Krull topology, and the restriction isomorphism is a homeomorphism, so
+the preimage is closed and normal.
+\end{proof}
+
+\begin{theorem}[Unramified classes annihilate each other]
+\label{thm:unramified-annihilation-sha}
+\lean{LocalField.localTatePairingSha_unramified_eq_zero, LocalField.localTatePairingSha_apply,
+  QuotientGroup.totallyDisconnectedSpace_of_isClosed, OpenNormalSubgroup.comap,
+  OpenNormalSubgroup.mem_comap, Rep.exists_comp_eq_of_injective, Rep.tensor_nsmul_eq_zero_of_right,
+  Rep.tensor_nsmul_eq_zero_of_left, ContinuousCohomology.isDiscrete_toRep_relInvariants,
+  ContinuousCohomology.coeffInfInf, ContinuousCohomology.continuousInf_comp_continuousInf,
+  ContinuousCohomology.exists_layer_continuousInf_eq_of_discreteTopology,
+  ContinuousCohomology.coeffInfTransport,
+  ContinuousCohomology.continuousCohomologyTransportDiscreteModel_hom_eq_map,
+  ContinuousCohomology.continuousInf_comp_continuousCohomologyTransportDiscreteModel_hom,
+  ContinuousCohomology.tateProfiniteι_hom_eq_of_le, ContinuousCohomology.eqToHom_tateProfiniteι,
+  LocalField.integerUnitsRepHom, LocalField.integerUnitsRepHom_hom_apply,
+  LocalField.exists_integerUnitsRepIncl_eq_of_nsmul_eq_zero,
+  LocalField.tateCohomologyFunctor_map_eq_zero_of_isUnramified,
+  LocalField.profiniteLayerCup_eq_zero_of_isUnramified,
+  LocalField.localTatePairing_eq_zero_of_isUnramified_of_nonpos,
+  LocalField.localTatePairing_eq_zero_of_isUnramified_of_two_le,
+  LocalField.localTatePairing_eq_zero_of_isUnramified_of_eq_one,
+  LocalField.continuousCohomologyShaIso_succ_hom,
+  LocalField.exists_continuousCohomologyShaIso_continuousInf_eq,
+  LocalField.exists_continuousCohomologyCartierDualShaIso_continuousInf_eq,
+  LocalField.exists_le_fixedField_eq_unramifiedOfDegree,
+  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_nonpos,
+  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_two_le,
+  LocalField.localTatePairing_tateProfiniteι_eq_zero_of_eq_one}
+\leanok
+\uses{def:local-tate-pairing-sha, def:inertia-subgroup-sha, def:cartier-dual-sha}
+For $K$ a nonarchimedean local field with inertia subgroup $I_K$
+(Definition~\ref{def:inertia-subgroup-sha}), $A$ a finite discrete
+$\operatorname{Aut}(\bar K/K)$-module with Cartier dual $A'$ and $0\le i\le2$, the unramified classes
+$H^i_{\mathrm{nr}}(K,A')$ and $H^{2-i}_{\mathrm{nr}}(K,A)$, the images of the inflations from
+$\operatorname{Aut}(\bar K/K)/I_K$ with coefficients $A'^{I_K}$, $A^{I_K}$ (NSW~(7.2.14)), annihilate
+each other under the local Tate pairing (Definition~\ref{def:local-tate-pairing-sha}): the
+annihilation half of NSW~(7.2.15), with no hypothesis on $A$ beyond finiteness (NSW assume $A$
+unramified with $\#\mathrm{tor}(A)$ prime to the residue characteristic, which only the
+orthogonal-complement half needs).
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{def:contcoh-sha-bridge, def:contcoh-transport, def:tateprofinite-contcoh-iso,
+  def:local-tate-pairing, thm:units-cohomologically-trivial, def:integer-units-rep,
+  thm:layer-coeff-iso, thm:unramified-of-degree, thm:gal-max-unramified, thm:brauer-split}
+NSW's proof, on finite layers of $\GK$. (i) \emph{Unramified classes come from unramified finite
+layers.} $I_K$ is closed, so $\operatorname{Aut}(\bar K/K)/I_K$ is profinite (a quotient of a profinite
+group by a closed normal subgroup is totally disconnected) and $A^{I_K}$ is discrete: a class of
+$H^n(\operatorname{Aut}(\bar K/K)/I_K,A^{I_K})$, $n\ge1$, is inflated from a finite layer (NSW~(1.2.5)),
+and the two inflations are one inflation from $\operatorname{Aut}(\bar K/K)/V$, $V\supseteq I_K$ open
+normal. The comparison with $\GK$ (Definition~\ref{def:contcoh-sha-bridge}) is the transport along
+$\operatorname{Aut}(\bar K/K)\cong\GK$ (Definition~\ref{def:contcoh-transport}), which carries it to the
+inflation from $\GK/U$, $U\supseteq I'_K$ the image of $V$, followed by the comparison of continuous
+and profinite Tate cohomology, which on a finite layer is the coprojection of the layer
+(Definition~\ref{def:tateprofinite-contcoh-iso}); for the Cartier dual, then the comparison of
+Cartier duals on the layer. The fixed field of $U$ is a finite subextension of $K^{\mathrm{nr}}$,
+hence lies in the unramified extension $K_m$ of some degree $m$ (Theorem~\ref{thm:gal-max-unramified}),
+and the class comes from the smaller layer with fixed field $K_m$, unramified over $K$
+(Theorem~\ref{thm:unramified-of-degree}). (ii) \emph{On such a layer the pairing is the invariant of
+the finite-layer cup product} (CFT\_clean's reflections of its duality pairing in degrees $\le0$,
+$1$, $\ge2$; Definition~\ref{def:local-tate-pairing}), which factors through the map induced on Tate
+cohomology by the coefficient pairing $(A'\otimes A)^U\to C^U=K_U^\times$
+(Theorem~\ref{thm:layer-coeff-iso}). (iii) \emph{That map is zero}: $A'\otimes A$ is killed by
+$\#A$, so the coefficient map takes values in the roots of unity, which are units, and it factors
+through $\mathcal O_{K_U}^\times$ (Definition~\ref{def:integer-units-rep}), cohomologically trivial for
+$K_U/K$ unramified (NSW~(7.1.2)(i), Theorem~\ref{thm:units-cohomologically-trivial}). This is NSW's
+vanishing $H^2(\Gamma,\tilde{\mathcal O}^\times)=0$, on a finite layer.
+\end{proof}
